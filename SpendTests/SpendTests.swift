@@ -122,6 +122,27 @@ final class LogicTests: XCTestCase {
         XCTAssertEqual(d.perDayAllowance ?? 0, 300 / Double(d.daysLeftInMonth), accuracy: 0.001)
     }
 
+    func testLimitWarning() {
+        var (d, a, _) = sample()
+        d.settings.categoryLimits = ["cafe": 100]
+        d.add(Txn(kind: .expense, amount: 80, currency: "EUR", accountID: a, categoryID: "cafe.coffee"))
+        let t = Txn(kind: .expense, amount: 10, currency: "EUR", accountID: a, categoryID: "cafe")
+        d.add(t)
+        XCTAssertNotNil(d.limitWarning(after: t))
+        let t2 = Txn(kind: .expense, amount: 20, currency: "EUR", accountID: a, categoryID: "cafe")
+        d.add(t2)
+        XCTAssertEqual(d.limitWarning(after: t2)?.hasPrefix("Лимит"), true)
+    }
+
+    func testSettingsTolerantDecode() throws {
+        let json = #"{"baseCurrency":"RON","monthlyBudget":900,"heroStyle":"unknown"}"#.data(using: .utf8)!
+        let s = try JSONDecoder().decode(AppSettings.self, from: json)
+        XCTAssertEqual(s.baseCurrency, "RON")
+        XCTAssertEqual(s.monthlyBudget, 900)
+        XCTAssertEqual(s.heroStyle, .ring)
+        XCTAssertTrue(s.paymentReminders)
+    }
+
     func testTrackerMilestones() {
         var t = AbstainTracker(name: "x", dailyCost: 5, currency: "EUR")
         t.startDate = Calendar.current.date(byAdding: .day, value: -10, to: Date())!
