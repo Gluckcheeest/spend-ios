@@ -16,7 +16,9 @@ struct HomeView: View {
                     .onLongPressGesture(minimumDuration: 0.4) {
                         store.toggleHidden()
                         hideTrigger.toggle()
+                        HideAmountsTip().invalidate(reason: .actionPerformed)
                     }
+                    .popoverTip(d.txns.count >= 3 ? HideAmountsTip() : nil, arrowEdge: .bottom)
                 statsRow(d)
                 if d.txns.isEmpty { firstRun } else {
                     weekCard(d)

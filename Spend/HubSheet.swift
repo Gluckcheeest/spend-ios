@@ -171,6 +171,7 @@ struct HubSheet: View {
             }
             LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 12), count: 4), spacing: 12) {
                 squareTile(.autoImport, title: "Apple Pay", symbol: "apple.logo", tint: .white)
+                    .popoverTip(UserDefaults(suiteName: SharedStore.appGroup)?.object(forKey: "lastWalletImport") == nil ? ApplePayTip() : nil)
                 squareTile(.recurring, title: "Платежи")
                 squareTile(.categories)
                 squareTile(.accounts)

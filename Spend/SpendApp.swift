@@ -4,6 +4,8 @@ import SwiftUI
 struct SpendApp: App {
     @State private var store = SpendStore()
 
+    init() { SpendTips.configure() }
+
     var body: some Scene {
         WindowGroup {
             RootView()

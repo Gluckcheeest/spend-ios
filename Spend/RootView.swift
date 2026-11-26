@@ -135,6 +135,7 @@ struct RootView: View {
             }
             .buttonStyle(PressStyle())
             .accessibilityLabel("Новая трата")
+            .popoverTip(store.data.txns.count >= 1 ? QuickWaysTip() : nil, arrowEdge: .bottom)
             .contextMenu {
                 Button { route = .entry(EntryConfig(kind: .expense)) } label: { Label("Расход", systemImage: "arrow.up.right") }
                 Button { route = .entry(EntryConfig(kind: .income)) } label: { Label("Доход", systemImage: "arrow.down.left") }
