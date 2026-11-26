@@ -3,7 +3,7 @@ import SwiftUI
 /// Все разделы приложения — вместо таб-бара.
 enum HubPage: String, Hashable, CaseIterable, Identifiable {
     case transactions, analytics, budgets, recurring, goals, trackers, accounts, categories,
-         history, templates, rules, autoImport, siri, settings, currency
+         history, templates, rules, autoImport, siri, settings, currency, wishlist
     var id: String { rawValue }
 
     var title: String {
@@ -23,6 +23,7 @@ enum HubPage: String, Hashable, CaseIterable, Identifiable {
         case .siri: return String(localized: "Siri и Команды")
         case .settings: return String(localized: "Настройки")
         case .currency: return String(localized: "Валюта")
+        case .wishlist: return String(localized: "Хотелки")
         }
     }
 
@@ -43,6 +44,7 @@ enum HubPage: String, Hashable, CaseIterable, Identifiable {
         case .siri: return "waveform"
         case .settings: return "gearshape.fill"
         case .currency: return "eurosign.arrow.circlepath"
+        case .wishlist: return "gift.fill"
         }
     }
 
@@ -63,6 +65,7 @@ enum HubPage: String, Hashable, CaseIterable, Identifiable {
         case .siri: return Color(hex: 0xE879F9)
         case .settings: return Palette.muted
         case .currency: return Palette.accent
+        case .wishlist: return Color(hex: 0xF472B6)
         }
     }
 
@@ -83,6 +86,7 @@ enum HubPage: String, Hashable, CaseIterable, Identifiable {
         case .siri: SiriView()
         case .settings: SettingsView()
         case .currency: CurrencyView()
+        case .wishlist: WishlistView()
         }
     }
 }
@@ -176,7 +180,7 @@ struct HubSheet: View {
                 squareTile(.categories)
                 squareTile(.accounts)
             }
-            listSection(String(localized: "Деньги"), [.transactions, .currency, .templates])
+            listSection(String(localized: "Деньги"), [.transactions, .wishlist, .currency, .templates])
             listSection(String(localized: "Автоматизация"), [.autoImport, .siri, .rules])
             listSection(String(localized: "Ещё"), [.history, .settings])
             Text("Spend \(Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "")")

@@ -14,7 +14,12 @@ final class VoiceInput {
     private let engine = AVAudioEngine()
     private var request: SFSpeechAudioBufferRecognitionRequest?
     private var task: SFSpeechRecognitionTask?
-    private let recognizer = SFSpeechRecognizer(locale: Locale(identifier: ["en": "en-US", "es": "es-ES", "fr": "fr-FR", "uk": "uk-UA", "kk": "kk-KZ"][AppLocale.language] ?? "ru-RU"))
+    static let languages: [(id: String, title: String)] = [
+        ("ru-RU", "Русский"), ("en-US", "English"), ("es-ES", "Español"), ("fr-FR", "Français"),
+        ("uk-UA", "Українська"), ("kk-KZ", "Қазақша"), ("ro-RO", "Română"), ("de-DE", "Deutsch"), ("pl-PL", "Polski"),
+    ]
+    static var defaultLanguage: String { ["en": "en-US", "es": "es-ES", "fr": "fr-FR", "uk": "uk-UA", "kk": "kk-KZ"][AppLocale.language] ?? "ru-RU" }
+    private let recognizer = SFSpeechRecognizer(locale: Locale(identifier: Prefs.voiceLanguage ?? VoiceInput.defaultLanguage))
         ?? SFSpeechRecognizer()
 
     func toggle() {

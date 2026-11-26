@@ -34,6 +34,12 @@ targets:
       properties:
         com.apple.security.application-groups:
           - group.com.gluckcheeest.spend
+        com.apple.developer.icloud-container-identifiers:
+          - iCloud.com.gluckcheeest.spend
+        com.apple.developer.ubiquity-container-identifiers:
+          - iCloud.com.gluckcheeest.spend
+        com.apple.developer.icloud-services:
+          - CloudDocuments
     info:
       path: Spend/Info.plist
       properties:
@@ -45,6 +51,13 @@ targets:
         NSMicrophoneUsageDescription: Микрофон нужен, чтобы записывать траты голосом.
         NSSpeechRecognitionUsageDescription: Spend превращает вашу фразу в траты. По возможности распознавание идёт прямо на iPhone.
         NSPhotoLibraryUsageDescription: Доступ к фото нужен, чтобы распознать чек со снимка.
+        UIFileSharingEnabled: true
+        LSSupportsOpeningDocumentsInPlace: true
+        NSUbiquitousContainers:
+          iCloud.com.gluckcheeest.spend:
+            NSUbiquitousContainerIsDocumentScopePublic: true
+            NSUbiquitousContainerName: Spend
+            NSUbiquitousContainerSupportedFolderLevels: Any
         ITSAppUsesNonExemptEncryption: false
         NSSupportsLiveActivities: false
         UISupportedInterfaceOrientations:

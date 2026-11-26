@@ -90,7 +90,7 @@ extension AppData {
                 }
             }
             if t.kind == .transfer, t.toAccountID == account.id {
-                b += convert(t.amount, from: t.currency, to: account.currency)
+                b += t.toAmount ?? convert(t.amount, from: t.currency, to: account.currency)
             }
         }
         return b

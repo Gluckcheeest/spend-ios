@@ -79,7 +79,7 @@ struct TransactionsView: View {
         .sheet(item: $editing) { t in
             EntrySheet(config: EntryConfig(existing: t)).environment(store)
         }
-        .sensoryFeedback(.selection, trigger: month)
+        .haptic(.selection, trigger: month)
     }
 
     // MARK: Шапка месяца

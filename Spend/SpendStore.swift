@@ -19,6 +19,7 @@ final class SpendStore {
 
     init() {
         data = SharedStore.load()
+        Prefs.sync(data.settings)
     }
 
     var settings: AppSettings { data.settings }
@@ -35,6 +36,7 @@ final class SpendStore {
             f(&d)
             return d
         }
+        Prefs.sync(data.settings)
     }
 
     func show(_ text: String, symbol: String = "checkmark.circle.fill", tint: UInt32 = 0x34D399) {

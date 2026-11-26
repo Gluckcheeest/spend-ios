@@ -41,6 +41,12 @@ final class ParserTests: XCTestCase {
     func testCalc() {
         XCTAssertEqual(Calc.evaluate("12+3.5"), 15.5)
         XCTAssertEqual(Calc.evaluate("20−4.25"), 15.75)
+        XCTAssertEqual(Calc.evaluate("2+3×4"), 14)
+        XCTAssertEqual(Calc.evaluate("100÷4−5"), 20)
+        XCTAssertEqual(Calc.evaluate("12×3÷2"), 18)
+        XCTAssertEqual(Calc.evaluate("5÷0"), 0)
+        XCTAssertEqual(Calc.apply("±", to: "5+"), "5−")
+        XCTAssertEqual(Calc.apply("±", to: "5÷"), "5+")
         XCTAssertEqual(Calc.apply("5", to: "0"), "5")
         XCTAssertEqual(Calc.apply(".", to: "1.5"), "1.5")
         XCTAssertEqual(Calc.apply("7", to: "1.25"), "1.25")

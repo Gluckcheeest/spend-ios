@@ -19,18 +19,10 @@ struct HomeView: View {
                         HideAmountsTip().invalidate(reason: .actionPerformed)
                     }
                     .popoverTip(d.txns.count >= 3 ? HideAmountsTip() : nil, arrowEdge: .bottom)
-                statsRow(d)
-                if d.txns.isEmpty { firstRun } else {
-                    weekCard(d)
-                    HStack(spacing: 12) {
-                        scoreCard(d)
-                        upcomingCard(d)
-                    }
-                    recentCard(d)
+                if d.txns.isEmpty { firstRun }
+                ForEach(HomeCard.ordered(d.settings).filter { !d.settings.homeHidden.contains($0.rawValue) }) { c in
+                    homeCard(c, d)
                 }
-                if let tracker = d.trackers.first { trackerCard(tracker, d) }
-                if let goal = d.goals.first(where: { !$0.isReached }) ?? d.goals.first { goalCard(goal) }
-                accountsCard(d)
                 Color.clear.frame(height: 8)
             }
             .padding(.horizontal, 16)
@@ -45,8 +37,79 @@ struct HomeView: View {
         .overlay(alignment: .top) {
             if collapsed { stickyBar(d).transition(.move(edge: .top).combined(with: .opacity)) }
         }
-        .sensoryFeedback(.impact(weight: .medium), trigger: hideTrigger)
+        .haptic(.impact(weight: .medium), trigger: hideTrigger)
         .background(DotGrid().ignoresSafeArea())
+    }
+
+    @ViewBuilder
+    private func homeCard(_ c: HomeCard, _ d: AppData) -> some View {
+        switch c {
+        case .stats: statsRow(d)
+        case .week: if !d.txns.isEmpty { weekCard(d) }
+        case .scoreUpcoming:
+            if !d.txns.isEmpty {
+                HStack(spacing: 12) {
+                    scoreCard(d)
+                    upcomingCard(d)
+                }
+            }
+        case .subscriptions: subscriptionsCard(d)
+        case .recent: if !d.txns.isEmpty { recentCard(d) }
+        case .tracker: if let tracker = d.trackers.first { trackerCard(tracker, d) }
+        case .goal: if let goal = d.goals.first(where: { !$0.isReached }) ?? d.goals.first { goalCard(goal) }
+        case .wishlist: wishlistCard(d)
+        case .accounts: accountsCard(d)
+        }
+    }
+
+    // MARK: Подписки — веер иконок
+
+    @ViewBuilder
+    private func subscriptionsCard(_ d: AppData) -> some View {
+        let subs = d.recurring.filter { $0.isActive && $0.isSubscription && $0.kind == .expense }
+        if !subs.isEmpty {
+            HStack(spacing: 16) {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(String(localized: "Подписки")).font(.footnote.weight(.semibold)).foregroundStyle(Palette.violet)
+                    Text(Money.short(d.subscriptionsMonthly, d.base) + String(localized: "/мес"))
+                        .font(.system(size: 26, weight: .bold, design: .rounded)).moneyPrivacy(store.hide)
+                    Text(String(localized: "\(subs.count) \(plural(subs.count, String(localized: "подписка"), String(localized: "подписки"), String(localized: "подписок"))) · \(Money.short(d.subscriptionsMonthly * 12, d.base)) в год"))
+                        .font(.caption).foregroundStyle(Palette.muted).moneyPrivacy(store.hide)
+                }
+                Spacer(minLength: 0)
+                SubscriptionFan(items: subs.sorted { d.convert($0.amount, from: $0.currency, to: d.base) > d.convert($1.amount, from: $1.currency, to: d.base) })
+                    .frame(width: 130)
+            }
+            .card()
+            .onTapGesture { route = .hub(.recurring) }
+        }
+    }
+
+    // MARK: Хотелки
+
+    @ViewBuilder
+    private func wishlistCard(_ d: AppData) -> some View {
+        let open = d.wishes.filter { !$0.bought }
+        if let top = open.first {
+            HStack(spacing: 14) {
+                ZStack {
+                    Circle().fill(Color(hex: 0xF472B6).opacity(0.2))
+                    if let img = WishImages.image(top.image) { Image(uiImage: img).resizable().scaledToFit().padding(8) }
+                    else { Image(systemName: "gift.fill").foregroundStyle(Color(hex: 0xF472B6)) }
+                }
+                .frame(width: 64, height: 64)
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(String(localized: "Хотелки · \(open.count)")).font(.footnote.weight(.semibold)).foregroundStyle(Color(hex: 0xF472B6))
+                    Text(top.name).font(.subheadline.weight(.semibold)).lineLimit(1)
+                    Text([Money.format(top.price, top.currency), d.workHours(top.price, top.currency)].compactMap { $0 }.joined(separator: " · "))
+                        .font(.caption).foregroundStyle(Palette.muted).moneyPrivacy(store.hide)
+                }
+                Spacer()
+                Image(systemName: "chevron.right").font(.caption.weight(.semibold)).foregroundStyle(Palette.faint)
+            }
+            .card()
+            .onTapGesture { route = .hub(.wishlist) }
+        }
     }
 
     // MARK: Шапка

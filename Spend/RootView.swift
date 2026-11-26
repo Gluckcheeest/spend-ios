@@ -99,6 +99,7 @@ struct RootView: View {
                 if store.settings.lockWithFaceID { locked = true }
                 Reminder.schedule(store.data)
                 SpotlightIndex.reindex(store.data)
+                AutoBackup.runIfNeeded(store)
             default: break
             }
         }

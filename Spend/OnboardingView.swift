@@ -67,7 +67,7 @@ struct OnboardingView: View {
                 .padding(.bottom, 12)
             }
         }
-        .sensoryFeedback(.selection, trigger: page)
+        .haptic(.selection, trigger: page)
     }
 
     private func slide(_ s: Slide) -> some View {

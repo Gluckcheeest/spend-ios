@@ -322,7 +322,7 @@ struct SwipeToConfirm: View {
             }
         }
         .frame(height: 68)
-        .sensoryFeedback(.success, trigger: done)
+        .haptic(.success, trigger: done)
         .onAppear {
             withAnimation(.easeInOut(duration: 1.1).repeatForever()) { shimmer = true }
         }

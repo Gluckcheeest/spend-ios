@@ -62,7 +62,7 @@ struct AnalyticsView: View {
         .defaultScrollAnchor(DebugFlags.anchor)
         .navigationTitle(String(localized: "Аналитика"))
         .navigationBarTitleDisplayMode(.inline)
-        .sensoryFeedback(.selection, trigger: anchor)
+        .haptic(.selection, trigger: anchor)
     }
 
     // MARK: Период

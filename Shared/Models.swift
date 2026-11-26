@@ -120,6 +120,8 @@ struct Txn: Codable, Identifiable, Hashable {
     var accountID: UUID?
     /// Для перевода — счёт назначения.
     var toAccountID: UUID? = nil
+    /// Для перевода между валютами — сколько пришло на счёт назначения (в его валюте).
+    var toAmount: Double? = nil
     var categoryID: String? = nil
     var note: String = ""
     var merchant: String = ""

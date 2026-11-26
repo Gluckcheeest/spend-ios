@@ -1,0 +1,485 @@
+import SwiftUI
+import PhotosUI
+import Vision
+import CoreImage
+import UserNotifications
+
+// MARK: - Карточки главного экрана
+
+enum HomeCard: String, CaseIterable, Identifiable {
+    case stats, week, scoreUpcoming, subscriptions, recent, tracker, goal, wishlist, accounts
+    var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .stats: return String(localized: "Сегодня и неделя")
+        case .week: return String(localized: "Неделя по дням")
+        case .scoreUpcoming: return String(localized: "Оценка и платежи")
+        case .subscriptions: return String(localized: "Подписки")
+        case .recent: return String(localized: "Недавние")
+        case .tracker: return String(localized: "Отказ от привычки")
+        case .goal: return String(localized: "Цель")
+        case .wishlist: return String(localized: "Хотелки")
+        case .accounts: return String(localized: "Счета")
+        }
+    }
+
+    var symbol: String {
+        switch self {
+        case .stats: return "calendar"
+        case .week: return "chart.bar.fill"
+        case .scoreUpcoming: return "gauge.with.dots.needle.67percent"
+        case .subscriptions: return "arrow.triangle.2.circlepath"
+        case .recent: return "list.bullet"
+        case .tracker: return "leaf.fill"
+        case .goal: return "target"
+        case .wishlist: return "gift.fill"
+        case .accounts: return "building.columns.fill"
+        }
+    }
+
+    /// Порядок из настроек; новые карточки — в конец.
+    static func ordered(_ s: AppSettings) -> [HomeCard] {
+        var list = s.homeOrder.compactMap(HomeCard.init(rawValue:))
+        for c in allCases where !list.contains(c) { list.append(c) }
+        return list
+    }
+}
+
+struct HomeEditorView: View {
+    @Environment(SpendStore.self) private var store
+    @State private var cards: [HomeCard] = []
+
+    var body: some View {
+        let hidden = Set(store.settings.homeHidden)
+        List {
+            Section {
+                ForEach(cards) { c in
+                    HStack(spacing: 12) {
+                        Image(systemName: c.symbol).font(.system(size: 14, weight: .semibold)).foregroundStyle(.white)
+                            .frame(width: 30, height: 30).background(RoundedRectangle(cornerRadius: 8, style: .continuous).fill(Palette.violet))
+                        Text(c.title)
+                        Spacer()
+                        Toggle("", isOn: Binding(get: { !hidden.contains(c.rawValue) }, set: { on in
+                            store.updateSettings { s in
+                                s.homeHidden.removeAll { $0 == c.rawValue }
+                                if !on { s.homeHidden.append(c.rawValue) }
+                            }
+                        }))
+                        .labelsHidden()
+                    }
+                }
+                .onMove { from, to in
+                    cards.move(fromOffsets: from, toOffset: to)
+                    store.updateSettings { $0.homeOrder = cards.map(\.rawValue) }
+                }
+            } footer: {
+                Text(String(localized: "Перетащите, чтобы поменять порядок. Выключенные карточки не показываются на главном экране."))
+            }
+            .listRowBackground(Palette.card)
+            Section {
+                Button(String(localized: "Вернуть как было")) {
+                    store.updateSettings { $0.homeOrder = []; $0.homeHidden = [] }
+                    cards = HomeCard.allCases
+                }
+            }
+            .listRowBackground(Palette.card)
+        }
+        .environment(\.editMode, .constant(.active))
+        .scrollContentBackground(.hidden)
+        .navigationTitle(String(localized: "Главный экран"))
+        .navigationBarTitleDisplayMode(.inline)
+        .onAppear { cards = HomeCard.ordered(store.settings) }
+    }
+}
+
+// MARK: - Веер иконок подписок
+
+struct SubscriptionFan: View {
+    let items: [RecurringPayment]
+    var size: CGFloat = 46
+
+    var body: some View {
+        let shown = Array(items.prefix(5))
+        ZStack {
+            ForEach(Array(shown.enumerated()), id: \.element.id) { i, r in
+                let mid = Double(shown.count - 1) / 2
+                let angle = (Double(i) - mid) * 14
+                Text(String(r.name.prefix(1)).uppercased())
+                    .font(.system(size: size * 0.42, weight: .bold, design: .rounded))
+                    .foregroundStyle(.white)
+                    .frame(width: size, height: size)
+                    .background(RoundedRectangle(cornerRadius: size * 0.28, style: .continuous).fill(Color(hex: r.colorHex).gradient))
+                    .overlay(RoundedRectangle(cornerRadius: size * 0.28, style: .continuous).strokeBorder(Color.black.opacity(0.35), lineWidth: 2))
+                    .rotationEffect(.degrees(angle), anchor: .bottom)
+                    .offset(x: (Double(i) - mid) * size * 0.42, y: abs(Double(i) - mid) * 4)
+                    .zIndex(Double(i))
+            }
+        }
+        .frame(height: size + 14)
+        .accessibilityHidden(true)
+    }
+}
+
+// MARK: - Напоминания
+
+struct ReminderSettingsView: View {
+    @Environment(SpendStore.self) private var store
+
+    var body: some View {
+        let s = store.settings
+        let symbols = Cal.current.veryShortWeekdaySymbols
+        let order = (0..<7).map { (($0 + Cal.current.firstWeekday - 1) % 7) + 1 }
+        List {
+            Section {
+                Toggle(String(localized: "Ежедневное напоминание"), isOn: Binding(get: { s.dailyReminder }, set: { v in
+                    Task { @MainActor in
+                        var ok = v
+                        if v { ok = (try? await UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound, .badge])) ?? false }
+                        store.updateSettings { $0.dailyReminder = ok }
+                        Reminder.schedule(store.data)
+                    }
+                }))
+            }
+            .listRowBackground(Palette.card)
+            if s.dailyReminder {
+                Section {
+                    HStack(spacing: 6) {
+                        ForEach(order, id: \.self) { w in
+                            let on = s.reminderDays.contains(w)
+                            Button {
+                                store.updateSettings { st in
+                                    if on { st.reminderDays.removeAll { $0 == w } } else { st.reminderDays.append(w) }
+                                }
+                                Reminder.schedule(store.data)
+                            } label: {
+                                Text(symbols[w - 1])
+                                    .font(.subheadline.weight(.bold))
+                                    .foregroundStyle(on ? .black : .white)
+                                    .frame(maxWidth: .infinity).frame(height: 40)
+                                    .background(Circle().fill(on ? Palette.accent : Color.white.opacity(0.08)))
+                            }
+                            .buttonStyle(.plain)
+                        }
+                    }
+                    DatePicker(String(localized: "Время"), selection: Binding(get: {
+                        Cal.current.date(bySettingHour: s.reminderHour, minute: s.reminderMinute, second: 0, of: Date()) ?? Date()
+                    }, set: { v in
+                        let c = Cal.current.dateComponents([.hour, .minute], from: v)
+                        store.updateSettings { $0.reminderHour = c.hour ?? 21; $0.reminderMinute = c.minute ?? 0 }
+                        Reminder.schedule(store.data)
+                    }), displayedComponents: .hourAndMinute)
+                    TextField(String(localized: "Свой текст (необязательно)"), text: Binding(get: { s.reminderText }, set: { v in
+                        store.updateSettings { $0.reminderText = v }
+                    }), axis: .vertical)
+                    .onSubmit { Reminder.schedule(store.data) }
+                } header: { Text(String(localized: "Когда и что")) } footer: {
+                    Text(String(localized: "Напомним, только если в этот день ещё ничего не записано."))
+                }
+                .listRowBackground(Palette.card)
+            }
+        }
+        .scrollContentBackground(.hidden)
+        .navigationTitle(String(localized: "Напоминания"))
+        .navigationBarTitleDisplayMode(.inline)
+        .onDisappear { Reminder.schedule(store.data) }
+    }
+}
+
+// MARK: - Общие настройки
+
+struct GeneralSettingsView: View {
+    @Environment(SpendStore.self) private var store
+
+    var body: some View {
+        let s = store.settings
+        List {
+            Section {
+                Picker(String(localized: "Язык голосового ввода"), selection: Binding(get: { s.voiceLanguage ?? "" }, set: { v in
+                    store.updateSettings { $0.voiceLanguage = v.isEmpty ? nil : v }
+                })) {
+                    Text(String(localized: "Как в приложении")).tag("")
+                    ForEach(VoiceInput.languages, id: \.id) { l in Text(l.title).tag(l.id) }
+                }
+                Picker(String(localized: "Первый день недели"), selection: Binding(get: { s.firstWeekday }, set: { v in
+                    store.updateSettings { $0.firstWeekday = v }
+                })) {
+                    Text(String(localized: "Как в iPhone")).tag(0)
+                    Text(Calendar.current.standaloneWeekdaySymbols[1]).tag(2)
+                    Text(Calendar.current.standaloneWeekdaySymbols[0]).tag(1)
+                    Text(Calendar.current.standaloneWeekdaySymbols[6]).tag(7)
+                }
+                Toggle(String(localized: "Вибро при нажатиях"), isOn: Binding(get: { s.haptics }, set: { v in store.updateSettings { $0.haptics = v } }))
+                Toggle(String(localized: "Округлять суммы"), isOn: Binding(get: { s.roundTotals }, set: { v in store.updateSettings { $0.roundTotals = v } }))
+            } footer: {
+                Text(String(localized: "Округление убирает копейки во всех суммах на экране; в данных они остаются."))
+            }
+            .listRowBackground(Palette.card)
+        }
+        .scrollContentBackground(.hidden)
+        .navigationTitle(String(localized: "Общие"))
+        .navigationBarTitleDisplayMode(.inline)
+    }
+}
+
+// MARK: - Автокопия в iCloud Drive
+
+enum AutoBackup {
+    /// Папка «Spend» в iCloud Drive; без iCloud — папка приложения в «Файлах».
+    static func folder() -> (url: URL, cloud: Bool)? {
+        let fm = FileManager.default
+        if let c = fm.url(forUbiquityContainerIdentifier: nil)?.appendingPathComponent("Documents", isDirectory: true) {
+            try? fm.createDirectory(at: c, withIntermediateDirectories: true)
+            return (c, true)
+        }
+        guard let docs = fm.urls(for: .documentDirectory, in: .userDomainMask).first else { return nil }
+        let dir = docs.appendingPathComponent("Backups", isDirectory: true)
+        try? fm.createDirectory(at: dir, withIntermediateDirectories: true)
+        return (dir, false)
+    }
+
+    /// Раз в сутки, в фоне. Хранит 7 последних копий.
+    static func runIfNeeded(_ store: SpendStore, force: Bool = false) {
+        let s = store.settings
+        guard force || s.autoBackup else { return }
+        if !force, let last = s.lastBackup, Date().timeIntervalSince(last) < 20 * 3600 { return }
+        let data = store.data
+        DispatchQueue.global(qos: .utility).async {
+            guard let (dir, _) = folder() else { return }
+            let enc = JSONEncoder()
+            enc.outputFormatting = [.prettyPrinted, .sortedKeys]
+            enc.dateEncodingStrategy = .iso8601
+            guard let json = try? enc.encode(data) else { return }
+            let f = DateFormatter(); f.dateFormat = "yyyy-MM-dd"
+            let url = dir.appendingPathComponent("Spend-\(f.string(from: Date())).json")
+            var err: NSError?
+            NSFileCoordinator().coordinate(writingItemAt: url, options: .forReplacing, error: &err) { u in try? json.write(to: u) }
+            let fm = FileManager.default
+            if let files = try? fm.contentsOfDirectory(at: dir, includingPropertiesForKeys: nil).filter({ $0.lastPathComponent.hasPrefix("Spend-") }).sorted(by: { $0.lastPathComponent > $1.lastPathComponent }), files.count > 7 {
+                for old in files.dropFirst(7) { try? fm.removeItem(at: old) }
+            }
+            DispatchQueue.main.async { store.updateSettings { $0.lastBackup = Date() } }
+        }
+    }
+}
+
+// MARK: - Хотелки
+
+enum WishImages {
+    static var dir: URL? {
+        guard let c = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: SharedStore.appGroup) else { return nil }
+        let d = c.appendingPathComponent("wishes", isDirectory: true)
+        try? FileManager.default.createDirectory(at: d, withIntermediateDirectories: true)
+        return d
+    }
+    static func url(_ name: String) -> URL? { dir?.appendingPathComponent(name) }
+    static func image(_ name: String?) -> UIImage? { name.flatMap(url).flatMap { UIImage(contentsOfFile: $0.path) } }
+
+    static func save(_ img: UIImage) -> String? {
+        let name = UUID().uuidString + ".png"
+        guard let url = url(name), let data = img.pngData() else { return nil }
+        try? data.write(to: url)
+        return name
+    }
+
+    /// Вырезает главный объект с фото (iOS 17+). Если не вышло — исходное фото.
+    static func cutout(_ img: UIImage) async -> UIImage {
+        guard let cg = img.normalized().cgImage else { return img }
+        return await Task.detached(priority: .userInitiated) {
+            let req = VNGenerateForegroundInstanceMaskRequest()
+            let handler = VNImageRequestHandler(cgImage: cg)
+            guard (try? handler.perform([req])) != nil, let obs = req.results?.first,
+                  let buf = try? obs.generateMaskedImage(ofInstances: obs.allInstances, from: handler, croppedToInstancesExtent: true) else { return img }
+            let ci = CIImage(cvPixelBuffer: buf)
+            guard let out = CIContext().createCGImage(ci, from: ci.extent) else { return img }
+            return UIImage(cgImage: out)
+        }.value
+    }
+}
+
+extension UIImage {
+    /// Поворачивает пиксели по ориентации и уменьшает до 1200 px.
+    func normalized(maxSide: CGFloat = 1200) -> UIImage {
+        let scale = min(1, maxSide / max(size.width, size.height))
+        let target = CGSize(width: size.width * scale, height: size.height * scale)
+        let r = UIGraphicsImageRenderer(size: target)
+        return r.image { _ in draw(in: CGRect(origin: .zero, size: target)) }
+    }
+}
+
+struct WishlistView: View {
+    @Environment(SpendStore.self) private var store
+    @State private var editing: Wish?
+    @State private var adding = false
+
+    var body: some View {
+        let d = store.data
+        let open = d.wishes.filter { !$0.bought }, bought = d.wishes.filter(\.bought)
+        ScrollView {
+            VStack(alignment: .leading, spacing: 14) {
+                if d.wishes.isEmpty {
+                    VStack(spacing: 10) {
+                        Image(systemName: "gift.fill").font(.system(size: 40)).foregroundStyle(Palette.coral)
+                        Text(String(localized: "Список хотелок")).font(.title3.weight(.bold))
+                        Text(String(localized: "Добавьте то, что хочется купить: фото, цену и ссылку. Spend покажет, сколько часов работы это стоит, и вырежет фон с фото."))
+                            .font(.subheadline).foregroundStyle(Palette.muted).multilineTextAlignment(.center)
+                    }
+                    .frame(maxWidth: .infinity).padding(.vertical, 40)
+                }
+                if !open.isEmpty {
+                    let total = open.reduce(0) { $0 + d.convert($1.price, from: $1.currency, to: d.base) }
+                    HStack {
+                        Text(String(localized: "Всего хочется")).foregroundStyle(Palette.muted)
+                        Spacer()
+                        Text(Money.short(total, d.base)).font(.system(.headline, design: .rounded)).moneyPrivacy(store.hide)
+                    }
+                    .card()
+                    LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)], spacing: 12) {
+                        ForEach(open) { w in Button { editing = w } label: { WishCard(wish: w) }.buttonStyle(.plain) }
+                    }
+                }
+                if !bought.isEmpty {
+                    Text(String(localized: "Куплено")).font(.headline).padding(.top, 6)
+                    LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)], spacing: 12) {
+                        ForEach(bought) { w in Button { editing = w } label: { WishCard(wish: w).opacity(0.55) }.buttonStyle(.plain) }
+                    }
+                }
+            }
+            .padding(.horizontal, 16).padding(.bottom, 30)
+        }
+        .navigationTitle(String(localized: "Хотелки"))
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar { ToolbarItem(placement: .primaryAction) { Button { adding = true } label: { Image(systemName: "plus") } } }
+        .sheet(isPresented: $adding) { WishEditor(wish: nil).environment(store) }
+        .sheet(item: $editing) { w in WishEditor(wish: w).environment(store) }
+    }
+}
+
+struct WishCard: View {
+    @Environment(SpendStore.self) private var store
+    let wish: Wish
+
+    var body: some View {
+        let d = store.data
+        VStack(alignment: .leading, spacing: 8) {
+            ZStack {
+                RoundedRectangle(cornerRadius: 18, style: .continuous)
+                    .fill(RadialGradient(colors: [Palette.coral.opacity(0.35), Palette.card], center: .center, startRadius: 4, endRadius: 90))
+                if let img = WishImages.image(wish.image) {
+                    Image(uiImage: img).resizable().scaledToFit().padding(10)
+                        .shadow(color: .black.opacity(0.4), radius: 10, y: 6)
+                } else {
+                    Image(systemName: "gift.fill").font(.system(size: 34)).foregroundStyle(Palette.coral)
+                }
+            }
+            .frame(height: 130)
+            Text(wish.name).font(.subheadline.weight(.semibold)).lineLimit(2)
+            Text(Money.format(wish.price, wish.currency)).font(.system(.headline, design: .rounded)).moneyPrivacy(store.hide)
+            if let h = d.workHours(wish.price, wish.currency) {
+                Text(h).font(.caption.weight(.semibold)).foregroundStyle(Palette.amber)
+            }
+        }
+        .padding(10)
+        .background(RoundedRectangle(cornerRadius: 22, style: .continuous).fill(Palette.card))
+    }
+}
+
+struct WishEditor: View {
+    @Environment(SpendStore.self) private var store
+    @Environment(\.dismiss) private var dismiss
+    let wish: Wish?
+
+    @State private var name = ""
+    @State private var price: Double?
+    @State private var currency = ""
+    @State private var link = ""
+    @State private var image: String?
+    @State private var pick: PhotosPickerItem?
+    @State private var working = false
+
+    var body: some View {
+        let d = store.data
+        NavigationStack {
+            SpendForm {
+                Section {
+                    PhotosPicker(selection: $pick, matching: .images) {
+                        ZStack {
+                            RoundedRectangle(cornerRadius: 18, style: .continuous).fill(Color.white.opacity(0.05))
+                            if working {
+                                ProgressView(String(localized: "Вырезаю фон…"))
+                            } else if let img = WishImages.image(image) {
+                                Image(uiImage: img).resizable().scaledToFit().padding(12)
+                            } else {
+                                Label(String(localized: "Добавить фото"), systemImage: "photo.badge.plus").foregroundStyle(Palette.accent)
+                            }
+                        }
+                        .frame(height: 180)
+                    }
+                    .buttonStyle(.plain)
+                }
+                Section {
+                    TextField(String(localized: "Что хочется"), text: $name)
+                    HStack {
+                        AmountField(placeholder: String(localized: "Цена"), value: $price, currency: currency)
+                        Picker("", selection: $currency) {
+                            ForEach(Array(Set([d.base, currency] + d.accounts.map(\.currency))).filter { !$0.isEmpty }.sorted(), id: \.self) { Text($0).tag($0) }
+                        }
+                        .labelsHidden().fixedSize()
+                    }
+                    TextField(String(localized: "Ссылка"), text: $link).keyboardType(.URL).textInputAutocapitalization(.never)
+                } footer: {
+                    if let p = price, let h = d.workHours(p, currency) { Text(h) }
+                }
+                if let wish {
+                    Section {
+                        Button(wish.bought ? String(localized: "Вернуть в хотелки") : String(localized: "Куплено!")) {
+                            store.change { dd in if let i = dd.wishes.firstIndex(where: { $0.id == wish.id }) { dd.wishes[i].bought.toggle() } }
+                            dismiss()
+                        }
+                        if let u = URL(string: wish.link), !wish.link.isEmpty { Link(String(localized: "Открыть ссылку"), destination: u) }
+                        Button(String(localized: "Удалить"), role: .destructive) {
+                            store.change { $0.wishes.removeAll { $0.id == wish.id } }
+                            dismiss()
+                        }
+                    }
+                }
+            }
+            .navigationTitle(wish == nil ? String(localized: "Новая хотелка") : String(localized: "Хотелка"))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button(String(localized: "Отмена")) { dismiss() } }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button(String(localized: "Готово")) { save() }.disabled(name.trimmingCharacters(in: .whitespaces).isEmpty || (price ?? 0) <= 0)
+                }
+            }
+            .onAppear {
+                name = wish?.name ?? ""; price = wish?.price; currency = wish?.currency ?? d.base
+                link = wish?.link ?? ""; image = wish?.image
+            }
+            .onChange(of: pick) { _, item in
+                guard let item else { return }
+                working = true
+                Task {
+                    if let data = try? await item.loadTransferable(type: Data.self), let ui = UIImage(data: data) {
+                        let cut = await WishImages.cutout(ui)
+                        image = WishImages.save(cut)
+                    }
+                    working = false
+                }
+            }
+        }
+    }
+
+    private func save() {
+        guard let p = price else { return }
+        store.change { d in
+            if let wish, let i = d.wishes.firstIndex(where: { $0.id == wish.id }) {
+                d.wishes[i].name = name; d.wishes[i].price = p; d.wishes[i].currency = currency
+                d.wishes[i].link = link; d.wishes[i].image = image
+            } else {
+                d.wishes.append(Wish(name: name, price: p, currency: currency, image: image, link: link))
+            }
+        }
+        dismiss()
+    }
+}

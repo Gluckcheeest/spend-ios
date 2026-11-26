@@ -384,7 +384,7 @@ struct CelebrationView: View {
             .opacity(appear ? 1 : 0)
         }
         .onAppear { withAnimation(.spring(duration: 0.8, bounce: 0.4)) { appear = true } }
-        .sensoryFeedback(.success, trigger: appear)
+        .haptic(.success, trigger: appear)
     }
 }
 

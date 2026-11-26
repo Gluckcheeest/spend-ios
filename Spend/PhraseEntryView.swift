@@ -126,7 +126,7 @@ struct PhraseEntryView: View {
             .task(id: text) { await refine(d) }
         }
         .overlay { EdgeGlow(active: voice.isRecording, level: voice.level) }
-        .sensoryFeedback(.start, trigger: voice.isRecording)
+        .haptic(.start, trigger: voice.isRecording)
     }
 
     /// Через паузу в наборе отдаём фразу нейросети на iPhone.

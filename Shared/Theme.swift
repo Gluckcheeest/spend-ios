@@ -62,7 +62,7 @@ enum Money {
 
     /// «1 234,56 €»
     static func format(_ value: Double, _ code: String) -> String {
-        formatter(code, fraction: 2).string(from: NSNumber(value: value)) ?? "\(value) \(code)"
+        formatter(code, fraction: Prefs.roundTotals ? 0 : 2).string(from: NSNumber(value: value)) ?? "\(value) \(code)"
     }
 
     /// «1 235 €» — без копеек, для графиков и плиток.
@@ -167,6 +167,30 @@ extension String {
 
 /// Склонение: plural(5, "день", "дня", "дней").
 /// Календарь приложения: учитывает выбранный первый день недели.
+/// Быстрые флаги из настроек для мест, где нет доступа к хранилищу (форматирование, вибро).
+enum Prefs {
+    nonisolated(unsafe) static var haptics = true
+    nonisolated(unsafe) static var voiceLanguage: String? = nil
+    nonisolated(unsafe) static var roundTotals = UserDefaults(suiteName: SharedStore.appGroup)?.bool(forKey: "roundTotals") ?? false
+
+    static func sync(_ s: AppSettings) {
+        haptics = s.haptics
+        voiceLanguage = s.voiceLanguage
+        if roundTotals != s.roundTotals {
+            roundTotals = s.roundTotals
+            UserDefaults(suiteName: SharedStore.appGroup)?.set(s.roundTotals, forKey: "roundTotals")
+        }
+        if Cal.firstWeekday != s.firstWeekday { Cal.firstWeekday = s.firstWeekday }
+    }
+}
+
+extension View {
+    /// Вибро, которое можно выключить в настройках.
+    func haptic<T: Equatable>(_ feedback: SensoryFeedback, trigger: T) -> some View {
+        sensoryFeedback(feedback, trigger: trigger) { _, _ in Prefs.haptics }
+    }
+}
+
 enum Cal {
     static var firstWeekday: Int = UserDefaults(suiteName: SharedStore.appGroup)?.integer(forKey: "firstWeekday") ?? 0 {
         didSet { UserDefaults(suiteName: SharedStore.appGroup)?.set(firstWeekday, forKey: "firstWeekday") }

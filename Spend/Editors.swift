@@ -53,7 +53,7 @@ struct SymbolGrid: View {
             }
         }
         .padding(.vertical, 6)
-        .sensoryFeedback(.selection, trigger: symbol)
+        .haptic(.selection, trigger: symbol)
     }
 }
 
@@ -72,7 +72,7 @@ struct SwatchRow: View {
             }
         }
         .padding(.vertical, 8)
-        .sensoryFeedback(.selection, trigger: hex)
+        .haptic(.selection, trigger: hex)
     }
 }
 

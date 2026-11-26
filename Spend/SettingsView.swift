@@ -57,6 +57,8 @@ struct SettingsView: View {
                 Toggle(isOn: Binding(get: { s.hideAmounts }, set: { v in store.updateSettings { $0.hideAmounts = v } })) {
                     row("eye.slash.fill", Palette.muted, String(localized: "Скрывать суммы"))
                 }
+                NavigationLink { HomeEditorView() } label: { row("square.grid.2x2.fill", Palette.accent, String(localized: "Карточки на главной")) }
+                NavigationLink { GeneralSettingsView() } label: { row("slider.horizontal.3", Palette.blue, String(localized: "Общие"), value: nil) }
                 AppIconPicker()
             } header: { Text(String(localized: "Вид")) } footer: {
                 Text(String(localized: "Суммы можно быстро скрыть и долгим нажатием на главную цифру — удобно в метро."))
@@ -67,8 +69,9 @@ struct SettingsView: View {
                 Toggle(isOn: Binding(get: { s.lockWithFaceID }, set: { v in toggleLock(v) })) {
                     row("faceid", Palette.blue, String(localized: "Вход по Face ID"))
                 }
-                Toggle(isOn: Binding(get: { s.dailyReminder }, set: { v in toggleReminder(v) })) {
-                    row("bell.badge.fill", Palette.coral, String(localized: "Напоминание в 21:00"))
+                NavigationLink { ReminderSettingsView() } label: {
+                    row("bell.badge.fill", Palette.coral, String(localized: "Напоминание"),
+                        value: s.dailyReminder ? String(format: "%02d:%02d", s.reminderHour, s.reminderMinute) : String(localized: "выкл."))
                 }
                 Toggle(isOn: Binding(get: { s.paymentReminders }, set: { v in togglePayments(v) })) {
                     row("calendar.badge.clock", Color(hex: 0x818CF8), String(localized: "Напоминать о платежах"))
@@ -93,8 +96,17 @@ struct SettingsView: View {
                     ShareLink(item: backupURL) { row("externaldrive.fill", Palette.violet, String(localized: "Резервная копия")) }
                 }
                 Button { importMode = .backup; importing = true } label: { row("arrow.counterclockwise.circle.fill", Palette.amber, String(localized: "Восстановить из копии")) }
+                Toggle(isOn: Binding(get: { s.autoBackup }, set: { v in store.updateSettings { $0.autoBackup = v }; if v { AutoBackup.runIfNeeded(store, force: true) } })) {
+                    row("icloud.fill", Color(hex: 0x38BDF8), String(localized: "Автокопия в iCloud Drive"))
+                }
+                if s.autoBackup {
+                    Button { AutoBackup.runIfNeeded(store, force: true) } label: {
+                        row("arrow.clockwise.icloud.fill", Color(hex: 0x38BDF8), String(localized: "Сохранить копию сейчас"),
+                            value: s.lastBackup.map { DayFormat.chip($0) } ?? String(localized: "ещё не было"))
+                    }
+                }
             } header: { Text(String(localized: "Данные")) } footer: {
-                Text(String(localized: "Все данные хранятся только на этом iPhone и в его резервной копии iCloud. Spend не отправляет ваши траты на серверы."))
+                Text(String(localized: "Все данные хранятся только на этом iPhone. Раз в сутки Spend кладёт копию в папку «Spend» в iCloud Drive (хранятся 7 последних) — из неё можно восстановиться на новом телефоне. Spend не отправляет ваши траты на свои серверы."))
             }
             .listRowBackground(Palette.card)
 
@@ -257,21 +269,24 @@ struct SettingsView: View {
 enum Reminder {
     static let id = "spend.daily"
 
-    /// Ставит напоминание на 21:00 ближайших 7 дней, пропуская дни, когда уже что-то записано.
+    /// Ставит напоминание на ближайшие 7 дней в выбранные дни и время, пропуская дни, когда уже что-то записано.
     static func schedule(_ d: AppData) {
         let center = UNUserNotificationCenter.current()
         center.removePendingNotificationRequests(withIdentifiers: (0..<7).map { "\(id).\($0)" })
         schedulePayments(d)
-        guard d.settings.dailyReminder else { return }
+        let s = d.settings
+        guard s.dailyReminder else { return }
         let cal = Cal.current
         for i in 0..<7 {
             guard let day = cal.date(byAdding: .day, value: i, to: cal.startOfDay(for: Date())),
-                  let fire = cal.date(bySettingHour: 21, minute: 0, second: 0, of: day), fire > Date() else { continue }
+                  s.reminderDays.contains(cal.component(.weekday, from: day)),
+                  let fire = cal.date(bySettingHour: s.reminderHour, minute: s.reminderMinute, second: 0, of: day), fire > Date() else { continue }
             let hasEntries = d.txns.contains { cal.isDate($0.createdAt, inSameDayAs: day) }
             if hasEntries { continue }
             let content = UNMutableNotificationContent()
             content.title = "Spend"
-            content.body = [String(localized: "Как прошёл день? Запишите траты — это 10 секунд."), String(localized: "Не забудьте записать сегодняшние траты 💸"), String(localized: "Пара касаний — и день учтён.")][i % 3]
+            let custom = s.reminderText.trimmingCharacters(in: .whitespacesAndNewlines)
+            content.body = custom.isEmpty ? [String(localized: "Как прошёл день? Запишите траты — это 10 секунд."), String(localized: "Не забудьте записать сегодняшние траты 💸"), String(localized: "Пара касаний — и день учтён.")][i % 3] : custom
             content.sound = .default
             let comps = cal.dateComponents([.year, .month, .day, .hour, .minute], from: fire)
             let req = UNNotificationRequest(identifier: "\(id).\(i)", content: content, trigger: UNCalendarNotificationTrigger(dateMatching: comps, repeats: false))

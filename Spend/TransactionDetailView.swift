@@ -70,6 +70,10 @@ struct TransactionDetailView: View {
                     }
                     row("building.columns.fill", t.kind == .transfer ? String(localized: "Откуда") : String(localized: "Счёт"), d.account(t.accountID)?.name ?? "—")
                     if t.kind == .transfer { row("arrow.right.circle.fill", String(localized: "Куда"), d.account(t.toAccountID)?.name ?? "—") }
+                    if t.kind == .transfer, let to = d.account(t.toAccountID), to.currency != t.currency {
+                        let got = t.toAmount ?? d.convert(t.amount, from: t.currency, to: to.currency)
+                        row("arrow.left.arrow.right.circle.fill", String(localized: "Зачислено"), "\(Money.format(got, to.currency)) · 1 \(t.currency) = \(String(format: "%.4f", got / max(t.amount, 0.0001)).replacingOccurrences(of: ".", with: AppLocale.decimalSeparator)) \(to.currency)")
+                    }
                     if let c = d.category(t.categoryID), let p = c.parentID.flatMap({ d.category($0) }) {
                         row("folder.fill", String(localized: "Группа"), p.name)
                     }

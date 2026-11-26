@@ -16,6 +16,10 @@ struct EntrySheet: View {
     @State private var merchant = ""
     @State private var tags: [String] = []
     @State private var date = Date()
+    /// Сумма зачисления при переводе между валютами; nil — по курсу.
+    @State private var toAmount: Double?
+    @State private var editingToAmount = false
+    @State private var toAmountText = ""
 
     @State private var sheet: SubSheet?
     @State private var keyTick = 0
@@ -75,8 +79,8 @@ struct EntrySheet: View {
                 .environment(store)
                 .presentationCornerRadius(32)
         }
-        .sensoryFeedback(.impact(weight: .light, intensity: 0.6), trigger: keyTick)
-        .sensoryFeedback(.error, trigger: errorTick)
+        .haptic(.impact(weight: .light, intensity: 0.6), trigger: keyTick)
+        .haptic(.error, trigger: errorTick)
         .onAppear(perform: setup)
     }
 
@@ -92,6 +96,7 @@ struct EntrySheet: View {
             currency = t.currency
             accountID = t.accountID
             toAccountID = t.toAccountID
+            toAmount = t.toAmount
             categoryID = t.categoryID
             note = t.note
             merchant = t.merchant
@@ -177,12 +182,40 @@ struct EntrySheet: View {
             .lineLimit(1)
             .minimumScaleFactor(0.4)
             .modifier(Shake(animatableData: CGFloat(errorTick)))
-            if currency != d.base, value > 0 {
+            if kind == .transfer, let to = d.account(toAccountID), to.currency != currency, value > 0 {
+                let received = toAmount ?? d.convert(value, from: currency, to: to.currency)
+                Button {
+                    toAmountText = Calc.string(received).replacingOccurrences(of: ".", with: AppLocale.decimalSeparator)
+                    editingToAmount = true
+                } label: {
+                    HStack(spacing: 6) {
+                        Image(systemName: "arrow.right")
+                        Text(Money.format(received, to.currency))
+                        Text(toAmount == nil ? String(localized: "по курсу") : String(localized: "вручную"))
+                            .font(.caption.weight(.semibold))
+                            .padding(.horizontal, 8).padding(.vertical, 3)
+                            .background(Capsule().fill(Color.white.opacity(0.08)))
+                        Image(systemName: "pencil").font(.caption)
+                    }
+                    .font(.subheadline.weight(.semibold)).foregroundStyle(Palette.blue)
+                }
+                .buttonStyle(.plain)
+                .accessibilityHint(String(localized: "Изменить сумму зачисления"))
+            } else if currency != d.base, value > 0 {
                 Text("≈ " + Money.format(d.convert(value, from: currency, to: d.base), d.base))
                     .font(.subheadline).foregroundStyle(Palette.muted)
             }
         }
         .frame(maxWidth: .infinity)
+        .alert(String(localized: "Сколько пришло"), isPresented: $editingToAmount) {
+            TextField(String(localized: "Сумма"), text: $toAmountText).keyboardType(.decimalPad)
+            Button(String(localized: "По курсу")) { toAmount = nil }
+            Button(String(localized: "Готово")) {
+                toAmount = Double(toAmountText.replacingOccurrences(of: ",", with: ".").replacingOccurrences(of: " ", with: ""))
+            }
+        } message: {
+            Text(String(localized: "Банк мог списать комиссию или дать свой курс — укажите точную сумму зачисления."))
+        }
     }
 
     // MARK: Счёт
@@ -278,7 +311,7 @@ struct EntrySheet: View {
         Grid(horizontalSpacing: 10, verticalSpacing: 10) {
             GridRow { key("7"); key("8"); key("9"); key("⌫", symbol: "delete.left") }
             GridRow { key("4"); key("5"); key("6"); key("C", color: Palette.amber) }
-            GridRow { key("1"); key("2"); key("3"); key("±", label: "+/−") }
+            GridRow { key("1"); key("2"); key("3"); key("±", label: "+−×÷") }
             GridRow {
                 key("0")
                 key(".", label: AppLocale.decimalSeparator)
@@ -291,7 +324,7 @@ struct EntrySheet: View {
         Button { press(k) } label: {
             Group {
                 if let symbol { Image(systemName: symbol).font(.system(size: 24, weight: .semibold)) }
-                else { Text(label ?? k).font(.system(size: 30, weight: .medium, design: .rounded)) }
+                else { Text(label ?? k).font(.system(size: 30, weight: .medium, design: .rounded)).lineLimit(1).minimumScaleFactor(0.5) }
             }
             .foregroundStyle(color)
             .frame(maxWidth: .infinity)
@@ -382,6 +415,11 @@ struct EntrySheet: View {
         t.currency = currency
         t.accountID = accountID
         t.toAccountID = kind == .transfer ? toAccountID : nil
+        if kind == .transfer, let to = d.account(toAccountID), to.currency != currency {
+            t.toAmount = toAmount ?? d.convert(value, from: currency, to: to.currency)
+        } else {
+            t.toAmount = nil
+        }
         var cat = kind == .transfer ? nil : categoryID
         if cat == nil, kind != .transfer {
             let hint = merchant.isEmpty ? note : merchant
@@ -424,7 +462,8 @@ struct EntrySheet: View {
 // MARK: - Калькулятор
 
 enum Calc {
-    static let ops: Set<Character> = ["+", "−"]
+    static let ops: Set<Character> = ["+", "−", "×", "÷"]
+    static let cycle: [Character] = ["+", "−", "×", "÷"]
 
     static func hasOperator(_ s: String) -> Bool { s.dropFirst().contains { ops.contains($0) } }
 
@@ -445,7 +484,8 @@ enum Calc {
             guard let last = s.last else { return s }
             if ops.contains(last) {
                 s.removeLast()
-                s.append(last == "+" ? "−" : "+")
+                let i = cycle.firstIndex(of: last) ?? 0
+                s.append(cycle[(i + 1) % cycle.count])
             } else {
                 if last == "." { s.removeLast() }
                 s.append("+")
@@ -466,23 +506,36 @@ enum Calc {
         }
     }
 
+    /// Сначала × и ÷, потом + и −. Деление на ноль даёт 0.
     static func evaluate(_ s: String) -> Double {
-        var total = 0.0
+        var terms: [Double] = []
+        var signs: [Double] = []
+        var term: Double? = nil
+        var pendingMul: Character? = nil
         var sign = 1.0
         var current = ""
-        func flush() {
-            if let v = Double(current) { total += sign * v }
-            current = ""
+        func number() -> Double? { defer { current = "" }; return Double(current) }
+        func apply(_ v: Double) {
+            if let t = term, let op = pendingMul { term = op == "×" ? t * v : (v == 0 ? 0 : t / v) }
+            else { term = v }
+            pendingMul = nil
+        }
+        func closeTerm() {
+            if let t = term { terms.append(t); signs.append(sign) }
+            term = nil
         }
         for ch in s {
             if ops.contains(ch) {
-                flush()
-                sign = ch == "+" ? 1 : -1
+                if let v = number() { apply(v) }
+                if ch == "×" || ch == "÷" { pendingMul = ch }
+                else { closeTerm(); sign = ch == "+" ? 1 : -1 }
             } else {
                 current.append(ch)
             }
         }
-        flush()
+        if let v = number() { apply(v) }
+        closeTerm()
+        let total = zip(terms, signs).reduce(0) { $0 + $1.0 * $1.1 }
         return (total * 100).rounded() / 100
     }
 
