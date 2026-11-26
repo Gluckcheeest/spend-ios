@@ -39,6 +39,11 @@ enum Money {
     private static var cache: [String: NumberFormatter] = [:]
     private static let lock = NSLock()
 
+    private static let knownSymbols: [String: String] = [
+        "EUR": "€", "USD": "$", "GBP": "£", "UAH": "₴", "KZT": "₸", "RUB": "₽", "PLN": "zł", "RON": "lei",
+        "JPY": "¥", "CNY": "¥", "TRY": "₺", "ILS": "₪", "INR": "₹", "KRW": "₩", "CHF": "CHF", "GEL": "₾",
+    ]
+
     private static func formatter(_ code: String, fraction: Int) -> NumberFormatter {
         let key = "\(code)-\(fraction)"
         lock.lock(); defer { lock.unlock() }
@@ -47,6 +52,8 @@ enum Money {
         f.numberStyle = .currency
         f.locale = AppLocale.locale
         f.currencyCode = code
+        // Некоторые локали показывают чужие валюты кодом («EUR») — подставляем привычный знак.
+        if f.currencySymbol == code, let sym = knownSymbols[code] { f.currencySymbol = sym }
         f.minimumFractionDigits = fraction
         f.maximumFractionDigits = fraction
         cache[key] = f
