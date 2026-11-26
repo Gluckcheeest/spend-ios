@@ -22,6 +22,7 @@ targets:
     sources:
       - path: Spend
       - path: Shared
+      - path: Receipt
     scheme:
       testTargets:
         - SpendTests
@@ -56,6 +57,7 @@ targets:
         ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
     dependencies:
       - target: SpendWidget
+      - target: SpendShare
 
   SpendWidget:
     type: app-extension
@@ -78,6 +80,35 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.gluckcheeest.spend.widget
+
+  SpendShare:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: SpendShare
+      - path: Shared
+      - path: Receipt
+    entitlements:
+      path: SpendShare/SpendShare.entitlements
+      properties:
+        com.apple.security.application-groups:
+          - group.com.gluckcheeest.spend
+    info:
+      path: SpendShare/Info.plist
+      properties:
+        CFBundleDisplayName: Spend
+        ITSAppUsesNonExemptEncryption: false
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.share-services
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).ShareViewController
+          NSExtensionAttributes:
+            NSExtensionActivationRule:
+              NSExtensionActivationSupportsImageWithMaxCount: 1
+              NSExtensionActivationSupportsFileWithMaxCount: 1
+              NSExtensionActivationSupportsText: true
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.gluckcheeest.spend.share
 
   SpendTests:
     type: bundle.unit-test
