@@ -356,14 +356,17 @@ private struct MarqueeRow: View {
         TimelineView(.animation(paused: paused)) { ctx in
             let t = ctx.date.timeIntervalSinceReferenceDate * abs(speed)
             let x = width > 0 ? CGFloat(t.truncatingRemainder(dividingBy: Double(width))) : 0
-            HStack(spacing: 0) {
-                strip.onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
-                strip
-                strip
-            }
-            .fixedSize()
-            .offset(x: speed > 0 ? -x : x - width)
-            .frame(maxWidth: .infinity, alignment: .leading)
+            // Лента в overlay — её ширина не раздувает экран.
+            Color.clear
+                .overlay(alignment: .leading) {
+                    HStack(spacing: 0) {
+                        strip.onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
+                        strip
+                        strip
+                    }
+                    .fixedSize()
+                    .offset(x: speed > 0 ? -x : x - width)
+                }
         }
         .frame(height: 40)
         .clipped()
