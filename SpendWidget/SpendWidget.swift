@@ -1,3 +1,4 @@
+import ActivityKit
 import AppIntents
 import SwiftUI
 import WidgetKit
@@ -13,6 +14,7 @@ struct SpendWidgetBundle: WidgetBundle {
         AddControl()
         VoiceControl()
         ScanControl()
+        ShoppingLiveActivity()
     }
 }
 
@@ -545,5 +547,53 @@ struct ScanControl: ControlWidget {
         }
         .displayName("Скан чека")
         .description("Открывает камеру для чека.")
+    }
+}
+
+// MARK: - Живая активность «Поход в магазин»
+
+struct ShoppingLiveActivity: Widget {
+    var body: some WidgetConfiguration {
+        ActivityConfiguration(for: ShoppingActivityAttributes.self) { ctx in
+            let s = ctx.state
+            HStack(spacing: 14) {
+                Image(systemName: "cart.fill").font(.title2).foregroundStyle(Palette.accent)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(ctx.attributes.merchant.isEmpty ? String(localized: "В корзине") : ctx.attributes.merchant).font(.caption).foregroundStyle(.secondary)
+                    Text(Money.format(s.total, ctx.attributes.currency)).font(.system(.title, design: .rounded).weight(.bold))
+                }
+                Spacer()
+                if let l = s.limit, l > 0 {
+                    VStack(alignment: .trailing, spacing: 2) {
+                        Text(l - s.total >= 0 ? String(localized: "До лимита") : String(localized: "Сверх лимита")).font(.caption2).foregroundStyle(.secondary)
+                        Text(Money.format(abs(l - s.total), ctx.attributes.currency)).font(.headline)
+                            .foregroundStyle(l - s.total >= 0 ? Palette.accent : Palette.coral)
+                    }
+                }
+            }
+            .padding(16)
+            .activityBackgroundTint(Color.black.opacity(0.85))
+            .foregroundStyle(.white)
+        } dynamicIsland: { ctx in
+            DynamicIsland {
+                DynamicIslandExpandedRegion(.leading) {
+                    Label("\(ctx.state.count)", systemImage: "cart.fill").foregroundStyle(Palette.accent)
+                }
+                DynamicIslandExpandedRegion(.trailing) {
+                    Text(Money.format(ctx.state.total, ctx.attributes.currency)).font(.headline)
+                }
+                DynamicIslandExpandedRegion(.bottom) {
+                    if let l = ctx.state.limit, l > 0 {
+                        ProgressView(value: min(ctx.state.total, l), total: l).tint(ctx.state.total > l ? Palette.coral : Palette.accent)
+                    }
+                }
+            } compactLeading: {
+                Image(systemName: "cart.fill").foregroundStyle(Palette.accent)
+            } compactTrailing: {
+                Text(Money.short(ctx.state.total, ctx.attributes.currency)).font(.caption.weight(.semibold))
+            } minimal: {
+                Image(systemName: "cart.fill").foregroundStyle(Palette.accent)
+            }
+        }
     }
 }

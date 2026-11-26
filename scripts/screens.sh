@@ -21,7 +21,7 @@ echo "Simulator: $UDID"
 xcrun simctl boot "$UDID" || true
 xcrun simctl bootstatus "$UDID" -b
 
-xcodebuild -project Spend.xcodeproj -scheme Spend -sdk iphonesimulator -destination "id=$UDID" \
+xcodebuild -project Spend.xcodeproj -scheme Spend -destination "id=$UDID" \
   -derivedDataPath dd CODE_SIGNING_ALLOWED=NO build -quiet
 APP=$(find dd/Build/Products -maxdepth 2 -name "Spend.app" | head -1)
 xcrun simctl install "$UDID" "$APP"

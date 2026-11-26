@@ -21,6 +21,7 @@ final class SpendStore {
         data = SharedStore.load()
         Palette.setAccent(data.settings.accentHex)
         Prefs.sync(data.settings)
+        WatchBridge.shared.start(self)
     }
 
     var settings: AppSettings { data.settings }
@@ -40,6 +41,7 @@ final class SpendStore {
         }
         Prefs.sync(data.settings)
         CloudSync.push(data)
+        WatchBridge.shared.push(data)
     }
 
     /// Подтянуть изменения с другого своего устройства.

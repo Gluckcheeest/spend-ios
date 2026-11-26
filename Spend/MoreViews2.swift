@@ -988,6 +988,9 @@ struct ShoppingView: View {
             }
             .padding(.horizontal, 16).padding(.bottom, 30)
         }
+        .onChange(of: items) { _, list in
+            LiveShopping.update(total: total, count: list.reduce(0) { $0 + $1.qty }, limit: limit, merchant: merchant, currency: store.data.base)
+        }
         .navigationTitle(String(localized: "Поход в магазин"))
         .navigationBarTitleDisplayMode(.inline)
         .fullScreenCover(isPresented: $scanning) {
@@ -1022,6 +1025,7 @@ struct ShoppingView: View {
         t.categoryID = (merchant.isEmpty ? nil : d.rule(for: merchant)?.categoryID ?? d.matchCategory(merchant)?.id) ?? "food"
         store.save(t, isNew: true)
         ShopTrip.add(ShopTrip(date: Date(), merchant: merchant, items: items))
+        LiveShopping.end()
         store.updateSettings { $0.shoppingBudget = limit }
         store.show(String(localized: "Покупка записана"))
         items = []

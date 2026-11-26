@@ -62,7 +62,7 @@ targets:
             NSUbiquitousContainerName: Spend
             NSUbiquitousContainerSupportedFolderLevels: Any
         ITSAppUsesNonExemptEncryption: false
-        NSSupportsLiveActivities: false
+        NSSupportsLiveActivities: true
         UISupportedInterfaceOrientations:
           - UIInterfaceOrientationPortrait
         CFBundleURLTypes:
@@ -79,6 +79,7 @@ targets:
     dependencies:
       - target: SpendWidget
       - target: SpendShare
+      - target: SpendWatch
 
   SpendWidget:
     type: app-extension
@@ -130,6 +131,25 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.gluckcheeest.spend.share
+
+  SpendWatch:
+    type: application
+    platform: watchOS
+    deploymentTarget: "10.0"
+    sources:
+      - path: SpendWatch
+      - path: Shared/Localizable.xcstrings
+    info:
+      path: SpendWatch/Info.plist
+      properties:
+        CFBundleDisplayName: Spend
+        WKApplication: true
+        WKCompanionAppBundleIdentifier: com.gluckcheeest.spend
+        ITSAppUsesNonExemptEncryption: false
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.gluckcheeest.spend.watchkitapp
+        TARGETED_DEVICE_FAMILY: "4"
 
   SpendTests:
     type: bundle.unit-test

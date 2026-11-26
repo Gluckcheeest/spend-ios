@@ -43,7 +43,6 @@ jobs:
           xcodebuild \
             -project Spend.xcodeproj \
             -scheme Spend \
-            -sdk iphonesimulator \
             -destination 'generic/platform=iOS Simulator' \
             CODE_SIGNING_ALLOWED=NO \
             build 2>&1 | tee build.log | grep -E "error:|warning: .*Intent|BUILD (SUCCEEDED|FAILED)" || true
