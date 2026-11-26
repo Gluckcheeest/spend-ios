@@ -57,6 +57,7 @@ struct SettingsView: View {
                 Toggle(isOn: Binding(get: { s.hideAmounts }, set: { v in store.updateSettings { $0.hideAmounts = v } })) {
                     row("eye.slash.fill", Palette.muted, "Скрывать суммы")
                 }
+                AppIconPicker()
             } header: { Text("Вид") } footer: {
                 Text("Суммы можно быстро скрыть и долгим нажатием на главную цифру — удобно в метро.")
             }
@@ -295,5 +296,41 @@ enum Reminder {
 
     static func cancel() {
         UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: (0..<7).map { "\(id).\($0)" })
+    }
+}
+
+// MARK: - Альтернативные иконки
+
+struct AppIconPicker: View {
+    @State private var current = UIApplication.shared.alternateIconName
+    private let icons: [(String?, String, String)] = [
+        (nil, "Default", "Мята"), ("AppIcon-Light", "Light", "Светлая"), ("AppIcon-Coral", "Coral", "Коралл"), ("AppIcon-Mono", "Mono", "Моно"),
+    ]
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text("Иконка приложения")
+            HStack(spacing: 14) {
+                ForEach(icons.indices, id: \.self) { i in
+                    let icon = icons[i]
+                    Button {
+                        UIApplication.shared.setAlternateIconName(icon.0) { _ in
+                            DispatchQueue.main.async { current = UIApplication.shared.alternateIconName }
+                        }
+                    } label: {
+                        VStack(spacing: 6) {
+                            Image("IconPreview-\(icon.1)").resizable()
+                                .frame(width: 56, height: 56)
+                                .clipShape(RoundedRectangle(cornerRadius: 13, style: .continuous))
+                                .overlay(RoundedRectangle(cornerRadius: 15, style: .continuous)
+                                    .strokeBorder(current == icon.0 ? Palette.accent : .clear, lineWidth: 2.5).padding(-4))
+                            Text(icon.2).font(.caption2).foregroundStyle(current == icon.0 ? .white : Palette.muted)
+                        }
+                    }
+                    .buttonStyle(.borderless)
+                }
+            }
+        }
+        .padding(.vertical, 6)
     }
 }
