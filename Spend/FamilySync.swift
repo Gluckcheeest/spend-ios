@@ -40,7 +40,7 @@ final class FamilySync {
         _ = try await container.privateCloudDatabase.modifyRecordZones(saving: [zone], deleting: [])
         if let existing = try? await existingShare() { return existing }
         let share = CKShare(recordZoneID: zone.zoneID)
-        share[CKShare.SystemFieldsKey.title] = name as CKRecordValue
+        share[CKShare.SystemFieldKey.title] = name as CKRecordValue
         share.publicPermission = .none
         let result = try await container.privateCloudDatabase.modifyRecords(saving: [share], deleting: [])
         if case .success(let saved)? = result.saveResults[share.recordID], let s = saved as? CKShare { return s }
@@ -124,7 +124,7 @@ final class SpendSceneDelegate: NSObject, UIWindowSceneDelegate {
         Task { @MainActor in
             do {
                 try await FamilySync.shared.accept(metadata)
-                NotificationCenter.default.post(name: .familyJoined, object: metadata.share[CKShare.SystemFieldsKey.title] as? String)
+                NotificationCenter.default.post(name: .familyJoined, object: metadata.share[CKShare.SystemFieldKey.title] as? String)
             } catch {}
         }
     }
