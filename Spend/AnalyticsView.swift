@@ -697,6 +697,9 @@ struct CategoryTxnsView: View {
         .navigationTitle(d.category(categoryID)?.name ?? "")
         .navigationBarTitleDisplayMode(.inline)
     }
+}
+
+extension AnalyticsView {
 
     // MARK: Рекорды периода
 
@@ -751,6 +754,4 @@ struct CategoryTxnsView: View {
         for c in d.byCategory(.expense, in: interval).prefix(6) { lines.append("• \(c.category.name): \(Money.format(c.sum, d.base))") }
         return lines.joined(separator: "\n")
     }
-
 }
-
