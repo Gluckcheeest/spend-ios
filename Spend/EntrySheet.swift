@@ -58,7 +58,9 @@ struct EntrySheet: View {
         return true
     }
 
-    var body: some View {
+    var body: some View { entryBody.environment(\.colorScheme, .dark) }
+
+    @ViewBuilder private var entryBody: some View {
         let d = store.data
         ZStack {
             Palette.bg.ignoresSafeArea()

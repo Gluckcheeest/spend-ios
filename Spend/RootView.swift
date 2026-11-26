@@ -186,6 +186,7 @@ struct RootView: View {
     private func sheet(for r: Route) -> some View {
         switch r {
         case .entry(let c):
+            // Экран ввода всегда тёмный: калькулятор с цветным свечением так читается лучше.
             EntrySheet(config: c)
                 .presentationDetents([.large])
                 .presentationCornerRadius(36)
