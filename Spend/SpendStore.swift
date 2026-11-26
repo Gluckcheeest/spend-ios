@@ -188,6 +188,18 @@ final class SpendStore {
         change { n = $0.postDueRecurring() }
         if n > 0 { show(String(localized: "Записано платежей: \(n)"), symbol: "arrow.triangle.2.circlepath") }
     }
+
+    /// Подтянуть общие операции семьи из iCloud.
+    @MainActor
+    func refreshFamily() async {
+        guard data.family.enabled, let feed = try? await FamilySync.shared.fetch() else { return }
+        let myIDs = Set(data.txns.map(\.id))
+        change { d in
+            d.familyFeed = feed.filter { !myIDs.contains($0.id) }
+            d.family.lastSync = Date()
+        }
+    }
+
 }
 
 // MARK: - Окружение
@@ -200,16 +212,5 @@ extension EnvironmentValues {
     var hideAmounts: Bool {
         get { self[HideAmountsKey.self] }
         set { self[HideAmountsKey.self] = newValue }
-    }
-
-    /// Подтянуть общие операции семьи из iCloud.
-    @MainActor
-    func refreshFamily() async {
-        guard data.family.enabled, let feed = try? await FamilySync.shared.fetch() else { return }
-        let myIDs = Set(data.txns.map(\.id))
-        change { d in
-            d.familyFeed = feed.filter { !myIDs.contains($0.id) }
-            d.family.lastSync = Date()
-        }
     }
 }
