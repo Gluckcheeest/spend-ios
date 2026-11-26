@@ -97,6 +97,8 @@ struct RootView: View {
                 store.postDue()
                 if let p = PendingRoute.take() { open(p) }
                 Task { await store.refreshRates() }
+                if store.data.settings.saveLocation || store.data.activeTrip != nil { LocationOnce.shared.start() }
+                if store.data.family.enabled { Task { await store.refreshFamily() } }
             case .background:
                 if store.settings.lockWithFaceID { locked = true }
                 Reminder.schedule(store.data)

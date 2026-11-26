@@ -3,7 +3,8 @@ import SwiftUI
 /// Все разделы приложения — вместо таб-бара.
 enum HubPage: String, Hashable, CaseIterable, Identifiable {
     case transactions, analytics, budgets, recurring, goals, trackers, accounts, categories,
-         history, templates, rules, autoImport, siri, settings, currency, wishlist, reminders, general, homeEditor
+         history, templates, rules, autoImport, siri, settings, currency, wishlist, reminders, general, homeEditor,
+         shopping, trips, debts, merchants, bankImport, yearRecap, family
     var id: String { rawValue }
 
     var title: String {
@@ -27,6 +28,13 @@ enum HubPage: String, Hashable, CaseIterable, Identifiable {
         case .reminders: return String(localized: "Напоминания")
         case .general: return String(localized: "Общие")
         case .homeEditor: return String(localized: "Карточки на главной")
+        case .shopping: return String(localized: "Поход в магазин")
+        case .trips: return String(localized: "Поездки")
+        case .debts: return String(localized: "Долги")
+        case .merchants: return String(localized: "Магазины")
+        case .bankImport: return String(localized: "SMS банка")
+        case .yearRecap: return String(localized: "Итоги года")
+        case .family: return String(localized: "Семья")
         }
     }
 
@@ -51,6 +59,13 @@ enum HubPage: String, Hashable, CaseIterable, Identifiable {
         case .reminders: return "bell.badge.fill"
         case .general: return "slider.horizontal.3"
         case .homeEditor: return "square.grid.2x2.fill"
+        case .shopping: return "cart.fill"
+        case .trips: return "airplane"
+        case .debts: return "arrow.left.arrow.right.circle.fill"
+        case .merchants: return "storefront.fill"
+        case .bankImport: return "message.fill"
+        case .yearRecap: return "sparkles.rectangle.stack.fill"
+        case .family: return "person.2.fill"
         }
     }
 
@@ -75,6 +90,13 @@ enum HubPage: String, Hashable, CaseIterable, Identifiable {
         case .reminders: return Palette.coral
         case .general: return Palette.blue
         case .homeEditor: return Palette.accent
+        case .shopping: return Color(hex: 0x22C55E)
+        case .trips: return Color(hex: 0x38BDF8)
+        case .debts: return Palette.amber
+        case .merchants: return Palette.blue
+        case .bankImport: return Color(hex: 0x4ADE80)
+        case .yearRecap: return Color(hex: 0xF472B6)
+        case .family: return Palette.violet
         }
     }
 
@@ -99,6 +121,13 @@ enum HubPage: String, Hashable, CaseIterable, Identifiable {
         case .reminders: ReminderSettingsView()
         case .general: GeneralSettingsView()
         case .homeEditor: HomeEditorView()
+        case .shopping: ShoppingView()
+        case .trips: TripsView()
+        case .debts: DebtsView()
+        case .merchants: MerchantsView()
+        case .bankImport: BankImportView()
+        case .yearRecap: YearRecapView()
+        case .family: FamilyView()
         }
     }
 }
@@ -192,8 +221,9 @@ struct HubSheet: View {
                 squareTile(.categories)
                 squareTile(.accounts)
             }
-            listSection(String(localized: "Деньги"), [.transactions, .wishlist, .currency, .templates])
-            listSection(String(localized: "Автоматизация"), [.autoImport, .siri, .rules])
+            listSection(String(localized: "Деньги"), [.transactions, .shopping, .trips, .debts, .merchants, .wishlist, .currency, .templates])
+            listSection(String(localized: "Вместе"), [.family, .yearRecap])
+            listSection(String(localized: "Автоматизация"), [.autoImport, .bankImport, .siri, .rules])
             listSection(String(localized: "Ещё"), [.history, .settings])
             Text("Spend \(Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "")")
                 .font(.caption).foregroundStyle(Palette.faint).padding(.top, 8)

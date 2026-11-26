@@ -51,6 +51,7 @@ struct AnalyticsView: View {
                 if period == .month { cumulativeCard(d) }
                 donutCard(d)
                 insightsGrid(d)
+                flowCard(d)
                 if period == .month && isCurrent { forecastCard(d) }
                 scoreCard(d)
                 topMerchants(d)
@@ -502,27 +503,50 @@ struct AnalyticsView: View {
     // MARK: Где тратите чаще всего
 
     private func topMerchants(_ d: AppData) -> some View {
-        let list = d.items(in: interval, kind: .expense).filter { !$0.merchant.isEmpty }
-        let grouped = Dictionary(grouping: list) { $0.merchant.lowercased() }
-            .map { MerchantSum(name: $0.value.first?.merchant ?? $0.key, count: $0.value.count, sum: $0.value.reduce(0) { $0 + d.baseAmount($1) }) }
-            .sorted { $0.sum > $1.sum }
-            .prefix(5)
+        let top = Array(d.merchants(in: interval).prefix(5))
         return Group {
-            if !grouped.isEmpty {
+            if !top.isEmpty {
                 VStack(alignment: .leading, spacing: 12) {
-                    Text(String(localized: "Где тратите больше всего")).font(.headline)
-                    ForEach(Array(grouped)) { m in
-                        HStack {
-                            Image(systemName: "mappin.circle.fill").foregroundStyle(Palette.blue)
-                            Text(m.name)
-                            Text("× \(m.count)").font(.caption).foregroundStyle(Palette.muted)
-                            Spacer()
-                            Text(Money.format(m.sum, d.base)).font(.subheadline.weight(.semibold)).moneyPrivacy(store.hide)
+                    HStack {
+                        Text(String(localized: "Где тратите больше всего")).font(.headline)
+                        Spacer()
+                        NavigationLink(value: HubPage.merchants) {
+                            Text(String(localized: "Все")).font(.subheadline.weight(.semibold)).foregroundStyle(Palette.accent)
                         }
+                    }
+                    ForEach(top) { m in
+                        NavigationLink { MerchantDetailView(name: m.name) } label: {
+                            HStack {
+                                Image(systemName: "storefront.circle.fill").foregroundStyle(Palette.blue)
+                                Text(m.name).foregroundStyle(.white)
+                                Text("× \(m.count)").font(.caption).foregroundStyle(Palette.muted)
+                                Spacer()
+                                Text(Money.format(m.total, d.base)).font(.subheadline.weight(.semibold)).foregroundStyle(.white).moneyPrivacy(store.hide)
+                            }
+                        }
+                        .buttonStyle(.plain)
                     }
                 }
                 .card()
             }
+        }
+    }
+
+    // MARK: Потоки денег
+
+    @ViewBuilder
+    private func flowCard(_ d: AppData) -> some View {
+        let f = d.moneyFlow(in: interval)
+        if f.totalIn > 0 || f.totalOut > 0 {
+            VStack(alignment: .leading, spacing: 10) {
+                Text(String(localized: "Потоки денег")).font(.headline)
+                Text(f.saved >= 0
+                     ? String(localized: "Из \(Money.short(f.totalIn, d.base)) дохода сбережено \(Money.short(f.saved, d.base)).")
+                     : String(localized: "Расходы больше доходов на \(Money.short(-f.saved, d.base)) — разница из накоплений."))
+                    .font(.caption).foregroundStyle(Palette.muted).moneyPrivacy(store.hide)
+                SankeyView(flow: f, currency: d.base, hidden: store.hide).frame(height: 260)
+            }
+            .card()
         }
     }
 }
@@ -565,9 +589,3 @@ struct CategoryTxnsView: View {
     }
 }
 
-struct MerchantSum: Identifiable {
-    var name: String
-    var count: Int
-    var sum: Double
-    var id: String { name }
-}

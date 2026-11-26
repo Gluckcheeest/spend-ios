@@ -40,6 +40,7 @@ targets:
           - iCloud.com.gluckcheeest.spend
         com.apple.developer.icloud-services:
           - CloudDocuments
+          - CloudKit
     info:
       path: Spend/Info.plist
       properties:
@@ -52,6 +53,8 @@ targets:
         NSSpeechRecognitionUsageDescription: Spend превращает вашу фразу в траты. По возможности распознавание идёт прямо на iPhone.
         NSPhotoLibraryUsageDescription: Доступ к фото нужен, чтобы распознать чек со снимка.
         UIFileSharingEnabled: true
+        CKSharingSupported: true
+        NSLocationWhenInUseUsageDescription: Место нужно, чтобы показать траты поездки на карте. Сохраняется только на iPhone.
         LSSupportsOpeningDocumentsInPlace: true
         NSUbiquitousContainers:
           iCloud.com.gluckcheeest.spend:

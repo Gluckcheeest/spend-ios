@@ -316,6 +316,19 @@ enum Reminder {
         }
     }
 
+    /// Напоминание о долге в день срока, в 10:00.
+    static func scheduleDebt(_ debt: Debt, at day: Date) {
+        let cal = Cal.current
+        guard let fire = cal.date(bySettingHour: 10, minute: 0, second: 0, of: day), fire > Date() else { return }
+        let content = UNMutableNotificationContent()
+        content.title = debt.iOwe ? String(localized: "Пора вернуть долг") : String(localized: "Срок возврата долга")
+        content.body = debt.iOwe ? String(localized: "\(debt.person): \(Money.format(debt.left, debt.currency))") : String(localized: "\(debt.person) должен вернуть \(Money.format(debt.left, debt.currency))")
+        content.sound = .default
+        let comps = cal.dateComponents([.year, .month, .day, .hour, .minute], from: fire)
+        UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: "spend.debt.\(debt.id.uuidString)", content: content,
+                                                                     trigger: UNCalendarNotificationTrigger(dateMatching: comps, repeats: false)))
+    }
+
     static func cancel() {
         UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: (0..<7).map { "\(id).\($0)" })
     }

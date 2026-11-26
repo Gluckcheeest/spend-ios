@@ -25,7 +25,7 @@ enum TxKind: String, Codable, CaseIterable, Identifiable, Hashable {
 
 /// Откуда пришла запись — показываем бейджем и в деталях.
 enum TxSource: String, Codable, CaseIterable, Hashable {
-    case manual, widget, siri, applePay, scan, text, importCSV, recurring, template
+    case manual, widget, siri, applePay, scan, text, importCSV, recurring, template, bank, shopping, family
 
     var title: String {
         switch self {
@@ -38,6 +38,9 @@ enum TxSource: String, Codable, CaseIterable, Hashable {
         case .importCSV: return String(localized: "Импорт CSV")
         case .recurring: return String(localized: "Повторяющийся платёж")
         case .template: return String(localized: "Шаблон")
+        case .bank: return String(localized: "Уведомление банка")
+        case .shopping: return String(localized: "Поход в магазин")
+        case .family: return String(localized: "Семья")
         }
     }
 
@@ -129,6 +132,67 @@ struct Txn: Codable, Identifiable, Hashable {
     var date = Date()
     var source: TxSource = .manual
     var createdAt = Date()
+    /// Поездка, к которой относится операция.
+    var tripID: UUID? = nil
+    /// Где записана (если включено сохранение места).
+    var latitude: Double? = nil
+    var longitude: Double? = nil
+    /// Видна семье в общем пространстве.
+    var shared: Bool? = nil
+}
+
+// MARK: - Поездки, долги, семья
+
+struct Trip: Codable, Identifiable, Hashable {
+    var id = UUID()
+    var name: String
+    var emoji: String = "✈️"
+    var start: Date
+    var end: Date
+    var budget: Double? = nil
+    var currency: String
+    /// Пока поездка идёт, новые траты сами попадают в неё.
+    var autoAssign: Bool = true
+
+    var isActive: Bool { (Cal.current.startOfDay(for: start)...Cal.current.startOfDay(for: end).addingTimeInterval(86_399)).contains(Date()) }
+}
+
+struct Debt: Codable, Identifiable, Hashable {
+    var id = UUID()
+    var person: String
+    /// true — я должен, false — должны мне.
+    var iOwe: Bool
+    var amount: Double
+    var currency: String
+    var note: String = ""
+    var date = Date()
+    var due: Date? = nil
+    var repaid: Double = 0
+    var closed: Bool = false
+    var left: Double { max(0, amount - repaid) }
+}
+
+/// Общее пространство семьи в iCloud (CloudKit-шаринг).
+struct FamilyState: Codable, Hashable {
+    var enabled = false
+    var name = ""
+    var myName = ""
+    var isOwner = true
+    /// Записывать новые траты в семью по умолчанию.
+    var shareByDefault = false
+    var lastSync: Date? = nil
+}
+
+/// Операция другого участника семьи (приходит из iCloud, только для чтения).
+struct FamilyTxn: Codable, Identifiable, Hashable {
+    var id: UUID
+    var author: String
+    var kind: TxKind
+    var amount: Double
+    var currency: String
+    var categoryID: String?
+    var title: String
+    var date: Date
 }
 
 // MARK: - Повторяющиеся платежи и подписки
@@ -387,6 +451,8 @@ struct AppSettings: Codable, Hashable {
     /// Автоматическая резервная копия в iCloud Drive.
     var autoBackup = true
     var lastBackup: Date? = nil
+    var saveLocation = false
+    var shoppingBudget: Double? = nil
 
     init() {}
 
@@ -419,6 +485,8 @@ struct AppSettings: Codable, Hashable {
         homeOrder = v(.homeOrder, [])
         homeHidden = v(.homeHidden, [])
         autoBackup = v(.autoBackup, true)
+        saveLocation = v(.saveLocation, false)
+        shoppingBudget = try? c.decodeIfPresent(Double.self, forKey: .shoppingBudget)
         lastBackup = (try? c.decodeIfPresent(Date.self, forKey: .lastBackup)) ?? nil
     }
 }
@@ -466,6 +534,10 @@ struct AppData: Codable {
     var rates = FXRates()
     var pinnedAccountIDs: [UUID] = []
     var wishes: [Wish] = []
+    var trips: [Trip] = []
+    var debts: [Debt] = []
+    var family = FamilyState()
+    var familyFeed: [FamilyTxn] = []
 
     init() {}
 
@@ -486,6 +558,10 @@ struct AppData: Codable {
         rates = (try? c.decodeIfPresent(FXRates.self, forKey: .rates)) ?? FXRates()
         pinnedAccountIDs = (try? c.decodeIfPresent([UUID].self, forKey: .pinnedAccountIDs)) ?? []
         wishes = (try? c.decodeIfPresent([Wish].self, forKey: .wishes)) ?? []
+        trips = (try? c.decodeIfPresent([Trip].self, forKey: .trips)) ?? []
+        debts = (try? c.decodeIfPresent([Debt].self, forKey: .debts)) ?? []
+        family = (try? c.decodeIfPresent(FamilyState.self, forKey: .family)) ?? FamilyState()
+        familyFeed = (try? c.decodeIfPresent([FamilyTxn].self, forKey: .familyFeed)) ?? []
     }
 }
 

@@ -123,6 +123,9 @@ extension AppData {
     mutating func add(_ t: Txn) {
         var t = t
         applyRules(to: &t)
+        // Идёт поездка с автопривязкой — трата попадает в неё.
+        if t.tripID == nil, t.kind != .transfer, let trip = trips.first(where: { $0.autoAssign && $0.isActive }) { t.tripID = trip.id }
+        if t.shared == nil, family.enabled, family.shareByDefault, t.kind != .transfer { t.shared = true }
         txns.append(t)
         log(.added, type: String(localized: "Транзакция"), title: title(of: t), amount: t.amount, currency: t.currency, symbol: symbol(of: t), color: color(of: t))
     }

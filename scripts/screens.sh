@@ -73,6 +73,14 @@ full() {
   shot 32-transfer -demo -route transfer
   shot 33-scan-items -demo -route scan -scan-items
   shot 34-home-mid -demo -anchor center
+  shot 36-shopping -demo -route hub:shopping -shop-sample
+  shot 37-trips -demo -route hub:trips
+  shot 38-debts -demo -route hub:debts
+  shot 39-merchants -demo -route hub:merchants
+  shot 40-bank -demo -route hub:bankImport -bank-sample
+  shot 41-recap -demo -route hub:yearRecap
+  shot 42-family -demo -route hub:family
+  shot 43-flow -demo -route hub:analytics -anchor bottom
 }
 
 short() {

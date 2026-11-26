@@ -51,8 +51,20 @@ final class SpendStore {
     // MARK: Операции
 
     func save(_ t: Txn, isNew: Bool) {
+        var t = t
+        if isNew, t.latitude == nil, data.settings.saveLocation || data.activeTrip != nil, let loc = LocationOnce.shared.recent {
+            t.latitude = loc.coordinate.latitude
+            t.longitude = loc.coordinate.longitude
+        }
         change { d in
             if isNew { d.add(t) } else { d.update(t) }
+        }
+        if data.family.enabled, let saved = data.txns.first(where: { $0.id == t.id }) {
+            let author = data.family.myName, title = data.title(of: saved)
+            Task { @MainActor in
+                if saved.shared == true { await FamilySync.shared.push(saved, author: author, title: title) }
+                else if !isNew { await FamilySync.shared.remove(saved.id) }
+            }
         }
         if isNew, let w = data.limitWarning(after: t) {
             DispatchQueue.main.asyncAfter(deadline: .now() + 2.4) { [weak self] in
@@ -63,6 +75,7 @@ final class SpendStore {
 
     func delete(_ t: Txn) {
         change { $0.deleteTxn(t.id) }
+        if t.shared == true { Task { @MainActor in await FamilySync.shared.remove(t.id) } }
         show(String(localized: "Удалено"), symbol: "trash.fill", tint: 0xFF6B5E)
     }
 
@@ -187,5 +200,16 @@ extension EnvironmentValues {
     var hideAmounts: Bool {
         get { self[HideAmountsKey.self] }
         set { self[HideAmountsKey.self] = newValue }
+    }
+
+    /// Подтянуть общие операции семьи из iCloud.
+    @MainActor
+    func refreshFamily() async {
+        guard data.family.enabled, let feed = try? await FamilySync.shared.fetch() else { return }
+        let myIDs = Set(data.txns.map(\.id))
+        change { d in
+            d.familyFeed = feed.filter { !myIDs.contains($0.id) }
+            d.family.lastSync = Date()
+        }
     }
 }

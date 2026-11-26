@@ -233,6 +233,36 @@ struct WalletImportIntent: AppIntent {
     }
 }
 
+/// Текст SMS или уведомления банка → трата или доход. Для автоматизации «Сообщение» в «Командах».
+struct BankMessageIntent: AppIntent {
+    static var title: LocalizedStringResource = "Записать SMS банка"
+    static var description = IntentDescription("Находит в тексте SMS банка сумму, валюту и магазин и записывает операцию. Используется в автоматизации «Сообщение» в приложении «Команды».")
+    static var openAppWhenRun = false
+
+    @Parameter(title: "Текст сообщения")
+    var message: String
+
+    static var parameterSummary: some ParameterSummary { Summary("Записать SMS банка \(\.$message)") }
+
+    init() {}
+
+    func perform() async throws -> some IntentResult & ProvidesDialog {
+        guard let p = BankParser.parse(message) else {
+            return .result(dialog: IntentDialog(stringLiteral: String(localized: "Spend: в сообщении нет суммы — пропускаю.")))
+        }
+        let text: String = SharedStore.mutate { data in
+            if let r = data.rule(for: p.merchant), r.ignore { return String(localized: "Spend: \(p.merchant) в списке игнорируемых.") }
+            let acc = p.card.flatMap { c in data.accounts.first { $0.walletCardName.contains(c) || $0.name.contains(c) } } ?? data.defaultAccount
+            var t = Txn(kind: p.kind, amount: p.amount, currency: p.currency ?? acc?.currency ?? data.base, accountID: acc?.id, merchant: p.merchant, source: .bank)
+            if data.rule(for: p.merchant) == nil { t.categoryID = data.matchCategory(p.merchant, kind: p.kind)?.id }
+            data.add(t)
+            let sign = p.kind == .income ? "+" : "−"
+            return String(localized: "Spend: \(p.merchant.isEmpty ? String(localized: "операция") : p.merchant) \(sign)\(Money.format(p.amount, t.currency))")
+        }
+        return .result(dialog: IntentDialog(stringLiteral: text))
+    }
+}
+
 // MARK: - Вопросы к Siri
 
 struct SpentSummaryIntent: AppIntent {

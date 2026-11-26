@@ -152,6 +152,31 @@ enum DemoData {
             Wish(name: String(localized: "Кофемашина"), price: 389, currency: "EUR"),
         ]
 
+        // Поездка месяц назад с тратами на карте.
+        let cal = Cal.current
+        let tripStart = cal.startOfDay(for: cal.date(byAdding: .day, value: -40, to: Date()) ?? Date())
+        let trip = Trip(name: "Barcelona", emoji: "🏖️", start: tripStart, end: cal.date(byAdding: .day, value: 4, to: tripStart) ?? tripStart,
+                        budget: 900, currency: "EUR", autoAssign: false)
+        d.trips = [trip]
+        let spots: [(String, String, Double, Double, Double, Int)] = [
+            ("Sagrada Família", "fun", 33, 41.4036, 2.1744, 0), ("La Boqueria", "food", 27.4, 41.3817, 2.1716, 0),
+            ("Can Paixano", "cafe.bar", 18.5, 41.3816, 2.1838, 1), ("Park Güell", "fun", 13.5, 41.4145, 2.1527, 1),
+            ("Cerveceria Catalana", "cafe", 46.2, 41.3929, 2.1617, 2), ("Hotel Pulitzer", "travel", 412, 41.3874, 2.1686, 0),
+            ("TMB Metro", "transport.public", 11.35, 41.3851, 2.1734, 2), ("Barceloneta", "cafe", 38, 41.3784, 2.1925, 3),
+        ]
+        for s in spots {
+            var t = Txn(kind: .expense, amount: s.2, currency: "EUR", accountID: card, merchant: s.0, source: .applePay)
+            t.categoryID = s.1
+            t.date = cal.date(byAdding: .hour, value: 11 + s.5 * 24 + Int(s.3 * 10) % 9, to: tripStart) ?? tripStart
+            t.tripID = trip.id
+            t.latitude = s.3; t.longitude = s.4
+            d.txns.append(t)
+        }
+        d.debts = [
+            Debt(person: "Andrei", iOwe: false, amount: 120, currency: "EUR", note: String(localized: "Билеты на концерт"), date: Date(), due: cal.date(byAdding: .day, value: 5, to: Date()), repaid: 40),
+            Debt(person: "Maria", iOwe: true, amount: 300, currency: "RON", note: String(localized: "Ужин"), date: Date()),
+        ]
+
         d.templates = [
             TxnTemplate(name: String(localized: "Кофе"), kind: .expense, amount: 4.2, currency: "EUR", categoryID: "cafe.coffee", accountID: card),
             TxnTemplate(name: String(localized: "Обед"), kind: .expense, amount: 12.5, currency: "EUR", categoryID: "cafe", accountID: card),

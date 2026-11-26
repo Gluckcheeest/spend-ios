@@ -15,6 +15,10 @@ struct EntrySheet: View {
     @State private var note = ""
     @State private var merchant = ""
     @State private var tags: [String] = []
+    /// nil — по настройке семьи; true/false — выбор пользователя.
+    @State private var shared: Bool?
+    @State private var tripID: UUID?
+    @State private var tripTouched = false
     @State private var date = Date()
     /// Сумма зачисления при переводе между валютами; nil — по курсу.
     @State private var toAmount: Double?
@@ -97,6 +101,7 @@ struct EntrySheet: View {
             accountID = t.accountID
             toAccountID = t.toAccountID
             toAmount = t.toAmount
+            shared = t.shared
             categoryID = t.categoryID
             note = t.note
             merchant = t.merchant
@@ -279,6 +284,25 @@ struct EntrySheet: View {
                     Chip(title: tags.isEmpty ? String(localized: "Теги") : tags.map { "#\($0)" }.joined(separator: " "), symbol: "tag", active: !tags.isEmpty, tint: Palette.blue)
                 }
 
+                if d.family.enabled && kind != .transfer {
+                    let on = shared ?? d.family.shareByDefault
+                    Button { shared = !on } label: {
+                        Chip(title: String(localized: "В семью"), symbol: on ? "person.2.fill" : "person.2", active: on, tint: Palette.violet)
+                    }
+                }
+
+                if !d.trips.isEmpty && kind != .transfer {
+                    let current = tripTouched ? tripID : (config.existing?.tripID ?? d.activeTrip?.id)
+                    Menu {
+                        Button(String(localized: "Без поездки")) { tripID = nil; tripTouched = true }
+                        ForEach(d.trips.sorted { $0.start > $1.start }) { trip in
+                            Button(trip.emoji + " " + trip.name) { tripID = trip.id; tripTouched = true }
+                        }
+                    } label: {
+                        Chip(title: d.trip(current).map { $0.emoji + " " + $0.name } ?? String(localized: "Поездка"), symbol: "airplane", active: current != nil, tint: Color(hex: 0x38BDF8))
+                    }
+                }
+
                 Button { sheet = .date } label: {
                     Chip(title: DayFormat.chip(date) + (Cal.current.isDateInToday(date) ? "" : ", " + DayFormat.time(date)), symbol: "calendar",
                          active: !Cal.current.isDateInToday(date), tint: Palette.amber)
@@ -415,6 +439,9 @@ struct EntrySheet: View {
         t.currency = currency
         t.accountID = accountID
         t.toAccountID = kind == .transfer ? toAccountID : nil
+        if let shared { t.shared = shared } else if config.existing == nil, d.family.enabled, d.family.shareByDefault { t.shared = true }
+        if tripTouched { t.tripID = tripID }
+        if kind == .transfer { t.tripID = nil; t.shared = nil }
         if kind == .transfer, let to = d.account(toAccountID), to.currency != currency {
             t.toAmount = toAmount ?? d.convert(value, from: currency, to: to.currency)
         } else {

@@ -2,6 +2,7 @@ import SwiftUI
 
 @main
 struct SpendApp: App {
+    @UIApplicationDelegateAdaptor(SpendAppDelegate.self) private var appDelegate
     @State private var store = SpendStore()
 
     init() { SpendTips.configure() }
@@ -13,6 +14,15 @@ struct SpendApp: App {
                 .environment(\.hideAmounts, store.hide)
                 .preferredColorScheme(.dark)
                 .tint(Palette.accent)
+                .onReceive(NotificationCenter.default.publisher(for: .familyJoined)) { n in
+                    store.change { d in
+                        d.family.enabled = true
+                        d.family.isOwner = false
+                        d.family.name = (n.object as? String) ?? d.family.name
+                    }
+                    store.show(String(localized: "Вы в семье «\(store.data.family.name)»"), symbol: "person.2.fill")
+                    Task { await store.refreshFamily() }
+                }
         }
     }
 }
