@@ -19,6 +19,15 @@ struct ScanView: View {
     @State private var byItems = false
     @State private var picked: Set<UUID> = []
 
+    #if DEBUG
+    /// Снимок экрана «по позициям» в CI: `-route scan -scan-items`.
+    private func debugSample() {
+        guard DebugFlags.args.contains("-scan-items"), result == nil else { return }
+        result = ReceiptParser.parse(["S.C. LIDL ROMANIA S.R.L.", "Lapte 6,49", "Paine 3,20", "Mere 8,90", "Vitamine C 9,90", "TOTAL 28,49", "24.11.2026 21:48"])
+        byItems = true
+    }
+    #endif
+
     private var cameraAvailable: Bool { UIImagePickerController.isSourceTypeAvailable(.camera) }
 
     var body: some View {
@@ -77,6 +86,9 @@ struct ScanView: View {
             .navigationTitle(String(localized: "Скан чека"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button { dismiss() } label: { Image(systemName: "xmark") } } }
+            #if DEBUG
+            .onAppear { debugSample() }
+            #endif
             .fullScreenCover(isPresented: $showCamera) {
                 CameraPicker { img in
                     showCamera = false

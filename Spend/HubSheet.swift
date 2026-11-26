@@ -3,7 +3,7 @@ import SwiftUI
 /// Все разделы приложения — вместо таб-бара.
 enum HubPage: String, Hashable, CaseIterable, Identifiable {
     case transactions, analytics, budgets, recurring, goals, trackers, accounts, categories,
-         history, templates, rules, autoImport, siri, settings, currency, wishlist
+         history, templates, rules, autoImport, siri, settings, currency, wishlist, reminders, general, homeEditor
     var id: String { rawValue }
 
     var title: String {
@@ -24,6 +24,9 @@ enum HubPage: String, Hashable, CaseIterable, Identifiable {
         case .settings: return String(localized: "Настройки")
         case .currency: return String(localized: "Валюта")
         case .wishlist: return String(localized: "Хотелки")
+        case .reminders: return String(localized: "Напоминания")
+        case .general: return String(localized: "Общие")
+        case .homeEditor: return String(localized: "Карточки на главной")
         }
     }
 
@@ -45,6 +48,9 @@ enum HubPage: String, Hashable, CaseIterable, Identifiable {
         case .settings: return "gearshape.fill"
         case .currency: return "eurosign.arrow.circlepath"
         case .wishlist: return "gift.fill"
+        case .reminders: return "bell.badge.fill"
+        case .general: return "slider.horizontal.3"
+        case .homeEditor: return "square.grid.2x2.fill"
         }
     }
 
@@ -66,6 +72,9 @@ enum HubPage: String, Hashable, CaseIterable, Identifiable {
         case .settings: return Palette.muted
         case .currency: return Palette.accent
         case .wishlist: return Color(hex: 0xF472B6)
+        case .reminders: return Palette.coral
+        case .general: return Palette.blue
+        case .homeEditor: return Palette.accent
         }
     }
 
@@ -87,6 +96,9 @@ enum HubPage: String, Hashable, CaseIterable, Identifiable {
         case .settings: SettingsView()
         case .currency: CurrencyView()
         case .wishlist: WishlistView()
+        case .reminders: ReminderSettingsView()
+        case .general: GeneralSettingsView()
+        case .homeEditor: HomeEditorView()
         }
     }
 }

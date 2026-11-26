@@ -111,7 +111,7 @@ struct EntrySheet: View {
             note = config.note
             merchant = config.merchant
             date = config.date ?? Date()
-            if kind == .transfer { toAccountID = d.visibleAccounts.first { $0.id != accountID }?.id }
+            if kind == .transfer { toAccountID = config.toAccountID ?? d.visibleAccounts.first { $0.id != accountID }?.id }
             if categoryID == nil, !merchant.isEmpty {
                 categoryID = d.rule(for: merchant)?.categoryID ?? d.matchCategory(merchant)?.id
             }

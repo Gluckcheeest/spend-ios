@@ -65,8 +65,16 @@ full() {
   shot 24-rules -demo -route hub:rules
   shot 25-templates -demo -route hub:templates
   shot 26-pro -demo -route pro
+  shot 32-transfer -demo -route transfer
+  shot 33-scan-items -demo -route scan -scan-items
   shot 27-wishlist -demo -route hub:wishlist
   shot 28-analytics-mid -demo -route hub:analytics -anchor center
+  shot 29-reminders -demo -route hub:reminders
+  shot 30-general -demo -route hub:general
+  shot 31-home-editor -demo -route hub:homeEditor
+  shot 32-transfer -demo -route transfer
+  shot 33-scan-items -demo -route scan -scan-items
+  shot 34-home-mid -demo -anchor center
 }
 
 short() {

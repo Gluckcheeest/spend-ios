@@ -31,6 +31,7 @@ struct EntryConfig: Hashable {
     var currency: String? = nil
     var categoryID: String? = nil
     var accountID: UUID? = nil
+    var toAccountID: UUID? = nil
     var note: String = ""
     var merchant: String = ""
     var date: Date? = nil
@@ -242,6 +243,9 @@ struct RootView: View {
             case "phrase": route = .phrase
             case "detail": if let t = store.data.txns.max(by: { $0.date < $1.date }) { route = .detail(t.id) }
             case "hub": route = .hub(nil)
+            case "transfer":
+                let ron = store.data.accounts.first { $0.currency == "RON" }?.id
+                route = .entry(EntryConfig(kind: .transfer, amount: 100, toAccountID: ron))
             case "pro": showPro = true
             default:
                 if r.hasPrefix("hub:"), let p = HubPage(rawValue: String(r.dropFirst(4))) { route = .hub(p) }
