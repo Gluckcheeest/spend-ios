@@ -96,6 +96,7 @@ short() {
 
 L=ru LOC=ru_RU full
 L=en LOC=en_US full
+L=ro LOC=ro_RO short
 [ "${LANGS:-main}" = "all" ] && for pair in es:es_ES fr:fr_FR kk:kk_KZ uk:uk_UA; do
   L=${pair%%:*} LOC=${pair##*:} short
 done

@@ -161,6 +161,7 @@ enum PhraseParser {
         chunks = chunks.flatMap { $0.components(separatedBy: " и ") }
             .flatMap { $0.components(separatedBy: " and ") }.flatMap { $0.components(separatedBy: " y ") }
             .flatMap { $0.components(separatedBy: " et ") }.flatMap { $0.components(separatedBy: " і ") }
+            .flatMap { $0.components(separatedBy: " și ") }.flatMap { $0.components(separatedBy: " si ") }
             .flatMap { $0.components(separatedBy: " та ") }.flatMap { $0.components(separatedBy: " және ") } // noloc
             .flatMap { $0.components(separatedBy: ", ") }
         var items: [Item] = []

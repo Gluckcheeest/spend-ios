@@ -3,16 +3,6 @@
   "strings": {
     "Добавь трату в ${applicationName}": {
       "localizations": {
-        "ru": {
-          "stringSet": {
-            "state": "translated",
-            "values": [
-              "Добавь трату в ${applicationName}",
-              "Запиши трату в ${applicationName}",
-              "Новая трата в ${applicationName}"
-            ]
-          }
-        },
         "en": {
           "stringSet": {
             "state": "translated",
@@ -53,6 +43,26 @@
             ]
           }
         },
+        "ro": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Adaugă o cheltuială în ${applicationName}",
+              "Înregistrează o cheltuială în ${applicationName}",
+              "Cheltuială nouă în ${applicationName}"
+            ]
+          }
+        },
+        "ru": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Добавь трату в ${applicationName}",
+              "Запиши трату в ${applicationName}",
+              "Новая трата в ${applicationName}"
+            ]
+          }
+        },
         "uk": {
           "stringSet": {
             "state": "translated",
@@ -67,15 +77,6 @@
     },
     "Запиши фразой в ${applicationName}": {
       "localizations": {
-        "ru": {
-          "stringSet": {
-            "state": "translated",
-            "values": [
-              "Запиши фразой в ${applicationName}",
-              "Быстрая запись в ${applicationName}"
-            ]
-          }
-        },
         "en": {
           "stringSet": {
             "state": "translated",
@@ -112,6 +113,24 @@
             ]
           }
         },
+        "ro": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Înregistrează o frază în ${applicationName}",
+              "Înregistrare rapidă în ${applicationName}"
+            ]
+          }
+        },
+        "ru": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Запиши фразой в ${applicationName}",
+              "Быстрая запись в ${applicationName}"
+            ]
+          }
+        },
         "uk": {
           "stringSet": {
             "state": "translated",
@@ -125,15 +144,6 @@
     },
     "Сканируй чек в ${applicationName}": {
       "localizations": {
-        "ru": {
-          "stringSet": {
-            "state": "translated",
-            "values": [
-              "Сканируй чек в ${applicationName}",
-              "Скан чека в ${applicationName}"
-            ]
-          }
-        },
         "en": {
           "stringSet": {
             "state": "translated",
@@ -170,6 +180,24 @@
             ]
           }
         },
+        "ro": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Scanează un bon în ${applicationName}",
+              "Scanare bon în ${applicationName}"
+            ]
+          }
+        },
+        "ru": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Сканируй чек в ${applicationName}",
+              "Скан чека в ${applicationName}"
+            ]
+          }
+        },
         "uk": {
           "stringSet": {
             "state": "translated",
@@ -183,15 +211,6 @@
     },
     "Сколько осталось в ${applicationName}": {
       "localizations": {
-        "ru": {
-          "stringSet": {
-            "state": "translated",
-            "values": [
-              "Сколько осталось в ${applicationName}",
-              "Остаток бюджета в ${applicationName}"
-            ]
-          }
-        },
         "en": {
           "stringSet": {
             "state": "translated",
@@ -228,6 +247,24 @@
             ]
           }
         },
+        "ro": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Cât a rămas în ${applicationName}",
+              "Buget rămas în ${applicationName}"
+            ]
+          }
+        },
+        "ru": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Сколько осталось в ${applicationName}",
+              "Остаток бюджета в ${applicationName}"
+            ]
+          }
+        },
         "uk": {
           "stringSet": {
             "state": "translated",
@@ -241,15 +278,6 @@
     },
     "Сколько я потратил в ${applicationName}": {
       "localizations": {
-        "ru": {
-          "stringSet": {
-            "state": "translated",
-            "values": [
-              "Сколько я потратил в ${applicationName}",
-              "Мои траты в ${applicationName}"
-            ]
-          }
-        },
         "en": {
           "stringSet": {
             "state": "translated",
@@ -286,6 +314,24 @@
             ]
           }
         },
+        "ro": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Cât am cheltuit în ${applicationName}",
+              "Cheltuielile mele în ${applicationName}"
+            ]
+          }
+        },
+        "ru": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Сколько я потратил в ${applicationName}",
+              "Мои траты в ${applicationName}"
+            ]
+          }
+        },
         "uk": {
           "stringSet": {
             "state": "translated",
@@ -299,15 +345,6 @@
     },
     "Трата голосом в ${applicationName}": {
       "localizations": {
-        "ru": {
-          "stringSet": {
-            "state": "translated",
-            "values": [
-              "Трата голосом в ${applicationName}",
-              "Скажу трату в ${applicationName}"
-            ]
-          }
-        },
         "en": {
           "stringSet": {
             "state": "translated",
@@ -341,6 +378,24 @@
             "values": [
               "${applicationName} ішінде дауыспен шығын",
               "${applicationName} ішіне шығынды айтамын"
+            ]
+          }
+        },
+        "ro": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Cheltuială prin voce în ${applicationName}",
+              "Spune o cheltuială în ${applicationName}"
+            ]
+          }
+        },
+        "ru": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Трата голосом в ${applicationName}",
+              "Скажу трату в ${applicationName}"
             ]
           }
         },

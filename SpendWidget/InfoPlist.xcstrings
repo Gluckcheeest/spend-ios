@@ -5,12 +5,6 @@
       "comment": "",
       "extractionState": "extracted_with_value",
       "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Spend"
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
@@ -30,6 +24,18 @@
           }
         },
         "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spend"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spend"
+          }
+        },
+        "ru": {
           "stringUnit": {
             "state": "translated",
             "value": "Spend"

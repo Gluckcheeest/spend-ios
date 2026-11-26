@@ -5,12 +5,6 @@
       "comment": "",
       "extractionState": "extracted_with_value",
       "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Spend"
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
@@ -30,6 +24,18 @@
           }
         },
         "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spend"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spend"
+          }
+        },
+        "ru": {
           "stringUnit": {
             "state": "translated",
             "value": "Spend"
@@ -47,12 +53,6 @@
       "comment": "",
       "extractionState": "extracted_with_value",
       "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Spend"
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
@@ -77,6 +77,18 @@
             "value": "Spend"
           }
         },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spend"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spend"
+          }
+        },
         "uk": {
           "stringUnit": {
             "state": "translated",
@@ -89,12 +101,6 @@
       "comment": "",
       "extractionState": "extracted_with_value",
       "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Камера нужна, чтобы сканировать чеки и сразу записывать сумму."
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
@@ -119,6 +125,18 @@
             "value": "Камера чектерді сканерлеп, соманы бірден жазу үшін қажет."
           }
         },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Camera e folosită pentru a scana bonuri și a înregistra imediat suma."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Камера нужна, чтобы сканировать чеки и сразу записывать сумму."
+          }
+        },
         "uk": {
           "stringUnit": {
             "state": "translated",
@@ -131,12 +149,6 @@
       "comment": "",
       "extractionState": "extracted_with_value",
       "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Spend использует Face ID, чтобы закрывать ваши финансы от чужих глаз."
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
@@ -161,6 +173,18 @@
             "value": "Spend қаржыңызды бөгде көзден жасыру үшін Face ID қолданады."
           }
         },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spend folosește Face ID pentru a-ți proteja finanțele de priviri curioase."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spend использует Face ID, чтобы закрывать ваши финансы от чужих глаз."
+          }
+        },
         "uk": {
           "stringUnit": {
             "state": "translated",
@@ -173,12 +197,6 @@
       "comment": "",
       "extractionState": "extracted_with_value",
       "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Микрофон нужен, чтобы записывать траты голосом."
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
@@ -203,6 +221,18 @@
             "value": "Микрофон шығындарды дауыспен жазу үшін қажет."
           }
         },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Microfonul e folosit pentru a înregistra cheltuieli prin voce."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Микрофон нужен, чтобы записывать траты голосом."
+          }
+        },
         "uk": {
           "stringUnit": {
             "state": "translated",
@@ -215,12 +245,6 @@
       "comment": "",
       "extractionState": "extracted_with_value",
       "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Доступ к фото нужен, чтобы распознать чек со снимка."
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
@@ -245,6 +269,18 @@
             "value": "Фотоға рұқсат суреттен чекті тану үшін қажет."
           }
         },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Accesul la poze e folosit pentru a citi un bon dintr-o imagine."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Доступ к фото нужен, чтобы распознать чек со снимка."
+          }
+        },
         "uk": {
           "stringUnit": {
             "state": "translated",
@@ -257,12 +293,6 @@
       "comment": "",
       "extractionState": "extracted_with_value",
       "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Spend превращает вашу фразу в траты. По возможности распознавание идёт прямо на iPhone."
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
@@ -285,6 +315,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "Spend фразаңызды шығындарға айналдырады. Мүмкін болса, тану тікелей iPhone-да жүреді."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spend transformă fraza ta în cheltuieli. Când e posibil, recunoașterea are loc direct pe iPhone."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spend превращает вашу фразу в траты. По возможности распознавание идёт прямо на iPhone."
           }
         },
         "uk": {
