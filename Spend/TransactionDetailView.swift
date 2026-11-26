@@ -5,6 +5,9 @@ struct TransactionDetailView: View {
     @Environment(\.dismiss) private var dismiss
     let id: UUID
     @State private var editing = false
+    @State private var receipt: ShareURL?
+    @State private var commenting = false
+    @State private var commentText = ""
     @State private var confirmDelete = false
 
     var body: some View {
@@ -55,8 +58,11 @@ struct TransactionDetailView: View {
                 }
                 VStack(spacing: 0) {
                     if t.excluded == true { row("minus.circle", String(localized: "Статистика"), String(localized: "Не учитывается")) }
+                    row("person.crop.circle", String(localized: "Добавлено"), t.source == .manual ? String(localized: "Вы, вручную") : t.source.title)
+                    if t.shared == true { row("person.2.fill", String(localized: "Оплачено"), String(localized: "Общее, в семье")) }
                     if !t.merchant.isEmpty { row("mappin.circle.fill", String(localized: "Где"), t.merchant) }
                     if !t.note.isEmpty { row("text.alignleft", String(localized: "Заметка"), t.note) }
+                    if let c = t.comment, !c.isEmpty { row("text.bubble.fill", String(localized: "Комментарий"), c) }
                     if !t.tags.isEmpty {
                         HStack(spacing: 14) {
                             Image(systemName: "tag.fill").foregroundStyle(Palette.muted).frame(width: 24)
@@ -122,6 +128,12 @@ struct TransactionDetailView: View {
                     Button { UIPasteboard.general.string = shareText(t, d); store.show(String(localized: "Скопировано"), symbol: "doc.on.doc.fill") } label: {
                         Label(String(localized: "Копировать"), systemImage: "doc.on.doc")
                     }
+                    Button { if let u = TxnReceipt.make(t, d) { receipt = ShareURL(url: u) } } label: {
+                        Label(String(localized: "Скачать чек (PDF)"), systemImage: "doc.richtext")
+                    }
+                    Button { commentText = t.comment ?? ""; commenting = true } label: {
+                        Label(String(localized: "Комментарий"), systemImage: "text.bubble")
+                    }
                     ShareLink(item: shareText(t, d)) { Label(String(localized: "Поделиться"), systemImage: "square.and.arrow.up") }
                 } label: { Image(systemName: "ellipsis.circle") }
                 Button { editing = true } label: { Image(systemName: "pencil") }
@@ -133,6 +145,15 @@ struct TransactionDetailView: View {
                 store.delete(t)
                 dismiss()
             }
+        }
+        .sheet(item: $receipt) { r in ShareSheet(items: [r.url]).presentationDetents([.medium, .large]) }
+        .alert(String(localized: "Комментарий"), isPresented: $commenting) {
+            TextField(String(localized: "Например, «вернуть Мише половину»"), text: $commentText)
+            Button(String(localized: "Сохранить")) {
+                var x = t; x.comment = commentText.trimmingCharacters(in: .whitespaces).isEmpty ? nil : commentText
+                store.save(x, isNew: false)
+            }
+            Button(String(localized: "Отмена"), role: .cancel) {}
         }
         .sheet(isPresented: $editing) {
             EntrySheet(config: EntryConfig(existing: t)).environment(store)

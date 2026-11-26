@@ -17,6 +17,7 @@ struct BudgetsView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 monthly(d)
+                CustomBudgetsSection()
                 limits(d)
                 weekend(d)
                 Text(String(localized: "Бюджеты считаются в \(d.base). Траты в других валютах пересчитываются по текущему курсу."))
@@ -192,6 +193,17 @@ struct BudgetsView: View {
                                 }
                         }
                         .frame(height: 8)
+                        ForEach(d.children(of: r.category.id).filter { (d.settings.subLimits[$0.id] ?? 0) > 0 }) { c in
+                            let lim = d.settings.subLimits[c.id] ?? 1
+                            let sp = d.items(in: month, kind: .expense).filter { $0.categoryID == c.id }.reduce(0) { $0 + d.baseAmount($1) }
+                            HStack {
+                                Text(c.name).font(.caption)
+                                Spacer()
+                                Text("\(Money.short(sp, d.base)) / \(Money.short(lim, d.base))").font(.caption.weight(.semibold))
+                                    .foregroundStyle(sp > lim ? Palette.coral : Palette.muted).moneyPrivacy(store.hide)
+                            }
+                            .padding(.leading, 50)
+                        }
                     }
                 }
                 .buttonStyle(.plain)
@@ -228,6 +240,11 @@ struct BudgetsView: View {
                 .frame(height: 8)
                 Text("\(DayFormat.dayMonth(w.start)), 18:00 — \(DayFormat.dayMonth(w.end.addingTimeInterval(-1)))")
                     .font(.caption).foregroundStyle(Palette.muted)
+                let streak = d.weekendStreak
+                if streak > 0 {
+                    Label(String(localized: "\(streak) выходных подряд в рамках бюджета"), systemImage: "flame.fill")
+                        .font(.caption.weight(.semibold)).foregroundStyle(Palette.amber)
+                }
             } else {
                 Text(String(localized: "Одна сумма на пятницу-вечер, субботу и воскресенье. На главной в эти дни вместо «в день» будет остаток на выходные."))
                     .font(.subheadline).foregroundStyle(Palette.muted)
@@ -258,6 +275,7 @@ struct LimitEditor: View {
     @State private var categoryID: String?
     @State private var amount: Double?
     @State private var picking = false
+    @State private var subs: [String: Double] = [:]
 
     init(edit: BudgetsView.LimitEdit) {
         self.edit = edit
@@ -289,6 +307,21 @@ struct LimitEditor: View {
                         Text(String(localized: "В этом месяце уже потрачено \(Money.format(d.limitSpent(id, in: d.budgetSpan), d.base))."))
                     }
                 }
+                if let id = categoryID, let top = d.topCategory(id), !d.children(of: top.id).isEmpty {
+                    Section {
+                        ForEach(d.children(of: top.id)) { c in
+                            HStack {
+                                CategoryIcon(symbol: c.symbol, color: Color(hex: c.colorHex), size: 28)
+                                Text(c.name)
+                                Spacer()
+                                AmountField(placeholder: String(localized: "нет"), value: Binding(get: { subs[c.id] }, set: { subs[c.id] = $0 }), currency: d.base)
+                                    .frame(width: 110)
+                            }
+                        }
+                    } header: { Text(String(localized: "Лимиты подкатегорий")) } footer: {
+                        Text(String(localized: "Необязательно. Например, внутри «Кафе» отдельно ограничить кофе."))
+                    }
+                }
                 if edit.categoryID != nil {
                     Section {
                         Button(String(localized: "Убрать лимит"), role: .destructive) {
@@ -307,7 +340,12 @@ struct LimitEditor: View {
                         if let id = categoryID, let a = amount, a > 0 {
                             // Лимит ставится на категорию верхнего уровня.
                             let top = d.topCategory(id)?.id ?? id
-                            store.updateSettings { $0.categoryLimits[top] = a }
+                            let kids = Set(d.children(of: top).map(\.id))
+                            let s = subs
+                            store.updateSettings { st in
+                                st.categoryLimits[top] = a
+                                for k in kids { st.subLimits[k] = (s[k] ?? 0) > 0 ? s[k] : nil }
+                            }
                         }
                         dismiss()
                     }
@@ -315,6 +353,7 @@ struct LimitEditor: View {
                 }
             }
             .sheet(isPresented: $picking) { CategoryPickerSheet(kind: .expense, selection: $categoryID).environment(store) }
+            .onAppear { subs = d.settings.subLimits }
         }
     }
 }

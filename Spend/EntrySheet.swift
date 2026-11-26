@@ -88,6 +88,7 @@ struct EntrySheet: View {
                                    tint: tint, enabled: canSave) { save() }
                         .id(canSave)
                 }
+                if !isEditing && !store.settings.entryBottom.isEmpty { bottomBar }
             }
             .padding(.horizontal, 18)
             .padding(.bottom, 8)
@@ -299,70 +300,7 @@ struct EntrySheet: View {
                     Chip(title: currency, symbol: "dollarsign.circle")
                 }
 
-                Button { sheet = .note } label: {
-                    Chip(title: noteTitle, symbol: "text.alignleft", active: !note.isEmpty || !merchant.isEmpty, tint: Palette.ink.opacity(0.85))
-                }
-
-                if show("tags") {
-                Button { sheet = .tags } label: {
-                    Chip(title: tags.isEmpty ? String(localized: "Теги") : tags.map { "#\($0)" }.joined(separator: " "), symbol: "tag", active: !tags.isEmpty, tint: Palette.blue)
-                }
-                }
-
-                if d.family.enabled && kind != .transfer {
-                    let on = shared ?? d.family.shareByDefault
-                    Button { shared = !on } label: {
-                        Chip(title: String(localized: "В семью"), symbol: on ? "person.2.fill" : "person.2", active: on, tint: Palette.violet)
-                    }
-                }
-
-                if !d.trips.isEmpty && kind != .transfer {
-                    let current = tripTouched ? tripID : (config.existing?.tripID ?? d.activeTrip?.id)
-                    Menu {
-                        Button(String(localized: "Без поездки")) { tripID = nil; tripTouched = true }
-                        ForEach(d.trips.sorted { $0.start > $1.start }) { trip in
-                            Button(trip.emoji + " " + trip.name) { tripID = trip.id; tripTouched = true }
-                        }
-                    } label: {
-                        Chip(title: d.trip(current).map { $0.emoji + " " + $0.name } ?? String(localized: "Поездка"), symbol: "airplane", active: current != nil, tint: Color(hex: 0x38BDF8))
-                    }
-                }
-
-                Button { sheet = .date } label: {
-                    Chip(title: DayFormat.chip(date) + (Cal.current.isDateInToday(date) ? "" : ", " + DayFormat.time(date)), symbol: "calendar",
-                         active: !Cal.current.isDateInToday(date), tint: Palette.amber)
-                }
-
-                if kind != .transfer && !isEditing && show("repeat") {
-                    Menu {
-                        Button(String(localized: "Не повторяется")) { repeatEvery = nil }
-                        ForEach([RepeatInterval.daily, .weekly, .biweekly, .monthly, .bimonthly, .quarterly, .yearly]) { i in
-                            Button(i.title) { repeatEvery = i }
-                        }
-                    } label: {
-                        Chip(title: repeatEvery?.title ?? String(localized: "Повтор"), symbol: "repeat", active: repeatEvery != nil, tint: Palette.violet)
-                    }
-                }
-
-                if show("photo") {
-                    PhotosPicker(selection: $photoPick, matching: .images) {
-                        Chip(title: photo == nil ? String(localized: "Фото") : String(localized: "Фото ✓"), symbol: "photo", active: photo != nil, tint: Palette.blue)
-                    }
-                }
-
-                if kind == .expense && !isEditing && show("split") {
-                    Button { sheet = .split } label: {
-                        Chip(title: split.isEmpty ? String(localized: "Разделить") : String(localized: "Разделено · \(split.count + 1)"),
-                             symbol: "person.2.wave.2", active: !split.isEmpty, tint: Palette.coral)
-                    }
-                }
-
-                if kind != .transfer && show("exclude") {
-                    Button { excluded.toggle() } label: {
-                        Chip(title: String(localized: "Исключить"), symbol: excluded ? "minus.circle.fill" : "minus.circle", active: excluded, tint: Color.gray)
-                    }
-                    .accessibilityHint(String(localized: "Не учитывать в аналитике и бюджетах"))
-                }
+                ForEach(EntryChips.ordered(store.settings), id: \.self) { id in optionChip(id, d) }
             }
             .padding(.horizontal, 2)
         }
@@ -376,6 +314,114 @@ struct EntrySheet: View {
                 }
             }
         }
+    }
+
+    @ViewBuilder
+    private func optionChip(_ id: String, _ d: AppData) -> some View {
+        switch id {
+        case "note":
+            Button { sheet = .note } label: {
+                Chip(title: noteTitle, symbol: "text.alignleft", active: !note.isEmpty || !merchant.isEmpty, tint: Palette.ink.opacity(0.85))
+            }
+        case "tags":
+            if show("tags") {
+            Button { sheet = .tags } label: {
+                Chip(title: tags.isEmpty ? String(localized: "Теги") : tags.map { "#\($0)" }.joined(separator: " "), symbol: "tag", active: !tags.isEmpty, tint: Palette.blue)
+            }
+            }
+        case "family":
+            if d.family.enabled && kind != .transfer {
+                let on = shared ?? d.family.shareByDefault
+                Button { shared = !on } label: {
+                    Chip(title: String(localized: "В семью"), symbol: on ? "person.2.fill" : "person.2", active: on, tint: Palette.violet)
+                }
+            }
+        case "trip":
+            if !d.trips.isEmpty && kind != .transfer {
+                let current = tripTouched ? tripID : (config.existing?.tripID ?? d.activeTrip?.id)
+                Menu {
+                    Button(String(localized: "Без поездки")) { tripID = nil; tripTouched = true }
+                    ForEach(d.trips.sorted { $0.start > $1.start }) { trip in
+                        Button(trip.emoji + " " + trip.name) { tripID = trip.id; tripTouched = true }
+                    }
+                } label: {
+                    Chip(title: d.trip(current).map { $0.emoji + " " + $0.name } ?? String(localized: "Поездка"), symbol: "airplane", active: current != nil, tint: Color(hex: 0x38BDF8))
+                }
+            }
+        case "date":
+            Button { sheet = .date } label: {
+                Chip(title: DayFormat.chip(date) + (Cal.current.isDateInToday(date) ? "" : ", " + DayFormat.time(date)), symbol: "calendar",
+                     active: !Cal.current.isDateInToday(date), tint: Palette.amber)
+            }
+        case "repeat":
+            if kind != .transfer && !isEditing && show("repeat") {
+                Menu {
+                    Button(String(localized: "Не повторяется")) { repeatEvery = nil }
+                    ForEach([RepeatInterval.daily, .weekly, .biweekly, .monthly, .bimonthly, .quarterly, .yearly]) { i in
+                        Button(i.title) { repeatEvery = i }
+                    }
+                } label: {
+                    Chip(title: repeatEvery?.title ?? String(localized: "Повтор"), symbol: "repeat", active: repeatEvery != nil, tint: Palette.violet)
+                }
+            }
+        case "photo":
+            if show("photo") {
+                PhotosPicker(selection: $photoPick, matching: .images) {
+                    Chip(title: photo == nil ? String(localized: "Фото") : String(localized: "Фото ✓"), symbol: "photo", active: photo != nil, tint: Palette.blue)
+                }
+            }
+        case "split":
+            if kind == .expense && !isEditing && show("split") {
+                Button { sheet = .split } label: {
+                    Chip(title: split.isEmpty ? String(localized: "Разделить") : String(localized: "Разделено · \(split.count + 1)"),
+                         symbol: "person.2.wave.2", active: !split.isEmpty, tint: Palette.coral)
+                }
+            }
+        case "exclude":
+            if kind != .transfer && show("exclude") {
+                Button { excluded.toggle() } label: {
+                    Chip(title: String(localized: "Исключить"), symbol: excluded ? "minus.circle.fill" : "minus.circle", active: excluded, tint: Color.gray)
+                }
+                .accessibilityHint(String(localized: "Не учитывать в аналитике и бюджетах"))
+            }
+        default: EmptyView()
+        }
+    }
+
+    /// Кнопки под клавиатурой: скан, голос, фраза, шаблоны.
+    private var bottomBar: some View {
+        HStack(spacing: 22) {
+            ForEach(store.settings.entryBottom, id: \.self) { id in
+                switch id {
+                case "templates":
+                    Menu {
+                        ForEach(store.data.templates) { tpl in
+                            Button { apply(tpl) } label: { Label("\(tpl.name) · \(Money.short(tpl.amount, tpl.currency))", systemImage: "bookmark") }
+                        }
+                        if value > 0 { Button { saveTemplate() } label: { Label(String(localized: "Сохранить как шаблон"), systemImage: "plus") } }
+                    } label: { bottomIcon("bookmark.fill", String(localized: "Шаблоны")) }
+                default:
+                    Button {
+                        dismiss()
+                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { PendingRoute.set(id) }
+                    } label: {
+                        bottomIcon(id == "scan" ? "doc.viewfinder" : id == "voice" ? "mic.fill" : "text.bubble.fill",
+                                   id == "scan" ? String(localized: "Скан") : id == "voice" ? String(localized: "Голос") : String(localized: "Фразой"))
+                    }
+                }
+            }
+        }
+        .buttonStyle(.plain)
+        .padding(.top, 2)
+    }
+
+    private func bottomIcon(_ symbol: String, _ title: String) -> some View {
+        VStack(spacing: 3) {
+            Image(systemName: symbol).font(.system(size: 17, weight: .semibold))
+            Text(title).font(.caption2)
+        }
+        .foregroundStyle(Palette.muted)
+        .frame(minWidth: 54)
     }
 
     private func show(_ id: String) -> Bool { !store.settings.entryHidden.contains(id) }

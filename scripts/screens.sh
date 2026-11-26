@@ -98,6 +98,9 @@ full() {
   shot 58-hero-aura -demo -hero aura -bg 3 -motto
   shot 59-hero-orbit -demo -hero orbit -bg 4 -icons 3 -font 2
   shot 60-hero-dial -demo -hero dial -icons 4 -font 3
+  shot 61-tags -demo -route hub:tags
+  shot 62-entry-settings2 -demo -route hub:entrySettings
+  shot 63-budgets -demo -route hub:budgets -anchor center
 }
 
 short() {

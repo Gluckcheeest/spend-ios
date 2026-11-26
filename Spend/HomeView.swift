@@ -12,6 +12,14 @@ struct HomeView: View {
         ScrollView {
             VStack(spacing: 16) {
                 header
+                if d.family.enabled {
+                    Picker("", selection: Binding(get: { d.settings.familyHomeMode }, set: { v in store.updateSettings { $0.familyHomeMode = v } })) {
+                        Text(String(localized: "Вместе")).tag(0)
+                        Text(String(localized: "Оплатил я")).tag(1)
+                        Text(String(localized: "Моя доля")).tag(2)
+                    }
+                    .pickerStyle(.segmented)
+                }
                 hero(d)
                     .onLongPressGesture(minimumDuration: 0.4) {
                         store.toggleHidden()
@@ -64,6 +72,7 @@ struct HomeView: View {
         case .credit: creditCard(d)
         case .debts: debtsCard(d)
         case .work: workCard(d)
+        case .family: FamilyHomeCard()
         }
     }
 
@@ -184,17 +193,28 @@ struct HomeView: View {
         let passed = max(1, cal.component(.day, from: Date()))
         let quiet = max(0, passed - daily.filter { $0.value > 0 && $0.key <= Date() }.count)
         let top = d.byCategory(.expense, in: month).first
-        var bubbles: [(String, String, String, Color)] = [
-            ("sun.max.fill", String(localized: "Средний день"), Money.short(s.averageDay, d.base), Palette.amber),
-            ("number", String(localized: "Операций"), "\(s.count)", Palette.blue),
-            ("leaf.fill", String(localized: "Дней без трат"), "\(quiet)", Palette.income),
-        ]
-        if let top { bubbles.append((top.category.symbol, top.category.name, Money.short(top.sum, d.base), Color(hex: top.category.colorHex))) }
+        var bubbles: [(String, String, String, Color)] = []
+        for id in d.settings.metrics {
+            switch HomeMetric(rawValue: id) {
+            case .avgDay: bubbles.append(("sun.max.fill", String(localized: "Средний день"), Money.short(s.averageDay, d.base), Palette.amber))
+            case .count: bubbles.append(("number", String(localized: "Операций"), "\(s.count)", Palette.blue))
+            case .quiet: bubbles.append(("leaf.fill", String(localized: "Дней без трат"), "\(quiet)", Palette.income))
+            case .topCat: if let top { bubbles.append((top.category.symbol, top.category.name, Money.short(top.sum, d.base), Color(hex: top.category.colorHex))) }
+            case .savedRate: if earned > 0 { bubbles.append(("banknote.fill", String(localized: "Сбережено"), "\(Int(((earned - spent) / earned * 100).rounded()))%", Palette.violet)) }
+            case .today: bubbles.append(("clock.fill", String(localized: "Потрачено сегодня"), Money.short(d.spentToday, d.base), Palette.coral))
+            case .perDay: if let p = d.perDayAllowance { bubbles.append(("calendar", String(localized: "Можно в день"), Money.short(p, d.base), Palette.accent)) }
+            case .biggest: if let b = s.biggestExpense { bubbles.append(("flame.fill", d.title(of: b), Money.short(d.baseAmount(b), d.base), Palette.amber)) }
+            case .budgetPct: if let b = d.budget, b > 0 { bubbles.append(("chart.pie.fill", String(localized: "Бюджет"), "\(Int((d.spentThisMonth / b * 100).rounded()))%", Palette.accent)) }
+            case .runway:
+                let usual = d.forecast.usual ?? spent
+                if usual > 0 { bubbles.append(("hourglass", String(localized: "Хватит на"), String(localized: "\(String(format: "%.1f", d.netWorth / usual)) мес."), Palette.blue)) }
+            case nil: break
+            }
+        }
         if d.settings.showIncomeOnHome { bubbles.insert(("arrow.down.left", String(localized: "Доходы"), Money.short(earned, d.base), Palette.income), at: 0) }
-        if earned > 0 { bubbles.append(("banknote.fill", String(localized: "Сбережено"), "\(Int(((earned - spent) / earned * 100).rounded()))%", Palette.violet)) }
         return ScrollView(.horizontal) {
             HStack(spacing: 8) {
-                ForEach(bubbles, id: \.1) { b in
+                ForEach(Array(bubbles.enumerated()), id: \.offset) { _, b in
                     HStack(spacing: 8) {
                         Image(systemName: b.0).font(.system(size: 13, weight: .bold)).foregroundStyle(b.3)
                             .frame(width: 28, height: 28).background(Circle().fill(b.3.opacity(0.16)))
@@ -300,7 +320,7 @@ struct HomeView: View {
 
     @ViewBuilder
     private func hero(_ d: AppData) -> some View {
-        let spent = d.spentThisMonth
+        let spent = d.familySpent(mode: d.settings.familyHomeMode)
         let budget = d.budget
         let left = (budget ?? 0) - spent
         let over = budget != nil && left < 0

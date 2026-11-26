@@ -397,8 +397,8 @@ struct AssetsView: View {
 
     var body: some View {
         let d = store.data
-        let total = d.assets.reduce(0) { $0 + d.convert($1.value, from: $1.currency, to: d.base) }
-        let yearly = d.assets.reduce(0) { $0 + d.convert($1.value * ($1.apy ?? 0) / 100, from: $1.currency, to: d.base) }
+        let total = d.assets.reduce(0) { $0 + d.convert($1.current, from: $1.currency, to: d.base) }
+        let yearly = d.assets.reduce(0) { $0 + d.convert($1.current * ($1.apy ?? 0) / 100, from: $1.currency, to: d.base) }
         let invested = d.assets.reduce(0) { $0 + d.convert($1.invested ?? $1.value, from: $1.currency, to: d.base) }
         ScrollView {
             VStack(alignment: .leading, spacing: 14) {
@@ -455,7 +455,12 @@ struct AssetsView: View {
                 }
             }
             Spacer()
-            Text(Money.format(a.value, a.currency)).font(.system(.body, design: .rounded).weight(.semibold)).moneyPrivacy(store.hide)
+            VStack(alignment: .trailing, spacing: 2) {
+                Text(Money.format(a.current, a.currency)).font(.system(.body, design: .rounded).weight(.semibold)).moneyPrivacy(store.hide)
+                if a.current - a.value > 0.005 {
+                    Text("+" + Money.format(a.current - a.value, a.currency)).font(.caption2).foregroundStyle(Palette.income).moneyPrivacy(store.hide)
+                }
+            }
         }
         .card(padding: 14, radius: 20)
     }
@@ -474,7 +479,7 @@ struct AssetEditor: View {
                 Section {
                     TextField(String(localized: "Название"), text: $a.name)
                     Picker(String(localized: "Тип"), selection: $a.kind) { ForEach(AssetKind.allCases) { Label($0.title, systemImage: $0.symbol).tag($0) } }
-                    AmountField(placeholder: String(localized: "Сколько стоит сейчас"), value: $value, currency: a.currency)
+                    AmountField(placeholder: a.kind == .deposit ? String(localized: "Сумма при открытии") : String(localized: "Сколько стоит сейчас"), value: $value, currency: a.currency)
                     CurrencyMenu(code: $a.currency)
                 }
                 Section {

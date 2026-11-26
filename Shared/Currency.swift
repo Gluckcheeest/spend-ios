@@ -6,10 +6,27 @@ enum Currencies {
         case "BTC": return "Bitcoin"
         case "ETH": return "Ethereum"
         case "USDT": return "Tether"
+        case "SOL": return "Solana"
+        case "TON": return "Toncoin"
         case "XAU": return String(localized: "Золото, унция")
         case "XAG": return String(localized: "Серебро, унция")
         default: return AppLocale.locale.localizedString(forCurrencyCode: code)?.capitalizedFirst ?? code
         }
+    }
+
+    /// Регион валюты — для списка по группам.
+    static func region(_ code: String) -> Int {
+        let europe: Set = ["EUR", "GBP", "CHF", "RON", "PLN", "CZK", "HUF", "BGN", "SEK", "NOK", "DKK", "ISK", "UAH", "MDL", "RSD", "MKD", "ALL", "BAM", "BYN", "RUB", "GEL", "AMD", "AZN", "TRY", "GIP", "GGP", "HRK"]
+        let americas: Set = ["USD", "CAD", "MXN", "BRL", "ARS", "CLP", "COP", "PEN", "UYU", "PYG", "BOB", "DOP", "CRC", "GTQ", "HNL", "NIO", "JMD", "TTD", "BBD", "BSD", "BZD", "BMD", "KYD", "AWG", "ANG", "XCD", "HTG", "GYD", "SRD", "VES", "CUP"]
+        let asia: Set = ["JPY", "CNY", "KRW", "INR", "SGD", "HKD", "TWD", "THB", "IDR", "MYR", "PHP", "VND", "KHR", "LAK", "MMK", "MOP", "BDT", "LKR", "NPR", "PKR", "KZT", "UZS", "KGS", "TJS", "TMT", "MNT", "AFN", "BND", "BTN", "MVR", "AUD", "NZD", "FJD", "PGK", "SBD", "TOP", "VUV", "WST", "XPF"]
+        if FXRates.crypto.contains(code) { return 4 }
+        if europe.contains(code) { return 0 }
+        if americas.contains(code) { return 1 }
+        if asia.contains(code) { return 2 }
+        return 3
+    }
+    static func regionTitle(_ r: Int) -> String {
+        [String(localized: "Европа"), String(localized: "Америка"), String(localized: "Азия и Океания"), String(localized: "Ближний Восток и Африка"), String(localized: "Крипта и металлы")][r]
     }
 
     /// Все валюты, для которых есть курс.

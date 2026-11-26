@@ -5,7 +5,7 @@ enum HubPage: String, Hashable, CaseIterable, Identifiable {
     case transactions, analytics, budgets, recurring, goals, trackers, accounts, categories,
          history, templates, rules, autoImport, siri, settings, currency, wishlist, reminders, general, homeEditor,
          shopping, trips, debts, merchants, bankImport, yearRecap, family, entrySettings,
-         warranties, work, business, assets, calendar, appearance
+         warranties, work, business, assets, calendar, appearance, tags
     var id: String { rawValue }
 
     var title: String {
@@ -43,6 +43,7 @@ enum HubPage: String, Hashable, CaseIterable, Identifiable {
         case .assets: return String(localized: "Активы")
         case .calendar: return String(localized: "Календарь платежей")
         case .appearance: return String(localized: "Оформление")
+        case .tags: return String(localized: "Теги")
         }
     }
 
@@ -81,6 +82,7 @@ enum HubPage: String, Hashable, CaseIterable, Identifiable {
         case .assets: return "chart.line.uptrend.xyaxis"
         case .calendar: return "calendar"
         case .appearance: return "paintpalette.fill"
+        case .tags: return "tag.fill"
         }
     }
 
@@ -119,6 +121,7 @@ enum HubPage: String, Hashable, CaseIterable, Identifiable {
         case .assets: return Palette.income
         case .calendar: return Palette.coral
         case .appearance: return Palette.coral
+        case .tags: return Palette.blue
         }
     }
 
@@ -157,6 +160,7 @@ enum HubPage: String, Hashable, CaseIterable, Identifiable {
         case .assets: AssetsView()
         case .calendar: PaymentsCalendarView()
         case .appearance: AppearanceView()
+        case .tags: TagsView()
         }
     }
 }
@@ -250,7 +254,7 @@ struct HubSheet: View {
                 squareTile(.categories)
                 squareTile(.accounts)
             }
-            listSection(String(localized: "Деньги"), [.transactions, .shopping, .trips, .debts, .merchants, .wishlist, .currency, .templates])
+            listSection(String(localized: "Деньги"), [.transactions, .tags, .shopping, .trips, .debts, .merchants, .wishlist, .currency, .templates])
             listSection(String(localized: "Учёт"), [.calendar, .assets, .work, .business, .warranties])
             listSection(String(localized: "Вместе"), [.family, .yearRecap])
             listSection(String(localized: "Автоматизация"), [.autoImport, .bankImport, .siri, .rules])

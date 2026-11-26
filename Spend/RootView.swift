@@ -197,7 +197,7 @@ struct RootView: View {
             HubSheet(initial: page) { r in route = r }
                 .presentationDetents(page == nil ? [.medium, .large] : [.large])
                 .presentationCornerRadius(36)
-                .presentationBackground(.ultraThinMaterial)
+                .presentationBackground(store.settings.solidPanels ? AnyShapeStyle(Palette.bg) : AnyShapeStyle(.ultraThinMaterial))
         case .detail(let id):
             NavigationStack { TransactionDetailView(id: id) }
                 .presentationDetents([.medium, .large])

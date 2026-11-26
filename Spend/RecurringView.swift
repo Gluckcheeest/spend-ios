@@ -111,6 +111,11 @@ struct RecurringView: View {
         .card()
     }
 
+    private func trialLabel(_ r: RecurringPayment) -> String? {
+        guard let t = r.trialEnds, t > Date() else { return nil }
+        return String(localized: "пробный период до \(DayFormat.dayMonth(t))")
+    }
+
     private func row(_ d: AppData, _ r: RecurringPayment) -> some View {
         let c = d.category(r.categoryID)
         let days = Cal.current.dateComponents([.day], from: Cal.current.startOfDay(for: Date()), to: Cal.current.startOfDay(for: r.nextDate)).day ?? 0
@@ -122,7 +127,7 @@ struct RecurringView: View {
                         Text(r.name).foregroundStyle(Palette.ink)
                         if r.autoRecord { Image(systemName: "bolt.fill").font(.caption2).foregroundStyle(Palette.amber) }
                     }
-                    Text(r.isActive ? (days <= 0 ? String(localized: "сегодня") : days == 1 ? String(localized: "завтра") : String(localized: "через \(days) \(plural(days, String(localized: "день"), String(localized: "дня"), String(localized: "дней")))")) + " · \(r.interval.title.lowercased())" : String(localized: "на паузе"))
+                    Text(trialLabel(r) ?? (r.isActive ? (days <= 0 ? String(localized: "сегодня") : days == 1 ? String(localized: "завтра") : String(localized: "через \(days) \(plural(days, String(localized: "день"), String(localized: "дня"), String(localized: "дней")))")) + " · \(r.interval.title.lowercased())" : String(localized: "на паузе")))
                         .font(.caption).foregroundStyle(days <= 2 && r.isActive ? Palette.amber : Palette.muted)
                 }
                 Spacer()
@@ -195,6 +200,10 @@ struct RecurringEditor: View {
                         ForEach(RepeatInterval.allCases) { i in Text(i.title).tag(i) }
                     }
                     DatePicker(String(localized: "Следующий платёж"), selection: $item.nextDate, displayedComponents: .date)
+                    Toggle(String(localized: "Пробный период"), isOn: Binding(get: { item.trialEnds != nil }, set: { item.trialEnds = $0 ? (Cal.current.date(byAdding: .day, value: 7, to: Date()) ?? Date()) : nil }))
+                    if let t = item.trialEnds {
+                        DatePicker(String(localized: "Бесплатно до"), selection: Binding(get: { t }, set: { item.trialEnds = $0; item.nextDate = $0 }), displayedComponents: .date)
+                    }
                     Toggle(String(localized: "Рассрочка"), isOn: Binding(get: { item.isInstallment }, set: { item.installments = $0 ? 12 : nil; if !$0 { item.paidCount = nil } }))
                     if item.isInstallment {
                         Stepper(value: Binding(get: { item.installments ?? 12 }, set: { item.installments = $0 }), in: 2...120) {

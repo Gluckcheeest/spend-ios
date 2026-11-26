@@ -149,25 +149,68 @@ final class PlaceFinder: NSObject, ObservableObject, CLLocationManagerDelegate {
 
 // MARK: - Настройка ввода
 
+enum EntryChips {
+    static let all = ["note", "tags", "date", "family", "trip", "repeat", "photo", "split", "exclude"]
+    static func ordered(_ s: AppSettings) -> [String] {
+        var list = s.entryChipOrder.filter(all.contains)
+        for c in all where !list.contains(c) { list.append(c) }
+        return list
+    }
+    static func title(_ id: String) -> String {
+        switch id {
+        case "note": return String(localized: "Заметка и место")
+        case "tags": return String(localized: "Теги")
+        case "date": return String(localized: "Дата")
+        case "family": return String(localized: "В семью")
+        case "trip": return String(localized: "Поездка")
+        case "repeat": return String(localized: "Повтор")
+        case "photo": return String(localized: "Фото")
+        case "split": return String(localized: "Разделить")
+        default: return String(localized: "Исключить")
+        }
+    }
+    static func symbol(_ id: String) -> String {
+        ["note": "text.alignleft", "tags": "tag", "date": "calendar", "family": "person.2", "trip": "airplane",
+         "repeat": "repeat", "photo": "photo", "split": "person.2.wave.2", "exclude": "minus.circle"][id] ?? "circle"
+    }
+    static let hideable: Set<String> = ["tags", "repeat", "photo", "split", "exclude"]
+}
+
 struct EntrySettingsView: View {
     @Environment(SpendStore.self) private var store
-    private let chips: [(String, String, String)] = [
-        ("tags", "Теги", "tag"), ("repeat", "Повтор", "repeat"), ("photo", "Фото", "photo"),
-        ("split", "Разделить", "person.2.wave.2"), ("exclude", "Исключить", "minus.circle"),
-    ]
+    @State private var order: [String] = []
 
     var body: some View {
         let s = store.settings
         List {
             Section {
-                ForEach(chips, id: \.0) { c in
-                    Toggle(isOn: Binding(get: { !s.entryHidden.contains(c.0) }, set: { on in
-                        store.updateSettings { st in st.entryHidden.removeAll { $0 == c.0 }; if !on { st.entryHidden.append(c.0) } }
-                    })) { Label(String(localized: String.LocalizationValue(c.1)), systemImage: c.2) }
+                ForEach(order, id: \.self) { c in
+                    HStack {
+                        Label(EntryChips.title(c), systemImage: EntryChips.symbol(c))
+                        Spacer()
+                        if EntryChips.hideable.contains(c) {
+                            Toggle("", isOn: Binding(get: { !s.entryHidden.contains(c) }, set: { on in
+                                store.updateSettings { st in st.entryHidden.removeAll { $0 == c }; if !on { st.entryHidden.append(c) } }
+                            })).labelsHidden()
+                        }
+                    }
+                }
+                .onMove { from, to in
+                    order.move(fromOffsets: from, toOffset: to)
+                    let o = order
+                    store.updateSettings { $0.entryChipOrder = o }
                 }
             } header: { Text(String(localized: "Чипы над клавиатурой")) } footer: {
-                Text(String(localized: "Тип, валюта, заметка и дата видны всегда."))
+                Text(String(localized: "Перетащите, чтобы поменять порядок. Тип и валюта всегда первые."))
             }
+            .listRowBackground(Palette.card)
+            Section {
+                ForEach([("scan", "Скан", "doc.viewfinder"), ("voice", "Голос", "mic.fill"), ("phrase", "Фразой", "text.bubble.fill"), ("templates", "Шаблоны", "bookmark.fill")], id: \.0) { b in
+                    Toggle(isOn: Binding(get: { s.entryBottom.contains(b.0) }, set: { on in
+                        store.updateSettings { st in st.entryBottom.removeAll { $0 == b.0 }; if on { st.entryBottom.append(b.0) } }
+                    })) { Label(String(localized: String.LocalizationValue(b.1)), systemImage: b.2) }
+                }
+            } header: { Text(String(localized: "Кнопки под клавиатурой")) }
             .listRowBackground(Palette.card)
             Section {
                 Toggle(String(localized: "Быстрое добавление"), isOn: Binding(get: { s.quickAdd }, set: { v in store.updateSettings { $0.quickAdd = v } }))
@@ -176,9 +219,18 @@ struct EntrySettingsView: View {
                 Text(String(localized: "Быстрое добавление записывает кнопкой, без смахивания."))
             }
             .listRowBackground(Palette.card)
+            Section {
+                Button(String(localized: "Сбросить по умолчанию")) {
+                    store.updateSettings { st in st.entryChipOrder = []; st.entryHidden = []; st.entryBottom = ["scan", "voice", "templates"]; st.quickAdd = false; st.squareKeys = false }
+                    order = EntryChips.all
+                }
+            }
+            .listRowBackground(Palette.card)
         }
+        .environment(\.editMode, .constant(.active))
         .scrollContentBackground(.hidden)
         .navigationTitle(String(localized: "Ввод операции"))
         .navigationBarTitleDisplayMode(.inline)
+        .onAppear { order = EntryChips.ordered(store.settings) }
     }
 }

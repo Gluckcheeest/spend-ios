@@ -48,9 +48,10 @@ struct AccountsView: View {
                             Text(Money.format(sum, d.base)).font(.subheadline).foregroundStyle(Palette.muted).moneyPrivacy(store.hide)
                         }
                         ForEach(list) { a in
-                            Button { editing = AccountEdit(account: a, isNew: false, balance: d.balance(of: a)) } label: { row(d, a) }
+                            NavigationLink { AccountDetailView(accountID: a.id) } label: { row(d, a) }
                                 .buttonStyle(.plain)
                                 .contextMenu {
+                                    Button { editing = AccountEdit(account: a, isNew: false, balance: d.balance(of: a)) } label: { Label(String(localized: "Изменить"), systemImage: "pencil") }
                                     Button { pin(a) } label: {
                                         Label(d.pinnedAccountIDs.contains(a.id) ? String(localized: "Убрать с главной") : String(localized: "Закрепить на главной"), systemImage: "pin")
                                     }
@@ -519,8 +520,13 @@ struct CurrencyView: View {
             Section(String(localized: "Курсы к \(d.base)")) {
                 if query.isEmpty {
                     ForEach(favourites.filter { $0 != d.base }, id: \.self) { c in rateRow(d, c) }
-                    DisclosureGroup(String(localized: "Все валюты · \(Currencies.all.count)")) {
-                        ForEach(Currencies.all.filter { $0 != d.base && !favourites.contains($0) }, id: \.self) { c in rateRow(d, c) }
+                    ForEach(0..<5, id: \.self) { r in
+                        let list = Currencies.all.filter { $0 != d.base && !favourites.contains($0) && Currencies.region($0) == r }
+                        if !list.isEmpty {
+                            DisclosureGroup("\(Currencies.regionTitle(r)) · \(list.count)") {
+                                ForEach(list, id: \.self) { c in rateRow(d, c) }
+                            }
+                        }
                     }
                 } else {
                     ForEach(Currencies.all.filter { $0.localizedCaseInsensitiveContains(query) || Currencies.name($0).localizedCaseInsensitiveContains(query) }, id: \.self) { c in rateRow(d, c) }

@@ -305,7 +305,7 @@ enum Reminder {
         center.removePendingNotificationRequests(withIdentifiers: (0..<7).map { "\(id).\($0)" })
         schedulePayments(d)
         let s = d.settings
-        guard s.dailyReminder else { return }
+        guard s.dailyReminder, !s.notificationsOff else { return }
         let cal = Cal.current
         for i in 0..<7 {
             guard let day = cal.date(byAdding: .day, value: i, to: cal.startOfDay(for: Date())),
@@ -328,9 +328,30 @@ enum Reminder {
     static func schedulePayments(_ d: AppData) {
         let center = UNUserNotificationCenter.current()
         center.getPendingNotificationRequests { reqs in
-            center.removePendingNotificationRequests(withIdentifiers: reqs.map(\.identifier).filter { $0.hasPrefix("spend.pay.") })
-            guard d.settings.paymentReminders else { return }
+            center.removePendingNotificationRequests(withIdentifiers: reqs.map(\.identifier).filter { $0.hasPrefix("spend.pay.") || $0.hasPrefix("spend.warr.") || $0.hasPrefix("spend.trial.") })
+            guard !d.settings.notificationsOff else { return }
             let cal = Cal.current
+            // Гарантии: за 30 дней до окончания.
+            for w in d.warranties {
+                guard let day = cal.date(byAdding: .day, value: -30, to: w.expires),
+                      let fire = cal.date(bySettingHour: 10, minute: 0, second: 0, of: day), fire > Date() else { continue }
+                let c = UNMutableNotificationContent()
+                c.title = String(localized: "Гарантия заканчивается")
+                c.body = String(localized: "«\(w.name)» — до \(DayFormat.dayMonth(w.expires)). Если что-то не так, самое время обратиться в магазин.")
+                center.add(UNNotificationRequest(identifier: "spend.warr.\(w.id.uuidString)", content: c,
+                                                 trigger: UNCalendarNotificationTrigger(dateMatching: cal.dateComponents([.year, .month, .day, .hour, .minute], from: fire), repeats: false)))
+            }
+            // Пробные периоды подписок: за день до первого списания.
+            for r in d.recurring where r.isActive {
+                guard let end = r.trialEnds, let day = cal.date(byAdding: .day, value: -1, to: end),
+                      let fire = cal.date(bySettingHour: 10, minute: 0, second: 0, of: day), fire > Date() else { continue }
+                let c = UNMutableNotificationContent()
+                c.title = String(localized: "Завтра закончится пробный период")
+                c.body = String(localized: "\(r.name): спишется \(Money.format(r.amount, r.currency)). Отменить можно сегодня.")
+                center.add(UNNotificationRequest(identifier: "spend.trial.\(r.id.uuidString)", content: c,
+                                                 trigger: UNCalendarNotificationTrigger(dateMatching: cal.dateComponents([.year, .month, .day, .hour, .minute], from: fire), repeats: false)))
+            }
+            guard d.settings.paymentReminders else { return }
             let end = cal.date(byAdding: .day, value: 15, to: Date()) ?? Date()
             for (i, r) in d.upcomingPayments(until: end).filter({ $0.kind == .expense }).prefix(20).enumerated() {
                 guard let dayBefore = cal.date(byAdding: .day, value: -1, to: cal.startOfDay(for: r.nextDate)),

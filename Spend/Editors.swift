@@ -238,6 +238,7 @@ struct AccountEditor: View {
                 Section {
                     AmountField(placeholder: String(localized: "Отложено"), value: $account.reserved, currency: account.currency)
                     TextField(String(localized: "Группа, например Бизнес"), text: Binding(get: { account.group ?? "" }, set: { account.group = $0.isEmpty ? nil : $0 }))
+                    TextField(String(localized: "Заметка к счёту"), text: Binding(get: { account.note ?? "" }, set: { account.note = $0.isEmpty ? nil : $0 }), axis: .vertical)
                 } footer: {
                     Text(String(localized: "Отложенные деньги остаются на счёте, но не считаются свободными. Группы объединяют счета в списке."))
                 }

@@ -112,6 +112,7 @@ struct Account: Codable, Identifiable, Hashable {
     var reserved: Double? = nil
     /// Кредитный лимит (для кредитной карты).
     var creditLimit: Double? = nil
+    var note: String? = nil
 }
 
 // MARK: - Категории (два уровня)
@@ -143,6 +144,8 @@ struct Txn: Codable, Identifiable, Hashable {
     var photo: String? = nil
     /// Не учитывать в аналитике и бюджетах (баланс счёта меняется).
     var excluded: Bool? = nil
+    /// Комментарий к операции (виден семье).
+    var comment: String? = nil
     var categoryID: String? = nil
     var note: String = ""
     var merchant: String = ""
@@ -189,6 +192,8 @@ struct Debt: Codable, Identifiable, Hashable {
     var due: Date? = nil
     var repaid: Double = 0
     var closed: Bool = false
+    /// Провести через счёт: выдача/получение и возвраты меняют баланс.
+    var accountID: UUID? = nil
     var left: Double { max(0, amount - repaid) }
 }
 
@@ -290,6 +295,8 @@ struct RecurringPayment: Codable, Identifiable, Hashable {
     /// Рассрочка: сколько платежей всего и сколько уже прошло.
     var installments: Int? = nil
     var paidCount: Int? = nil
+    /// Пробный период подписки: до какого дня бесплатно.
+    var trialEnds: Date? = nil
     var isInstallment: Bool { (installments ?? 0) > 0 }
     var paymentsLeft: Int? { installments.map { max(0, $0 - (paidCount ?? 0)) } }
 }
@@ -466,6 +473,16 @@ enum AppLockMode: String, Codable, CaseIterable, Identifiable, Hashable {
     var id: String { rawValue }
 }
 
+struct CustomBudget: Codable, Hashable, Identifiable {
+    var id = UUID()
+    var name: String
+    var amount: Double
+    var categoryIDs: [String] = []
+    var accountID: UUID? = nil
+    var colorHex: UInt32 = 0x60A5FA
+    var symbol: String = "chart.pie.fill"
+}
+
 struct SavedRange: Codable, Hashable, Identifiable {
     var id = UUID()
     var name: String
@@ -562,6 +579,24 @@ struct AppSettings: Codable, Hashable {
     var squareIcons = false
     /// Фон главной: 0 — точки, 1 — без фона, 2 — свечение, 3 — аврора, 4 — сетка.
     var homeBackground = 0
+    /// Полоса показателей на главной: какие и в каком порядке.
+    var metrics: [String] = ["avgDay", "count", "quiet", "topCat", "savedRate"]
+    /// Чипы над клавиатурой в нужном порядке.
+    var entryChipOrder: [String] = []
+    /// Кнопки внизу экрана ввода.
+    var entryBottom: [String] = ["scan", "voice", "templates"]
+    /// Главная: 0 — все общие траты, 1 — оплатил я, 2 — моя доля.
+    var familyHomeMode = 0
+    var tagColors: [String: UInt32] = [:]
+    /// Свои бюджеты: «Еда», «Ребёнок» и т.п.
+    var customBudgets: [CustomBudget] = []
+    /// Лимиты подкатегорий.
+    var subLimits: [String: Double] = [:]
+    var notificationsOff = false
+    /// Тема по времени суток: днём светлая, вечером тёмная.
+    var themeByTime = false
+    var solidPanels = false
+    var shoppingList: [String] = []
 
     init() {}
 
@@ -618,6 +653,17 @@ struct AppSettings: Codable, Hashable {
         iconStyle = v(.iconStyle, 0)
         squareIcons = v(.squareIcons, false)
         homeBackground = v(.homeBackground, 0)
+        metrics = v(.metrics, ["avgDay", "count", "quiet", "topCat", "savedRate"])
+        entryChipOrder = v(.entryChipOrder, [])
+        entryBottom = v(.entryBottom, ["scan", "voice", "templates"])
+        familyHomeMode = v(.familyHomeMode, 0)
+        tagColors = v(.tagColors, [:])
+        customBudgets = v(.customBudgets, [])
+        subLimits = v(.subLimits, [:])
+        notificationsOff = v(.notificationsOff, false)
+        themeByTime = v(.themeByTime, false)
+        solidPanels = v(.solidPanels, false)
+        shoppingList = v(.shoppingList, [])
     }
 }
 
@@ -653,9 +699,9 @@ struct FXRates: Codable, Hashable {
         // Металлы: унция золота и серебра (курс к евро примерный).
         "XAU": 0.00045, "XAG": 0.036,
         // Крипта — примерный курс, не обновляется.
-        "BTC": 0.0000115, "ETH": 0.00033, "USDT": 1.09,
+        "BTC": 0.0000115, "ETH": 0.00033, "USDT": 1.09, "SOL": 0.0062, "TON": 0.21,
     ]
-    static let crypto: Set<String> = ["BTC", "ETH", "USDT", "XAU", "XAG"]
+    static let crypto: Set<String> = ["BTC", "ETH", "USDT", "SOL", "TON", "XAU", "XAG"]
 
     func convert(_ amount: Double, from: String, to: String) -> Double {
         if from == to { return amount }
@@ -729,6 +775,12 @@ struct Asset: Codable, Identifiable, Hashable {
     var apy: Double? = nil
     var start: Date = Date()
     var invested: Double? = nil
+    /// Вклад растёт сам: сложный процент со дня открытия.
+    var current: Double {
+        guard kind == .deposit, let apy, apy > 0 else { return value }
+        let years = max(0, Date().timeIntervalSince(start) / (365.25 * 86_400))
+        return value * pow(1 + apy / 100, years)
+    }
 }
 
 struct BusinessInfo: Codable, Hashable {

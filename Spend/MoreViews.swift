@@ -9,7 +9,7 @@ import UserNotifications
 // MARK: - Карточки главного экрана
 
 enum HomeCard: String, CaseIterable, Identifiable {
-    case stats, metrics, streak, week, scoreUpcoming, subscriptions, recent, tracker, goal, wishlist, accounts, credit, debts, work
+    case stats, metrics, streak, week, scoreUpcoming, subscriptions, recent, tracker, goal, wishlist, accounts, credit, debts, work, family
     var id: String { rawValue }
 
     var title: String {
@@ -28,6 +28,7 @@ enum HomeCard: String, CaseIterable, Identifiable {
         case .credit: return String(localized: "Кредитные карты")
         case .debts: return String(localized: "Долги")
         case .work: return String(localized: "Работа и смены")
+        case .family: return String(localized: "Кто что платит")
         }
     }
 
@@ -47,6 +48,7 @@ enum HomeCard: String, CaseIterable, Identifiable {
         case .credit: return "creditcard.and.123"
         case .debts: return "arrow.left.arrow.right.circle.fill"
         case .work: return "clock.badge.checkmark.fill"
+        case .family: return "person.2.fill"
         }
     }
 
@@ -87,6 +89,11 @@ struct HomeEditorView: View {
                 }
             } footer: {
                 Text(String(localized: "Перетащите, чтобы поменять порядок. Выключенные карточки не показываются на главном экране."))
+            }
+            .listRowBackground(Palette.card)
+            Section {
+                NavigationLink { MetricsEditor() } label: { Label(String(localized: "Пузыри показателей"), systemImage: "circle.grid.2x1.fill") }
+                NavigationLink { AppearanceView() } label: { Label(String(localized: "Оформление"), systemImage: "paintpalette.fill") }
             }
             .listRowBackground(Palette.card)
             Section {
@@ -143,6 +150,15 @@ struct ReminderSettingsView: View {
         let symbols = Cal.current.veryShortWeekdaySymbols
         let order = (0..<7).map { (($0 + Cal.current.firstWeekday - 1) % 7) + 1 }
         List {
+            Section {
+                Toggle(String(localized: "Уведомления Spend"), isOn: Binding(get: { !s.notificationsOff }, set: { v in
+                    store.updateSettings { $0.notificationsOff = !v }
+                    if v { Reminder.schedule(store.data) } else { UNUserNotificationCenter.current().removeAllPendingNotificationRequests() }
+                }))
+            } footer: {
+                Text(String(localized: "Общий выключатель: напоминания, платежи, пробные периоды, гарантии и долги."))
+            }
+            .listRowBackground(Palette.card)
             Section {
                 Toggle(String(localized: "Ежедневное напоминание"), isOn: Binding(get: { s.dailyReminder }, set: { v in
                     Task { @MainActor in
@@ -268,6 +284,15 @@ struct GeneralSettingsView: View {
                 Button(String(localized: "Оценить Spend")) { requestReview() }
                 if let sampleURL {
                     ShareLink(item: sampleURL) { Text(String(localized: "Пример CSV для импорта")) }
+                }
+                Link(String(localized: "Условия использования"), destination: URL(string: "https://www.apple.com/legal/internet-services/itunes/dev/stdeula/")!)
+                NavigationLink(String(localized: "Конфиденциальность")) { PrivacyView() }
+                Button {
+                    let v = "Spend \(Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "") (\(Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? ""))"
+                    UIPasteboard.general.string = v
+                    store.show(String(localized: "Скопировано"), symbol: "doc.on.doc.fill")
+                } label: {
+                    LabeledContent(String(localized: "Версия"), value: Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "")
                 }
             } header: { Text(String(localized: "Поддержка")) } footer: {
                 Text(String(localized: "Заполните пример своими операциями и загрузите через «Импорт из CSV» в настройках."))
@@ -792,5 +817,33 @@ struct LimitGate<Content: View>: View {
 
     var body: some View {
         if isNew && FreeLimits.blocks(kind, count: count) { ProView(reason: FreeLimits.reason(kind)) } else { content }
+    }
+}
+
+struct PrivacyView: View {
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 14) {
+                ForEach([
+                    ("lock.shield.fill", String(localized: "Данные на вашем устройстве"), String(localized: "Траты, счета и настройки хранятся на iPhone. У Spend нет своих серверов и нет аккаунта.")),
+                    ("icloud.fill", String(localized: "iCloud — только ваш"), String(localized: "Копии, синхронизация и семья работают через ваш iCloud. Мы их не видим.")),
+                    ("cpu", String(localized: "Распознавание на iPhone"), String(localized: "Голос, чеки и фразы разбираются на устройстве, без отправки в интернет.")),
+                    ("network", String(localized: "Что уходит в интернет"), String(localized: "Только запрос курсов валют (без ваших данных) и картинка товара по ссылке из хотелки.")),
+                    ("hand.raised.fill", String(localized: "Без рекламы и трекинга"), String(localized: "Никакой аналитики, рекламных идентификаторов и продажи данных.")),
+                ], id: \.1) { item in
+                    HStack(alignment: .top, spacing: 14) {
+                        Image(systemName: item.0).font(.title3).foregroundStyle(Palette.accent).frame(width: 32)
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text(item.1).font(.headline)
+                            Text(item.2).font(.subheadline).foregroundStyle(Palette.muted)
+                        }
+                    }
+                    .card(padding: 16, radius: 22)
+                }
+            }
+            .padding(16)
+        }
+        .navigationTitle(String(localized: "Конфиденциальность"))
+        .navigationBarTitleDisplayMode(.inline)
     }
 }

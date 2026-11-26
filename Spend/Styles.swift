@@ -171,6 +171,13 @@ struct AppearanceView: View {
             .listRowBackground(Palette.card)
 
             Section {
+                Toggle(String(localized: "Тема по времени суток"), isOn: Binding(get: { s.themeByTime }, set: { v in store.updateSettings { $0.themeByTime = v } }))
+                Toggle(String(localized: "Сплошные панели без прозрачности"), isOn: Binding(get: { s.solidPanels }, set: { v in store.updateSettings { $0.solidPanels = v } }))
+            } footer: {
+                Text(String(localized: "По времени суток: с 7 до 20 светлая тема, вечером и ночью — тёмная."))
+            }
+            .listRowBackground(Palette.card)
+            Section {
                 Picker(String(localized: "Фон главной"), selection: Binding(get: { s.homeBackground }, set: { v in store.updateSettings { $0.homeBackground = v } })) {
                     Text(String(localized: "Точки")).tag(0)
                     Text(String(localized: "Без фона")).tag(1)

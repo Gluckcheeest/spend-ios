@@ -568,6 +568,17 @@ struct DebtEditor: View {
     @State private var due = Date().addingTimeInterval(7 * 86_400)
     @State private var repay: Double?
     @State private var adjust: Double?
+    @State private var viaAccount: UUID?
+
+    /// Движение денег по счёту из-за долга: вне статистики, но баланс меняется.
+    static func moveMoney(_ d: inout AppData, debt: Debt, amount: Double, giving: Bool) {
+        guard let acc = debt.accountID, amount > 0 else { return }
+        // giving: деньги уходят со счёта (я дал в долг или возвращаю свой долг).
+        var t = Txn(kind: giving ? .expense : .income, amount: amount, currency: debt.currency, accountID: acc,
+                    note: String(localized: "Долг · \(debt.person)"), source: .manual)
+        t.excluded = true
+        d.add(t)
+    }
 
     private func applyAdjust(_ debt: Debt, _ sign: Double) {
         guard let a = adjust, a > 0 else { return }
@@ -599,6 +610,12 @@ struct DebtEditor: View {
                     TextField(String(localized: "За что (необязательно)"), text: $note)
                     Toggle(String(localized: "Срок"), isOn: $hasDue)
                     if hasDue { DatePicker(String(localized: "Вернуть до"), selection: $due, displayedComponents: .date) }
+                    if debt == nil {
+                        Picker(String(localized: "Провести через счёт"), selection: $viaAccount) {
+                            Text(String(localized: "Не проводить")).tag(UUID?.none)
+                            ForEach(store.data.accounts) { a in Text(a.name).tag(Optional(a.id)) }
+                        }
+                    }
                 }
                 if let debt, !debt.closed {
                     Section {
@@ -608,6 +625,8 @@ struct DebtEditor: View {
                                 guard let r = repay, r > 0 else { return }
                                 store.change { dd in
                                     if let i = dd.debts.firstIndex(where: { $0.id == debt.id }) {
+                                        // Возврат: мне вернули — деньги пришли; я вернул — ушли.
+                                        DebtEditor.moveMoney(&dd, debt: debt, amount: r, giving: debt.iOwe)
                                         dd.debts[i].repaid += r
                                         if dd.debts[i].left <= 0.009 { dd.debts[i].closed = true }
                                     }
@@ -622,7 +641,10 @@ struct DebtEditor: View {
                         }
                         Button(String(localized: "Закрыть долг — вернули всё")) {
                             store.change { dd in
-                                if let i = dd.debts.firstIndex(where: { $0.id == debt.id }) { dd.debts[i].repaid = dd.debts[i].amount; dd.debts[i].closed = true }
+                                if let i = dd.debts.firstIndex(where: { $0.id == debt.id }) {
+                                    DebtEditor.moveMoney(&dd, debt: debt, amount: dd.debts[i].left, giving: debt.iOwe)
+                                    dd.debts[i].repaid = dd.debts[i].amount; dd.debts[i].closed = true
+                                }
                             }
                             store.show(String(localized: "Долг закрыт"))
                             dismiss()
@@ -665,8 +687,12 @@ struct DebtEditor: View {
         x.person = person.trimmingCharacters(in: .whitespaces); x.iOwe = iOwe; x.amount = a; x.currency = currency
         x.note = note; x.due = hasDue ? due : nil
         x.closed = x.left <= 0.009 && x.repaid > 0
+        if debt == nil { x.accountID = viaAccount }
+        let isNew = debt == nil
         store.change { d in
             if let i = d.debts.firstIndex(where: { $0.id == x.id }) { d.debts[i] = x } else { d.debts.append(x) }
+            // Я дал в долг — деньги ушли со счёта; я занял — пришли.
+            if isNew { DebtEditor.moveMoney(&d, debt: x, amount: a, giving: !x.iOwe) }
         }
         if let due = x.due, !x.closed { Reminder.scheduleDebt(x, at: due) }
         dismiss()
@@ -963,6 +989,7 @@ struct ShoppingView: View {
                     Text(String(localized: "Наведите камеру на ценник и нажмите на цену — товар попадёт в корзину. Сумма видна до кассы."))
                         .font(.subheadline).foregroundStyle(Palette.muted).padding(.horizontal, 4)
                 }
+                ShoppingListCard()
                 if !past.isEmpty {
                     Text(String(localized: "Прошлые походы")).font(.headline).padding(.top, 6)
                     ForEach(past.prefix(6)) { p in
@@ -1142,7 +1169,12 @@ struct FamilyView: View {
         }()
         let total = byPerson.values.reduce(0, +)
         VStack(alignment: .leading, spacing: 10) {
-            Text(d.family.name).font(.title3.weight(.bold))
+            HStack {
+                Text(d.family.name).font(.title3.weight(.bold))
+                Spacer()
+                Text(String(localized: "Мест: \(max(1, byPerson.count)) из 6")).font(.caption.weight(.semibold)).foregroundStyle(Palette.violet)
+                    .padding(.horizontal, 8).padding(.vertical, 4).background(Capsule().fill(Palette.violet.opacity(0.15)))
+            }
             Text(String(localized: "Общие траты в этом месяце")).font(.caption).foregroundStyle(Palette.muted)
             Text(Money.format(total, d.base)).font(.system(size: 38, weight: .bold, design: .rounded)).moneyPrivacy(store.hide)
             ForEach(byPerson.sorted { $0.value > $1.value }, id: \.key) { p in

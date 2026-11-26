@@ -22,6 +22,7 @@ struct AnalyticsView: View {
     @State private var customEnd = Date()
     @State private var pickingRange = false
     @State private var accountFilter: UUID?
+    @State private var scope = 0
     @State private var groupBy: GroupBy = .category
     @State private var lineChart = false
     @State private var naming = false
@@ -43,6 +44,8 @@ struct AnalyticsView: View {
     private var data: AppData {
         var d = store.data
         if let a = accountFilter { d.txns = d.txns.filter { $0.accountID == a || $0.toAccountID == a } }
+        if scope == 1 { d.txns = d.txns.filter { $0.shared != true } }
+        if scope == 2 { d.txns = d.txns.filter { $0.shared == true } }
         return d
     }
 
@@ -147,6 +150,15 @@ struct AnalyticsView: View {
                     }
                 } label: {
                     Chip(title: store.data.account(accountFilter)?.name ?? String(localized: "Все счета"), symbol: "creditcard", active: accountFilter != nil, tint: Palette.blue)
+                }
+                if store.data.family.enabled {
+                    Menu {
+                        Button(String(localized: "Все траты")) { scope = 0 }
+                        Button(String(localized: "Личные")) { scope = 1 }
+                        Button(String(localized: "Семейные")) { scope = 2 }
+                    } label: {
+                        Chip(title: [String(localized: "Все траты"), String(localized: "Личные"), String(localized: "Семейные")][scope], symbol: "person.2", active: scope != 0, tint: Palette.violet)
+                    }
                 }
                 Menu {
                     ForEach(GroupBy.allCases) { g in Button { groupBy = g } label: { if groupBy == g { Label(g.title, systemImage: "checkmark") } else { Text(g.title) } } }
