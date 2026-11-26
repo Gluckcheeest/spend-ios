@@ -1,0 +1,485 @@
+import SwiftUI
+import Charts
+
+// MARK: - Счета
+
+struct AccountsView: View {
+    @Environment(SpendStore.self) private var store
+    @State private var editing: AccountEdit?
+
+    struct AccountEdit: Identifiable {
+        var account: Account
+        var isNew: Bool
+        var balance: Double?
+        var id: UUID { account.id }
+    }
+
+    var body: some View {
+        let d = store.data
+        let groups = AccountKind.allCases.compactMap { k -> AccountGroup? in
+            let list = d.accounts.filter { $0.kind == k }
+            return list.isEmpty ? nil : AccountGroup(kind: k, list: list)
+        }
+        ScrollView {
+            VStack(alignment: .leading, spacing: 16) {
+                VStack(alignment: .leading, spacing: 6) {
+                    Text("Капитал").font(.subheadline).foregroundStyle(Palette.muted)
+                    BigAmount(value: d.netWorth, currency: d.base, size: 44)
+                        .moneyPrivacy(store.hide)
+                    Text("Сумма всех счетов в \(d.base) по текущему курсу").font(.caption).foregroundStyle(Palette.faint)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .card()
+
+                ForEach(groups) { g in
+                    let kind = g.kind, list = g.list
+                    VStack(alignment: .leading, spacing: 12) {
+                        HStack {
+                            Text(kind.title).font(.subheadline.weight(.semibold)).foregroundStyle(Palette.muted)
+                            Spacer()
+                            let sum = list.filter { !$0.excludeFromNetWorth }.reduce(0) { $0 + d.convert(d.balance(of: $1), from: $1.currency, to: d.base) }
+                            Text(Money.format(sum, d.base)).font(.subheadline).foregroundStyle(Palette.muted).moneyPrivacy(store.hide)
+                        }
+                        ForEach(list) { a in
+                            Button { editing = AccountEdit(account: a, isNew: false, balance: d.balance(of: a)) } label: { row(d, a) }
+                                .buttonStyle(.plain)
+                                .contextMenu {
+                                    Button { pin(a) } label: {
+                                        Label(d.pinnedAccountIDs.contains(a.id) ? "Убрать с главной" : "Закрепить на главной", systemImage: "pin")
+                                    }
+                                    Button {
+                                        var c = a; c.isDefault = true; store.saveAccount(c)
+                                    } label: { Label("Сделать основным", systemImage: "star") }
+                                }
+                        }
+                    }
+                    .card()
+                }
+
+                Button {
+                    editing = AccountEdit(account: Account(name: "", kind: .card, currency: d.base, colorHex: Palette.swatches.randomElement() ?? 0x60A5FA), isNew: true)
+                } label: {
+                    Label("Добавить счёт", systemImage: "plus")
+                        .font(.headline)
+                        .frame(maxWidth: .infinity).frame(height: 54)
+                        .background(RoundedRectangle(cornerRadius: 20, style: .continuous).strokeBorder(Palette.accent.opacity(0.5), style: StrokeStyle(lineWidth: 1.5, dash: [6, 5])))
+                        .foregroundStyle(Palette.accent)
+                }
+                .buttonStyle(PressStyle())
+            }
+            .padding(.horizontal, 16).padding(.bottom, 30)
+        }
+        .navigationTitle("Счета")
+        .navigationBarTitleDisplayMode(.inline)
+        .sheet(item: $editing) { e in
+            AccountEditor(account: e.account, isNew: e.isNew, balance: e.balance).environment(store)
+        }
+    }
+
+    private func pin(_ a: Account) {
+        store.change { d in
+            if let i = d.pinnedAccountIDs.firstIndex(of: a.id) { d.pinnedAccountIDs.remove(at: i) } else { d.pinnedAccountIDs.append(a.id) }
+        }
+    }
+
+    private func row(_ d: AppData, _ a: Account) -> some View {
+        let bal = d.balance(of: a)
+        let monthItems = d.items(in: d.thisMonth).filter { $0.accountID == a.id }
+        return HStack(spacing: 14) {
+            Image(systemName: a.kind.symbol)
+                .font(.system(size: 18, weight: .semibold))
+                .foregroundStyle(Color(hex: a.colorHex))
+                .frame(width: 46, height: 46)
+                .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Color(hex: a.colorHex).opacity(0.16)))
+            VStack(alignment: .leading, spacing: 3) {
+                HStack(spacing: 6) {
+                    Text(a.name).font(.system(.body, design: .rounded).weight(.semibold))
+                    if a.isDefault { Image(systemName: "star.fill").font(.caption2).foregroundStyle(Palette.amber) }
+                    if d.pinnedAccountIDs.contains(a.id) { Image(systemName: "pin.fill").font(.caption2).foregroundStyle(Palette.muted) }
+                    if a.isHidden { Image(systemName: "eye.slash").font(.caption2).foregroundStyle(Palette.muted) }
+                }
+                Text(monthItems.isEmpty ? Currencies.name(a.currency) : "\(monthItems.count) \(plural(monthItems.count, "операция", "операции", "операций")) в этом месяце")
+                    .font(.caption).foregroundStyle(Palette.muted)
+            }
+            Spacer()
+            Text(Money.format(bal, a.currency))
+                .font(.system(.body, design: .rounded).weight(.semibold))
+                .foregroundStyle(bal < 0 ? Palette.coral : .white)
+                .moneyPrivacy(store.hide)
+        }
+        .contentShape(Rectangle())
+    }
+}
+
+struct AccountGroup: Identifiable {
+    var kind: AccountKind
+    var list: [Account]
+    var id: AccountKind { kind }
+}
+
+// MARK: - Категории
+
+struct CategoriesView: View {
+    @Environment(SpendStore.self) private var store
+    @State private var kind: TxKind = .expense
+    @State private var editing: CategoryEdit?
+
+    struct CategoryEdit: Identifiable {
+        var category: SpendCategory
+        var isNew: Bool
+        var id: String { category.id }
+    }
+
+    var body: some View {
+        let d = store.data
+        let month = d.thisMonth
+        List {
+            Section {
+                Picker("Тип", selection: $kind) {
+                    Text("Расходы").tag(TxKind.expense)
+                    Text("Доходы").tag(TxKind.income)
+                }
+                .pickerStyle(.segmented)
+                .listRowBackground(Color.clear)
+                .listRowInsets(EdgeInsets())
+            }
+            ForEach(d.topCategories(kind)) { top in
+                Section {
+                    row(d, top, month: month, isTop: true)
+                    ForEach(d.children(of: top.id)) { c in row(d, c, month: month, isTop: false) }
+                        .onMove { from, to in move(parent: top.id, from: from, to: to) }
+                    Button {
+                        editing = CategoryEdit(category: SpendCategory(id: UUID().uuidString, name: "", symbol: top.symbol, colorHex: top.colorHex, parentID: top.id, kind: kind, order: d.children(of: top.id).count), isNew: true)
+                    } label: {
+                        Label("Подкатегория", systemImage: "plus").font(.subheadline).foregroundStyle(Palette.muted)
+                    }
+                }
+                .listRowBackground(Palette.card)
+            }
+            Section {
+                Button {
+                    editing = CategoryEdit(category: SpendCategory(id: UUID().uuidString, name: "", symbol: "star.fill", colorHex: Palette.swatches.randomElement() ?? 0x34D399, kind: kind, order: d.topCategories(kind).count), isNew: true)
+                } label: {
+                    Label("Новая категория", systemImage: "plus.circle.fill").foregroundStyle(Palette.accent)
+                }
+            }
+            .listRowBackground(Palette.card)
+        }
+        .scrollContentBackground(.hidden)
+        .navigationTitle("Категории")
+        .navigationBarTitleDisplayMode(.inline)
+        .sheet(item: $editing) { e in CategoryEditor(category: e.category, isNew: e.isNew).environment(store) }
+    }
+
+    private func row(_ d: AppData, _ c: SpendCategory, month: DateInterval, isTop: Bool) -> some View {
+        let spent = d.items(in: month, kind: kind).filter { isTop ? d.topCategory($0.categoryID)?.id == c.id : $0.categoryID == c.id }.reduce(0) { $0 + d.baseAmount($1) }
+        return Button { editing = CategoryEdit(category: c, isNew: false) } label: {
+            HStack(spacing: 12) {
+                CategoryIcon(symbol: c.symbol, color: Color(hex: c.colorHex), size: isTop ? 40 : 32)
+                    .padding(.leading, isTop ? 0 : 18)
+                Text(c.name).font(isTop ? .body.weight(.semibold) : .body).foregroundStyle(.white)
+                Spacer()
+                if spent > 0 {
+                    Text(Money.format(spent, d.base)).font(.subheadline).foregroundStyle(Palette.muted).moneyPrivacy(store.hide)
+                }
+            }
+        }
+    }
+
+    private func move(parent: String, from: IndexSet, to: Int) {
+        store.change { d in
+            var kids = d.children(of: parent)
+            kids.move(fromOffsets: from, toOffset: to)
+            for (i, k) in kids.enumerated() {
+                if let idx = d.categories.firstIndex(where: { $0.id == k.id }) { d.categories[idx].order = i }
+            }
+        }
+    }
+}
+
+// MARK: - История изменений
+
+struct HistoryView: View {
+    @Environment(SpendStore.self) private var store
+    @State private var filter: HistoryEvent.Action?
+
+    var body: some View {
+        let d = store.data
+        let events = d.history.filter { filter == nil || $0.action == filter }.sorted { $0.date > $1.date }
+        let groups = Dictionary(grouping: events) { Calendar.current.startOfDay(for: $0.date) }
+            .map { HistoryDay(day: $0.key, items: $0.value) }
+            .sorted { $0.day > $1.day }
+        ScrollView {
+            VStack(alignment: .leading, spacing: 14) {
+                ScrollView(.horizontal) {
+                    HStack(spacing: 8) {
+                        Button { filter = nil } label: { Chip(title: "Все", active: filter == nil) }
+                        ForEach(HistoryEvent.Action.allCases, id: \.self) { a in
+                            Button { filter = a } label: { Chip(title: a.title, active: filter == a) }
+                        }
+                    }
+                }
+                .scrollIndicators(.hidden)
+                if events.isEmpty {
+                    EmptyState(symbol: "clock.arrow.circlepath", title: "История пуста", subtitle: "Здесь появится каждое изменение: добавление, правка и удаление.")
+                }
+                ForEach(groups) { g in
+                    VStack(alignment: .leading, spacing: 12) {
+                        Text(DayFormat.label(g.day)).font(.subheadline.weight(.semibold))
+                        ForEach(g.items) { e in
+                            HStack(spacing: 12) {
+                                CategoryIcon(symbol: e.symbol, color: Color(hex: e.colorHex), size: 40)
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text(e.title).lineLimit(1)
+                                    Text("\(e.action.title) · \(e.objectType) · \(DayFormat.time(e.date))").font(.caption).foregroundStyle(Palette.muted)
+                                }
+                                Spacer()
+                                if let a = e.amount, let c = e.currency {
+                                    Text(Money.format(a, c)).font(.subheadline.weight(.semibold))
+                                        .strikethrough(e.action == .deleted)
+                                        .foregroundStyle(e.action == .deleted ? Palette.muted : .white)
+                                        .moneyPrivacy(store.hide)
+                                }
+                            }
+                        }
+                    }
+                    .card()
+                }
+            }
+            .padding(.horizontal, 16).padding(.bottom, 30)
+        }
+        .navigationTitle("История")
+        .navigationBarTitleDisplayMode(.inline)
+    }
+}
+
+struct HistoryDay: Identifiable {
+    var day: Date
+    var items: [HistoryEvent]
+    var id: Date { day }
+}
+
+// MARK: - Шаблоны
+
+struct TemplatesView: View {
+    @Environment(SpendStore.self) private var store
+    @State private var entry: EntryConfig?
+
+    var body: some View {
+        let d = store.data
+        List {
+            if d.templates.isEmpty {
+                EmptyState(symbol: "bookmark", title: "Шаблонов пока нет", subtitle: "Сохраните частую трату как шаблон из экрана ввода или из карточки операции — потом её можно записать в одно касание.")
+                    .listRowBackground(Color.clear)
+            }
+            ForEach(d.templates) { t in
+                HStack(spacing: 12) {
+                    let c = d.category(t.categoryID)
+                    CategoryIcon(symbol: c?.symbol ?? t.kind.symbol, color: Color(hex: c?.colorHex ?? 0x8B5CF6), size: 40)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(t.name)
+                        Text(c?.name ?? t.kind.title).font(.caption).foregroundStyle(Palette.muted)
+                    }
+                    Spacer()
+                    Text(Money.signed(t.amount, t.currency, kind: t.kind)).font(.subheadline.weight(.semibold)).moneyPrivacy(store.hide)
+                    Button {
+                        let txn = Txn(kind: t.kind, amount: t.amount, currency: t.currency, accountID: t.accountID ?? d.defaultAccount?.id, categoryID: t.categoryID, note: t.note, source: .template)
+                        store.save(txn, isNew: true)
+                        store.show("Записано: \(t.name)")
+                    } label: {
+                        Image(systemName: "plus.circle.fill").font(.title2).foregroundStyle(Palette.accent)
+                    }
+                    .buttonStyle(.borderless)
+                }
+                .contentShape(Rectangle())
+                .onTapGesture {
+                    entry = EntryConfig(kind: t.kind, amount: t.amount, currency: t.currency, categoryID: t.categoryID, accountID: t.accountID, note: t.note, source: .template)
+                }
+                .listRowBackground(Palette.card)
+            }
+            .onDelete { idx in store.change { $0.templates.remove(atOffsets: idx) } }
+            .onMove { from, to in store.change { $0.templates.move(fromOffsets: from, toOffset: to) } }
+        }
+        .scrollContentBackground(.hidden)
+        .navigationTitle("Шаблоны")
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar { if !d.templates.isEmpty { EditButton() } }
+        .sheet(item: $entry) { c in EntrySheet(config: c).environment(store) }
+    }
+}
+
+extension EntryConfig: Identifiable {}
+
+// MARK: - Правила категорий
+
+struct RulesView: View {
+    @Environment(SpendStore.self) private var store
+    @State private var newText = ""
+    @State private var newCategory: String?
+    @State private var picking = false
+
+    var body: some View {
+        let d = store.data
+        List {
+            Section {
+                ForEach(d.rules) { r in
+                    HStack(spacing: 12) {
+                        let c = d.category(r.categoryID)
+                        CategoryIcon(symbol: r.ignore ? "nosign" : (c?.symbol ?? "questionmark"), color: r.ignore ? Palette.muted : Color(hex: c?.colorHex ?? 0x8E8E98), size: 36)
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("«\(r.contains)»").font(.body.weight(.medium))
+                            Text(r.ignore ? "Не записывать" : "→ \(c?.name ?? "Без категории")").font(.caption).foregroundStyle(Palette.muted)
+                        }
+                        Spacer()
+                        Toggle("", isOn: Binding(get: { r.ignore }, set: { v in
+                            store.change { d in if let i = d.rules.firstIndex(where: { $0.id == r.id }) { d.rules[i].ignore = v } }
+                        }))
+                        .labelsHidden()
+                    }
+                }
+                .onDelete { idx in store.change { $0.rules.remove(atOffsets: idx) } }
+            } header: {
+                Text("Правила")
+            } footer: {
+                Text("Правило создаётся само, когда вы меняете категорию у операции с местом покупки. Переключатель — «не записывать» (например, переводы между своими картами).")
+            }
+            .listRowBackground(Palette.card)
+
+            Section("Новое правило") {
+                TextField("Место содержит… (например, Lidl)", text: $newText)
+                Button {
+                    picking = true
+                } label: {
+                    HStack {
+                        Text("Категория").foregroundStyle(.white)
+                        Spacer()
+                        Text(d.category(newCategory)?.name ?? "Выбрать").foregroundStyle(Palette.muted)
+                    }
+                }
+                Button("Добавить правило") {
+                    let text = newText.trimmingCharacters(in: .whitespaces)
+                    store.change { $0.rules.insert(MerchantRule(contains: text, categoryID: newCategory), at: 0) }
+                    newText = ""; newCategory = nil
+                    store.show("Правило добавлено", symbol: "wand.and.stars")
+                }
+                .disabled(newText.trimmingCharacters(in: .whitespaces).isEmpty || newCategory == nil)
+            }
+            .listRowBackground(Palette.card)
+        }
+        .scrollContentBackground(.hidden)
+        .navigationTitle("Правила")
+        .navigationBarTitleDisplayMode(.inline)
+        .sheet(isPresented: $picking) {
+            CategoryPickerSheet(kind: .expense, selection: $newCategory).environment(store)
+        }
+    }
+}
+
+// MARK: - Валюта и курсы
+
+struct CurrencyView: View {
+    @Environment(SpendStore.self) private var store
+    @State private var amount: Double? = 100
+    @State private var from = "EUR"
+    @State private var to = "RON"
+    @State private var query = ""
+
+    var body: some View {
+        let d = store.data
+        let favourites = Array((d.accounts.map(\.currency) + d.txns.suffix(200).map(\.currency) + [d.base]).uniqued())
+        List {
+            Section {
+                VStack(alignment: .leading, spacing: 14) {
+                    HStack {
+                        AmountField(placeholder: "Сумма", value: $amount, currency: from)
+                            .font(.system(size: 28, weight: .bold, design: .rounded))
+                    }
+                    HStack(spacing: 10) {
+                        Menu { picker($from) } label: { currencyChip(from) }
+                        Button {
+                            withAnimation(.snappy) { swap(&from, &to) }
+                        } label: {
+                            Image(systemName: "arrow.left.arrow.right").font(.headline).foregroundStyle(Palette.accent)
+                                .frame(width: 40, height: 40).background(Circle().fill(Palette.accent.opacity(0.15)))
+                        }
+                        .buttonStyle(.plain)
+                        Menu { picker($to) } label: { currencyChip(to) }
+                    }
+                    Text(Money.format(d.convert(amount ?? 0, from: from, to: to), to))
+                        .font(.system(size: 34, weight: .bold, design: .rounded))
+                        .contentTransition(.numericText())
+                        .animation(.snappy, value: to)
+                    Text("1 \(from) = \(String(format: "%.4f", d.convert(1, from: from, to: to))) \(to)")
+                        .font(.caption).foregroundStyle(Palette.muted)
+                }
+                .padding(.vertical, 6)
+            } header: { Text("Конвертер") }
+            .listRowBackground(Palette.card)
+
+            Section {
+                Picker("Основная валюта", selection: Binding(get: { d.base }, set: { v in store.updateSettings { $0.baseCurrency = v } })) {
+                    ForEach(Currencies.all, id: \.self) { c in Text("\(Currencies.flag(c)) \(c) · \(Currencies.name(c))").tag(c) }
+                }
+                HStack {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Курсы обновлены")
+                        Text(d.rates.updatedAt.map { DayFormat.relative($0) } ?? "используются примерные курсы")
+                            .font(.caption).foregroundStyle(Palette.muted)
+                    }
+                    Spacer()
+                    if store.isRefreshingRates { ProgressView() } else {
+                        Button("Обновить") { Task { await store.refreshRates(force: true) } }
+                    }
+                }
+            } header: { Text("Настройки") } footer: {
+                Text("Все суммы в отчётах пересчитываются в основную валюту. Курсы — Европейский центральный банк, обновляются раз в день.")
+            }
+            .listRowBackground(Palette.card)
+
+            Section("Курсы к \(d.base)") {
+                ForEach(favourites.filter { $0 != d.base }, id: \.self) { c in rateRow(d, c) }
+                DisclosureGroup("Все валюты") {
+                    ForEach(Currencies.all.filter { $0 != d.base && !favourites.contains($0) }, id: \.self) { c in rateRow(d, c) }
+                }
+            }
+            .listRowBackground(Palette.card)
+        }
+        .scrollContentBackground(.hidden)
+        .navigationTitle("Валюта")
+        .navigationBarTitleDisplayMode(.inline)
+        .onAppear {
+            from = d.base
+            to = d.accounts.map(\.currency).first { $0 != d.base } ?? (d.base == "EUR" ? "USD" : "EUR")
+        }
+    }
+
+    @ViewBuilder private func picker(_ b: Binding<String>) -> some View {
+        Picker("Валюта", selection: b) {
+            ForEach(Currencies.all, id: \.self) { c in Text("\(Currencies.flag(c)) \(c) · \(Currencies.name(c))").tag(c) }
+        }
+    }
+
+    private func currencyChip(_ c: String) -> some View {
+        HStack(spacing: 6) {
+            Text(Currencies.flag(c))
+            Text(c).font(.headline)
+            Image(systemName: "chevron.down").font(.caption.weight(.bold)).foregroundStyle(Palette.muted)
+        }
+        .foregroundStyle(.white)
+        .padding(.horizontal, 14).frame(height: 40)
+        .background(Capsule().fill(Color.white.opacity(0.08)))
+    }
+
+    private func rateRow(_ d: AppData, _ c: String) -> some View {
+        HStack {
+            Text(Currencies.flag(c)).font(.title3)
+            VStack(alignment: .leading, spacing: 1) {
+                Text(c).font(.body.weight(.semibold))
+                Text(Currencies.name(c)).font(.caption).foregroundStyle(Palette.muted)
+            }
+            Spacer()
+            Text("1 \(d.base) = \(String(format: d.convert(1, from: d.base, to: c) > 100 ? "%.0f" : "%.4f", d.convert(1, from: d.base, to: c))) \(c)")
+                .font(.subheadline.monospacedDigit()).foregroundStyle(Palette.muted)
+        }
+    }
+}

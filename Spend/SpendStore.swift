@@ -1,0 +1,184 @@
+import Foundation
+import Observation
+import SwiftUI
+
+/// Состояние приложения поверх общего файла данных.
+@Observable
+final class SpendStore {
+    var data: AppData
+    var isRefreshingRates = false
+    /// Короткое сообщение сверху экрана («Записано», «Удалено»).
+    var toast: Toast?
+
+    struct Toast: Equatable, Identifiable {
+        let id = UUID()
+        var text: String
+        var symbol: String
+        var tint: UInt32 = 0x34D399
+    }
+
+    init() {
+        data = SharedStore.load()
+    }
+
+    var settings: AppSettings { data.settings }
+    var base: String { data.base }
+    var hide: Bool { data.settings.hideAmounts }
+
+    func reload() {
+        data = SharedStore.load()
+    }
+
+    /// Все изменения идут через файл, чтобы не потерять то, что записали виджет или Siri.
+    func change(_ f: (inout AppData) -> Void) {
+        data = SharedStore.mutate { d in
+            f(&d)
+            return d
+        }
+    }
+
+    func show(_ text: String, symbol: String = "checkmark.circle.fill", tint: UInt32 = 0x34D399) {
+        withAnimation(.spring(duration: 0.4)) { toast = Toast(text: text, symbol: symbol, tint: tint) }
+        let id = toast?.id
+        DispatchQueue.main.asyncAfter(deadline: .now() + 2.2) { [weak self] in
+            guard let self, self.toast?.id == id else { return }
+            withAnimation(.easeOut(duration: 0.3)) { self.toast = nil }
+        }
+    }
+
+    // MARK: Операции
+
+    func save(_ t: Txn, isNew: Bool) {
+        change { d in
+            if isNew { d.add(t) } else { d.update(t) }
+        }
+    }
+
+    func delete(_ t: Txn) {
+        change { $0.deleteTxn(t.id) }
+        show("Удалено", symbol: "trash.fill", tint: 0xFF6B5E)
+    }
+
+    func duplicate(_ t: Txn) {
+        var copy = t
+        copy.id = UUID()
+        copy.date = Date()
+        copy.createdAt = Date()
+        copy.source = .manual
+        change { $0.add(copy) }
+        show("Скопировано")
+    }
+
+    // MARK: Счета, категории
+
+    func saveAccount(_ a: Account) {
+        change { d in
+            if a.isDefault { for i in d.accounts.indices { d.accounts[i].isDefault = false } }
+            if let i = d.accounts.firstIndex(where: { $0.id == a.id }) {
+                d.accounts[i] = a
+                d.log(.edited, type: "Счёт", title: a.name, amount: a.initialBalance, currency: a.currency, symbol: a.kind.symbol, color: a.colorHex)
+            } else {
+                d.accounts.append(a)
+                d.log(.added, type: "Счёт", title: a.name, amount: a.initialBalance, currency: a.currency, symbol: a.kind.symbol, color: a.colorHex)
+            }
+            if !d.accounts.contains(where: { $0.isDefault }), !d.accounts.isEmpty { d.accounts[0].isDefault = true }
+        }
+    }
+
+    func deleteAccount(_ a: Account) {
+        change { d in
+            d.accounts.removeAll { $0.id == a.id }
+            d.pinnedAccountIDs.removeAll { $0 == a.id }
+            // операции остаются, но без счёта
+            for i in d.txns.indices {
+                if d.txns[i].accountID == a.id { d.txns[i].accountID = nil }
+                if d.txns[i].toAccountID == a.id { d.txns[i].toAccountID = nil }
+            }
+            if !d.accounts.contains(where: { $0.isDefault }), !d.accounts.isEmpty { d.accounts[0].isDefault = true }
+            d.log(.deleted, type: "Счёт", title: a.name, symbol: a.kind.symbol, color: a.colorHex)
+        }
+    }
+
+    func saveCategory(_ c: SpendCategory) {
+        change { d in
+            if let i = d.categories.firstIndex(where: { $0.id == c.id }) {
+                d.categories[i] = c
+                d.log(.edited, type: "Категория", title: c.name, symbol: c.symbol, color: c.colorHex)
+            } else {
+                d.categories.append(c)
+                d.log(.added, type: "Категория", title: c.name, symbol: c.symbol, color: c.colorHex)
+            }
+        }
+    }
+
+    func deleteCategory(_ c: SpendCategory) {
+        change { d in
+            let ids = Set([c.id] + d.children(of: c.id).map(\.id))
+            d.categories.removeAll { ids.contains($0.id) }
+            for i in d.txns.indices where ids.contains(d.txns[i].categoryID ?? "") {
+                d.txns[i].categoryID = c.parentID
+            }
+            d.settings.categoryLimits[c.id] = nil
+            d.log(.deleted, type: "Категория", title: c.name, symbol: c.symbol, color: c.colorHex)
+        }
+    }
+
+    // MARK: Настройки
+
+    func updateSettings(_ f: (inout AppSettings) -> Void) {
+        change { f(&$0.settings) }
+    }
+
+    func toggleHidden() {
+        updateSettings { $0.hideAmounts.toggle() }
+    }
+
+    func finishOnboarding(currency: String, budget: Double?, name: String) {
+        change { d in
+            d.settings.baseCurrency = currency
+            d.settings.monthlyBudget = budget
+            d.settings.userName = name
+            d.settings.onboardingDone = true
+            // стартовые счета создаём в выбранной валюте, если ими ещё не пользовались
+            if d.txns.isEmpty { d.accounts = DefaultData.accounts(currency: currency) }
+        }
+    }
+
+    // MARK: Курсы
+
+    var ratesAreStale: Bool {
+        guard let u = data.rates.updatedAt else { return true }
+        return Date().timeIntervalSince(u) > 6 * 3600
+    }
+
+    @MainActor
+    func refreshRates(force: Bool = false) async {
+        guard force || ratesAreStale, !isRefreshingRates else { return }
+        isRefreshingRates = true
+        defer { isRefreshingRates = false }
+        if let r = try? await FXService.fetch() {
+            change { $0.rates = r }
+        }
+    }
+
+    // MARK: Плановые операции
+
+    func postDue() {
+        var n = 0
+        change { n = $0.postDueRecurring() }
+        if n > 0 { show("Записано платежей: \(n)", symbol: "arrow.triangle.2.circlepath") }
+    }
+}
+
+// MARK: - Окружение
+
+private struct HideAmountsKey: EnvironmentKey {
+    static let defaultValue = false
+}
+
+extension EnvironmentValues {
+    var hideAmounts: Bool {
+        get { self[HideAmountsKey.self] }
+        set { self[HideAmountsKey.self] = newValue }
+    }
+}

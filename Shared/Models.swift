@@ -1,79 +1,485 @@
 import Foundation
-import SwiftUI
 
-enum ExpenseCategory: String, Codable, CaseIterable, Identifiable {
-    case food, cafe, transport, home, bills, shopping, health, fun, travel, other
+// MARK: - Тип операции
 
+enum TxKind: String, Codable, CaseIterable, Identifiable, Hashable {
+    case expense, income, transfer
     var id: String { rawValue }
 
     var title: String {
         switch self {
-        case .food: return "Продукты"
-        case .cafe: return "Кафе и бары"
-        case .transport: return "Транспорт"
-        case .home: return "Дом"
-        case .bills: return "Счета"
-        case .shopping: return "Покупки"
-        case .health: return "Здоровье"
-        case .fun: return "Развлечения"
-        case .travel: return "Путешествия"
-        case .other: return "Другое"
+        case .expense: return "Расход"
+        case .income: return "Доход"
+        case .transfer: return "Перевод"
         }
     }
 
-    var emoji: String {
+    var symbol: String {
         switch self {
-        case .food: return "🛒"
-        case .cafe: return "🍺"
-        case .transport: return "🚕"
-        case .home: return "🏠"
-        case .bills: return "🧾"
-        case .shopping: return "🛍️"
-        case .health: return "💊"
-        case .fun: return "🎬"
-        case .travel: return "✈️"
-        case .other: return "📦"
-        }
-    }
-
-    var color: Color {
-        switch self {
-        case .food: return Color(hex: 0x4ADE80)
-        case .cafe: return Color(hex: 0xFBBF24)
-        case .transport: return Color(hex: 0x60A5FA)
-        case .home: return Color(hex: 0xA78BFA)
-        case .bills: return Color(hex: 0xF472B6)
-        case .shopping: return Color(hex: 0xFB923C)
-        case .health: return Color(hex: 0x2DD4BF)
-        case .fun: return Color(hex: 0xF87171)
-        case .travel: return Color(hex: 0x38BDF8)
-        case .other: return Color(hex: 0x94A3B8)
+        case .expense: return "arrow.up.right"
+        case .income: return "arrow.down.left"
+        case .transfer: return "arrow.left.arrow.right"
         }
     }
 }
 
-struct Expense: Codable, Identifiable, Hashable {
-    var id: UUID = UUID()
+/// Откуда пришла запись — показываем бейджем и в деталях.
+enum TxSource: String, Codable, CaseIterable, Hashable {
+    case manual, widget, siri, applePay, scan, text, importCSV, recurring, template
+
+    var title: String {
+        switch self {
+        case .manual: return "Вручную"
+        case .widget: return "Виджет"
+        case .siri: return "Siri и Команды"
+        case .applePay: return "Apple Pay"
+        case .scan: return "Скан чека"
+        case .text: return "Ввод фразой"
+        case .importCSV: return "Импорт CSV"
+        case .recurring: return "Повторяющийся платёж"
+        case .template: return "Шаблон"
+        }
+    }
+
+    var symbol: String {
+        switch self {
+        case .manual: return "hand.tap.fill"
+        case .widget: return "square.grid.2x2.fill"
+        case .siri: return "waveform"
+        case .applePay: return "apple.logo"
+        case .scan: return "doc.viewfinder.fill"
+        case .text: return "text.bubble.fill"
+        case .importCSV: return "square.and.arrow.down.fill"
+        case .recurring: return "arrow.triangle.2.circlepath"
+        case .template: return "bookmark.fill"
+        }
+    }
+
+    var isAutomatic: Bool { ![.manual, .template].contains(self) }
+}
+
+// MARK: - Счета
+
+enum AccountKind: String, Codable, CaseIterable, Identifiable, Hashable {
+    case cash, card, bank, savings
+    var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .cash: return "Наличные"
+        case .card: return "Карта"
+        case .bank: return "Банковский счёт"
+        case .savings: return "Накопления"
+        }
+    }
+
+    var symbol: String {
+        switch self {
+        case .cash: return "banknote.fill"
+        case .card: return "creditcard.fill"
+        case .bank: return "building.columns.fill"
+        case .savings: return "lock.fill"
+        }
+    }
+}
+
+struct Account: Codable, Identifiable, Hashable {
+    var id = UUID()
+    var name: String
+    var kind: AccountKind
+    var currency: String
+    var colorHex: UInt32
+    var initialBalance: Double = 0
+    var isDefault = false
+    var excludeFromNetWorth = false
+    var isHidden = false
+    /// Название карты в Wallet — для автоимпорта Apple Pay.
+    var walletCardName: String = ""
+}
+
+// MARK: - Категории (два уровня)
+
+struct SpendCategory: Codable, Identifiable, Hashable {
+    var id: String
+    var name: String
+    var symbol: String
+    var colorHex: UInt32
+    var parentID: String? = nil
+    var kind: TxKind = .expense
+    var order: Int = 0
+}
+
+// MARK: - Операция
+
+struct Txn: Codable, Identifiable, Hashable {
+    var id = UUID()
+    var kind: TxKind
+    /// Всегда положительная сумма в валюте операции.
     var amount: Double
-    var category: ExpenseCategory
+    var currency: String
+    var accountID: UUID?
+    /// Для перевода — счёт назначения.
+    var toAccountID: UUID? = nil
+    var categoryID: String? = nil
     var note: String = ""
-    var date: Date = Date()
+    var merchant: String = ""
+    var tags: [String] = []
+    var date = Date()
+    var source: TxSource = .manual
+    var createdAt = Date()
 }
 
-enum Palette {
-    static let bg = Color(hex: 0x0B0B0F)
-    static let card = Color(hex: 0x17171E)
-    static let border = Color(hex: 0x2A2A35)
-    static let muted = Color(hex: 0x8E8E9A)
-    static let accent = Color(hex: 0xB8F35A)
-}
+// MARK: - Повторяющиеся платежи и подписки
 
-extension Color {
-    init(hex: UInt32) {
-        self.init(
-            red: Double((hex >> 16) & 0xFF) / 255,
-            green: Double((hex >> 8) & 0xFF) / 255,
-            blue: Double(hex & 0xFF) / 255
-        )
+enum RepeatInterval: String, Codable, CaseIterable, Identifiable, Hashable {
+    case weekly, monthly, quarterly, yearly
+    var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .weekly: return "Каждую неделю"
+        case .monthly: return "Каждый месяц"
+        case .quarterly: return "Раз в 3 месяца"
+        case .yearly: return "Каждый год"
+        }
     }
+
+    var short: String {
+        switch self {
+        case .weekly: return "нед"
+        case .monthly: return "мес"
+        case .quarterly: return "квартал"
+        case .yearly: return "год"
+        }
+    }
+
+    func next(after date: Date) -> Date {
+        let cal = Calendar.current
+        switch self {
+        case .weekly: return cal.date(byAdding: .day, value: 7, to: date) ?? date
+        case .monthly: return cal.date(byAdding: .month, value: 1, to: date) ?? date
+        case .quarterly: return cal.date(byAdding: .month, value: 3, to: date) ?? date
+        case .yearly: return cal.date(byAdding: .year, value: 1, to: date) ?? date
+        }
+    }
+
+    /// Во сколько раз за месяц.
+    var perMonth: Double {
+        switch self {
+        case .weekly: return 52.0 / 12.0
+        case .monthly: return 1
+        case .quarterly: return 1.0 / 3.0
+        case .yearly: return 1.0 / 12.0
+        }
+    }
+}
+
+struct RecurringPayment: Codable, Identifiable, Hashable {
+    var id = UUID()
+    var name: String
+    var kind: TxKind = .expense
+    var amount: Double
+    var currency: String
+    var categoryID: String?
+    var accountID: UUID?
+    var interval: RepeatInterval = .monthly
+    var nextDate: Date
+    var isSubscription = true
+    var isActive = true
+    /// Записывать трату автоматически в день платежа.
+    var autoRecord = true
+    var colorHex: UInt32 = 0x818CF8
+}
+
+// MARK: - Цели накоплений
+
+struct GoalContribution: Codable, Identifiable, Hashable {
+    var id = UUID()
+    var amount: Double
+    var date = Date()
+}
+
+struct Goal: Codable, Identifiable, Hashable {
+    var id = UUID()
+    var name: String
+    var symbol: String = "target"
+    var colorHex: UInt32 = 0x34D399
+    var target: Double
+    var currency: String
+    var deadline: Date? = nil
+    var contributions: [GoalContribution] = []
+    var createdAt = Date()
+
+    var saved: Double { contributions.reduce(0) { $0 + $1.amount } }
+    var progress: Double { target > 0 ? min(saved / target, 1) : 0 }
+    var isReached: Bool { saved >= target && target > 0 }
+}
+
+// MARK: - Трекер отказа («дни свободы»)
+
+struct AbstainTracker: Codable, Identifiable, Hashable {
+    var id = UUID()
+    var name: String
+    var symbol: String = "leaf.fill"
+    var colorHex: UInt32 = 0x4ADE80
+    var startDate = Date()
+    /// Сколько обычно уходило в день на эту привычку.
+    var dailyCost: Double
+    var currency: String
+    var pausedAt: Date? = nil
+    var bestStreak: Int = 0
+    /// Значки, которые пользователь уже видел (чтобы праздновать один раз).
+    var celebrated: [Int] = []
+
+    static let milestones = [7, 14, 30, 60, 90, 180, 365]
+
+    func days(now: Date = Date()) -> Int {
+        let end = pausedAt ?? now
+        return max(0, Calendar.current.dateComponents([.day], from: Calendar.current.startOfDay(for: startDate), to: Calendar.current.startOfDay(for: end)).day ?? 0)
+    }
+
+    func saved(now: Date = Date()) -> Double { Double(days(now: now)) * dailyCost }
+
+    func nextMilestone(now: Date = Date()) -> Int? { Self.milestones.first { $0 > days(now: now) } }
+
+    static func title(for days: Int) -> String {
+        switch days {
+        case 7: return "Неделя"
+        case 14: return "Две недели"
+        case 30: return "Месяц"
+        case 60: return "Два месяца"
+        case 90: return "Три месяца"
+        case 180: return "Полгода"
+        case 365: return "Год"
+        default: return "\(days) \(plural(days, "день", "дня", "дней"))"
+        }
+    }
+
+    static func short(for days: Int) -> String {
+        switch days {
+        case 7: return "7 д"
+        case 14: return "14 д"
+        case 30: return "1 мес"
+        case 60: return "2 мес"
+        case 90: return "3 мес"
+        case 180: return "6 мес"
+        case 365: return "1 г"
+        default: return "\(days) д"
+        }
+    }
+}
+
+// MARK: - Правила и шаблоны
+
+/// «Продавец содержит X → категория Y». Создаётся само, когда категорию продавца меняют вручную.
+struct MerchantRule: Codable, Identifiable, Hashable {
+    var id = UUID()
+    var contains: String
+    var categoryID: String?
+    var accountID: UUID? = nil
+    var ignore = false
+}
+
+struct TxnTemplate: Codable, Identifiable, Hashable {
+    var id = UUID()
+    var name: String
+    var kind: TxKind
+    var amount: Double
+    var currency: String
+    var categoryID: String?
+    var accountID: UUID?
+    var note: String = ""
+}
+
+// MARK: - История изменений
+
+struct HistoryEvent: Codable, Identifiable, Hashable {
+    enum Action: String, Codable, CaseIterable, Hashable {
+        case added, edited, deleted, completed
+
+        var title: String {
+            switch self {
+            case .added: return "Добавлено"
+            case .edited: return "Изменено"
+            case .deleted: return "Удалено"
+            case .completed: return "Завершено"
+            }
+        }
+    }
+
+    var id = UUID()
+    var action: Action
+    var objectType: String
+    var title: String
+    var amount: Double? = nil
+    var currency: String? = nil
+    var symbol: String
+    var colorHex: UInt32
+    var date = Date()
+}
+
+// MARK: - Настройки
+
+enum HeroStyle: String, Codable, CaseIterable, Identifiable, Hashable {
+    case ring, number
+    var id: String { rawValue }
+    var title: String { self == .ring ? "Кольцо" : "Просто цифра" }
+}
+
+enum AppLockMode: String, Codable, CaseIterable, Identifiable, Hashable {
+    case off, faceID
+    var id: String { rawValue }
+}
+
+struct AppSettings: Codable, Hashable {
+    var baseCurrency: String = "EUR"
+    var monthlyBudget: Double? = nil
+    /// Лимиты по категориям верхнего уровня (id → сумма в основной валюте).
+    var categoryLimits: [String: Double] = [:]
+    /// Одна сумма на пятницу-вечер … воскресенье.
+    var weekendBudget: Double? = nil
+    var heroStyle: HeroStyle = .ring
+    var hideAmounts = false
+    var onboardingDone = false
+    var lockWithFaceID = false
+    var pureBlack = true
+    var userName: String = ""
+    var dailyReminder = false
+}
+
+// MARK: - Курсы валют
+
+struct FXRates: Codable, Hashable {
+    /// Сколько единиц валюты за 1 EUR.
+    var rates: [String: Double] = FXRates.fallback
+    var updatedAt: Date? = nil
+
+    /// Приблизительные курсы на случай первого запуска без сети.
+    static let fallback: [String: Double] = [
+        "EUR": 1, "USD": 1.09, "GBP": 0.85, "CHF": 0.94, "RON": 4.97, "PLN": 4.30,
+        "CZK": 25.2, "HUF": 395, "BGN": 1.956, "SEK": 11.5, "NOK": 11.7, "DKK": 7.46,
+        "TRY": 37.5, "JPY": 163, "CNY": 7.8, "CAD": 1.49, "AUD": 1.65, "ILS": 4.0,
+        "BRL": 5.9, "MXN": 20.5, "INR": 91, "KRW": 1480, "SGD": 1.45, "HKD": 8.5,
+        "NZD": 1.8, "ZAR": 19.8, "THB": 37.5, "ISK": 150, "IDR": 17_300, "MYR": 4.9, "PHP": 62,
+    ]
+
+    func convert(_ amount: Double, from: String, to: String) -> Double {
+        if from == to { return amount }
+        guard let a = rates[from], let b = rates[to], a > 0 else { return amount }
+        return amount / a * b
+    }
+
+    func has(_ code: String) -> Bool { rates[code] != nil }
+}
+
+// MARK: - Весь файл данных
+
+struct AppData: Codable {
+    var schema = 2
+    var settings = AppSettings()
+    var accounts: [Account] = []
+    var categories: [SpendCategory] = DefaultData.categories
+    var txns: [Txn] = []
+    var recurring: [RecurringPayment] = []
+    var goals: [Goal] = []
+    var trackers: [AbstainTracker] = []
+    var rules: [MerchantRule] = []
+    var templates: [TxnTemplate] = []
+    var history: [HistoryEvent] = []
+    var rates = FXRates()
+    var pinnedAccountIDs: [UUID] = []
+
+    init() {}
+
+    // Терпимое чтение: новые поля в будущих версиях не ломают старые файлы.
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        schema = (try? c.decodeIfPresent(Int.self, forKey: .schema)) ?? 2
+        settings = (try? c.decodeIfPresent(AppSettings.self, forKey: .settings)) ?? AppSettings()
+        accounts = (try? c.decodeIfPresent([Account].self, forKey: .accounts)) ?? []
+        categories = (try? c.decodeIfPresent([SpendCategory].self, forKey: .categories)) ?? DefaultData.categories
+        txns = (try? c.decodeIfPresent([Txn].self, forKey: .txns)) ?? []
+        recurring = (try? c.decodeIfPresent([RecurringPayment].self, forKey: .recurring)) ?? []
+        goals = (try? c.decodeIfPresent([Goal].self, forKey: .goals)) ?? []
+        trackers = (try? c.decodeIfPresent([AbstainTracker].self, forKey: .trackers)) ?? []
+        rules = (try? c.decodeIfPresent([MerchantRule].self, forKey: .rules)) ?? []
+        templates = (try? c.decodeIfPresent([TxnTemplate].self, forKey: .templates)) ?? []
+        history = (try? c.decodeIfPresent([HistoryEvent].self, forKey: .history)) ?? []
+        rates = (try? c.decodeIfPresent(FXRates.self, forKey: .rates)) ?? FXRates()
+        pinnedAccountIDs = (try? c.decodeIfPresent([UUID].self, forKey: .pinnedAccountIDs)) ?? []
+    }
+}
+
+// MARK: - Данные по умолчанию
+
+enum DefaultData {
+    static func cat(_ id: String, _ name: String, _ symbol: String, _ color: UInt32, parent: String? = nil, kind: TxKind = .expense, _ order: Int) -> SpendCategory {
+        SpendCategory(id: id, name: name, symbol: symbol, colorHex: color, parentID: parent, kind: kind, order: order)
+    }
+
+    static let categories: [SpendCategory] = [
+        cat("food", "Продукты", "cart.fill", 0x4ADE80, 0),
+        cat("food.super", "Супермаркет", "basket.fill", 0x4ADE80, parent: "food", 0),
+        cat("food.market", "Рынок", "carrot.fill", 0x4ADE80, parent: "food", 1),
+
+        cat("cafe", "Кафе и рестораны", "fork.knife", 0xFB923C, 1),
+        cat("cafe.coffee", "Кофе", "cup.and.saucer.fill", 0xFB923C, parent: "cafe", 0),
+        cat("cafe.bar", "Бары", "wineglass.fill", 0xFB923C, parent: "cafe", 1),
+        cat("cafe.delivery", "Доставка", "takeoutbag.and.cup.and.straw.fill", 0xFB923C, parent: "cafe", 2),
+
+        cat("transport", "Транспорт", "car.fill", 0x60A5FA, 2),
+        cat("transport.taxi", "Такси", "car.side.fill", 0x60A5FA, parent: "transport", 0),
+        cat("transport.fuel", "Топливо", "fuelpump.fill", 0x60A5FA, parent: "transport", 1),
+        cat("transport.public", "Общественный", "bus.fill", 0x60A5FA, parent: "transport", 2),
+        cat("transport.parking", "Парковка", "parkingsign.circle.fill", 0x60A5FA, parent: "transport", 3),
+
+        cat("home", "Дом", "house.fill", 0xA78BFA, 3),
+        cat("home.rent", "Аренда", "key.fill", 0xA78BFA, parent: "home", 0),
+        cat("home.utilities", "Коммуналка", "bolt.fill", 0xA78BFA, parent: "home", 1),
+        cat("home.repair", "Ремонт и уют", "paintbrush.fill", 0xA78BFA, parent: "home", 2),
+
+        cat("bills", "Связь и подписки", "antenna.radiowaves.left.and.right", 0xF472B6, 4),
+        cat("bills.phone", "Связь и интернет", "wifi", 0xF472B6, parent: "bills", 0),
+        cat("bills.subs", "Подписки", "play.rectangle.fill", 0xF472B6, parent: "bills", 1),
+
+        cat("shopping", "Покупки", "bag.fill", 0xFBBF24, 5),
+        cat("shopping.clothes", "Одежда", "tshirt.fill", 0xFBBF24, parent: "shopping", 0),
+        cat("shopping.tech", "Техника", "desktopcomputer", 0xFBBF24, parent: "shopping", 1),
+
+        cat("health", "Здоровье", "heart.fill", 0xFB7185, 6),
+        cat("health.pharmacy", "Аптека", "pills.fill", 0xFB7185, parent: "health", 0),
+        cat("health.sport", "Спорт", "figure.run", 0xFB7185, parent: "health", 1),
+        cat("health.beauty", "Красота", "sparkles", 0xFB7185, parent: "health", 2),
+
+        cat("fun", "Развлечения", "gamecontroller.fill", 0xE879F9, 7),
+        cat("travel", "Путешествия", "airplane", 0x22D3EE, 8),
+        cat("edu", "Образование", "graduationcap.fill", 0x818CF8, 9),
+        cat("gifts", "Подарки", "gift.fill", 0xFF6B5E, 10),
+        cat("pets", "Питомцы", "pawprint.fill", 0xD6A36A, 11),
+        cat("kids", "Дети", "figure.and.child.holdinghands", 0x38BDF8, 12),
+        cat("fees", "Комиссии и налоги", "percent", 0x94A3B8, 13),
+        cat("other", "Другое", "square.grid.2x2.fill", 0x94A3B8, 14),
+
+        cat("in.salary", "Зарплата", "banknote.fill", 0x34D399, kind: .income, 0),
+        cat("in.freelance", "Подработка", "briefcase.fill", 0x22D3EE, kind: .income, 1),
+        cat("in.business", "Бизнес", "storefront.fill", 0x60A5FA, kind: .income, 2),
+        cat("in.gift", "Подарки", "gift.fill", 0xF472B6, kind: .income, 3),
+        cat("in.refund", "Возвраты", "arrow.uturn.backward.circle.fill", 0xFBBF24, kind: .income, 4),
+        cat("in.other", "Другое", "plus.circle.fill", 0x94A3B8, kind: .income, 5),
+    ]
+
+    static func accounts(currency: String) -> [Account] {
+        [
+            Account(name: "Карта", kind: .card, currency: currency, colorHex: 0x60A5FA, isDefault: true),
+            Account(name: "Наличные", kind: .cash, currency: currency, colorHex: 0x34D399),
+        ]
+    }
+
+    /// Валюта по региону телефона.
+    static var regionCurrency: String {
+        let code = Locale.current.currency?.identifier ?? "EUR"
+        return FXRates.fallback[code] != nil ? code : "EUR"
+    }
+
+    static let currencies = ["EUR", "USD", "RON", "GBP", "CHF", "PLN", "CZK", "HUF", "BGN", "TRY", "SEK", "NOK", "DKK", "JPY", "CNY", "CAD", "AUD", "ILS"]
 }

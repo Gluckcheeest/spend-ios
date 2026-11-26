@@ -1,0 +1,167 @@
+import SwiftUI
+
+/// Цвета Spend: чёрный фон, мятный акцент, коралл для перерасхода.
+enum Palette {
+    static let bg = Color(hex: 0x050507)
+    static let card = Color(hex: 0x141418)
+    static let cardHi = Color(hex: 0x1D1D23)
+    static let stroke = Color.white.opacity(0.07)
+    static let muted = Color(hex: 0x8E8E98)
+    static let faint = Color(hex: 0x55555E)
+    static let accent = Color(hex: 0x34D399)
+    static let coral = Color(hex: 0xFF6B5E)
+    static let income = Color(hex: 0x34D399)
+    static let blue = Color(hex: 0x60A5FA)
+    static let violet = Color(hex: 0xA78BFA)
+    static let amber = Color(hex: 0xFBBF24)
+
+    /// Цвета для счетов, категорий и целей.
+    static let swatches: [UInt32] = [
+        0x34D399, 0x4ADE80, 0x22D3EE, 0x60A5FA, 0x818CF8, 0xA78BFA,
+        0xE879F9, 0xF472B6, 0xFB7185, 0xFF6B5E, 0xFB923C, 0xFBBF24,
+        0xD6A36A, 0x94A3B8,
+    ]
+}
+
+extension Color {
+    init(hex: UInt32) {
+        self.init(
+            red: Double((hex >> 16) & 0xFF) / 255,
+            green: Double((hex >> 8) & 0xFF) / 255,
+            blue: Double(hex & 0xFF) / 255
+        )
+    }
+}
+
+// MARK: - Деньги
+
+enum Money {
+    private static var cache: [String: NumberFormatter] = [:]
+    private static let lock = NSLock()
+
+    private static func formatter(_ code: String, fraction: Int) -> NumberFormatter {
+        let key = "\(code)-\(fraction)"
+        lock.lock(); defer { lock.unlock() }
+        if let f = cache[key] { return f }
+        let f = NumberFormatter()
+        f.numberStyle = .currency
+        f.locale = Locale(identifier: "ru_RU")
+        f.currencyCode = code
+        f.minimumFractionDigits = fraction
+        f.maximumFractionDigits = fraction
+        cache[key] = f
+        return f
+    }
+
+    /// «1 234,56 €»
+    static func format(_ value: Double, _ code: String) -> String {
+        formatter(code, fraction: 2).string(from: NSNumber(value: value)) ?? "\(value) \(code)"
+    }
+
+    /// «1 235 €» — без копеек, для графиков и плиток.
+    static func short(_ value: Double, _ code: String) -> String {
+        formatter(code, fraction: 0).string(from: NSNumber(value: value.rounded())) ?? "\(Int(value)) \(code)"
+    }
+
+    /// Компактно: «12,4 тыс. €».
+    static func compact(_ value: Double, _ code: String) -> String {
+        let a = abs(value)
+        if a >= 1_000_000 { return String(format: "%.1f млн %@", value / 1_000_000, symbol(code)).replacingOccurrences(of: ".", with: ",") }
+        if a >= 10_000 { return String(format: "%.1f тыс. %@", value / 1_000, symbol(code)).replacingOccurrences(of: ".", with: ",") }
+        return short(value, code)
+    }
+
+    /// Со знаком: «−12,00 €» / «+500,00 €».
+    static func signed(_ value: Double, _ code: String, kind: TxKind) -> String {
+        switch kind {
+        case .expense: return "−" + format(value, code)
+        case .income: return "+" + format(value, code)
+        case .transfer: return format(value, code)
+        }
+    }
+
+    static func symbol(_ code: String) -> String {
+        let s = formatter(code, fraction: 0).currencySymbol ?? code
+        return s.isEmpty ? code : s
+    }
+
+    /// Целая часть с разделителями и копейки отдельно — для крупных цифр.
+    static func parts(_ value: Double) -> (whole: String, cents: String) {
+        let total = Int((abs(value) * 100).rounded())
+        let f = NumberFormatter()
+        f.numberStyle = .decimal
+        f.locale = Locale(identifier: "ru_RU")
+        f.maximumFractionDigits = 0
+        let whole = f.string(from: NSNumber(value: total / 100)) ?? "\(total / 100)"
+        return ((value < 0 ? "−" : "") + whole, String(format: ",%02d", total % 100))
+    }
+}
+
+// MARK: - Даты
+
+enum DayFormat {
+    private static func make(_ format: String) -> DateFormatter {
+        let f = DateFormatter()
+        f.locale = Locale(identifier: "ru_RU")
+        f.dateFormat = format
+        return f
+    }
+
+    private static let dayF = make("d MMMM")
+    private static let dayWeekF = make("EEEE, d MMMM")
+    private static let dayYearF = make("d MMMM yyyy")
+    private static let monthYearF = make("LLLL yyyy")
+    private static let monthOnlyF = make("LLLL")
+    private static let shortDayF = make("d MMM")
+    private static let timeF = make("HH:mm")
+    private static let fullF = make("d MMMM yyyy, HH:mm")
+
+    static func label(_ date: Date) -> String {
+        let cal = Calendar.current
+        if cal.isDateInToday(date) { return "Сегодня" }
+        if cal.isDateInYesterday(date) { return "Вчера" }
+        if cal.isDate(date, equalTo: Date(), toGranularity: .year) { return dayWeekF.string(from: date).capitalizedFirst }
+        return dayYearF.string(from: date)
+    }
+
+    static func chip(_ date: Date) -> String {
+        let cal = Calendar.current
+        if cal.isDateInToday(date) { return "Сегодня" }
+        if cal.isDateInYesterday(date) { return "Вчера" }
+        return shortDayF.string(from: date)
+    }
+
+    static func month(_ date: Date) -> String { monthYearF.string(from: date).capitalizedFirst }
+    static func monthName(_ date: Date) -> String { monthOnlyF.string(from: date) }
+    static func dayMonth(_ date: Date) -> String { dayF.string(from: date) }
+    static func time(_ date: Date) -> String { timeF.string(from: date) }
+    static func full(_ date: Date) -> String { fullF.string(from: date) }
+
+    static func relative(_ date: Date) -> String {
+        let s = Date().timeIntervalSince(date)
+        if s < 60 { return "только что" }
+        if s < 3600 { return "\(Int(s / 60)) мин назад" }
+        if s < 86_400 { return "\(Int(s / 3600)) ч назад" }
+        return dayF.string(from: date)
+    }
+}
+
+extension String {
+    var capitalizedFirst: String { prefix(1).uppercased() + dropFirst() }
+}
+
+/// Склонение: plural(5, "день", "дня", "дней").
+func plural(_ n: Int, _ one: String, _ few: String, _ many: String) -> String {
+    let n10 = n % 10, n100 = n % 100
+    if n10 == 1 && n100 != 11 { return one }
+    if (2...4).contains(n10) && !(12...14).contains(n100) { return few }
+    return many
+}
+
+extension Array where Element: Hashable {
+    /// Без повторов, порядок сохраняется.
+    func uniqued() -> [Element] {
+        var seen = Set<Element>()
+        return filter { seen.insert($0).inserted }
+    }
+}

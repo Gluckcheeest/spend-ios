@@ -1,0 +1,499 @@
+import SwiftUI
+
+// MARK: - Отказ от привычки: дни свободы и сэкономленные деньги
+
+struct TrackersView: View {
+    @Environment(SpendStore.self) private var store
+    @State private var editing: TrackerEdit?
+
+    struct TrackerEdit: Identifiable {
+        var tracker: AbstainTracker
+        var isNew: Bool
+        var id: UUID { tracker.id }
+    }
+
+    var body: some View {
+        let d = store.data
+        ScrollView {
+            VStack(alignment: .leading, spacing: 16) {
+                if d.trackers.isEmpty {
+                    EmptyState(symbol: "leaf.fill", title: "Откажитесь от лишнего",
+                               subtitle: "Сигареты, доставка, кофе навынос. Считаем дни без привычки и деньги, которые остались у вас.",
+                               tint: Color(hex: 0x4ADE80), button: "Начать отсчёт") { editing = newTracker(d) }
+                    presets(d)
+                } else {
+                    let total = d.trackers.reduce(0) { $0 + d.convert($1.saved(), from: $1.currency, to: d.base) }
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text("Сэкономлено без привычек").font(.subheadline).foregroundStyle(Palette.muted)
+                        BigAmount(value: total, currency: d.base, size: 38, color: Color(hex: 0x4ADE80)).moneyPrivacy(store.hide)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .card()
+                    ForEach(d.trackers) { t in
+                        NavigationLink(value: TrackerRoute(id: t.id)) { card(t) }.buttonStyle(PressStyle())
+                    }
+                }
+            }
+            .padding(.horizontal, 16).padding(.bottom, 30)
+        }
+        .navigationTitle("Отказ от привычки")
+        .navigationBarTitleDisplayMode(.inline)
+        .navigationDestination(for: TrackerRoute.self) { r in TrackerDetailView(id: r.id) }
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) { Button { editing = newTracker(d) } label: { Image(systemName: "plus") } }
+        }
+        .sheet(item: $editing) { e in TrackerEditor(tracker: e.tracker, isNew: e.isNew).environment(store) }
+    }
+
+    private func newTracker(_ d: AppData, name: String = "", symbol: String = "leaf.fill", cost: Double = 0) -> TrackerEdit {
+        TrackerEdit(tracker: AbstainTracker(name: name, symbol: symbol, dailyCost: cost, currency: d.base), isNew: true)
+    }
+
+    private func presets(_ d: AppData) -> some View {
+        let list: [(String, String)] = [
+            ("Курение", "smoke.fill"), ("Алкоголь", "wineglass.fill"), ("Доставка еды", "takeoutbag.and.cup.and.straw.fill"),
+            ("Кофе навынос", "cup.and.saucer.fill"), ("Импульсные покупки", "bag.fill"), ("Такси", "car.fill"),
+        ]
+        return VStack(alignment: .leading, spacing: 10) {
+            Text("Популярное").font(.headline)
+            LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 10) {
+                ForEach(list.indices, id: \.self) { i in
+                    Button { editing = newTracker(d, name: list[i].0, symbol: list[i].1) } label: {
+                        HStack(spacing: 10) {
+                            Image(systemName: list[i].1).foregroundStyle(Color(hex: 0x4ADE80))
+                            Text(list[i].0).font(.subheadline).foregroundStyle(.white).lineLimit(1).minimumScaleFactor(0.8)
+                            Spacer(minLength: 0)
+                        }
+                        .padding(12)
+                        .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(Color.white.opacity(0.06)))
+                    }
+                    .buttonStyle(PressStyle())
+                }
+            }
+        }
+        .card()
+    }
+
+    private func card(_ t: AbstainTracker) -> some View {
+        let tint = Color(hex: t.colorHex)
+        let days = t.days()
+        let next = t.nextMilestone()
+        let prev = AbstainTracker.milestones.last { $0 <= days } ?? 0
+        let progress = next.map { Double(days - prev) / Double($0 - prev) } ?? 1
+        return VStack(alignment: .leading, spacing: 14) {
+            HStack(spacing: 12) {
+                CategoryIcon(symbol: t.symbol, color: tint, size: 44)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(t.name).font(.system(.headline, design: .rounded)).foregroundStyle(.white)
+                    Text(t.pausedAt != nil ? "На паузе" : "с \(DayFormat.dayMonth(t.startDate))").font(.caption).foregroundStyle(Palette.muted)
+                }
+                Spacer()
+                VStack(alignment: .trailing, spacing: 0) {
+                    Text("\(days)").font(.system(size: 34, weight: .bold, design: .rounded)).foregroundStyle(tint)
+                    Text(plural(days, "день", "дня", "дней")).font(.caption).foregroundStyle(Palette.muted)
+                }
+            }
+            HStack {
+                Label(Money.format(t.saved(), t.currency), systemImage: "banknote").font(.subheadline.weight(.semibold)).foregroundStyle(.white)
+                    .moneyPrivacy(store.hide)
+                Spacer()
+                if let n = next {
+                    Text("до «\(AbstainTracker.title(for: n))» \(n - days) \(plural(n - days, "день", "дня", "дней"))").font(.caption).foregroundStyle(Palette.muted)
+                }
+            }
+            GeometryReader { g in
+                Capsule().fill(Color.white.opacity(0.07))
+                    .overlay(alignment: .leading) { Capsule().fill(tint).frame(width: g.size.width * progress) }
+            }
+            .frame(height: 6)
+            MedalStrip(days: days, tint: tint, size: 30)
+        }
+        .padding(18)
+        .background(RoundedRectangle(cornerRadius: 26, style: .continuous).fill(tint.opacity(0.08)))
+        .overlay(RoundedRectangle(cornerRadius: 26, style: .continuous).strokeBorder(tint.opacity(0.18)))
+    }
+}
+
+struct TrackerRoute: Hashable { var id: UUID }
+
+/// Ряд медалей: полученные — цветные, будущие — серые.
+struct MedalStrip: View {
+    var days: Int
+    var tint: Color
+    var size: CGFloat = 36
+    var body: some View {
+        HStack(spacing: 0) {
+            ForEach(AbstainTracker.milestones, id: \.self) { m in
+                Medal(milestone: m, earned: days >= m, tint: tint, size: size)
+                    .frame(maxWidth: .infinity)
+            }
+        }
+    }
+}
+
+struct Medal: View {
+    var milestone: Int
+    var earned: Bool
+    var tint: Color
+    var size: CGFloat = 36
+    var body: some View {
+        VStack(spacing: 4) {
+            ZStack {
+                Circle()
+                    .fill(earned ? AnyShapeStyle(LinearGradient(colors: [tint, tint.opacity(0.55)], startPoint: .topLeading, endPoint: .bottomTrailing)) : AnyShapeStyle(Color.white.opacity(0.06)))
+                Circle().strokeBorder(earned ? Color.white.opacity(0.35) : Color.white.opacity(0.08), lineWidth: 1.5)
+                Image(systemName: earned ? "star.fill" : "lock.fill")
+                    .font(.system(size: size * 0.38, weight: .bold))
+                    .foregroundStyle(earned ? Color.black.opacity(0.7) : Palette.faint)
+            }
+            .frame(width: size, height: size)
+            .shadow(color: earned ? tint.opacity(0.5) : .clear, radius: 6)
+            Text(AbstainTracker.short(for: milestone)).font(.system(size: 9, weight: .semibold)).foregroundStyle(earned ? .white : Palette.faint)
+        }
+    }
+}
+
+// MARK: - Трекер подробно
+
+struct TrackerDetailView: View {
+    @Environment(SpendStore.self) private var store
+    let id: UUID
+    @State private var editing = false
+    @State private var confirmReset = false
+    @State private var reward: Int?
+
+    var body: some View {
+        let d = store.data
+        Group {
+            if let t = d.trackers.first(where: { $0.id == id }) {
+                content(d, t)
+            } else {
+                EmptyState(symbol: "leaf", title: "Трекер удалён", subtitle: "")
+            }
+        }
+        .navigationBarTitleDisplayMode(.inline)
+    }
+
+    private func content(_ d: AppData, _ t: AbstainTracker) -> some View {
+        let tint = Color(hex: t.colorHex)
+        let days = t.days()
+        let image = shareImage(t)
+        return ScrollView {
+            VStack(spacing: 18) {
+                VStack(spacing: 6) {
+                    CategoryIcon(symbol: t.symbol, color: tint, size: 64)
+                    Text("Без «\(t.name.lowercased())»").font(.headline).foregroundStyle(Palette.muted)
+                    Text("\(days)").font(.system(size: 96, weight: .heavy, design: .rounded)).foregroundStyle(tint)
+                        .contentTransition(.numericText())
+                    Text(plural(days, "день", "дня", "дней")).font(.title3.weight(.semibold))
+                }
+                .padding(.top, 10)
+
+                HStack(spacing: 10) {
+                    tile("Сэкономлено", Money.format(t.saved(), t.currency), tint)
+                    tile("Лучшая серия", "\(max(t.bestStreak, days)) дн.", .white)
+                    tile("За год будет", Money.short(t.dailyCost * 365, t.currency), .white)
+                }
+
+                VStack(alignment: .leading, spacing: 14) {
+                    Text("Награды").font(.headline)
+                    LazyVGrid(columns: Array(repeating: GridItem(.flexible()), count: 4), spacing: 16) {
+                        ForEach(AbstainTracker.milestones, id: \.self) { m in
+                            Button { if days >= m { reward = m } } label: {
+                                VStack(spacing: 4) {
+                                    Medal(milestone: m, earned: days >= m, tint: tint, size: 54)
+                                    Text(AbstainTracker.title(for: m)).font(.caption2).foregroundStyle(Palette.muted)
+                                }
+                            }
+                            .buttonStyle(PressStyle())
+                        }
+                    }
+                }
+                .card()
+
+                if let n = t.nextMilestone() {
+                    Text("Следующая награда — «\(AbstainTracker.title(for: n))» через \(n - days) \(plural(n - days, "день", "дня", "дней")). Это ещё \(Money.format(Double(n - days) * t.dailyCost, t.currency)) в копилку.")
+                        .font(.subheadline).foregroundStyle(Palette.muted).multilineTextAlignment(.center)
+                        .moneyPrivacy(store.hide)
+                }
+
+                VStack(spacing: 10) {
+                    ShareLink(item: image, preview: SharePreview("\(days) \(plural(days, "день", "дня", "дней")) без «\(t.name)»", image: image)) {
+                        Label("Поделиться успехом", systemImage: "square.and.arrow.up")
+                            .font(.headline).frame(maxWidth: .infinity).frame(height: 54)
+                            .background(Capsule().fill(tint)).foregroundStyle(.black)
+                    }
+                    HStack(spacing: 10) {
+                        Button { togglePause(t) } label: {
+                            Label(t.pausedAt == nil ? "Пауза" : "Продолжить", systemImage: t.pausedAt == nil ? "pause.fill" : "play.fill")
+                                .frame(maxWidth: .infinity).frame(height: 50)
+                                .background(Capsule().fill(Color.white.opacity(0.08)))
+                        }
+                        Button { confirmReset = true } label: {
+                            Label("Сорвался", systemImage: "arrow.counterclockwise")
+                                .frame(maxWidth: .infinity).frame(height: 50)
+                                .background(Capsule().fill(Palette.coral.opacity(0.15)))
+                                .foregroundStyle(Palette.coral)
+                        }
+                    }
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(.white)
+                }
+            }
+            .padding(.horizontal, 16).padding(.bottom, 30)
+        }
+        .background(RadialGradient(colors: [tint.opacity(0.22), .clear], center: .top, startRadius: 0, endRadius: 380).ignoresSafeArea())
+        .toolbar { ToolbarItem(placement: .topBarTrailing) { Button { editing = true } label: { Image(systemName: "pencil") } } }
+        .sheet(isPresented: $editing) { TrackerEditor(tracker: t, isNew: false).environment(store) }
+        .confirmationDialog("Начать заново?", isPresented: $confirmReset, titleVisibility: .visible) {
+            Button("Начать отсчёт с сегодняшнего дня", role: .destructive) { reset(t) }
+        } message: {
+            Text("Ничего страшного — лучшая серия (\(max(t.bestStreak, days)) дн.) сохранится.")
+        }
+        .fullScreenCover(item: Binding(get: { reward.map { RewardItem(days: $0) } }, set: { reward = $0?.days })) { r in
+            CelebrationView(symbol: "star.fill", tint: tint, title: AbstainTracker.title(for: r.days),
+                            subtitle: "\(r.days) \(plural(r.days, "день", "дня", "дней")) без «\(t.name.lowercased())». Сэкономлено \(Money.format(Double(r.days) * t.dailyCost, t.currency)).",
+                            shareText: "\(r.days) \(plural(r.days, "день", "дня", "дней")) без «\(t.name.lowercased())» 💪 #Spend")
+        }
+        .onAppear { checkNewMedal(t) }
+    }
+
+    private func tile(_ title: String, _ value: String, _ tint: Color) -> some View {
+        VStack(spacing: 4) {
+            Text(value).font(.system(.headline, design: .rounded)).foregroundStyle(tint).lineLimit(1).minimumScaleFactor(0.6).moneyPrivacy(store.hide)
+            Text(title).font(.caption2).foregroundStyle(Palette.muted)
+        }
+        .frame(maxWidth: .infinity).padding(.vertical, 14)
+        .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(Palette.card))
+    }
+
+    /// Новая медаль празднуется один раз.
+    private func checkNewMedal(_ t: AbstainTracker) {
+        let days = t.days()
+        guard let m = AbstainTracker.milestones.last(where: { $0 <= days }), !t.celebrated.contains(m) else { return }
+        store.change { d in
+            if let i = d.trackers.firstIndex(where: { $0.id == t.id }) {
+                d.trackers[i].celebrated = AbstainTracker.milestones.filter { $0 <= days }
+            }
+        }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { reward = m }
+    }
+
+    private func togglePause(_ t: AbstainTracker) {
+        store.change { d in
+            guard let i = d.trackers.firstIndex(where: { $0.id == t.id }) else { return }
+            if let p = d.trackers[i].pausedAt {
+                // Сдвигаем старт на длину паузы — дни не теряются.
+                d.trackers[i].startDate = d.trackers[i].startDate.addingTimeInterval(Date().timeIntervalSince(p))
+                d.trackers[i].pausedAt = nil
+            } else {
+                d.trackers[i].pausedAt = Date()
+            }
+        }
+    }
+
+    private func reset(_ t: AbstainTracker) {
+        let days = t.days()
+        store.change { d in
+            guard let i = d.trackers.firstIndex(where: { $0.id == t.id }) else { return }
+            d.trackers[i].bestStreak = max(d.trackers[i].bestStreak, days)
+            d.trackers[i].startDate = Date()
+            d.trackers[i].pausedAt = nil
+            d.trackers[i].celebrated = []
+        }
+        store.show("Новый отсчёт. Вы справитесь!", symbol: "arrow.counterclockwise", tint: 0x4ADE80)
+    }
+
+    @MainActor
+    private func shareImage(_ t: AbstainTracker) -> Image {
+        let card = ShareCard(tracker: t).frame(width: 360, height: 450)
+        let r = ImageRenderer(content: card)
+        r.scale = 3
+        if let ui = r.uiImage { return Image(uiImage: ui) }
+        return Image(systemName: "leaf.fill")
+    }
+}
+
+struct RewardItem: Identifiable {
+    var days: Int
+    var id: Int { days }
+}
+
+/// Карточка для соцсетей — без сумм, если включено скрытие.
+struct ShareCard: View {
+    var tracker: AbstainTracker
+    var body: some View {
+        let tint = Color(hex: tracker.colorHex)
+        let days = tracker.days()
+        ZStack {
+            Palette.bg
+            RadialGradient(colors: [tint.opacity(0.45), .clear], center: .top, startRadius: 0, endRadius: 360)
+            VStack(spacing: 14) {
+                Image(systemName: tracker.symbol).font(.system(size: 34, weight: .bold)).foregroundStyle(tint)
+                Text("\(days)").font(.system(size: 110, weight: .heavy, design: .rounded)).foregroundStyle(.white)
+                Text("\(plural(days, "день", "дня", "дней")) без «\(tracker.name.lowercased())»")
+                    .font(.system(.title3, design: .rounded).weight(.semibold)).foregroundStyle(.white.opacity(0.85))
+                MedalStrip(days: days, tint: tint, size: 28).padding(.horizontal, 20)
+                Spacer().frame(height: 10)
+                Text("Spend").font(.system(.headline, design: .rounded).weight(.bold)).foregroundStyle(tint)
+            }
+            .padding(24)
+        }
+    }
+}
+
+// MARK: - Экран праздника
+
+struct CelebrationView: View {
+    @Environment(\.dismiss) private var dismiss
+    var symbol: String
+    var tint: Color
+    var title: String
+    var subtitle: String
+    var shareText: String
+    @State private var appear = false
+
+    var body: some View {
+        ZStack {
+            Palette.bg.ignoresSafeArea()
+            RadialGradient(colors: [tint.opacity(0.5), .clear], center: .center, startRadius: 0, endRadius: 420).ignoresSafeArea()
+                .opacity(appear ? 1 : 0)
+            Confetti(colors: [tint, Palette.coral, Palette.amber, Palette.blue, .white]).ignoresSafeArea().allowsHitTesting(false)
+            VStack(spacing: 22) {
+                Spacer()
+                ZStack {
+                    Circle().fill(LinearGradient(colors: [tint, tint.opacity(0.5)], startPoint: .topLeading, endPoint: .bottomTrailing))
+                    Circle().strokeBorder(Color.white.opacity(0.4), lineWidth: 3)
+                    Image(systemName: symbol).font(.system(size: 64, weight: .bold)).foregroundStyle(.black.opacity(0.75))
+                }
+                .frame(width: 170, height: 170)
+                .shadow(color: tint.opacity(0.7), radius: 30)
+                .scaleEffect(appear ? 1 : 0.3)
+                .rotationEffect(.degrees(appear ? 0 : -30))
+                Text(title).font(.system(size: 36, weight: .bold, design: .rounded)).multilineTextAlignment(.center)
+                Text(subtitle).font(.body).foregroundStyle(.white.opacity(0.75)).multilineTextAlignment(.center).padding(.horizontal, 30)
+                Spacer()
+                ShareLink(item: shareText) {
+                    Label("Поделиться", systemImage: "square.and.arrow.up")
+                        .font(.headline).frame(maxWidth: .infinity).frame(height: 56)
+                        .background(Capsule().fill(Color.white.opacity(0.1))).foregroundStyle(.white)
+                }
+                PrimaryButton(title: "Спасибо!", tint: tint) { dismiss() }
+            }
+            .padding(24)
+            .opacity(appear ? 1 : 0)
+        }
+        .onAppear { withAnimation(.spring(duration: 0.8, bounce: 0.4)) { appear = true } }
+        .sensoryFeedback(.success, trigger: appear)
+    }
+}
+
+/// Простое конфетти на Canvas + TimelineView.
+struct Confetti: View {
+    var colors: [Color]
+    @State private var start = Date()
+    @State private var pieces: [Piece] = (0..<90).map { _ in Piece() }
+
+    struct Piece {
+        var x = Double.random(in: 0...1)
+        var delay = Double.random(in: 0...0.8)
+        var speed = Double.random(in: 0.25...0.55)
+        var drift = Double.random(in: -0.15...0.15)
+        var spin = Double.random(in: 2...9)
+        var size = Double.random(in: 6...12)
+        var color = Int.random(in: 0..<5)
+    }
+
+    var body: some View {
+        TimelineView(.animation) { tl in
+            Canvas { ctx, size in
+                let t = tl.date.timeIntervalSince(start)
+                for p in pieces {
+                    let life = t - p.delay
+                    guard life > 0 else { continue }
+                    let y = -0.05 + life * p.speed
+                    guard y < 1.1 else { continue }
+                    let x = p.x + sin(life * 2 + p.x * 10) * 0.04 + p.drift * life
+                    var c = ctx
+                    c.translateBy(x: x * size.width, y: y * size.height)
+                    c.rotate(by: .radians(life * p.spin))
+                    let rect = CGRect(x: -p.size / 2, y: -p.size / 4, width: p.size, height: p.size / 2)
+                    c.fill(Path(roundedRect: rect, cornerRadius: 1.5), with: .color(colors[p.color % max(colors.count, 1)]))
+                }
+            }
+        }
+    }
+}
+
+// MARK: - Редактор трекера
+
+struct TrackerEditor: View {
+    @Environment(SpendStore.self) private var store
+    @Environment(\.dismiss) private var dismiss
+    @State var tracker: AbstainTracker
+    var isNew: Bool
+    @State private var confirmDelete = false
+
+    init(tracker: AbstainTracker, isNew: Bool) {
+        _tracker = State(initialValue: tracker)
+        self.isNew = isNew
+    }
+
+    var body: some View {
+        NavigationStack {
+            SpendForm {
+                EditorHeader(symbol: tracker.symbol, color: Color(hex: tracker.colorHex), title: tracker.name)
+                Section {
+                    TextField("От чего отказываетесь", text: $tracker.name)
+                    DatePicker("Без привычки с", selection: $tracker.startDate, in: ...Date(), displayedComponents: .date)
+                }
+                Section {
+                    AmountField(placeholder: "Сколько уходило в день", value: $tracker.dailyCost.optional, currency: tracker.currency)
+                    CurrencyMenu(code: $tracker.currency)
+                } footer: {
+                    Text("Например, пачка сигарет в день или средний чек доставки, делённый на 7, если заказывали раз в неделю.")
+                }
+                Section("Цвет") { SwatchRow(hex: $tracker.colorHex) }
+                Section("Иконка") { SymbolGrid(symbol: $tracker.symbol, color: Color(hex: tracker.colorHex)) }
+                if !isNew {
+                    Section { Button("Удалить трекер", role: .destructive) { confirmDelete = true } }
+                }
+            }
+            .navigationTitle(isNew ? "Новый трекер" : "Трекер")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button("Отмена") { dismiss() } }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Готово") { save() }.disabled(tracker.name.trimmingCharacters(in: .whitespaces).isEmpty)
+                }
+            }
+            .confirmationDialog("Удалить «\(tracker.name)»?", isPresented: $confirmDelete, titleVisibility: .visible) {
+                Button("Удалить", role: .destructive) {
+                    let t = tracker
+                    store.change { d in
+                        d.trackers.removeAll { $0.id == t.id }
+                        d.log(.deleted, type: "Трекер", title: t.name, symbol: t.symbol, color: t.colorHex)
+                    }
+                    dismiss()
+                }
+            }
+        }
+    }
+
+    private func save() {
+        var t = tracker
+        t.name = t.name.trimmingCharacters(in: .whitespaces)
+        // Уже пройденные награды при старте «задним числом» не празднуем по одной — только последнюю.
+        store.change { d in
+            if let i = d.trackers.firstIndex(where: { $0.id == t.id }) {
+                d.trackers[i] = t
+                d.log(.edited, type: "Трекер", title: t.name, symbol: t.symbol, color: t.colorHex)
+            } else {
+                d.trackers.append(t)
+                d.log(.added, type: "Трекер", title: t.name, symbol: t.symbol, color: t.colorHex)
+            }
+        }
+        store.show(isNew ? "Отсчёт начат" : "Сохранено", symbol: "leaf.fill", tint: 0x4ADE80)
+        dismiss()
+    }
+}

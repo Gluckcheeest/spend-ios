@@ -1,125 +1,84 @@
 import Foundation
 import WidgetKit
 
-/// Хранилище, общее для приложения, виджетов и «Команд» (через App Group).
+/// Один JSON-файл в App Group: его читают приложение, виджеты и «Команды».
 enum SharedStore {
     static let appGroup = "group.com.gluckcheeest.spend"
-    static let currencies = ["RON", "EUR", "USD"]
 
-    private static var fileURL: URL {
-        let base = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: appGroup)
+    static var containerURL: URL {
+        FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: appGroup)
             ?? FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
-        return base.appendingPathComponent("expenses.json")
     }
 
-    private static var defaults: UserDefaults {
-        UserDefaults(suiteName: appGroup) ?? .standard
+    private static var dataURL: URL { containerURL.appendingPathComponent("spend-data.json") }
+    private static var legacyURL: URL { containerURL.appendingPathComponent("expenses.json") }
+    private static let queue = DispatchQueue(label: "spend.store")
+
+    static func load() -> AppData {
+        queue.sync { loadUnlocked() }
     }
 
-    static func load() -> [Expense] {
-        guard let data = try? Data(contentsOf: fileURL),
-              let list = try? JSONDecoder().decode([Expense].self, from: data) else { return [] }
-        return list
-    }
-
-    static func save(_ list: [Expense]) {
-        if let data = try? JSONEncoder().encode(list) {
-            try? data.write(to: fileURL, options: .atomic)
-        }
+    static func save(_ data: AppData) {
+        queue.sync { saveUnlocked(data) }
         WidgetCenter.shared.reloadAllTimelines()
     }
 
-    static func add(_ expense: Expense) {
-        var list = load()
-        list.insert(expense, at: 0)
-        save(list)
-    }
-
-    static func remove(id: UUID) {
-        var list = load()
-        list.removeAll { $0.id == id }
-        save(list)
-    }
-
-    static var currency: String {
-        get { defaults.string(forKey: "currency") ?? "RON" }
-        set {
-            defaults.set(newValue, forKey: "currency")
-            WidgetCenter.shared.reloadAllTimelines()
+    /// Прочитать → изменить → записать, атомарно относительно других вызовов в этом процессе.
+    @discardableResult
+    static func mutate<T>(_ change: (inout AppData) -> T) -> T {
+        let result: T = queue.sync {
+            var data = loadUnlocked()
+            let r = change(&data)
+            saveUnlocked(data)
+            return r
         }
-    }
-}
-
-enum Stats {
-    static func today(_ list: [Expense]) -> Double {
-        list.filter { Calendar.current.isDateInToday($0.date) }.reduce(0) { $0 + $1.amount }
+        WidgetCenter.shared.reloadAllTimelines()
+        return result
     }
 
-    static func month(_ list: [Expense], of date: Date = Date()) -> [Expense] {
-        list.filter { Calendar.current.isDate($0.date, equalTo: date, toGranularity: .month) }
+    private static func loadUnlocked() -> AppData {
+        let decoder = JSONDecoder()
+        if let raw = try? Data(contentsOf: dataURL), let data = try? decoder.decode(AppData.self, from: raw) {
+            return data
+        }
+        // Файл есть, но не читается — сохраняем копию, чтобы ничего не потерять.
+        if FileManager.default.fileExists(atPath: dataURL.path) {
+            let backup = containerURL.appendingPathComponent("spend-data-backup-\(Int(Date().timeIntervalSince1970)).json")
+            try? FileManager.default.copyItem(at: dataURL, to: backup)
+        }
+        // Первый запуск или переход со старой версии.
+        var data = AppData()
+        let currency = UserDefaults(suiteName: appGroup)?.string(forKey: "currency") ?? DefaultData.regionCurrency
+        data.settings.baseCurrency = currency
+        data.accounts = DefaultData.accounts(currency: currency)
+        migrateLegacy(into: &data)
+        return data
     }
 
-    static func monthTotal(_ list: [Expense], of date: Date = Date()) -> Double {
-        month(list, of: date).reduce(0) { $0 + $1.amount }
+    private static func saveUnlocked(_ data: AppData) {
+        let encoder = JSONEncoder()
+        guard let raw = try? encoder.encode(data) else { return }
+        try? raw.write(to: dataURL, options: .atomic)
     }
 
-    static func byCategory(_ list: [Expense]) -> [(category: ExpenseCategory, sum: Double)] {
-        var sums: [ExpenseCategory: Double] = [:]
-        for e in list { sums[e.category, default: 0] += e.amount }
-        return sums.map { (category: $0.key, sum: $0.value) }.sorted { $0.sum > $1.sum }
-    }
-}
-
-enum Money {
-    private static let formatter: NumberFormatter = {
-        let f = NumberFormatter()
-        f.numberStyle = .decimal
-        f.locale = Locale(identifier: "ru_RU")
-        f.minimumFractionDigits = 2
-        f.maximumFractionDigits = 2
-        return f
-    }()
-
-    private static let shortFormatter: NumberFormatter = {
-        let f = NumberFormatter()
-        f.numberStyle = .decimal
-        f.locale = Locale(identifier: "ru_RU")
-        f.maximumFractionDigits = 0
-        return f
-    }()
-
-    static func format(_ value: Double, _ currency: String) -> String {
-        (formatter.string(from: NSNumber(value: value)) ?? "\(value)") + " " + currency
+    /// Старый формат: [{id, amount, category, note, date}].
+    private struct LegacyExpense: Decodable {
+        var amount: Double
+        var category: String
+        var note: String?
+        var date: Date
     }
 
-    static func short(_ value: Double) -> String {
-        shortFormatter.string(from: NSNumber(value: value)) ?? "\(Int(value))"
-    }
-}
-
-enum DayFormat {
-    private static let dayFormatter: DateFormatter = {
-        let f = DateFormatter()
-        f.locale = Locale(identifier: "ru_RU")
-        f.dateFormat = "d MMMM"
-        return f
-    }()
-
-    private static let monthFormatter: DateFormatter = {
-        let f = DateFormatter()
-        f.locale = Locale(identifier: "ru_RU")
-        f.dateFormat = "LLLL yyyy"
-        return f
-    }()
-
-    static func label(_ day: Date) -> String {
-        let cal = Calendar.current
-        if cal.isDateInToday(day) { return "Сегодня" }
-        if cal.isDateInYesterday(day) { return "Вчера" }
-        return dayFormatter.string(from: day)
-    }
-
-    static func month(_ date: Date) -> String {
-        monthFormatter.string(from: date).capitalized
+    private static func migrateLegacy(into data: inout AppData) {
+        guard let raw = try? Data(contentsOf: legacyURL),
+              let list = try? JSONDecoder().decode([LegacyExpense].self, from: raw), !list.isEmpty else { return }
+        let account = data.defaultAccount?.id
+        for e in list {
+            data.txns.append(Txn(kind: .expense, amount: e.amount, currency: data.settings.baseCurrency,
+                                 accountID: account, categoryID: data.category(e.category)?.id ?? "other",
+                                 note: e.note ?? "", date: e.date))
+        }
+        data.settings.onboardingDone = true
+        try? FileManager.default.removeItem(at: legacyURL)
     }
 }

@@ -1,0 +1,321 @@
+import SwiftUI
+
+struct BudgetsView: View {
+    @Environment(SpendStore.self) private var store
+    @State private var editing: LimitEdit?
+    @State private var editingMonthly = false
+    @State private var editingWeekend = false
+
+    struct LimitEdit: Identifiable {
+        var categoryID: String?
+        var amount: Double?
+        var id: String { categoryID ?? "new" }
+    }
+
+    var body: some View {
+        let d = store.data
+        ScrollView {
+            VStack(alignment: .leading, spacing: 16) {
+                monthly(d)
+                limits(d)
+                weekend(d)
+                Text("Бюджеты считаются в \(d.base). Траты в других валютах пересчитываются по текущему курсу.")
+                    .font(.caption).foregroundStyle(Palette.faint).padding(.horizontal, 4)
+            }
+            .padding(.horizontal, 16).padding(.bottom, 30)
+        }
+        .navigationTitle("Бюджеты")
+        .navigationBarTitleDisplayMode(.inline)
+        .sheet(item: $editing) { e in LimitEditor(edit: e).environment(store).presentationDetents([.medium]) }
+        .sheet(isPresented: $editingMonthly) {
+            AmountPromptSheet(title: "Бюджет на месяц", subtitle: "Сколько вы готовы тратить в месяц, не считая переводов.",
+                              value: d.settings.monthlyBudget, currency: d.base, allowRemove: d.budget != nil) { v in
+                store.updateSettings { $0.monthlyBudget = v }
+            }
+            .presentationDetents([.medium])
+        }
+        .sheet(isPresented: $editingWeekend) {
+            AmountPromptSheet(title: "Бюджет на выходные", subtitle: "С вечера пятницы до конца воскресенья. Одна сумма — меньше соблазна.",
+                              value: d.settings.weekendBudget, currency: d.base, allowRemove: d.settings.weekendBudget != nil) { v in
+                store.updateSettings { $0.weekendBudget = v }
+            }
+            .presentationDetents([.medium])
+        }
+    }
+
+    // MARK: Месяц
+
+    private func monthly(_ d: AppData) -> some View {
+        let spent = d.spentThisMonth
+        return VStack(spacing: 16) {
+            if let b = d.budget {
+                let progress = spent / b
+                let left = b - spent
+                let tint = progress > 1 ? Palette.coral : progress > 0.85 ? Palette.amber : Palette.accent
+                // Ожидаемая доля бюджета к сегодняшнему дню.
+                let cal = Calendar.current
+                let dayOfMonth = Double(cal.component(.day, from: Date()))
+                let days = Double(cal.range(of: .day, in: .month, for: Date())?.count ?? 30)
+                let expected = dayOfMonth / days
+                ZStack {
+                    ProgressRing(progress: min(progress, 1), lineWidth: 20, tint: tint)
+                    // Метка «где должны быть сегодня».
+                    Circle()
+                        .trim(from: max(0, expected - 0.003), to: min(1, expected + 0.003))
+                        .stroke(Color.white.opacity(0.9), style: StrokeStyle(lineWidth: 26, lineCap: .butt))
+                        .rotationEffect(.degrees(-90))
+                    VStack(spacing: 4) {
+                        Text(left >= 0 ? "Осталось" : "Перерасход").font(.subheadline).foregroundStyle(Palette.muted)
+                        Text(Money.format(abs(left), d.base))
+                            .font(.system(size: 34, weight: .bold, design: .rounded))
+                            .foregroundStyle(left >= 0 ? .white : Palette.coral)
+                            .moneyPrivacy(store.hide)
+                        Text("из \(Money.format(b, d.base))").font(.caption).foregroundStyle(Palette.muted).moneyPrivacy(store.hide)
+                    }
+                }
+                .frame(width: 220, height: 220)
+                .padding(.top, 6)
+                HStack(spacing: 10) {
+                    stat("В день можно", d.perDayAllowance.map { Money.format($0, d.base) } ?? "—", Palette.accent)
+                    stat("Дней осталось", "\(d.daysLeftInMonth)", .white)
+                    stat("Потрачено", "\(Int((progress * 100).rounded()))%", tint)
+                }
+                Text(progress > expected + 0.05 ? "Вы идёте быстрее плана — белая метка показывает, где стоило бы быть сегодня."
+                     : "Вы в графике — белая метка показывает, где стоило бы быть сегодня.")
+                    .font(.caption).foregroundStyle(Palette.muted).multilineTextAlignment(.center)
+                Button("Изменить бюджет") { editingMonthly = true }
+                    .font(.subheadline.weight(.semibold)).foregroundStyle(Palette.accent)
+            } else {
+                EmptyState(symbol: "chart.pie.fill", title: "Бюджет на месяц",
+                           subtitle: "Задайте сумму — и главная покажет, сколько можно тратить в день, а виджет подскажет остаток.",
+                           button: "Задать бюджет") { editingMonthly = true }
+            }
+        }
+        .frame(maxWidth: .infinity)
+        .card()
+    }
+
+    private func stat(_ title: String, _ value: String, _ tint: Color) -> some View {
+        VStack(spacing: 4) {
+            Text(value).font(.system(.headline, design: .rounded)).foregroundStyle(tint).lineLimit(1).minimumScaleFactor(0.6)
+                .moneyPrivacy(store.hide)
+            Text(title).font(.caption2).foregroundStyle(Palette.muted)
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, 12)
+        .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(Color.white.opacity(0.05)))
+    }
+
+    // MARK: Лимиты категорий
+
+    private func limits(_ d: AppData) -> some View {
+        let month = d.thisMonth
+        let items = d.settings.categoryLimits.compactMap { id, limit -> LimitRow? in
+            guard let c = d.category(id) else { return nil }
+            return LimitRow(category: c, limit: limit, spent: d.limitSpent(id, in: month))
+        }
+        .sorted { $0.spent / $0.limit > $1.spent / $1.limit }
+        return VStack(alignment: .leading, spacing: 14) {
+            HStack {
+                Text("Лимиты по категориям").font(.headline)
+                Spacer()
+                Button { editing = LimitEdit(categoryID: nil, amount: nil) } label: {
+                    Image(systemName: "plus").font(.headline).foregroundStyle(Palette.accent)
+                        .frame(width: 34, height: 34).background(Circle().fill(Palette.accent.opacity(0.15)))
+                }
+            }
+            if items.isEmpty {
+                Text("Например, «Кафе — не больше 200 в месяц». Мы предупредим, когда останется 15%.")
+                    .font(.subheadline).foregroundStyle(Palette.muted)
+            }
+            ForEach(items) { r in
+                Button { editing = LimitEdit(categoryID: r.category.id, amount: r.limit) } label: {
+                    VStack(spacing: 8) {
+                        HStack(spacing: 12) {
+                            CategoryIcon(symbol: r.category.symbol, color: Color(hex: r.category.colorHex), size: 38)
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(r.category.name).foregroundStyle(.white)
+                                Text(r.left >= 0 ? "осталось \(Money.format(r.left, d.base))" : "превышен на \(Money.format(-r.left, d.base))")
+                                    .font(.caption).foregroundStyle(r.left >= 0 ? Palette.muted : Palette.coral)
+                                    .moneyPrivacy(store.hide)
+                            }
+                            Spacer()
+                            Text("\(Money.short(r.spent, d.base)) / \(Money.short(r.limit, d.base))")
+                                .font(.subheadline.weight(.semibold)).foregroundStyle(.white)
+                                .moneyPrivacy(store.hide)
+                        }
+                        GeometryReader { g in
+                            Capsule().fill(Color.white.opacity(0.07))
+                                .overlay(alignment: .leading) {
+                                    Capsule().fill(r.tint).frame(width: g.size.width * min(r.spent / max(r.limit, 0.01), 1))
+                                }
+                        }
+                        .frame(height: 8)
+                    }
+                }
+                .buttonStyle(.plain)
+            }
+        }
+        .card()
+    }
+
+    // MARK: Выходные
+
+    private func weekend(_ d: AppData) -> some View {
+        let w = d.weekendInterval
+        let spent = d.spent(in: w)
+        return VStack(alignment: .leading, spacing: 12) {
+            HStack {
+                Image(systemName: "sun.max.fill").foregroundStyle(Palette.amber)
+                Text("Бюджет на выходные").font(.headline)
+                Spacer()
+                Button(d.settings.weekendBudget == nil ? "Задать" : "Изменить") { editingWeekend = true }
+                    .font(.subheadline.weight(.semibold)).foregroundStyle(Palette.accent)
+            }
+            if let b = d.settings.weekendBudget, b > 0 {
+                let p = spent / b
+                HStack(alignment: .firstTextBaseline) {
+                    Text(Money.format(max(0, b - spent), d.base)).font(.system(.title, design: .rounded).weight(.bold)).moneyPrivacy(store.hide)
+                    Text(d.isWeekendNow ? "осталось на эти выходные" : "на ближайшие выходные").font(.subheadline).foregroundStyle(Palette.muted)
+                }
+                GeometryReader { g in
+                    Capsule().fill(Color.white.opacity(0.07))
+                        .overlay(alignment: .leading) {
+                            Capsule().fill(p > 1 ? Palette.coral : Palette.amber).frame(width: g.size.width * min(p, 1))
+                        }
+                }
+                .frame(height: 8)
+                Text("\(DayFormat.dayMonth(w.start)), 18:00 — \(DayFormat.dayMonth(w.end.addingTimeInterval(-1)))")
+                    .font(.caption).foregroundStyle(Palette.muted)
+            } else {
+                Text("Одна сумма на пятницу-вечер, субботу и воскресенье. На главной в эти дни вместо «в день» будет остаток на выходные.")
+                    .font(.subheadline).foregroundStyle(Palette.muted)
+            }
+        }
+        .card()
+    }
+}
+
+struct LimitRow: Identifiable {
+    var category: SpendCategory
+    var limit: Double
+    var spent: Double
+    var id: String { category.id }
+    var left: Double { limit - spent }
+    var tint: Color {
+        let p = spent / max(limit, 0.01)
+        return p > 1 ? Palette.coral : p > 0.85 ? Palette.amber : Color(hex: category.colorHex)
+    }
+}
+
+// MARK: - Редактор лимита
+
+struct LimitEditor: View {
+    @Environment(SpendStore.self) private var store
+    @Environment(\.dismiss) private var dismiss
+    let edit: BudgetsView.LimitEdit
+    @State private var categoryID: String?
+    @State private var amount: Double?
+    @State private var picking = false
+
+    init(edit: BudgetsView.LimitEdit) {
+        self.edit = edit
+        _categoryID = State(initialValue: edit.categoryID)
+        _amount = State(initialValue: edit.amount)
+    }
+
+    var body: some View {
+        let d = store.data
+        NavigationStack {
+            SpendForm {
+                Section {
+                    Button { picking = true } label: {
+                        HStack {
+                            if let c = d.category(categoryID) {
+                                CategoryIcon(symbol: c.symbol, color: Color(hex: c.colorHex), size: 32)
+                                Text(c.name).foregroundStyle(.white)
+                            } else {
+                                Text("Выберите категорию").foregroundStyle(.white)
+                            }
+                            Spacer()
+                            Image(systemName: "chevron.right").foregroundStyle(Palette.faint)
+                        }
+                    }
+                    .disabled(edit.categoryID != nil)
+                    AmountField(placeholder: "Лимит в месяц", value: $amount, currency: d.base)
+                } footer: {
+                    if let id = categoryID {
+                        Text("В этом месяце уже потрачено \(Money.format(d.limitSpent(id, in: d.thisMonth), d.base)).")
+                    }
+                }
+                if edit.categoryID != nil {
+                    Section {
+                        Button("Убрать лимит", role: .destructive) {
+                            if let id = edit.categoryID { store.updateSettings { $0.categoryLimits[id] = nil } }
+                            dismiss()
+                        }
+                    }
+                }
+            }
+            .navigationTitle("Лимит")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button("Отмена") { dismiss() } }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Готово") {
+                        if let id = categoryID, let a = amount, a > 0 {
+                            // Лимит ставится на категорию верхнего уровня.
+                            let top = d.topCategory(id)?.id ?? id
+                            store.updateSettings { $0.categoryLimits[top] = a }
+                        }
+                        dismiss()
+                    }
+                    .disabled(categoryID == nil || (amount ?? 0) <= 0)
+                }
+            }
+            .sheet(isPresented: $picking) { CategoryPickerSheet(kind: .expense, selection: $categoryID).environment(store) }
+        }
+    }
+}
+
+// MARK: - Ввод одной суммы
+
+struct AmountPromptSheet: View {
+    @Environment(\.dismiss) private var dismiss
+    var title: String
+    var subtitle: String
+    @State var value: Double?
+    var currency: String
+    var allowRemove = false
+    var onSave: (Double?) -> Void
+    @FocusState private var focused: Bool
+
+    var body: some View {
+        NavigationStack {
+            VStack(alignment: .leading, spacing: 16) {
+                Text(subtitle).font(.subheadline).foregroundStyle(Palette.muted)
+                AmountField(placeholder: "0", value: $value, currency: currency)
+                    .font(.system(size: 40, weight: .bold, design: .rounded))
+                    .focused($focused)
+                    .padding(18)
+                    .background(RoundedRectangle(cornerRadius: 22, style: .continuous).fill(Palette.card))
+                Spacer()
+                PrimaryButton(title: "Сохранить") {
+                    onSave(value.flatMap { $0 > 0 ? $0 : nil })
+                    dismiss()
+                }
+                if allowRemove {
+                    Button("Убрать") { onSave(nil); dismiss() }
+                        .font(.subheadline.weight(.semibold)).foregroundStyle(Palette.coral)
+                        .frame(maxWidth: .infinity)
+                }
+            }
+            .padding(20)
+            .background(Palette.bg)
+            .navigationTitle(title)
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Отмена") { dismiss() } } }
+            .onAppear { focused = true }
+        }
+    }
+}

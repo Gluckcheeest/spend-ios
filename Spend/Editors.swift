@@ -1,0 +1,269 @@
+import SwiftUI
+
+// MARK: - Общие элементы форм
+
+extension Binding where Value == Double {
+    /// Для AmountField, который работает с Double?.
+    var optional: Binding<Double?> {
+        Binding<Double?>(get: { wrappedValue == 0 ? nil : wrappedValue }, set: { wrappedValue = $0 ?? 0 })
+    }
+}
+
+/// Тёмная форма в стиле приложения.
+struct SpendForm<Content: View>: View {
+    @ViewBuilder var content: Content
+    var body: some View {
+        Form { content }
+            .scrollContentBackground(.hidden)
+            .background(Palette.bg)
+    }
+}
+
+/// Сетка иконок SF Symbols.
+struct SymbolGrid: View {
+    @Binding var symbol: String
+    var color: Color
+
+    static let symbols = [
+        "cart.fill", "basket.fill", "cup.and.saucer.fill", "fork.knife", "wineglass.fill", "birthday.cake.fill",
+        "car.fill", "bus.fill", "tram.fill", "airplane", "fuelpump.fill", "bicycle",
+        "house.fill", "bolt.fill", "drop.fill", "flame.fill", "wifi", "phone.fill",
+        "tshirt.fill", "bag.fill", "gift.fill", "sparkles", "scissors", "eyeglasses",
+        "heart.fill", "cross.case.fill", "pills.fill", "figure.run", "dumbbell.fill", "leaf.fill",
+        "gamecontroller.fill", "film.fill", "music.note", "book.fill", "graduationcap.fill", "paintpalette.fill",
+        "pawprint.fill", "teddybear.fill", "stroller.fill", "laptopcomputer", "iphone", "headphones",
+        "briefcase.fill", "banknote.fill", "creditcard.fill", "building.columns.fill", "chart.line.uptrend.xyaxis", "percent",
+        "globe.europe.africa.fill", "suitcase.fill", "beach.umbrella.fill", "tent.fill", "camera.fill", "ticket.fill",
+        "wrench.and.screwdriver.fill", "hammer.fill", "paintbrush.fill", "sofa.fill", "lightbulb.fill", "trash.fill",
+        "smoke.fill", "mug.fill", "takeoutbag.and.cup.and.straw.fill", "carrot.fill", "fish.fill", "star.fill",
+        "target", "lock.fill", "shield.fill", "hands.sparkles.fill", "person.2.fill", "questionmark.circle.fill",
+    ]
+
+    var body: some View {
+        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 10), count: 6), spacing: 10) {
+            ForEach(Self.symbols, id: \.self) { s in
+                Button { symbol = s } label: {
+                    Image(systemName: s)
+                        .font(.system(size: 17, weight: .semibold))
+                        .foregroundStyle(symbol == s ? .black : color)
+                        .frame(width: 44, height: 44)
+                        .background(Circle().fill(symbol == s ? color : color.opacity(0.14)))
+                }
+                .buttonStyle(.plain)
+            }
+        }
+        .padding(.vertical, 6)
+        .sensoryFeedback(.selection, trigger: symbol)
+    }
+}
+
+/// Ряд цветных кружков.
+struct SwatchRow: View {
+    @Binding var hex: UInt32
+    var body: some View {
+        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 10), count: 8), spacing: 10) {
+            ForEach(Palette.swatches, id: \.self) { c in
+                Button { hex = c } label: {
+                    Circle().fill(Color(hex: c))
+                        .frame(width: 30, height: 30)
+                        .overlay(Circle().strokeBorder(Color.white, lineWidth: hex == c ? 2.5 : 0).padding(-4))
+                }
+                .buttonStyle(.plain)
+            }
+        }
+        .padding(.vertical, 8)
+        .sensoryFeedback(.selection, trigger: hex)
+    }
+}
+
+/// Шапка формы с большой иконкой.
+struct EditorHeader: View {
+    var symbol: String
+    var color: Color
+    var title: String
+    var body: some View {
+        VStack(spacing: 10) {
+            CategoryIcon(symbol: symbol, color: color, size: 76)
+            Text(title.isEmpty ? "Без названия" : title)
+                .font(.system(.title3, design: .rounded).weight(.bold))
+                .foregroundStyle(title.isEmpty ? Palette.muted : .white)
+        }
+        .frame(maxWidth: .infinity)
+        .listRowBackground(Color.clear)
+        .padding(.vertical, 6)
+    }
+}
+
+/// Меню выбора валюты.
+struct CurrencyMenu: View {
+    @Binding var code: String
+    var body: some View {
+        Picker("Валюта", selection: $code) {
+            ForEach(Currencies.all, id: \.self) { c in
+                Text("\(Currencies.flag(c)) \(c) · \(Currencies.name(c))").tag(c)
+            }
+        }
+    }
+}
+
+// MARK: - Редактор категории
+
+struct CategoryEditor: View {
+    @Environment(SpendStore.self) private var store
+    @Environment(\.dismiss) private var dismiss
+    @State var category: SpendCategory
+    var isNew: Bool
+    var onSave: (SpendCategory) -> Void = { _ in }
+    @State private var confirmDelete = false
+
+    init(category: SpendCategory, isNew: Bool, onSave: @escaping (SpendCategory) -> Void = { _ in }) {
+        _category = State(initialValue: category)
+        self.isNew = isNew
+        self.onSave = onSave
+    }
+
+    var body: some View {
+        let d = store.data
+        NavigationStack {
+            SpendForm {
+                EditorHeader(symbol: category.symbol, color: Color(hex: category.colorHex), title: category.name)
+                Section {
+                    TextField("Название", text: $category.name)
+                    Picker("Тип", selection: $category.kind) {
+                        Text("Расход").tag(TxKind.expense)
+                        Text("Доход").tag(TxKind.income)
+                    }
+                    .disabled(category.parentID != nil)
+                    Picker("Входит в", selection: $category.parentID) {
+                        Text("Верхний уровень").tag(String?.none)
+                        ForEach(d.topCategories(category.kind).filter { $0.id != category.id }) { c in
+                            Label(c.name, systemImage: c.symbol).tag(String?.some(c.id))
+                        }
+                    }
+                    .disabled(!d.children(of: category.id).isEmpty)
+                }
+                Section("Цвет") { SwatchRow(hex: $category.colorHex) }
+                Section("Иконка") { SymbolGrid(symbol: $category.symbol, color: Color(hex: category.colorHex)) }
+                if !isNew {
+                    Section {
+                        Button("Удалить категорию", role: .destructive) { confirmDelete = true }
+                    } footer: {
+                        Text("Операции останутся — они перейдут в родительскую категорию или станут «без категории».")
+                    }
+                }
+            }
+            .navigationTitle(isNew ? "Новая категория" : "Категория")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button("Отмена") { dismiss() } }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Готово") {
+                        var c = category
+                        c.name = c.name.trimmingCharacters(in: .whitespaces)
+                        if let p = c.parentID.flatMap({ d.category($0) }) { c.kind = p.kind }
+                        store.saveCategory(c)
+                        onSave(c)
+                        dismiss()
+                    }
+                    .disabled(category.name.trimmingCharacters(in: .whitespaces).isEmpty)
+                }
+            }
+            .confirmationDialog("Удалить «\(category.name)»?", isPresented: $confirmDelete, titleVisibility: .visible) {
+                Button("Удалить", role: .destructive) {
+                    store.deleteCategory(category)
+                    dismiss()
+                }
+            }
+        }
+    }
+}
+
+// MARK: - Редактор счёта
+
+struct AccountEditor: View {
+    @Environment(SpendStore.self) private var store
+    @Environment(\.dismiss) private var dismiss
+    @State var account: Account
+    var isNew: Bool
+    @State private var confirmDelete = false
+    @State private var balanceNow: Double?
+
+    /// balance — текущий остаток счёта (для правки существующего).
+    init(account: Account, isNew: Bool, balance: Double? = nil) {
+        _account = State(initialValue: account)
+        _balanceNow = State(initialValue: balance)
+        self.isNew = isNew
+    }
+
+    var body: some View {
+        let d = store.data
+        NavigationStack {
+            SpendForm {
+                EditorHeader(symbol: account.kind.symbol, color: Color(hex: account.colorHex), title: account.name)
+                Section {
+                    TextField("Название", text: $account.name)
+                    Picker("Тип", selection: $account.kind) {
+                        ForEach(AccountKind.allCases) { k in Label(k.title, systemImage: k.symbol).tag(k) }
+                    }
+                    CurrencyMenu(code: $account.currency)
+                }
+                Section {
+                    if isNew {
+                        AmountField(placeholder: "Начальный остаток", value: $account.initialBalance.optional, currency: account.currency)
+                    } else {
+                        AmountField(placeholder: "Текущий остаток", value: $balanceNow, currency: account.currency)
+                    }
+                } header: {
+                    Text(isNew ? "Сколько сейчас на счёте" : "Остаток")
+                } footer: {
+                    if !isNew { Text("Измените, если остаток разошёлся с банком, — разница учтётся в начальном балансе, история не изменится.") }
+                }
+                Section {
+                    Toggle("Счёт по умолчанию", isOn: $account.isDefault)
+                    Toggle("Не учитывать в капитале", isOn: $account.excludeFromNetWorth)
+                    Toggle("Скрыть из списков", isOn: $account.isHidden)
+                }
+                Section {
+                    TextField("Например, Revolut или Visa ••1234", text: $account.walletCardName)
+                } header: {
+                    Text("Карта в Apple Wallet")
+                } footer: {
+                    Text("Покупки Apple Pay с этой карты будут попадать на этот счёт. Пишите так, как карта называется в Wallet.")
+                }
+                Section("Цвет") { SwatchRow(hex: $account.colorHex) }
+                if !isNew {
+                    Section {
+                        Button("Удалить счёт", role: .destructive) { confirmDelete = true }
+                    } footer: {
+                        Text("Операции счёта останутся в истории без привязки к счёту.")
+                    }
+                }
+            }
+            .navigationTitle(isNew ? "Новый счёт" : "Счёт")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button("Отмена") { dismiss() } }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Готово") {
+                        var a = account
+                        a.name = a.name.trimmingCharacters(in: .whitespaces)
+                        if !isNew, let original = d.account(a.id) {
+                            let current = d.balance(of: original)
+                            let now = balanceNow ?? 0
+                            if abs(now - current) > 0.004 { a.initialBalance += now - current }
+                        }
+                        store.saveAccount(a)
+                        dismiss()
+                    }
+                    .disabled(account.name.trimmingCharacters(in: .whitespaces).isEmpty)
+                }
+            }
+            .confirmationDialog("Удалить «\(account.name)»?", isPresented: $confirmDelete, titleVisibility: .visible) {
+                Button("Удалить", role: .destructive) {
+                    store.deleteAccount(account)
+                    dismiss()
+                }
+            }
+        }
+    }
+}

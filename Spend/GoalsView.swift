@@ -1,0 +1,355 @@
+import SwiftUI
+
+// MARK: - Цели накоплений
+
+struct GoalsView: View {
+    @Environment(SpendStore.self) private var store
+    @State private var editing: GoalEdit?
+
+    struct GoalEdit: Identifiable {
+        var goal: Goal
+        var isNew: Bool
+        var id: UUID { goal.id }
+    }
+
+    var body: some View {
+        let d = store.data
+        let total = d.goals.reduce(0) { $0 + d.convert($1.saved, from: $1.currency, to: d.base) }
+        ScrollView {
+            VStack(alignment: .leading, spacing: 16) {
+                if d.goals.isEmpty {
+                    EmptyState(symbol: "target", title: "Копите на мечту",
+                               subtitle: "Отпуск, подушка безопасности, новый телефон. Spend посчитает, сколько откладывать в месяц, чтобы успеть.",
+                               tint: Palette.coral, button: "Создать цель") { editing = newGoal(d) }
+                    ideas(d)
+                } else {
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text("Отложено на цели").font(.subheadline).foregroundStyle(Palette.muted)
+                        BigAmount(value: total, currency: d.base, size: 38).moneyPrivacy(store.hide)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .card()
+                    LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)], spacing: 12) {
+                        ForEach(d.goals.sorted { ($0.isReached ? 1 : 0, $0.createdAt) < ($1.isReached ? 1 : 0, $1.createdAt) }) { g in
+                            NavigationLink(value: GoalRoute(id: g.id)) { tile(d, g) }.buttonStyle(PressStyle())
+                        }
+                    }
+                }
+            }
+            .padding(.horizontal, 16).padding(.bottom, 30)
+        }
+        .navigationTitle("Цели")
+        .navigationBarTitleDisplayMode(.inline)
+        .navigationDestination(for: GoalRoute.self) { r in GoalDetailView(id: r.id) }
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) { Button { editing = newGoal(d) } label: { Image(systemName: "plus") } }
+        }
+        .sheet(item: $editing) { e in GoalEditor(goal: e.goal, isNew: e.isNew).environment(store) }
+    }
+
+    private func newGoal(_ d: AppData, name: String = "", symbol: String = "target", color: UInt32 = 0xFF6B5E) -> GoalEdit {
+        GoalEdit(goal: Goal(name: name, symbol: symbol, colorHex: color, target: 0, currency: d.base), isNew: true)
+    }
+
+    private func ideas(_ d: AppData) -> some View {
+        let list: [(String, String, UInt32)] = [
+            ("Подушка безопасности", "shield.fill", 0x34D399),
+            ("Отпуск", "beach.umbrella.fill", 0x38BDF8),
+            ("Новый телефон", "iphone", 0xA78BFA),
+            ("Подарки на праздники", "gift.fill", 0xFF6B5E),
+        ]
+        return VStack(alignment: .leading, spacing: 10) {
+            Text("Идеи").font(.headline)
+            ForEach(list.indices, id: \.self) { i in
+                let item = list[i]
+                Button { editing = newGoal(d, name: item.0, symbol: item.1, color: item.2) } label: {
+                    HStack(spacing: 12) {
+                        CategoryIcon(symbol: item.1, color: Color(hex: item.2), size: 38)
+                        Text(item.0).foregroundStyle(.white)
+                        Spacer()
+                        Image(systemName: "plus.circle.fill").foregroundStyle(Palette.accent)
+                    }
+                }
+                .buttonStyle(.plain)
+            }
+        }
+        .card()
+    }
+
+    private func tile(_ d: AppData, _ g: Goal) -> some View {
+        let tint = Color(hex: g.colorHex)
+        return VStack(alignment: .leading, spacing: 12) {
+            ZStack {
+                ProgressRing(progress: g.progress, lineWidth: 9, tint: tint)
+                Image(systemName: g.isReached ? "checkmark" : g.symbol).font(.system(size: 22, weight: .bold)).foregroundStyle(tint)
+            }
+            .frame(width: 64, height: 64)
+            VStack(alignment: .leading, spacing: 3) {
+                Text(g.name).font(.system(.headline, design: .rounded)).foregroundStyle(.white).lineLimit(2)
+                Text("\(Money.short(g.saved, g.currency)) из \(Money.short(g.target, g.currency))")
+                    .font(.caption).foregroundStyle(Palette.muted).moneyPrivacy(store.hide)
+                if g.isReached {
+                    Text("Цель достигнута 🎉").font(.caption.weight(.semibold)).foregroundStyle(Palette.income)
+                } else if let m = GoalMath.perMonth(g) {
+                    Text("\(Money.short(m, g.currency)) / мес").font(.caption.weight(.semibold)).foregroundStyle(tint).moneyPrivacy(store.hide)
+                }
+            }
+        }
+        .frame(maxWidth: .infinity, minHeight: 170, alignment: .topLeading)
+        .padding(16)
+        .background(RoundedRectangle(cornerRadius: 26, style: .continuous).fill(tint.opacity(0.1)))
+        .overlay(RoundedRectangle(cornerRadius: 26, style: .continuous).strokeBorder(tint.opacity(0.18)))
+    }
+}
+
+struct GoalRoute: Hashable { var id: UUID }
+
+enum GoalMath {
+    /// Сколько откладывать в месяц, чтобы успеть к дедлайну.
+    static func perMonth(_ g: Goal, now: Date = Date()) -> Double? {
+        guard let dl = g.deadline, !g.isReached else { return nil }
+        let months = max(1, Calendar.current.dateComponents([.month], from: now, to: dl).month ?? 1)
+        return max(0, g.target - g.saved) / Double(months)
+    }
+
+    /// Когда закончим при текущем темпе (по последним 90 дням).
+    static func eta(_ g: Goal, now: Date = Date()) -> Date? {
+        guard !g.isReached else { return nil }
+        let from = Calendar.current.date(byAdding: .day, value: -90, to: now) ?? now
+        let recent = g.contributions.filter { $0.date >= from }.reduce(0) { $0 + $1.amount }
+        let perDay = recent / 90
+        guard perDay > 0 else { return nil }
+        let days = (g.target - g.saved) / perDay
+        return Calendar.current.date(byAdding: .day, value: Int(days.rounded(.up)), to: now)
+    }
+}
+
+// MARK: - Цель подробно
+
+struct GoalDetailView: View {
+    @Environment(SpendStore.self) private var store
+    @Environment(\.dismiss) private var dismiss
+    let id: UUID
+    @State private var adding: Bool?
+    @State private var editing = false
+    @State private var celebrate = false
+
+    var body: some View {
+        let d = store.data
+        Group {
+            if let g = d.goals.first(where: { $0.id == id }) {
+                content(d, g)
+            } else {
+                EmptyState(symbol: "target", title: "Цель удалена", subtitle: "")
+            }
+        }
+        .navigationBarTitleDisplayMode(.inline)
+    }
+
+    private func content(_ d: AppData, _ g: Goal) -> some View {
+        let tint = Color(hex: g.colorHex)
+        return ScrollView {
+            VStack(spacing: 18) {
+                ZStack {
+                    ProgressRing(progress: g.progress, lineWidth: 22, tint: tint)
+                    VStack(spacing: 4) {
+                        Image(systemName: g.symbol).font(.system(size: 26, weight: .bold)).foregroundStyle(tint)
+                        Text("\(Int((g.progress * 100).rounded()))%").font(.system(size: 40, weight: .bold, design: .rounded))
+                            .contentTransition(.numericText())
+                        Text("\(Money.format(g.saved, g.currency)) из \(Money.format(g.target, g.currency))")
+                            .font(.caption).foregroundStyle(Palette.muted).moneyPrivacy(store.hide)
+                    }
+                }
+                .frame(width: 230, height: 230)
+                .padding(.top, 10)
+                .animation(.spring(duration: 0.6), value: g.saved)
+
+                Text(g.name).font(.system(.title2, design: .rounded).weight(.bold))
+
+                HStack(spacing: 10) {
+                    infoTile("Осталось", Money.format(max(0, g.target - g.saved), g.currency))
+                    if let m = GoalMath.perMonth(g) {
+                        infoTile("В месяц", Money.format(m, g.currency))
+                    }
+                    if let dl = g.deadline {
+                        infoTile("Срок", DayFormat.dayMonth(dl))
+                    } else if let eta = GoalMath.eta(g) {
+                        infoTile("При текущем темпе", DayFormat.chip(eta))
+                    }
+                }
+
+                HStack(spacing: 12) {
+                    PrimaryButton(title: "Пополнить", tint: tint) { adding = true }
+                    Button { adding = false } label: {
+                        Image(systemName: "minus").font(.headline).foregroundStyle(.white)
+                            .frame(width: 56, height: 56)
+                            .background(Circle().fill(Color.white.opacity(0.08)))
+                    }
+                    .buttonStyle(PressStyle())
+                    .disabled(g.saved <= 0)
+                }
+
+                if !g.contributions.isEmpty {
+                    VStack(alignment: .leading, spacing: 12) {
+                        Text("История").font(.headline)
+                        ForEach(g.contributions.sorted { $0.date > $1.date }) { c in
+                            HStack {
+                                Image(systemName: c.amount >= 0 ? "arrow.down.circle.fill" : "arrow.up.circle.fill")
+                                    .foregroundStyle(c.amount >= 0 ? Palette.income : Palette.coral)
+                                Text(DayFormat.label(c.date))
+                                Spacer()
+                                Text((c.amount >= 0 ? "+" : "−") + Money.format(abs(c.amount), g.currency))
+                                    .font(.subheadline.weight(.semibold)).moneyPrivacy(store.hide)
+                            }
+                            .contextMenu {
+                                Button(role: .destructive) { removeContribution(g, c) } label: { Label("Удалить", systemImage: "trash") }
+                            }
+                        }
+                    }
+                    .card()
+                }
+            }
+            .padding(.horizontal, 16).padding(.bottom, 30)
+        }
+        .background(RadialGradient(colors: [tint.opacity(0.22), .clear], center: .top, startRadius: 0, endRadius: 380).ignoresSafeArea())
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) { Button { editing = true } label: { Image(systemName: "pencil") } }
+        }
+        .sheet(isPresented: $editing) { GoalEditor(goal: g, isNew: false).environment(store) }
+        .sheet(item: Binding(get: { adding.map { ContributionMode(deposit: $0) } }, set: { adding = $0?.deposit })) { mode in
+            AmountPromptSheet(title: mode.deposit ? "Пополнить «\(g.name)»" : "Снять с «\(g.name)»",
+                              subtitle: mode.deposit ? "Сколько отложили сейчас?" : "Сколько забираете из накоплений?",
+                              value: nil, currency: g.currency) { v in
+                guard let v, v > 0 else { return }
+                contribute(g, mode.deposit ? v : -min(v, g.saved))
+            }
+            .presentationDetents([.medium])
+        }
+        .fullScreenCover(isPresented: $celebrate) {
+            CelebrationView(symbol: g.symbol, tint: tint, title: "Цель достигнута!",
+                            subtitle: "«\(g.name)» — \(Money.format(g.target, g.currency)). Вы молодец.",
+                            shareText: "Я накопил(а) на «\(g.name)» с помощью Spend 🎉")
+        }
+    }
+
+    private func infoTile(_ title: String, _ value: String) -> some View {
+        VStack(spacing: 4) {
+            Text(value).font(.system(.headline, design: .rounded)).lineLimit(1).minimumScaleFactor(0.6).moneyPrivacy(store.hide)
+            Text(title).font(.caption2).foregroundStyle(Palette.muted).lineLimit(1)
+        }
+        .frame(maxWidth: .infinity).padding(.vertical, 12)
+        .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(Palette.card))
+    }
+
+    private func contribute(_ g: Goal, _ amount: Double) {
+        let wasReached = g.isReached
+        var reachedNow = false
+        store.change { d in
+            guard let i = d.goals.firstIndex(where: { $0.id == g.id }) else { return }
+            d.goals[i].contributions.append(GoalContribution(amount: amount))
+            reachedNow = !wasReached && d.goals[i].isReached
+            if reachedNow { d.log(.completed, type: "Цель", title: g.name, amount: g.target, currency: g.currency, symbol: g.symbol, color: g.colorHex) }
+        }
+        if reachedNow { celebrate = true } else { store.show(amount >= 0 ? "Отложено" : "Снято", symbol: amount >= 0 ? "arrow.down.circle.fill" : "arrow.up.circle.fill") }
+    }
+
+    private func removeContribution(_ g: Goal, _ c: GoalContribution) {
+        store.change { d in
+            if let i = d.goals.firstIndex(where: { $0.id == g.id }) { d.goals[i].contributions.removeAll { $0.id == c.id } }
+        }
+    }
+}
+
+struct ContributionMode: Identifiable {
+    var deposit: Bool
+    var id: Bool { deposit }
+}
+
+// MARK: - Редактор цели
+
+struct GoalEditor: View {
+    @Environment(SpendStore.self) private var store
+    @Environment(\.dismiss) private var dismiss
+    @State var goal: Goal
+    var isNew: Bool
+    @State private var hasDeadline: Bool
+    @State private var confirmDelete = false
+
+    init(goal: Goal, isNew: Bool) {
+        _goal = State(initialValue: goal)
+        _hasDeadline = State(initialValue: goal.deadline != nil)
+        self.isNew = isNew
+    }
+
+    var body: some View {
+        NavigationStack {
+            SpendForm {
+                EditorHeader(symbol: goal.symbol, color: Color(hex: goal.colorHex), title: goal.name)
+                Section {
+                    TextField("Название", text: $goal.name)
+                    AmountField(placeholder: "Сколько нужно", value: $goal.target.optional, currency: goal.currency)
+                    CurrencyMenu(code: $goal.currency)
+                }
+                Section {
+                    Toggle("Срок", isOn: $hasDeadline.animation())
+                    if hasDeadline {
+                        DatePicker("К какому числу", selection: Binding(get: { goal.deadline ?? Calendar.current.date(byAdding: .month, value: 6, to: Date()) ?? Date() },
+                                                                       set: { goal.deadline = $0 }),
+                                   in: Date()..., displayedComponents: .date)
+                    }
+                } footer: {
+                    if hasDeadline, goal.target > 0, let m = GoalMath.perMonth(withDeadline(goal)) {
+                        Text("Нужно откладывать примерно \(Money.format(m, goal.currency)) в месяц.")
+                    }
+                }
+                Section("Цвет") { SwatchRow(hex: $goal.colorHex) }
+                Section("Иконка") { SymbolGrid(symbol: $goal.symbol, color: Color(hex: goal.colorHex)) }
+                if !isNew {
+                    Section { Button("Удалить цель", role: .destructive) { confirmDelete = true } }
+                }
+            }
+            .navigationTitle(isNew ? "Новая цель" : "Цель")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button("Отмена") { dismiss() } }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Готово") { save() }
+                        .disabled(goal.name.trimmingCharacters(in: .whitespaces).isEmpty || goal.target <= 0)
+                }
+            }
+            .confirmationDialog("Удалить «\(goal.name)»?", isPresented: $confirmDelete, titleVisibility: .visible) {
+                Button("Удалить", role: .destructive) {
+                    let g = goal
+                    store.change { d in
+                        d.goals.removeAll { $0.id == g.id }
+                        d.log(.deleted, type: "Цель", title: g.name, amount: g.target, currency: g.currency, symbol: g.symbol, color: g.colorHex)
+                    }
+                    dismiss()
+                }
+            }
+        }
+    }
+
+    private func withDeadline(_ g: Goal) -> Goal {
+        var g = g
+        if g.deadline == nil { g.deadline = Calendar.current.date(byAdding: .month, value: 6, to: Date()) }
+        return g
+    }
+
+    private func save() {
+        var g = goal
+        g.name = g.name.trimmingCharacters(in: .whitespaces)
+        if !hasDeadline { g.deadline = nil } else if g.deadline == nil { g.deadline = Calendar.current.date(byAdding: .month, value: 6, to: Date()) }
+        store.change { d in
+            if let i = d.goals.firstIndex(where: { $0.id == g.id }) {
+                d.goals[i] = g
+                d.log(.edited, type: "Цель", title: g.name, amount: g.target, currency: g.currency, symbol: g.symbol, color: g.colorHex)
+            } else {
+                d.goals.append(g)
+                d.log(.added, type: "Цель", title: g.name, amount: g.target, currency: g.currency, symbol: g.symbol, color: g.colorHex)
+            }
+        }
+        store.show(isNew ? "Цель создана" : "Сохранено", symbol: "target")
+        dismiss()
+    }
+}

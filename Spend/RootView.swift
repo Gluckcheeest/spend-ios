@@ -1,0 +1,192 @@
+import SwiftUI
+
+/// Что открыть поверх главной.
+enum Route: Identifiable, Hashable {
+    case entry(EntryConfig)
+    case hub(HubPage?)
+    case detail(UUID)
+    case scan
+    case phrase
+
+    var id: String {
+        switch self {
+        case .entry(let c): return "entry-\(c.id)"
+        case .hub(let p): return "hub-\(p.map { "\($0)" } ?? "")"
+        case .detail(let id): return "detail-\(id)"
+        case .scan: return "scan"
+        case .phrase: return "phrase"
+        }
+    }
+}
+
+/// Параметры экрана ввода: новая запись, правка или заготовка из скана/шаблона.
+struct EntryConfig: Hashable {
+    var id = UUID()
+    var existing: Txn? = nil
+    var kind: TxKind = .expense
+    var amount: Double? = nil
+    var currency: String? = nil
+    var categoryID: String? = nil
+    var accountID: UUID? = nil
+    var note: String = ""
+    var merchant: String = ""
+    var date: Date? = nil
+    var source: TxSource = .manual
+}
+
+struct RootView: View {
+    @Environment(SpendStore.self) private var store
+    @Environment(\.scenePhase) private var scenePhase
+    @State private var route: Route?
+    @State private var locked = false
+
+    var body: some View {
+        ZStack {
+            Palette.bg.ignoresSafeArea()
+            if store.settings.onboardingDone {
+                HomeView(route: $route)
+                    .safeAreaInset(edge: .bottom) { hubBar }
+                    .transition(.opacity)
+            } else {
+                OnboardingView()
+                    .transition(.opacity)
+            }
+            if locked { LockView(locked: $locked).transition(.opacity).zIndex(10) }
+        }
+        .overlay(alignment: .top) {
+            if let t = store.toast {
+                ToastView(toast: t)
+                    .padding(.top, 6)
+                    .transition(.move(edge: .top).combined(with: .opacity))
+                    .zIndex(20)
+            }
+        }
+        .animation(.easeInOut(duration: 0.35), value: store.settings.onboardingDone)
+        .sheet(item: $route) { r in
+            sheet(for: r)
+                .environment(store)
+                .environment(\.hideAmounts, store.hide)
+        }
+        .onOpenURL(perform: handle)
+        .onChange(of: scenePhase) { _, phase in
+            switch phase {
+            case .active:
+                store.reload()
+                store.postDue()
+                if let p = PendingRoute.take() { open(p) }
+                Task { await store.refreshRates() }
+            case .background:
+                if store.settings.lockWithFaceID { locked = true }
+                Reminder.schedule(store.data)
+            default: break
+            }
+        }
+        .onAppear {
+            if store.settings.lockWithFaceID { locked = true }
+            store.postDue()
+            if let p = PendingRoute.take() { open(p) }
+        }
+        .task { await store.refreshRates() }
+        .onReceive(NotificationCenter.default.publisher(for: PendingRoute.notification)) { _ in
+            if let p = PendingRoute.take() { open(p) }
+        }
+    }
+
+    // MARK: Нижняя капсула Hub
+
+    private var hubBar: some View {
+        HStack(spacing: 12) {
+            Button { route = .hub(nil) } label: {
+                HStack(spacing: 10) {
+                    Image(systemName: "magnifyingglass").font(.system(size: 17, weight: .semibold))
+                    Text("Поиск и разделы").font(.system(.body, design: .rounded))
+                    Spacer()
+                    Image(systemName: "square.grid.2x2.fill").font(.system(size: 15)).foregroundStyle(Palette.muted)
+                }
+                .foregroundStyle(.white.opacity(0.8))
+                .padding(.horizontal, 20)
+                .frame(height: 60)
+                .background(.ultraThinMaterial, in: Capsule())
+                .overlay(Capsule().strokeBorder(Color.white.opacity(0.1)))
+            }
+            .buttonStyle(PressStyle())
+
+            Button { route = .entry(EntryConfig()) } label: {
+                Image(systemName: "plus")
+                    .font(.system(size: 26, weight: .bold))
+                    .foregroundStyle(.black)
+                    .frame(width: 60, height: 60)
+                    .background(Circle().fill(Palette.accent))
+                    .shadow(color: Palette.accent.opacity(0.5), radius: 16, y: 4)
+            }
+            .buttonStyle(PressStyle())
+            .accessibilityLabel("Новая трата")
+            .contextMenu {
+                Button { route = .entry(EntryConfig(kind: .expense)) } label: { Label("Расход", systemImage: "arrow.up.right") }
+                Button { route = .entry(EntryConfig(kind: .income)) } label: { Label("Доход", systemImage: "arrow.down.left") }
+                Button { route = .entry(EntryConfig(kind: .transfer)) } label: { Label("Перевод", systemImage: "arrow.left.arrow.right") }
+                Divider()
+                Button { route = .scan } label: { Label("Сканировать чек", systemImage: "doc.viewfinder") }
+                Button { route = .phrase } label: { Label("Ввести фразой", systemImage: "text.bubble") }
+            }
+        }
+        .padding(.horizontal, 16)
+        .padding(.bottom, 4)
+    }
+
+    @ViewBuilder
+    private func sheet(for r: Route) -> some View {
+        switch r {
+        case .entry(let c):
+            EntrySheet(config: c)
+                .presentationDetents([.large])
+                .presentationCornerRadius(36)
+        case .hub(let page):
+            HubSheet(initial: page) { r in route = r }
+                .presentationDetents([.medium, .large])
+                .presentationCornerRadius(36)
+                .presentationBackground(.ultraThinMaterial)
+        case .detail(let id):
+            NavigationStack { TransactionDetailView(id: id) }
+                .presentationDetents([.medium, .large])
+                .presentationCornerRadius(36)
+        case .scan:
+            ScanView { result in
+                route = .entry(result)
+            }
+        case .phrase:
+            PhraseEntryView()
+                .presentationDetents([.medium, .large])
+                .presentationCornerRadius(36)
+        }
+    }
+
+    // MARK: Диплинки: spend://add?category=cafe, spend://scan, spend://hub/analytics
+
+    private func handle(_ url: URL) {
+        guard url.scheme == "spend" else { return }
+        let comps = URLComponents(url: url, resolvingAgainstBaseURL: false)
+        let q = Dictionary(uniqueKeysWithValues: (comps?.queryItems ?? []).map { ($0.name, $0.value ?? "") })
+        switch url.host {
+        case "add":
+            var c = EntryConfig()
+            c.categoryID = q["category"]
+            if let k = q["kind"].flatMap(TxKind.init(rawValue:)) { c.kind = k }
+            c.source = q["source"] == "widget" ? .widget : .manual
+            route = .entry(c)
+        case "scan": route = .scan
+        case "phrase": route = .phrase
+        case "hub": route = .hub(HubPage(rawValue: url.lastPathComponent))
+        default: break
+        }
+    }
+
+    private func open(_ pending: String) {
+        switch pending {
+        case "add": route = .entry(EntryConfig(source: .widget))
+        case "scan": route = .scan
+        case "phrase": route = .phrase
+        default: break
+        }
+    }
+}

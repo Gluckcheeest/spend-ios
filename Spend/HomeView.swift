@@ -1,0 +1,474 @@
+import Charts
+import SwiftUI
+
+struct HomeView: View {
+    @Environment(SpendStore.self) private var store
+    @Binding var route: Route?
+    @State private var collapsed = false
+    @State private var hideTrigger = false
+
+    var body: some View {
+        let d = store.data
+        ScrollView {
+            VStack(spacing: 16) {
+                header
+                hero(d)
+                    .onLongPressGesture(minimumDuration: 0.4) {
+                        store.toggleHidden()
+                        hideTrigger.toggle()
+                    }
+                statsRow(d)
+                if d.txns.isEmpty { firstRun } else {
+                    weekCard(d)
+                    HStack(spacing: 12) {
+                        scoreCard(d)
+                        upcomingCard(d)
+                    }
+                    recentCard(d)
+                }
+                if let tracker = d.trackers.first { trackerCard(tracker, d) }
+                if let goal = d.goals.first(where: { !$0.isReached }) ?? d.goals.first { goalCard(goal) }
+                accountsCard(d)
+                Color.clear.frame(height: 8)
+            }
+            .padding(.horizontal, 16)
+        }
+        .scrollIndicators(.hidden)
+        .onScrollGeometryChange(for: Bool.self) { geo in
+            geo.contentOffset.y + geo.contentInsets.top > 300
+        } action: { _, new in
+            withAnimation(.spring(duration: 0.35)) { collapsed = new }
+        }
+        .overlay(alignment: .top) {
+            if collapsed { stickyBar(d).transition(.move(edge: .top).combined(with: .opacity)) }
+        }
+        .sensoryFeedback(.impact(weight: .medium), trigger: hideTrigger)
+        .background(DotGrid().ignoresSafeArea())
+    }
+
+    // MARK: Шапка
+
+    private var greeting: String {
+        let h = Calendar.current.component(.hour, from: Date())
+        let base = h < 5 ? "Доброй ночи" : h < 12 ? "Доброе утро" : h < 18 ? "Добрый день" : "Добрый вечер"
+        let n = store.settings.userName
+        return n.isEmpty ? base : "\(base), \(n)"
+    }
+
+    private var header: some View {
+        HStack(alignment: .center) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(greeting).font(.system(.title2, design: .rounded).weight(.bold))
+                Text(DayFormat.label(Date())).font(.subheadline).foregroundStyle(Palette.muted)
+            }
+            Spacer()
+            GlassButton(symbol: store.hide ? "eye.slash.fill" : "eye.fill", size: 42) { store.toggleHidden() }
+            GlassButton(symbol: "gearshape.fill", size: 42) { route = .hub(.settings) }
+        }
+        .padding(.top, 8)
+    }
+
+    // MARK: Герой
+
+    @ViewBuilder
+    private func hero(_ d: AppData) -> some View {
+        let spent = d.spentThisMonth
+        let budget = d.budget
+        let left = (budget ?? 0) - spent
+        let over = budget != nil && left < 0
+        let tint = over ? Palette.coral : Palette.accent
+        let monthName = DayFormat.monthName(Date())
+
+        VStack(spacing: 14) {
+            if d.settings.heroStyle == .ring {
+                ZStack {
+                    ProgressRing(progress: budget.map { spent / $0 } ?? monthProgress, lineWidth: 18, tint: tint)
+                        .frame(width: 236, height: 236)
+                    VStack(spacing: 4) {
+                        Text(budget == nil ? "Потрачено за \(monthName)" : over ? "Перерасход" : "Осталось")
+                            .font(.subheadline.weight(.medium)).foregroundStyle(Palette.muted)
+                        BigAmount(value: budget == nil ? spent : abs(left), currency: d.base, size: 40, color: over ? Palette.coral : .white)
+                            .moneyPrivacy(store.hide)
+                            .padding(.horizontal, 30)
+                        if let b = budget {
+                            Text("из \(Money.short(b, d.base))").font(.footnote).foregroundStyle(Palette.muted).moneyPrivacy(store.hide)
+                        } else {
+                            Text("день \(Calendar.current.component(.day, from: Date())) из \(daysInMonth)").font(.footnote).foregroundStyle(Palette.muted)
+                        }
+                    }
+                }
+                .padding(.top, 10)
+            } else {
+                VStack(spacing: 6) {
+                    Text(budget == nil ? "Потрачено за \(monthName)" : over ? "Перерасход" : "Осталось на \(monthName)")
+                        .font(.subheadline.weight(.medium)).foregroundStyle(Palette.muted)
+                    BigAmount(value: budget == nil ? spent : abs(left), currency: d.base, size: 58, color: over ? Palette.coral : .white)
+                        .moneyPrivacy(store.hide)
+                    if let b = budget {
+                        GeometryReader { g in
+                            ZStack(alignment: .leading) {
+                                Capsule().fill(Color.white.opacity(0.08))
+                                Capsule().fill(tint).frame(width: g.size.width * min(1, spent / b))
+                            }
+                        }
+                        .frame(height: 8)
+                        .padding(.horizontal, 40)
+                        .padding(.top, 6)
+                    }
+                }
+                .padding(.vertical, 24)
+            }
+
+            if budget == nil {
+                Button { route = .hub(.budgets) } label: {
+                    Label("Задать бюджет на месяц", systemImage: "plus.circle.fill")
+                        .font(.system(.subheadline, design: .rounded).weight(.semibold))
+                        .padding(.horizontal, 16).padding(.vertical, 10)
+                        .background(Capsule().fill(Palette.accent.opacity(0.15)))
+                        .foregroundStyle(Palette.accent)
+                }
+                .buttonStyle(PressStyle())
+            } else {
+                Text("Потрачено \(Money.format(spent, d.base))")
+                    .font(.footnote).foregroundStyle(Palette.muted)
+                    .moneyPrivacy(store.hide)
+            }
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, 8)
+        .contentShape(Rectangle())
+        .onTapGesture { route = .hub(.analytics) }
+        .accessibilityHint("Долгое нажатие скрывает суммы")
+    }
+
+    private var daysInMonth: Int { Calendar.current.range(of: .day, in: .month, for: Date())?.count ?? 30 }
+    private var monthProgress: Double { Double(Calendar.current.component(.day, from: Date())) / Double(daysInMonth) }
+
+    // MARK: Сегодня / в день / выходные
+
+    private func statsRow(_ d: AppData) -> some View {
+        HStack(spacing: 12) {
+            stat("Сегодня", Money.format(d.spentToday, d.base), "sun.max.fill", Palette.amber)
+            if d.isWeekendNow, let wb = d.settings.weekendBudget {
+                let left = wb - d.spent(in: d.weekendInterval)
+                stat("На выходные", Money.format(left, d.base), "party.popper.fill", left < 0 ? Palette.coral : Palette.violet)
+            } else if let per = d.perDayAllowance {
+                stat("Можно в день", Money.format(per, d.base), "calendar", Palette.accent)
+            } else {
+                stat("Средний день", Money.format(d.insights(for: Date()).averageDay, d.base), "chart.bar.fill", Palette.blue)
+            }
+        }
+    }
+
+    private func stat(_ title: String, _ value: String, _ symbol: String, _ tint: Color) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Label(title, systemImage: symbol)
+                .font(.footnote.weight(.semibold))
+                .foregroundStyle(tint)
+            Text(value)
+                .font(.system(.title3, design: .rounded).weight(.bold))
+                .lineLimit(1).minimumScaleFactor(0.6)
+                .moneyPrivacy(store.hide)
+        }
+        .card(padding: 16, radius: 22)
+    }
+
+    // MARK: Первый запуск
+
+    private var firstRun: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            Text("Первая трата").font(.system(.title3, design: .rounded).weight(.bold))
+            Text("Нажмите на пример или на «+» внизу").font(.subheadline).foregroundStyle(Palette.muted)
+            LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 10) {
+                ForEach(Example.all) { e in
+                    Button {
+                        route = .entry(EntryConfig(amount: e.amount, categoryID: e.category))
+                    } label: {
+                        Text("\(e.title) · \(Money.short(e.amount, store.base))")
+                            .font(.system(.subheadline, design: .rounded).weight(.semibold))
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 14)
+                            .background(RoundedRectangle(cornerRadius: 16).fill(Color.white.opacity(0.06)))
+                    }
+                    .buttonStyle(PressStyle())
+                    .foregroundStyle(.white)
+                }
+            }
+            HStack(spacing: 10) {
+                Button { route = .scan } label: { Chip(title: "Скан чека", symbol: "doc.viewfinder") }
+                Button { route = .phrase } label: { Chip(title: "Фразой", symbol: "text.bubble") }
+                Button { route = .hub(.autoImport) } label: { Chip(title: "Apple Pay", symbol: "apple.logo") }
+            }
+            .buttonStyle(PressStyle())
+        }
+        .card()
+    }
+
+    // MARK: Неделя
+
+    private func weekCard(_ d: AppData) -> some View {
+        let week = d.lastWeek
+        let total = week.reduce(0) { $0 + $1.sum }
+        let cal = Calendar.current
+        return VStack(alignment: .leading, spacing: 14) {
+            HStack(alignment: .firstTextBaseline) {
+                Text("7 дней").font(.system(.headline, design: .rounded))
+                Spacer()
+                Text(Money.format(total, d.base)).font(.system(.headline, design: .rounded)).moneyPrivacy(store.hide)
+            }
+            Chart(week) { item in
+                BarMark(x: .value("День", item.day, unit: .day), y: .value("Сумма", item.sum))
+                    .foregroundStyle(cal.isDateInToday(item.day) ? Palette.accent : Color.white.opacity(0.22))
+                    .cornerRadius(6)
+            }
+            .chartYAxis(.hidden)
+            .chartXAxis {
+                AxisMarks(values: .stride(by: .day)) { v in
+                    AxisValueLabel(format: .dateTime.weekday(.narrow), centered: true)
+                        .foregroundStyle(Palette.muted)
+                }
+            }
+            .frame(height: 110)
+            .moneyPrivacy(store.hide)
+        }
+        .card()
+        .onTapGesture { route = .hub(.transactions) }
+    }
+
+    // MARK: Балл и платежи
+
+    private func scoreCard(_ d: AppData) -> some View {
+        let s = d.score
+        let tint = s.value >= 6 ? Palette.accent : s.value >= 4 ? Palette.amber : Palette.coral
+        return VStack(alignment: .leading, spacing: 10) {
+            Label("Ваш балл", systemImage: "heart.fill").font(.footnote.weight(.semibold)).foregroundStyle(Palette.coral)
+            HStack(alignment: .firstTextBaseline, spacing: 4) {
+                Text("\(s.value)").font(.system(size: 34, weight: .bold, design: .rounded)).foregroundStyle(tint)
+                Text("/10").font(.footnote.weight(.semibold)).foregroundStyle(Palette.muted)
+            }
+            Text(s.title).font(.subheadline.weight(.semibold))
+            Text(s.tip).font(.caption).foregroundStyle(Palette.muted).lineLimit(3).fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: 0)
+        }
+        .frame(maxHeight: .infinity, alignment: .top)
+        .card(padding: 16, radius: 22)
+        .onTapGesture { route = .hub(.analytics) }
+    }
+
+    private func upcomingCard(_ d: AppData) -> some View {
+        let next = d.upcomingPayments(until: Calendar.current.date(byAdding: .day, value: 30, to: Date()) ?? Date())
+        return VStack(alignment: .leading, spacing: 10) {
+            Label("Платежи", systemImage: "arrow.triangle.2.circlepath").font(.footnote.weight(.semibold)).foregroundStyle(Palette.violet)
+            if let first = next.first {
+                Text(Money.short(d.subscriptionsMonthly, d.base) + "/мес")
+                    .font(.system(size: 26, weight: .bold, design: .rounded)).lineLimit(1).minimumScaleFactor(0.6)
+                    .moneyPrivacy(store.hide)
+                Text("Ближайший: \(first.name)").font(.subheadline.weight(.semibold)).lineLimit(1)
+                Text(DayFormat.chip(first.nextDate) + " · " + Money.format(first.amount, first.currency))
+                    .font(.caption).foregroundStyle(Palette.muted).moneyPrivacy(store.hide)
+            } else {
+                Text("Нет").font(.system(size: 26, weight: .bold, design: .rounded))
+                Text("Добавьте подписки и регулярные платежи").font(.caption).foregroundStyle(Palette.muted)
+            }
+            Spacer(minLength: 0)
+        }
+        .frame(maxHeight: .infinity, alignment: .top)
+        .card(padding: 16, radius: 22)
+        .onTapGesture { route = .hub(.recurring) }
+    }
+
+    // MARK: Недавние
+
+    private func recentCard(_ d: AppData) -> some View {
+        let recent = d.txns.sorted { $0.date > $1.date }.prefix(6)
+        let groups = DayGroup.make(Array(recent))
+        return VStack(alignment: .leading, spacing: 12) {
+            SectionTitle(title: "Недавние", trailing: "Все") { route = .hub(.transactions) }
+            ForEach(groups) { group in
+                let day = group.day
+                let items = group.items
+                HStack {
+                    Text(DayFormat.label(day)).font(.footnote.weight(.semibold)).foregroundStyle(Palette.muted)
+                    Spacer()
+                    let sum = items.filter { $0.kind == .expense }.reduce(0) { $0 + d.baseAmount($1) }
+                    if sum > 0 { Text("−" + Money.format(sum, d.base)).font(.footnote).foregroundStyle(Palette.muted).moneyPrivacy(store.hide) }
+                }
+                .padding(.top, 4)
+                ForEach(items) { t in
+                    Button { route = .detail(t.id) } label: { TxnRow(txn: t) }
+                        .buttonStyle(PressStyle())
+                        .foregroundStyle(.white)
+                }
+            }
+        }
+        .card()
+    }
+
+    // MARK: Трекер и цель
+
+    private func trackerCard(_ t: AbstainTracker, _ d: AppData) -> some View {
+        let days = t.days()
+        let next = t.nextMilestone()
+        return HStack(spacing: 16) {
+            ZStack {
+                ProgressRing(progress: next.map { Double(days) / Double($0) } ?? 1, lineWidth: 7, tint: Color(hex: t.colorHex))
+                Text("\(days)").font(.system(size: 22, weight: .bold, design: .rounded))
+            }
+            .frame(width: 64, height: 64)
+            VStack(alignment: .leading, spacing: 4) {
+                Text("\(t.name): \(days) \(plural(days, "день", "дня", "дней")) без")
+                    .font(.system(.headline, design: .rounded))
+                Text("Сэкономлено \(Money.format(t.saved(), t.currency))").font(.subheadline).foregroundStyle(Color(hex: t.colorHex)).moneyPrivacy(store.hide)
+                if let n = next { Text("До значка «\(AbstainTracker.title(for: n))»: \(n - days) дн.").font(.caption).foregroundStyle(Palette.muted) }
+            }
+            Spacer()
+        }
+        .card()
+        .onTapGesture { route = .hub(.trackers) }
+    }
+
+    private func goalCard(_ g: Goal) -> some View {
+        HStack(spacing: 16) {
+            ZStack {
+                ProgressRing(progress: g.progress, lineWidth: 7, tint: Color(hex: g.colorHex))
+                Image(systemName: g.symbol).font(.system(size: 20, weight: .semibold)).foregroundStyle(Color(hex: g.colorHex))
+            }
+            .frame(width: 64, height: 64)
+            VStack(alignment: .leading, spacing: 4) {
+                Text(g.name).font(.system(.headline, design: .rounded))
+                Text("\(Money.short(g.saved, g.currency)) из \(Money.short(g.target, g.currency))")
+                    .font(.subheadline).foregroundStyle(Palette.muted).moneyPrivacy(store.hide)
+                Text("\(Int(g.progress * 100))%").font(.caption.weight(.bold)).foregroundStyle(Color(hex: g.colorHex))
+            }
+            Spacer()
+        }
+        .card()
+        .onTapGesture { route = .hub(.goals) }
+    }
+
+    // MARK: Счета
+
+    private func accountsCard(_ d: AppData) -> some View {
+        VStack(alignment: .leading, spacing: 12) {
+            SectionTitle(title: "Счета", trailing: Money.short(d.netWorth, d.base)) { route = .hub(.accounts) }
+                .moneyPrivacy(store.hide)
+            ScrollView(.horizontal) {
+                HStack(spacing: 12) {
+                    ForEach(d.visibleAccounts) { a in
+                        AccountMiniCard(account: a, balance: d.balance(of: a), base: d.base, baseBalance: d.convert(d.balance(of: a), from: a.currency, to: d.base))
+                            .onTapGesture { route = .hub(.accounts) }
+                    }
+                    Button { route = .hub(.accounts) } label: {
+                        Image(systemName: "plus").font(.title2.weight(.semibold)).foregroundStyle(Palette.muted)
+                            .frame(width: 70, height: 108)
+                            .background(RoundedRectangle(cornerRadius: 20).strokeBorder(style: StrokeStyle(lineWidth: 1.5, dash: [6])).foregroundStyle(Palette.faint))
+                    }
+                }
+            }
+            .scrollIndicators(.hidden)
+        }
+        .card()
+    }
+
+    // MARK: Липкая полоса
+
+    private func stickyBar(_ d: AppData) -> some View {
+        let budget = d.budget
+        let spent = d.spentThisMonth
+        let value = budget.map { $0 - spent } ?? spent
+        return HStack(spacing: 12) {
+            Text(String((store.settings.userName.first ?? "S"))).font(.headline)
+                .frame(width: 34, height: 34).background(Circle().fill(Palette.accent.opacity(0.25)))
+            if let b = budget {
+                GeometryReader { g in
+                    ZStack(alignment: .leading) {
+                        Capsule().fill(Color.white.opacity(0.1))
+                        Capsule().fill(value < 0 ? Palette.coral : Palette.accent).frame(width: g.size.width * min(1, spent / b))
+                    }
+                }
+                .frame(height: 6)
+            } else {
+                Text("За \(DayFormat.monthName(Date()))").font(.subheadline).foregroundStyle(Palette.muted)
+                Spacer()
+            }
+            BigAmount(value: abs(value), currency: d.base, size: 26, color: value < 0 ? Palette.coral : .white)
+                .fixedSize()
+                .moneyPrivacy(store.hide)
+        }
+        .padding(.horizontal, 14)
+        .frame(height: 58)
+        .background(.ultraThinMaterial, in: Capsule())
+        .overlay(Capsule().strokeBorder(Color.white.opacity(0.1)))
+        .padding(.horizontal, 16)
+        .onTapGesture { route = .hub(.analytics) }
+    }
+}
+
+// MARK: - Мини-карта счёта
+
+struct AccountMiniCard: View {
+    @Environment(\.hideAmounts) private var hidden
+    @Environment(SpendStore.self) private var store
+    var account: Account
+    var balance: Double
+    var base: String
+    var baseBalance: Double
+
+    var body: some View {
+        let c = Color(hex: account.colorHex)
+        VStack(alignment: .leading, spacing: 6) {
+            HStack {
+                Image(systemName: account.kind.symbol).font(.system(size: 15, weight: .semibold))
+                Spacer()
+                if account.isDefault { Image(systemName: "star.fill").font(.caption2) }
+            }
+            .foregroundStyle(.white.opacity(0.9))
+            Spacer(minLength: 0)
+            Text(account.name).font(.footnote.weight(.semibold)).foregroundStyle(.white.opacity(0.85)).lineLimit(1)
+            Text(Money.format(balance, account.currency)).font(.system(.headline, design: .rounded)).lineLimit(1).minimumScaleFactor(0.6)
+                .moneyPrivacy(store.hide)
+            if account.currency != base {
+                Text("≈ " + Money.short(baseBalance, base)).font(.caption2).foregroundStyle(.white.opacity(0.7)).moneyPrivacy(store.hide)
+            }
+        }
+        .padding(14)
+        .frame(width: 168, height: 108)
+        .background(
+            RoundedRectangle(cornerRadius: 20, style: .continuous)
+                .fill(LinearGradient(colors: [c.opacity(0.85), c.opacity(0.35)], startPoint: .topLeading, endPoint: .bottomTrailing))
+        )
+        .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).strokeBorder(Color.white.opacity(0.15)))
+    }
+}
+
+private struct Example: Identifiable {
+    var title: String
+    var category: String
+    var amount: Double
+    var id: String { category }
+
+    static let all = [
+        Example(title: "☕️ Кофе", category: "cafe.coffee", amount: 4.5),
+        Example(title: "🛒 Продукты", category: "food", amount: 35),
+        Example(title: "🚕 Такси", category: "transport.taxi", amount: 12),
+        Example(title: "🍕 Обед", category: "cafe", amount: 15),
+    ]
+}
+
+/// Едва заметная точечная сетка на фоне.
+struct DotGrid: View {
+    var body: some View {
+        Canvas { ctx, size in
+            let step: CGFloat = 22
+            var y: CGFloat = 0
+            while y < size.height {
+                var x: CGFloat = 0
+                while x < size.width {
+                    ctx.fill(Path(ellipseIn: CGRect(x: x, y: y, width: 1.6, height: 1.6)), with: .color(.white.opacity(0.045)))
+                    x += step
+                }
+                y += step
+            }
+        }
+    }
+}

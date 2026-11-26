@@ -7,31 +7,60 @@ struct SpendWidgetBundle: WidgetBundle {
     var body: some Widget {
         SummaryWidget()
         QuickAddWidget()
+        LockScreenWidget()
+        AddControl()
+        ScanControl()
     }
 }
 
-// MARK: - Данные
+// MARK: - Данные для виджетов
+
+struct QuickCategory: Hashable {
+    var id: String
+    var name: String
+    var symbol: String
+    var color: UInt32
+}
 
 struct SpendEntry: TimelineEntry {
     let date: Date
+    let currency: String
     let today: Double
     let month: Double
-    let currency: String
-    let top: [ExpenseCategory]
+    let budget: Double?
+    let perDay: Double?
+    let week: [Double]
+    let quick: [QuickCategory]
+    let hidden: Bool
+
+    var left: Double? { budget.map { $0 - month } }
+    var progress: Double { budget.map { $0 > 0 ? min(month / $0, 1) : 0 } ?? 0 }
 
     static func current() -> SpendEntry {
-        let list = SharedStore.load()
-        let monthList = Stats.month(list)
-        return SpendEntry(
-            date: Date(),
-            today: Stats.today(list),
-            month: Stats.monthTotal(list),
-            currency: SharedStore.currency,
-            top: Stats.byCategory(monthList).prefix(3).map { $0.category }
-        )
+        let d = SharedStore.load()
+        // Частые категории за 60 дней — для быстрых кнопок.
+        let since = Calendar.current.date(byAdding: .day, value: -60, to: Date()) ?? Date()
+        var counts: [String: Int] = [:]
+        for t in d.txns where t.kind == .expense && t.date >= since {
+            if let c = d.topCategory(t.categoryID) { counts[c.id, default: 0] += 1 }
+        }
+        var ids = counts.sorted { $0.value > $1.value }.map { $0.key }
+        for fallback in ["food", "cafe", "transport", "shopping", "home", "fun"] where !ids.contains(fallback) { ids.append(fallback) }
+        let quick = ids.compactMap { d.category($0) }.prefix(4).map { QuickCategory(id: $0.id, name: $0.name, symbol: $0.symbol, color: $0.colorHex) }
+        return SpendEntry(date: Date(), currency: d.base, today: d.spentToday, month: d.spentThisMonth, budget: d.budget,
+                          perDay: d.perDayAllowance, week: d.lastWeek.map(\.sum), quick: Array(quick), hidden: d.settings.hideAmounts)
     }
 
-    static let sample = SpendEntry(date: Date(), today: 86.5, month: 2340, currency: "RON", top: [.food, .cafe, .transport])
+    static let sample = SpendEntry(date: Date(), currency: "EUR", today: 23.4, month: 812, budget: 1500, perDay: 41,
+                                   week: [32, 18, 54, 12, 40, 66, 23],
+                                   quick: [QuickCategory(id: "food", name: "Продукты", symbol: "cart.fill", color: 0x34D399),
+                                           QuickCategory(id: "cafe", name: "Кафе", symbol: "fork.knife", color: 0xFB923C),
+                                           QuickCategory(id: "transport", name: "Транспорт", symbol: "car.fill", color: 0x60A5FA),
+                                           QuickCategory(id: "shopping", name: "Покупки", symbol: "bag.fill", color: 0xA78BFA)],
+                                   hidden: false)
+
+    func money(_ v: Double) -> String { hidden ? "•••" : Money.format(v, currency) }
+    func short(_ v: Double) -> String { hidden ? "•••" : Money.short(v, currency) }
 }
 
 struct SpendProvider: TimelineProvider {
@@ -42,24 +71,49 @@ struct SpendProvider: TimelineProvider {
     }
 
     func getTimeline(in context: Context, completion: @escaping (Timeline<SpendEntry>) -> Void) {
-        // обновляем в полночь, чтобы «сегодня» обнулилось
+        // Обновляем в полночь, чтобы «сегодня» обнулилось; приложение и Siri обновляют виджет сразу после записи.
         let midnight = Calendar.current.startOfDay(for: Date().addingTimeInterval(86_400))
         completion(Timeline(entries: [.current()], policy: .after(midnight)))
     }
 }
 
-// MARK: - Виджет «Итоги» (домашний экран + экран блокировки)
+private func addURL(_ category: String? = nil) -> URL {
+    var s = "spend://add?source=widget"
+    if let category { s += "&category=\(category)" }
+    return URL(string: s) ?? URL(string: "spend://add")!
+}
+
+// MARK: - Кольцо
+
+struct WidgetRing: View {
+    var progress: Double
+    var tint: Color
+    var width: CGFloat = 10
+    var body: some View {
+        ZStack {
+            Circle().stroke(Color.white.opacity(0.1), lineWidth: width)
+            Circle().trim(from: 0, to: max(0.001, progress))
+                .stroke(tint, style: StrokeStyle(lineWidth: width, lineCap: .round))
+                .rotationEffect(.degrees(-90))
+        }
+    }
+}
+
+private func ringTint(_ e: SpendEntry) -> Color {
+    e.progress > 0.999 ? Palette.coral : e.progress > 0.85 ? Palette.amber : Palette.accent
+}
+
+// MARK: - Сводка (Домой)
 
 struct SummaryWidget: Widget {
     var body: some WidgetConfiguration {
-        StaticConfiguration(kind: "SpendSummary", provider: SpendProvider()) { entry in
-            SummaryView(entry: entry)
+        StaticConfiguration(kind: "SpendSummary", provider: SpendProvider()) { e in
+            SummaryView(entry: e)
                 .containerBackground(for: .widget) { Palette.bg }
-                .widgetURL(URL(string: "spend://add"))
         }
-        .configurationDisplayName("Траты")
-        .description("Сколько потрачено сегодня и за месяц.")
-        .supportedFamilies([.systemSmall, .systemMedium, .accessoryCircular, .accessoryRectangular, .accessoryInline])
+        .configurationDisplayName("Сводка")
+        .description("Остаток бюджета, траты за сегодня и неделю.")
+        .supportedFamilies([.systemSmall, .systemMedium])
     }
 }
 
@@ -69,119 +123,242 @@ struct SummaryView: View {
 
     var body: some View {
         switch family {
-        case .accessoryInline:
-            Text("Сегодня \(Money.short(entry.today)) \(entry.currency)")
+        case .systemMedium: medium
+        default: small
+        }
+    }
 
-        case .accessoryCircular:
-            ZStack {
-                AccessoryWidgetBackground()
-                VStack(spacing: 0) {
-                    Text(Money.short(entry.today)).font(.headline).minimumScaleFactor(0.5)
-                    Text(entry.currency).font(.system(size: 9))
+    private var small: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            HStack {
+                ZStack {
+                    WidgetRing(progress: entry.budget == nil ? 0 : entry.progress, tint: ringTint(entry), width: 7)
+                    Image(systemName: "plus").font(.system(size: 13, weight: .bold)).foregroundStyle(Palette.accent)
                 }
+                .frame(width: 34, height: 34)
+                Spacer()
+                Text("Spend").font(.system(.caption, design: .rounded).weight(.bold)).foregroundStyle(Palette.muted)
             }
-
-        case .accessoryRectangular:
-            VStack(alignment: .leading, spacing: 1) {
-                Text("Сегодня").font(.caption2)
-                Text(Money.format(entry.today, entry.currency)).font(.headline).minimumScaleFactor(0.6)
-                Text("Месяц: \(Money.short(entry.month))").font(.caption2)
+            Spacer(minLength: 0)
+            if let left = entry.left {
+                Text(left >= 0 ? "Осталось" : "Перерасход").font(.caption).foregroundStyle(Palette.muted)
+                Text(entry.money(abs(left)))
+                    .font(.system(size: 24, weight: .bold, design: .rounded))
+                    .foregroundStyle(left >= 0 ? .white : Palette.coral)
+                    .minimumScaleFactor(0.5).lineLimit(1)
+                    .contentTransition(.numericText())
+                Text(entry.perDay.map { "\(entry.short($0)) в день" } ?? "").font(.caption2.weight(.semibold)).foregroundStyle(Palette.accent)
+            } else {
+                Text("Сегодня").font(.caption).foregroundStyle(Palette.muted)
+                Text(entry.money(entry.today)).font(.system(size: 24, weight: .bold, design: .rounded)).minimumScaleFactor(0.5).lineLimit(1)
+                Text("месяц: \(entry.short(entry.month))").font(.caption2.weight(.semibold)).foregroundStyle(Palette.muted)
             }
+        }
+        .widgetURL(addURL())
+    }
 
-        case .systemMedium:
-            HStack(spacing: 16) {
-                totals
-                Spacer(minLength: 0)
-                VStack(alignment: .leading, spacing: 6) {
-                    ForEach(entry.top, id: \.self) { c in
-                        Text("\(c.emoji) \(c.title)").font(.caption).foregroundStyle(.white).lineLimit(1)
+    private var medium: some View {
+        HStack(spacing: 14) {
+            VStack(alignment: .leading, spacing: 4) {
+                Text(entry.budget == nil ? "За месяц" : "Осталось").font(.caption).foregroundStyle(Palette.muted)
+                Text(entry.money(entry.left.map(abs) ?? entry.month))
+                    .font(.system(size: 26, weight: .bold, design: .rounded))
+                    .foregroundStyle((entry.left ?? 0) < 0 ? Palette.coral : .white)
+                    .minimumScaleFactor(0.5).lineLimit(1)
+                HStack(spacing: 4) {
+                    Text("Сегодня").foregroundStyle(Palette.muted)
+                    Text(entry.short(entry.today)).foregroundStyle(.white)
+                }
+                .font(.caption2.weight(.semibold))
+                Spacer(minLength: 4)
+                WeekBars(values: entry.week)
+                    .frame(height: 34)
+            }
+            VStack(spacing: 8) {
+                ForEach(0..<2, id: \.self) { row in
+                    HStack(spacing: 8) {
+                        ForEach(0..<2, id: \.self) { col in
+                            let i = row * 2 + col
+                            if i < entry.quick.count { QuickButton(category: entry.quick[i]) }
+                        }
                     }
                 }
             }
-
-        default:
-            totals
+            .frame(width: 132)
         }
-    }
-
-    private var totals: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text("СЕГОДНЯ").font(.caption2.weight(.semibold)).foregroundStyle(Palette.muted)
-            Text(Money.short(entry.today))
-                .font(.system(size: 34, weight: .heavy, design: .rounded))
-                .foregroundStyle(.white)
-                .minimumScaleFactor(0.5)
-                .lineLimit(1)
-            Text(entry.currency).font(.caption.weight(.semibold)).foregroundStyle(Palette.muted)
-            Spacer(minLength: 0)
-            Text("Месяц: \(Money.short(entry.month))")
-                .font(.caption.weight(.semibold))
-                .foregroundStyle(Palette.accent)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
 
-// MARK: - Виджет «Быстрые траты» (интерактивные кнопки, iOS 17+)
-
-struct QuickItem: Identifiable {
-    let title: String
-    let amount: Double
-    let category: ExpenseCategory
-    var id: String { title }
+struct WeekBars: View {
+    var values: [Double]
+    var body: some View {
+        let m = max(values.max() ?? 1, 1)
+        HStack(alignment: .bottom, spacing: 4) {
+            ForEach(values.indices, id: \.self) { i in
+                RoundedRectangle(cornerRadius: 3)
+                    .fill(i == values.count - 1 ? Palette.accent : Color.white.opacity(0.25))
+                    .frame(height: max(3, CGFloat(values[i] / m) * 34))
+            }
+        }
+    }
 }
 
-private let quickItems: [QuickItem] = [
-    QuickItem(title: "Кофе", amount: 15, category: .cafe),
-    QuickItem(title: "Bolt", amount: 25, category: .transport),
-    QuickItem(title: "Продукты", amount: 100, category: .food),
-    QuickItem(title: "Пиво", amount: 20, category: .cafe),
-]
+struct QuickButton: View {
+    var category: QuickCategory
+    var body: some View {
+        Link(destination: addURL(category.id)) {
+            VStack(spacing: 3) {
+                Image(systemName: category.symbol).font(.system(size: 17, weight: .semibold)).foregroundStyle(Color(hex: category.color))
+                Text(category.name).font(.system(size: 9, weight: .semibold)).foregroundStyle(.white.opacity(0.8)).lineLimit(1).minimumScaleFactor(0.7)
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Color(hex: category.color).opacity(0.16)))
+        }
+    }
+}
+
+// MARK: - Быстрое добавление
 
 struct QuickAddWidget: Widget {
     var body: some WidgetConfiguration {
-        StaticConfiguration(kind: "SpendQuickAdd", provider: SpendProvider()) { entry in
-            QuickAddView(entry: entry)
+        StaticConfiguration(kind: "SpendQuickAdd", provider: SpendProvider()) { e in
+            QuickAddView(entry: e)
                 .containerBackground(for: .widget) { Palette.bg }
         }
-        .configurationDisplayName("Быстрые траты")
-        .description("Добавляй частые траты одним нажатием.")
-        .supportedFamilies([.systemMedium])
+        .configurationDisplayName("Быстрая запись")
+        .description("Частые категории — одно касание до ввода суммы.")
+        .supportedFamilies([.systemSmall, .systemMedium])
     }
 }
 
 struct QuickAddView: View {
+    @Environment(\.widgetFamily) private var family
     let entry: SpendEntry
-    private let columns = [GridItem(.flexible(), spacing: 8), GridItem(.flexible(), spacing: 8)]
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            HStack {
-                Text("Сегодня").font(.caption.weight(.semibold)).foregroundStyle(Palette.muted)
-                Spacer()
-                Text(Money.format(entry.today, entry.currency))
-                    .font(.subheadline.weight(.bold))
-                    .foregroundStyle(.white)
-                    .contentTransition(.numericText())
-            }
-            LazyVGrid(columns: columns, spacing: 8) {
-                ForEach(quickItems) { item in
-                    Button(intent: AddExpenseIntent(amount: item.amount, category: item.category, note: item.title)) {
-                        HStack(spacing: 6) {
-                            Text(item.category.emoji)
-                            Text(item.title).lineLimit(1)
-                            Spacer(minLength: 0)
-                            Text(Money.short(item.amount)).foregroundStyle(Palette.accent)
-                        }
-                        .font(.caption.weight(.semibold))
-                        .foregroundStyle(.white)
-                        .padding(.horizontal, 10)
-                        .frame(maxWidth: .infinity, minHeight: 38)
-                        .background(Palette.card, in: RoundedRectangle(cornerRadius: 12))
+        if family == .systemMedium {
+            HStack(spacing: 8) {
+                Link(destination: addURL()) {
+                    VStack(spacing: 6) {
+                        Image(systemName: "plus").font(.system(size: 26, weight: .bold)).foregroundStyle(.black)
+                            .frame(width: 54, height: 54).background(Circle().fill(Palette.accent))
+                        Text("Трата").font(.caption.weight(.semibold))
+                        Text("сегодня \(entry.short(entry.today))").font(.system(size: 9)).foregroundStyle(Palette.muted)
                     }
-                    .buttonStyle(.plain)
+                    .frame(width: 84)
+                }
+                VStack(spacing: 8) {
+                    HStack(spacing: 8) {
+                        ForEach(entry.quick.prefix(2), id: \.self) { QuickButton(category: $0) }
+                    }
+                    HStack(spacing: 8) {
+                        ForEach(entry.quick.dropFirst(2).prefix(2), id: \.self) { QuickButton(category: $0) }
+                        Link(destination: URL(string: "spend://scan")!) {
+                            Image(systemName: "doc.viewfinder").font(.system(size: 17, weight: .semibold)).foregroundStyle(.white)
+                                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                                .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Color.white.opacity(0.1)))
+                        }
+                    }
+                }
+            }
+        } else {
+            VStack(spacing: 8) {
+                HStack(spacing: 8) {
+                    ForEach(entry.quick.prefix(2), id: \.self) { QuickButton(category: $0) }
+                }
+                HStack(spacing: 8) {
+                    if entry.quick.count > 2 { QuickButton(category: entry.quick[2]) }
+                    Link(destination: addURL()) {
+                        Image(systemName: "plus").font(.system(size: 22, weight: .bold)).foregroundStyle(.black)
+                            .frame(maxWidth: .infinity, maxHeight: .infinity)
+                            .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Palette.accent))
+                    }
                 }
             }
         }
+    }
+}
+
+// MARK: - Экран блокировки
+
+struct LockScreenWidget: Widget {
+    var body: some WidgetConfiguration {
+        StaticConfiguration(kind: "SpendLock", provider: SpendProvider()) { e in
+            LockScreenView(entry: e)
+                .containerBackground(for: .widget) { Color.clear }
+        }
+        .configurationDisplayName("Spend")
+        .description("Остаток бюджета на экране блокировки.")
+        .supportedFamilies([.accessoryCircular, .accessoryRectangular, .accessoryInline])
+    }
+}
+
+struct LockScreenView: View {
+    @Environment(\.widgetFamily) private var family
+    let entry: SpendEntry
+
+    var body: some View {
+        switch family {
+        case .accessoryCircular:
+            if entry.budget != nil {
+                Gauge(value: entry.progress) {
+                    Image(systemName: "plus")
+                } currentValueLabel: {
+                    Text(entry.hidden ? "•" : Money.compact(max(0, entry.left ?? 0), entry.currency)).minimumScaleFactor(0.5)
+                }
+                .gaugeStyle(.accessoryCircular)
+                .widgetURL(addURL())
+            } else {
+                ZStack {
+                    AccessoryWidgetBackground()
+                    Image(systemName: "plus").font(.title2.weight(.bold))
+                }
+                .widgetURL(addURL())
+            }
+        case .accessoryInline:
+            if let left = entry.left {
+                Text("\(entry.short(max(0, left))) осталось")
+            } else {
+                Text("Сегодня \(entry.short(entry.today))")
+            }
+        default:
+            VStack(alignment: .leading, spacing: 2) {
+                Text(entry.budget == nil ? "Spend · месяц" : "Spend · осталось").font(.caption2).widgetAccentable()
+                Text(entry.money(entry.left ?? entry.month)).font(.system(.headline, design: .rounded)).minimumScaleFactor(0.6)
+                if let p = entry.perDay {
+                    Text("\(entry.short(p)) в день · сегодня \(entry.short(entry.today))").font(.caption2).minimumScaleFactor(0.7)
+                } else {
+                    Text("сегодня \(entry.short(entry.today))").font(.caption2)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .widgetURL(addURL())
+        }
+    }
+}
+
+// MARK: - Пункт управления (iOS 18)
+
+struct AddControl: ControlWidget {
+    var body: some ControlWidgetConfiguration {
+        StaticControlConfiguration(kind: "com.gluckcheeest.spend.control.add") {
+            ControlWidgetButton(action: OpenAddIntent()) {
+                Label("Новая трата", systemImage: "plus.circle.fill")
+            }
+        }
+        .displayName("Новая трата")
+        .description("Открывает Spend сразу на вводе суммы.")
+    }
+}
+
+struct ScanControl: ControlWidget {
+    var body: some ControlWidgetConfiguration {
+        StaticControlConfiguration(kind: "com.gluckcheeest.spend.control.scan") {
+            ControlWidgetButton(action: OpenScanIntent()) {
+                Label("Скан чека", systemImage: "doc.viewfinder")
+            }
+        }
+        .displayName("Скан чека")
+        .description("Открывает камеру для чека.")
     }
 }

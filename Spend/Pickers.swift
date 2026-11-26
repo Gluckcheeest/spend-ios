@@ -1,0 +1,274 @@
+import SwiftUI
+
+// MARK: - Выбор категории (два уровня)
+
+struct CategoryPickerSheet: View {
+    @Environment(SpendStore.self) private var store
+    @Environment(\.dismiss) private var dismiss
+    var kind: TxKind
+    @Binding var selection: String?
+    @State private var parent: SpendCategory?
+    @State private var editing: SpendCategory?
+
+    private let columns = Array(repeating: GridItem(.flexible(), spacing: 12), count: 4)
+
+    var body: some View {
+        let d = store.data
+        NavigationStack {
+            ScrollView {
+                if let p = parent {
+                    LazyVGrid(columns: columns, spacing: 18) {
+                        cell(p, title: "Вся «\(p.name)»", selected: selection == p.id) { pick(p.id) }
+                        ForEach(d.children(of: p.id)) { c in
+                            cell(c, title: c.name, selected: selection == c.id) { pick(c.id) }
+                        }
+                        addCell { editing = SpendCategory(id: UUID().uuidString, name: "", symbol: p.symbol, colorHex: p.colorHex, parentID: p.id, kind: kind, order: d.children(of: p.id).count) }
+                    }
+                    .padding(20)
+                } else {
+                    LazyVGrid(columns: columns, spacing: 18) {
+                        ForEach(d.topCategories(kind)) { c in
+                            let hasKids = !d.children(of: c.id).isEmpty
+                            let selected = selection == c.id || d.category(selection)?.parentID == c.id
+                            cell(c, title: c.name, selected: selected, more: hasKids) {
+                                if hasKids { withAnimation(.snappy) { parent = c } } else { pick(c.id) }
+                            }
+                        }
+                        addCell { editing = SpendCategory(id: UUID().uuidString, name: "", symbol: "star.fill", colorHex: Palette.swatches.randomElement() ?? 0x34D399, kind: kind, order: d.topCategories(kind).count) }
+                    }
+                    .padding(20)
+                    if selection != nil {
+                        Button("Без категории") { pick(nil) }
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundStyle(Palette.muted)
+                            .padding(.bottom, 20)
+                    }
+                }
+            }
+            .navigationTitle(parent?.name ?? "Категория")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .topBarLeading) {
+                    if parent != nil {
+                        Button { withAnimation(.snappy) { parent = nil } } label: { Image(systemName: "chevron.left") }
+                    } else {
+                        Button { dismiss() } label: { Image(systemName: "xmark") }
+                    }
+                }
+            }
+        }
+        .sheet(item: $editing) { c in
+            CategoryEditor(category: c, isNew: true) { saved in pick(saved.id) }
+                .environment(store)
+        }
+    }
+
+    private func pick(_ id: String?) {
+        selection = id
+        dismiss()
+    }
+
+    private func cell(_ c: SpendCategory, title: String, selected: Bool, more: Bool = false, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            VStack(spacing: 8) {
+                CategoryIcon(symbol: c.symbol, color: Color(hex: c.colorHex), size: 58)
+                    .overlay(Circle().strokeBorder(selected ? Color(hex: c.colorHex) : .clear, lineWidth: 2.5))
+                    .overlay(alignment: .topTrailing) {
+                        if more {
+                            Image(systemName: "ellipsis.circle.fill").font(.system(size: 15)).foregroundStyle(Palette.muted)
+                                .background(Circle().fill(Palette.bg))
+                        }
+                    }
+                Text(title).font(.caption.weight(.medium)).lineLimit(2).multilineTextAlignment(.center)
+                    .foregroundStyle(.white.opacity(0.9))
+                    .frame(height: 32, alignment: .top)
+            }
+        }
+        .buttonStyle(PressStyle())
+    }
+
+    private func addCell(_ action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            VStack(spacing: 8) {
+                Image(systemName: "plus").font(.system(size: 22, weight: .semibold)).foregroundStyle(Palette.muted)
+                    .frame(width: 58, height: 58)
+                    .background(Circle().strokeBorder(style: StrokeStyle(lineWidth: 1.5, dash: [5])).foregroundStyle(Palette.faint))
+                Text("Новая").font(.caption.weight(.medium)).foregroundStyle(Palette.muted).frame(height: 32, alignment: .top)
+            }
+        }
+        .buttonStyle(PressStyle())
+    }
+}
+
+// MARK: - Выбор счёта
+
+struct AccountPickerSheet: View {
+    @Environment(SpendStore.self) private var store
+    @Environment(\.dismiss) private var dismiss
+    var exclude: UUID?
+    @Binding var selection: UUID?
+
+    var body: some View {
+        let d = store.data
+        NavigationStack {
+            List {
+                ForEach(d.visibleAccounts.filter { $0.id != exclude }) { a in
+                    Button {
+                        selection = a.id
+                        dismiss()
+                    } label: {
+                        HStack(spacing: 14) {
+                            CategoryIcon(symbol: a.kind.symbol, color: Color(hex: a.colorHex), size: 40)
+                            VStack(alignment: .leading) {
+                                Text(a.name).foregroundStyle(.white)
+                                Text(Money.format(d.balance(of: a), a.currency)).font(.footnote).foregroundStyle(Palette.muted)
+                            }
+                            Spacer()
+                            if selection == a.id { Image(systemName: "checkmark").foregroundStyle(Palette.accent) }
+                        }
+                    }
+                }
+            }
+            .navigationTitle("Куда")
+            .navigationBarTitleDisplayMode(.inline)
+        }
+    }
+}
+
+// MARK: - Заметка и продавец (с недавними)
+
+struct NoteSheet: View {
+    @Environment(SpendStore.self) private var store
+    @Environment(\.dismiss) private var dismiss
+    @Binding var note: String
+    @Binding var merchant: String
+    @FocusState private var focus: Bool
+
+    var body: some View {
+        let sorted = store.data.txns.sorted { $0.date > $1.date }
+        let recentNotes = Array(sorted.map(\.note).filter { !$0.isEmpty }.uniqued().prefix(8))
+        let recentPlaces = Array(sorted.map(\.merchant).filter { !$0.isEmpty }.uniqued().prefix(8))
+        NavigationStack {
+            Form {
+                Section {
+                    TextField("Заметка", text: $note, axis: .vertical).focused($focus)
+                    if !recentNotes.isEmpty { chips(recentNotes) { note = $0 } }
+                } header: { Text("Заметка") }
+                Section {
+                    TextField("Магазин, кафе, сайт…", text: $merchant)
+                    if !recentPlaces.isEmpty { chips(recentPlaces) { merchant = $0 } }
+                } header: { Text("Где") } footer: {
+                    Text("По названию продавца Spend запомнит категорию и подставит её в следующий раз.")
+                }
+            }
+            .navigationTitle("Заметка")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Готово") { dismiss() }.bold() } }
+            .onAppear { focus = true }
+        }
+    }
+
+    private func chips(_ items: [String], pick: @escaping (String) -> Void) -> some View {
+        ScrollView(.horizontal) {
+            HStack(spacing: 8) {
+                ForEach(items, id: \.self) { s in
+                    Button { pick(s) } label: { Chip(title: s, symbol: "clock.arrow.circlepath") }.buttonStyle(.plain)
+                }
+            }
+        }
+        .scrollIndicators(.hidden)
+        .listRowInsets(EdgeInsets(top: 8, leading: 12, bottom: 8, trailing: 12))
+    }
+}
+
+// MARK: - Теги
+
+struct TagsSheet: View {
+    @Environment(SpendStore.self) private var store
+    @Environment(\.dismiss) private var dismiss
+    @Binding var tags: [String]
+    @State private var text = ""
+
+    var body: some View {
+        let all = Array(Set(store.data.txns.flatMap(\.tags) + tags)).sorted()
+        NavigationStack {
+            Form {
+                Section {
+                    HStack {
+                        TextField("Новый тег", text: $text)
+                            .textInputAutocapitalization(.never)
+                            .onSubmit(add)
+                        Button("Добавить", action: add).disabled(text.trimmingCharacters(in: .whitespaces).isEmpty)
+                    }
+                }
+                if !all.isEmpty {
+                    Section("Теги") {
+                        ForEach(all, id: \.self) { t in
+                            Button {
+                                if tags.contains(t) { tags.removeAll { $0 == t } } else { tags.append(t) }
+                            } label: {
+                                HStack {
+                                    Text("#\(t)").foregroundStyle(.white)
+                                    Spacer()
+                                    if tags.contains(t) { Image(systemName: "checkmark").foregroundStyle(Palette.accent) }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            .navigationTitle("Теги")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Готово") { dismiss() }.bold() } }
+        }
+    }
+
+    private func add() {
+        let t = text.trimmingCharacters(in: .whitespaces).replacingOccurrences(of: "#", with: "").lowercased()
+        guard !t.isEmpty else { return }
+        if !tags.contains(t) { tags.append(t) }
+        text = ""
+    }
+}
+
+// MARK: - Дата
+
+struct DateSheet: View {
+    @Environment(\.dismiss) private var dismiss
+    @Binding var date: Date
+
+    var body: some View {
+        NavigationStack {
+            VStack(spacing: 16) {
+                HStack(spacing: 10) {
+                    quick("Сегодня", 0)
+                    quick("Вчера", -1)
+                    quick("Позавчера", -2)
+                }
+                DatePicker("Дата", selection: $date, in: ...Date().addingTimeInterval(365 * 86_400), displayedComponents: [.date])
+                    .datePickerStyle(.graphical)
+                    .tint(Palette.accent)
+                DatePicker("Время", selection: $date, displayedComponents: [.hourAndMinute])
+                    .padding(.horizontal, 4)
+                Spacer()
+            }
+            .padding(20)
+            .navigationTitle("Дата")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Готово") { dismiss() }.bold() } }
+        }
+    }
+
+    private func quick(_ title: String, _ offset: Int) -> some View {
+        let cal = Calendar.current
+        let target = cal.date(byAdding: .day, value: offset, to: Date()) ?? Date()
+        let active = cal.isDate(date, inSameDayAs: target)
+        return Button {
+            let time = cal.dateComponents([.hour, .minute], from: date)
+            date = cal.date(bySettingHour: time.hour ?? 12, minute: time.minute ?? 0, second: 0, of: target) ?? target
+        } label: {
+            Chip(title: title, active: active)
+        }
+        .buttonStyle(.plain)
+    }
+}

@@ -1,0 +1,263 @@
+import SwiftUI
+
+// MARK: - Повторяющиеся платежи и подписки
+
+struct RecurringView: View {
+    @Environment(SpendStore.self) private var store
+    @State private var editing: RecurringEdit?
+
+    struct RecurringEdit: Identifiable {
+        var item: RecurringPayment
+        var isNew: Bool
+        var id: UUID { item.id }
+    }
+
+    var body: some View {
+        let d = store.data
+        let active = d.recurring.filter(\.isActive).sorted { $0.nextDate < $1.nextDate }
+        let paused = d.recurring.filter { !$0.isActive }
+        let monthly = d.subscriptionsMonthly
+        ScrollView {
+            VStack(alignment: .leading, spacing: 16) {
+                VStack(alignment: .leading, spacing: 6) {
+                    Text("Регулярные траты").font(.subheadline).foregroundStyle(Palette.muted)
+                    HStack(alignment: .firstTextBaseline, spacing: 6) {
+                        Text(Money.format(monthly, d.base)).font(.system(size: 38, weight: .bold, design: .rounded)).moneyPrivacy(store.hide)
+                        Text("/ мес").foregroundStyle(Palette.muted)
+                    }
+                    Text("≈ \(Money.format(monthly * 12, d.base)) в год").font(.subheadline).foregroundStyle(Palette.muted).moneyPrivacy(store.hide)
+                    let earned = d.earned(in: d.thisMonth)
+                    if earned > 0 && monthly > 0 {
+                        Text("\(Int((monthly / earned * 100).rounded()))% дохода этого месяца").font(.caption.weight(.semibold))
+                            .foregroundStyle(monthly / earned > 0.15 ? Palette.coral : Palette.income)
+                    }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .card()
+
+                calendarStrip(d)
+
+                if active.isEmpty && paused.isEmpty {
+                    EmptyState(symbol: "arrow.triangle.2.circlepath", title: "Нет регулярных платежей",
+                               subtitle: "Добавьте подписки, аренду, связь — Spend запишет их в нужный день и учтёт в прогнозе.",
+                               button: "Добавить платёж") { editing = newItem(d) }
+                }
+                if !active.isEmpty {
+                    VStack(alignment: .leading, spacing: 14) {
+                        ForEach(active) { r in row(d, r) }
+                    }
+                    .card()
+                }
+                if !paused.isEmpty {
+                    Text("На паузе").font(.subheadline.weight(.semibold)).foregroundStyle(Palette.muted).padding(.leading, 4)
+                    VStack(alignment: .leading, spacing: 14) {
+                        ForEach(paused) { r in row(d, r).opacity(0.5) }
+                    }
+                    .card()
+                }
+            }
+            .padding(.horizontal, 16).padding(.bottom, 30)
+        }
+        .navigationTitle("Платежи")
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                Button { editing = newItem(d) } label: { Image(systemName: "plus") }
+            }
+        }
+        .sheet(item: $editing) { e in RecurringEditor(item: e.item, isNew: e.isNew).environment(store) }
+    }
+
+    private func newItem(_ d: AppData) -> RecurringEdit {
+        RecurringEdit(item: RecurringPayment(name: "", amount: 0, currency: d.base, categoryID: "bills.subs", accountID: d.defaultAccount?.id,
+                                             nextDate: Date(), colorHex: Palette.swatches.randomElement() ?? 0x818CF8), isNew: true)
+    }
+
+    /// Ближайшие 14 дней с отметками платежей.
+    private func calendarStrip(_ d: AppData) -> some View {
+        let cal = Calendar.current
+        let today = cal.startOfDay(for: Date())
+        let end = cal.date(byAdding: .day, value: 14, to: today) ?? today
+        let upcoming = d.upcomingPayments(until: end)
+        return VStack(alignment: .leading, spacing: 10) {
+            Text("Ближайшие две недели").font(.headline)
+            ScrollView(.horizontal) {
+                HStack(spacing: 8) {
+                    ForEach(0..<14, id: \.self) { i in
+                        let day = cal.date(byAdding: .day, value: i, to: today) ?? today
+                        let items = upcoming.filter { cal.isDate($0.nextDate, inSameDayAs: day) }
+                        VStack(spacing: 6) {
+                            Text(day.formatted(.dateTime.weekday(.abbreviated))).font(.caption2).foregroundStyle(Palette.muted)
+                            Text("\(cal.component(.day, from: day))").font(.system(.headline, design: .rounded))
+                                .foregroundStyle(i == 0 ? Palette.accent : .white)
+                            HStack(spacing: 2) {
+                                ForEach(items.prefix(3), id: \.id) { r in Circle().fill(Color(hex: r.colorHex)).frame(width: 6, height: 6) }
+                            }
+                            .frame(height: 6)
+                        }
+                        .frame(width: 44).padding(.vertical, 10)
+                        .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(items.isEmpty ? Color.white.opacity(0.04) : Color.white.opacity(0.1)))
+                    }
+                }
+            }
+            .scrollIndicators(.hidden)
+            let sum = upcoming.filter { $0.kind == .expense }.reduce(0) { $0 + d.convert($1.amount, from: $1.currency, to: d.base) }
+            if sum > 0 {
+                Text("Спишется \(Money.format(sum, d.base)) за \(upcoming.count) \(plural(upcoming.count, "платёж", "платежа", "платежей"))")
+                    .font(.caption).foregroundStyle(Palette.muted).moneyPrivacy(store.hide)
+            }
+        }
+        .card()
+    }
+
+    private func row(_ d: AppData, _ r: RecurringPayment) -> some View {
+        let c = d.category(r.categoryID)
+        let days = Calendar.current.dateComponents([.day], from: Calendar.current.startOfDay(for: Date()), to: Calendar.current.startOfDay(for: r.nextDate)).day ?? 0
+        return Button { editing = RecurringEdit(item: r, isNew: false) } label: {
+            HStack(spacing: 12) {
+                CategoryIcon(symbol: c?.symbol ?? "arrow.triangle.2.circlepath", color: Color(hex: r.colorHex), size: 42)
+                VStack(alignment: .leading, spacing: 2) {
+                    HStack(spacing: 6) {
+                        Text(r.name).foregroundStyle(.white)
+                        if r.autoRecord { Image(systemName: "bolt.fill").font(.caption2).foregroundStyle(Palette.amber) }
+                    }
+                    Text(r.isActive ? (days <= 0 ? "сегодня" : days == 1 ? "завтра" : "через \(days) \(plural(days, "день", "дня", "дней"))") + " · \(r.interval.title.lowercased())" : "на паузе")
+                        .font(.caption).foregroundStyle(days <= 2 && r.isActive ? Palette.amber : Palette.muted)
+                }
+                Spacer()
+                VStack(alignment: .trailing, spacing: 2) {
+                    Text(Money.signed(r.amount, r.currency, kind: r.kind)).font(.system(.body, design: .rounded).weight(.semibold))
+                        .foregroundStyle(r.kind == .income ? Palette.income : .white)
+                        .moneyPrivacy(store.hide)
+                    Text("/ \(r.interval.short)").font(.caption2).foregroundStyle(Palette.muted)
+                }
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .contextMenu {
+            Button { pay(r) } label: { Label("Записать сейчас", systemImage: "checkmark.circle") }
+            Button { toggle(r) } label: { Label(r.isActive ? "Поставить на паузу" : "Возобновить", systemImage: r.isActive ? "pause" : "play") }
+        }
+    }
+
+    private func pay(_ r: RecurringPayment) {
+        store.change { d in
+            let t = Txn(kind: r.kind, amount: r.amount, currency: r.currency, accountID: r.accountID ?? d.defaultAccount?.id,
+                        categoryID: r.categoryID, note: r.name, source: .recurring)
+            d.add(t)
+            if let i = d.recurring.firstIndex(where: { $0.id == r.id }) {
+                d.recurring[i].nextDate = r.interval.next(after: d.recurring[i].nextDate)
+            }
+        }
+        store.show("Записано: \(r.name)")
+    }
+
+    private func toggle(_ r: RecurringPayment) {
+        store.change { d in
+            if let i = d.recurring.firstIndex(where: { $0.id == r.id }) { d.recurring[i].isActive.toggle() }
+        }
+    }
+}
+
+struct RecurringEditor: View {
+    @Environment(SpendStore.self) private var store
+    @Environment(\.dismiss) private var dismiss
+    @State var item: RecurringPayment
+    var isNew: Bool
+    @State private var picking = false
+    @State private var confirmDelete = false
+
+    init(item: RecurringPayment, isNew: Bool) {
+        _item = State(initialValue: item)
+        self.isNew = isNew
+    }
+
+    var body: some View {
+        let d = store.data
+        let c = d.category(item.categoryID)
+        NavigationStack {
+            SpendForm {
+                EditorHeader(symbol: c?.symbol ?? "arrow.triangle.2.circlepath", color: Color(hex: item.colorHex), title: item.name)
+                Section {
+                    TextField("Название (Netflix, аренда…)", text: $item.name)
+                    Picker("Тип", selection: $item.kind) {
+                        Text("Расход").tag(TxKind.expense)
+                        Text("Доход").tag(TxKind.income)
+                    }
+                    .pickerStyle(.segmented)
+                    AmountField(placeholder: "Сумма", value: $item.amount.optional, currency: item.currency)
+                    CurrencyMenu(code: $item.currency)
+                }
+                Section {
+                    Picker("Повторять", selection: $item.interval) {
+                        ForEach(RepeatInterval.allCases) { i in Text(i.title).tag(i) }
+                    }
+                    DatePicker("Следующий платёж", selection: $item.nextDate, displayedComponents: .date)
+                    Button { picking = true } label: {
+                        HStack {
+                            Text("Категория").foregroundStyle(.white)
+                            Spacer()
+                            Text(c?.name ?? "Без категории").foregroundStyle(Palette.muted)
+                        }
+                    }
+                    Picker("Счёт", selection: $item.accountID) {
+                        Text("Основной").tag(UUID?.none)
+                        ForEach(d.accounts) { a in Text(a.name).tag(UUID?.some(a.id)) }
+                    }
+                }
+                Section {
+                    Toggle("Записывать автоматически", isOn: $item.autoRecord)
+                    Toggle("Это подписка", isOn: $item.isSubscription)
+                    Toggle("Активен", isOn: $item.isActive)
+                } footer: {
+                    Text("С автозаписью трата появится сама в день платежа, когда вы откроете Spend. Без неё — только напоминание в прогнозе.")
+                }
+                Section("Цвет") { SwatchRow(hex: $item.colorHex) }
+                if !isNew {
+                    Section { Button("Удалить платёж", role: .destructive) { confirmDelete = true } }
+                }
+            }
+            .navigationTitle(isNew ? "Новый платёж" : "Платёж")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button("Отмена") { dismiss() } }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Готово") { save() }
+                        .disabled(item.name.trimmingCharacters(in: .whitespaces).isEmpty || item.amount <= 0)
+                }
+            }
+            .sheet(isPresented: $picking) {
+                CategoryPickerSheet(kind: item.kind, selection: $item.categoryID).environment(store)
+            }
+            .confirmationDialog("Удалить «\(item.name)»?", isPresented: $confirmDelete, titleVisibility: .visible) {
+                Button("Удалить", role: .destructive) {
+                    let r = item
+                    store.change { d in
+                        d.recurring.removeAll { $0.id == r.id }
+                        d.log(.deleted, type: "Платёж", title: r.name, amount: r.amount, currency: r.currency, symbol: "arrow.triangle.2.circlepath", color: r.colorHex)
+                    }
+                    dismiss()
+                }
+            }
+        }
+    }
+
+    private func save() {
+        var r = item
+        r.name = r.name.trimmingCharacters(in: .whitespaces)
+        r.nextDate = Calendar.current.startOfDay(for: r.nextDate).addingTimeInterval(9 * 3600)
+        store.change { d in
+            if let i = d.recurring.firstIndex(where: { $0.id == r.id }) {
+                d.recurring[i] = r
+                d.log(.edited, type: "Платёж", title: r.name, amount: r.amount, currency: r.currency, symbol: "arrow.triangle.2.circlepath", color: r.colorHex)
+            } else {
+                d.recurring.append(r)
+                d.log(.added, type: "Платёж", title: r.name, amount: r.amount, currency: r.currency, symbol: "arrow.triangle.2.circlepath", color: r.colorHex)
+            }
+            _ = d.postDueRecurring()
+        }
+        store.show(isNew ? "Платёж добавлен" : "Сохранено")
+        dismiss()
+    }
+}

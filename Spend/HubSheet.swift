@@ -1,0 +1,326 @@
+import SwiftUI
+
+/// Все разделы приложения — вместо таб-бара.
+enum HubPage: String, Hashable, CaseIterable, Identifiable {
+    case transactions, analytics, budgets, recurring, goals, trackers, accounts, categories,
+         history, templates, rules, autoImport, siri, settings, currency
+    var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .transactions: return "Транзакции"
+        case .analytics: return "Аналитика"
+        case .budgets: return "Бюджеты"
+        case .recurring: return "Платежи"
+        case .goals: return "Цели"
+        case .trackers: return "Отказ от привычки"
+        case .accounts: return "Счета"
+        case .categories: return "Категории"
+        case .history: return "История"
+        case .templates: return "Шаблоны"
+        case .rules: return "Правила"
+        case .autoImport: return "Автоимпорт"
+        case .siri: return "Siri и Команды"
+        case .settings: return "Настройки"
+        case .currency: return "Валюта"
+        }
+    }
+
+    var symbol: String {
+        switch self {
+        case .transactions: return "list.bullet.rectangle.portrait.fill"
+        case .analytics: return "chart.bar.xaxis"
+        case .budgets: return "chart.pie.fill"
+        case .recurring: return "arrow.triangle.2.circlepath"
+        case .goals: return "target"
+        case .trackers: return "leaf.fill"
+        case .accounts: return "building.columns.fill"
+        case .categories: return "folder.fill"
+        case .history: return "clock.arrow.circlepath"
+        case .templates: return "bookmark.fill"
+        case .rules: return "wand.and.stars"
+        case .autoImport: return "bolt.horizontal.fill"
+        case .siri: return "waveform"
+        case .settings: return "gearshape.fill"
+        case .currency: return "eurosign.arrow.circlepath"
+        }
+    }
+
+    var color: Color {
+        switch self {
+        case .transactions: return Palette.blue
+        case .analytics: return Color(hex: 0xFB923C)
+        case .budgets: return Color(hex: 0x4ADE80)
+        case .recurring: return Color(hex: 0x818CF8)
+        case .goals: return Palette.coral
+        case .trackers: return Color(hex: 0x4ADE80)
+        case .accounts: return Color(hex: 0x60A5FA)
+        case .categories: return Color(hex: 0x38BDF8)
+        case .history: return Palette.violet
+        case .templates: return Color(hex: 0x8B5CF6)
+        case .rules: return Palette.amber
+        case .autoImport: return Color(hex: 0x22D3EE)
+        case .siri: return Color(hex: 0xE879F9)
+        case .settings: return Palette.muted
+        case .currency: return Palette.accent
+        }
+    }
+
+    @ViewBuilder var destination: some View {
+        switch self {
+        case .transactions: TransactionsView()
+        case .analytics: AnalyticsView()
+        case .budgets: BudgetsView()
+        case .recurring: RecurringView()
+        case .goals: GoalsView()
+        case .trackers: TrackersView()
+        case .accounts: AccountsView()
+        case .categories: CategoriesView()
+        case .history: HistoryView()
+        case .templates: TemplatesView()
+        case .rules: RulesView()
+        case .autoImport: AutoImportView()
+        case .siri: SiriView()
+        case .settings: SettingsView()
+        case .currency: CurrencyView()
+        }
+    }
+}
+
+struct HubSheet: View {
+    @Environment(SpendStore.self) private var store
+    @Environment(\.dismiss) private var dismiss
+    var initial: HubPage?
+    var onRoute: (Route) -> Void = { _ in }
+
+    @State private var path = NavigationPath()
+    @State private var query = ""
+    @FocusState private var searching: Bool
+
+    var body: some View {
+        NavigationStack(path: $path) {
+            ScrollView {
+                VStack(spacing: 14) {
+                    searchBar
+                    if query.isEmpty { tiles } else { results }
+                }
+                .padding(.horizontal, 16)
+                .padding(.bottom, 24)
+            }
+            .scrollDismissesKeyboard(.interactively)
+            .background(Color.clear)
+            .toolbar(.hidden, for: .navigationBar)
+            .navigationDestination(for: HubPage.self) { page in
+                page.destination
+                    .environment(store)
+                    .environment(\.hideAmounts, store.hide)
+            }
+            .navigationDestination(for: UUID.self) { id in
+                TransactionDetailView(id: id).environment(store)
+            }
+        }
+        .onAppear {
+            if let p = initial, path.isEmpty { path.append(p) }
+        }
+    }
+
+    // MARK: Поиск
+
+    private var searchBar: some View {
+        HStack(spacing: 10) {
+            HStack(spacing: 8) {
+                Image(systemName: "magnifyingglass").foregroundStyle(Palette.muted)
+                TextField("Поиск: разделы, траты, суммы", text: $query)
+                    .focused($searching)
+                    .submitLabel(.search)
+                if !query.isEmpty {
+                    Button { query = "" } label: { Image(systemName: "xmark.circle.fill").foregroundStyle(Palette.muted) }
+                }
+            }
+            .padding(.horizontal, 16)
+            .frame(height: 52)
+            .background(Capsule().fill(Color.white.opacity(0.08)))
+            GlassButton(symbol: "xmark", size: 48) { dismiss() }
+        }
+        .padding(.top, 20)
+    }
+
+    // MARK: Плитки
+
+    private var tiles: some View {
+        let d = store.data
+        return VStack(spacing: 12) {
+            pinnedAccounts(d)
+            HStack(spacing: 12) {
+                VStack(spacing: 12) {
+                    HStack(spacing: 12) {
+                        roundTile("Бюджеты", "chart.pie.fill", Color(hex: 0x4ADE80)) { path.append(HubPage.budgets) }
+                        roundTile("Аналитика", "chart.bar.fill", Color(hex: 0xFB923C)) { path.append(HubPage.analytics) }
+                    }
+                    HStack(spacing: 12) {
+                        roundTile("Скан чека", "doc.viewfinder", Color(hex: 0x22D3EE)) { onRoute(.scan) }
+                        roundTile("Фразой", "text.bubble.fill", Palette.violet) { onRoute(.phrase) }
+                    }
+                }
+                .padding(14)
+                .background(RoundedRectangle(cornerRadius: 28, style: .continuous).fill(Color.white.opacity(0.06)))
+                VStack(spacing: 12) {
+                    wideTile("Цели", subtitle: d.goals.isEmpty ? "Начать" : "\(d.goals.count) \(plural(d.goals.count, "цель", "цели", "целей"))", "target", Palette.coral) { path.append(HubPage.goals) }
+                    wideTile("Отказ", subtitle: d.trackers.first.map { "\($0.days()) дн. без" } ?? "Начать", "leaf.fill", Color(hex: 0x4ADE80)) { path.append(HubPage.trackers) }
+                }
+            }
+            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 12), count: 4), spacing: 12) {
+                squareTile(.autoImport, title: "Apple Pay", symbol: "apple.logo", tint: .white)
+                squareTile(.recurring, title: "Платежи")
+                squareTile(.categories)
+                squareTile(.accounts)
+            }
+            listSection("Деньги", [.transactions, .currency, .templates])
+            listSection("Автоматизация", [.autoImport, .siri, .rules])
+            listSection("Ещё", [.history, .settings])
+            Text("Spend \(Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "")")
+                .font(.caption).foregroundStyle(Palette.faint).padding(.top, 8)
+        }
+    }
+
+    private func pinnedAccounts(_ d: AppData) -> some View {
+        ScrollView(.horizontal) {
+            HStack(spacing: 10) {
+                ForEach(d.visibleAccounts) { a in
+                    Button { path.append(HubPage.accounts) } label: {
+                        HStack(spacing: 10) {
+                            Image(systemName: a.kind.symbol).font(.system(size: 14, weight: .semibold))
+                                .foregroundStyle(Color(hex: a.colorHex))
+                                .frame(width: 34, height: 34)
+                                .background(RoundedRectangle(cornerRadius: 10).fill(Color(hex: a.colorHex).opacity(0.18)))
+                            VStack(alignment: .leading, spacing: 1) {
+                                Text(a.name).font(.footnote.weight(.semibold)).foregroundStyle(.white)
+                                Text(Money.format(d.balance(of: a), a.currency)).font(.caption).foregroundStyle(Palette.muted).moneyPrivacy(store.hide)
+                            }
+                        }
+                        .padding(.leading, 8).padding(.trailing, 16).padding(.vertical, 8)
+                        .background(Capsule().fill(Color.white.opacity(0.06)))
+                    }
+                    .buttonStyle(PressStyle())
+                }
+            }
+        }
+        .scrollIndicators(.hidden)
+    }
+
+    private func roundTile(_ title: String, _ symbol: String, _ tint: Color, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            VStack(spacing: 8) {
+                Image(systemName: symbol)
+                    .font(.system(size: 22, weight: .semibold))
+                    .foregroundStyle(tint)
+                    .frame(width: 58, height: 58)
+                    .background(Circle().fill(tint.opacity(0.16)))
+                Text(title).font(.caption.weight(.semibold)).foregroundStyle(.white.opacity(0.8)).lineLimit(1)
+            }
+            .frame(maxWidth: .infinity)
+        }
+        .buttonStyle(PressStyle())
+    }
+
+    private func wideTile(_ title: String, subtitle: String, _ symbol: String, _ tint: Color, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            HStack(spacing: 12) {
+                Image(systemName: symbol)
+                    .font(.system(size: 20, weight: .semibold))
+                    .foregroundStyle(tint)
+                    .frame(width: 46, height: 46)
+                    .background(Circle().fill(tint.opacity(0.16)))
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(title).font(.system(.headline, design: .rounded)).foregroundStyle(.white)
+                    Text(subtitle).font(.caption).foregroundStyle(Palette.muted).lineLimit(1)
+                }
+                Spacer(minLength: 0)
+            }
+            .padding(14)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .background(RoundedRectangle(cornerRadius: 28, style: .continuous).fill(Color.white.opacity(0.06)))
+        }
+        .buttonStyle(PressStyle())
+    }
+
+    private func squareTile(_ page: HubPage, title: String? = nil, symbol: String? = nil, tint: Color? = nil) -> some View {
+        Button { path.append(page) } label: {
+            VStack(spacing: 8) {
+                Image(systemName: symbol ?? page.symbol)
+                    .font(.system(size: 20, weight: .semibold))
+                    .foregroundStyle(tint ?? page.color)
+                    .frame(width: 48, height: 48)
+                    .background(Circle().fill((tint ?? page.color).opacity(0.14)))
+                Text(title ?? page.title).font(.caption2.weight(.semibold)).foregroundStyle(.white.opacity(0.8)).lineLimit(1).minimumScaleFactor(0.8)
+            }
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, 12)
+            .background(RoundedRectangle(cornerRadius: 24, style: .continuous).fill(Color.white.opacity(0.06)))
+        }
+        .buttonStyle(PressStyle())
+    }
+
+    private func listSection(_ title: String, _ pages: [HubPage]) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(title).font(.footnote.weight(.semibold)).foregroundStyle(Palette.muted).padding(.leading, 6).padding(.top, 8)
+            VStack(spacing: 0) {
+                ForEach(pages.indices, id: \.self) { i in
+                    let p = pages[i]
+                    Button { path.append(p) } label: {
+                        HStack(spacing: 14) {
+                            Image(systemName: p.symbol).font(.system(size: 15, weight: .semibold)).foregroundStyle(p.color)
+                                .frame(width: 34, height: 34).background(Circle().fill(p.color.opacity(0.15)))
+                            Text(p.title).font(.system(.body, design: .rounded)).foregroundStyle(.white)
+                            Spacer()
+                            Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(Palette.faint)
+                        }
+                        .padding(.horizontal, 14).padding(.vertical, 10)
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    if i < pages.count - 1 { Divider().padding(.leading, 62).opacity(0.4) }
+                }
+            }
+            .background(RoundedRectangle(cornerRadius: 24, style: .continuous).fill(Color.white.opacity(0.06)))
+        }
+    }
+
+    // MARK: Результаты поиска
+
+    private var results: some View {
+        let d = store.data
+        let q = query.lowercased().trimmingCharacters(in: .whitespaces)
+        let pages = HubPage.allCases.filter { $0.title.lowercased().contains(q) }
+        let amount = AmountParser.parse(q)
+        let found = d.txns.filter { t in
+            d.title(of: t).lowercased().contains(q) || t.note.lowercased().contains(q) || t.merchant.lowercased().contains(q)
+                || t.tags.contains { $0.contains(q) } || (d.category(t.categoryID)?.name.lowercased().contains(q) ?? false)
+                || (amount != nil && abs(t.amount - (amount ?? 0)) < 0.005)
+        }.sorted { $0.date > $1.date }.prefix(50)
+        return VStack(alignment: .leading, spacing: 12) {
+            if !pages.isEmpty {
+                Text("Разделы").font(.footnote.weight(.semibold)).foregroundStyle(Palette.muted)
+                ForEach(pages) { p in
+                    Button { path.append(p) } label: {
+                        Label(p.title, systemImage: p.symbol).foregroundStyle(.white)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .padding(14).background(RoundedRectangle(cornerRadius: 18).fill(Color.white.opacity(0.06)))
+                    }
+                }
+            }
+            if !found.isEmpty {
+                Text("Операции · \(found.count)").font(.footnote.weight(.semibold)).foregroundStyle(Palette.muted).padding(.top, 6)
+                VStack(spacing: 12) {
+                    ForEach(Array(found)) { t in
+                        NavigationLink(value: t.id) { TxnRow(txn: t, showDate: true) }.buttonStyle(.plain)
+                    }
+                }
+                .card()
+            }
+            if pages.isEmpty && found.isEmpty {
+                EmptyState(symbol: "magnifyingglass", title: "Ничего не нашлось", subtitle: "Попробуйте название, заметку, тег или сумму.")
+            }
+        }
+    }
+}

@@ -2,19 +2,15 @@ import SwiftUI
 
 @main
 struct SpendApp: App {
-    @State private var store = ExpenseStore()
-    @Environment(\.scenePhase) private var scenePhase
+    @State private var store = SpendStore()
 
     var body: some Scene {
         WindowGroup {
-            ContentView()
+            RootView()
                 .environment(store)
+                .environment(\.hideAmounts, store.hide)
                 .preferredColorScheme(.dark)
                 .tint(Palette.accent)
-        }
-        .onChange(of: scenePhase) { _, phase in
-            // траты могли добавиться через виджет или «Команды»
-            if phase == .active { store.reload() }
         }
     }
 }

@@ -1,0 +1,554 @@
+import SwiftUI
+
+/// Экран ввода: калькулятор с клавишей «Категория», лента опций и свайп для подтверждения.
+struct EntrySheet: View {
+    @Environment(SpendStore.self) private var store
+    @Environment(\.dismiss) private var dismiss
+    let config: EntryConfig
+
+    @State private var kind: TxKind = .expense
+    @State private var expr = ""
+    @State private var currency = ""
+    @State private var accountID: UUID?
+    @State private var toAccountID: UUID?
+    @State private var categoryID: String?
+    @State private var note = ""
+    @State private var merchant = ""
+    @State private var tags: [String] = []
+    @State private var date = Date()
+
+    @State private var sheet: SubSheet?
+    @State private var keyTick = 0
+    @State private var errorTick = 0
+    @State private var saved = false
+    @State private var ready = false
+
+    private enum SubSheet: String, Identifiable {
+        case category, toAccount, note, tags, date
+        var id: String { rawValue }
+    }
+
+    private var value: Double { Calc.evaluate(expr) }
+    private var isEditing: Bool { config.existing != nil }
+    private var tint: Color {
+        switch kind {
+        case .expense: return Palette.accent
+        case .income: return Palette.income
+        case .transfer: return Palette.blue
+        }
+    }
+
+    private var canSave: Bool {
+        guard value > 0 else { return false }
+        if kind == .transfer { return accountID != nil && toAccountID != nil && accountID != toAccountID }
+        return true
+    }
+
+    var body: some View {
+        let d = store.data
+        ZStack {
+            Palette.bg.ignoresSafeArea()
+            LinearGradient(colors: [tint.opacity(0.18), .clear], startPoint: .top, endPoint: .center)
+                .ignoresSafeArea()
+                .animation(.easeInOut, value: kind)
+
+            VStack(spacing: 14) {
+                topBar
+                Spacer(minLength: 0)
+                amountDisplay(d)
+                accountPicker(d)
+                optionsStrip(d)
+                keypad(d)
+                SwipeToConfirm(title: isEditing ? "Проведите, чтобы сохранить" : "Проведите для подтверждения",
+                               tint: tint, enabled: canSave) { save() }
+                    .id(canSave)
+            }
+            .padding(.horizontal, 18)
+            .padding(.bottom, 8)
+
+            if saved {
+                SuccessBurst(tint: tint).transition(.opacity)
+            }
+        }
+        .sheet(item: $sheet) { s in
+            subSheet(s)
+                .environment(store)
+                .presentationCornerRadius(32)
+        }
+        .sensoryFeedback(.impact(weight: .light, intensity: 0.6), trigger: keyTick)
+        .sensoryFeedback(.error, trigger: errorTick)
+        .onAppear(perform: setup)
+    }
+
+    // MARK: Начальные значения
+
+    private func setup() {
+        guard !ready else { return }
+        ready = true
+        let d = store.data
+        if let t = config.existing {
+            kind = t.kind
+            expr = Calc.string(t.amount)
+            currency = t.currency
+            accountID = t.accountID
+            toAccountID = t.toAccountID
+            categoryID = t.categoryID
+            note = t.note
+            merchant = t.merchant
+            tags = t.tags
+            date = t.date
+        } else {
+            kind = config.kind
+            if let a = config.amount { expr = Calc.string(a) }
+            accountID = config.accountID ?? d.defaultAccount?.id
+            currency = config.currency ?? d.account(accountID)?.currency ?? d.base
+            categoryID = config.categoryID
+            note = config.note
+            merchant = config.merchant
+            date = config.date ?? Date()
+            if kind == .transfer { toAccountID = d.visibleAccounts.first { $0.id != accountID }?.id }
+            if categoryID == nil, !merchant.isEmpty {
+                categoryID = d.rule(for: merchant)?.categoryID ?? d.matchCategory(merchant)?.id
+            }
+        }
+    }
+
+    // MARK: Верх
+
+    private var topBar: some View {
+        HStack {
+            GlassButton(symbol: "xmark", size: 44) { dismiss() }
+            Spacer()
+            Text(isEditing ? "Изменить" : kind.title)
+                .font(.system(.headline, design: .rounded))
+                .foregroundStyle(.white.opacity(0.8))
+            Spacer()
+            Menu {
+                if value > 0 {
+                    Button { saveTemplate() } label: { Label("Сохранить как шаблон", systemImage: "bookmark") }
+                }
+                if !store.data.templates.isEmpty {
+                    Section("Шаблоны") {
+                        ForEach(store.data.templates) { tpl in
+                            Button { apply(tpl) } label: { Label("\(tpl.name) · \(Money.short(tpl.amount, tpl.currency))", systemImage: store.data.category(tpl.categoryID)?.symbol ?? "bookmark") }
+                        }
+                    }
+                }
+                Button { sheet = .date } label: { Label("Дата и время", systemImage: "calendar") }
+            } label: {
+                Image(systemName: "ellipsis")
+                    .font(.system(size: 17, weight: .bold))
+                    .foregroundStyle(.white)
+                    .frame(width: 44, height: 44)
+                    .background(.ultraThinMaterial, in: Circle())
+                    .overlay(Circle().strokeBorder(Color.white.opacity(0.1)))
+            }
+        }
+        .padding(.top, 14)
+    }
+
+    // MARK: Сумма
+
+    private func amountDisplay(_ d: AppData) -> some View {
+        VStack(spacing: 6) {
+            if Calc.hasOperator(expr) {
+                Text(Calc.pretty(expr))
+                    .font(.system(.title3, design: .rounded).weight(.medium))
+                    .foregroundStyle(Palette.muted)
+                    .lineLimit(1).minimumScaleFactor(0.5)
+            }
+            HStack(alignment: .firstTextBaseline, spacing: 6) {
+                Text(Calc.hasOperator(expr) ? Calc.pretty(Calc.string(value)) : (expr.isEmpty ? "0" : Calc.pretty(expr)))
+                    .font(.system(size: 76, weight: .bold, design: .rounded))
+                    .foregroundStyle(expr.isEmpty ? Palette.faint : .white)
+                    .contentTransition(.numericText())
+                    .animation(.snappy(duration: 0.2), value: expr)
+                Text(Money.symbol(currency))
+                    .font(.system(size: 30, weight: .bold, design: .rounded))
+                    .foregroundStyle(Palette.muted)
+            }
+            .lineLimit(1)
+            .minimumScaleFactor(0.4)
+            .modifier(Shake(animatableData: CGFloat(errorTick)))
+            if currency != d.base, value > 0 {
+                Text("≈ " + Money.format(d.convert(value, from: currency, to: d.base), d.base))
+                    .font(.subheadline).foregroundStyle(Palette.muted)
+            }
+        }
+        .frame(maxWidth: .infinity)
+    }
+
+    // MARK: Счёт
+
+    private func accountPicker(_ d: AppData) -> some View {
+        Menu {
+            ForEach(d.visibleAccounts) { a in
+                Button {
+                    accountID = a.id
+                    if !isEditing { currency = a.currency }
+                    if toAccountID == a.id { toAccountID = d.visibleAccounts.first { $0.id != a.id }?.id }
+                } label: {
+                    Label("\(a.name) · \(Money.format(d.balance(of: a), a.currency))", systemImage: a.kind.symbol)
+                }
+            }
+        } label: {
+            let a = d.account(accountID)
+            HStack(spacing: 10) {
+                Image(systemName: a?.kind.symbol ?? "creditcard")
+                    .font(.system(size: 14, weight: .semibold))
+                    .foregroundStyle(Color(hex: a?.colorHex ?? 0x94A3B8))
+                    .frame(width: 30, height: 30)
+                    .background(Circle().fill(Color.white.opacity(0.08)))
+                Text(kind == .transfer ? "Откуда: \(a?.name ?? "Счёт")" : (a?.name ?? "Без счёта"))
+                    .font(.system(.subheadline, design: .rounded).weight(.semibold))
+                    .foregroundStyle(.white)
+                Image(systemName: "chevron.down").font(.caption.weight(.bold)).foregroundStyle(Palette.muted)
+            }
+            .padding(.leading, 6).padding(.trailing, 16)
+            .frame(height: 44)
+            .background(Capsule().fill(Color.white.opacity(0.07)))
+        }
+    }
+
+    // MARK: Лента опций
+
+    private func optionsStrip(_ d: AppData) -> some View {
+        ScrollView(.horizontal) {
+            HStack(spacing: 8) {
+                Menu {
+                    ForEach(TxKind.allCases) { k in
+                        Button { withAnimation { setKind(k) } } label: { Label(k.title, systemImage: k.symbol) }
+                    }
+                } label: {
+                    Chip(title: kind.title, symbol: kind.symbol, active: true, tint: tint)
+                }
+
+                Menu {
+                    ForEach(DefaultData.currencies, id: \.self) { c in
+                        Button("\(Currencies.flag(c)) \(c) — \(Currencies.name(c))") { currency = c }
+                    }
+                } label: {
+                    Chip(title: currency, symbol: "dollarsign.circle")
+                }
+
+                Button { sheet = .note } label: {
+                    Chip(title: noteTitle, symbol: "text.alignleft", active: !note.isEmpty || !merchant.isEmpty, tint: Color.white.opacity(0.85))
+                }
+
+                Button { sheet = .tags } label: {
+                    Chip(title: tags.isEmpty ? "Теги" : tags.map { "#\($0)" }.joined(separator: " "), symbol: "tag", active: !tags.isEmpty, tint: Palette.blue)
+                }
+
+                Button { sheet = .date } label: {
+                    Chip(title: DayFormat.chip(date) + (Calendar.current.isDateInToday(date) ? "" : ", " + DayFormat.time(date)), symbol: "calendar",
+                         active: !Calendar.current.isDateInToday(date), tint: Palette.amber)
+                }
+            }
+            .padding(.horizontal, 2)
+        }
+        .scrollIndicators(.hidden)
+        .buttonStyle(PressStyle())
+    }
+
+    private var noteTitle: String {
+        if !merchant.isEmpty { return merchant }
+        if !note.isEmpty { return note }
+        return "Заметка"
+    }
+
+    private func setKind(_ k: TxKind) {
+        kind = k
+        let d = store.data
+        if let c = d.category(categoryID), c.kind != k { categoryID = nil }
+        if k == .transfer, toAccountID == nil || toAccountID == accountID {
+            toAccountID = d.visibleAccounts.first { $0.id != accountID }?.id
+        }
+    }
+
+    // MARK: Клавиатура
+
+    private func keypad(_ d: AppData) -> some View {
+        VStack(spacing: 10) {
+            HStack(spacing: 10) { key("7"); key("8"); key("9"); key("⌫", symbol: "delete.left") }
+            HStack(spacing: 10) { key("4"); key("5"); key("6"); key("C", color: Palette.amber) }
+            HStack(spacing: 10) { key("1"); key("2"); key("3"); key("±", label: "+/−") }
+            HStack(spacing: 10) {
+                key("0").frame(maxWidth: .infinity)
+                    .layoutPriority(1)
+                key(".", label: ",")
+                categoryKey(d)
+            }
+        }
+    }
+
+    private func key(_ k: String, symbol: String? = nil, label: String? = nil, color: Color = .white) -> some View {
+        Button { press(k) } label: {
+            Group {
+                if let symbol { Image(systemName: symbol).font(.system(size: 24, weight: .semibold)) }
+                else { Text(label ?? k).font(.system(size: 30, weight: .medium, design: .rounded)) }
+            }
+            .foregroundStyle(color)
+            .frame(maxWidth: .infinity)
+            .frame(height: 64)
+            .background(RoundedRectangle(cornerRadius: 20, style: .continuous).fill(Color.white.opacity(0.08)))
+        }
+        .buttonStyle(KeyStyle())
+        .simultaneousGesture(LongPressGesture(minimumDuration: 0.5).onEnded { _ in if k == "⌫" { press("C") } })
+    }
+
+    @ViewBuilder
+    private func categoryKey(_ d: AppData) -> some View {
+        if kind == .transfer {
+            let to = d.account(toAccountID)
+            Button { sheet = .toAccount } label: {
+                VStack(spacing: 4) {
+                    Image(systemName: to?.kind.symbol ?? "arrow.right.circle").font(.system(size: 20, weight: .semibold))
+                    Text(to?.name ?? "Куда").font(.caption2.weight(.semibold)).lineLimit(1)
+                }
+                .foregroundStyle(to.map { Color(hex: $0.colorHex) } ?? Palette.blue)
+                .frame(maxWidth: .infinity).frame(height: 64)
+                .background(RoundedRectangle(cornerRadius: 20, style: .continuous).fill(Color.white.opacity(0.08)))
+            }
+            .buttonStyle(KeyStyle())
+        } else if let c = d.category(categoryID) {
+            Button { sheet = .category } label: {
+                VStack(spacing: 4) {
+                    Image(systemName: c.symbol).font(.system(size: 20, weight: .semibold))
+                    Text(c.name).font(.caption2.weight(.semibold)).lineLimit(1).minimumScaleFactor(0.7)
+                }
+                .foregroundStyle(Color(hex: c.colorHex))
+                .padding(.horizontal, 4)
+                .frame(maxWidth: .infinity).frame(height: 64)
+                .background(RoundedRectangle(cornerRadius: 20, style: .continuous).fill(Color(hex: c.colorHex).opacity(0.16)))
+            }
+            .buttonStyle(KeyStyle())
+        } else {
+            Button { sheet = .category } label: {
+                VStack(spacing: 4) {
+                    Image(systemName: "folder.badge.plus").font(.system(size: 20, weight: .semibold))
+                    Text("Категория").font(.caption2.weight(.semibold))
+                }
+                .foregroundStyle(Palette.blue)
+                .frame(maxWidth: .infinity).frame(height: 64)
+                .background(RoundedRectangle(cornerRadius: 20, style: .continuous).strokeBorder(style: StrokeStyle(lineWidth: 1.5, dash: [5])).foregroundStyle(Palette.faint))
+            }
+            .buttonStyle(KeyStyle())
+        }
+    }
+
+    private func press(_ k: String) {
+        let before = expr
+        expr = Calc.apply(k, to: expr)
+        if expr == before && k != "C" { errorTick += 1 } else { keyTick += 1 }
+    }
+
+    // MARK: Подлисты
+
+    @ViewBuilder
+    private func subSheet(_ s: SubSheet) -> some View {
+        switch s {
+        case .category:
+            CategoryPickerSheet(kind: kind, selection: $categoryID)
+                .presentationDetents([.medium, .large])
+        case .toAccount:
+            AccountPickerSheet(exclude: accountID, selection: $toAccountID)
+                .presentationDetents([.medium])
+        case .note:
+            NoteSheet(note: $note, merchant: $merchant)
+                .presentationDetents([.medium, .large])
+        case .tags:
+            TagsSheet(tags: $tags)
+                .presentationDetents([.medium, .large])
+        case .date:
+            DateSheet(date: $date)
+                .presentationDetents([.large])
+        }
+    }
+
+    // MARK: Сохранение
+
+    private func save() {
+        guard canSave else { return }
+        let d = store.data
+        var t = config.existing ?? Txn(kind: kind, amount: value, currency: currency, accountID: accountID)
+        t.kind = kind
+        t.amount = value
+        t.currency = currency
+        t.accountID = accountID
+        t.toAccountID = kind == .transfer ? toAccountID : nil
+        var cat = kind == .transfer ? nil : categoryID
+        if cat == nil, kind != .transfer {
+            let hint = merchant.isEmpty ? note : merchant
+            if !hint.isEmpty { cat = d.rule(for: hint)?.categoryID ?? d.matchCategory(hint, kind: kind)?.id }
+        }
+        t.categoryID = cat
+        t.note = note.trimmingCharacters(in: .whitespacesAndNewlines)
+        t.merchant = merchant.trimmingCharacters(in: .whitespacesAndNewlines)
+        t.tags = tags
+        t.date = date
+        if !isEditing { t.source = config.source }
+        store.save(t, isNew: !isEditing)
+        withAnimation(.spring(duration: 0.35)) { saved = true }
+        let name = d.category(cat)?.name ?? kind.title
+        store.show(isEditing ? "Сохранено" : "Записано · \(name) · \(Money.format(value, currency))")
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.55) { dismiss() }
+    }
+
+    private func saveTemplate() {
+        let d = store.data
+        let name = d.category(categoryID)?.name ?? (note.isEmpty ? kind.title : note)
+        store.change { data in
+            data.templates.append(TxnTemplate(name: merchant.isEmpty ? name : merchant, kind: kind, amount: value, currency: currency,
+                                              categoryID: categoryID, accountID: accountID, note: note))
+        }
+        store.show("Шаблон сохранён", symbol: "bookmark.fill")
+    }
+
+    private func apply(_ tpl: TxnTemplate) {
+        kind = tpl.kind
+        expr = Calc.string(tpl.amount)
+        currency = tpl.currency
+        categoryID = tpl.categoryID
+        if let a = tpl.accountID { accountID = a }
+        note = tpl.note
+        keyTick += 1
+    }
+}
+
+// MARK: - Калькулятор
+
+enum Calc {
+    static let ops: Set<Character> = ["+", "−"]
+
+    static func hasOperator(_ s: String) -> Bool { s.dropFirst().contains { ops.contains($0) } }
+
+    /// Текущее (последнее) число в выражении.
+    static func lastNumber(_ s: String) -> Substring {
+        if let i = s.lastIndex(where: { ops.contains($0) }) { return s[s.index(after: i)...] }
+        return s[...]
+    }
+
+    static func apply(_ key: String, to s: String) -> String {
+        var s = s
+        switch key {
+        case "C": return ""
+        case "⌫":
+            if !s.isEmpty { s.removeLast() }
+            return s
+        case "±":
+            guard let last = s.last else { return s }
+            if ops.contains(last) {
+                s.removeLast()
+                s.append(last == "+" ? "−" : "+")
+            } else {
+                if last == "." { s.removeLast() }
+                s.append("+")
+            }
+            return s
+        case ".":
+            let n = lastNumber(s)
+            if n.contains(".") { return s }
+            return s + (n.isEmpty ? "0." : ".")
+        default:
+            guard key.count == 1, let ch = key.first, ch.isNumber else { return s }
+            let n = lastNumber(s)
+            if let dot = n.firstIndex(of: ".") , n.distance(from: dot, to: n.endIndex) > 2 { return s }
+            if n.filter({ $0 != "." }).count >= 9 { return s }
+            if n == "0" { s.removeLast() }
+            if n.isEmpty && ch == "0" && s.isEmpty { return "0" }
+            return s + key
+        }
+    }
+
+    static func evaluate(_ s: String) -> Double {
+        var total = 0.0
+        var sign = 1.0
+        var current = ""
+        func flush() {
+            if let v = Double(current) { total += sign * v }
+            current = ""
+        }
+        for ch in s {
+            if ops.contains(ch) {
+                flush()
+                sign = ch == "+" ? 1 : -1
+            } else {
+                current.append(ch)
+            }
+        }
+        flush()
+        return (total * 100).rounded() / 100
+    }
+
+    static func string(_ v: Double) -> String {
+        if v == v.rounded() { return String(Int(v)) }
+        return String(format: "%.2f", v).replacingOccurrences(of: "0+$", with: "", options: .regularExpression)
+    }
+
+    /// «12345.5+3» → «12 345,5 + 3»
+    static func pretty(_ s: String) -> String {
+        var out = ""
+        var number = ""
+        func flushNumber() {
+            guard !number.isEmpty else { return }
+            let parts = number.split(separator: ".", omittingEmptySubsequences: false)
+            var whole = String(parts[0])
+            var grouped = ""
+            while whole.count > 3 {
+                grouped = "\u{2009}" + whole.suffix(3) + grouped
+                whole = String(whole.dropLast(3))
+            }
+            out += whole + grouped
+            if parts.count > 1 { out += "," + parts[1] }
+            number = ""
+        }
+        for ch in s {
+            if ops.contains(ch) {
+                flushNumber()
+                out += " \(ch) "
+            } else {
+                number.append(ch)
+            }
+        }
+        flushNumber()
+        return out
+    }
+}
+
+struct KeyStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .scaleEffect(configuration.isPressed ? 0.92 : 1)
+            .brightness(configuration.isPressed ? 0.12 : 0)
+            .animation(.spring(duration: 0.18), value: configuration.isPressed)
+    }
+}
+
+struct Shake: GeometryEffect {
+    var animatableData: CGFloat
+    func effectValue(size: CGSize) -> ProjectionTransform {
+        ProjectionTransform(CGAffineTransform(translationX: 8 * sin(animatableData * .pi * 4), y: 0))
+    }
+}
+
+/// Вспышка успеха после сохранения.
+struct SuccessBurst: View {
+    var tint: Color
+    @State private var scale: CGFloat = 0.4
+    @State private var ring: CGFloat = 0.6
+
+    var body: some View {
+        ZStack {
+            Color.black.opacity(0.35).ignoresSafeArea()
+            Circle().stroke(tint.opacity(0.5), lineWidth: 3).frame(width: 160, height: 160).scaleEffect(ring).opacity(2 - ring)
+            Circle().fill(tint).frame(width: 110, height: 110)
+                .shadow(color: tint.opacity(0.7), radius: 30)
+                .overlay(Image(systemName: "checkmark").font(.system(size: 48, weight: .bold)).foregroundStyle(.black))
+                .scaleEffect(scale)
+        }
+        .onAppear {
+            withAnimation(.spring(duration: 0.4, bounce: 0.45)) { scale = 1 }
+            withAnimation(.easeOut(duration: 0.6)) { ring = 1.8 }
+        }
+    }
+}
