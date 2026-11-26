@@ -27,7 +27,7 @@ jobs:
         run: |
           SRC_SHA=$(git rev-parse --short HEAD)
           BRANCH="${GITHUB_REF_NAME}"
-          mkdir /tmp/pub && cp shots/*.png /tmp/pub/
+          mkdir /tmp/pub && cp shots/* /tmp/pub/
           cd /tmp/pub
           git init -q -b ci-screens
           git config user.name "spend-ci"

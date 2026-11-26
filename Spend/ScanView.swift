@@ -260,7 +260,9 @@ enum ReceiptParser {
                              "total de plata", "total plata", "suma", "summe", "gesamt", "totale", "montant", "importe", "razem", "do zapłaty"]
     static let skipWords = ["сдача", "наличн", "change", "cash", "rest", "tva", "vat", "ндс", "mwst", "iva", "subtotal", "подытог", "bonus", "скидк", "discount"]
 
-    static func amounts(in line: String) -> [Double] {
+    static func amounts(in raw: String) -> [Double] {
+        // Даты и время («24.11.2026», «21:48») — не суммы.
+        let line = raw.replacingOccurrences(of: #"\d{1,2}[./-]\d{1,2}[./-]\d{2,4}|\d{1,2}:\d{2}(:\d{2})?"#, with: " ", options: .regularExpression)
         let pattern = #"(?<!\d)(\d{1,3}(?:[ . ]\d{3})*(?:[.,]\d{2})|\d+[.,]\d{2})(?!\d)"#
         guard let re = try? NSRegularExpression(pattern: pattern) else { return [] }
         let ns = line as NSString
@@ -294,9 +296,19 @@ enum ReceiptParser {
             let digits = l.filter(\.isNumber).count
             return letters >= 3 && digits <= letters / 3 && !l.lowercased().contains("чек") && !l.lowercased().contains("receipt") && !l.lowercased().contains("bon fiscal")
         }
-        .map { $0.trimmingCharacters(in: .whitespacesAndNewlines.union(.punctuationCharacters)).capitalized }
+        .map(cleanMerchant)
 
         return Result(total: total, currency: currency, merchant: merchant, date: date(in: lines), candidates: candidates)
+    }
+
+    /// «S.C. LIDL ROMANIA S.R.L.» → «Lidl Romania», «ООО Ромашка» → «Ромашка».
+    static func cleanMerchant(_ raw: String) -> String {
+        var s = " " + raw.lowercased() + " "
+        for legal in ["s.c.", "s.r.l.", " srl ", " sa ", " s.a. ", "ооо", "оао", "зао", " ип ", " llc ", " ltd ", " gmbh ", " inc "] {
+            s = s.replacingOccurrences(of: legal, with: " ")
+        }
+        return s.trimmingCharacters(in: .whitespacesAndNewlines.union(.punctuationCharacters))
+            .split(separator: " ").joined(separator: " ").capitalized
     }
 
     static func date(in lines: [String]) -> Date? {

@@ -64,3 +64,10 @@ shot 23-history -demo -route hub:history
 shot 24-rules -demo -route hub:rules
 shot 25-templates -demo -route hub:templates
 ls -la shots
+
+echo "=== Unit tests ==="
+set +e
+xcodebuild test -project Spend.xcodeproj -scheme Spend -destination "id=$UDID" -derivedDataPath dd CODE_SIGNING_ALLOWED=NO 2>&1 | tee test.log | grep -E "Test Case .*(passed|failed)|error:|XCTAssert|TEST (SUCCEEDED|FAILED)|Executed"
+set -e
+grep -E "Test Case .*failed|error:" test.log > shots/TESTS-FAILED.txt || rm -f shots/TESTS-FAILED.txt
+grep -E "Executed [0-9]+ tests" test.log | tail -1 > shots/TESTS.txt || true

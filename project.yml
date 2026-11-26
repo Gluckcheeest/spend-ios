@@ -22,7 +22,9 @@ targets:
     sources:
       - path: Spend
       - path: Shared
-    scheme: {}
+    scheme:
+      testTargets:
+        - SpendTests
     entitlements:
       path: Spend/Spend.entitlements
       properties:
@@ -74,3 +76,15 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.gluckcheeest.spend.widget
+
+  SpendTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: SpendTests
+    dependencies:
+      - target: Spend
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        PRODUCT_BUNDLE_IDENTIFIER: com.gluckcheeest.spend.tests
