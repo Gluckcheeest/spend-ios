@@ -52,7 +52,7 @@ enum DemoData {
             accounts[i].initialBalance = 2350
             accounts[i].walletCardName = "Visa"
         }
-        if let i = accounts.firstIndex(where: { $0.kind == .cash }) { accounts[i].initialBalance = 180 }
+        if let i = accounts.firstIndex(where: { $0.kind == .cash }) { accounts[i].initialBalance = 650 }
         accounts.append(Account(name: "Накопления", kind: .savings, currency: "EUR", colorHex: 0xA78BFA, initialBalance: 4200))
         accounts.append(Account(name: "Леи", kind: .cash, currency: "RON", colorHex: 0xFBBF24, initialBalance: 450))
         d.accounts = accounts
@@ -92,7 +92,7 @@ enum DemoData {
         // Зарплата и подработка
         for m in 0...3 {
             guard let month = cal.date(byAdding: .month, value: -m, to: now),
-                  let pay = cal.date(bySettingHour: 10, minute: 0, second: 0, of: cal.date(bySetting: .day, value: 5, of: month) ?? month),
+                  let pay = cal.date(from: { var c = cal.dateComponents([.year, .month], from: month); c.day = 5; c.hour = 10; return c }()),
                   pay <= now else { continue }
             txns.append(Txn(kind: .income, amount: 2900, currency: "EUR", accountID: card, categoryID: "in.salary", note: "Зарплата", date: pay, source: .manual))
             if m % 2 == 0, let f = cal.date(byAdding: .day, value: 12, to: pay), f <= now {
@@ -102,7 +102,7 @@ enum DemoData {
         // Аренда и связь — как записанные платежи
         for m in 0...3 {
             guard let month = cal.date(byAdding: .month, value: -m, to: now),
-                  let rent = cal.date(bySetting: .day, value: 1, of: month), rent <= now else { continue }
+                  let rent = cal.date(from: { var c = cal.dateComponents([.year, .month], from: month); c.day = 1; c.hour = 9; return c }()), rent <= now else { continue }
             txns.append(Txn(kind: .expense, amount: 650, currency: "EUR", accountID: card, categoryID: "home.rent", note: "Аренда", date: rent, source: .recurring))
         }
         // Покупка в леях и перевод
@@ -113,8 +113,9 @@ enum DemoData {
         d.txns = txns
 
         let nextMonth = { (day: Int) -> Date in
-            let base = cal.date(byAdding: .month, value: 1, to: now) ?? now
-            return cal.date(bySetting: .day, value: day, of: base) ?? base
+            var c = cal.dateComponents([.year, .month], from: cal.date(byAdding: .month, value: 1, to: now) ?? now)
+            c.day = day; c.hour = 9
+            return cal.date(from: c) ?? now
         }
         d.recurring = [
             RecurringPayment(name: "Аренда", amount: 650, currency: "EUR", categoryID: "home.rent", accountID: card, nextDate: nextMonth(1), isSubscription: false, colorHex: 0xF97316),

@@ -184,9 +184,6 @@ struct SiriView: View {
                 }
                 .card()
 
-                SiriTipView(intent: AddExpenseIntent())
-                    .siriTipViewStyle(.dark)
-
                 VStack(alignment: .leading, spacing: 14) {
                     ForEach(items.indices, id: \.self) { i in
                         HStack(alignment: .top, spacing: 14) {

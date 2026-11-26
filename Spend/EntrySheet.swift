@@ -59,7 +59,7 @@ struct EntrySheet: View {
                 accountPicker(d)
                 optionsStrip(d)
                 keypad(d)
-                SwipeToConfirm(title: isEditing ? "Проведите, чтобы сохранить" : "Проведите для подтверждения",
+                SwipeToConfirm(title: isEditing ? "Сдвиньте, чтобы сохранить" : "Сдвиньте, чтобы записать",
                                tint: tint, enabled: canSave) { save() }
                     .id(canSave)
             }
@@ -268,15 +268,14 @@ struct EntrySheet: View {
     // MARK: Клавиатура
 
     private func keypad(_ d: AppData) -> some View {
-        VStack(spacing: 10) {
-            HStack(spacing: 10) { key("7"); key("8"); key("9"); key("⌫", symbol: "delete.left") }
-            HStack(spacing: 10) { key("4"); key("5"); key("6"); key("C", color: Palette.amber) }
-            HStack(spacing: 10) { key("1"); key("2"); key("3"); key("±", label: "+/−") }
-            HStack(spacing: 10) {
-                key("0").frame(maxWidth: .infinity)
-                    .layoutPriority(1)
+        Grid(horizontalSpacing: 10, verticalSpacing: 10) {
+            GridRow { key("7"); key("8"); key("9"); key("⌫", symbol: "delete.left") }
+            GridRow { key("4"); key("5"); key("6"); key("C", color: Palette.amber) }
+            GridRow { key("1"); key("2"); key("3"); key("±", label: "+/−") }
+            GridRow {
+                key("0")
                 key(".", label: ",")
-                categoryKey(d)
+                categoryKey(d).gridCellColumns(2)
             }
         }
     }

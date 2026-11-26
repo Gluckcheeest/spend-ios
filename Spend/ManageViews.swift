@@ -331,17 +331,20 @@ struct RulesView: View {
                             Text(r.ignore ? "Не записывать" : "→ \(c?.name ?? "Без категории")").font(.caption).foregroundStyle(Palette.muted)
                         }
                         Spacer()
-                        Toggle("", isOn: Binding(get: { r.ignore }, set: { v in
+                        Toggle(isOn: Binding(get: { r.ignore }, set: { v in
                             store.change { d in if let i = d.rules.firstIndex(where: { $0.id == r.id }) { d.rules[i].ignore = v } }
-                        }))
-                        .labelsHidden()
+                        })) {
+                            Label("Игнор", systemImage: "nosign").font(.caption.weight(.semibold))
+                        }
+                        .toggleStyle(.button)
+                        .tint(Palette.coral)
                     }
                 }
                 .onDelete { idx in store.change { $0.rules.remove(atOffsets: idx) } }
             } header: {
                 Text("Правила")
             } footer: {
-                Text("Правило создаётся само, когда вы меняете категорию у операции с местом покупки. Переключатель — «не записывать» (например, переводы между своими картами).")
+                Text("Правило создаётся само, когда вы меняете категорию у операции с местом покупки. Кнопка «Игнор» — такие покупки Apple Pay не записываются (например, пополнение своей же карты). Смахните влево, чтобы удалить.")
             }
             .listRowBackground(Palette.card)
 

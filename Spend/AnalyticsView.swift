@@ -73,7 +73,7 @@ struct AnalyticsView: View {
         return HStack(spacing: 10) {
             trioCell("Расходы", spent, pSpent, Palette.coral, d.base, kind == .expense, lowerIsBetter: true) { kind = .expense }
             trioCell("Доходы", earned, pEarned, Palette.income, d.base, kind == .income, lowerIsBetter: false) { kind = .income }
-            trioCell("Сбережения", saved, pSaved, Palette.blue, d.base, false, lowerIsBetter: false, footnote: earned > 0 ? "\(Int((saved / earned * 100).rounded()))% дохода" : nil)
+            trioCell("Накоплено", saved, pSaved, Palette.blue, d.base, false, lowerIsBetter: false, footnote: earned > 0 ? "\(Int((saved / earned * 100).rounded()))% дохода" : nil)
         }
     }
 
@@ -86,6 +86,7 @@ struct AnalyticsView: View {
                 HStack(spacing: 5) {
                     Circle().fill(tint).frame(width: 7, height: 7)
                     Text(title).font(.caption.weight(.semibold)).foregroundStyle(Palette.muted)
+                        .lineLimit(1).minimumScaleFactor(0.7)
                 }
                 Text(Money.compact(value, code))
                     .font(.system(.title3, design: .rounded).weight(.bold))
