@@ -52,7 +52,7 @@ struct HomeView: View {
     // MARK: Шапка
 
     private var greeting: String {
-        let h = Calendar.current.component(.hour, from: Date())
+        let h = Cal.current.component(.hour, from: Date())
         let base = h < 5 ? String(localized: "Доброй ночи") : h < 12 ? String(localized: "Доброе утро") : h < 18 ? String(localized: "Добрый день") : String(localized: "Добрый вечер")
         let n = store.settings.userName
         return n.isEmpty ? base : "\(base), \(n)"
@@ -96,7 +96,7 @@ struct HomeView: View {
                         if let b = budget {
                             Text(String(localized: "из \(Money.short(b, d.base))")).font(.footnote).foregroundStyle(Palette.muted).moneyPrivacy(store.hide)
                         } else {
-                            Text(String(localized: "день \(Calendar.current.component(.day, from: Date())) из \(daysInMonth)")).font(.footnote).foregroundStyle(Palette.muted)
+                            Text(String(localized: "день \(Cal.current.component(.day, from: Date())) из \(daysInMonth)")).font(.footnote).foregroundStyle(Palette.muted)
                         }
                     }
                 }
@@ -144,8 +144,8 @@ struct HomeView: View {
         .accessibilityHint(String(localized: "Долгое нажатие скрывает суммы"))
     }
 
-    private var daysInMonth: Int { Calendar.current.range(of: .day, in: .month, for: Date())?.count ?? 30 }
-    private var monthProgress: Double { Double(Calendar.current.component(.day, from: Date())) / Double(daysInMonth) }
+    private var daysInMonth: Int { Cal.current.range(of: .day, in: .month, for: Date())?.count ?? 30 }
+    private var monthProgress: Double { Double(Cal.current.component(.day, from: Date())) / Double(daysInMonth) }
 
     // MARK: Сегодня / в день / выходные
 
@@ -212,7 +212,7 @@ struct HomeView: View {
     private func weekCard(_ d: AppData) -> some View {
         let week = d.lastWeek
         let total = week.reduce(0) { $0 + $1.sum }
-        let cal = Calendar.current
+        let cal = Cal.current
         return VStack(alignment: .leading, spacing: 14) {
             HStack(alignment: .firstTextBaseline) {
                 Text(String(localized: "7 дней")).font(.system(.headline, design: .rounded))
@@ -259,7 +259,7 @@ struct HomeView: View {
     }
 
     private func upcomingCard(_ d: AppData) -> some View {
-        let next = d.upcomingPayments(until: Calendar.current.date(byAdding: .day, value: 30, to: Date()) ?? Date())
+        let next = d.upcomingPayments(until: Cal.current.date(byAdding: .day, value: 30, to: Date()) ?? Date())
         return VStack(alignment: .leading, spacing: 10) {
             Label(String(localized: "Платежи"), systemImage: "arrow.triangle.2.circlepath").font(.footnote.weight(.semibold)).foregroundStyle(Palette.violet)
             if let first = next.first {

@@ -111,19 +111,19 @@ enum GoalMath {
     /// Сколько откладывать в месяц, чтобы успеть к дедлайну.
     static func perMonth(_ g: Goal, now: Date = Date()) -> Double? {
         guard let dl = g.deadline, !g.isReached else { return nil }
-        let months = max(1, Calendar.current.dateComponents([.month], from: now, to: dl).month ?? 1)
+        let months = max(1, Cal.current.dateComponents([.month], from: now, to: dl).month ?? 1)
         return max(0, g.target - g.saved) / Double(months)
     }
 
     /// Когда закончим при текущем темпе (по последним 90 дням).
     static func eta(_ g: Goal, now: Date = Date()) -> Date? {
         guard !g.isReached else { return nil }
-        let from = Calendar.current.date(byAdding: .day, value: -90, to: now) ?? now
+        let from = Cal.current.date(byAdding: .day, value: -90, to: now) ?? now
         let recent = g.contributions.filter { $0.date >= from }.reduce(0) { $0 + $1.amount }
         let perDay = recent / 90
         guard perDay > 0 else { return nil }
         let days = (g.target - g.saved) / perDay
-        return Calendar.current.date(byAdding: .day, value: Int(days.rounded(.up)), to: now)
+        return Cal.current.date(byAdding: .day, value: Int(days.rounded(.up)), to: now)
     }
 }
 
@@ -300,7 +300,7 @@ struct GoalEditor: View {
                 Section {
                     Toggle(String(localized: "Срок"), isOn: $hasDeadline.animation())
                     if hasDeadline {
-                        DatePicker(String(localized: "К какому числу"), selection: Binding(get: { goal.deadline ?? Calendar.current.date(byAdding: .month, value: 6, to: Date()) ?? Date() },
+                        DatePicker(String(localized: "К какому числу"), selection: Binding(get: { goal.deadline ?? Cal.current.date(byAdding: .month, value: 6, to: Date()) ?? Date() },
                                                                        set: { goal.deadline = $0 }),
                                    in: Date()..., displayedComponents: .date)
                     }
@@ -339,14 +339,14 @@ struct GoalEditor: View {
 
     private func withDeadline(_ g: Goal) -> Goal {
         var g = g
-        if g.deadline == nil { g.deadline = Calendar.current.date(byAdding: .month, value: 6, to: Date()) }
+        if g.deadline == nil { g.deadline = Cal.current.date(byAdding: .month, value: 6, to: Date()) }
         return g
     }
 
     private func save() {
         var g = goal
         g.name = g.name.trimmingCharacters(in: .whitespaces)
-        if !hasDeadline { g.deadline = nil } else if g.deadline == nil { g.deadline = Calendar.current.date(byAdding: .month, value: 6, to: Date()) }
+        if !hasDeadline { g.deadline = nil } else if g.deadline == nil { g.deadline = Cal.current.date(byAdding: .month, value: 6, to: Date()) }
         store.change { d in
             if let i = d.goals.firstIndex(where: { $0.id == g.id }) {
                 d.goals[i] = g

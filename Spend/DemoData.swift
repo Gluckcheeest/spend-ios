@@ -38,7 +38,7 @@ enum DemoData {
     static func make() -> AppData {
         var rng = SeededRNG(state: 42)
         var d = AppData()
-        let cal = Calendar.current
+        let cal = Cal.current
         let now = Date()
         d.settings.baseCurrency = "EUR"
         d.settings.monthlyBudget = 1500

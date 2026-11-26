@@ -16,10 +16,30 @@ struct AnalyticsView: View {
     @State private var anchor = Date()
     @State private var kind: TxKind = .expense
     @State private var selectedCategory: String?
+    /// Категории, снятые галочкой: не входят в кольцо и итог.
+    @State private var excluded: Set<String> = []
+    @State private var customStart = Cal.current.date(byAdding: .day, value: -13, to: Date()) ?? Date()
+    @State private var customEnd = Date()
+    @State private var pickingRange = false
 
-    private var interval: DateInterval { period.interval(containing: anchor) }
-    private var previous: DateInterval { period.interval(containing: period.shift(anchor, by: -1)) }
-    private var isCurrent: Bool { interval.contains(Date()) }
+    private var interval: DateInterval {
+        switch period {
+        case .custom:
+            let a = Cal.current.startOfDay(for: min(customStart, customEnd))
+            let b = Cal.current.date(byAdding: .day, value: 1, to: Cal.current.startOfDay(for: max(customStart, customEnd))) ?? a
+            return DateInterval(start: a, end: b)
+        case .all:
+            let first = store.data.txns.map(\.date).min() ?? Date()
+            return DateInterval(start: Cal.current.startOfDay(for: first), end: Cal.current.date(byAdding: .day, value: 1, to: Date()) ?? Date())
+        default: return period.interval(containing: anchor)
+        }
+    }
+    private var previous: DateInterval { store.data.previousInterval(interval) }
+    private var isCurrent: Bool { !period.shiftable || interval.contains(Date()) }
+    private var unit: Calendar.Component {
+        if period == .all || period == .custom { return interval.duration > 120 * 86_400 ? .month : .day }
+        return period.bucket
+    }
 
     var body: some View {
         let d = store.data
@@ -28,7 +48,9 @@ struct AnalyticsView: View {
                 periodBar
                 trio(d)
                 chartCard(d)
+                if period == .month { cumulativeCard(d) }
                 donutCard(d)
+                insightsGrid(d)
                 if period == .month && isCurrent { forecastCard(d) }
                 scoreCard(d)
                 topMerchants(d)
@@ -47,20 +69,52 @@ struct AnalyticsView: View {
 
     private var periodBar: some View {
         VStack(spacing: 12) {
-            Picker(String(localized: "Период"), selection: $period) {
-                ForEach(Period.allCases) { p in Text(p.title).tag(p) }
+            ScrollView(.horizontal) {
+                HStack(spacing: 8) {
+                    ForEach(Period.allCases) { p in
+                        Button {
+                            withAnimation(.snappy) {
+                                period = p
+                                anchor = Date()
+                                selectedCategory = nil
+                            }
+                            if p == .custom { pickingRange = true }
+                        } label: {
+                            Chip(title: p.title, active: period == p)
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
             }
-            .pickerStyle(.segmented)
-            .onChange(of: period) { _, _ in anchor = Date(); selectedCategory = nil }
+            .scrollIndicators(.hidden)
             HStack {
                 GlassButton(symbol: "chevron.left", size: 38) { anchor = period.shift(anchor, by: -1); selectedCategory = nil }
+                    .opacity(period.shiftable ? 1 : 0).disabled(!period.shiftable)
                 Spacer()
-                Text(period.label(anchor)).font(.system(.headline, design: .rounded))
+                Button {
+                    if period == .custom { pickingRange = true }
+                } label: {
+                    Text(period == .custom ? "\(DayFormat.dayMonth(interval.start)) – \(DayFormat.dayMonth(interval.end.addingTimeInterval(-1)))" : period.label(anchor))
+                        .font(.system(.headline, design: .rounded)).foregroundStyle(.white)
+                }
+                .buttonStyle(.plain)
                 Spacer()
                 GlassButton(symbol: "chevron.right", size: 38) { anchor = period.shift(anchor, by: 1); selectedCategory = nil }
-                    .opacity(isCurrent ? 0.3 : 1)
+                    .opacity(isCurrent ? (period.shiftable ? 0.3 : 0) : 1)
                     .disabled(isCurrent)
             }
+        }
+        .sheet(isPresented: $pickingRange) {
+            NavigationStack {
+                SpendForm {
+                    DatePicker(String(localized: "С"), selection: $customStart, in: ...Date(), displayedComponents: .date)
+                    DatePicker(String(localized: "По"), selection: $customEnd, in: ...Date(), displayedComponents: .date)
+                }
+                .navigationTitle(String(localized: "Свой период"))
+                .navigationBarTitleDisplayMode(.inline)
+                .toolbar { ToolbarItem(placement: .confirmationAction) { Button(String(localized: "Готово")) { pickingRange = false } } }
+            }
+            .presentationDetents([.medium])
         }
     }
 
@@ -115,8 +169,7 @@ struct AnalyticsView: View {
     // MARK: Столбики по категориям
 
     private func points(_ d: AppData) -> [BarPoint] {
-        let cal = Calendar.current
-        let unit: Calendar.Component = period == .year ? .month : .day
+        let cal = Cal.current
         let top = d.byCategory(kind, in: interval).prefix(4).map(\.category.id)
         var dict: [String: BarPoint] = [:]
         for t in d.items(in: interval, kind: kind) {
@@ -138,7 +191,6 @@ struct AnalyticsView: View {
         let pts = points(d)
         let groups = Array(pts.map(\.group).uniqued())
         let colors = groups.map { g in Color(hex: pts.first { $0.group == g }?.color ?? 0x6B7280) }
-        let unit: Calendar.Component = period == .year ? .month : .day
         let total = pts.reduce(0) { $0 + $1.sum }
         let buckets = max(1, Set(pts.map(\.bucket)).count)
         return VStack(alignment: .leading, spacing: 12) {
@@ -146,7 +198,7 @@ struct AnalyticsView: View {
                 Text(kind == .expense ? String(localized: "Расходы") : String(localized: "Доходы")).font(.headline)
                 Spacer()
                 if total > 0 {
-                    Text(String(localized: "в среднем \(Money.short(total / Double(period == .year ? 12 : max(buckets, 1)), d.base)) / \(period == .year ? String(localized: "мес") : String(localized: "день"))"))
+                    Text(String(localized: "в среднем \(Money.short(total / Double(max(buckets, 1)), d.base)) / \(unit == .month ? String(localized: "мес") : unit == .hour ? String(localized: "ч") : String(localized: "день"))"))
                         .font(.caption).foregroundStyle(Palette.muted).moneyPrivacy(store.hide)
                 }
             }
@@ -168,8 +220,10 @@ struct AnalyticsView: View {
                     }
                 }
                 .chartXAxis {
-                    if period == .year {
+                    if unit == .month {
                         AxisMarks(values: .stride(by: .month)) { _ in AxisValueLabel(format: .dateTime.month(.narrow)) }
+                    } else if unit == .hour {
+                        AxisMarks(values: .stride(by: .hour, count: 6)) { _ in AxisValueLabel(format: .dateTime.hour()) }
                     } else if period == .week {
                         AxisMarks(values: .stride(by: .day)) { _ in AxisValueLabel(format: .dateTime.weekday(.abbreviated)) }
                     } else {
@@ -186,24 +240,37 @@ struct AnalyticsView: View {
 
     private func donutCard(_ d: AppData) -> some View {
         let cats = d.byCategory(kind, in: interval)
-        let total = cats.reduce(0) { $0 + $1.sum }
+        let shown = cats.filter { !excluded.contains($0.category.id) }
+        let total = shown.reduce(0) { $0 + $1.sum }
         let prev = Dictionary(uniqueKeysWithValues: d.byCategory(kind, in: previous).map { ($0.category.id, $0.sum) })
-        let selected = cats.first { $0.category.id == selectedCategory }
+        let selected = shown.first { $0.category.id == selectedCategory }
         return VStack(alignment: .leading, spacing: 14) {
-            Text(String(localized: "По категориям")).font(.headline)
+            HStack {
+                Text(String(localized: "По категориям")).font(.headline)
+                Spacer()
+                if !excluded.isEmpty {
+                    Button(String(localized: "Показать все")) { withAnimation(.snappy) { excluded = [] } }
+                        .font(.caption.weight(.semibold)).foregroundStyle(Palette.accent)
+                }
+            }
             if cats.isEmpty {
                 Text(String(localized: "Пока пусто")).font(.subheadline).foregroundStyle(Palette.muted).frame(maxWidth: .infinity, minHeight: 80)
             } else {
                 ZStack {
-                    Chart(cats) { c in
+                    Chart(shown) { c in
                         SectorMark(angle: .value(String(localized: "Сумма"), c.sum), innerRadius: .ratio(0.68), angularInset: 2)
                             .cornerRadius(5)
                             .foregroundStyle(Color(hex: c.category.colorHex))
                             .opacity(selectedCategory == nil || selectedCategory == c.category.id ? 1 : 0.3)
                     }
+                    .chartAngleSelection(value: Binding<Double?>(get: { nil }, set: { v in
+                        guard let v else { return }
+                        var acc = 0.0
+                        for c in shown { acc += c.sum; if v <= acc { withAnimation(.snappy) { selectedCategory = selectedCategory == c.category.id ? nil : c.category.id }; break } }
+                    }))
                     .frame(height: 220)
                     VStack(spacing: 2) {
-                        Text(selected?.category.name ?? String(localized: "Всего")).font(.caption).foregroundStyle(Palette.muted)
+                        Text(selected?.category.name ?? (excluded.isEmpty ? String(localized: "Всего") : String(localized: "Без скрытых"))).font(.caption).foregroundStyle(Palette.muted)
                         Text(Money.format(selected?.sum ?? total, d.base))
                             .font(.system(.title2, design: .rounded).weight(.bold))
                             .contentTransition(.numericText())
@@ -215,41 +282,163 @@ struct AnalyticsView: View {
                 }
                 VStack(spacing: 12) {
                     ForEach(cats) { c in
-                        Button {
-                            withAnimation(.snappy) { selectedCategory = selectedCategory == c.category.id ? nil : c.category.id }
-                        } label: {
-                            VStack(spacing: 6) {
-                                HStack(spacing: 12) {
-                                    CategoryIcon(symbol: c.category.symbol, color: Color(hex: c.category.colorHex), size: 36)
-                                    Text(c.category.name).foregroundStyle(.white)
-                                    Spacer()
-                                    if let p = prev[c.category.id], p > 0 {
-                                        let delta = (c.sum - p) / p
-                                        if abs(delta) >= 0.05 {
-                                            Text("\(delta > 0 ? "↑" : "↓")\(Int(abs(delta * 100).rounded()))%")
-                                                .font(.caption2.weight(.bold))
-                                                .foregroundStyle((delta > 0) == (kind == .expense) ? Palette.coral : Palette.income)
-                                        }
-                                    }
-                                    Text(Money.format(c.sum, d.base)).font(.system(.subheadline, design: .rounded).weight(.semibold)).foregroundStyle(.white)
-                                        .moneyPrivacy(store.hide)
+                        let off = excluded.contains(c.category.id)
+                        HStack(spacing: 10) {
+                            Button {
+                                withAnimation(.snappy) {
+                                    if off { excluded.remove(c.category.id) } else { excluded.insert(c.category.id) }
+                                    if selectedCategory == c.category.id { selectedCategory = nil }
                                 }
-                                GeometryReader { g in
-                                    Capsule().fill(Color.white.opacity(0.06))
-                                        .overlay(alignment: .leading) {
-                                            Capsule().fill(Color(hex: c.category.colorHex)).frame(width: g.size.width * (total > 0 ? c.sum / total : 0))
-                                        }
-                                }
-                                .frame(height: 5)
-                                .padding(.leading, 48)
+                            } label: {
+                                Image(systemName: off ? "circle" : "checkmark.circle.fill")
+                                    .font(.title3)
+                                    .foregroundStyle(off ? Palette.faint : Color(hex: c.category.colorHex))
+                                    .frame(width: 30, height: 44)
                             }
+                            .buttonStyle(.plain)
+                            .accessibilityLabel(off ? String(localized: "Показать «\(c.category.name)»") : String(localized: "Скрыть «\(c.category.name)»"))
+                            NavigationLink {
+                                CategoryTxnsView(categoryID: c.category.id, interval: interval, kind: kind)
+                            } label: {
+                                VStack(spacing: 6) {
+                                    HStack(spacing: 12) {
+                                        CategoryIcon(symbol: c.category.symbol, color: Color(hex: c.category.colorHex), size: 36)
+                                        Text(c.category.name).foregroundStyle(.white)
+                                        Spacer()
+                                        if let p = prev[c.category.id], p > 0 {
+                                            let delta = (c.sum - p) / p
+                                            if abs(delta) >= 0.05 {
+                                                Text("\(delta > 0 ? "↑" : "↓")\(Int(abs(delta * 100).rounded()))%")
+                                                    .font(.caption2.weight(.bold))
+                                                    .foregroundStyle((delta > 0) == (kind == .expense) ? Palette.coral : Palette.income)
+                                            }
+                                        }
+                                        Text(Money.format(c.sum, d.base)).font(.system(.subheadline, design: .rounded).weight(.semibold)).foregroundStyle(.white)
+                                            .moneyPrivacy(store.hide)
+                                        Image(systemName: "chevron.right").font(.caption.weight(.semibold)).foregroundStyle(Palette.faint)
+                                    }
+                                    GeometryReader { g in
+                                        Capsule().fill(Color.white.opacity(0.06))
+                                            .overlay(alignment: .leading) {
+                                                Capsule().fill(Color(hex: c.category.colorHex)).frame(width: g.size.width * (total > 0 && !off ? c.sum / total : 0))
+                                            }
+                                    }
+                                    .frame(height: 5)
+                                    .padding(.leading, 48)
+                                }
+                            }
+                            .buttonStyle(.plain)
                         }
-                        .buttonStyle(.plain)
+                        .opacity(off ? 0.45 : 1)
                     }
                 }
+                Text(String(localized: "Снимите галочку, чтобы убрать категорию из кольца и итога. Нажмите на категорию — увидите все её операции."))
+                    .font(.caption).foregroundStyle(Palette.faint)
             }
         }
         .card()
+    }
+
+    // MARK: Этот месяц против прошлого
+
+    private func cumulativeCard(_ d: AppData) -> some View {
+        let pts = d.cumulative(month: anchor)
+        let now = pts.filter { $0.series == "now" }, prev = pts.filter { $0.series == "prev" }
+        let lastNow = now.last?.value ?? 0
+        let samePrev = prev.first { $0.day == now.last?.day }?.value ?? 0
+        let diff = samePrev > 0 ? (lastNow - samePrev) / samePrev : nil
+        return VStack(alignment: .leading, spacing: 10) {
+            HStack(alignment: .firstTextBaseline) {
+                Text(String(localized: "Этот месяц против прошлого")).font(.headline)
+                Spacer()
+                if let diff {
+                    Text("\(diff > 0 ? "↑" : "↓") \(Int(abs(diff * 100).rounded()))%")
+                        .font(.subheadline.weight(.bold)).foregroundStyle(diff > 0 ? Palette.coral : Palette.income)
+                }
+            }
+            Text(diff.map { $0 > 0 ? String(localized: "Тратите быстрее, чем месяц назад к этому же дню.") : String(localized: "Тратите медленнее, чем месяц назад к этому же дню.") } ?? String(localized: "Сравнение появится, когда будут траты за прошлый месяц."))
+                .font(.caption).foregroundStyle(Palette.muted)
+            Chart(pts) { p in
+                LineMark(x: .value(String(localized: "День"), p.day), y: .value(String(localized: "Сумма"), p.value))
+                    .foregroundStyle(by: .value("s", p.series == "now" ? String(localized: "Этот месяц") : String(localized: "Прошлый месяц")))
+                    .lineStyle(StrokeStyle(lineWidth: p.series == "now" ? 3 : 2, dash: p.series == "now" ? [] : [4, 4]))
+                    .interpolationMethod(.monotone)
+            }
+            .chartForegroundStyleScale([String(localized: "Этот месяц"): Palette.coral, String(localized: "Прошлый месяц"): Color.white.opacity(0.35)])
+            .chartLegend(position: .bottom, alignment: .leading)
+            .chartYAxis {
+                AxisMarks(position: .leading) { v in
+                    AxisGridLine().foregroundStyle(Color.white.opacity(0.06))
+                    AxisValueLabel { if let x = v.as(Double.self) { Text(store.hide ? "•" : Money.compact(x, d.base)) } }
+                }
+            }
+            .frame(height: 170)
+        }
+        .card()
+    }
+
+    // MARK: Инсайты
+
+    private func insightsGrid(_ d: AppData) -> some View {
+        let s = d.periodInsights(interval)
+        let cols = [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)]
+        return VStack(alignment: .leading, spacing: 10) {
+            Label(String(localized: "Инсайты"), systemImage: "sparkles").font(.headline).foregroundStyle(.white)
+            LazyVGrid(columns: cols, spacing: 10) {
+                if let t = s.trend {
+                    insight(String(localized: "Тренд трат"), String(localized: "к прошлому периоду"), "\(t > 0 ? "+" : "−")\(Int(abs(t * 100).rounded()))%", t > 0 ? Palette.coral : Palette.income)
+                }
+                insight(String(localized: "Средний день"), String(localized: "расходы в день"), Money.short(s.averageDay, d.base), .white)
+                if let b = s.biggestExpense {
+                    insight(String(localized: "Самая большая трата"), d.title(of: b), Money.short(d.baseAmount(b), d.base), Palette.amber, glow: Palette.amber)
+                }
+                if let b = s.biggestIncome {
+                    insight(String(localized: "Самый большой доход"), d.title(of: b), Money.short(d.baseAmount(b), d.base), Palette.income, glow: Palette.income)
+                }
+                insight(String(localized: "Траты в выходные"), String(localized: "доля от всех расходов"), "\(Int((s.weekendShare * 100).rounded()))%", Palette.violet)
+                insight(String(localized: "Операций"), String(localized: "за период"), "\(s.count)", .white)
+                if let f = s.frequent {
+                    insight(String(localized: "Самая частая категория"), f.name, "× \(s.frequentCount)", Color(hex: f.colorHex))
+                }
+            }
+            ForEach(s.unusual) { u in
+                HStack(spacing: 12) {
+                    CategoryIcon(symbol: u.category.symbol, color: Color(hex: u.category.colorHex), size: 38)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(String(localized: "Необычно много: \(u.category.name)")).font(.subheadline.weight(.semibold))
+                        Text(String(localized: "\(Money.short(u.sum, d.base)) при обычных \(Money.short(u.usual, d.base))")).font(.caption).foregroundStyle(Palette.muted)
+                            .moneyPrivacy(store.hide)
+                    }
+                    Spacer()
+                    Text("×\(String(format: "%.1f", u.ratio).replacingOccurrences(of: ".", with: AppLocale.decimalSeparator))")
+                        .font(.system(.headline, design: .rounded)).foregroundStyle(Palette.coral)
+                }
+                .padding(14)
+                .background(RoundedRectangle(cornerRadius: 20, style: .continuous).fill(Palette.coral.opacity(0.1)))
+            }
+        }
+    }
+
+    private func insight(_ title: String, _ sub: String, _ value: String, _ tint: Color, glow: Color? = nil) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(title).font(.subheadline.weight(.semibold)).foregroundStyle(.white).lineLimit(2)
+            Text(sub).font(.caption).foregroundStyle(Palette.muted).lineLimit(1)
+            Spacer(minLength: 6)
+            HStack {
+                Spacer()
+                Text(value).font(.system(.title2, design: .rounded).weight(.bold)).foregroundStyle(tint)
+                    .lineLimit(1).minimumScaleFactor(0.6).moneyPrivacy(store.hide)
+            }
+        }
+        .padding(14)
+        .frame(maxWidth: .infinity, minHeight: 118, alignment: .topLeading)
+        .background(
+            RoundedRectangle(cornerRadius: 22, style: .continuous).fill(Palette.card)
+                .overlay(alignment: .bottom) {
+                    if let glow { Ellipse().fill(glow.opacity(0.35)).frame(height: 40).blur(radius: 24).offset(y: 18) }
+                }
+                .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+        )
     }
 
     // MARK: Прогноз
@@ -335,6 +524,44 @@ struct AnalyticsView: View {
                 .card()
             }
         }
+    }
+}
+
+/// Все операции категории за период — из аналитики.
+struct CategoryTxnsView: View {
+    @Environment(SpendStore.self) private var store
+    let categoryID: String
+    let interval: DateInterval
+    let kind: TxKind
+
+    var body: some View {
+        let d = store.data
+        let list = d.items(in: interval, kind: kind).filter { $0.categoryID == categoryID || d.topCategory($0.categoryID)?.id == categoryID }
+            .sorted { $0.date > $1.date }
+        let total = list.reduce(0) { $0 + d.baseAmount($1) }
+        ScrollView {
+            VStack(alignment: .leading, spacing: 14) {
+                if let c = d.category(categoryID) {
+                    HStack(spacing: 14) {
+                        CategoryIcon(symbol: c.symbol, color: Color(hex: c.colorHex), size: 56)
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(c.name).font(.title3.weight(.bold))
+                            Text("\(list.count) · \(Money.format(total, d.base))").font(.subheadline).foregroundStyle(Palette.muted).moneyPrivacy(store.hide)
+                        }
+                    }
+                }
+                ForEach(DayGroup.make(list)) { g in
+                    VStack(alignment: .leading, spacing: 12) {
+                        Text(DayFormat.label(g.day)).font(.subheadline.weight(.semibold))
+                        ForEach(g.items) { t in NavigationLink(value: t.id) { TxnRow(txn: t) }.buttonStyle(.plain) }
+                    }
+                    .card()
+                }
+            }
+            .padding(.horizontal, 16).padding(.bottom, 30)
+        }
+        .navigationTitle(d.category(categoryID)?.name ?? "")
+        .navigationBarTitleDisplayMode(.inline)
     }
 }
 

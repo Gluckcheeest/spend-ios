@@ -76,7 +76,7 @@ struct RecurringView: View {
 
     /// Ближайшие 14 дней с отметками платежей.
     private func calendarStrip(_ d: AppData) -> some View {
-        let cal = Calendar.current
+        let cal = Cal.current
         let today = cal.startOfDay(for: Date())
         let end = cal.date(byAdding: .day, value: 14, to: today) ?? today
         let upcoming = d.upcomingPayments(until: end)
@@ -113,7 +113,7 @@ struct RecurringView: View {
 
     private func row(_ d: AppData, _ r: RecurringPayment) -> some View {
         let c = d.category(r.categoryID)
-        let days = Calendar.current.dateComponents([.day], from: Calendar.current.startOfDay(for: Date()), to: Calendar.current.startOfDay(for: r.nextDate)).day ?? 0
+        let days = Cal.current.dateComponents([.day], from: Cal.current.startOfDay(for: Date()), to: Cal.current.startOfDay(for: r.nextDate)).day ?? 0
         return Button { editing = RecurringEdit(item: r, isNew: false) } label: {
             HStack(spacing: 12) {
                 CategoryIcon(symbol: c?.symbol ?? "arrow.triangle.2.circlepath", color: Color(hex: r.colorHex), size: 42)
@@ -247,7 +247,7 @@ struct RecurringEditor: View {
     private func save() {
         var r = item
         r.name = r.name.trimmingCharacters(in: .whitespaces)
-        r.nextDate = Calendar.current.startOfDay(for: r.nextDate).addingTimeInterval(9 * 3600)
+        r.nextDate = Cal.current.startOfDay(for: r.nextDate).addingTimeInterval(9 * 3600)
         store.change { d in
             if let i = d.recurring.firstIndex(where: { $0.id == r.id }) {
                 d.recurring[i] = r

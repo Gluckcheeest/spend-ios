@@ -247,8 +247,8 @@ struct EntrySheet: View {
                 }
 
                 Button { sheet = .date } label: {
-                    Chip(title: DayFormat.chip(date) + (Calendar.current.isDateInToday(date) ? "" : ", " + DayFormat.time(date)), symbol: "calendar",
-                         active: !Calendar.current.isDateInToday(date), tint: Palette.amber)
+                    Chip(title: DayFormat.chip(date) + (Cal.current.isDateInToday(date) ? "" : ", " + DayFormat.time(date)), symbol: "calendar",
+                         active: !Cal.current.isDateInToday(date), tint: Palette.amber)
                 }
             }
             .padding(.horizontal, 2)

@@ -50,7 +50,7 @@ struct SpendEntry: TimelineEntry {
     static func current() -> SpendEntry {
         let d = SharedStore.load()
         // Частые категории за 60 дней — для быстрых кнопок.
-        let since = Calendar.current.date(byAdding: .day, value: -60, to: Date()) ?? Date()
+        let since = Cal.current.date(byAdding: .day, value: -60, to: Date()) ?? Date()
         var counts: [String: Int] = [:]
         for t in d.txns where t.kind == .expense && t.date >= since {
             if let c = d.topCategory(t.categoryID) { counts[c.id, default: 0] += 1 }
@@ -88,7 +88,7 @@ struct SpendProvider: TimelineProvider {
 
     func getTimeline(in context: Context, completion: @escaping (Timeline<SpendEntry>) -> Void) {
         // Обновляем в полночь, чтобы «сегодня» обнулилось; приложение и Siri обновляют виджет сразу после записи.
-        let midnight = Calendar.current.startOfDay(for: Date().addingTimeInterval(86_400))
+        let midnight = Cal.current.startOfDay(for: Date().addingTimeInterval(86_400))
         completion(Timeline(entries: [.current()], policy: .after(midnight)))
     }
 }

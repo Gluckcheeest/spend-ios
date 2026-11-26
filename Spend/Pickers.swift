@@ -260,7 +260,7 @@ struct DateSheet: View {
     }
 
     private func quick(_ title: String, _ offset: Int) -> some View {
-        let cal = Calendar.current
+        let cal = Cal.current
         let target = cal.date(byAdding: .day, value: offset, to: Date()) ?? Date()
         let active = cal.isDate(date, inSameDayAs: target)
         return Button {

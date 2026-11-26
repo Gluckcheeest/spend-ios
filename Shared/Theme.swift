@@ -132,7 +132,7 @@ enum DayFormat {
     private static let fullF = make("d MMMM yyyy, HH:mm", "dMMMMyyyyjmm")
 
     static func label(_ date: Date) -> String {
-        let cal = Calendar.current
+        let cal = Cal.current
         if cal.isDateInToday(date) { return String(localized: "Сегодня") }
         if cal.isDateInYesterday(date) { return String(localized: "Вчера") }
         if cal.isDate(date, equalTo: Date(), toGranularity: .year) { return dayWeekF.string(from: date).capitalizedFirst }
@@ -140,7 +140,7 @@ enum DayFormat {
     }
 
     static func chip(_ date: Date) -> String {
-        let cal = Calendar.current
+        let cal = Cal.current
         if cal.isDateInToday(date) { return String(localized: "Сегодня") }
         if cal.isDateInYesterday(date) { return String(localized: "Вчера") }
         return shortDayF.string(from: date)
@@ -166,6 +166,19 @@ extension String {
 }
 
 /// Склонение: plural(5, "день", "дня", "дней").
+/// Календарь приложения: учитывает выбранный первый день недели.
+enum Cal {
+    static var firstWeekday: Int = UserDefaults(suiteName: SharedStore.appGroup)?.integer(forKey: "firstWeekday") ?? 0 {
+        didSet { UserDefaults(suiteName: SharedStore.appGroup)?.set(firstWeekday, forKey: "firstWeekday") }
+    }
+
+    static var current: Calendar {
+        var c = Calendar.current
+        if firstWeekday > 0 { c.firstWeekday = firstWeekday }
+        return c
+    }
+}
+
 /// Язык интерфейса (из поддерживаемых приложением) и локаль для чисел и дат.
 enum AppLocale {
     static let language: String = {

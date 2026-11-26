@@ -107,7 +107,7 @@ enum TrialReminder {
     static func schedule(ends: Date) {
         let center = UNUserNotificationCenter.current()
         center.removePendingNotificationRequests(withIdentifiers: [id])
-        let cal = Calendar.current
+        let cal = Cal.current
         guard let day = cal.date(byAdding: .day, value: -2, to: ends),
               var fire = cal.date(bySettingHour: 10, minute: 0, second: 0, of: day) else { return }
         if fire <= Date() { fire = Date().addingTimeInterval(60 * 60) }
@@ -232,7 +232,7 @@ struct ProView: View {
 
     /// Честная шкала: что произойдёт и когда.
     private func trialTimeline(_ days: Int) -> some View {
-        let cal = Calendar.current
+        let cal = Cal.current
         let remind = cal.date(byAdding: .day, value: max(days - 2, 0), to: Date()) ?? Date()
         let charge = cal.date(byAdding: .day, value: days, to: Date()) ?? Date()
         let steps: [(String, String, String, Color)] = [

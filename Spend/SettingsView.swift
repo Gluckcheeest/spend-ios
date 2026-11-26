@@ -263,7 +263,7 @@ enum Reminder {
         center.removePendingNotificationRequests(withIdentifiers: (0..<7).map { "\(id).\($0)" })
         schedulePayments(d)
         guard d.settings.dailyReminder else { return }
-        let cal = Calendar.current
+        let cal = Cal.current
         for i in 0..<7 {
             guard let day = cal.date(byAdding: .day, value: i, to: cal.startOfDay(for: Date())),
                   let fire = cal.date(bySettingHour: 21, minute: 0, second: 0, of: day), fire > Date() else { continue }
@@ -285,7 +285,7 @@ enum Reminder {
         center.getPendingNotificationRequests { reqs in
             center.removePendingNotificationRequests(withIdentifiers: reqs.map(\.identifier).filter { $0.hasPrefix("spend.pay.") })
             guard d.settings.paymentReminders else { return }
-            let cal = Calendar.current
+            let cal = Cal.current
             let end = cal.date(byAdding: .day, value: 15, to: Date()) ?? Date()
             for (i, r) in d.upcomingPayments(until: end).filter({ $0.kind == .expense }).prefix(20).enumerated() {
                 guard let dayBefore = cal.date(byAdding: .day, value: -1, to: cal.startOfDay(for: r.nextDate)),

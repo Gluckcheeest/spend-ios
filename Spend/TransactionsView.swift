@@ -229,7 +229,7 @@ struct TransactionsView: View {
 
     @ViewBuilder
     private func calendarView(_ d: AppData, _ list: [Txn]) -> some View {
-        let cal = Calendar.current
+        let cal = Cal.current
         let daily = Dictionary(grouping: list.filter { $0.kind == .expense }) { cal.startOfDay(for: $0.date) }
         let sums = daily.mapValues { $0.reduce(0) { $0 + d.baseAmount($1) } }
         let maxSum = sums.values.max() ?? 1
@@ -297,7 +297,7 @@ struct TransactionsView: View {
     }
 
     private func monthDays() -> [Date?] {
-        let cal = Calendar.current
+        let cal = Cal.current
         let start = interval.start
         let count = cal.range(of: .day, in: .month, for: start)?.count ?? 30
         let weekday = cal.component(.weekday, from: start) // 1 = вс

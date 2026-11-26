@@ -21,7 +21,7 @@ enum SpotlightIndex {
             a.contentCreationDate = t.date
             a.displayName = a.title
             let item = CSSearchableItem(uniqueIdentifier: t.id.uuidString, domainIdentifier: domain, attributeSet: a)
-            item.expirationDate = Calendar.current.date(byAdding: .year, value: 2, to: Date())
+            item.expirationDate = Cal.current.date(byAdding: .year, value: 2, to: Date())
             return item
         }
         index.deleteSearchableItems(withDomainIdentifiers: [domain]) { _ in

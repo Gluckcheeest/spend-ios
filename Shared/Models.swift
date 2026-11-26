@@ -154,7 +154,7 @@ enum RepeatInterval: String, Codable, CaseIterable, Identifiable, Hashable {
     }
 
     func next(after date: Date) -> Date {
-        let cal = Calendar.current
+        let cal = Cal.current
         switch self {
         case .weekly: return cal.date(byAdding: .day, value: 7, to: date) ?? date
         case .monthly: return cal.date(byAdding: .month, value: 1, to: date) ?? date
@@ -235,7 +235,7 @@ struct AbstainTracker: Codable, Identifiable, Hashable {
 
     func days(now: Date = Date()) -> Int {
         let end = pausedAt ?? now
-        return max(0, Calendar.current.dateComponents([.day], from: Calendar.current.startOfDay(for: startDate), to: Calendar.current.startOfDay(for: end)).day ?? 0)
+        return max(0, Cal.current.dateComponents([.day], from: Cal.current.startOfDay(for: startDate), to: Cal.current.startOfDay(for: end)).day ?? 0)
     }
 
     func saved(now: Date = Date()) -> Double { Double(days(now: now)) * dailyCost }
@@ -289,6 +289,22 @@ struct TxnTemplate: Codable, Identifiable, Hashable {
     var categoryID: String?
     var accountID: UUID?
     var note: String = ""
+}
+
+// MARK: - Желания
+
+/// Хотелка: цена в часах работы, фото предмета без фона.
+struct Wish: Codable, Identifiable, Hashable {
+    var id = UUID()
+    var name: String
+    var price: Double
+    var currency: String
+    /// Имя файла картинки в папке App Group «wishes».
+    var image: String? = nil
+    var link: String = ""
+    var note: String = ""
+    var createdAt = Date()
+    var bought = false
 }
 
 // MARK: - История изменений
@@ -351,6 +367,24 @@ struct AppSettings: Codable, Hashable {
     var paymentReminders = true
     /// Показывать траты в поиске iPhone (без сумм).
     var spotlight = true
+    /// Язык распознавания голоса (nil — как язык приложения), например "ro-RO".
+    var voiceLanguage: String? = nil
+    /// Первый день недели: 1 — воскресенье, 2 — понедельник, 0 — как в системе.
+    var firstWeekday = 0
+    var haptics = true
+    /// Округлять суммы в итогах до целых.
+    var roundTotals = false
+    /// Напоминание: дни недели (1 = вс … 7 = сб), время и свой текст.
+    var reminderDays: [Int] = [1, 2, 3, 4, 5, 6, 7]
+    var reminderHour = 21
+    var reminderMinute = 0
+    var reminderText = ""
+    /// Карточки главного экрана: порядок и скрытые.
+    var homeOrder: [String] = []
+    var homeHidden: [String] = []
+    /// Автоматическая резервная копия в iCloud Drive.
+    var autoBackup = true
+    var lastBackup: Date? = nil
 
     init() {}
 
@@ -372,6 +406,18 @@ struct AppSettings: Codable, Hashable {
         hourlyRate = (try? c.decodeIfPresent(Double.self, forKey: .hourlyRate)) ?? nil
         paymentReminders = v(.paymentReminders, true)
         spotlight = v(.spotlight, true)
+        voiceLanguage = (try? c.decodeIfPresent(String.self, forKey: .voiceLanguage)) ?? nil
+        firstWeekday = v(.firstWeekday, 0)
+        haptics = v(.haptics, true)
+        roundTotals = v(.roundTotals, false)
+        reminderDays = v(.reminderDays, [1, 2, 3, 4, 5, 6, 7])
+        reminderHour = v(.reminderHour, 21)
+        reminderMinute = v(.reminderMinute, 0)
+        reminderText = v(.reminderText, "")
+        homeOrder = v(.homeOrder, [])
+        homeHidden = v(.homeHidden, [])
+        autoBackup = v(.autoBackup, true)
+        lastBackup = (try? c.decodeIfPresent(Date.self, forKey: .lastBackup)) ?? nil
     }
 }
 
@@ -417,6 +463,7 @@ struct AppData: Codable {
     var history: [HistoryEvent] = []
     var rates = FXRates()
     var pinnedAccountIDs: [UUID] = []
+    var wishes: [Wish] = []
 
     init() {}
 
@@ -436,6 +483,7 @@ struct AppData: Codable {
         history = (try? c.decodeIfPresent([HistoryEvent].self, forKey: .history)) ?? []
         rates = (try? c.decodeIfPresent(FXRates.self, forKey: .rates)) ?? FXRates()
         pinnedAccountIDs = (try? c.decodeIfPresent([UUID].self, forKey: .pinnedAccountIDs)) ?? []
+        wishes = (try? c.decodeIfPresent([Wish].self, forKey: .wishes)) ?? []
     }
 }
 

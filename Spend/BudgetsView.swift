@@ -54,7 +54,7 @@ struct BudgetsView: View {
                 let left = b - spent
                 let tint = progress > 1 ? Palette.coral : progress > 0.85 ? Palette.amber : Palette.accent
                 // Ожидаемая доля бюджета к сегодняшнему дню.
-                let cal = Calendar.current
+                let cal = Cal.current
                 let dayOfMonth = Double(cal.component(.day, from: Date()))
                 let days = Double(cal.range(of: .day, in: .month, for: Date())?.count ?? 30)
                 let expected = dayOfMonth / days

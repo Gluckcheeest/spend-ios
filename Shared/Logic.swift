@@ -209,7 +209,7 @@ struct DayGroup: Identifiable, Hashable {
 
     /// Операции по дням, свежие сверху.
     static func make(_ txns: [Txn]) -> [DayGroup] {
-        let cal = Calendar.current
+        let cal = Cal.current
         return Dictionary(grouping: txns) { cal.startOfDay(for: $0.date) }
             .map { DayGroup(day: $0.key, items: $0.value.sorted { $0.date > $1.date }) }
             .sorted { $0.day > $1.day }
@@ -217,38 +217,86 @@ struct DayGroup: Identifiable, Hashable {
 }
 
 enum Period: String, CaseIterable, Identifiable, Hashable {
-    case week, month, year
+    case day, week, twoWeeks, month, last30, year, all, custom
     var id: String { rawValue }
     var title: String {
         switch self {
+        case .day: return String(localized: "День")
         case .week: return String(localized: "Неделя")
+        case .twoWeeks: return String(localized: "2 недели")
         case .month: return String(localized: "Месяц")
+        case .last30: return String(localized: "30 дней")
         case .year: return String(localized: "Год")
+        case .all: return String(localized: "Всё время")
+        case .custom: return String(localized: "Свой период")
         }
     }
-    var component: Calendar.Component {
+    /// Короткая подпись для сегмента.
+    var short: String {
         switch self {
-        case .week: return .weekOfYear
-        case .month: return .month
-        case .year: return .year
+        case .day: return String(localized: "День")
+        case .week: return String(localized: "Нед.")
+        case .twoWeeks: return String(localized: "2 нед.")
+        case .month: return String(localized: "Мес.")
+        case .last30: return String(localized: "30 дн.")
+        case .year: return String(localized: "Год")
+        case .all: return String(localized: "Всё")
+        case .custom: return String(localized: "Свой")
         }
     }
+    /// Можно ли листать стрелками.
+    var shiftable: Bool { self != .all && self != .custom }
 
     func interval(containing date: Date) -> DateInterval {
-        Calendar.current.dateInterval(of: component, for: date) ?? DateInterval(start: date, duration: 86_400)
+        let cal = Cal.current
+        switch self {
+        case .day: return cal.dateInterval(of: .day, for: date) ?? DateInterval(start: date, duration: 86_400)
+        case .week: return cal.dateInterval(of: .weekOfYear, for: date) ?? DateInterval(start: date, duration: 7 * 86_400)
+        case .twoWeeks:
+            let w = cal.dateInterval(of: .weekOfYear, for: date) ?? DateInterval(start: date, duration: 7 * 86_400)
+            return DateInterval(start: cal.date(byAdding: .day, value: -7, to: w.start) ?? w.start, end: w.end)
+        case .month: return cal.dateInterval(of: .month, for: date) ?? DateInterval(start: date, duration: 30 * 86_400)
+        case .last30:
+            let end = cal.date(byAdding: .day, value: 1, to: cal.startOfDay(for: date)) ?? date
+            return DateInterval(start: cal.date(byAdding: .day, value: -30, to: end) ?? date, end: end)
+        case .year: return cal.dateInterval(of: .year, for: date) ?? DateInterval(start: date, duration: 365 * 86_400)
+        case .all, .custom:
+            return DateInterval(start: Date(timeIntervalSince1970: 946_684_800), end: cal.date(byAdding: .year, value: 1, to: Date()) ?? Date())
+        }
     }
 
     func shift(_ date: Date, by n: Int) -> Date {
-        Calendar.current.date(byAdding: component, value: n, to: date) ?? date
+        let cal = Cal.current
+        switch self {
+        case .day: return cal.date(byAdding: .day, value: n, to: date) ?? date
+        case .week: return cal.date(byAdding: .weekOfYear, value: n, to: date) ?? date
+        case .twoWeeks: return cal.date(byAdding: .weekOfYear, value: 2 * n, to: date) ?? date
+        case .month: return cal.date(byAdding: .month, value: n, to: date) ?? date
+        case .last30: return cal.date(byAdding: .day, value: 30 * n, to: date) ?? date
+        case .year: return cal.date(byAdding: .year, value: n, to: date) ?? date
+        case .all, .custom: return date
+        }
+    }
+
+    /// Единица столбиков на графике.
+    var bucket: Calendar.Component {
+        switch self {
+        case .year, .all: return .month
+        case .day: return .hour
+        default: return .day
+        }
     }
 
     func label(_ date: Date) -> String {
         switch self {
-        case .week:
+        case .day: return DayFormat.label(date)
+        case .week, .twoWeeks, .last30:
             let i = interval(containing: date)
             return "\(DayFormat.dayMonth(i.start)) – \(DayFormat.dayMonth(i.end.addingTimeInterval(-1)))"
         case .month: return DayFormat.month(date)
-        case .year: return "\(Calendar.current.component(.year, from: date))"
+        case .year: return "\(Cal.current.component(.year, from: date))"
+        case .all: return String(localized: "Всё время")
+        case .custom: return String(localized: "Свой период")
         }
     }
 }
@@ -266,7 +314,7 @@ extension AppData {
     func earned(in interval: DateInterval) -> Double { total(.income, in: interval) }
 
     var thisMonth: DateInterval { Period.month.interval(containing: Date()) }
-    var today: DateInterval { Calendar.current.dateInterval(of: .day, for: Date()) ?? DateInterval(start: Date(), duration: 86_400) }
+    var today: DateInterval { Cal.current.dateInterval(of: .day, for: Date()) ?? DateInterval(start: Date(), duration: 86_400) }
 
     var spentToday: Double { spent(in: today) }
     var spentThisMonth: Double { spent(in: thisMonth) }
@@ -285,14 +333,14 @@ extension AppData {
     /// Траты по дням в интервале: день → сумма.
     func dailyExpenses(in interval: DateInterval) -> [Date: Double] {
         var d: [Date: Double] = [:]
-        let cal = Calendar.current
+        let cal = Cal.current
         for t in items(in: interval, kind: .expense) { d[cal.startOfDay(for: t.date), default: 0] += baseAmount(t) }
         return d
     }
 
     /// Последние 7 дней (включая сегодня): (день, сумма).
     var lastWeek: [DaySum] {
-        let cal = Calendar.current
+        let cal = Cal.current
         let today = cal.startOfDay(for: Date())
         let start = cal.date(byAdding: .day, value: -6, to: today) ?? today
         let daily = dailyExpenses(in: DateInterval(start: start, end: cal.date(byAdding: .day, value: 1, to: today) ?? today))
@@ -307,7 +355,7 @@ extension AppData {
     var budget: Double? { settings.monthlyBudget.flatMap { $0 > 0 ? $0 : nil } }
 
     var daysLeftInMonth: Int {
-        let cal = Calendar.current
+        let cal = Cal.current
         let end = thisMonth.end
         return max(1, cal.dateComponents([.day], from: cal.startOfDay(for: Date()), to: end).day ?? 1)
     }
@@ -348,7 +396,7 @@ extension AppData {
 
     /// Пятница 18:00 … воскресенье 23:59 текущей (или ближайшей) недели.
     var weekendInterval: DateInterval {
-        let cal = Calendar.current
+        let cal = Cal.current
         let now = Date()
         var comps = cal.dateComponents([.yearForWeekOfYear, .weekOfYear], from: now)
         comps.weekday = 6
@@ -364,7 +412,7 @@ extension AppData {
 
     /// Прогноз трат на конец месяца: потрачено + темп последних 7 дней × оставшиеся дни + предстоящие платежи.
     var forecast: (total: Double, usual: Double?, upcoming: Double) {
-        let cal = Calendar.current
+        let cal = Cal.current
         let spentNow = spentThisMonth
         let weekStart = cal.date(byAdding: .day, value: -7, to: Date()) ?? Date()
         let pace = spent(in: DateInterval(start: weekStart, end: Date())) / 7
@@ -414,7 +462,7 @@ extension AppData {
     }
 
     func insights(for month: Date) -> MonthInsights {
-        let cal = Calendar.current
+        let cal = Cal.current
         let interval = Period.month.interval(containing: month)
         let daily = dailyExpenses(in: interval)
         let lastDay = min(Date(), interval.end.addingTimeInterval(-1))
@@ -433,6 +481,98 @@ extension AppData {
                              daysCounted: counted)
     }
 
+    // MARK: Инсайты любого периода
+
+    struct UnusualCategory: Identifiable, Hashable {
+        var category: SpendCategory
+        var sum: Double
+        var usual: Double
+        var id: String { category.id }
+        var ratio: Double { usual > 0 ? sum / usual : 0 }
+    }
+
+    struct CumPoint: Identifiable, Hashable {
+        var day: Int
+        var value: Double
+        var series: String
+        var id: String { "\(series)-\(day)" }
+    }
+
+    struct PeriodInsights {
+        var spent: Double
+        var previous: Double
+        var averageDay: Double
+        var count: Int
+        var biggestExpense: Txn?
+        var biggestIncome: Txn?
+        var weekendShare: Double
+        var frequent: SpendCategory?
+        var frequentCount: Int
+        var unusual: [UnusualCategory]
+        var trend: Double? { previous > 0 ? (spent - previous) / previous : nil }
+    }
+
+    /// То же окно до текущего: для сравнения с прошлым периодом.
+    func previousInterval(_ i: DateInterval) -> DateInterval {
+        DateInterval(start: i.start.addingTimeInterval(-i.duration), end: i.start)
+    }
+
+    func periodInsights(_ interval: DateInterval) -> PeriodInsights {
+        let cal = Cal.current
+        let all = items(in: interval)
+        let exp = all.filter { $0.kind == .expense }
+        let spentNow = exp.reduce(0) { $0 + baseAmount($1) }
+        let prev = spent(in: previousInterval(interval))
+        let end = min(Date(), interval.end)
+        let days = max(1, (cal.dateComponents([.day], from: cal.startOfDay(for: interval.start), to: end).day ?? 0) + (end < interval.end ? 1 : 0))
+        let weekend = exp.filter { cal.isDateInWeekend($0.date) }.reduce(0) { $0 + baseAmount($1) }
+        let counts = Dictionary(grouping: exp) { topCategory($0.categoryID)?.id ?? "" }.mapValues(\.count)
+        let freq = counts.filter { !$0.key.isEmpty }.max { $0.value < $1.value }
+        // Необычные: категория в 1,5 раза выше среднего за три прошлых таких же окна.
+        var unusual: [UnusualCategory] = []
+        if interval.duration < 400 * 86_400 {
+            let nowBy = byCategory(.expense, in: interval)
+            var past: [String: Double] = [:]
+            var w = interval
+            for _ in 0..<3 {
+                w = previousInterval(w)
+                for c in byCategory(.expense, in: w) { past[c.category.id, default: 0] += c.sum / 3 }
+            }
+            unusual = nowBy.compactMap { c in
+                let u = past[c.category.id] ?? 0
+                return u > 5 && c.sum > u * 1.5 && c.sum - u > 10 ? UnusualCategory(category: c.category, sum: c.sum, usual: u) : nil
+            }
+            .sorted { $0.sum - $0.usual > $1.sum - $1.usual }
+        }
+        return PeriodInsights(
+            spent: spentNow, previous: prev, averageDay: spentNow / Double(days), count: all.count,
+            biggestExpense: exp.max { baseAmount($0) < baseAmount($1) },
+            biggestIncome: all.filter { $0.kind == .income }.max { baseAmount($0) < baseAmount($1) },
+            weekendShare: spentNow > 0 ? weekend / spentNow : 0,
+            frequent: freq.flatMap { category($0.key) }, frequentCount: freq?.value ?? 0,
+            unusual: Array(unusual.prefix(3)))
+    }
+
+    /// Накопительные траты по дням: этот месяц против прошлого.
+    func cumulative(month: Date) -> [CumPoint] {
+        let cal = Cal.current
+        let now = Period.month.interval(containing: month)
+        let before = Period.month.interval(containing: cal.date(byAdding: .month, value: -1, to: month) ?? month)
+        var out: [CumPoint] = []
+        for (iv, name, limitToToday) in [(before, "prev", false), (now, "now", true)] {
+            let daily = dailyExpenses(in: iv)
+            let count = cal.range(of: .day, in: .month, for: iv.start)?.count ?? 30
+            var acc = 0.0
+            for d in 1...count {
+                guard let date = cal.date(byAdding: .day, value: d - 1, to: iv.start) else { continue }
+                if limitToToday && date > Date() { break }
+                acc += daily[cal.startOfDay(for: date)] ?? 0
+                out.append(CumPoint(day: d, value: acc, series: name))
+            }
+        }
+        return out
+    }
+
     // MARK: Оценка финансов (0–10)
 
     struct Score {
@@ -449,7 +589,7 @@ extension AppData {
             let rate = (earned - spent) / earned
             points += max(-3, min(3, rate * 10))
         }
-        if let b = budget { points += spent <= b * Double(Calendar.current.component(.day, from: Date())) / 30 ? 1.5 : -1.5 }
+        if let b = budget { points += spent <= b * Double(Cal.current.component(.day, from: Date())) / 30 ? 1.5 : -1.5 }
         if !goals.isEmpty { points += 0.5 }
         if subscriptionsMonthly > 0, earned > 0, subscriptionsMonthly / earned > 0.15 { points -= 1 }
         let v = Int(max(0, min(10, points)).rounded())

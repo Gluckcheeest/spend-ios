@@ -206,7 +206,7 @@ struct HistoryView: View {
     var body: some View {
         let d = store.data
         let events = d.history.filter { filter == nil || $0.action == filter }.sorted { $0.date > $1.date }
-        let groups = Dictionary(grouping: events) { Calendar.current.startOfDay(for: $0.date) }
+        let groups = Dictionary(grouping: events) { Cal.current.startOfDay(for: $0.date) }
             .map { HistoryDay(day: $0.key, items: $0.value) }
             .sorted { $0.day > $1.day }
         ScrollView {
