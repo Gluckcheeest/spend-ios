@@ -82,6 +82,9 @@ struct RootView: View {
             }
         }
         .onAppear {
+            #if DEBUG
+            applyDebugFlags()
+            #endif
             if store.settings.lockWithFaceID { locked = true }
             store.postDue()
             if let p = PendingRoute.take() { open(p) }
@@ -143,7 +146,7 @@ struct RootView: View {
                 .presentationCornerRadius(36)
         case .hub(let page):
             HubSheet(initial: page) { r in route = r }
-                .presentationDetents([.medium, .large])
+                .presentationDetents(page == nil ? [.medium, .large] : [.large])
                 .presentationCornerRadius(36)
                 .presentationBackground(.ultraThinMaterial)
         case .detail(let id):
@@ -189,4 +192,25 @@ struct RootView: View {
         default: break
         }
     }
+
+    #if DEBUG
+    /// Снимки экрана в CI: `-demo -route hub:analytics`.
+    private func applyDebugFlags() {
+        if DebugFlags.demo { store.change { $0 = DemoData.make() } }
+        if DebugFlags.args.contains("-onboarding") { store.updateSettings { $0.onboardingDone = false } }
+        guard let r = DebugFlags.route else { return }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) {
+            switch r {
+            case "entry": route = .entry(EntryConfig())
+            case "entry-amount": route = .entry(EntryConfig(amount: 12.5, categoryID: "cafe.coffee", merchant: "Starbucks"))
+            case "scan": route = .scan
+            case "phrase": route = .phrase
+            case "detail": if let t = store.data.txns.max(by: { $0.date < $1.date }) { route = .detail(t.id) }
+            case "hub": route = .hub(nil)
+            default:
+                if r.hasPrefix("hub:"), let p = HubPage(rawValue: String(r.dropFirst(4))) { route = .hub(p) }
+            }
+        }
+    }
+    #endif
 }

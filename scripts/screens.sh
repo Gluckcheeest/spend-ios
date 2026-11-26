@@ -1,0 +1,66 @@
+#!/bin/bash
+# Снимки ключевых экранов на симуляторе с демо-данными. Результат — в папке shots/.
+set -euo pipefail
+
+UDID=$(xcrun simctl list devices available -j | python3 -c '
+import json,sys
+data=json.load(sys.stdin)["devices"]
+best=None
+for rt,devs in data.items():
+    if "iOS" not in rt: continue
+    ver=tuple(int(x) for x in rt.split("iOS-")[-1].split("-") if x.isdigit())
+    for d in devs:
+        n=d["name"]
+        if n.startswith("iPhone") and "Pro" in n and "Max" not in n:
+            key=(ver,n)
+            if best is None or key>best[0]: best=(key,d["udid"])
+print(best[1] if best else "")
+')
+[ -z "$UDID" ] && UDID=$(xcrun simctl list devices available | grep -m1 -oE "iPhone[^(]*\(([A-F0-9-]+)\)" | grep -oE "[A-F0-9-]{36}")
+echo "Simulator: $UDID"
+xcrun simctl boot "$UDID" || true
+xcrun simctl bootstatus "$UDID" -b
+
+xcodebuild -project Spend.xcodeproj -scheme Spend -sdk iphonesimulator -destination "id=$UDID" \
+  -derivedDataPath dd CODE_SIGNING_ALLOWED=NO build -quiet
+APP=$(find dd/Build/Products -maxdepth 2 -name "Spend.app" | head -1)
+xcrun simctl install "$UDID" "$APP"
+xcrun simctl status_bar "$UDID" override --time 9:41 --batteryState charged --batteryLevel 100 --cellularBars 4 --wifiBars 3 || true
+xcrun simctl ui "$UDID" appearance dark || true
+
+mkdir -p shots
+shot() {
+  local name=$1; shift
+  xcrun simctl terminate "$UDID" com.gluckcheeest.spend 2>/dev/null || true
+  xcrun simctl launch "$UDID" com.gluckcheeest.spend "$@" >/dev/null
+  sleep "${WAIT:-5}"
+  xcrun simctl io "$UDID" screenshot "shots/$name.png" >/dev/null
+  echo "✓ $name"
+}
+
+shot 01-onboarding -onboarding
+shot 02-home -demo
+shot 03-home-scrolled -demo -anchor bottom
+shot 04-entry -demo -route entry
+shot 05-entry-amount -demo -route entry-amount
+shot 06-hub -demo -route hub
+shot 07-transactions -demo -route hub:transactions
+shot 08-analytics -demo -route hub:analytics
+shot 09-analytics-bottom -demo -route hub:analytics -anchor bottom
+shot 10-budgets -demo -route hub:budgets
+shot 11-recurring -demo -route hub:recurring
+shot 12-goals -demo -route hub:goals
+shot 13-trackers -demo -route hub:trackers
+shot 14-accounts -demo -route hub:accounts
+shot 15-categories -demo -route hub:categories
+shot 16-settings -demo -route hub:settings
+shot 17-autoimport -demo -route hub:autoImport
+shot 18-siri -demo -route hub:siri
+shot 19-currency -demo -route hub:currency
+shot 20-detail -demo -route detail
+shot 21-phrase -demo -route phrase
+shot 22-scan -demo -route scan
+shot 23-history -demo -route hub:history
+shot 24-rules -demo -route hub:rules
+shot 25-templates -demo -route hub:templates
+ls -la shots

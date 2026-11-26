@@ -33,6 +33,7 @@ struct HomeView: View {
             }
             .padding(.horizontal, 16)
         }
+        .defaultScrollAnchor(DebugFlags.anchor)
         .scrollIndicators(.hidden)
         .onScrollGeometryChange(for: Bool.self) { geo in
             geo.contentOffset.y + geo.contentInsets.top > 300

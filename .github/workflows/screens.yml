@@ -1,0 +1,37 @@
+name: Screens
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: screens-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  screens:
+    runs-on: macos-15
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install XcodeGen
+        run: brew install xcodegen
+      - name: Generate Xcode project
+        run: xcodegen generate
+      - name: Take screenshots
+        run: ./scripts/screens.sh
+      - name: Publish to ci-screens branch
+        run: |
+          SRC_SHA=$(git rev-parse --short HEAD)
+          BRANCH="${GITHUB_REF_NAME}"
+          mkdir /tmp/pub && cp shots/*.png /tmp/pub/
+          cd /tmp/pub
+          git init -q -b ci-screens
+          git config user.name "spend-ci"
+          git config user.email "ci@users.noreply.github.com"
+          echo "Screens for $BRANCH @ $SRC_SHA" > README.md
+          git add -A && git commit -qm "Screens $BRANCH @ $SRC_SHA"
+          git push -qf "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" ci-screens

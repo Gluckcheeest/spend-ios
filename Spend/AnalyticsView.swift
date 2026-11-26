@@ -37,6 +37,7 @@ struct AnalyticsView: View {
             .animation(.snappy, value: period)
             .animation(.snappy, value: anchor)
         }
+        .defaultScrollAnchor(DebugFlags.anchor)
         .navigationTitle("Аналитика")
         .navigationBarTitleDisplayMode(.inline)
         .sensoryFeedback(.selection, trigger: anchor)

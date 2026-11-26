@@ -61,6 +61,7 @@ struct TransactionsView: View {
             .padding(.horizontal, 16)
             .padding(.bottom, 30)
         }
+        .defaultScrollAnchor(DebugFlags.anchor)
         .scrollDismissesKeyboard(.interactively)
         .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .automatic), prompt: "Поиск операций")
         .navigationTitle("Транзакции")

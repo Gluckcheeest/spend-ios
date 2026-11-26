@@ -24,6 +24,7 @@ struct BudgetsView: View {
             }
             .padding(.horizontal, 16).padding(.bottom, 30)
         }
+        .defaultScrollAnchor(DebugFlags.anchor)
         .navigationTitle("Бюджеты")
         .navigationBarTitleDisplayMode(.inline)
         .sheet(item: $editing) { e in LimitEditor(edit: e).environment(store).presentationDetents([.medium]) }
