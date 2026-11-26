@@ -20,8 +20,11 @@ struct TagsView: View {
         let d = store.data
         let year = Cal.current.dateInterval(of: .year, for: Date()) ?? d.thisMonth
         let stats: [(String, Int, Double)] = d.allTags.map { tag in
-            let list = d.items(in: year).filter { $0.tags.contains(tag) && $0.kind == .expense }
-            return (tag, list.count, list.reduce(0) { $0 + d.baseAmount($1) })
+            let all = d.items(in: year).filter { $0.tags.contains(tag) }
+            let exp = all.filter { $0.kind == .expense }
+            // Тег только на доходах (например, «бизнес») — показываем доход.
+            let list = exp.isEmpty ? all.filter { $0.kind == .income } : exp
+            return (tag, all.count, list.reduce(0) { $0 + d.baseAmount($1) })
         }.sorted { $0.2 > $1.2 }
         ScrollView {
             if stats.isEmpty {
@@ -85,7 +88,8 @@ struct TagDetailView: View {
         let d = store.data
         let list = d.txns.filter { $0.tags.contains(tag) }.sorted { $0.date > $1.date }
         let yearAgo = Cal.current.date(byAdding: .year, value: -1, to: Date()) ?? Date()
-        let lastYear = list.filter { $0.date >= yearAgo && $0.kind == .expense }
+        let recent = list.filter { $0.date >= yearAgo }
+        let lastYear = recent.contains { $0.kind == .expense } ? recent.filter { $0.kind == .expense } : recent.filter { $0.kind == .income }
         let total = lastYear.reduce(0) { $0 + d.baseAmount($1) }
         let color = d.tagColor(tag)
         ScrollView {
