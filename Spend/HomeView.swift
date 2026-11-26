@@ -61,6 +61,85 @@ struct HomeView: View {
         case .goal: if let goal = d.goals.first(where: { !$0.isReached }) ?? d.goals.first { goalCard(goal) }
         case .wishlist: wishlistCard(d)
         case .accounts: accountsCard(d)
+        case .credit: creditCard(d)
+        case .debts: debtsCard(d)
+        case .work: workCard(d)
+        }
+    }
+
+    // MARK: Кредитки, долги, работа
+
+    @ViewBuilder
+    private func creditCard(_ d: AppData) -> some View {
+        let cards = d.accounts.filter { $0.kind == .credit }
+        if !cards.isEmpty {
+            VStack(alignment: .leading, spacing: 12) {
+                Label(String(localized: "Кредитные карты"), systemImage: "creditcard.and.123").font(.headline)
+                ForEach(cards) { a in
+                    let bal = d.balance(of: a), lim = a.creditLimit ?? 0
+                    let used = max(0, -bal)
+                    VStack(alignment: .leading, spacing: 6) {
+                        HStack {
+                            Text(a.name).font(.subheadline.weight(.semibold))
+                            Spacer()
+                            Text(Money.format(used, a.currency)).font(.system(.subheadline, design: .rounded).weight(.bold)).moneyPrivacy(store.hide)
+                        }
+                        if lim > 0 {
+                            ProgressView(value: min(used, lim), total: lim).tint(used / lim > 0.8 ? Palette.coral : Palette.accent)
+                            Text(String(localized: "доступно \(Money.short(lim - used, a.currency))")).font(.caption2).foregroundStyle(Palette.muted).moneyPrivacy(store.hide)
+                        }
+                    }
+                }
+            }
+            .card()
+        }
+    }
+
+    @ViewBuilder
+    private func debtsCard(_ d: AppData) -> some View {
+        let open = d.debts.filter { !$0.closed }
+        if !open.isEmpty {
+            let toMe = open.filter { !$0.iOwe }.reduce(0) { $0 + d.convert($1.left, from: $1.currency, to: d.base) }
+            let mine = open.filter(\.iOwe).reduce(0) { $0 + d.convert($1.left, from: $1.currency, to: d.base) }
+            Button { route = .hub(.debts) } label: {
+                HStack(spacing: 12) {
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(String(localized: "Мне должны")).font(.caption).foregroundStyle(Palette.muted)
+                        Text(Money.format(toMe, d.base)).font(.system(.title3, design: .rounded).weight(.bold)).foregroundStyle(Palette.income).moneyPrivacy(store.hide)
+                    }
+                    Spacer()
+                    VStack(alignment: .trailing, spacing: 4) {
+                        Text(String(localized: "Я должен")).font(.caption).foregroundStyle(Palette.muted)
+                        Text(Money.format(mine, d.base)).font(.system(.title3, design: .rounded).weight(.bold)).foregroundStyle(Palette.coral).moneyPrivacy(store.hide)
+                    }
+                }
+                .card()
+            }
+            .buttonStyle(PressStyle())
+        }
+    }
+
+    @ViewBuilder
+    private func workCard(_ d: AppData) -> some View {
+        let month = d.thisMonth
+        let s = d.shifts.filter { month.contains($0.date) }
+        if !d.shifts.isEmpty {
+            let hours = s.reduce(0) { $0 + $1.hours }
+            let earned = s.reduce(0) { $0 + d.convert($1.earned, from: $1.currency, to: d.base) }
+            let unpaid = d.shifts.filter { !$0.paid }.reduce(0) { $0 + d.convert($1.earned, from: $1.currency, to: d.base) }
+            Button { route = .hub(.work) } label: {
+                HStack(spacing: 14) {
+                    Image(systemName: "clock.badge.checkmark.fill").font(.title2).foregroundStyle(Palette.amber)
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text(String(localized: "\(String(format: "%g", hours)) ч в этом месяце")).font(.headline)
+                        Text(String(localized: "Заработано \(Money.short(earned, d.base)) · ждёт оплаты \(Money.short(unpaid, d.base))")).font(.caption).foregroundStyle(Palette.muted).moneyPrivacy(store.hide)
+                    }
+                    Spacer()
+                    Image(systemName: "chevron.right").foregroundStyle(Palette.faint)
+                }
+                .card()
+            }
+            .buttonStyle(PressStyle())
         }
     }
 

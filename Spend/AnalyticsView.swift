@@ -578,8 +578,46 @@ struct AnalyticsView: View {
             }
             Text(String(localized: "Это оценка, а не обещание: уже потраченное + средний темп последних 7 дней на оставшиеся дни + запланированные платежи. Разовые крупные покупки её искажают."))
                 .font(.caption).foregroundStyle(Palette.faint)
+            yearAhead(d, usual: f.usual ?? f.total)
         }
         .card()
+    }
+
+    /// Прогноз на 12 месяцев: обычные траты + регулярные платежи каждого месяца; и на сколько хватит денег на счетах.
+    private func yearAhead(_ d: AppData, usual: Double) -> some View {
+        let cal = Cal.current
+        let regularMonthly = d.recurring.filter { $0.isActive && $0.kind == .expense }.reduce(0) { $0 + d.convert($1.amount, from: $1.currency, to: d.base) * $1.interval.perMonth }
+        let variable = max(0, usual - regularMonthly)
+        let months: [(Date, Double)] = (1...12).compactMap { i in
+            guard let m = cal.date(byAdding: .month, value: i, to: Date()), let iv = cal.dateInterval(of: .month, for: m) else { return nil }
+            let planned = d.upcomingPayments(until: iv.end).filter { $0.kind == .expense && iv.contains($0.nextDate) }
+                .reduce(0) { $0 + d.convert($1.amount, from: $1.currency, to: d.base) }
+            return (iv.start, variable + planned)
+        }
+        let total = months.reduce(0) { $0 + $1.1 }
+        let mx = max(1, months.map(\.1).max() ?? 1)
+        let runway = usual > 0 ? d.netWorth / usual : 0
+        return VStack(alignment: .leading, spacing: 8) {
+            Divider().opacity(0.3)
+            HStack {
+                Text(String(localized: "Следующие 12 месяцев")).font(.subheadline.weight(.semibold))
+                Spacer()
+                Text("≈ " + Money.short(total, d.base)).font(.subheadline.weight(.bold)).moneyPrivacy(store.hide)
+            }
+            HStack(alignment: .bottom, spacing: 5) {
+                ForEach(months, id: \.0) { m in
+                    VStack(spacing: 3) {
+                        Capsule().fill(Palette.violet.opacity(0.8)).frame(height: max(4, CGFloat(m.1 / mx) * 56))
+                        Text(m.0.formatted(.dateTime.month(.narrow))).font(.system(size: 9)).foregroundStyle(Palette.muted)
+                    }
+                    .frame(maxWidth: .infinity)
+                }
+            }
+            .frame(height: 72, alignment: .bottom)
+            if runway > 0 {
+                line(String(localized: "Денег на счетах хватит на"), String(localized: "\(String(format: "%.1f", runway)) мес."), tint: runway >= 3 ? Palette.income : Palette.amber)
+            }
+        }
     }
 
     private func line(_ title: String, _ value: String, tint: Color = .white) -> some View {

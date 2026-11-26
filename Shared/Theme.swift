@@ -52,7 +52,20 @@ enum Money {
     private static let knownSymbols: [String: String] = [
         "EUR": "€", "USD": "$", "GBP": "£", "UAH": "₴", "KZT": "₸", "RUB": "₽", "PLN": "zł", "RON": "lei",
         "JPY": "¥", "CNY": "¥", "TRY": "₺", "ILS": "₪", "INR": "₹", "KRW": "₩", "CHF": "CHF", "GEL": "₾",
+        "BTC": "₿", "ETH": "Ξ",
     ]
+
+    /// Свои символы валют (долгое нажатие на валюту в настройках).
+    static var customSymbols: [String: String] {
+        (UserDefaults(suiteName: SharedStore.appGroup)?.dictionary(forKey: "customSymbols") as? [String: String]) ?? [:]
+    }
+
+    static func setSymbol(_ symbol: String?, for code: String) {
+        var d = customSymbols
+        d[code] = (symbol?.isEmpty == false) ? symbol : nil
+        UserDefaults(suiteName: SharedStore.appGroup)?.set(d, forKey: "customSymbols")
+        lock.lock(); cache = [:]; lock.unlock()
+    }
 
     private static func formatter(_ code: String, fraction: Int) -> NumberFormatter {
         let key = "\(code)-\(fraction)"
@@ -64,6 +77,14 @@ enum Money {
         f.currencyCode = code
         // Некоторые локали показывают чужие валюты кодом («EUR») — подставляем привычный знак.
         if f.currencySymbol == code, let sym = knownSymbols[code] { f.currencySymbol = sym }
+        if let own = customSymbols[code] { f.currencySymbol = own }
+        // Крипта и металлы — до 6 знаков, иначе 0,000012 BTC превратится в ноль.
+        if FXRates.crypto.contains(code) && code != "USDT" {
+            f.minimumFractionDigits = 0
+            f.maximumFractionDigits = 6
+            cache[key] = f
+            return f
+        }
         f.minimumFractionDigits = fraction
         f.maximumFractionDigits = fraction
         cache[key] = f

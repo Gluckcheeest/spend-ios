@@ -184,6 +184,10 @@ extension AppData {
                     count += 1
                 }
                 recurring[i].nextDate = r.interval.next(after: r.nextDate)
+                if r.isInstallment {
+                    recurring[i].paidCount = (r.paidCount ?? 0) + 1
+                    if (recurring[i].paymentsLeft ?? 1) == 0 { recurring[i].isActive = false; break }
+                }
                 guardCounter += 1
             }
         }
@@ -498,7 +502,8 @@ extension AppData {
         for r in recurring where r.isActive {
             var d = r.nextDate
             var n = 0
-            while d < end && n < 60 {
+            let limit = r.paymentsLeft ?? 60
+            while d < end && n < min(60, limit) {
                 var copy = r
                 copy.nextDate = d
                 out.append(copy)

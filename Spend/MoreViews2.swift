@@ -98,6 +98,18 @@ struct MerchantsView: View {
         let list = query.isEmpty ? all : all.filter { $0.name.localizedCaseInsensitiveContains(query) }
         ScrollView {
             VStack(spacing: 12) {
+                let placed: [(String, Double, Double, UInt32)] = Dictionary(grouping: d.txns.filter { !$0.merchant.isEmpty && $0.latitude != nil && $0.longitude != nil }, by: \.merchant)
+                    .compactMap { k, v in v.last.map { (k, $0.latitude ?? 0, $0.longitude ?? 0, d.category($0.categoryID)?.colorHex ?? 0x60A5FA) } }
+                if !placed.isEmpty && query.isEmpty {
+                    Map {
+                        ForEach(placed, id: \.0) { p in
+                            Marker(p.0, systemImage: "storefront.fill", coordinate: CLLocationCoordinate2D(latitude: p.1, longitude: p.2)).tint(Color(hex: p.3))
+                        }
+                    }
+                    .mapStyle(.standard(pointsOfInterest: .excludingAll))
+                    .frame(height: 200)
+                    .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+                }
                 if all.isEmpty {
                     emptyState("storefront.fill", String(localized: "Пока нет магазинов"), String(localized: "Магазины появятся, когда у трат будет указан продавец: из Apple Pay, скана чека или вручную."))
                 }
@@ -227,6 +239,15 @@ struct TripsView: View {
         let pins = d.txns.filter { $0.tripID != nil && $0.latitude != nil && $0.longitude != nil }
         return VStack(alignment: .leading, spacing: 12) {
             Text(String(localized: "Год путешествий · \(String(year))")).font(.headline)
+            let countries = Set(d.trips.compactMap(\.country))
+            if !countries.isEmpty {
+                HStack(spacing: 6) {
+                    Text(countries.sorted().map(Countries.flag).joined(separator: " ")).lineLimit(1)
+                    Spacer()
+                    Text(String(localized: "\(countries.count) стран · \("\(max(1, Int((Double(countries.count) / 195 * 100).rounded())))%") мира"))
+                        .font(.caption.weight(.semibold)).foregroundStyle(Palette.accent)
+                }
+            }
             HStack(spacing: 10) {
                 yearCell("\(trips.count)", String(localized: "поездок"))
                 yearCell("\(days)", String(localized: "дней в пути"))
@@ -261,7 +282,7 @@ struct TripsView: View {
         let spent = d.spent(on: trip)
         return VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 12) {
-                Text(trip.emoji).font(.system(size: 34))
+                Text(trip.country.map(Countries.flag) ?? trip.emoji).font(.system(size: 34))
                 VStack(alignment: .leading, spacing: 2) {
                     HStack(spacing: 6) {
                         Text(trip.name).font(.headline).foregroundStyle(.white)
@@ -370,6 +391,7 @@ struct TripEditor: View {
     @State private var currency = "EUR"
     @State private var autoAssign = true
     @State private var saveLocation = false
+    @State private var country: String?
 
     private let emojis = ["✈️", "🏖️", "🏔️", "🚗", "🚆", "🏙️", "🎿", "⛺️", "🗺️", "🎡"]
 
@@ -391,6 +413,10 @@ struct TripEditor: View {
                     }
                     .scrollIndicators(.hidden)
                     TextField(String(localized: "Куда"), text: $name)
+                    Picker(String(localized: "Страна"), selection: $country) {
+                        Text(String(localized: "Не выбрана")).tag(String?.none)
+                        ForEach(Countries.all, id: \.self) { c in Text("\(Countries.flag(c)) \(Countries.name(c))").tag(Optional(c)) }
+                    }
                     DatePicker(String(localized: "С"), selection: $start, displayedComponents: .date)
                     DatePicker(String(localized: "По"), selection: $end, in: start..., displayedComponents: .date)
                 }
@@ -430,7 +456,7 @@ struct TripEditor: View {
             .onAppear {
                 currency = trip?.currency ?? d.base
                 guard let trip else { saveLocation = d.settings.saveLocation; return }
-                name = trip.name; emoji = trip.emoji; start = trip.start; end = trip.end
+                name = trip.name; emoji = trip.emoji; start = trip.start; end = trip.end; country = trip.country
                 budget = trip.budget; autoAssign = trip.autoAssign; saveLocation = d.settings.saveLocation
             }
         }
@@ -438,7 +464,7 @@ struct TripEditor: View {
 
     private func save() {
         let t = Trip(id: trip?.id ?? UUID(), name: name.trimmingCharacters(in: .whitespaces), emoji: emoji, start: start, end: end,
-                     budget: budget, currency: currency, autoAssign: autoAssign)
+                     budget: budget, currency: currency, autoAssign: autoAssign, country: country)
         store.change { d in
             if let i = d.trips.firstIndex(where: { $0.id == t.id }) { d.trips[i] = t } else { d.trips.append(t) }
             // Уже записанные траты в датах поездки тоже относим к ней.
@@ -541,6 +567,16 @@ struct DebtEditor: View {
     @State private var hasDue = false
     @State private var due = Date().addingTimeInterval(7 * 86_400)
     @State private var repay: Double?
+    @State private var adjust: Double?
+
+    private func applyAdjust(_ debt: Debt, _ sign: Double) {
+        guard let a = adjust, a > 0 else { return }
+        store.change { dd in
+            if let i = dd.debts.firstIndex(where: { $0.id == debt.id }) { dd.debts[i].amount = max(dd.debts[i].repaid, dd.debts[i].amount + sign * a) }
+        }
+        store.show(sign > 0 ? String(localized: "Долг увеличен") : String(localized: "Долг уменьшен"))
+        adjust = nil
+    }
 
     var body: some View {
         let d = store.data
@@ -578,6 +614,11 @@ struct DebtEditor: View {
                                 }
                                 dismiss()
                             }
+                        }
+                        HStack {
+                            AmountField(placeholder: String(localized: "Изменить сумму долга"), value: $adjust, currency: debt.currency)
+                            Button { applyAdjust(debt, +1) } label: { Image(systemName: "plus.circle.fill").font(.title3) }.buttonStyle(.plain).foregroundStyle(Palette.coral)
+                            Button { applyAdjust(debt, -1) } label: { Image(systemName: "minus.circle.fill").font(.title3) }.buttonStyle(.plain).foregroundStyle(Palette.income)
                         }
                         Button(String(localized: "Закрыть долг — вернули всё")) {
                             store.change { dd in
@@ -825,7 +866,26 @@ struct YearRecapView: View {
 
 // MARK: - Поход в магазин
 
-struct CartItem: Identifiable, Hashable {
+/// Прошлые походы в магазин — для «Повторить покупки».
+struct ShopTrip: Codable, Identifiable, Hashable {
+    var id = UUID()
+    var date: Date
+    var merchant: String
+    var items: [CartItem]
+    var total: Double { items.reduce(0) { $0 + $1.price * Double($1.qty) } }
+
+    static let key = "shopTrips"
+    static func all() -> [ShopTrip] {
+        guard let data = UserDefaults(suiteName: SharedStore.appGroup)?.data(forKey: key) else { return [] }
+        return (try? JSONDecoder().decode([ShopTrip].self, from: data)) ?? []
+    }
+    static func add(_ t: ShopTrip) {
+        let list = Array(([t] + all()).prefix(20))
+        if let data = try? JSONEncoder().encode(list) { UserDefaults(suiteName: SharedStore.appGroup)?.set(data, forKey: key) }
+    }
+}
+
+struct CartItem: Identifiable, Hashable, Codable {
     var id = UUID()
     var name: String
     var price: Double
@@ -841,6 +901,7 @@ struct ShoppingView: View {
     @State private var manualPrice: Double?
     @State private var manualName = ""
     @State private var merchant = ""
+    @State private var past: [ShopTrip] = ShopTrip.all()
 
     private var total: Double { items.reduce(0) { $0 + $1.price * Double($1.qty) } }
 
@@ -902,6 +963,28 @@ struct ShoppingView: View {
                     Text(String(localized: "Наведите камеру на ценник и нажмите на цену — товар попадёт в корзину. Сумма видна до кассы."))
                         .font(.subheadline).foregroundStyle(Palette.muted).padding(.horizontal, 4)
                 }
+                if !past.isEmpty {
+                    Text(String(localized: "Прошлые походы")).font(.headline).padding(.top, 6)
+                    ForEach(past.prefix(6)) { p in
+                        HStack(spacing: 12) {
+                            Image(systemName: "cart.fill").foregroundStyle(Palette.accent)
+                                .frame(width: 38, height: 38).background(Circle().fill(Palette.accent.opacity(0.14)))
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(p.merchant.isEmpty ? DayFormat.chip(p.date) : "\(p.merchant) · \(DayFormat.chip(p.date))").font(.subheadline.weight(.semibold))
+                                Text(p.items.map(\.name).joined(separator: ", ")).font(.caption).foregroundStyle(Palette.muted).lineLimit(1)
+                            }
+                            Spacer()
+                            VStack(alignment: .trailing, spacing: 4) {
+                                Text(Money.format(p.total, d.base)).font(.subheadline.weight(.semibold)).moneyPrivacy(store.hide)
+                                Button(String(localized: "Повторить")) {
+                                    withAnimation { items = p.items.map { CartItem(name: $0.name, price: $0.price, qty: $0.qty) }; merchant = p.merchant }
+                                }
+                                .font(.caption.weight(.bold)).foregroundStyle(Palette.accent)
+                            }
+                        }
+                        .card(padding: 12, radius: 18)
+                    }
+                }
             }
             .padding(.horizontal, 16).padding(.bottom, 30)
         }
@@ -938,6 +1021,7 @@ struct ShoppingView: View {
         t.note = items.map { $0.qty > 1 ? "\($0.name) ×\($0.qty)" : $0.name }.joined(separator: ", ")
         t.categoryID = (merchant.isEmpty ? nil : d.rule(for: merchant)?.categoryID ?? d.matchCategory(merchant)?.id) ?? "food"
         store.save(t, isNew: true)
+        ShopTrip.add(ShopTrip(date: Date(), merchant: merchant, items: items))
         store.updateSettings { $0.shoppingBudget = limit }
         store.show(String(localized: "Покупка записана"))
         items = []

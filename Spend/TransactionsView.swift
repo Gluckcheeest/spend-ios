@@ -40,7 +40,11 @@ struct TransactionsView: View {
                 && (categoryFilter == nil || t.categoryID == categoryFilter || d.topCategory(t.categoryID)?.id == categoryFilter)
                 && (accountFilter == nil || t.accountID == accountFilter || t.toAccountID == accountFilter)
                 && (tagFilter == nil || t.tags.contains(tagFilter ?? ""))
-                && (q.isEmpty || d.title(of: t).lowercased().contains(q) || t.note.lowercased().contains(q) || t.merchant.lowercased().contains(q))
+                && (q.isEmpty || d.title(of: t).lowercased().contains(q) || t.note.lowercased().contains(q) || t.merchant.lowercased().contains(q)
+                    || t.tags.contains { $0.lowercased().contains(q) } || (d.category(t.categoryID)?.name.lowercased().contains(q) ?? false)
+                    || (d.account(t.accountID)?.name.lowercased().contains(q) ?? false)
+                    || String(format: "%.2f", t.amount).replacingOccurrences(of: ".", with: ",").hasPrefix(q.replacingOccurrences(of: ".", with: ","))
+                    || String(format: "%.0f", t.amount) == q)
         }
     }
 
@@ -63,7 +67,13 @@ struct TransactionsView: View {
         }
         .defaultScrollAnchor(DebugFlags.anchor)
         .scrollDismissesKeyboard(.interactively)
-        .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .automatic), prompt: String(localized: "Поиск операций"))
+        .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .automatic), prompt: String(localized: "Сумма, магазин, категория, тег"))
+        .searchSuggestions {
+            if query.count < 2 {
+                let names = Array((d.txns.suffix(300).map(\.merchant).filter { !$0.isEmpty } + d.categories.filter { $0.parentID == nil }.map(\.name)).uniqued().prefix(8))
+                ForEach(names, id: \.self) { n in Label(n, systemImage: "magnifyingglass").searchCompletion(n) }
+            }
+        }
         .navigationTitle(String(localized: "Транзакции"))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {

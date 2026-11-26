@@ -193,6 +193,15 @@ struct CategoriesView: View {
                 } label: {
                     Label(String(localized: "Новая категория"), systemImage: "plus.circle.fill").foregroundStyle(Palette.accent)
                 }
+                let missing = DefaultData.categories.filter { c in !d.categories.contains { $0.id == c.id } && (c.parentID == nil || d.categories.contains { $0.id == c.parentID }) }
+                if !missing.isEmpty {
+                    Button {
+                        store.change { $0.categories.append(contentsOf: missing) }
+                        store.show(String(localized: "Добавлено категорий: \(missing.count)"))
+                    } label: {
+                        Label(String(localized: "Добавить стандартные категории · \(missing.count)"), systemImage: "square.stack.3d.down.right.fill").foregroundStyle(Palette.blue)
+                    }
+                }
             }
             .listRowBackground(Palette.card)
         }
@@ -234,6 +243,28 @@ struct CategoriesView: View {
 struct HistoryView: View {
     @Environment(SpendStore.self) private var store
     @State private var filter: HistoryEvent.Action?
+    @State private var confirmClear = false
+
+    private func activity(_ d: AppData) -> some View {
+        let cal = Cal.current
+        let today = cal.startOfDay(for: Date())
+        let counts = (0..<30).reversed().map { i -> Int in
+            let day = cal.date(byAdding: .day, value: -i, to: today) ?? today
+            return d.history.filter { cal.isDate($0.date, inSameDayAs: day) }.count
+        }
+        let mx = max(1, counts.max() ?? 1)
+        return VStack(alignment: .leading, spacing: 8) {
+            Text(String(localized: "Активность за 30 дней")).font(.caption.weight(.semibold)).foregroundStyle(Palette.muted)
+            HStack(alignment: .bottom, spacing: 3) {
+                ForEach(Array(counts.enumerated()), id: \.offset) { _, c in
+                    Capsule().fill(c == 0 ? Color.white.opacity(0.08) : Palette.violet)
+                        .frame(maxWidth: .infinity).frame(height: max(4, CGFloat(c) / CGFloat(mx) * 54))
+                }
+            }
+            .frame(height: 56, alignment: .bottom)
+        }
+        .card(padding: 14, radius: 20)
+    }
 
     var body: some View {
         let d = store.data
@@ -252,6 +283,7 @@ struct HistoryView: View {
                     }
                 }
                 .scrollIndicators(.hidden)
+                if !d.history.isEmpty { activity(d) }
                 if events.isEmpty {
                     EmptyState(symbol: "clock.arrow.circlepath", title: String(localized: "История пуста"), subtitle: String(localized: "Здесь появится каждое изменение: добавление, правка и удаление."))
                 }
@@ -282,6 +314,17 @@ struct HistoryView: View {
         }
         .navigationTitle(String(localized: "История"))
         .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            if !store.data.history.isEmpty {
+                ToolbarItem(placement: .primaryAction) {
+                    Button(role: .destructive) { confirmClear = true } label: { Image(systemName: "trash") }
+                        .accessibilityLabel(String(localized: "Очистить историю"))
+                }
+            }
+        }
+        .confirmationDialog(String(localized: "Очистить историю?"), isPresented: $confirmClear, titleVisibility: .visible) {
+            Button(String(localized: "Очистить историю"), role: .destructive) { store.change { $0.history = [] } }
+        } message: { Text(String(localized: "Операции не удалятся — только журнал изменений.")) }
     }
 }
 
@@ -418,6 +461,8 @@ struct CurrencyView: View {
     @State private var from = "EUR"
     @State private var to = "RON"
     @State private var query = ""
+    @State private var symbolFor: String?
+    @State private var symbolText = ""
 
     var body: some View {
         let d = store.data
@@ -487,6 +532,11 @@ struct CurrencyView: View {
         .navigationTitle(String(localized: "Валюта"))
         .navigationBarTitleDisplayMode(.inline)
         .searchable(text: $query, prompt: String(localized: "Поиск валюты"))
+        .alert(String(localized: "Свой символ"), isPresented: Binding(get: { symbolFor != nil }, set: { if !$0 { symbolFor = nil } })) {
+            TextField(String(localized: "Например, лей"), text: $symbolText)
+            Button(String(localized: "Сохранить")) { if let c = symbolFor { Money.setSymbol(symbolText.trimmingCharacters(in: .whitespaces), for: c) }; symbolFor = nil }
+            Button(String(localized: "Сбросить"), role: .destructive) { if let c = symbolFor { Money.setSymbol(nil, for: c) }; symbolFor = nil }
+        } message: { Text(String(localized: "Как показывать \(symbolFor ?? "") в суммах.")) }
         .onAppear {
             from = d.base
             to = d.accounts.map(\.currency).first { $0 != d.base } ?? (d.base == "EUR" ? "USD" : "EUR")
@@ -539,6 +589,10 @@ struct CurrencyView: View {
                 Image(systemName: store.settings.favoriteCurrencies.contains(c) ? "heart.fill" : "heart").foregroundStyle(Palette.coral)
             }
             .buttonStyle(.plain)
+        }
+        .contentShape(Rectangle())
+        .contextMenu {
+            Button { symbolText = Money.customSymbols[c] ?? ""; symbolFor = c } label: { Label(String(localized: "Свой символ"), systemImage: "character.cursor.ibeam") }
         }
     }
 }

@@ -14,10 +14,14 @@ final class VoiceInput {
     private let engine = AVAudioEngine()
     private var request: SFSpeechAudioBufferRecognitionRequest?
     private var task: SFSpeechRecognitionTask?
-    static let languages: [(id: String, title: String)] = [
-        ("ru-RU", "Русский"), ("en-US", "English"), ("es-ES", "Español"), ("fr-FR", "Français"),
-        ("uk-UA", "Українська"), ("kk-KZ", "Қазақша"), ("ro-RO", "Română"), ("de-DE", "Deutsch"), ("pl-PL", "Polski"),
-    ]
+    /// Все языки, которые распознаёт iPhone: родные — сверху, остальные по алфавиту.
+    static let languages: [(id: String, title: String)] = {
+        let top = ["ru-RU", "en-US", "es-ES", "fr-FR", "uk-UA", "kk-KZ", "ro-RO", "de-DE", "pl-PL"]
+        let all = SFSpeechRecognizer.supportedLocales().map(\.identifier).map { $0.replacingOccurrences(of: "_", with: "-") }
+        let name: (String) -> String = { id in (Locale.current.localizedString(forIdentifier: id) ?? id).capitalizedFirst }
+        let rest = Set(all).subtracting(top).sorted { name($0) < name($1) }
+        return (top.filter { all.isEmpty || all.contains($0) } + rest).map { ($0, name($0)) }
+    }()
     static var defaultLanguage: String { ["en": "en-US", "es": "es-ES", "fr": "fr-FR", "uk": "uk-UA", "kk": "kk-KZ", "ro": "ro-RO"][AppLocale.language] ?? "ru-RU" }
     private let recognizer = SFSpeechRecognizer(locale: Locale(identifier: Prefs.voiceLanguage ?? VoiceInput.defaultLanguage))
         ?? SFSpeechRecognizer()

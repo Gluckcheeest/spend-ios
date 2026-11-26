@@ -130,7 +130,7 @@ struct RecurringView: View {
                     Text(Money.signed(r.amount, r.currency, kind: r.kind)).font(.system(.body, design: .rounded).weight(.semibold))
                         .foregroundStyle(r.kind == .income ? Palette.income : .white)
                         .moneyPrivacy(store.hide)
-                    Text("/ \(r.interval.short)").font(.caption2).foregroundStyle(Palette.muted)
+                    Text(r.isInstallment ? String(localized: "\((r.paidCount ?? 0)) из \(r.installments ?? 0)") : "/ \(r.interval.short)").font(.caption2).foregroundStyle(r.isInstallment ? Palette.violet : Palette.muted)
                 }
             }
             .contentShape(Rectangle())
@@ -195,6 +195,15 @@ struct RecurringEditor: View {
                         ForEach(RepeatInterval.allCases) { i in Text(i.title).tag(i) }
                     }
                     DatePicker(String(localized: "Следующий платёж"), selection: $item.nextDate, displayedComponents: .date)
+                    Toggle(String(localized: "Рассрочка"), isOn: Binding(get: { item.isInstallment }, set: { item.installments = $0 ? 12 : nil; if !$0 { item.paidCount = nil } }))
+                    if item.isInstallment {
+                        Stepper(value: Binding(get: { item.installments ?? 12 }, set: { item.installments = $0 }), in: 2...120) {
+                            HStack { Text(String(localized: "Всего платежей")); Spacer(); Text("\(item.installments ?? 12)").foregroundStyle(Palette.muted) }
+                        }
+                        Stepper(value: Binding(get: { item.paidCount ?? 0 }, set: { item.paidCount = $0 }), in: 0...(max(0, (item.installments ?? 12) - 1))) {
+                            HStack { Text(String(localized: "Уже оплачено")); Spacer(); Text("\(item.paidCount ?? 0)").foregroundStyle(Palette.muted) }
+                        }
+                    }
                     Button { picking = true } label: {
                         HStack {
                             Text(String(localized: "Категория")).foregroundStyle(.white)

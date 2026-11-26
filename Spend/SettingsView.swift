@@ -13,6 +13,15 @@ struct SettingsView: View {
     @State private var showPro = false
     @State private var csvURL: URL?
     @State private var backupURL: URL?
+    @State private var pending: PendingImport?
+    @State private var exporting = false
+
+    struct PendingImport: Identifiable {
+        let id = UUID()
+        var txns: [Txn]
+        var duplicates: Int
+        var skipped: Int
+    }
 
     var body: some View {
         let d = store.data
@@ -59,6 +68,9 @@ struct SettingsView: View {
                 }
                 NavigationLink { HomeEditorView() } label: { row("square.grid.2x2.fill", Palette.accent, String(localized: "Карточки на главной")) }
                 NavigationLink { EntrySettingsView() } label: { row("keyboard", Palette.accent, String(localized: "Ввод операции"), value: nil) }
+                Button {
+                    if let u = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(u) }
+                } label: { row("globe", Palette.violet, String(localized: "Язык приложения"), value: Locale.current.localizedString(forLanguageCode: AppLocale.language)?.capitalizedFirst) }
                 NavigationLink { GeneralSettingsView() } label: { row("slider.horizontal.3", Palette.blue, String(localized: "Общие"), value: nil) }
                 AppIconPicker()
             } header: { Text(String(localized: "Вид")) } footer: {
@@ -89,9 +101,7 @@ struct SettingsView: View {
             .listRowBackground(Palette.card)
 
             Section {
-                if let csvURL {
-                    ShareLink(item: csvURL) { row("tablecells.fill", Palette.accent, String(localized: "Экспорт в CSV"), value: "\(d.txns.count)") }
-                }
+                Button { exporting = true } label: { row("tablecells.fill", Palette.accent, String(localized: "Экспорт в CSV"), value: "\(d.txns.count)") }
                 Button { importMode = .csv; importing = true } label: { row("square.and.arrow.down.fill", Palette.blue, String(localized: "Импорт из CSV")) }
                 if let backupURL {
                     ShareLink(item: backupURL) { row("externaldrive.fill", Palette.violet, String(localized: "Резервная копия")) }
@@ -138,6 +148,8 @@ struct SettingsView: View {
         .scrollContentBackground(.hidden)
         .navigationTitle(String(localized: "Настройки"))
         .navigationBarTitleDisplayMode(.inline)
+        .sheet(item: $pending) { p in ImportPreview(pending: p) { commitImport(p) }.environment(store) }
+        .sheet(isPresented: $exporting) { ExportOptionsView().environment(store) }
         .onAppear {
             csvURL = DataTransfer.exportCSV(d)
             backupURL = DataTransfer.exportBackup(d)
@@ -241,14 +253,19 @@ struct SettingsView: View {
             importMessage = parsed.txns.isEmpty ? String(localized: "Не нашёл операций. Нужны колонки с датой и суммой.") : String(localized: "Все операции из файла уже есть в Spend.")
             return
         }
+        pending = PendingImport(txns: fresh, duplicates: parsed.txns.count - fresh.count, skipped: parsed.skipped)
+    }
+
+    private func commitImport(_ p: PendingImport) {
+        let fresh = p.txns
         store.change { d in
             d.txns.append(contentsOf: fresh)
             d.log(.added, type: String(localized: "Импорт"), title: String(localized: "CSV: \(fresh.count) операций"), symbol: "square.and.arrow.down.fill", color: 0x60A5FA)
         }
-        let dup = parsed.txns.count - fresh.count
+        let dup = p.duplicates
         importMessage = String(localized: "Добавлено \(fresh.count) \(plural(fresh.count, String(localized: "операция"), String(localized: "операции"), String(localized: "операций"))).")
             + (dup > 0 ? String(localized: " Пропущено дубликатов: \(dup).") : "")
-            + (parsed.skipped > 0 ? String(localized: " Не распознано строк: \(parsed.skipped).") : "")
+            + (p.skipped > 0 ? String(localized: " Не распознано строк: \(p.skipped).") : "")
         csvURL = DataTransfer.exportCSV(store.data)
     }
 
@@ -368,5 +385,103 @@ struct AppIconPicker: View {
             }
         }
         .padding(.vertical, 6)
+    }
+}
+
+// MARK: - Предпросмотр импорта CSV
+
+struct ImportPreview: View {
+    @Environment(SpendStore.self) private var store
+    @Environment(\.dismiss) private var dismiss
+    let pending: SettingsView.PendingImport
+    var onImport: () -> Void
+
+    var body: some View {
+        let d = store.data
+        let total = pending.txns.filter { $0.kind == .expense }.reduce(0) { $0 + d.baseAmount($1) }
+        NavigationStack {
+            List {
+                Section {
+                    LabeledContent(String(localized: "Операций"), value: "\(pending.txns.count)")
+                    LabeledContent(String(localized: "Расходы"), value: Money.format(total, d.base))
+                    if pending.duplicates > 0 { LabeledContent(String(localized: "Уже есть в Spend"), value: "\(pending.duplicates)") }
+                    if pending.skipped > 0 { LabeledContent(String(localized: "Не распознано"), value: "\(pending.skipped)") }
+                }
+                Section(String(localized: "Первые строки")) {
+                    ForEach(pending.txns.prefix(25)) { t in
+                        HStack {
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(d.title(of: t)).lineLimit(1)
+                                Text(DayFormat.chip(t.date) + " · " + (d.category(t.categoryID)?.name ?? String(localized: "Без категории"))).font(.caption).foregroundStyle(Palette.muted)
+                            }
+                            Spacer()
+                            Text(Money.signed(t.amount, t.currency, kind: t.kind)).font(.subheadline.weight(.semibold))
+                        }
+                    }
+                }
+            }
+            .navigationTitle(String(localized: "Проверьте импорт"))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button(String(localized: "Отмена")) { dismiss() } }
+                ToolbarItem(placement: .confirmationAction) { Button(String(localized: "Импортировать")) { onImport(); dismiss() }.bold() }
+            }
+        }
+    }
+}
+
+// MARK: - Экспорт с выбором периода и счёта
+
+struct ExportOptionsView: View {
+    @Environment(SpendStore.self) private var store
+    @Environment(\.dismiss) private var dismiss
+    @State private var period = 0
+    @State private var account: UUID?
+    @State private var url: URL?
+
+    private func data() -> AppData {
+        var d = store.data
+        let cal = Cal.current
+        let start: Date? = {
+            switch period {
+            case 1: return d.thisMonth.start
+            case 2: return cal.date(byAdding: .month, value: -3, to: Date())
+            case 3: return cal.date(byAdding: .year, value: -1, to: Date())
+            default: return nil
+            }
+        }()
+        d.txns = d.txns.filter { t in (start.map { t.date >= $0 } ?? true) && (account == nil || t.accountID == account || t.toAccountID == account) }
+        return d
+    }
+
+    var body: some View {
+        let d = data()
+        NavigationStack {
+            List {
+                Section {
+                    Picker(String(localized: "Период"), selection: $period) {
+                        Text(String(localized: "Всё время")).tag(0)
+                        Text(String(localized: "Этот месяц")).tag(1)
+                        Text(String(localized: "3 месяца")).tag(2)
+                        Text(String(localized: "Год")).tag(3)
+                    }
+                    Picker(String(localized: "Счёт"), selection: $account) {
+                        Text(String(localized: "Все счета")).tag(UUID?.none)
+                        ForEach(store.data.accounts) { a in Text(a.name).tag(Optional(a.id)) }
+                    }
+                } footer: {
+                    Text(String(localized: "Записей: \(d.txns.count). В файл входят дата, тип, сумма, валюта, категория, счёт, заметка и теги."))
+                }
+                Section {
+                    if let url {
+                        ShareLink(item: url) { Label(String(localized: "Сохранить или отправить файл"), systemImage: "square.and.arrow.up") }
+                    }
+                }
+            }
+            .navigationTitle(String(localized: "Экспорт в CSV"))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar { ToolbarItem(placement: .confirmationAction) { Button(String(localized: "Готово")) { dismiss() } } }
+            .task(id: "\(period)-\(account?.uuidString ?? "")") { url = DataTransfer.exportCSV(data()) }
+        }
     }
 }

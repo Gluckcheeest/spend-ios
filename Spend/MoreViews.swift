@@ -1,4 +1,5 @@
 import SwiftUI
+import LinkPresentation
 import StoreKit
 import PhotosUI
 import Vision
@@ -8,7 +9,7 @@ import UserNotifications
 // MARK: - Карточки главного экрана
 
 enum HomeCard: String, CaseIterable, Identifiable {
-    case stats, metrics, streak, week, scoreUpcoming, subscriptions, recent, tracker, goal, wishlist, accounts
+    case stats, metrics, streak, week, scoreUpcoming, subscriptions, recent, tracker, goal, wishlist, accounts, credit, debts, work
     var id: String { rawValue }
 
     var title: String {
@@ -24,6 +25,9 @@ enum HomeCard: String, CaseIterable, Identifiable {
         case .goal: return String(localized: "Цель")
         case .wishlist: return String(localized: "Хотелки")
         case .accounts: return String(localized: "Счета")
+        case .credit: return String(localized: "Кредитные карты")
+        case .debts: return String(localized: "Долги")
+        case .work: return String(localized: "Работа и смены")
         }
     }
 
@@ -40,6 +44,9 @@ enum HomeCard: String, CaseIterable, Identifiable {
         case .goal: return "target"
         case .wishlist: return "gift.fill"
         case .accounts: return "building.columns.fill"
+        case .credit: return "creditcard.and.123"
+        case .debts: return "arrow.left.arrow.right.circle.fill"
+        case .work: return "clock.badge.checkmark.fill"
         }
     }
 
@@ -497,6 +504,7 @@ struct WishEditor: View {
     @State private var pick: PhotosPickerItem?
     @State private var working = false
     @State private var collection = ""
+    @State private var fetching = false
     @State private var shop = ""
     @State private var hasDate = false
     @State private var targetDate = Cal.current.date(byAdding: .month, value: 3, to: Date()) ?? Date()
@@ -532,6 +540,15 @@ struct WishEditor: View {
                         .labelsHidden().fixedSize()
                     }
                     TextField(String(localized: "Ссылка"), text: $link).keyboardType(.URL).textInputAutocapitalization(.never)
+                    if let u = URL(string: link.trimmingCharacters(in: .whitespaces)), u.scheme?.hasPrefix("http") == true {
+                        Button { fetchLink(u) } label: {
+                            HStack {
+                                Label(String(localized: "Подтянуть название и фото"), systemImage: "link.badge.plus")
+                                if fetching { Spacer(); ProgressView() }
+                            }
+                        }
+                        .disabled(fetching)
+                    }
                     TextField(String(localized: "Магазин"), text: $shop)
                 } footer: {
                     if let p = price, let h = d.workHours(p, currency) { Text(h) }
@@ -601,6 +618,27 @@ struct WishEditor: View {
                         image = WishImages.save(cut)
                     }
                     working = false
+                }
+            }
+        }
+    }
+
+    /// Название, магазин и картинка со страницы товара.
+    private func fetchLink(_ url: URL) {
+        fetching = true
+        if shop.isEmpty, let host = url.host { shop = host.replacingOccurrences(of: "www.", with: "") }
+        LPMetadataProvider().startFetchingMetadata(for: url) { meta, _ in
+            let title = meta?.title
+            let provider = meta?.imageProvider
+            DispatchQueue.main.async {
+                if let title, name.isEmpty { name = String(title.prefix(80)) }
+                guard let provider, provider.canLoadObject(ofClass: UIImage.self) else { fetching = false; return }
+                provider.loadObject(ofClass: UIImage.self) { obj, _ in
+                    let img = obj as? UIImage
+                    DispatchQueue.main.async {
+                        if let img, image == nil { image = WishImages.save(img) }
+                        fetching = false
+                    }
                 }
             }
         }

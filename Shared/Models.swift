@@ -171,6 +171,8 @@ struct Trip: Codable, Identifiable, Hashable {
     var currency: String
     /// Пока поездка идёт, новые траты сами попадают в неё.
     var autoAssign: Bool = true
+    /// Страна (код ISO, например ES).
+    var country: String? = nil
 
     var isActive: Bool { (Cal.current.startOfDay(for: start)...Cal.current.startOfDay(for: end).addingTimeInterval(86_399)).contains(Date()) }
 }
@@ -285,6 +287,11 @@ struct RecurringPayment: Codable, Identifiable, Hashable {
     /// Записывать трату автоматически в день платежа.
     var autoRecord = true
     var colorHex: UInt32 = 0x818CF8
+    /// Рассрочка: сколько платежей всего и сколько уже прошло.
+    var installments: Int? = nil
+    var paidCount: Int? = nil
+    var isInstallment: Bool { (installments ?? 0) > 0 }
+    var paymentsLeft: Int? { installments.map { max(0, $0 - (paidCount ?? 0)) } }
 }
 
 // MARK: - Цели накоплений
@@ -611,10 +618,18 @@ struct FXRates: Codable, Hashable {
         "VND": 28_000, "TWD": 35, "KHR": 4_400, "LAK": 23_500, "MMK": 2_300, "MOP": 8.8, "CLP": 1_030, "COP": 4_500,
         "PEN": 4.1, "ARS": 1_250, "UYU": 45, "PYG": 8_500, "BOB": 7.5, "DOP": 66, "CRC": 550, "GTQ": 8.4, "JMD": 170,
         "TTD": 7.4, "IRR": 46_000, "IQD": 1_420, "AFN": 76, "XCD": 2.95, "FJD": 2.45, "MVR": 16.8,
+        "AOA": 1_000, "AWG": 1.96, "BBD": 2.18, "BIF": 3_200, "BMD": 1.09, "BND": 1.45, "BSD": 1.09, "BTN": 91, "BWP": 14.8,
+        "BZD": 2.2, "CDF": 3_100, "CVE": 110.3, "DJF": 194, "ERN": 16.4, "GIP": 0.85, "GMD": 76, "GNF": 9_400, "GYD": 228,
+        "HNL": 27, "HTG": 143, "KMF": 491, "KYD": 0.91, "LRD": 210, "LSL": 19.8, "LYD": 5.3, "MGA": 5_000, "MRU": 43.5,
+        "MWK": 1_890, "MZN": 69.6, "NAD": 19.8, "NIO": 40, "PGK": 4.3, "RWF": 1_500, "SBD": 9.1, "SDG": 650, "SLE": 24.6,
+        "SOS": 620, "SRD": 38, "SSP": 1_500, "STN": 24.5, "SZL": 19.8, "TOP": 2.55, "VES": 45, "VUV": 129, "WST": 2.95,
+        "XPF": 119.3, "YER": 272, "ZMW": 29, "ZWL": 350, "CUP": 26, "SYP": 14_000, "ANG": 1.95, "HRK": 7.53, "GGP": 0.85,
+        // Металлы: унция золота и серебра (курс к евро примерный).
+        "XAU": 0.00045, "XAG": 0.036,
         // Крипта — примерный курс, не обновляется.
         "BTC": 0.0000115, "ETH": 0.00033, "USDT": 1.09,
     ]
-    static let crypto: Set<String> = ["BTC", "ETH", "USDT"]
+    static let crypto: Set<String> = ["BTC", "ETH", "USDT", "XAU", "XAG"]
 
     func convert(_ amount: Double, from: String, to: String) -> Double {
         if from == to { return amount }
@@ -648,7 +663,11 @@ struct WorkShift: Codable, Identifiable, Hashable {
     var currency: String
     var note: String = ""
     var paid: Bool = false
-    var earned: Double { hours * rate }
+    /// Работа (если их несколько) и перерыв без оплаты.
+    var job: String? = nil
+    var breakMinutes: Double? = nil
+    var paidHours: Double { max(0, hours - (breakMinutes ?? 0) / 60) }
+    var earned: Double { paidHours * rate }
 }
 
 enum AssetKind: String, Codable, CaseIterable, Identifiable, Hashable {
@@ -806,6 +825,41 @@ enum DefaultData {
         cat("in.gift", String(localized: "Подарки"), "gift.fill", 0xF472B6, kind: .income, 3),
         cat("in.refund", String(localized: "Возвраты"), "arrow.uturn.backward.circle.fill", 0xFBBF24, kind: .income, 4),
         cat("in.other", String(localized: "Другое"), "plus.circle.fill", 0x94A3B8, kind: .income, 5),
+        // Расширенный набор подкатегорий
+        cat("food.snacks", String(localized: "Снеки и сладкое"), "popcorn.fill", 0x4ADE80, parent: "food", 2),
+        cat("transport.train", String(localized: "Поезда"), "tram.fill", 0x60A5FA, parent: "transport", 4),
+        cat("transport.flights", String(localized: "Авиабилеты"), "airplane.departure", 0x60A5FA, parent: "transport", 5),
+        cat("transport.bike", String(localized: "Велосипед и самокат"), "bicycle", 0x60A5FA, parent: "transport", 6),
+        cat("transport.service", String(localized: "Автосервис"), "wrench.and.screwdriver.fill", 0x60A5FA, parent: "transport", 7),
+        cat("home.furniture", String(localized: "Мебель"), "sofa.fill", 0xA78BFA, parent: "home", 3),
+        cat("home.cleaning", String(localized: "Уборка"), "bubbles.and.sparkles.fill", 0xA78BFA, parent: "home", 4),
+        cat("home.services", String(localized: "Услуги"), "hammer.fill", 0xA78BFA, parent: "home", 5),
+        cat("home.insurance", String(localized: "Страховка жилья"), "checkmark.shield.fill", 0xA78BFA, parent: "home", 6),
+        cat("bills.tv", String(localized: "ТВ"), "tv.fill", 0xF472B6, parent: "bills", 2),
+        cat("bills.software", String(localized: "Софт и облако"), "icloud.fill", 0xF472B6, parent: "bills", 3),
+        cat("bills.music", String(localized: "Музыка"), "music.note", 0xF472B6, parent: "bills", 4),
+        cat("shopping.homegarden", String(localized: "Дом и сад"), "leaf.fill", 0xFBBF24, parent: "shopping", 2),
+        cat("shopping.books", String(localized: "Книги"), "book.fill", 0xFBBF24, parent: "shopping", 3),
+        cat("health.dentist", String(localized: "Стоматология"), "mouth.fill", 0xFB7185, parent: "health", 3),
+        cat("health.doctor", String(localized: "Врачи"), "stethoscope", 0xFB7185, parent: "health", 4),
+        cat("fun.games", String(localized: "Игры"), "gamecontroller.fill", 0xE879F9, parent: "fun", 0),
+        cat("fun.events", String(localized: "Кино и концерты"), "ticket.fill", 0xE879F9, parent: "fun", 1),
+        cat("fun.hobby", String(localized: "Хобби"), "paintpalette.fill", 0xE879F9, parent: "fun", 2),
+        cat("travel.hotel", String(localized: "Жильё в поездке"), "bed.double.fill", 0x22D3EE, parent: "travel", 0),
+        cat("travel.tours", String(localized: "Экскурсии"), "map.fill", 0x22D3EE, parent: "travel", 1),
+        cat("edu.courses", String(localized: "Курсы"), "book.closed.fill", 0x818CF8, parent: "edu", 0),
+        cat("kids.nanny", String(localized: "Няня"), "figure.2.and.child.holdinghands", 0x38BDF8, parent: "kids", 0),
+        cat("kids.school", String(localized: "Школа и кружки"), "backpack.fill", 0x38BDF8, parent: "kids", 1),
+        cat("kids.toys", String(localized: "Игрушки"), "teddybear.fill", 0x38BDF8, parent: "kids", 2),
+        cat("fees.tax", String(localized: "Налоги"), "building.columns.fill", 0x94A3B8, parent: "fees", 0),
+        cat("fees.bank", String(localized: "Комиссии банка"), "creditcard.fill", 0x94A3B8, parent: "fees", 1),
+        cat("fees.insurance", String(localized: "Страхование"), "umbrella.fill", 0x94A3B8, parent: "fees", 2),
+        cat("charity", String(localized: "Благотворительность"), "hand.raised.fill", 0x4ADE80, 13),
+        cat("in.bonus", String(localized: "Бонусы"), "star.fill", 0xFBBF24, kind: .income, 6),
+        cat("in.invest", String(localized: "Инвестиции"), "chart.line.uptrend.xyaxis", 0x34D399, kind: .income, 7),
+        cat("in.sale", String(localized: "Продажа вещей"), "tag.fill", 0x60A5FA, kind: .income, 8),
+        cat("in.payouts", String(localized: "Выплаты и пособия"), "building.columns.fill", 0xA78BFA, kind: .income, 9),
+        cat("in.cashback", String(localized: "Кэшбэк"), "arrow.triangle.2.circlepath", 0x22D3EE, kind: .income, 10),
     ]
 
     static func accounts(currency: String) -> [Account] {

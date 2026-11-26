@@ -155,8 +155,12 @@ enum DemoData {
         // Поездка месяц назад с тратами на карте.
         let tripStart = cal.startOfDay(for: cal.date(byAdding: .day, value: -40, to: Date()) ?? Date())
         let bcn = Trip(name: "Barcelona", emoji: "🏖️", start: tripStart, end: cal.date(byAdding: .day, value: 4, to: tripStart) ?? tripStart,
-                        budget: 900, currency: "EUR", autoAssign: false)
-        d.trips = [bcn]
+                        budget: 900, currency: "EUR", autoAssign: false, country: "ES")
+        let past = [
+            Trip(name: "Lisboa", emoji: "🌊", start: cal.date(byAdding: .month, value: -5, to: now) ?? now, end: cal.date(byAdding: .day, value: -148, to: now) ?? now, currency: "EUR", autoAssign: false, country: "PT"),
+            Trip(name: "Istanbul", emoji: "🕌", start: cal.date(byAdding: .month, value: -8, to: now) ?? now, end: cal.date(byAdding: .day, value: -236, to: now) ?? now, currency: "TRY", autoAssign: false, country: "TR"),
+        ]
+        d.trips = [bcn] + past
         let spots: [(String, String, Double, Double, Double, Int)] = [
             ("Sagrada Família", "fun", 33, 41.4036, 2.1744, 0), ("La Boqueria", "food", 27.4, 41.3817, 2.1716, 0),
             ("Can Paixano", "cafe.bar", 18.5, 41.3816, 2.1838, 1), ("Park Güell", "fun", 13.5, 41.4145, 2.1527, 1),

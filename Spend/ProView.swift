@@ -154,6 +154,31 @@ struct ProView: View {
         ("target", String(localized: "Цели")), ("chart.pie.fill", String(localized: "Бюджеты")), ("faceid", String(localized: "Face ID")),
     ]
 
+    /// Сколько уже занято в бесплатной версии.
+    private var usage: some View {
+        let d = SharedStore.load()
+        let rows: [(String, Int, FreeLimits.Kind)] = [
+            (String(localized: "Счета"), d.accounts.count, .accounts), (String(localized: "Цели"), d.goals.count, .goals),
+            (String(localized: "Регулярные платежи"), d.recurring.count, .recurring), (String(localized: "Шаблоны"), d.templates.count, .templates),
+            (String(localized: "Хотелки"), d.wishes.count, .wishes), (String(localized: "Трекеры"), d.trackers.count, .trackers),
+        ]
+        return VStack(alignment: .leading, spacing: 12) {
+            Text(String(localized: "Бесплатная версия")).font(.headline)
+            ForEach(rows, id: \.0) { r in
+                let lim = FreeLimits.limit(r.2)
+                VStack(alignment: .leading, spacing: 4) {
+                    HStack {
+                        Text(r.0).font(.subheadline)
+                        Spacer()
+                        Text("\(min(r.1, lim)) / \(lim)").font(.subheadline.monospacedDigit()).foregroundStyle(r.1 >= lim ? Palette.amber : Palette.muted)
+                    }
+                    ProgressView(value: Double(min(r.1, lim)), total: Double(lim)).tint(r.1 >= lim ? Palette.amber : Palette.accent)
+                }
+            }
+        }
+        .card()
+    }
+
     var body: some View {
         ZStack {
             Palette.bg.ignoresSafeArea()
@@ -196,6 +221,7 @@ struct ProView: View {
                     }
                     .card()
 
+                    if !pro.isPro { usage }
                     if !pro.isPro { plans }
                     if pro.activeProductID == ProStore.monthlyID {
                         Button(String(localized: "Управлять подпиской")) { manage = true }

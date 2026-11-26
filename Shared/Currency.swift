@@ -6,6 +6,8 @@ enum Currencies {
         case "BTC": return "Bitcoin"
         case "ETH": return "Ethereum"
         case "USDT": return "Tether"
+        case "XAU": return String(localized: "Золото, унция")
+        case "XAG": return String(localized: "Серебро, унция")
         default: return AppLocale.locale.localizedString(forCurrencyCode: code)?.capitalizedFirst ?? code
         }
     }
@@ -16,6 +18,8 @@ enum Currencies {
     static func flag(_ code: String) -> String {
         let special: [String: String] = ["EUR": "🇪🇺", "USD": "🇺🇸", "GBP": "🇬🇧", "CHF": "🇨🇭"]
         if let f = special[code] { return f }
+        if code == "XAU" { return "🥇" }
+        if code == "XAG" { return "🥈" }
         if FXRates.crypto.contains(code) { return "🪙" }
         if code.hasPrefix("X") { return "💱" }
         let region = String(code.prefix(2))
@@ -56,5 +60,22 @@ enum FXService {
         let (data, response) = try await URLSession.shared.data(for: req)
         guard (response as? HTTPURLResponse)?.statusCode == 200 else { throw URLError(.badServerResponse) }
         return try JSONDecoder().decode(Response.self, from: data).rates
+    }
+}
+
+enum Countries {
+    /// Все страны мира (коды ISO), по названию.
+    static var all: [String] {
+        Locale.Region.isoRegions.map(\.identifier).filter { $0.count == 2 && Int($0) == nil }
+            .sorted { name($0) < name($1) }
+    }
+    static func name(_ code: String) -> String { AppLocale.locale.localizedString(forRegionCode: code) ?? code }
+    static func flag(_ code: String) -> String {
+        var s = ""
+        for u in code.uppercased().unicodeScalars {
+            guard let scalar = UnicodeScalar(127_397 + u.value) else { return "🏳️" }
+            s.unicodeScalars.append(scalar)
+        }
+        return s
     }
 }

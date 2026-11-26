@@ -110,9 +110,16 @@ struct WorkView: View {
     @Environment(SpendStore.self) private var store
     @State private var adding = false
     @State private var editing: WorkShift?
+    @State private var job: String?
 
     var body: some View {
-        let d = store.data
+        let all = store.data
+        let jobs = all.shifts.compactMap(\.job).filter { !$0.isEmpty }.uniqued()
+        let d: AppData = {
+            var x = all
+            if let job { x.shifts = x.shifts.filter { $0.job == job } }
+            return x
+        }()
         let month = d.thisMonth
         let inMonth = d.shifts.filter { month.contains($0.date) }
         let hours = inMonth.reduce(0) { $0 + $1.hours }
@@ -121,6 +128,15 @@ struct WorkView: View {
         let byMonth = Dictionary(grouping: d.shifts) { Cal.current.dateInterval(of: .month, for: $0.date)?.start ?? $0.date }
         ScrollView {
             VStack(alignment: .leading, spacing: 14) {
+                if !jobs.isEmpty {
+                    ScrollView(.horizontal) {
+                        HStack(spacing: 8) {
+                            Button { job = nil } label: { Chip(title: String(localized: "Все работы"), active: job == nil) }.buttonStyle(.plain)
+                            ForEach(jobs, id: \.self) { j in Button { job = j } label: { Chip(title: j, symbol: "briefcase.fill", active: job == j, tint: Palette.amber) }.buttonStyle(.plain) }
+                        }
+                    }
+                    .scrollIndicators(.hidden)
+                }
                 HStack(spacing: 10) {
                     stat(String(localized: "Часов в месяце"), String(format: "%.1f", hours).replacingOccurrences(of: ".0", with: ""), Palette.amber)
                     stat(String(localized: "Заработано"), Money.short(earned, d.base), Palette.income)
@@ -155,8 +171,9 @@ struct WorkView: View {
             }
             .frame(width: 42)
             VStack(alignment: .leading, spacing: 2) {
-                Text(String(localized: "\(String(format: "%g", s.hours)) ч × \(Money.format(s.rate, s.currency))")).font(.subheadline.weight(.semibold))
-                if !s.note.isEmpty { Text(s.note).font(.caption).foregroundStyle(Palette.muted) }
+                Text(String(localized: "\(String(format: "%g", s.paidHours)) ч × \(Money.format(s.rate, s.currency))")).font(.subheadline.weight(.semibold))
+                let sub = [s.job ?? "", s.note, (s.breakMinutes ?? 0) > 0 ? String(localized: "перерыв \(Int(s.breakMinutes ?? 0)) мин") : ""].filter { !$0.isEmpty }.joined(separator: " · ")
+                if !sub.isEmpty { Text(sub).font(.caption).foregroundStyle(Palette.muted) }
             }
             Spacer()
             VStack(alignment: .trailing, spacing: 2) {
@@ -197,8 +214,12 @@ struct ShiftEditor: View {
                     AmountField(placeholder: String(localized: "Ставка в час"), value: $rate, currency: s.currency)
                     CurrencyMenu(code: $s.currency)
                     TextField(String(localized: "Заметка, например объект"), text: $s.note)
+                    TextField(String(localized: "Работа (если их несколько)"), text: Binding(get: { s.job ?? "" }, set: { s.job = $0.isEmpty ? nil : $0 }))
+                    Stepper(value: Binding(get: { s.breakMinutes ?? 0 }, set: { s.breakMinutes = $0 > 0 ? $0 : nil }), in: 0...240, step: 15) {
+                        HStack { Text(String(localized: "Перерыв")); Spacer(); Text(String(localized: "\(Int(s.breakMinutes ?? 0)) мин")).foregroundStyle(Palette.muted) }
+                    }
                 } footer: {
-                    Text(String(localized: "За смену: \(Money.format(s.hours * (rate ?? 0), s.currency))"))
+                    Text(String(localized: "За смену: \(Money.format(s.paidHours * (rate ?? 0), s.currency))"))
                 }
                 Section {
                     Toggle(String(localized: "Оплачено"), isOn: $s.paid)
@@ -270,6 +291,31 @@ struct BusinessView: View {
             } footer: {
                 Text(String(localized: "За \(DayFormat.monthName(Date())). Отложите на налог \(Money.format(tax, d.base)) — прибыль после налога \(Money.format(income - expense - tax, d.base))."))
             }
+            Section {
+                let cal = Cal.current
+                let year = cal.component(.year, from: Date())
+                let months: [Double] = (1...12).map { m in
+                    guard let start = cal.date(from: DateComponents(year: year, month: m, day: 1)), let i = cal.dateInterval(of: .month, for: start) else { return 0 }
+                    return d.items(in: i, kind: .income).filter { t in t.tags.contains { $0.lowercased() == b.tag.lowercased() } || b.clients.contains { c in !c.isEmpty && t.merchant.localizedCaseInsensitiveContains(c) } }.reduce(0) { $0 + d.baseAmount($1) }
+                }
+                let mx = max(1, months.max() ?? 1)
+                VStack(alignment: .leading, spacing: 8) {
+                    Text(String(localized: "Доход по месяцам · \(String(year))")).font(.caption.weight(.semibold)).foregroundStyle(Palette.muted)
+                    HStack(alignment: .bottom, spacing: 6) {
+                        ForEach(0..<12, id: \.self) { i in
+                            VStack(spacing: 4) {
+                                Capsule().fill(months[i] > 0 ? Palette.income : Color.white.opacity(0.08)).frame(height: max(4, CGFloat(months[i] / mx) * 60))
+                                Text(cal.veryShortMonthSymbols[i]).font(.system(size: 9)).foregroundStyle(Palette.muted)
+                            }
+                            .frame(maxWidth: .infinity)
+                        }
+                    }
+                    .frame(height: 78, alignment: .bottom)
+                    Text(String(localized: "За год: \(Money.format(months.reduce(0, +), d.base))")).font(.caption).foregroundStyle(Palette.muted).moneyPrivacy(store.hide)
+                }
+                .padding(.vertical, 4)
+            }
+            .listRowBackground(Palette.card)
             Section {
                 HStack {
                     Text(String(localized: "Налог в процентах"))
@@ -479,14 +525,16 @@ struct PaymentsCalendarView: View {
     @Environment(SpendStore.self) private var store
     @State private var month = Date()
     @State private var selected = Cal.current.startOfDay(for: Date())
+    @State private var filter = 0
 
     /// Плановые платежи месяца: день → список.
     private func planned(_ d: AppData, in m: DateInterval) -> [Date: [RecurringPayment]] {
         var out: [Date: [RecurringPayment]] = [:]
-        for r in d.recurring where r.isActive {
+        for r in d.recurring where r.isActive && (filter == 0 || (filter == 1 && !r.isInstallment && r.kind == .expense) || (filter == 2 && r.isInstallment) || (filter == 3 && r.kind == .income)) {
             var date = r.nextDate
             var guardCount = 0
-            while date < m.end && guardCount < 400 {
+            let left = r.paymentsLeft ?? 400
+            while date < m.end && guardCount < min(400, left) {
                 if date >= m.start && date >= Cal.current.startOfDay(for: Date()) { out[Cal.current.startOfDay(for: date), default: []].append(r) }
                 date = r.interval.next(after: date)
                 guardCount += 1
@@ -507,6 +555,13 @@ struct PaymentsCalendarView: View {
         let planTotal = plan.values.flatMap { $0 }.filter { $0.kind == .expense }.reduce(0) { $0 + d.convert($1.amount, from: $1.currency, to: d.base) }
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
+                Picker("", selection: $filter) {
+                    Text(String(localized: "Все")).tag(0)
+                    Text(String(localized: "Расходы")).tag(1)
+                    Text(String(localized: "Рассрочки")).tag(2)
+                    Text(String(localized: "Доходы")).tag(3)
+                }
+                .pickerStyle(.segmented)
                 HStack {
                     GlassButton(symbol: "chevron.left", size: 38) { month = cal.date(byAdding: .month, value: -1, to: month) ?? month }
                     Spacer()
