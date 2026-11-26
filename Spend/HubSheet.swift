@@ -4,7 +4,7 @@ import SwiftUI
 enum HubPage: String, Hashable, CaseIterable, Identifiable {
     case transactions, analytics, budgets, recurring, goals, trackers, accounts, categories,
          history, templates, rules, autoImport, siri, settings, currency, wishlist, reminders, general, homeEditor,
-         shopping, trips, debts, merchants, bankImport, yearRecap, family
+         shopping, trips, debts, merchants, bankImport, yearRecap, family, entrySettings
     var id: String { rawValue }
 
     var title: String {
@@ -35,6 +35,7 @@ enum HubPage: String, Hashable, CaseIterable, Identifiable {
         case .bankImport: return String(localized: "SMS банка")
         case .yearRecap: return String(localized: "Итоги года")
         case .family: return String(localized: "Семья")
+        case .entrySettings: return String(localized: "Ввод операции")
         }
     }
 
@@ -66,6 +67,7 @@ enum HubPage: String, Hashable, CaseIterable, Identifiable {
         case .bankImport: return "message.fill"
         case .yearRecap: return "sparkles.rectangle.stack.fill"
         case .family: return "person.2.fill"
+        case .entrySettings: return "keyboard"
         }
     }
 
@@ -97,6 +99,7 @@ enum HubPage: String, Hashable, CaseIterable, Identifiable {
         case .bankImport: return Color(hex: 0x4ADE80)
         case .yearRecap: return Color(hex: 0xF472B6)
         case .family: return Palette.violet
+        case .entrySettings: return Palette.accent
         }
     }
 
@@ -128,6 +131,7 @@ enum HubPage: String, Hashable, CaseIterable, Identifiable {
         case .bankImport: BankImportView()
         case .yearRecap: YearRecapView()
         case .family: FamilyView()
+        case .entrySettings: EntrySettingsView()
         }
     }
 }

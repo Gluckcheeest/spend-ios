@@ -143,6 +143,7 @@ struct NoteSheet: View {
     @Binding var note: String
     @Binding var merchant: String
     @FocusState private var focus: Bool
+    @StateObject private var finder = PlaceFinder()
 
     var body: some View {
         let sorted = store.data.txns.sorted { $0.date > $1.date }
@@ -156,6 +157,12 @@ struct NoteSheet: View {
                 } header: { Text(String(localized: "Заметка")) }
                 Section {
                     TextField(String(localized: "Магазин, кафе, сайт…"), text: $merchant)
+                    Button { finder.find { merchant = $0 } } label: {
+                        HStack {
+                            Label(String(localized: "Текущее местоположение"), systemImage: "location.fill")
+                            if finder.busy { Spacer(); ProgressView() }
+                        }
+                    }
                     if !recentPlaces.isEmpty { chips(recentPlaces) { merchant = $0 } }
                 } header: { Text(String(localized: "Где")) } footer: {
                     Text(String(localized: "По названию продавца Spend запомнит категорию и подставит её в следующий раз."))

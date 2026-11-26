@@ -58,6 +58,7 @@ struct SettingsView: View {
                     row("eye.slash.fill", Palette.muted, String(localized: "Скрывать суммы"))
                 }
                 NavigationLink { HomeEditorView() } label: { row("square.grid.2x2.fill", Palette.accent, String(localized: "Карточки на главной")) }
+                NavigationLink { EntrySettingsView() } label: { row("keyboard", Palette.accent, String(localized: "Ввод операции"), value: nil) }
                 NavigationLink { GeneralSettingsView() } label: { row("slider.horizontal.3", Palette.blue, String(localized: "Общие"), value: nil) }
                 AppIconPicker()
             } header: { Text(String(localized: "Вид")) } footer: {

@@ -487,6 +487,9 @@ struct DebtEditor: View {
     @Environment(SpendStore.self) private var store
     @Environment(\.dismiss) private var dismiss
     let debt: Debt?
+    var presetAmount: Double? = nil
+    var presetCurrency: String? = nil
+    var presetNote: String = ""
     @State private var person = ""
     @State private var iOwe = false
     @State private var amount: Double?
@@ -563,7 +566,8 @@ struct DebtEditor: View {
                 }
             }
             .onAppear {
-                currency = debt?.currency ?? d.base
+                currency = debt?.currency ?? presetCurrency ?? d.base
+                if debt == nil { amount = presetAmount; note = presetNote }
                 guard let debt else { return }
                 person = debt.person; iOwe = debt.iOwe; amount = debt.amount; note = debt.note
                 if let x = debt.due { hasDue = true; due = x }

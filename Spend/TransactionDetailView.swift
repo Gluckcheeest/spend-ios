@@ -47,7 +47,14 @@ struct TransactionDetailView: View {
                 .frame(maxWidth: .infinity)
                 .background(RadialGradient(colors: [tint.opacity(0.25), .clear], center: .top, startRadius: 0, endRadius: 260))
 
+                if let img = ReceiptPhotos.image(t.photo) {
+                    Image(uiImage: img).resizable().scaledToFill()
+                        .frame(maxWidth: .infinity).frame(height: 200).clipped()
+                        .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+                        .padding(.horizontal)
+                }
                 VStack(spacing: 0) {
+                    if t.excluded == true { row("minus.circle", String(localized: "Статистика"), String(localized: "Не учитывается")) }
                     if !t.merchant.isEmpty { row("mappin.circle.fill", String(localized: "Где"), t.merchant) }
                     if !t.note.isEmpty { row("text.alignleft", String(localized: "Заметка"), t.note) }
                     if !t.tags.isEmpty {

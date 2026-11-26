@@ -81,6 +81,7 @@ full() {
   shot 41-recap -demo -route hub:yearRecap
   shot 42-family -demo -route hub:family
   shot 43-flow -demo -route hub:analytics -anchor bottom
+  shot 44-entry-settings -demo -route hub:entrySettings
 }
 
 short() {

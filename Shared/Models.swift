@@ -128,6 +128,10 @@ struct Txn: Codable, Identifiable, Hashable {
     var toAccountID: UUID? = nil
     /// Для перевода между валютами — сколько пришло на счёт назначения (в его валюте).
     var toAmount: Double? = nil
+    /// Фото чека (файл в общей папке приложения).
+    var photo: String? = nil
+    /// Не учитывать в аналитике и бюджетах (баланс счёта меняется).
+    var excluded: Bool? = nil
     var categoryID: String? = nil
     var note: String = ""
     var merchant: String = ""
@@ -201,7 +205,7 @@ struct FamilyTxn: Codable, Identifiable, Hashable {
 // MARK: - Повторяющиеся платежи и подписки
 
 enum RepeatInterval: String, Codable, CaseIterable, Identifiable, Hashable {
-    case weekly, monthly, quarterly, yearly
+    case weekly, monthly, quarterly, yearly, daily, biweekly, bimonthly
     var id: String { rawValue }
 
     var title: String {
@@ -210,6 +214,9 @@ enum RepeatInterval: String, Codable, CaseIterable, Identifiable, Hashable {
         case .monthly: return String(localized: "Каждый месяц")
         case .quarterly: return String(localized: "Раз в 3 месяца")
         case .yearly: return String(localized: "Каждый год")
+        case .daily: return String(localized: "Каждый день")
+        case .biweekly: return String(localized: "Раз в 2 недели")
+        case .bimonthly: return String(localized: "Раз в 2 месяца")
         }
     }
 
@@ -219,6 +226,9 @@ enum RepeatInterval: String, Codable, CaseIterable, Identifiable, Hashable {
         case .monthly: return String(localized: "мес")
         case .quarterly: return String(localized: "квартал")
         case .yearly: return String(localized: "год")
+        case .daily: return String(localized: "день")
+        case .biweekly: return String(localized: "2 нед")
+        case .bimonthly: return String(localized: "2 мес")
         }
     }
 
@@ -229,6 +239,9 @@ enum RepeatInterval: String, Codable, CaseIterable, Identifiable, Hashable {
         case .monthly: return cal.date(byAdding: .month, value: 1, to: date) ?? date
         case .quarterly: return cal.date(byAdding: .month, value: 3, to: date) ?? date
         case .yearly: return cal.date(byAdding: .year, value: 1, to: date) ?? date
+        case .daily: return cal.date(byAdding: .day, value: 1, to: date) ?? date
+        case .biweekly: return cal.date(byAdding: .day, value: 14, to: date) ?? date
+        case .bimonthly: return cal.date(byAdding: .month, value: 2, to: date) ?? date
         }
     }
 
@@ -239,6 +252,9 @@ enum RepeatInterval: String, Codable, CaseIterable, Identifiable, Hashable {
         case .monthly: return 1
         case .quarterly: return 1.0 / 3.0
         case .yearly: return 1.0 / 12.0
+        case .daily: return 365.0 / 12.0
+        case .biweekly: return 26.0 / 12.0
+        case .bimonthly: return 0.5
         }
     }
 }
@@ -456,6 +472,11 @@ struct AppSettings: Codable, Hashable {
     var lastBackup: Date? = nil
     var saveLocation = false
     var shoppingBudget: Double? = nil
+    /// Чипы над клавиатурой, которые пользователь скрыл.
+    var entryHidden: [String] = []
+    /// Записывать кнопкой, без смахивания.
+    var quickAdd = false
+    var squareKeys = false
 
     init() {}
 
@@ -491,6 +512,9 @@ struct AppSettings: Codable, Hashable {
         saveLocation = v(.saveLocation, false)
         shoppingBudget = try? c.decodeIfPresent(Double.self, forKey: .shoppingBudget)
         lastBackup = (try? c.decodeIfPresent(Date.self, forKey: .lastBackup)) ?? nil
+        entryHidden = v(.entryHidden, [])
+        quickAdd = v(.quickAdd, false)
+        squareKeys = v(.squareKeys, false)
     }
 }
 

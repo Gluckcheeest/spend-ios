@@ -306,7 +306,7 @@ enum Period: String, CaseIterable, Identifiable, Hashable {
 
 extension AppData {
     func items(in interval: DateInterval, kind: TxKind? = nil) -> [Txn] {
-        txns.filter { interval.contains($0.date) && $0.date < interval.end && (kind == nil || $0.kind == kind) }
+        txns.filter { interval.contains($0.date) && $0.date < interval.end && (kind == nil || $0.kind == kind) && $0.excluded != true }
     }
 
     func total(_ kind: TxKind, in interval: DateInterval) -> Double {

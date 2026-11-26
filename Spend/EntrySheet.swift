@@ -1,4 +1,5 @@
 import SwiftUI
+import PhotosUI
 
 /// Экран ввода: калькулятор с клавишей «Категория», лента опций и свайп для подтверждения.
 struct EntrySheet: View {
@@ -26,13 +27,18 @@ struct EntrySheet: View {
     @State private var toAmountText = ""
 
     @State private var sheet: SubSheet?
+    @State private var repeatEvery: RepeatInterval?
+    @State private var photo: String?
+    @State private var photoPick: PhotosPickerItem?
+    @State private var excluded = false
+    @State private var split: [SplitShare] = []
     @State private var keyTick = 0
     @State private var errorTick = 0
     @State private var saved = false
     @State private var ready = false
 
     private enum SubSheet: String, Identifiable {
-        case category, toAccount, note, tags, date
+        case category, toAccount, note, tags, date, split, debt
         var id: String { rawValue }
     }
 
@@ -67,9 +73,19 @@ struct EntrySheet: View {
                 accountPicker(d)
                 optionsStrip(d)
                 keypad(d)
-                SwipeToConfirm(title: isEditing ? String(localized: "Сдвиньте, чтобы сохранить") : String(localized: "Сдвиньте, чтобы записать"),
-                               tint: tint, enabled: canSave) { save() }
-                    .id(canSave)
+                if store.settings.quickAdd {
+                    Button { save() } label: {
+                        Text(isEditing ? String(localized: "Сохранить") : String(localized: "Записать"))
+                            .font(.headline).foregroundStyle(.black)
+                            .frame(maxWidth: .infinity).frame(height: 60)
+                            .background(Capsule().fill(tint.opacity(canSave ? 1 : 0.35)))
+                    }
+                    .disabled(!canSave)
+                } else {
+                    SwipeToConfirm(title: isEditing ? String(localized: "Сдвиньте, чтобы сохранить") : String(localized: "Сдвиньте, чтобы записать"),
+                                   tint: tint, enabled: canSave) { save() }
+                        .id(canSave)
+                }
             }
             .padding(.horizontal, 18)
             .padding(.bottom, 8)
@@ -107,6 +123,8 @@ struct EntrySheet: View {
             merchant = t.merchant
             tags = t.tags
             date = t.date
+            photo = t.photo
+            excluded = t.excluded == true
         } else {
             kind = config.kind
             if let a = config.amount { expr = Calc.string(a) }
@@ -264,6 +282,9 @@ struct EntrySheet: View {
                     ForEach(TxKind.allCases) { k in
                         Button { withAnimation { setKind(k) } } label: { Label(k.title, systemImage: k.symbol) }
                     }
+                    if !isEditing {
+                        Button { sheet = .debt } label: { Label(String(localized: "Долг"), systemImage: "arrow.left.arrow.right.circle") }
+                    }
                 } label: {
                     Chip(title: kind.title, symbol: kind.symbol, active: true, tint: tint)
                 }
@@ -280,8 +301,10 @@ struct EntrySheet: View {
                     Chip(title: noteTitle, symbol: "text.alignleft", active: !note.isEmpty || !merchant.isEmpty, tint: Color.white.opacity(0.85))
                 }
 
+                if show("tags") {
                 Button { sheet = .tags } label: {
                     Chip(title: tags.isEmpty ? String(localized: "Теги") : tags.map { "#\($0)" }.joined(separator: " "), symbol: "tag", active: !tags.isEmpty, tint: Palette.blue)
+                }
                 }
 
                 if d.family.enabled && kind != .transfer {
@@ -307,12 +330,53 @@ struct EntrySheet: View {
                     Chip(title: DayFormat.chip(date) + (Cal.current.isDateInToday(date) ? "" : ", " + DayFormat.time(date)), symbol: "calendar",
                          active: !Cal.current.isDateInToday(date), tint: Palette.amber)
                 }
+
+                if kind != .transfer && !isEditing && show("repeat") {
+                    Menu {
+                        Button(String(localized: "Не повторяется")) { repeatEvery = nil }
+                        ForEach([RepeatInterval.daily, .weekly, .biweekly, .monthly, .bimonthly, .quarterly, .yearly]) { i in
+                            Button(i.title) { repeatEvery = i }
+                        }
+                    } label: {
+                        Chip(title: repeatEvery?.title ?? String(localized: "Повтор"), symbol: "repeat", active: repeatEvery != nil, tint: Palette.violet)
+                    }
+                }
+
+                if show("photo") {
+                    PhotosPicker(selection: $photoPick, matching: .images) {
+                        Chip(title: photo == nil ? String(localized: "Фото") : String(localized: "Фото ✓"), symbol: "photo", active: photo != nil, tint: Palette.blue)
+                    }
+                }
+
+                if kind == .expense && !isEditing && show("split") {
+                    Button { sheet = .split } label: {
+                        Chip(title: split.isEmpty ? String(localized: "Разделить") : String(localized: "Разделено · \(split.count + 1)"),
+                             symbol: "person.2.wave.2", active: !split.isEmpty, tint: Palette.coral)
+                    }
+                }
+
+                if kind != .transfer && show("exclude") {
+                    Button { excluded.toggle() } label: {
+                        Chip(title: String(localized: "Исключить"), symbol: excluded ? "minus.circle.fill" : "minus.circle", active: excluded, tint: Color.gray)
+                    }
+                    .accessibilityHint(String(localized: "Не учитывать в аналитике и бюджетах"))
+                }
             }
             .padding(.horizontal, 2)
         }
         .scrollIndicators(.hidden)
         .buttonStyle(PressStyle())
+        .onChange(of: photoPick) { _, item in
+            guard let item else { return }
+            Task {
+                if let data = try? await item.loadTransferable(type: Data.self), let ui = UIImage(data: data) {
+                    photo = ReceiptPhotos.save(ui)
+                }
+            }
+        }
     }
+
+    private func show(_ id: String) -> Bool { !store.settings.entryHidden.contains(id) }
 
     private var noteTitle: String {
         if !merchant.isEmpty { return merchant }
@@ -353,7 +417,7 @@ struct EntrySheet: View {
             .foregroundStyle(color)
             .frame(maxWidth: .infinity)
             .frame(height: 64)
-            .background(RoundedRectangle(cornerRadius: 20, style: .continuous).fill(Color.white.opacity(0.08)))
+            .background(RoundedRectangle(cornerRadius: store.settings.squareKeys ? 10 : 20, style: .continuous).fill(Color.white.opacity(0.08)))
         }
         .buttonStyle(KeyStyle())
         .simultaneousGesture(LongPressGesture(minimumDuration: 0.5).onEnded { _ in if k == "⌫" { press("C") } })
@@ -425,6 +489,12 @@ struct EntrySheet: View {
         case .date:
             DateSheet(date: $date)
                 .presentationDetents([.large])
+        case .split:
+            SplitSheet(total: value, currency: currency, shares: $split)
+                .presentationDetents([.large])
+        case .debt:
+            DebtEditor(debt: nil, presetAmount: value > 0 ? value : nil, presetCurrency: currency, presetNote: note)
+                .onDisappear { if store.data.debts.contains(where: { Date().timeIntervalSince($0.date) < 5 }) { dismiss() } }
         }
     }
 
@@ -457,8 +527,25 @@ struct EntrySheet: View {
         t.merchant = merchant.trimmingCharacters(in: .whitespacesAndNewlines)
         t.tags = tags
         t.date = date
+        t.photo = photo
+        t.excluded = excluded ? true : nil
         if !isEditing { t.source = config.source }
         store.save(t, isNew: !isEditing)
+        if let every = repeatEvery, !isEditing {
+            let r = RecurringPayment(name: t.merchant.isEmpty ? (d.category(cat)?.name ?? kind.title) : t.merchant, kind: kind, amount: value,
+                                     currency: currency, categoryID: cat, accountID: accountID, interval: every,
+                                     nextDate: every.next(after: date), isSubscription: false, autoRecord: true,
+                                     colorHex: d.category(cat)?.colorHex ?? 0x818CF8)
+            store.change { $0.recurring.append(r) }
+        }
+        if !split.isEmpty, !isEditing {
+            let title = t.merchant.isEmpty ? (d.category(cat)?.name ?? "") : t.merchant
+            store.change { data in
+                for s in split where !s.name.trimmingCharacters(in: .whitespaces).isEmpty && s.amount > 0 {
+                    data.debts.append(Debt(person: s.name, iOwe: false, amount: s.amount, currency: currency, note: title, date: Date()))
+                }
+            }
+        }
         withAnimation(.spring(duration: 0.35)) { saved = true }
         let name = d.category(cat)?.name ?? kind.title
         store.show(isEditing ? String(localized: "Сохранено") : String(localized: "Записано · \(name) · \(Money.format(value, currency))"))
