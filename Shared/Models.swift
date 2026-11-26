@@ -55,6 +55,9 @@ enum TxSource: String, Codable, CaseIterable, Hashable {
         case .importCSV: return "square.and.arrow.down.fill"
         case .recurring: return "arrow.triangle.2.circlepath"
         case .template: return "bookmark.fill"
+        case .bank: return "message.fill"
+        case .shopping: return "cart.fill"
+        case .family: return "person.2.fill"
         }
     }
 
