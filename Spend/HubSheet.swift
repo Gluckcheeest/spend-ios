@@ -217,7 +217,7 @@ struct HubSheet: View {
                     .foregroundStyle(tint)
                     .frame(width: 58, height: 58)
                     .background(Circle().fill(tint.opacity(0.16)))
-                Text(title).font(.caption.weight(.semibold)).foregroundStyle(.white.opacity(0.8)).lineLimit(1)
+                Text(title).font(.caption.weight(.semibold)).foregroundStyle(.white.opacity(0.8)).lineLimit(1).minimumScaleFactor(0.65)
             }
             .frame(maxWidth: .infinity)
         }

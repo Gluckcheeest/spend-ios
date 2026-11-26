@@ -158,14 +158,21 @@ struct EntrySheet: View {
                     .lineLimit(1).minimumScaleFactor(0.5)
             }
             HStack(alignment: .firstTextBaseline, spacing: 6) {
+                if Money.symbolFirst(currency) {
+                    Text(Money.symbol(currency))
+                        .font(.system(size: 30, weight: .bold, design: .rounded))
+                        .foregroundStyle(Palette.muted)
+                }
                 Text(Calc.hasOperator(expr) ? Calc.pretty(Calc.string(value)) : (expr.isEmpty ? "0" : Calc.pretty(expr)))
                     .font(.system(size: 76, weight: .bold, design: .rounded))
                     .foregroundStyle(expr.isEmpty ? Palette.faint : .white)
                     .contentTransition(.numericText())
                     .animation(.snappy(duration: 0.2), value: expr)
-                Text(Money.symbol(currency))
-                    .font(.system(size: 30, weight: .bold, design: .rounded))
-                    .foregroundStyle(Palette.muted)
+                if !Money.symbolFirst(currency) {
+                    Text(Money.symbol(currency))
+                        .font(.system(size: 30, weight: .bold, design: .rounded))
+                        .foregroundStyle(Palette.muted)
+                }
             }
             .lineLimit(1)
             .minimumScaleFactor(0.4)
@@ -274,7 +281,7 @@ struct EntrySheet: View {
             GridRow { key("1"); key("2"); key("3"); key("±", label: "+/−") }
             GridRow {
                 key("0")
-                key(".", label: ",")
+                key(".", label: AppLocale.decimalSeparator)
                 categoryKey(d).gridCellColumns(2)
             }
         }
@@ -498,7 +505,7 @@ enum Calc {
                 whole = String(whole.dropLast(3))
             }
             out += whole + grouped
-            if parts.count > 1 { out += "," + parts[1] }
+            if parts.count > 1 { out += AppLocale.decimalSeparator + parts[1] }
             number = ""
         }
         for ch in s {

@@ -81,6 +81,12 @@ enum Money {
         }
     }
 
+    /// Символ валюты перед числом («€12»), как принято в языке интерфейса.
+    static func symbolFirst(_ code: String) -> Bool {
+        let f = formatter(code, fraction: 0)
+        return !(f.positivePrefix ?? "").trimmingCharacters(in: .whitespaces).isEmpty
+    }
+
     static func symbol(_ code: String) -> String {
         let s = formatter(code, fraction: 0).currencySymbol ?? code
         return s.isEmpty ? code : s

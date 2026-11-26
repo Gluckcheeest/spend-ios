@@ -114,7 +114,13 @@ struct BigAmount: View {
 
     var body: some View {
         let p = Money.parts(value)
+        let first = Money.symbolFirst(currency)
         HStack(alignment: .firstTextBaseline, spacing: 2) {
+            if first {
+                Text(Money.symbol(currency))
+                    .font(.system(size: size * 0.6, weight: .bold, design: .rounded))
+                    .foregroundStyle(color.opacity(0.45))
+            }
             Text(p.whole)
                 .font(.system(size: size, weight: .bold, design: .rounded))
                 .foregroundStyle(color)
@@ -122,9 +128,11 @@ struct BigAmount: View {
             Text(p.cents)
                 .font(.system(size: size * 0.5, weight: .bold, design: .rounded))
                 .foregroundStyle(color.opacity(0.45))
-            Text(" " + Money.symbol(currency))
-                .font(.system(size: size * 0.5, weight: .bold, design: .rounded))
-                .foregroundStyle(color.opacity(0.45))
+            if !first {
+                Text(" " + Money.symbol(currency))
+                    .font(.system(size: size * 0.5, weight: .bold, design: .rounded))
+                    .foregroundStyle(color.opacity(0.45))
+            }
         }
         .lineLimit(1)
         .minimumScaleFactor(0.5)

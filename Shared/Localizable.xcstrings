@@ -22990,25 +22990,25 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "%lld %@ until “%@”"
+            "value": "%2$lld %3$@ until “%1$@”"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "faltan %lld %@ para «%@»"
+            "value": "faltan %2$lld %3$@ para «%1$@»"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "%lld %@ avant « %@ »"
+            "value": "%2$lld %3$@ avant « %1$@ »"
           }
         },
         "kk": {
           "stringUnit": {
             "state": "translated",
-            "value": "«%3$@» дейін %1$lld %2$@"
+            "value": "«%1$@» дейін %2$lld %3$@"
           }
         },
         "uk": {
