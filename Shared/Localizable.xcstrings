@@ -401,6 +401,46 @@
         }
       }
     },
+    "%@ должен вернуть %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ owes you %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ te debe %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ vous doit %@"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ сізге %@ қарыз"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ îți datorează %@"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ має повернути %@"
+          }
+        }
+      }
+    },
     "%@ из %@": {
       "localizations": {
         "en": {
@@ -921,6 +961,46 @@
         }
       }
     },
+    "%lld визитов · %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld visits · %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld visitas · %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld visites · %@"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld рет барған · %@"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld vizite · %@"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld візитів · %@"
+          }
+        }
+      }
+    },
     "%lld д": {
       "localizations": {
         "en": {
@@ -1041,6 +1121,46 @@
         }
       }
     },
+    "%lld дней без трат · %lld × кофе": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld no-spend days · %lld × coffee"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld días sin gastos · %lld × café"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld jours sans dépense · %lld × café"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "шығынсыз %lld күн · %lld × кофе"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld zile fără cheltuieli · %lld × cafea"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld днів без витрат · %lld × кава"
+          }
+        }
+      }
+    },
     "%lld дней бесплатно, потом помесячно": {
       "localizations": {
         "en": {
@@ -1121,6 +1241,46 @@
         }
       }
     },
+    "%lld раз · в среднем %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld times · avg %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld veces · media %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld fois · moyenne %@"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld рет · орташа %@"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "de %lld ori · în medie %@"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld разів · у середньому %@"
+          }
+        }
+      }
+    },
     "%lld ч назад": {
       "localizations": {
         "en": {
@@ -1157,6 +1317,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "%lld год тому"
+          }
+        }
+      }
+    },
+    "%lld%% всех трат": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld%% of all spending"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld%% de todo el gasto"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld%% des dépenses"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "барлық шығынның %lld%%"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld%% din toate cheltuielile"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld%% усіх витрат"
           }
         }
       }
@@ -1921,6 +2121,46 @@
         }
       }
     },
+    "SMS банка": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bank SMS"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SMS del banco"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SMS de la banque"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Банк SMS-і"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SMS de la bancă"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SMS банку"
+          }
+        }
+      }
+    },
     "Siri и Команды": {
       "localizations": {
         "en": {
@@ -2161,6 +2401,46 @@
         }
       }
     },
+    "Spend: в сообщении нет суммы — пропускаю.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spend: no amount in the message — skipping."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spend: el mensaje no tiene importe; se omite."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spend : pas de montant dans le message — ignoré."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spend: хабарламада сома жоқ — өткізіп жіберемін."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spend: mesajul nu conține o sumă — îl omit."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spend: у повідомленні немає суми — пропускаю."
+          }
+        }
+      }
+    },
     "Spend: не удалось прочитать сумму «%@».": {
       "localizations": {
         "en": {
@@ -2197,6 +2477,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "Spend: не вдалося прочитати суму «%@»."
+          }
+        }
+      }
+    },
+    "iOS не даёт приложениям читать чужие уведомления. Но «Команды» умеют передавать текст SMS от банка в Spend — он сам найдёт сумму, валюту и магазин.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iOS doesn’t let apps read other apps’ notifications. But Shortcuts can pass the text of a bank SMS to Spend — it finds the amount, currency and store itself."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iOS no permite a las apps leer notificaciones ajenas. Pero Atajos puede pasar el texto del SMS del banco a Spend, que encontrará el importe, la moneda y la tienda."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iOS ne permet pas aux apps de lire les notifications des autres. Mais Raccourcis peut transmettre le texte d’un SMS bancaire à Spend — il trouve seul le montant, la devise et le magasin."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iOS қолданбаларға бөтен хабарландыруларды оқуға рұқсат бермейді. Бірақ «Командалар» банк SMS мәтінін Spend-ке бере алады — ол соманы, валютаны және дүкенді өзі табады."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iOS nu permite aplicațiilor să citească notificările altor aplicații. Dar Comenzi rapide poate trimite textul unui SMS de la bancă în Spend — el găsește singur suma, valuta și magazinul."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iOS не дає застосункам читати чужі сповіщення. Але «Швидкі команди» вміють передавати текст SMS від банку в Spend — він сам знайде суму, валюту й магазин."
           }
         }
       }
@@ -3321,6 +3641,46 @@
         }
       }
     },
+    "Без поездки": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No trip"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sin viaje"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sans voyage"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сапарсыз"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fără călătorie"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Без поїздки"
+          }
+        }
+      }
+    },
     "Без привычки с": {
       "localizations": {
         "en": {
@@ -3357,6 +3717,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "Без звички з"
+          }
+        }
+      }
+    },
+    "Без продавца": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No merchant"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sin comercio"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sans marchand"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сатушысыз"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fără comerciant"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Без продавця"
           }
         }
       }
@@ -3601,6 +4001,46 @@
         }
       }
     },
+    "Билеты на концерт": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Concert tickets"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Entradas del concierto"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Billets de concert"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Концерт билеттері"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bilete la concert"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Квитки на концерт"
+          }
+        }
+      }
+    },
     "Ближайшие две недели": {
       "localizations": {
         "en": {
@@ -3681,6 +4121,86 @@
         }
       }
     },
+    "Больше всего ушло на": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Most went to"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lo que más gastó"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le plus dépensé en"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ең көп кеткені"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cel mai mult s-a dus pe"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Найбільше пішло на"
+          }
+        }
+      }
+    },
+    "Больше лимита на %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Over the limit by %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sobre el límite en %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Au-dessus de la limite de %@"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Лимиттен %@ асты"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Peste limită cu %@"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Більше ліміту на %@"
+          }
+        }
+      }
+    },
     "Больше обычного на": {
       "localizations": {
         "en": {
@@ -3757,6 +4277,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "Швидкий запис"
+          }
+        }
+      }
+    },
+    "Бюджет (необязательно)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Budget (optional)"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Presupuesto (opcional)"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Budget (facultatif)"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Бюджет (міндетті емес)"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buget (opțional)"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Бюджет (необов’язково)"
           }
         }
       }
@@ -4081,6 +4641,46 @@
         }
       }
     },
+    "В «Отправитель» выберите номер или имя банка, в «Сообщение содержит» — например «EUR» или «покупка». Выберите «Запускать сразу».": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In “Sender” pick your bank’s number or name, in “Message contains” — e.g. “EUR” or “purchase”. Choose “Run Immediately”."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En «Remitente» elige el número o el nombre del banco y en «El mensaje contiene», por ejemplo, «EUR» o «compra». Elige «Ejecutar inmediatamente»."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dans « Expéditeur », choisissez le numéro ou le nom de la banque, dans « Le message contient » — par ex. « EUR » ou « achat ». Choisissez « Exécuter immédiatement »."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«Жіберуші» өрісінде банктің нөмірін не атын, «Хабарламада бар» өрісінде мысалы «EUR» не «сатып алу» таңдаңыз. «Бірден іске қосу» таңдаңыз."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La „Expeditor” alege numărul sau numele băncii, la „Mesajul conține” — de ex. „EUR” sau „cumpărare”. Alege „Rulează imediat”."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "У «Відправник» виберіть номер чи назву банку, у «Повідомлення містить» — наприклад «EUR» або «покупка». Виберіть «Запускати одразу»."
+          }
+        }
+      }
+    },
     "В бесплатной версии — %lld трекер привычки": {
       "localizations": {
         "en": {
@@ -4401,6 +5001,86 @@
         }
       }
     },
+    "В корзине": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In cart"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En el carrito"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dans le panier"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Себетте"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "În coș"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "У кошику"
+          }
+        }
+      }
+    },
+    "В корзине %lld · %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In cart %lld · %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En el carrito %lld · %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dans le panier %lld · %@"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Себетте %lld · %@"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "În coș %lld · %@"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "У кошику %lld · %@"
+          }
+        }
+      }
+    },
     "В месяц": {
       "localizations": {
         "en": {
@@ -4437,6 +5117,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "На місяць"
+          }
+        }
+      }
+    },
+    "В семью": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To family"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A la familia"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pour la famille"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Отбасына"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pentru familie"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "У сім’ю"
           }
         }
       }
@@ -4517,6 +5237,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "Валюта"
+          }
+        }
+      }
+    },
+    "Ваш %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Votre %@"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сіздің %@"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ al tău"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ваш %@"
           }
         }
       }
@@ -4801,6 +5561,46 @@
         }
       }
     },
+    "Вернули часть": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paid back part"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Devolvieron una parte"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remboursé en partie"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Бір бөлігін қайтарды"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Au returnat o parte"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Повернули частину"
+          }
+        }
+      }
+    },
     "Вернуть в хотелки": {
       "localizations": {
         "en": {
@@ -4837,6 +5637,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "Повернути в бажанки"
+          }
+        }
+      }
+    },
+    "Вернуть до": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Repay by"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Devolver antes de"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "À rembourser avant"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Қайтару мерзімі"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De returnat până la"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Повернути до"
           }
         }
       }
@@ -5161,6 +6001,46 @@
         }
       }
     },
+    "Включите «Сохранять место трат» в настройках поездки, и траты появятся на карте.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Turn on “Save expense location” in trip settings and expenses will appear on the map."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Activa «Guardar ubicación de gastos» en el viaje y los gastos aparecerán en el mapa."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Activez « Enregistrer le lieu des dépenses » dans le voyage et elles apparaîtront sur la carte."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сапар баптауларында «Шығын орнын сақтау» қосыңыз — шығындар картада шығады."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Activează „Salvează locul cheltuielilor” în setările călătoriei și cheltuielile vor apărea pe hartă."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Увімкніть «Зберігати місце витрат» у налаштуваннях поїздки, і витрати з’являться на мапі."
+          }
+        }
+      }
+    },
     "Включить вход по Face ID": {
       "localizations": {
         "en": {
@@ -5197,6 +6077,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "Увімкнути вхід за Face ID"
+          }
+        }
+      }
+    },
+    "Вместе": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Together"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Juntos"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ensemble"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Бірге"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Împreună"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Разом"
           }
         }
       }
@@ -5277,6 +6197,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "Відновити"
+          }
+        }
+      }
+    },
+    "Войдите в iCloud в настройках iPhone, чтобы пользоваться семьёй.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sign in to iCloud in iPhone Settings to use Family."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inicia sesión en iCloud en Ajustes del iPhone para usar Familia."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connectez-vous à iCloud dans les Réglages de l’iPhone pour utiliser Famille."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Отбасын қолдану үшін iPhone баптауларында iCloud-қа кіріңіз."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conectează-te la iCloud în Configurări iPhone pentru a folosi Familia."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Увійдіть в iCloud у налаштуваннях iPhone, щоб користуватися сім’єю."
           }
         }
       }
@@ -5961,6 +6921,46 @@
         }
       }
     },
+    "Вставьте текст SMS банка": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paste the bank SMS text"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pega el texto del SMS del banco"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Collez le texte du SMS bancaire"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Банк SMS мәтінін қойыңыз"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lipește textul SMS-ului de la bancă"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вставте текст SMS банку"
+          }
+        }
+      }
+    },
     "Вся «%@»": {
       "localizations": {
         "en": {
@@ -6401,6 +7401,46 @@
         }
       }
     },
+    "Вы в семье «%@»": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You’re in the “%@” family"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estás en la familia «%@»"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vous êtes dans la famille « %@ »"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сіз «%@» отбасындасыз"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ești în familia „%@”"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ви в сім’ї «%@»"
+          }
+        }
+      }
+    },
     "Вы идёте быстрее плана — белая метка показывает, где стоило бы быть сегодня.": {
       "localizations": {
         "en": {
@@ -6637,6 +7677,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "Вибрати категорію"
+          }
+        }
+      }
+    },
+    "Выйти из семьи": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Leave family"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Salir de la familia"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quitter la famille"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Отбасынан шығу"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ieși din familie"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вийти з сім’ї"
           }
         }
       }
@@ -7241,6 +8321,46 @@
         }
       }
     },
+    "Готово: каждая SMS о покупке станет тратой, о зачислении — доходом.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Done: each purchase SMS becomes an expense, each deposit — income."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Listo: cada SMS de compra será un gasto y cada abono, un ingreso."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "C’est prêt : chaque SMS d’achat devient une dépense, chaque crédit un revenu."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Дайын: әр сатып алу SMS-і шығынға, әр түсім табысқа айналады."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gata: fiecare SMS de cumpărare devine o cheltuială, fiecare încasare — un venit."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Готово: кожна SMS про покупку стане витратою, про зарахування — доходом."
+          }
+        }
+      }
+    },
     "Группа": {
       "localizations": {
         "en": {
@@ -7841,6 +8961,46 @@
         }
       }
     },
+    "До лимита %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ to the limit"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ hasta el límite"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ avant la limite"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Лимитке дейін %@"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ până la limită"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "До ліміту %@"
+          }
+        }
+      }
+    },
     "Добавить": {
       "localizations": {
         "en": {
@@ -8201,6 +9361,46 @@
         }
       }
     },
+    "Добавьте действие «Записать SMS банка» из Spend и передайте в него «Сообщение».": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add the “Log bank SMS” action from Spend and pass it the “Message”."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Añade la acción «Registrar SMS del banco» de Spend y pásale el «Mensaje»."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajoutez l’action « Enregistrer un SMS bancaire » de Spend et transmettez-lui le « Message »."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spend-тен «Банк SMS-ін жазу» әрекетін қосып, оған «Хабарлама» беріңіз."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adaugă acțiunea „Înregistrează SMS bancă” din Spend și trimite-i „Mesajul”."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Додайте дію «Записати SMS банку» зі Spend і передайте в неї «Повідомлення»."
+          }
+        }
+      }
+    },
     "Добавьте доход, чтобы оценка стала точной.": {
       "localizations": {
         "en": {
@@ -8557,6 +9757,86 @@
           "stringUnit": {
             "state": "translated",
             "value": "Добрий день"
+          }
+        }
+      }
+    },
+    "Долг закрыт": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Debt settled"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deuda saldada"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dette réglée"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Қарыз жабылды"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Datorie achitată"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Борг закрито"
+          }
+        }
+      }
+    },
+    "Долги": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Debts"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deudas"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dettes"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Қарыздар"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Datorii"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Борги"
           }
         }
       }
@@ -9121,6 +10401,46 @@
         }
       }
     },
+    "За 30 дней": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last 30 days"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Últimos 30 días"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sur 30 jours"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "30 күнде"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "În ultimele 30 de zile"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "За 30 днів"
+          }
+        }
+      }
+    },
     "За год будет": {
       "localizations": {
         "en": {
@@ -9197,6 +10517,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "За місяць"
+          }
+        }
+      }
+    },
+    "За что (необязательно)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What for (optional)"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para qué (opcional)"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pour quoi (facultatif)"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не үшін (міндетті емес)"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pentru ce (opțional)"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "За що (необов’язково)"
           }
         }
       }
@@ -9637,6 +10997,86 @@
           "stringUnit": {
             "state": "translated",
             "value": "Закріпити на головній"
+          }
+        }
+      }
+    },
+    "Закрытые · %lld": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Settled · %lld"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saldadas · %lld"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Réglées · %lld"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Жабылған · %lld"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Achitate · %lld"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Закриті · %lld"
+          }
+        }
+      }
+    },
+    "Закрыть долг — вернули всё": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Settle — paid back in full"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saldar: devuelto todo"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Régler — tout remboursé"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Жабу — бәрі қайтарылды"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Achită — returnat integral"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Закрити борг — повернули все"
           }
         }
       }
@@ -10201,6 +11641,86 @@
         }
       }
     },
+    "Записать SMS банка": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Log bank SMS"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Registrar SMS del banco"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enregistrer un SMS bancaire"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Банк SMS-ін жазу"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Înregistrează SMS bancă"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Записати SMS банку"
+          }
+        }
+      }
+    },
+    "Записать SMS банка ${message}": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Log bank SMS ${message}"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Registrar SMS del banco ${message}"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enregistrer le SMS bancaire ${message}"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Банк SMS-ін жазу ${message}"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Înregistrează SMS bancă ${message}"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Записати SMS банку ${message}"
+          }
+        }
+      }
+    },
     "Записать в Spend": {
       "localizations": {
         "en": {
@@ -10237,6 +11757,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "Записати в Spend"
+          }
+        }
+      }
+    },
+    "Записать покупку · %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Log purchase · %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Registrar compra · %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enregistrer l’achat · %@"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сатып алуды жазу · %@"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Înregistrează cumpărătura · %@"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Записати покупку · %@"
           }
         }
       }
@@ -10517,6 +12077,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "Записуй\nза секунду"
+          }
+        }
+      }
+    },
+    "Записывайте, кто кому должен: сумма, срок и частичные возвраты. Spend напомнит в срок.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Track who owes whom: amount, due date and partial repayments. Spend will remind you on time."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anota quién debe a quién: importe, plazo y devoluciones parciales. Spend te lo recordará a tiempo."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notez qui doit quoi à qui : montant, échéance et remboursements partiels. Spend vous le rappellera à temps."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Кім кімге қарыз екенін жазыңыз: сома, мерзім және ішінара қайтарулар. Spend уақытында еске салады."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notează cine cui datorează: suma, termenul și rambursările parțiale. Spend îți amintește la timp."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Записуйте, хто кому винен: сума, термін і часткові повернення. Spend нагадає вчасно."
           }
         }
       }
@@ -10877,6 +12477,86 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ідеї"
+          }
+        }
+      }
+    },
+    "Из %@ дохода сбережено %@.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Of %@ income, %@ saved."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De %@ de ingresos, %@ ahorrados."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sur %@ de revenus, %@ épargnés."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ табыстан %@ үнемделді."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Din %@ venit, %@ economisiți."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "З %@ доходу заощаджено %@."
+          }
+        }
+      }
+    },
+    "Из накоплений": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "From savings"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De ahorros"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sur l’épargne"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Жинақтан"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Din economii"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "З накопичень"
           }
         }
       }
@@ -11521,6 +13201,46 @@
         }
       }
     },
+    "Итоги года": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Year in review"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Resumen del año"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bilan de l’année"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Жыл қорытындысы"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bilanțul anului"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Підсумки року"
+          }
+        }
+      }
+    },
     "К какому числу": {
       "localizations": {
         "en": {
@@ -11757,6 +13477,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "Як у застосунку"
+          }
+        }
+      }
+    },
+    "Как вас подписывать": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "How to sign you"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cómo firmarte"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Votre nom affiché"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сізді қалай қол қою"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cum să te semnăm"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Як вас підписувати"
           }
         }
       }
@@ -12441,6 +14201,46 @@
         }
       }
     },
+    "Коды подтверждения и сообщения о балансе Spend пропускает. Текст никуда не отправляется.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spend skips verification codes and balance messages. The text isn’t sent anywhere."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spend omite códigos de verificación y mensajes de saldo. El texto no se envía a ningún sitio."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spend ignore les codes de vérification et les messages de solde. Le texte n’est envoyé nulle part."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spend растау кодтары мен баланс хабарламаларын өткізіп жібереді. Мәтін ешқайда жіберілмейді."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spend omite codurile de confirmare și mesajele de sold. Textul nu e trimis nicăieri."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Коди підтвердження та повідомлення про баланс Spend пропускає. Текст нікуди не надсилається."
+          }
+        }
+      }
+    },
     "Кольцо": {
       "localizations": {
         "en": {
@@ -12841,6 +14641,46 @@
         }
       }
     },
+    "Кофемашина": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Coffee machine"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cafetera"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Machine à café"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Кофемашина"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Espressor"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Кавоварка"
+          }
+        }
+      }
+    },
     "Красота": {
       "localizations": {
         "en": {
@@ -12877,6 +14717,86 @@
           "stringUnit": {
             "state": "translated",
             "value": "Краса"
+          }
+        }
+      }
+    },
+    "Кроссовки": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sneakers"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zapatillas"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Baskets"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Кроссовкалар"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adidași"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Кросівки"
+          }
+        }
+      }
+    },
+    "Кто": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Who"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quién"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Qui"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Кім"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cine"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Хто"
           }
         }
       }
@@ -13241,6 +15161,46 @@
         }
       }
     },
+    "Лента семьи": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Family feed"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Actividad familiar"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fil de la famille"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Отбасы лентасы"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fluxul familiei"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Стрічка сім’ї"
+          }
+        }
+      }
+    },
     "Лимит": {
       "localizations": {
         "en": {
@@ -13357,6 +15317,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ліміт на місяць"
+          }
+        }
+      }
+    },
+    "Лимит на поход": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trip limit"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Límite de la compra"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Limite des courses"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сатып алу лимиті"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Limita pentru cumpărături"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ліміт на похід"
           }
         }
       }
@@ -13521,6 +15521,86 @@
         }
       }
     },
+    "Любимое место": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Favorite place"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lugar favorito"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lieu préféré"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сүйікті орын"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Locul preferat"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Улюблене місце"
+          }
+        }
+      }
+    },
+    "Магазин": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Store"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tienda"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Magasin"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Дүкен"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Magazin"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Магазин"
+          }
+        }
+      }
+    },
     "Магазин, кафе, сайт…": {
       "localizations": {
         "en": {
@@ -13557,6 +15637,86 @@
           "stringUnit": {
             "state": "translated",
             "value": "Магазин, кафе, сайт…"
+          }
+        }
+      }
+    },
+    "Магазины": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stores"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tiendas"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Magasins"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Дүкендер"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Magazine"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Магазини"
+          }
+        }
+      }
+    },
+    "Магазины появятся, когда у трат будет указан продавец: из Apple Pay, скана чека или вручную.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stores appear once expenses have a merchant: from Apple Pay, a receipt scan or entered manually."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las tiendas aparecerán cuando los gastos tengan comercio: de Apple Pay, escaneo de ticket o a mano."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les magasins apparaîtront quand les dépenses auront un marchand : via Apple Pay, un scan de ticket ou à la main."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Шығындарда сатушы болғанда дүкендер шығады: Apple Pay-ден, чек сканерінен немесе қолмен."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Magazinele apar când cheltuielile au un comerciant: din Apple Pay, scanarea bonului sau manual."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Магазини з’являться, коли у витрат буде продавець: з Apple Pay, скану чека чи вручну."
           }
         }
       }
@@ -13681,6 +15841,46 @@
         }
       }
     },
+    "Место сохраняется только на этом iPhone.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Location is saved only on this iPhone."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La ubicación se guarda solo en este iPhone."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le lieu n’est enregistré que sur cet iPhone."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Орын тек осы iPhone-да сақталады."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Locul se salvează doar pe acest iPhone."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Місце зберігається лише на цьому iPhone."
+          }
+        }
+      }
+    },
     "Месяц": {
       "localizations": {
         "en": {
@@ -13761,6 +15961,46 @@
         }
       }
     },
+    "Мне должны": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Owed to me"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Me deben"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "On me doit"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Маған қарыз"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mi se datorează"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Мені винні"
+          }
+        }
+      }
+    },
     "Мобильная связь": {
       "localizations": {
         "en": {
@@ -13837,6 +16077,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "Можна на день"
+          }
+        }
+      }
+    },
+    "Мой %@ в Spend": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "My %@ in Spend"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mi %@ en Spend"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mon %@ dans Spend"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spend-тегі менің %@"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ meu în Spend"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Мій %@ у Spend"
           }
         }
       }
@@ -14001,6 +16281,86 @@
         }
       }
     },
+    "На %lld%% больше, чем в прошлом году": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld%% more than last year"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld%% más que el año pasado"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld%% de plus que l’an dernier"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Былтырғыдан %lld%% көп"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cu %lld%% mai mult decât anul trecut"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "На %lld%% більше, ніж торік"
+          }
+        }
+      }
+    },
+    "На %lld%% меньше, чем в прошлом году": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld%% less than last year"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld%% menos que el año pasado"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld%% de moins que l’an dernier"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Былтырғыдан %lld%% аз"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cu %lld%% mai puțin decât anul trecut"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "На %lld%% менше, ніж торік"
+          }
+        }
+      }
+    },
     "На выходные": {
       "localizations": {
         "en": {
@@ -14077,6 +16437,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "На паузі"
+          }
+        }
+      }
+    },
+    "Наведите камеру на ценник и нажмите на цену — товар попадёт в корзину. Сумма видна до кассы.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Point the camera at a price tag and tap the price — the item goes into the cart. You see the total before the checkout."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apunta la cámara a la etiqueta y toca el precio: el artículo irá al carrito. Verás el total antes de pagar."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Visez l’étiquette et touchez le prix — l’article va dans le panier. Vous voyez le total avant la caisse."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Камераны баға жапсырмасына бағыттап, бағаны басыңыз — тауар себетке түседі. Сома кассаға дейін көрінеді."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Îndreaptă camera spre etichetă și atinge prețul — produsul ajunge în coș. Vezi totalul înainte de casă."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Наведіть камеру на цінник і натисніть на ціну — товар потрапить у кошик. Сума видна ще до каси."
           }
         }
       }
@@ -14357,6 +16757,86 @@
           "stringUnit": {
             "state": "translated",
             "value": "Назва (Netflix, оренда…)"
+          }
+        }
+      }
+    },
+    "Название, например «Дом»": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Name, e.g. “Home”"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nombre, p. ej. «Casa»"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nom, par ex. « Maison »"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Атауы, мысалы «Үй»"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nume, de ex. „Acasă”"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Назва, наприклад «Дім»"
+          }
+        }
+      }
+    },
+    "Найти магазин": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Find a store"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buscar tienda"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trouver un magasin"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Дүкен табу"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Caută un magazin"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Знайти магазин"
           }
         }
       }
@@ -15237,6 +17717,86 @@
           "stringUnit": {
             "state": "translated",
             "value": "Налаштуйте автоімпорт за хвилину — і покупки карткою записуватимуться без вас."
+          }
+        }
+      }
+    },
+    "Наушники": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Headphones"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auriculares"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Casque"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Құлаққап"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Căști"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Навушники"
+          }
+        }
+      }
+    },
+    "Находит в тексте SMS банка сумму, валюту и магазин и записывает операцию. Используется в автоматизации «Сообщение» в приложении «Команды».": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Finds the amount, currency and store in a bank SMS and logs the transaction. Used in the “Message” automation in the Shortcuts app."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Encuentra el importe, la moneda y la tienda en un SMS del banco y registra la operación. Se usa en la automatización «Mensaje» de Atajos."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trouve le montant, la devise et le magasin dans un SMS bancaire et enregistre l’opération. Utilisé dans l’automatisation « Message » de Raccourcis."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Банк SMS-інен соманы, валютаны және дүкенді тауып, операцияны жазады. «Командалар» қолданбасындағы «Хабарлама» автоматтандыруында қолданылады."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Găsește suma, valuta și magazinul într-un SMS de la bancă și înregistrează tranzacția. Folosit în automatizarea „Mesaj” din Comenzi rapide."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Знаходить у тексті SMS банку суму, валюту й магазин і записує операцію. Використовується в автоматизації «Повідомлення» у «Швидких командах»."
           }
         }
       }
@@ -16441,6 +19001,46 @@
         }
       }
     },
+    "Новая поездка": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New trip"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nuevo viaje"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nouveau voyage"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Жаңа сапар"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Călătorie nouă"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Нова поїздка"
+          }
+        }
+      }
+    },
     "Новая трата": {
       "localizations": {
         "en": {
@@ -16597,6 +19197,126 @@
           "stringUnit": {
             "state": "translated",
             "value": "Нове правило"
+          }
+        }
+      }
+    },
+    "Новые траты — в эту поездку, пока она идёт": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New expenses go to this trip while it lasts"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Los gastos nuevos irán a este viaje mientras dure"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les nouvelles dépenses vont dans ce voyage tant qu’il dure"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сапар жүріп жатқанда жаңа шығындар осында"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cheltuielile noi merg în această călătorie cât durează"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Нові витрати — у цю поїздку, поки вона триває"
+          }
+        }
+      }
+    },
+    "Новые траты — сразу в семью": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New expenses go to family right away"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Los gastos nuevos, directo a la familia"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nouvelles dépenses directement à la famille"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Жаңа шығындар бірден отбасына"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cheltuielile noi — direct în familie"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Нові витрати — одразу в сім’ю"
+          }
+        }
+      }
+    },
+    "Новый долг": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New debt"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nueva deuda"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nouvelle dette"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Жаңа қарыз"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Datorie nouă"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Новий борг"
           }
         }
       }
@@ -17001,6 +19721,46 @@
         }
       }
     },
+    "Обновлено %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Updated %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Actualizado %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mis à jour %@"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Жаңартылды %@"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Actualizat %@"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Оновлено %@"
+          }
+        }
+      }
+    },
     "Образование": {
       "localizations": {
         "en": {
@@ -17117,6 +19877,86 @@
           "stringUnit": {
             "state": "translated",
             "value": "Загальні"
+          }
+        }
+      }
+    },
+    "Общие траты в этом месяце": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shared spending this month"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gastos compartidos este mes"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dépenses communes ce mois-ci"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Осы айдағы ортақ шығындар"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cheltuieli comune luna aceasta"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Спільні витрати цього місяця"
+          }
+        }
+      }
+    },
+    "Общие траты семьи": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Family shared spending"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gastos compartidos de la familia"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dépenses communes de la famille"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Отбасының ортақ шығындары"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cheltuielile comune ale familiei"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Спільні витрати сім’ї"
           }
         }
       }
@@ -17921,6 +20761,46 @@
         }
       }
     },
+    "Осталось %@ из %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ left of %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quedan %@ de %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reste %@ sur %@"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ ішінен %@ қалды"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Au rămas %@ din %@"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Залишилось %@ із %@"
+          }
+        }
+      }
+    },
     "Осталось %@ — это %@ в день.": {
       "localizations": {
         "en": {
@@ -18037,6 +20917,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "Залишилось на %@"
+          }
+        }
+      }
+    },
+    "Остальное": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Other"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Resto"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Autres"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Қалғаны"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restul"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Решта"
           }
         }
       }
@@ -18601,6 +21521,46 @@
         }
       }
     },
+    "Откройте «Команды» → «Автоматизация» → «+» → «Сообщение».": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open Shortcuts → Automation → “+” → “Message”."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abre Atajos → Automatización → «+» → «Mensaje»."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouvrez Raccourcis → Automatisation → « + » → « Message »."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«Командалар» → «Автоматтандыру» → «+» → «Хабарлама» ашыңыз."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deschide Comenzi rapide → Automatizare → „+” → „Mesaj”."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Відкрийте «Швидкі команди» → «Автоматизація» → «+» → «Повідомлення»."
+          }
+        }
+      }
+    },
     "Открывает Spend и сразу слушает: «кофе 4,50 и такси 12».": {
       "localizations": {
         "en": {
@@ -19157,6 +22117,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "Позначте свої картки та «Під час торкання». Увімкніть «Виконувати одразу» й вимкніть «Сповіщати»."
+          }
+        }
+      }
+    },
+    "Отметьте трату «В семью» на экране ввода — она появится здесь у всех.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mark an expense “To family” on the entry screen — everyone will see it here."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Marca un gasto «A la familia» al registrarlo y todos lo verán aquí."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Marquez une dépense « Pour la famille » à la saisie — tout le monde la verra ici."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Енгізу экранында шығынды «Отбасына» деп белгілеңіз — бәрі осы жерден көреді."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Marchează o cheltuială „Pentru familie” la introducere — o vor vedea toți aici."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Позначте витрату «У сім’ю» на екрані введення — вона з’явиться тут у всіх."
           }
         }
       }
@@ -19757,6 +22757,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "Перевитрата"
+          }
+        }
+      }
+    },
+    "Перерасход %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Overspent %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Exceso de %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dépassement de %@"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Артық шығын %@"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Depășire %@"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Перевитрата %@"
           }
         }
       }
@@ -20561,6 +23601,46 @@
         }
       }
     },
+    "Поделиться итогами": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Share recap"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compartir resumen"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Partager le bilan"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Қорытындымен бөлісу"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Distribuie bilanțul"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Поділитися підсумками"
+          }
+        }
+      }
+    },
     "Поделиться успехом": {
       "localizations": {
         "en": {
@@ -20757,6 +23837,126 @@
           "stringUnit": {
             "state": "translated",
             "value": "Подушка безпеки"
+          }
+        }
+      }
+    },
+    "Поездка": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trip"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Viaje"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voyage"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сапар"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Călătorie"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Поїздка"
+          }
+        }
+      }
+    },
+    "Поездка удалена": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trip deleted"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Viaje eliminado"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voyage supprimé"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сапар жойылды"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Călătorie ștearsă"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Поїздку видалено"
+          }
+        }
+      }
+    },
+    "Поездки": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trips"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Viajes"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voyages"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сапарлар"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Călătorii"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Поїздки"
           }
         }
       }
@@ -21001,6 +24201,46 @@
         }
       }
     },
+    "Пока нет магазинов": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No stores yet"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aún no hay tiendas"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pas encore de magasins"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Әзірге дүкендер жоқ"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Încă niciun magazin"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Поки немає магазинів"
+          }
+        }
+      }
+    },
     "Пока пусто": {
       "localizations": {
         "en": {
@@ -21157,6 +24397,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "Покупка"
+          }
+        }
+      }
+    },
+    "Покупка записана": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Purchase logged"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compra registrada"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Achat enregistré"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сатып алу жазылды"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cumpărătură înregistrată"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Покупку записано"
           }
         }
       }
@@ -21521,6 +24801,46 @@
         }
       }
     },
+    "Получили приглашение? Просто откройте ссылку на этом iPhone — Spend подключится сам.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Got an invite? Just open the link on this iPhone — Spend will connect on its own."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Recibiste una invitación? Abre el enlace en este iPhone y Spend se conectará solo."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reçu une invitation ? Ouvrez simplement le lien sur cet iPhone — Spend se connectera tout seul."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Шақыру алдыңыз ба? Сілтемені осы iPhone-да ашыңыз — Spend өзі қосылады."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ai primit o invitație? Deschide linkul pe acest iPhone — Spend se conectează singur."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Отримали запрошення? Просто відкрийте посилання на цьому iPhone — Spend підключиться сам."
+          }
+        }
+      }
+    },
     "Понимает фразы вроде «кофе 4,50» или «такси 25 лей».": {
       "localizations": {
         "en": {
@@ -21801,6 +25121,46 @@
         }
       }
     },
+    "Пора вернуть долг": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Time to repay the debt"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Es hora de devolver la deuda"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il est temps de rembourser"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Қарызды қайтаратын уақыт"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "E timpul să returnezi datoria"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Час повернути борг"
+          }
+        }
+      }
+    },
     "Последняя покупка: %@ · в этом месяце %lld": {
       "localizations": {
         "en": {
@@ -21877,6 +25237,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "Поставити на паузу"
+          }
+        }
+      }
+    },
+    "Потоки денег": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Money flow"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flujo de dinero"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flux d’argent"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ақша ағындары"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fluxul banilor"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Потоки грошей"
           }
         }
       }
@@ -22037,6 +25437,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "Витрачено за %@"
+          }
+        }
+      }
+    },
+    "Поход в магазин": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shopping trip"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De compras"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Courses"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Дүкенге бару"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La cumpărături"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Похід у магазин"
           }
         }
       }
@@ -22281,6 +25721,46 @@
         }
       }
     },
+    "Пригласить": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Invite"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Invitar"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inviter"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Шақыру"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Invită"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Запросити"
+          }
+        }
+      }
+    },
     "Примерные данные": {
       "localizations": {
         "en": {
@@ -22477,6 +25957,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "Пробний період до %@. Нагадаємо за 2 дні до списання."
+          }
+        }
+      }
+    },
+    "Проверить на своём сообщении": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Test on your own message"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Probar con tu mensaje"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tester sur votre message"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Өз хабарламаңызда тексеру"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Testează pe mesajul tău"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Перевірити на своєму повідомленні"
           }
         }
       }
@@ -23441,6 +26961,46 @@
         }
       }
     },
+    "Расходы больше доходов на %@ — разница из накоплений.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spending exceeds income by %@ — the difference came from savings."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Los gastos superan los ingresos en %@: la diferencia salió de los ahorros."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les dépenses dépassent les revenus de %@ — la différence vient de l’épargne."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Шығын табыстан %@ артық — айырмасы жинақтан."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cheltuielile depășesc veniturile cu %@ — diferența a venit din economii."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Витрати більші за доходи на %@ — різниця з накопичень."
+          }
+        }
+      }
+    },
     "Регулярные траты": {
       "localizations": {
         "en": {
@@ -23961,6 +27521,86 @@
         }
       }
     },
+    "Самый дорогой месяц": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Priciest month"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mes más caro"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mois le plus cher"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ең қымбат ай"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cea mai scumpă lună"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Найдорожчий місяць"
+          }
+        }
+      }
+    },
+    "Самый спокойный — %@, %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Calmest — %@, %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El más tranquilo: %@, %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le plus calme — %@, %@"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ең тынышы — %@, %@"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cea mai liniștită — %@, %@"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Найспокійніший — %@, %@"
+          }
+        }
+      }
+    },
     "Сб": {
       "localizations": {
         "en": {
@@ -23997,6 +27637,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "Сб"
+          }
+        }
+      }
+    },
+    "Сбережено": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saved"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ahorrado"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Épargné"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Үнемделді"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Economisit"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Заощаджено"
           }
         }
       }
@@ -24721,6 +28401,46 @@
         }
       }
     },
+    "Семья": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Family"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Familia"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Famille"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Отбасы"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Familie"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сім’я"
+          }
+        }
+      }
+    },
     "Сигареты, доставка, кофе навынос. Считаем дни без привычки и деньги, которые остались у вас.": {
       "localizations": {
         "en": {
@@ -24997,6 +28717,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "Скан чеків"
+          }
+        }
+      }
+    },
+    "Сканировать ценник": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scan price tag"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escanear etiqueta"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scanner l’étiquette"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Бағаны сканерлеу"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scanează eticheta"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сканувати цінник"
           }
         }
       }
@@ -25641,6 +29401,46 @@
         }
       }
     },
+    "Скрыть закрытые": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hide settled"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ocultar saldadas"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Masquer les réglées"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Жабылғандарды жасыру"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ascunde achitate"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сховати закриті"
+          }
+        }
+      }
+    },
     "Скрыть из списков": {
       "localizations": {
         "en": {
@@ -26041,6 +29841,126 @@
         }
       }
     },
+    "Создайте поездку с датами и бюджетом — пока она идёт, все траты попадут в неё сами, а на карте будет видно, где вы платили.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Create a trip with dates and a budget — while it lasts, all expenses go into it on their own, and the map shows where you paid."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Crea un viaje con fechas y presupuesto: mientras dure, todos los gastos irán a él solos y el mapa mostrará dónde pagaste."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Créez un voyage avec des dates et un budget — pendant sa durée, toutes les dépenses y vont seules et la carte montre où vous avez payé."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Күндері мен бюджеті бар сапар жасаңыз — ол жүріп жатқанда барлық шығын өзі түседі, ал картадан қайда төлегеніңіз көрінеді."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Creează o călătorie cu date și buget — cât durează, toate cheltuielile intră singure în ea, iar harta arată unde ai plătit."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Створіть поїздку з датами й бюджетом — поки вона триває, усі витрати потраплять у неї самі, а на мапі буде видно, де ви платили."
+          }
+        }
+      }
+    },
+    "Создайте семью и пригласите близких по ссылке. Траты, отмеченные «В семью», видны всем участникам — через ваш iCloud, без серверов Spend. Остальное остаётся личным.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Create a family and invite your loved ones by link. Expenses marked “To family” are visible to all members — via your iCloud, without Spend servers. Everything else stays private."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Crea una familia e invita a los tuyos con un enlace. Los gastos marcados «A la familia» los ven todos los miembros, mediante tu iCloud y sin servidores de Spend. Lo demás sigue siendo privado."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Créez une famille et invitez vos proches par lien. Les dépenses marquées « Pour la famille » sont visibles de tous — via votre iCloud, sans serveurs Spend. Le reste reste privé."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Отбасын құрып, жақындарыңызды сілтеме арқылы шақырыңыз. «Отбасына» белгіленген шығындарды барлық мүше көреді — Spend серверлерінсіз, сіздің iCloud арқылы. Қалғаны жеке қалады."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Creează o familie și invită-ți apropiații prin link. Cheltuielile marcate „Pentru familie” sunt vizibile tuturor membrilor — prin iCloud-ul tău, fără serverele Spend. Restul rămâne privat."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Створіть сім’ю й запросіть близьких за посиланням. Витрати з позначкою «У сім’ю» бачать усі учасники — через ваш iCloud, без серверів Spend. Решта лишається особистим."
+          }
+        }
+      }
+    },
+    "Создать семью и пригласить": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Create family and invite"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Crear familia e invitar"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Créer une famille et inviter"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Отбасын құрып, шақыру"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Creează familia și invită"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Створити сім’ю й запросити"
+          }
+        }
+      }
+    },
     "Создать цель": {
       "localizations": {
         "en": {
@@ -26077,6 +29997,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "Створити ціль"
+          }
+        }
+      }
+    },
+    "Создаю…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Creating…"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Creando…"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Création…"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Жасап жатырмын…"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se creează…"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Створюю…"
           }
         }
       }
@@ -26317,6 +30277,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "Зберегти копію зараз"
+          }
+        }
+      }
+    },
+    "Сохранять место трат для карты": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Save expense location for the map"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Guardar ubicación de gastos para el mapa"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enregistrer le lieu des dépenses pour la carte"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Карта үшін шығын орнын сақтау"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Salvează locul cheltuielilor pentru hartă"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Зберігати місце витрат для мапи"
           }
         }
       }
@@ -26721,6 +30721,46 @@
         }
       }
     },
+    "Средний чек": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Average ticket"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ticket medio"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Panier moyen"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Орташа чек"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bon mediu"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Середній чек"
+          }
+        }
+      }
+    },
     "Срок": {
       "localizations": {
         "en": {
@@ -26757,6 +30797,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "Термін"
+          }
+        }
+      }
+    },
+    "Срок возврата долга": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Debt repayment due"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plazo de devolución"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Échéance de remboursement"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Қарызды қайтару мерзімі"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Termenul de returnare a datoriei"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Термін повернення боргу"
           }
         }
       }
@@ -26957,6 +31037,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "Сума позицій відрізняється від підсумку %@ — перевірте знижки."
+          }
+        }
+      }
+    },
+    "Сумму не нашёл. Проверьте, что в тексте есть сумма и валюта, например «12,50 EUR».": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No amount found. Make sure the text has an amount and currency, e.g. “12.50 EUR”."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se encontró el importe. Comprueba que el texto tenga importe y moneda, p. ej. «12,50 EUR»."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Montant introuvable. Vérifiez que le texte contient un montant et une devise, par ex. « 12,50 EUR »."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сома табылмады. Мәтінде сома мен валюта бар екенін тексеріңіз, мысалы «12,50 EUR»."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nu am găsit suma. Verifică dacă textul are o sumă și o valută, de ex. „12,50 EUR”."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Суму не знайшов. Перевірте, що в тексті є сума й валюта, наприклад «12,50 EUR»."
           }
         }
       }
@@ -27561,6 +31681,46 @@
         }
       }
     },
+    "Текст сообщения": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Message text"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Texto del mensaje"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Texte du message"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Хабарлама мәтіні"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Textul mesajului"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Текст повідомлення"
+          }
+        }
+      }
+    },
     "Текущий остаток": {
       "localizations": {
         "en": {
@@ -27797,6 +31957,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "Тихих днів: 9"
+          }
+        }
+      }
+    },
+    "Товар": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Item"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Artículo"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Article"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Тауар"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Produs"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Товар"
           }
         }
       }
@@ -28321,6 +32521,46 @@
         }
       }
     },
+    "Траты из SMS банка": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Expenses from bank SMS"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gastos desde SMS del banco"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dépenses depuis les SMS bancaires"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Банк SMS-інен шығындар"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cheltuieli din SMS-urile băncii"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Витрати з SMS банку"
+          }
+        }
+      }
+    },
     "Траты по категории": {
       "localizations": {
         "en": {
@@ -28721,6 +32961,46 @@
         }
       }
     },
+    "Уведомление банка": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bank notification"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notificación del banco"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notification bancaire"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Банк хабарландыруы"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notificare de la bancă"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сповіщення банку"
+          }
+        }
+      }
+    },
     "Удалено": {
       "localizations": {
         "en": {
@@ -29081,6 +33361,86 @@
         }
       }
     },
+    "Удалить поездку": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete trip"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eliminar viaje"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Supprimer le voyage"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сапарды жою"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Șterge călătoria"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Видалити поїздку"
+          }
+        }
+      }
+    },
+    "Удалить семью": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete family"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eliminar familia"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Supprimer la famille"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Отбасын жою"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Șterge familia"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Видалити сім’ю"
+          }
+        }
+      }
+    },
     "Удалить счёт": {
       "localizations": {
         "en": {
@@ -29281,6 +33641,86 @@
         }
       }
     },
+    "Уже вернули %@ из %@.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Already repaid %@ of %@."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ya devuelto %@ de %@."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Déjà remboursé %@ sur %@."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ / %@ қайтарылды."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deja returnat %@ din %@."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Уже повернули %@ із %@."
+          }
+        }
+      }
+    },
+    "Ужин": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dinner"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cena"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dîner"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Кешкі ас"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cină"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вечеря"
+          }
+        }
+      }
+    },
     "Укажите, как карта называется в Wallet, — покупки попадут на нужный счёт. Без этого — на основной счёт.": {
       "localizations": {
         "en": {
@@ -29437,6 +33877,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "Уточнюю…"
+          }
+        }
+      }
+    },
+    "Ушло в минус": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Went negative"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En negativo"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dans le rouge"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Минусқа кетті"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pe minus"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Пішло в мінус"
           }
         }
       }
@@ -30721,6 +35201,86 @@
         }
       }
     },
+    "Я": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Me"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yo"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Moi"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Мен"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eu"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Я"
+          }
+        }
+      }
+    },
+    "Я должен": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I owe"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Debo"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Je dois"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Мен қарыздармын"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Datorez"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Я винен"
+          }
+        }
+      }
+    },
     "Я накопил(а) на «%@» с помощью Spend 🎉": {
       "localizations": {
         "en": {
@@ -31241,6 +35801,46 @@
         }
       }
     },
+    "до %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "by %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "antes del %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "avant le %@"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ дейін"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "până la %@"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "до %@"
+          }
+        }
+      }
+    },
     "до «%@» %lld %@": {
       "localizations": {
         "en": {
@@ -31277,6 +35877,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "до «%@» %lld %@"
+          }
+        }
+      }
+    },
+    "должен мне": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "owes me"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "me debe"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "me doit"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "маған қарыз"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "îmi datorează"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "винен мені"
           }
         }
       }
@@ -31477,6 +36117,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "завтра"
+          }
+        }
+      }
+    },
+    "идёт": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ongoing"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "en curso"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "en cours"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "жүріп жатыр"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "în desfășurare"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "триває"
           }
         }
       }
@@ -32721,6 +37401,46 @@
         }
       }
     },
+    "потрачено за %lld дн. · %lld операций": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "spent in %lld d · %lld transactions"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "gastado en %lld d · %lld operaciones"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "dépensé en %lld j · %lld opérations"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld күнде жұмсалды · %lld операция"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "cheltuit în %lld z · %lld tranzacții"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "витрачено за %lld дн. · %lld операцій"
+          }
+        }
+      }
+    },
     "превышен на %@": {
       "localizations": {
         "en": {
@@ -33441,6 +38161,46 @@
         }
       }
     },
+    "я должен": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I owe"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "debo"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "je dois"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "мен қарызмын"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "datorez"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "я винен"
+          }
+        }
+      }
+    },
     "−18% к обычному": {
       "localizations": {
         "en": {
@@ -33517,6 +38277,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "≈ %@ на рік"
+          }
+        }
+      }
+    },
+    "≈ %@ в день": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "≈ %@ a day"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "≈ %@ al día"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "≈ %@ par jour"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "≈ күніне %@"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "≈ %@ pe zi"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "≈ %@ на день"
           }
         }
       }
