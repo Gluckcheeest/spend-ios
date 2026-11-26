@@ -27,6 +27,15 @@ enum SharedStore {
     @discardableResult
     static func mutate<T>(_ change: (inout AppData) -> T) -> T {
         let result: T = queue.sync {
+            // Координация между процессами: приложение, виджет, «Поделиться» и Siri пишут в один файл.
+            var out: T?
+            var err: NSError?
+            NSFileCoordinator().coordinate(writingItemAt: dataURL, options: .forMerging, error: &err) { _ in
+                var data = loadUnlocked()
+                out = change(&data)
+                saveUnlocked(data)
+            }
+            if let out { return out }
             var data = loadUnlocked()
             let r = change(&data)
             saveUnlocked(data)
@@ -52,6 +61,8 @@ enum SharedStore {
         data.settings.baseCurrency = currency
         data.accounts = DefaultData.accounts(currency: currency)
         migrateLegacy(into: &data)
+        // Сразу сохраняем: иначе каждый процесс создал бы свои счета с разными id.
+        saveUnlocked(data)
         return data
     }
 
