@@ -218,6 +218,29 @@ struct AccountEditor: View {
                 } footer: {
                     if !isNew { Text(String(localized: "Измените, если остаток разошёлся с банком, — разница учтётся в начальном балансе, история не изменится.")) }
                 }
+                if account.kind == .card || account.kind == .credit {
+                    Section {
+                        Picker(String(localized: "Платёжная система"), selection: Binding(get: { account.cardSystem ?? "" }, set: { account.cardSystem = $0.isEmpty ? nil : $0 })) {
+                            Text(String(localized: "Не указана")).tag("")
+                            ForEach(CardSystem.all, id: \.self) { Text(CardSystem.title($0)).tag($0) }
+                        }
+                        TextField(String(localized: "Последние 4 цифры"), text: Binding(get: { account.last4 ?? "" }, set: {
+                            let digits = String($0.filter(\.isNumber).prefix(4)); account.last4 = digits.isEmpty ? nil : digits
+                        }))
+                        .keyboardType(.numberPad)
+                        if account.kind == .credit {
+                            AmountField(placeholder: String(localized: "Кредитный лимит"), value: $account.creditLimit, currency: account.currency)
+                        }
+                    } header: { Text(String(localized: "Карта")) } footer: {
+                        Text(String(localized: "Номер карты целиком не нужен и не хранится."))
+                    }
+                }
+                Section {
+                    AmountField(placeholder: String(localized: "Отложено"), value: $account.reserved, currency: account.currency)
+                    TextField(String(localized: "Группа, например Бизнес"), text: Binding(get: { account.group ?? "" }, set: { account.group = $0.isEmpty ? nil : $0 }))
+                } footer: {
+                    Text(String(localized: "Отложенные деньги остаются на счёте, но не считаются свободными. Группы объединяют счета в списке."))
+                }
                 Section {
                     Toggle(String(localized: "Счёт по умолчанию"), isOn: $account.isDefault)
                     Toggle(String(localized: "Не учитывать в капитале"), isOn: $account.excludeFromNetWorth)

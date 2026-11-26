@@ -254,6 +254,15 @@ struct GoalDetailView: View {
         store.change { d in
             guard let i = d.goals.firstIndex(where: { $0.id == g.id }) else { return }
             d.goals[i].contributions.append(GoalContribution(amount: amount))
+            let from = d.defaultAccount
+            let note = String(localized: "Цель «\(g.name)»")
+            if g.countsAsExpense == true, amount > 0 {
+                d.add(Txn(kind: .expense, amount: amount, currency: g.currency, accountID: g.accountID ?? from?.id, note: note, source: .manual))
+            } else if let goalAcc = g.accountID, let from, from.id != goalAcc {
+                var t = Txn(kind: .transfer, amount: abs(amount), currency: g.currency, accountID: amount > 0 ? from.id : goalAcc, note: note, source: .manual)
+                t.toAccountID = amount > 0 ? goalAcc : from.id
+                d.add(t)
+            }
             reachedNow = !wasReached && d.goals[i].isReached
             if reachedNow { d.log(.completed, type: String(localized: "Цель"), title: g.name, amount: g.target, currency: g.currency, symbol: g.symbol, color: g.colorHex) }
         }
@@ -308,6 +317,15 @@ struct GoalEditor: View {
                     if hasDeadline, goal.target > 0, let m = GoalMath.perMonth(withDeadline(goal)) {
                         Text(String(localized: "Нужно откладывать примерно \(Money.format(m, goal.currency)) в месяц."))
                     }
+                }
+                Section {
+                    Picker(String(localized: "Счёт цели"), selection: $goal.accountID) {
+                        Text(String(localized: "Без счёта")).tag(UUID?.none)
+                        ForEach(store.data.accounts) { a in Text(a.name).tag(Optional(a.id)) }
+                    }
+                    Toggle(String(localized: "Пополнения — это расход"), isOn: Binding(get: { goal.countsAsExpense == true }, set: { goal.countsAsExpense = $0 ? true : nil }))
+                } footer: {
+                    Text(String(localized: "Со счётом цели пополнение станет переводом с основного счёта. Если пополнения — расход, они попадут в траты месяца."))
                 }
                 Section(String(localized: "Цвет")) { SwatchRow(hex: $goal.colorHex) }
                 Section(String(localized: "Иконка")) { SymbolGrid(symbol: $goal.symbol, color: Color(hex: goal.colorHex)) }

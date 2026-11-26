@@ -6,6 +6,7 @@ import Charts
 struct AccountsView: View {
     @Environment(SpendStore.self) private var store
     @State private var editing: AccountEdit?
+    @State private var sharing: ShareURL?
 
     struct AccountEdit: Identifiable {
         var account: Account
@@ -16,10 +17,16 @@ struct AccountsView: View {
 
     var body: some View {
         let d = store.data
-        let groups = AccountKind.allCases.compactMap { k -> AccountGroup? in
-            let list = d.accounts.filter { $0.kind == k }
-            return list.isEmpty ? nil : AccountGroup(kind: k, list: list)
-        }
+        let custom = d.accounts.compactMap { $0.group?.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }.uniqued()
+        let groups: [AccountGroup] = custom.isEmpty
+            ? AccountKind.allCases.compactMap { k -> AccountGroup? in
+                let list = d.accounts.filter { $0.kind == k }
+                return list.isEmpty ? nil : AccountGroup(title: k.title, list: list)
+            }
+            : (custom + [""]).compactMap { g -> AccountGroup? in
+                let list = d.accounts.filter { ($0.group?.trimmingCharacters(in: .whitespaces) ?? "") == g }
+                return list.isEmpty ? nil : AccountGroup(title: g.isEmpty ? String(localized: "Другие") : g, list: list)
+            }
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 VStack(alignment: .leading, spacing: 6) {
@@ -32,10 +39,10 @@ struct AccountsView: View {
                 .card()
 
                 ForEach(groups) { g in
-                    let kind = g.kind, list = g.list
+                    let list = g.list
                     VStack(alignment: .leading, spacing: 12) {
                         HStack {
-                            Text(kind.title).font(.subheadline.weight(.semibold)).foregroundStyle(Palette.muted)
+                            Text(g.title).font(.subheadline.weight(.semibold)).foregroundStyle(Palette.muted)
                             Spacer()
                             let sum = list.filter { !$0.excludeFromNetWorth }.reduce(0) { $0 + d.convert(d.balance(of: $1), from: $1.currency, to: d.base) }
                             Text(Money.format(sum, d.base)).font(.subheadline).foregroundStyle(Palette.muted).moneyPrivacy(store.hide)
@@ -50,6 +57,9 @@ struct AccountsView: View {
                                     Button {
                                         var c = a; c.isDefault = true; store.saveAccount(c)
                                     } label: { Label(String(localized: "Сделать основным"), systemImage: "star") }
+                                    Button {
+                                        if let url = StatementPDF.make(a, d, interval: d.thisMonth) { sharing = ShareURL(url: url) }
+                                    } label: { Label(String(localized: "Выписка за месяц (PDF)"), systemImage: "doc.richtext") }
                                 }
                         }
                     }
@@ -71,6 +81,7 @@ struct AccountsView: View {
         }
         .navigationTitle(String(localized: "Счета"))
         .navigationBarTitleDisplayMode(.inline)
+        .sheet(item: $sharing) { s in ShareSheet(items: [s.url]).presentationDetents([.medium, .large]) }
         .sheet(item: $editing) { e in
             LimitGate(kind: .accounts, count: store.data.accounts.count, isNew: e.isNew) {
                 AccountEditor(account: e.account, isNew: e.isNew, balance: e.balance).environment(store)
@@ -88,11 +99,17 @@ struct AccountsView: View {
         let bal = d.balance(of: a)
         let monthItems = d.items(in: d.thisMonth).filter { $0.accountID == a.id }
         return HStack(spacing: 14) {
-            Image(systemName: a.kind.symbol)
-                .font(.system(size: 18, weight: .semibold))
-                .foregroundStyle(Color(hex: a.colorHex))
-                .frame(width: 46, height: 46)
-                .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Color(hex: a.colorHex).opacity(0.16)))
+            Group {
+                if (a.kind == .card || a.kind == .credit), a.cardSystem != nil || a.last4 != nil {
+                    CardFace(account: a)
+                } else {
+                    Image(systemName: a.kind.symbol)
+                        .font(.system(size: 18, weight: .semibold))
+                        .foregroundStyle(Color(hex: a.colorHex))
+                }
+            }
+            .frame(width: 46, height: 46)
+            .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Color(hex: a.colorHex).opacity(0.16)))
             VStack(alignment: .leading, spacing: 3) {
                 HStack(spacing: 6) {
                     Text(a.name).font(.system(.body, design: .rounded).weight(.semibold))
@@ -104,19 +121,28 @@ struct AccountsView: View {
                     .font(.caption).foregroundStyle(Palette.muted)
             }
             Spacer()
-            Text(Money.format(bal, a.currency))
-                .font(.system(.body, design: .rounded).weight(.semibold))
-                .foregroundStyle(bal < 0 ? Palette.coral : .white)
-                .moneyPrivacy(store.hide)
+            VStack(alignment: .trailing, spacing: 2) {
+                Text(Money.format(bal, a.currency))
+                    .font(.system(.body, design: .rounded).weight(.semibold))
+                    .foregroundStyle(bal < 0 ? Palette.coral : .white)
+                    .moneyPrivacy(store.hide)
+                if let lim = a.creditLimit, lim > 0 {
+                    Text(String(localized: "доступно \(Money.short(lim + bal, a.currency))")).font(.caption2).foregroundStyle(Palette.muted).moneyPrivacy(store.hide)
+                } else if let r = a.reserved, r > 0 {
+                    Text(String(localized: "свободно \(Money.short(bal - r, a.currency))")).font(.caption2).foregroundStyle(Palette.muted).moneyPrivacy(store.hide)
+                } else if a.currency != d.base {
+                    Text("≈ " + Money.short(d.convert(bal, from: a.currency, to: d.base), d.base)).font(.caption2).foregroundStyle(Palette.muted).moneyPrivacy(store.hide)
+                }
+            }
         }
         .contentShape(Rectangle())
     }
 }
 
 struct AccountGroup: Identifiable {
-    var kind: AccountKind
+    var title: String
     var list: [Account]
-    var id: AccountKind { kind }
+    var id: String { title }
 }
 
 // MARK: - Категории

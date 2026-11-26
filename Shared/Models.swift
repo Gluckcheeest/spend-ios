@@ -67,7 +67,7 @@ enum TxSource: String, Codable, CaseIterable, Hashable {
 // MARK: - Счета
 
 enum AccountKind: String, Codable, CaseIterable, Identifiable, Hashable {
-    case cash, card, bank, savings
+    case cash, card, bank, savings, credit
     var id: String { rawValue }
 
     var title: String {
@@ -76,6 +76,7 @@ enum AccountKind: String, Codable, CaseIterable, Identifiable, Hashable {
         case .card: return String(localized: "Карта")
         case .bank: return String(localized: "Банковский счёт")
         case .savings: return String(localized: "Накопления")
+        case .credit: return String(localized: "Кредитная карта")
         }
     }
 
@@ -85,6 +86,7 @@ enum AccountKind: String, Codable, CaseIterable, Identifiable, Hashable {
         case .card: return "creditcard.fill"
         case .bank: return "building.columns.fill"
         case .savings: return "lock.fill"
+        case .credit: return "creditcard.and.123"
         }
     }
 }
@@ -101,6 +103,15 @@ struct Account: Codable, Identifiable, Hashable {
     var isHidden = false
     /// Название карты в Wallet — для автоимпорта Apple Pay.
     var walletCardName: String = ""
+    /// Группа счетов, например «Личные» или «Бизнес».
+    var group: String? = nil
+    /// Платёжная система карты: visa, mastercard, amex, mir, unionpay.
+    var cardSystem: String? = nil
+    var last4: String? = nil
+    /// Отложено — не входит в «доступно».
+    var reserved: Double? = nil
+    /// Кредитный лимит (для кредитной карты).
+    var creditLimit: Double? = nil
 }
 
 // MARK: - Категории (два уровня)
@@ -294,6 +305,10 @@ struct Goal: Codable, Identifiable, Hashable {
     var deadline: Date? = nil
     var contributions: [GoalContribution] = []
     var createdAt = Date()
+    /// Счёт, на котором копим.
+    var accountID: UUID? = nil
+    /// Пополнения записываются как расход.
+    var countsAsExpense: Bool? = nil
 
     var saved: Double { contributions.reduce(0) { $0 + $1.amount } }
     var progress: Double { target > 0 ? min(saved / target, 1) : 0 }
@@ -390,6 +405,9 @@ struct Wish: Codable, Identifiable, Hashable {
     var note: String = ""
     var createdAt = Date()
     var bought = false
+    var collection: String? = nil
+    var store: String? = nil
+    var targetDate: Date? = nil
 }
 
 // MARK: - История изменений

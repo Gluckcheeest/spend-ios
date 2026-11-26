@@ -112,6 +112,16 @@ struct TransactionDetailView: View {
                 Menu {
                     Button { store.duplicate(t) } label: { Label(String(localized: "Повторить сегодня"), systemImage: "plus.square.on.square") }
                     Button { saveTemplate(t, d) } label: { Label(String(localized: "Сохранить как шаблон"), systemImage: "bookmark") }
+                    Button {
+                        var x = t; x.excluded = t.excluded == true ? nil : true
+                        store.save(x, isNew: false)
+                    } label: {
+                        Label(t.excluded == true ? String(localized: "Учитывать в статистике") : String(localized: "Исключить из статистики"),
+                              systemImage: t.excluded == true ? "plus.circle" : "minus.circle")
+                    }
+                    Button { UIPasteboard.general.string = shareText(t, d); store.show(String(localized: "Скопировано"), symbol: "doc.on.doc.fill") } label: {
+                        Label(String(localized: "Копировать"), systemImage: "doc.on.doc")
+                    }
                     ShareLink(item: shareText(t, d)) { Label(String(localized: "Поделиться"), systemImage: "square.and.arrow.up") }
                 } label: { Image(systemName: "ellipsis.circle") }
                 Button { editing = true } label: { Image(systemName: "pencil") }

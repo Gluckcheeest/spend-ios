@@ -313,10 +313,40 @@ struct WishlistView: View {
     @Environment(SpendStore.self) private var store
     @State private var editing: Wish?
     @State private var adding = false
+    @State private var query = ""
+    @State private var sort: WishSort = .newest
+    @State private var collection: String?
+
+    enum WishSort: String, CaseIterable, Identifiable {
+        case newest, cheap, expensive, date
+        var id: String { rawValue }
+        var title: String {
+            switch self {
+            case .newest: return String(localized: "Сначала новые")
+            case .cheap: return String(localized: "Сначала дешёвые")
+            case .expensive: return String(localized: "Сначала дорогие")
+            case .date: return String(localized: "По дате желания")
+            }
+        }
+    }
+
+    private func sorted(_ list: [Wish], _ d: AppData) -> [Wish] {
+        switch sort {
+        case .newest: return list.sorted { $0.createdAt > $1.createdAt }
+        case .cheap: return list.sorted { d.convert($0.price, from: $0.currency, to: d.base) < d.convert($1.price, from: $1.currency, to: d.base) }
+        case .expensive: return list.sorted { d.convert($0.price, from: $0.currency, to: d.base) > d.convert($1.price, from: $1.currency, to: d.base) }
+        case .date: return list.sorted { ($0.targetDate ?? .distantFuture) < ($1.targetDate ?? .distantFuture) }
+        }
+    }
 
     var body: some View {
         let d = store.data
-        let open = d.wishes.filter { !$0.bought }, bought = d.wishes.filter(\.bought)
+        let collections = d.wishes.compactMap(\.collection).filter { !$0.isEmpty }.uniqued()
+        let visible = d.wishes.filter { w in
+            (query.isEmpty || w.name.localizedCaseInsensitiveContains(query) || (w.store ?? "").localizedCaseInsensitiveContains(query))
+                && (collection == nil || w.collection == collection)
+        }
+        let open = sorted(visible.filter { !$0.bought }, d), bought = visible.filter(\.bought)
         ScrollView {
             VStack(alignment: .leading, spacing: 14) {
                 if d.wishes.isEmpty {
@@ -327,6 +357,17 @@ struct WishlistView: View {
                             .font(.subheadline).foregroundStyle(Palette.muted).multilineTextAlignment(.center)
                     }
                     .frame(maxWidth: .infinity).padding(.vertical, 40)
+                }
+                if !collections.isEmpty {
+                    ScrollView(.horizontal) {
+                        HStack(spacing: 8) {
+                            Button { collection = nil } label: { Chip(title: String(localized: "Все"), active: collection == nil) }.buttonStyle(.plain)
+                            ForEach(collections, id: \.self) { c in
+                                Button { collection = collection == c ? nil : c } label: { Chip(title: c, symbol: "folder.fill", active: collection == c, tint: Palette.coral) }.buttonStyle(.plain)
+                            }
+                        }
+                    }
+                    .scrollIndicators(.hidden)
                 }
                 if !open.isEmpty {
                     let total = open.reduce(0) { $0 + d.convert($1.price, from: $1.currency, to: d.base) }
@@ -351,7 +392,15 @@ struct WishlistView: View {
         }
         .navigationTitle(String(localized: "Хотелки"))
         .navigationBarTitleDisplayMode(.inline)
-        .toolbar { ToolbarItem(placement: .primaryAction) { Button { adding = true } label: { Image(systemName: "plus") } } }
+        .searchable(text: $query, prompt: String(localized: "Поиск хотелок"))
+        .toolbar {
+            ToolbarItem(placement: .primaryAction) { Button { adding = true } label: { Image(systemName: "plus") } }
+            ToolbarItem(placement: .topBarTrailing) {
+                Menu {
+                    Picker(String(localized: "Сортировка"), selection: $sort) { ForEach(WishSort.allCases) { Text($0.title).tag($0) } }
+                } label: { Image(systemName: "arrow.up.arrow.down") }
+            }
+        }
         .sheet(isPresented: $adding) { LimitGate(kind: .wishes, count: store.data.wishes.count, isNew: true) { WishEditor(wish: nil).environment(store) } }
         .sheet(item: $editing) { w in WishEditor(wish: w).environment(store) }
     }
@@ -398,9 +447,14 @@ struct WishEditor: View {
     @State private var image: String?
     @State private var pick: PhotosPickerItem?
     @State private var working = false
+    @State private var collection = ""
+    @State private var shop = ""
+    @State private var hasDate = false
+    @State private var targetDate = Cal.current.date(byAdding: .month, value: 3, to: Date()) ?? Date()
 
     var body: some View {
         let d = store.data
+        let collections = d.wishes.compactMap(\.collection).filter { !$0.isEmpty }.uniqued()
         NavigationStack {
             SpendForm {
                 Section {
@@ -429,11 +483,40 @@ struct WishEditor: View {
                         .labelsHidden().fixedSize()
                     }
                     TextField(String(localized: "Ссылка"), text: $link).keyboardType(.URL).textInputAutocapitalization(.never)
+                    TextField(String(localized: "Магазин"), text: $shop)
                 } footer: {
                     if let p = price, let h = d.workHours(p, currency) { Text(h) }
                 }
+                Section {
+                    TextField(String(localized: "Подборка, например Дом"), text: $collection)
+                    if !collections.isEmpty {
+                        ScrollView(.horizontal) {
+                            HStack { ForEach(collections, id: \.self) { c in Button { collection = c } label: { Chip(title: c, active: collection == c) }.buttonStyle(.plain) } }
+                        }
+                        .scrollIndicators(.hidden)
+                    }
+                    Toggle(String(localized: "Хочу к дате"), isOn: $hasDate.animation())
+                    if hasDate { DatePicker(String(localized: "Когда"), selection: $targetDate, in: Date()..., displayedComponents: .date) }
+                } footer: {
+                    if hasDate, let p = price {
+                        let months = max(1, Cal.current.dateComponents([.month], from: Date(), to: targetDate).month ?? 1)
+                        Text(String(localized: "Откладывайте по \(Money.format(p / Double(months), currency)) в месяц."))
+                    }
+                }
                 if let wish {
                     Section {
+                        if !wish.bought {
+                            Button(String(localized: "Купить сейчас")) {
+                                store.change { dd in
+                                    if let i = dd.wishes.firstIndex(where: { $0.id == wish.id }) { dd.wishes[i].bought = true }
+                                    dd.add(Txn(kind: .expense, amount: wish.price, currency: wish.currency, accountID: dd.defaultAccount?.id,
+                                               categoryID: dd.matchCategory(wish.name)?.id, note: wish.name, merchant: wish.store ?? "", source: .manual))
+                                }
+                                store.show(String(localized: "Покупка записана"), symbol: "bag.fill")
+                                dismiss()
+                            }
+                            .bold()
+                        }
                         Button(wish.bought ? String(localized: "Вернуть в хотелки") : String(localized: "Куплено!")) {
                             store.change { dd in if let i = dd.wishes.firstIndex(where: { $0.id == wish.id }) { dd.wishes[i].bought.toggle() } }
                             dismiss()
@@ -457,6 +540,8 @@ struct WishEditor: View {
             .onAppear {
                 name = wish?.name ?? ""; price = wish?.price; currency = wish?.currency ?? d.base
                 link = wish?.link ?? ""; image = wish?.image
+                collection = wish?.collection ?? ""; shop = wish?.store ?? ""
+                if let t = wish?.targetDate { hasDate = true; targetDate = t }
             }
             .onChange(of: pick) { _, item in
                 guard let item else { return }
@@ -478,8 +563,15 @@ struct WishEditor: View {
             if let wish, let i = d.wishes.firstIndex(where: { $0.id == wish.id }) {
                 d.wishes[i].name = name; d.wishes[i].price = p; d.wishes[i].currency = currency
                 d.wishes[i].link = link; d.wishes[i].image = image
+                d.wishes[i].collection = collection.isEmpty ? nil : collection
+                d.wishes[i].store = shop.isEmpty ? nil : shop
+                d.wishes[i].targetDate = hasDate ? targetDate : nil
             } else {
-                d.wishes.append(Wish(name: name, price: p, currency: currency, image: image, link: link))
+                var w = Wish(name: name, price: p, currency: currency, image: image, link: link)
+                w.collection = collection.isEmpty ? nil : collection
+                w.store = shop.isEmpty ? nil : shop
+                w.targetDate = hasDate ? targetDate : nil
+                d.wishes.append(w)
             }
         }
         dismiss()
