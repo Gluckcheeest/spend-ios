@@ -153,7 +153,6 @@ enum DemoData {
         ]
 
         // Поездка месяц назад с тратами на карте.
-        let cal = Cal.current
         let tripStart = cal.startOfDay(for: cal.date(byAdding: .day, value: -40, to: Date()) ?? Date())
         let trip = Trip(name: "Barcelona", emoji: "🏖️", start: tripStart, end: cal.date(byAdding: .day, value: 4, to: tripStart) ?? tripStart,
                         budget: 900, currency: "EUR", autoAssign: false)
