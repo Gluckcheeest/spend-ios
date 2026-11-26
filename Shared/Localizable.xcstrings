@@ -10761,6 +10761,46 @@
         }
       }
     },
+    "Данные синхронизируются между вашими устройствами через ваш iCloud — при правке на двух устройствах сразу остаётся последнее изменение. Spend не отправляет траты на свои серверы.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Data syncs across your devices via your iCloud — if you edit on two devices at once, the latest change wins. Spend never sends your spending to its own servers."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Los datos se sincronizan entre tus dispositivos con tu iCloud; si editas en dos a la vez, gana el último cambio. Spend no envía tus gastos a sus servidores."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les données se synchronisent via votre iCloud — en cas de modification simultanée, la dernière l’emporte. Spend n’envoie rien à ses serveurs."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Деректер iCloud арқылы құрылғыларыңыз арасында синхрондалады — екеуінде қатар өзгертсеңіз, соңғысы қалады. Spend шығындарды өз серверлеріне жібермейді."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Datele se sincronizează între dispozitive prin iCloud-ul dvs. — la editare simultană rămâne ultima modificare. Spend nu trimite cheltuielile pe serverele sale."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Дані синхронізуються між вашими пристроями через ваш iCloud — якщо правити на двох одразу, лишається остання зміна. Spend не надсилає витрати на свої сервери."
+          }
+        }
+      }
+    },
     "Дата": {
       "localizations": {
         "en": {
@@ -17557,6 +17597,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "Як у застосунку"
+          }
+        }
+      }
+    },
+    "Как в системе": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "System"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sistema"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Système"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Жүйедегідей"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ca sistemul"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Як у системі"
           }
         }
       }
@@ -25837,6 +25917,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "Оновлено %@"
+          }
+        }
+      }
+    },
+    "Обновлено из iCloud": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Updated from iCloud"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Actualizado desde iCloud"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mis à jour depuis iCloud"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iCloud-тан жаңартылды"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Actualizat din iCloud"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Оновлено з iCloud"
           }
         }
       }
@@ -37041,6 +37161,46 @@
         }
       }
     },
+    "Синхронизация между устройствами": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sync across devices"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sincronizar entre dispositivos"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Synchroniser entre appareils"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Құрылғылар арасында синхрондау"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sincronizare între dispozitive"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Синхронізація між пристроями"
+          }
+        }
+      }
+    },
     "Скажите «кофе 4,50» — Spend запишет.": {
       "localizations": {
         "en": {
@@ -41561,6 +41721,46 @@
         }
       }
     },
+    "Тема": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Theme"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tema"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thème"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Тақырып"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Temă"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Тема"
+          }
+        }
+      }
+    },
     "Техника": {
       "localizations": {
         "en": {
@@ -42757,6 +42957,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "Три місяці"
+          }
+        }
+      }
+    },
+    "Тёмная": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dark"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oscuro"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sombre"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Қараңғы"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Întunecată"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Темна"
           }
         }
       }

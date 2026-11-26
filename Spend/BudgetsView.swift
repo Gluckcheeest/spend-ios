@@ -61,13 +61,13 @@ struct BudgetsView: View {
                     // Метка «где должны быть сегодня».
                     Circle()
                         .trim(from: max(0, expected - 0.003), to: min(1, expected + 0.003))
-                        .stroke(Color.white.opacity(0.9), style: StrokeStyle(lineWidth: 26, lineCap: .butt))
+                        .stroke(Palette.ink.opacity(0.9), style: StrokeStyle(lineWidth: 26, lineCap: .butt))
                         .rotationEffect(.degrees(-90))
                     VStack(spacing: 4) {
                         Text(left >= 0 ? String(localized: "Осталось") : String(localized: "Перерасход")).font(.subheadline).foregroundStyle(Palette.muted)
                         Text(Money.format(abs(left), d.base))
                             .font(.system(size: 34, weight: .bold, design: .rounded))
-                            .foregroundStyle(left >= 0 ? .white : Palette.coral)
+                            .foregroundStyle(left >= 0 ? Palette.ink : Palette.coral)
                             .moneyPrivacy(store.hide)
                         Text(String(localized: "из \(Money.format(b, d.base))")).font(.caption).foregroundStyle(Palette.muted).moneyPrivacy(store.hide)
                     }
@@ -76,7 +76,7 @@ struct BudgetsView: View {
                 .padding(.top, 6)
                 HStack(spacing: 10) {
                     stat(String(localized: "В день можно"), d.perDayAllowance.map { Money.format($0, d.base) } ?? "—", Palette.accent)
-                    stat(String(localized: "Дней осталось"), "\(d.daysLeftInMonth)", .white)
+                    stat(String(localized: "Дней осталось"), "\(d.daysLeftInMonth)", Palette.ink)
                     stat(String(localized: "Потрачено"), "\(Int((progress * 100).rounded()))%", tint)
                 }
                 Text(progress > expected + 0.05 ? String(localized: "Вы идёте быстрее плана — белая метка показывает, где стоило бы быть сегодня.")
@@ -133,7 +133,7 @@ struct BudgetsView: View {
         .font(.subheadline)
         .tint(Palette.accent)
         .padding(14)
-        .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(Color.white.opacity(0.04)))
+        .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(Palette.ink.opacity(0.04)))
     }
 
     private func stat(_ title: String, _ value: String, _ tint: Color) -> some View {
@@ -144,7 +144,7 @@ struct BudgetsView: View {
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, 12)
-        .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(Color.white.opacity(0.05)))
+        .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(Palette.ink.opacity(0.05)))
     }
 
     // MARK: Лимиты категорий
@@ -175,18 +175,18 @@ struct BudgetsView: View {
                         HStack(spacing: 12) {
                             CategoryIcon(symbol: r.category.symbol, color: Color(hex: r.category.colorHex), size: 38)
                             VStack(alignment: .leading, spacing: 2) {
-                                Text(r.category.name).foregroundStyle(.white)
+                                Text(r.category.name).foregroundStyle(Palette.ink)
                                 Text(r.left >= 0 ? String(localized: "осталось \(Money.format(r.left, d.base))") : String(localized: "превышен на \(Money.format(-r.left, d.base))"))
                                     .font(.caption).foregroundStyle(r.left >= 0 ? Palette.muted : Palette.coral)
                                     .moneyPrivacy(store.hide)
                             }
                             Spacer()
                             Text("\(Money.short(r.spent, d.base)) / \(Money.short(r.limit, d.base))")
-                                .font(.subheadline.weight(.semibold)).foregroundStyle(.white)
+                                .font(.subheadline.weight(.semibold)).foregroundStyle(Palette.ink)
                                 .moneyPrivacy(store.hide)
                         }
                         GeometryReader { g in
-                            Capsule().fill(Color.white.opacity(0.07))
+                            Capsule().fill(Palette.ink.opacity(0.07))
                                 .overlay(alignment: .leading) {
                                     Capsule().fill(r.tint).frame(width: g.size.width * min(r.spent / max(r.limit, 0.01), 1))
                                 }
@@ -220,7 +220,7 @@ struct BudgetsView: View {
                     Text(d.isWeekendNow ? String(localized: "осталось на эти выходные") : String(localized: "на ближайшие выходные")).font(.subheadline).foregroundStyle(Palette.muted)
                 }
                 GeometryReader { g in
-                    Capsule().fill(Color.white.opacity(0.07))
+                    Capsule().fill(Palette.ink.opacity(0.07))
                         .overlay(alignment: .leading) {
                             Capsule().fill(p > 1 ? Palette.coral : Palette.amber).frame(width: g.size.width * min(p, 1))
                         }
@@ -274,9 +274,9 @@ struct LimitEditor: View {
                         HStack {
                             if let c = d.category(categoryID) {
                                 CategoryIcon(symbol: c.symbol, color: Color(hex: c.colorHex), size: 32)
-                                Text(c.name).foregroundStyle(.white)
+                                Text(c.name).foregroundStyle(Palette.ink)
                             } else {
-                                Text(String(localized: "Выберите категорию")).foregroundStyle(.white)
+                                Text(String(localized: "Выберите категорию")).foregroundStyle(Palette.ink)
                             }
                             Spacer()
                             Image(systemName: "chevron.right").foregroundStyle(Palette.faint)

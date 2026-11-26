@@ -58,7 +58,7 @@ struct SankeyView: View {
 
     private func label(_ n: FlowNode, alignment: HorizontalAlignment) -> some View {
         VStack(alignment: alignment, spacing: 0) {
-            Text(n.title).font(.caption2.weight(.semibold)).foregroundStyle(.white).lineLimit(1)
+            Text(n.title).font(.caption2.weight(.semibold)).foregroundStyle(Palette.ink).lineLimit(1)
             Text(hidden ? "•••" : Money.short(n.value, currency)).font(.caption2).foregroundStyle(Palette.muted).lineLimit(1)
         }
         .shadow(color: .black.opacity(0.8), radius: 3)
@@ -122,12 +122,12 @@ struct MerchantsView: View {
                                 CategoryIcon(symbol: "storefront.fill", color: Palette.blue, size: 42)
                             }
                             VStack(alignment: .leading, spacing: 2) {
-                                Text(m.name).font(.subheadline.weight(.semibold)).foregroundStyle(.white)
+                                Text(m.name).font(.subheadline.weight(.semibold)).foregroundStyle(Palette.ink)
                                 Text(String(localized: "\(m.count) раз · в среднем \(Money.short(m.average, d.base))")).font(.caption).foregroundStyle(Palette.muted)
                             }
                             Spacer()
                             VStack(alignment: .trailing, spacing: 2) {
-                                Text(Money.format(m.total, d.base)).font(.system(.subheadline, design: .rounded).weight(.semibold)).foregroundStyle(.white).moneyPrivacy(store.hide)
+                                Text(Money.format(m.total, d.base)).font(.system(.subheadline, design: .rounded).weight(.semibold)).foregroundStyle(Palette.ink).moneyPrivacy(store.hide)
                                 Text(DayFormat.chip(m.last)).font(.caption2).foregroundStyle(Palette.faint)
                             }
                         }
@@ -275,7 +275,7 @@ struct TripsView: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(12)
-        .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(Color.white.opacity(0.05)))
+        .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(Palette.ink.opacity(0.05)))
     }
 
     private func tripCard(_ trip: Trip, _ d: AppData) -> some View {
@@ -285,7 +285,7 @@ struct TripsView: View {
                 Text(trip.country.map(Countries.flag) ?? trip.emoji).font(.system(size: 34))
                 VStack(alignment: .leading, spacing: 2) {
                     HStack(spacing: 6) {
-                        Text(trip.name).font(.headline).foregroundStyle(.white)
+                        Text(trip.name).font(.headline).foregroundStyle(Palette.ink)
                         if trip.isActive {
                             Text(String(localized: "идёт")).font(.caption2.weight(.bold)).foregroundStyle(.black)
                                 .padding(.horizontal, 7).padding(.vertical, 2).background(Capsule().fill(Palette.accent))
@@ -294,7 +294,7 @@ struct TripsView: View {
                     Text("\(DayFormat.dayMonth(trip.start)) – \(DayFormat.dayMonth(trip.end))").font(.caption).foregroundStyle(Palette.muted)
                 }
                 Spacer()
-                Text(Money.format(spent, trip.currency)).font(.system(.headline, design: .rounded)).foregroundStyle(.white).moneyPrivacy(store.hide)
+                Text(Money.format(spent, trip.currency)).font(.system(.headline, design: .rounded)).foregroundStyle(Palette.ink).moneyPrivacy(store.hide)
             }
             if let b = trip.budget, b > 0 {
                 ProgressView(value: min(spent, b), total: b).tint(spent > b ? Palette.coral : Palette.accent)
@@ -405,7 +405,7 @@ struct TripEditor: View {
                             ForEach(emojis, id: \.self) { e in
                                 Button { emoji = e } label: {
                                     Text(e).font(.title2).frame(width: 46, height: 46)
-                                        .background(Circle().fill(emoji == e ? Palette.accent.opacity(0.3) : Color.white.opacity(0.06)))
+                                        .background(Circle().fill(emoji == e ? Palette.accent.opacity(0.3) : Palette.ink.opacity(0.06)))
                                 }
                                 .buttonStyle(.plain)
                             }
@@ -533,7 +533,7 @@ struct DebtsView: View {
                 .font(.headline).foregroundStyle(.black).frame(width: 42, height: 42)
                 .background(Circle().fill(debt.iOwe ? Palette.coral : Palette.income))
             VStack(alignment: .leading, spacing: 2) {
-                Text(debt.person).font(.subheadline.weight(.semibold)).foregroundStyle(.white)
+                Text(debt.person).font(.subheadline.weight(.semibold)).foregroundStyle(Palette.ink)
                 Text([debt.iOwe ? String(localized: "я должен") : String(localized: "должен мне"),
                       debt.note.isEmpty ? nil : debt.note,
                       debt.due.map { String(localized: "до \(DayFormat.chip($0))") }].compactMap { $0 }.joined(separator: " · "))
@@ -708,7 +708,7 @@ struct BankImportView: View {
                     TextField(String(localized: "Вставьте текст SMS банка"), text: $sample, axis: .vertical)
                         .lineLimit(2...5)
                         .padding(12)
-                        .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Color.white.opacity(0.06)))
+                        .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Palette.ink.opacity(0.06)))
                     if !sample.isEmpty {
                         if let p = parsed {
                             HStack(spacing: 12) {
@@ -836,7 +836,7 @@ struct YearRecapView: View {
                 Text(sub).font(.title3.weight(.semibold)).moneyPrivacy(store.hide)
                 if let foot { Text(foot).font(.subheadline).opacity(0.85) }
             }
-            .foregroundStyle(.white)
+            .foregroundStyle(Palette.ink)
             .padding(28)
         }
         .frame(maxHeight: 520)
@@ -853,7 +853,7 @@ struct YearRecapView: View {
             if let m = r.topMerchant { Text(String(localized: "Любимое место") + ": " + m.name).font(.title3) }
             Text(String(localized: "\(r.noSpendDays) дней без трат · \(r.coffeeCount) × кофе")).font(.title3)
         }
-        .foregroundStyle(.white)
+        .foregroundStyle(Palette.ink)
         .padding(40)
         .frame(width: 500, alignment: .leading)
         .background(LinearGradient(colors: [Color(hex: 0x8B5CF6), Color(hex: 0x3B82F6)], startPoint: .topLeading, endPoint: .bottomTrailing))

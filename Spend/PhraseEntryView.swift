@@ -153,7 +153,7 @@ struct PhraseEntryView: View {
                                         Image(systemName: personal.contains(idx) ? "person.fill" : "person.2.fill")
                                             .font(.footnote.weight(.bold))
                                             .foregroundStyle(personal.contains(idx) ? Palette.muted : Palette.violet)
-                                            .frame(width: 32, height: 32).background(Circle().fill(Color.white.opacity(0.06)))
+                                            .frame(width: 32, height: 32).background(Circle().fill(Palette.ink.opacity(0.06)))
                                     }
                                     .buttonStyle(.plain)
                                     .accessibilityLabel(personal.contains(idx) ? String(localized: "Личная") : String(localized: "Общая с семьёй"))
@@ -274,7 +274,7 @@ private struct PhraseItemEditor: View {
                     Button { picking = true } label: {
                         HStack {
                             CategoryIcon(symbol: c?.symbol ?? "questionmark", color: Color(hex: c?.colorHex ?? 0x6B7280), size: 30)
-                            Text(c?.name ?? String(localized: "Без категории")).foregroundStyle(.white)
+                            Text(c?.name ?? String(localized: "Без категории")).foregroundStyle(Palette.ink)
                             Spacer()
                             Image(systemName: "chevron.right").foregroundStyle(Palette.faint)
                         }

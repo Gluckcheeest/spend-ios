@@ -29,7 +29,7 @@ struct TransactionDetailView: View {
                         .font(.headline).foregroundStyle(Palette.muted)
                     Text(Money.signed(t.amount, t.currency, kind: t.kind))
                         .font(.system(size: 44, weight: .bold, design: .rounded))
-                        .foregroundStyle(t.kind == .income ? Palette.income : .white)
+                        .foregroundStyle(t.kind == .income ? Palette.income : Palette.ink)
                         .lineLimit(1).minimumScaleFactor(0.5)
                         .moneyPrivacy(store.hide)
                     if t.currency != d.base {

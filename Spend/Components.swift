@@ -46,7 +46,7 @@ struct CategoryIcon: View {
             if let badge {
                 Image(systemName: badge)
                     .font(.system(size: size * 0.2, weight: .bold))
-                    .foregroundStyle(.white)
+                    .foregroundStyle(Palette.ink)
                     .frame(width: size * 0.4, height: size * 0.4)
                     .background(Circle().fill(Palette.cardHi))
                     .overlay(Circle().strokeBorder(Palette.bg, lineWidth: 2))
@@ -59,7 +59,7 @@ struct CategoryIcon: View {
 struct GlassButton: View {
     var symbol: String
     var size: CGFloat = 44
-    var tint: Color = .white
+    var tint: Color = Palette.ink
     var action: () -> Void
 
     var body: some View {
@@ -69,7 +69,7 @@ struct GlassButton: View {
                 .foregroundStyle(tint)
                 .frame(width: size, height: size)
                 .background(.ultraThinMaterial, in: Circle())
-                .overlay(Circle().strokeBorder(Color.white.opacity(0.1)))
+                .overlay(Circle().strokeBorder(Palette.ink.opacity(0.1)))
         }
         .buttonStyle(PressStyle())
     }
@@ -110,7 +110,7 @@ struct BigAmount: View {
     var value: Double
     var currency: String
     var size: CGFloat = 52
-    var color: Color = .white
+    var color: Color = Palette.ink
 
     var body: some View {
         let p = Money.parts(value)
@@ -146,7 +146,7 @@ struct ProgressRing: View {
     var progress: Double
     var lineWidth: CGFloat = 16
     var tint: Color = Palette.accent
-    var track: Color = Color.white.opacity(0.07)
+    var track: Color = Palette.ink.opacity(0.07)
 
     var body: some View {
         ZStack {
@@ -214,8 +214,8 @@ struct Chip: View {
         }
         .padding(.horizontal, 14)
         .frame(height: 38)
-        .foregroundStyle(active ? Color.black : Color.white.opacity(0.85))
-        .background(Capsule().fill(active ? tint : Color.white.opacity(0.08)))
+        .foregroundStyle(active ? Color.black : Palette.ink.opacity(0.85))
+        .background(Capsule().fill(active ? tint : Palette.ink.opacity(0.08)))
     }
 }
 
@@ -239,7 +239,7 @@ struct TxnRow: View {
             VStack(alignment: .trailing, spacing: 3) {
                 Text(Money.signed(txn.amount, txn.currency, kind: txn.kind))
                     .font(.system(.body, design: .rounded).weight(.semibold))
-                    .foregroundStyle(txn.kind == .income ? Palette.income : .white)
+                    .foregroundStyle(txn.kind == .income ? Palette.income : Palette.ink)
                     .moneyPrivacy(store.hide)
                 if txn.currency != d.base {
                     Text("≈ " + Money.format(d.baseAmount(txn), d.base))
@@ -280,7 +280,7 @@ struct SwipeToConfirm: View {
             let knob: CGFloat = 60
             let maxX = geo.size.width - knob - 8
             ZStack(alignment: .leading) {
-                Capsule().fill(Color.white.opacity(0.07))
+                Capsule().fill(Palette.ink.opacity(0.07))
                 Capsule().fill(tint.opacity(0.25)).frame(width: offset + knob + 8)
                 HStack {
                     Spacer()
@@ -297,7 +297,7 @@ struct SwipeToConfirm: View {
                 .padding(.trailing, 12)
                 .opacity(1 - Double(offset / max(maxX, 1)) * 0.8)
                 Circle()
-                    .fill(enabled ? tint : Color.white.opacity(0.2))
+                    .fill(enabled ? tint : Palette.ink.opacity(0.2))
                     .frame(width: knob, height: knob)
                     .overlay(Image(systemName: done ? "checkmark" : "arrow.right").font(.system(size: 22, weight: .bold)).foregroundStyle(.black))
                     .shadow(color: tint.opacity(enabled ? 0.5 : 0), radius: 12)
@@ -342,7 +342,7 @@ struct ToastView: View {
         .padding(.horizontal, 18)
         .padding(.vertical, 12)
         .background(.ultraThinMaterial, in: Capsule())
-        .overlay(Capsule().strokeBorder(Color.white.opacity(0.1)))
+        .overlay(Capsule().strokeBorder(Palette.ink.opacity(0.1)))
         .shadow(color: .black.opacity(0.4), radius: 20, y: 8)
     }
 }

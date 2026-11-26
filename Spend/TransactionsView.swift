@@ -101,7 +101,7 @@ struct TransactionsView: View {
             VStack(alignment: .leading, spacing: 4) {
                 Text(DayFormat.month(month)).font(.system(size: 30, weight: .bold, design: .rounded))
                 HStack(spacing: 4) {
-                    Text(Money.format(spent, d.base)).foregroundStyle(.white)
+                    Text(Money.format(spent, d.base)).foregroundStyle(Palette.ink)
                     Text(String(localized: "потрачено ·")).foregroundStyle(Palette.muted)
                     Text(Money.format(got, d.base)).foregroundStyle(Palette.income)
                     Text(String(localized: "получено")).foregroundStyle(Palette.muted)
@@ -224,7 +224,7 @@ struct TransactionsView: View {
             CategoryIcon(symbol: d.symbol(of: t), color: c, size: 46, badge: t.source.isAutomatic ? t.source.symbol : nil)
             Text(Money.signed(t.amount, t.currency, kind: t.kind))
                 .font(.system(.subheadline, design: .rounded).weight(.bold))
-                .foregroundStyle(t.kind == .income ? Palette.income : .white)
+                .foregroundStyle(t.kind == .income ? Palette.income : Palette.ink)
                 .lineLimit(1).minimumScaleFactor(0.6)
                 .moneyPrivacy(store.hide)
             Text(d.title(of: t)).font(.caption2).foregroundStyle(Palette.muted).lineLimit(1)
@@ -260,7 +260,7 @@ struct TransactionsView: View {
                             VStack(alignment: .leading, spacing: 4) {
                                 Text("\(cal.component(.day, from: day))")
                                     .font(.system(.subheadline, design: .rounded).weight(cal.isDateInToday(day) ? .bold : .medium))
-                                    .foregroundStyle(cal.isDateInToday(day) ? Palette.accent : .white)
+                                    .foregroundStyle(cal.isDateInToday(day) ? Palette.accent : Palette.ink)
                                 Spacer(minLength: 0)
                                 HStack(spacing: -4) {
                                     ForEach(items.prefix(2)) { t in
@@ -276,7 +276,7 @@ struct TransactionsView: View {
                             .frame(maxWidth: .infinity, minHeight: 58, alignment: .topLeading)
                             .background(
                                 RoundedRectangle(cornerRadius: 14, style: .continuous)
-                                    .fill(sum > 0 ? Palette.coral.opacity(0.15 + 0.5 * sum / maxSum) : Color.white.opacity(0.05))
+                                    .fill(sum > 0 ? Palette.coral.opacity(0.15 + 0.5 * sum / maxSum) : Palette.ink.opacity(0.05))
                             )
                             .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(selectedDay == day ? Color.white : .clear, lineWidth: 1.5))
                         }

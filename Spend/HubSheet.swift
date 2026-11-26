@@ -209,7 +209,7 @@ struct HubSheet: View {
             }
             .padding(.horizontal, 16)
             .frame(height: 52)
-            .background(Capsule().fill(Color.white.opacity(0.08)))
+            .background(Capsule().fill(Palette.ink.opacity(0.08)))
             GlassButton(symbol: "xmark", size: 48) { dismiss() }
         }
         .padding(.top, 20)
@@ -233,14 +233,14 @@ struct HubSheet: View {
                     }
                 }
                 .padding(14)
-                .background(RoundedRectangle(cornerRadius: 28, style: .continuous).fill(Color.white.opacity(0.06)))
+                .background(RoundedRectangle(cornerRadius: 28, style: .continuous).fill(Palette.ink.opacity(0.06)))
                 VStack(spacing: 12) {
                     wideTile(String(localized: "Цели"), subtitle: d.goals.isEmpty ? String(localized: "Начать") : String(localized: "\(d.goals.count) \(plural(d.goals.count, String(localized: "цель"), String(localized: "цели"), String(localized: "целей")))"), "target", Palette.coral) { path.append(HubPage.goals) }
                     wideTile(String(localized: "Отказ"), subtitle: d.trackers.first.map { String(localized: "\($0.days()) дн. без") } ?? String(localized: "Начать"), "leaf.fill", Color(hex: 0x4ADE80)) { path.append(HubPage.trackers) }
                 }
             }
             LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 12), count: 4), spacing: 12) {
-                squareTile(.autoImport, title: "Apple Pay", symbol: "apple.logo", tint: .white)
+                squareTile(.autoImport, title: "Apple Pay", symbol: "apple.logo", tint: Palette.ink)
                     .popoverTip(UserDefaults(suiteName: SharedStore.appGroup)?.object(forKey: "lastWalletImport") == nil ? ApplePayTip() : nil)
                 squareTile(.recurring, title: String(localized: "Платежи"))
                 squareTile(.categories)
@@ -267,12 +267,12 @@ struct HubSheet: View {
                                 .frame(width: 34, height: 34)
                                 .background(RoundedRectangle(cornerRadius: 10).fill(Color(hex: a.colorHex).opacity(0.18)))
                             VStack(alignment: .leading, spacing: 1) {
-                                Text(a.name).font(.footnote.weight(.semibold)).foregroundStyle(.white)
+                                Text(a.name).font(.footnote.weight(.semibold)).foregroundStyle(Palette.ink)
                                 Text(Money.format(d.balance(of: a), a.currency)).font(.caption).foregroundStyle(Palette.muted).moneyPrivacy(store.hide)
                             }
                         }
                         .padding(.leading, 8).padding(.trailing, 16).padding(.vertical, 8)
-                        .background(Capsule().fill(Color.white.opacity(0.06)))
+                        .background(Capsule().fill(Palette.ink.opacity(0.06)))
                     }
                     .buttonStyle(PressStyle())
                 }
@@ -305,14 +305,14 @@ struct HubSheet: View {
                     .frame(width: 46, height: 46)
                     .background(Circle().fill(tint.opacity(0.16)))
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(title).font(.system(.headline, design: .rounded)).foregroundStyle(.white)
+                    Text(title).font(.system(.headline, design: .rounded)).foregroundStyle(Palette.ink)
                     Text(subtitle).font(.caption).foregroundStyle(Palette.muted).lineLimit(1)
                 }
                 Spacer(minLength: 0)
             }
             .padding(14)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background(RoundedRectangle(cornerRadius: 28, style: .continuous).fill(Color.white.opacity(0.06)))
+            .background(RoundedRectangle(cornerRadius: 28, style: .continuous).fill(Palette.ink.opacity(0.06)))
         }
         .buttonStyle(PressStyle())
     }
@@ -329,7 +329,7 @@ struct HubSheet: View {
             }
             .frame(maxWidth: .infinity)
             .padding(.vertical, 12)
-            .background(RoundedRectangle(cornerRadius: 24, style: .continuous).fill(Color.white.opacity(0.06)))
+            .background(RoundedRectangle(cornerRadius: 24, style: .continuous).fill(Palette.ink.opacity(0.06)))
         }
         .buttonStyle(PressStyle())
     }
@@ -344,7 +344,7 @@ struct HubSheet: View {
                         HStack(spacing: 14) {
                             Image(systemName: p.symbol).font(.system(size: 15, weight: .semibold)).foregroundStyle(p.color)
                                 .frame(width: 34, height: 34).background(Circle().fill(p.color.opacity(0.15)))
-                            Text(p.title).font(.system(.body, design: .rounded)).foregroundStyle(.white)
+                            Text(p.title).font(.system(.body, design: .rounded)).foregroundStyle(Palette.ink)
                             Spacer()
                             Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(Palette.faint)
                         }
@@ -355,7 +355,7 @@ struct HubSheet: View {
                     if i < pages.count - 1 { Divider().padding(.leading, 62).opacity(0.4) }
                 }
             }
-            .background(RoundedRectangle(cornerRadius: 24, style: .continuous).fill(Color.white.opacity(0.06)))
+            .background(RoundedRectangle(cornerRadius: 24, style: .continuous).fill(Palette.ink.opacity(0.06)))
         }
     }
 
@@ -376,9 +376,9 @@ struct HubSheet: View {
                 Text(String(localized: "Разделы")).font(.footnote.weight(.semibold)).foregroundStyle(Palette.muted)
                 ForEach(pages) { p in
                     Button { path.append(p) } label: {
-                        Label(p.title, systemImage: p.symbol).foregroundStyle(.white)
+                        Label(p.title, systemImage: p.symbol).foregroundStyle(Palette.ink)
                             .frame(maxWidth: .infinity, alignment: .leading)
-                            .padding(14).background(RoundedRectangle(cornerRadius: 18).fill(Color.white.opacity(0.06)))
+                            .padding(14).background(RoundedRectangle(cornerRadius: 18).fill(Palette.ink.opacity(0.06)))
                     }
                 }
             }

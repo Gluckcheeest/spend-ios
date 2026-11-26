@@ -542,6 +542,10 @@ struct AppSettings: Codable, Hashable {
     var showIncomeOnHome = false
     /// Категории, которые не входят в общий бюджет.
     var budgetExcluded: [String] = []
+    /// 0 — тёмная, 1 — как в системе, 2 — светлая.
+    var theme = 0
+    /// Синхронизация между своими устройствами через iCloud.
+    var iCloudSync = false
 
     init() {}
 
@@ -592,6 +596,8 @@ struct AppSettings: Codable, Hashable {
         transfersAsExpense = v(.transfersAsExpense, false)
         showIncomeOnHome = v(.showIncomeOnHome, false)
         budgetExcluded = v(.budgetExcluded, [])
+        theme = v(.theme, 0)
+        iCloudSync = v(.iCloudSync, false)
     }
 }
 

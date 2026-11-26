@@ -124,7 +124,7 @@ struct AccountsView: View {
             VStack(alignment: .trailing, spacing: 2) {
                 Text(Money.format(bal, a.currency))
                     .font(.system(.body, design: .rounded).weight(.semibold))
-                    .foregroundStyle(bal < 0 ? Palette.coral : .white)
+                    .foregroundStyle(bal < 0 ? Palette.coral : Palette.ink)
                     .moneyPrivacy(store.hide)
                 if let lim = a.creditLimit, lim > 0 {
                     Text(String(localized: "доступно \(Money.short(lim + bal, a.currency))")).font(.caption2).foregroundStyle(Palette.muted).moneyPrivacy(store.hide)
@@ -218,7 +218,7 @@ struct CategoriesView: View {
             HStack(spacing: 12) {
                 CategoryIcon(symbol: c.symbol, color: Color(hex: c.colorHex), size: isTop ? 40 : 32)
                     .padding(.leading, isTop ? 0 : 18)
-                Text(c.name).font(isTop ? .body.weight(.semibold) : .body).foregroundStyle(.white)
+                Text(c.name).font(isTop ? .body.weight(.semibold) : .body).foregroundStyle(Palette.ink)
                 Spacer()
                 if spent > 0 {
                     Text(Money.format(spent, d.base)).font(.subheadline).foregroundStyle(Palette.muted).moneyPrivacy(store.hide)
@@ -257,7 +257,7 @@ struct HistoryView: View {
             Text(String(localized: "Активность за 30 дней")).font(.caption.weight(.semibold)).foregroundStyle(Palette.muted)
             HStack(alignment: .bottom, spacing: 3) {
                 ForEach(Array(counts.enumerated()), id: \.offset) { _, c in
-                    Capsule().fill(c == 0 ? Color.white.opacity(0.08) : Palette.violet)
+                    Capsule().fill(c == 0 ? Palette.ink.opacity(0.08) : Palette.violet)
                         .frame(maxWidth: .infinity).frame(height: max(4, CGFloat(c) / CGFloat(mx) * 54))
                 }
             }
@@ -301,7 +301,7 @@ struct HistoryView: View {
                                 if let a = e.amount, let c = e.currency {
                                     Text(Money.format(a, c)).font(.subheadline.weight(.semibold))
                                         .strikethrough(e.action == .deleted)
-                                        .foregroundStyle(e.action == .deleted ? Palette.muted : .white)
+                                        .foregroundStyle(e.action == .deleted ? Palette.muted : Palette.ink)
                                         .moneyPrivacy(store.hide)
                                 }
                             }
@@ -429,7 +429,7 @@ struct RulesView: View {
                     picking = true
                 } label: {
                     HStack {
-                        Text(String(localized: "Категория")).foregroundStyle(.white)
+                        Text(String(localized: "Категория")).foregroundStyle(Palette.ink)
                         Spacer()
                         Text(d.category(newCategory)?.name ?? String(localized: "Выбрать")).foregroundStyle(Palette.muted)
                     }
@@ -569,9 +569,9 @@ struct CurrencyView: View {
             Text(c).font(.headline)
             Image(systemName: "chevron.down").font(.caption.weight(.bold)).foregroundStyle(Palette.muted)
         }
-        .foregroundStyle(.white)
+        .foregroundStyle(Palette.ink)
         .padding(.horizontal, 14).frame(height: 40)
-        .background(Capsule().fill(Color.white.opacity(0.08)))
+        .background(Capsule().fill(Palette.ink.opacity(0.08)))
     }
 
     private func rateRow(_ d: AppData, _ c: String) -> some View {

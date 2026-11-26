@@ -66,7 +66,7 @@ struct SwatchRow: View {
                 Button { hex = c } label: {
                     Circle().fill(Color(hex: c))
                         .frame(width: 30, height: 30)
-                        .overlay(Circle().strokeBorder(Color.white, lineWidth: hex == c ? 2.5 : 0).padding(-4))
+                        .overlay(Circle().strokeBorder(Palette.ink, lineWidth: hex == c ? 2.5 : 0).padding(-4))
                 }
                 .buttonStyle(.plain)
             }
@@ -86,7 +86,7 @@ struct EditorHeader: View {
             CategoryIcon(symbol: symbol, color: color, size: 76)
             Text(title.isEmpty ? String(localized: "Без названия") : title)
                 .font(.system(.title3, design: .rounded).weight(.bold))
-                .foregroundStyle(title.isEmpty ? Palette.muted : .white)
+                .foregroundStyle(title.isEmpty ? Palette.muted : Palette.ink)
         }
         .frame(maxWidth: .infinity)
         .listRowBackground(Color.clear)

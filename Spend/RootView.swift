@@ -102,6 +102,7 @@ struct RootView: View {
             switch phase {
             case .active:
                 store.reload()
+                store.pullCloud()
                 store.postDue()
                 if let p = PendingRoute.take() { open(p) }
                 Task { await store.refreshRates() }
@@ -145,7 +146,7 @@ struct RootView: View {
                 .padding(.horizontal, 20)
                 .frame(height: 60)
                 .background(.ultraThinMaterial, in: Capsule())
-                .overlay(Capsule().strokeBorder(Color.white.opacity(0.1)))
+                .overlay(Capsule().strokeBorder(Palette.ink.opacity(0.1)))
             }
             .buttonStyle(PressStyle())
 

@@ -68,7 +68,7 @@ struct HomeEditorView: View {
             Section {
                 ForEach(cards) { c in
                     HStack(spacing: 12) {
-                        Image(systemName: c.symbol).font(.system(size: 14, weight: .semibold)).foregroundStyle(.white)
+                        Image(systemName: c.symbol).font(.system(size: 14, weight: .semibold)).foregroundStyle(Palette.ink)
                             .frame(width: 30, height: 30).background(RoundedRectangle(cornerRadius: 8, style: .continuous).fill(Palette.violet))
                         Text(c.title)
                         Spacer()
@@ -119,7 +119,7 @@ struct SubscriptionFan: View {
                 let angle = (Double(i) - mid) * 14
                 Text(String(r.name.prefix(1)).uppercased())
                     .font(.system(size: size * 0.42, weight: .bold, design: .rounded))
-                    .foregroundStyle(.white)
+                    .foregroundStyle(Palette.ink)
                     .frame(width: size, height: size)
                     .background(RoundedRectangle(cornerRadius: size * 0.28, style: .continuous).fill(Color(hex: r.colorHex).gradient))
                     .overlay(RoundedRectangle(cornerRadius: size * 0.28, style: .continuous).strokeBorder(Color.black.opacity(0.35), lineWidth: 2))
@@ -167,9 +167,9 @@ struct ReminderSettingsView: View {
                             } label: {
                                 Text(symbols[w - 1])
                                     .font(.subheadline.weight(.bold))
-                                    .foregroundStyle(on ? .black : .white)
+                                    .foregroundStyle(on ? .black : Palette.ink)
                                     .frame(maxWidth: .infinity).frame(height: 40)
-                                    .background(Circle().fill(on ? Palette.accent : Color.white.opacity(0.08)))
+                                    .background(Circle().fill(on ? Palette.accent : Palette.ink.opacity(0.08)))
                             }
                             .buttonStyle(.plain)
                         }
@@ -235,6 +235,11 @@ struct GeneralSettingsView: View {
                     Text(String(localized: "Только имя")).tag(1)
                     Text(String(localized: "Название месяца")).tag(2)
                 }
+                Picker(String(localized: "Тема"), selection: Binding(get: { s.theme }, set: { v in store.updateSettings { $0.theme = v } })) {
+                    Text(String(localized: "Тёмная")).tag(0)
+                    Text(String(localized: "Как в системе")).tag(1)
+                    Text(String(localized: "Светлая")).tag(2)
+                }
                 VStack(alignment: .leading, spacing: 10) {
                     Text(String(localized: "Цвет акцента"))
                     HStack(spacing: 10) {
@@ -244,7 +249,7 @@ struct GeneralSettingsView: View {
                                 store.updateSettings { $0.accentHex = h }
                             } label: {
                                 Circle().fill(Color(hex: h)).frame(width: 30, height: 30)
-                                    .overlay(Circle().strokeBorder(.white, lineWidth: s.accentHex == h ? 3 : 0).padding(-4))
+                                    .overlay(Circle().strokeBorder(Palette.ink, lineWidth: s.accentHex == h ? 3 : 0).padding(-4))
                             }
                             .buttonStyle(.plain)
                             .accessibilityLabel(h == 0xF5F5F5 ? String(localized: "Монохром") : String(localized: "Цвет"))
@@ -517,7 +522,7 @@ struct WishEditor: View {
                 Section {
                     PhotosPicker(selection: $pick, matching: .images) {
                         ZStack {
-                            RoundedRectangle(cornerRadius: 18, style: .continuous).fill(Color.white.opacity(0.05))
+                            RoundedRectangle(cornerRadius: 18, style: .continuous).fill(Palette.ink.opacity(0.05))
                             if working {
                                 ProgressView(String(localized: "Вырезаю фон…"))
                             } else if let img = WishImages.image(image) {
@@ -699,13 +704,13 @@ extension View {
 struct SkeletonRow: View {
     var body: some View {
         HStack(spacing: 12) {
-            Circle().fill(Color.white.opacity(0.08)).frame(width: 40, height: 40)
+            Circle().fill(Palette.ink.opacity(0.08)).frame(width: 40, height: 40)
             VStack(alignment: .leading, spacing: 6) {
-                Capsule().fill(Color.white.opacity(0.08)).frame(width: 120, height: 12)
-                Capsule().fill(Color.white.opacity(0.06)).frame(width: 70, height: 10)
+                Capsule().fill(Palette.ink.opacity(0.08)).frame(width: 120, height: 12)
+                Capsule().fill(Palette.ink.opacity(0.06)).frame(width: 70, height: 10)
             }
             Spacer()
-            Capsule().fill(Color.white.opacity(0.08)).frame(width: 64, height: 14)
+            Capsule().fill(Palette.ink.opacity(0.08)).frame(width: 64, height: 14)
         }
         .shimmer()
         .accessibilityLabel(String(localized: "Разбираю фразу"))

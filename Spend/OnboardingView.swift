@@ -49,7 +49,7 @@ struct OnboardingView: View {
                 HStack(spacing: 8) {
                     ForEach(0...slides.count, id: \.self) { i in
                         Capsule()
-                            .fill(i == page ? tint : Color.white.opacity(0.2))
+                            .fill(i == page ? tint : Palette.ink.opacity(0.2))
                             .frame(width: i == page ? 22 : 7, height: 7)
                     }
                 }
@@ -95,7 +95,7 @@ struct OnboardingView: View {
                         .font(.system(.subheadline, design: .rounded).weight(.semibold))
                         .padding(.horizontal, 16).padding(.vertical, 10)
                         .background(.ultraThinMaterial, in: Capsule())
-                        .overlay(Capsule().strokeBorder(Color.white.opacity(0.1)))
+                        .overlay(Capsule().strokeBorder(Palette.ink.opacity(0.1)))
                 }
             }
             .padding(.top, 6)
@@ -129,7 +129,7 @@ struct OnboardingView: View {
                         HStack {
                             Text(Currencies.flag(currency)).font(.title2)
                             VStack(alignment: .leading) {
-                                Text(currency).font(.headline).foregroundStyle(.white)
+                                Text(currency).font(.headline).foregroundStyle(Palette.ink)
                                 Text(Currencies.name(currency)).font(.footnote).foregroundStyle(Palette.muted)
                             }
                             Spacer()

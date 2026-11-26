@@ -72,7 +72,7 @@ struct ScanView: View {
                         PhotosPicker(selection: $photoItem, matching: .images) {
                             Label(String(localized: "Выбрать из фото"), systemImage: "photo.on.rectangle")
                                 .font(.headline).frame(maxWidth: .infinity).frame(height: 54)
-                                .background(Capsule().fill(Color.white.opacity(0.08))).foregroundStyle(.white)
+                                .background(Capsule().fill(Palette.ink.opacity(0.08))).foregroundStyle(Palette.ink)
                         }
                         if failed || result != nil {
                             Button(String(localized: "Ввести вручную")) { finish(nil) }
@@ -183,11 +183,11 @@ struct ScanView: View {
                         Image(systemName: on ? "checkmark.circle.fill" : "circle").font(.title3)
                             .foregroundStyle(on ? Palette.accent : Palette.faint)
                         VStack(alignment: .leading, spacing: 2) {
-                            Text(it.name).font(.subheadline.weight(.semibold)).foregroundStyle(.white).lineLimit(1)
+                            Text(it.name).font(.subheadline.weight(.semibold)).foregroundStyle(Palette.ink).lineLimit(1)
                             Text(cat?.name ?? String(localized: "Без категории")).font(.caption).foregroundStyle(Color(hex: cat?.colorHex ?? 0x94A3B8))
                         }
                         Spacer()
-                        Text(Money.format(it.amount, currency)).font(.system(.subheadline, design: .rounded).weight(.semibold)).foregroundStyle(.white)
+                        Text(Money.format(it.amount, currency)).font(.system(.subheadline, design: .rounded).weight(.semibold)).foregroundStyle(Palette.ink)
                     }
                 }
                 .buttonStyle(.plain)

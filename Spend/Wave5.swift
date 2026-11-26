@@ -140,7 +140,7 @@ struct WorkView: View {
                 HStack(spacing: 10) {
                     stat(String(localized: "Часов в месяце"), String(format: "%.1f", hours).replacingOccurrences(of: ".0", with: ""), Palette.amber)
                     stat(String(localized: "Заработано"), Money.short(earned, d.base), Palette.income)
-                    stat(String(localized: "Ждёт оплаты"), Money.short(unpaid, d.base), unpaid > 0 ? Palette.coral : .white)
+                    stat(String(localized: "Ждёт оплаты"), Money.short(unpaid, d.base), unpaid > 0 ? Palette.coral : Palette.ink)
                 }
                 if d.shifts.isEmpty {
                     EmptyState(symbol: "clock.badge.checkmark.fill", title: String(localized: "Учёт смен"),
@@ -304,7 +304,7 @@ struct BusinessView: View {
                     HStack(alignment: .bottom, spacing: 6) {
                         ForEach(0..<12, id: \.self) { i in
                             VStack(spacing: 4) {
-                                Capsule().fill(months[i] > 0 ? Palette.income : Color.white.opacity(0.08)).frame(height: max(4, CGFloat(months[i] / mx) * 60))
+                                Capsule().fill(months[i] > 0 ? Palette.income : Palette.ink.opacity(0.08)).frame(height: max(4, CGFloat(months[i] / mx) * 60))
                                 Text(cal.veryShortMonthSymbols[i]).font(.system(size: 9)).foregroundStyle(Palette.muted)
                             }
                             .frame(maxWidth: .infinity)
@@ -357,7 +357,7 @@ struct BusinessView: View {
                         HStack {
                             Text(d.title(of: t)).lineLimit(1)
                             Spacer()
-                            Text(Money.signed(t.amount, t.currency, kind: t.kind)).foregroundStyle(t.kind == .income ? Palette.income : .white).moneyPrivacy(store.hide)
+                            Text(Money.signed(t.amount, t.currency, kind: t.kind)).foregroundStyle(t.kind == .income ? Palette.income : Palette.ink).moneyPrivacy(store.hide)
                         }
                         .font(.subheadline)
                     }
@@ -581,7 +581,7 @@ struct PaymentsCalendarView: View {
                             Button { selected = day } label: {
                                 VStack(spacing: 3) {
                                     Text("\(n)").font(.system(.subheadline, design: .rounded).weight(cal.isDateInToday(day) ? .heavy : .medium))
-                                        .foregroundStyle(cal.isDateInToday(day) ? Palette.accent : .white)
+                                        .foregroundStyle(cal.isDateInToday(day) ? Palette.accent : Palette.ink)
                                     HStack(spacing: 2) {
                                         ForEach(Array(p.prefix(3).enumerated()), id: \.offset) { _, r in Circle().fill(Color(hex: r.colorHex)).frame(width: 5, height: 5) }
                                         if p.isEmpty && s > 0 { Circle().fill(Palette.muted.opacity(0.6)).frame(width: 4, height: 4) }
@@ -589,7 +589,7 @@ struct PaymentsCalendarView: View {
                                     .frame(height: 6)
                                 }
                                 .frame(maxWidth: .infinity).frame(height: 48)
-                                .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(isSel ? Color.white.opacity(0.12) : Color.white.opacity(0.03)))
+                                .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(isSel ? Palette.ink.opacity(0.12) : Palette.ink.opacity(0.03)))
                             }
                             .buttonStyle(.plain)
                         }

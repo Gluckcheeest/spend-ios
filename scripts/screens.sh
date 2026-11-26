@@ -87,6 +87,12 @@ full() {
   shot 47-work -demo -route hub:work
   shot 48-business -demo -route hub:business
   shot 49-warranties -demo -route hub:warranties
+  shot 50-light-home -demo -light
+  shot 51-light-entry -demo -light -route entry
+  shot 52-light-analytics -demo -light -route hub:analytics
+  shot 53-light-accounts -demo -light -route hub:accounts
+  shot 54-trips -demo -route hub:trips
+  shot 55-shopping-light -demo -light -route hub:shopping -shop-sample
 }
 
 short() {

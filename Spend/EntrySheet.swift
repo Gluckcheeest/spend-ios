@@ -166,10 +166,10 @@ struct EntrySheet: View {
             } label: {
                 Image(systemName: "ellipsis")
                     .font(.system(size: 17, weight: .bold))
-                    .foregroundStyle(.white)
+                    .foregroundStyle(Palette.ink)
                     .frame(width: 44, height: 44)
                     .background(.ultraThinMaterial, in: Circle())
-                    .overlay(Circle().strokeBorder(Color.white.opacity(0.1)))
+                    .overlay(Circle().strokeBorder(Palette.ink.opacity(0.1)))
             }
         }
         .padding(.top, 14)
@@ -193,7 +193,7 @@ struct EntrySheet: View {
                 }
                 Text(Calc.hasOperator(expr) ? Calc.pretty(Calc.string(value)) : (expr.isEmpty ? "0" : Calc.pretty(expr)))
                     .font(.system(size: 76, weight: .bold, design: .rounded))
-                    .foregroundStyle(expr.isEmpty ? Palette.faint : .white)
+                    .foregroundStyle(expr.isEmpty ? Palette.faint : Palette.ink)
                     .contentTransition(.numericText())
                     .animation(.snappy(duration: 0.2), value: expr)
                 if !Money.symbolFirst(currency) {
@@ -217,7 +217,7 @@ struct EntrySheet: View {
                         Text(toAmount == nil ? String(localized: "по курсу") : String(localized: "вручную"))
                             .font(.caption.weight(.semibold))
                             .padding(.horizontal, 8).padding(.vertical, 3)
-                            .background(Capsule().fill(Color.white.opacity(0.08)))
+                            .background(Capsule().fill(Palette.ink.opacity(0.08)))
                         Image(systemName: "pencil").font(.caption)
                     }
                     .font(.subheadline.weight(.semibold)).foregroundStyle(Palette.blue)
@@ -261,15 +261,15 @@ struct EntrySheet: View {
                     .font(.system(size: 14, weight: .semibold))
                     .foregroundStyle(Color(hex: a?.colorHex ?? 0x94A3B8))
                     .frame(width: 30, height: 30)
-                    .background(Circle().fill(Color.white.opacity(0.08)))
+                    .background(Circle().fill(Palette.ink.opacity(0.08)))
                 Text(kind == .transfer ? String(localized: "Откуда: \(a?.name ?? String(localized: "Счёт"))") : (a?.name ?? String(localized: "Без счёта")))
                     .font(.system(.subheadline, design: .rounded).weight(.semibold))
-                    .foregroundStyle(.white)
+                    .foregroundStyle(Palette.ink)
                 Image(systemName: "chevron.down").font(.caption.weight(.bold)).foregroundStyle(Palette.muted)
             }
             .padding(.leading, 6).padding(.trailing, 16)
             .frame(height: 44)
-            .background(Capsule().fill(Color.white.opacity(0.07)))
+            .background(Capsule().fill(Palette.ink.opacity(0.07)))
         }
     }
 
@@ -298,7 +298,7 @@ struct EntrySheet: View {
                 }
 
                 Button { sheet = .note } label: {
-                    Chip(title: noteTitle, symbol: "text.alignleft", active: !note.isEmpty || !merchant.isEmpty, tint: Color.white.opacity(0.85))
+                    Chip(title: noteTitle, symbol: "text.alignleft", active: !note.isEmpty || !merchant.isEmpty, tint: Palette.ink.opacity(0.85))
                 }
 
                 if show("tags") {
@@ -408,7 +408,7 @@ struct EntrySheet: View {
         }
     }
 
-    private func key(_ k: String, symbol: String? = nil, label: String? = nil, color: Color = .white) -> some View {
+    private func key(_ k: String, symbol: String? = nil, label: String? = nil, color: Color = Palette.ink) -> some View {
         Button { press(k) } label: {
             Group {
                 if let symbol { Image(systemName: symbol).font(.system(size: 24, weight: .semibold)) }
@@ -417,7 +417,7 @@ struct EntrySheet: View {
             .foregroundStyle(color)
             .frame(maxWidth: .infinity)
             .frame(height: 64)
-            .background(RoundedRectangle(cornerRadius: store.settings.squareKeys ? 10 : 20, style: .continuous).fill(Color.white.opacity(0.08)))
+            .background(RoundedRectangle(cornerRadius: store.settings.squareKeys ? 10 : 20, style: .continuous).fill(Palette.ink.opacity(0.08)))
         }
         .buttonStyle(KeyStyle())
         .simultaneousGesture(LongPressGesture(minimumDuration: 0.5).onEnded { _ in if k == "⌫" { press("C") } })
@@ -434,7 +434,7 @@ struct EntrySheet: View {
                 }
                 .foregroundStyle(to.map { Color(hex: $0.colorHex) } ?? Palette.blue)
                 .frame(maxWidth: .infinity).frame(height: 64)
-                .background(RoundedRectangle(cornerRadius: 20, style: .continuous).fill(Color.white.opacity(0.08)))
+                .background(RoundedRectangle(cornerRadius: 20, style: .continuous).fill(Palette.ink.opacity(0.08)))
             }
             .buttonStyle(KeyStyle())
         } else if let c = d.category(categoryID) {

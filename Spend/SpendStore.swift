@@ -39,6 +39,20 @@ final class SpendStore {
             return d
         }
         Prefs.sync(data.settings)
+        CloudSync.push(data)
+    }
+
+    /// Подтянуть изменения с другого своего устройства.
+    func pullCloud() {
+        guard data.settings.iCloudSync else { return }
+        CloudSync.pull { [weak self] remote in
+            guard let self, var remote else { return }
+            // Настройки этого устройства (тема, Face ID) оставляем свои.
+            remote.settings.iCloudSync = true
+            self.data = SharedStore.mutate { d in d = remote; return d }
+            Palette.setAccent(self.data.settings.accentHex)
+            self.show(String(localized: "Обновлено из iCloud"), symbol: "icloud.and.arrow.down.fill")
+        }
     }
 
     func show(_ text: String, symbol: String = "checkmark.circle.fill", tint: UInt32 = 0x34D399) {

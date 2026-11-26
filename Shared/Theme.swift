@@ -1,13 +1,19 @@
 import SwiftUI
+import UIKit
 
 /// Цвета Spend: чёрный фон, мятный акцент, коралл для перерасхода.
 enum Palette {
-    static let bg = Color(hex: 0x050507)
-    static let card = Color(hex: 0x141418)
-    static let cardHi = Color(hex: 0x1D1D23)
-    static let stroke = Color.white.opacity(0.07)
-    static let muted = Color(hex: 0x8E8E98)
-    static let faint = Color(hex: 0x55555E)
+    /// Цвет, который сам меняется в светлой и тёмной теме.
+    static func dyn(_ dark: UInt32, _ light: UInt32) -> Color {
+        Color(UIColor { $0.userInterfaceStyle == .light ? UIColor(Color(hex: light)) : UIColor(Color(hex: dark)) })
+    }
+    static let bg = dyn(0x050507, 0xF4F4F6)
+    static let card = dyn(0x141418, 0xFFFFFF)
+    static let cardHi = dyn(0x1D1D23, 0xEDEDF1)
+    static let ink = dyn(0xFFFFFF, 0x0B0B0F)
+    static let stroke = ink.opacity(0.07)
+    static let muted = dyn(0x8E8E98, 0x6B6B75)
+    static let faint = dyn(0x55555E, 0xA1A1AA)
     /// Акцент выбирается в настройках; хранится в общей папке, чтобы виджеты красились так же.
     static var accentHex: UInt32 = {
         let v = UserDefaults(suiteName: SharedStore.appGroup)?.integer(forKey: "accentHex") ?? 0

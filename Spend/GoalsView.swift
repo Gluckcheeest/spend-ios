@@ -65,7 +65,7 @@ struct GoalsView: View {
                 Button { editing = newGoal(d, name: item.0, symbol: item.1, color: item.2) } label: {
                     HStack(spacing: 12) {
                         CategoryIcon(symbol: item.1, color: Color(hex: item.2), size: 38)
-                        Text(item.0).foregroundStyle(.white)
+                        Text(item.0).foregroundStyle(Palette.ink)
                         Spacer()
                         Image(systemName: "plus.circle.fill").foregroundStyle(Palette.accent)
                     }
@@ -85,7 +85,7 @@ struct GoalsView: View {
             }
             .frame(width: 64, height: 64)
             VStack(alignment: .leading, spacing: 3) {
-                Text(g.name).font(.system(.headline, design: .rounded)).foregroundStyle(.white).lineLimit(2)
+                Text(g.name).font(.system(.headline, design: .rounded)).foregroundStyle(Palette.ink).lineLimit(2)
                 Text(String(localized: "\(Money.short(g.saved, g.currency)) из \(Money.short(g.target, g.currency))"))
                     .font(.caption).foregroundStyle(Palette.muted).moneyPrivacy(store.hide)
                 if !g.isReached, let h = d.workHours(g.target, g.currency) {
@@ -188,9 +188,9 @@ struct GoalDetailView: View {
                 HStack(spacing: 12) {
                     PrimaryButton(title: String(localized: "Пополнить"), tint: tint) { adding = true }
                     Button { adding = false } label: {
-                        Image(systemName: "minus").font(.headline).foregroundStyle(.white)
+                        Image(systemName: "minus").font(.headline).foregroundStyle(Palette.ink)
                             .frame(width: 56, height: 56)
-                            .background(Circle().fill(Color.white.opacity(0.08)))
+                            .background(Circle().fill(Palette.ink.opacity(0.08)))
                     }
                     .buttonStyle(PressStyle())
                     .disabled(g.saved <= 0)

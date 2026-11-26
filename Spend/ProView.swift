@@ -292,7 +292,7 @@ struct ProView: View {
                         Image(systemName: steps[i].0).font(.system(size: 14, weight: .bold)).foregroundStyle(.black)
                             .frame(width: 32, height: 32).background(Circle().fill(steps[i].3))
                         if i < steps.count - 1 {
-                            Rectangle().fill(Color.white.opacity(0.12)).frame(width: 2, height: 26)
+                            Rectangle().fill(Palette.ink.opacity(0.12)).frame(width: 2, height: 26)
                         }
                     }
                     VStack(alignment: .leading, spacing: 2) {
@@ -318,7 +318,7 @@ struct ProView: View {
                 Image(systemName: on ? "checkmark.circle.fill" : "circle").font(.title2).foregroundStyle(on ? Palette.amber : Palette.faint)
                 VStack(alignment: .leading, spacing: 2) {
                     HStack(spacing: 8) {
-                        Text(title).font(.headline).foregroundStyle(.white)
+                        Text(title).font(.headline).foregroundStyle(Palette.ink)
                         if let badge {
                             Text(badge).font(.caption2.weight(.bold)).padding(.horizontal, 8).padding(.vertical, 3)
                                 .background(Capsule().fill(Palette.amber)).foregroundStyle(.black)
@@ -327,11 +327,11 @@ struct ProView: View {
                     Text(note).font(.caption).foregroundStyle(Palette.muted)
                 }
                 Spacer()
-                Text(price).font(.system(.headline, design: .rounded)).foregroundStyle(.white)
+                Text(price).font(.system(.headline, design: .rounded)).foregroundStyle(Palette.ink)
             }
             .padding(16)
             .background(RoundedRectangle(cornerRadius: 20, style: .continuous).fill(Palette.card))
-            .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).strokeBorder(on ? Palette.amber : Color.white.opacity(0.06), lineWidth: on ? 2 : 1))
+            .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).strokeBorder(on ? Palette.amber : Palette.ink.opacity(0.06), lineWidth: on ? 2 : 1))
         }
         .buttonStyle(PressStyle())
     }
@@ -368,9 +368,9 @@ private struct MarqueeRow: View {
             ForEach(list.indices, id: \.self) { i in
                 Label(list[i].1, systemImage: list[i].0)
                     .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(.white)
+                    .foregroundStyle(Palette.ink)
                     .padding(.horizontal, 14).padding(.vertical, 9)
-                    .background(Capsule().fill(Color.white.opacity(0.07)))
+                    .background(Capsule().fill(Palette.ink.opacity(0.07)))
                     .overlay(Capsule().strokeBorder(Palette.amber.opacity(0.25)))
                     .fixedSize()
             }

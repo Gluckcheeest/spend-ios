@@ -166,7 +166,7 @@ struct HomeView: View {
             Spacer()
             HStack(spacing: 4) {
                 ForEach(Array(week.enumerated()), id: \.offset) { _, on in
-                    Capsule().fill(on ? Palette.amber : Color.white.opacity(0.1)).frame(width: 6, height: 22)
+                    Capsule().fill(on ? Palette.amber : Palette.ink.opacity(0.1)).frame(width: 6, height: 22)
                 }
             }
         }
@@ -307,7 +307,7 @@ struct HomeView: View {
                     VStack(spacing: 4) {
                         Text(budget == nil ? String(localized: "Потрачено за \(monthName)") : over ? String(localized: "Перерасход") : String(localized: "Осталось"))
                             .font(.subheadline.weight(.medium)).foregroundStyle(Palette.muted)
-                        BigAmount(value: budget == nil ? spent : abs(left), currency: d.base, size: 40, color: over ? Palette.coral : .white)
+                        BigAmount(value: budget == nil ? spent : abs(left), currency: d.base, size: 40, color: over ? Palette.coral : Palette.ink)
                             .moneyPrivacy(store.hide)
                             .padding(.horizontal, 30)
                         if let b = budget {
@@ -322,12 +322,12 @@ struct HomeView: View {
                 VStack(spacing: 6) {
                     Text(budget == nil ? String(localized: "Потрачено за \(monthName)") : over ? String(localized: "Перерасход") : String(localized: "Осталось на \(monthName)"))
                         .font(.subheadline.weight(.medium)).foregroundStyle(Palette.muted)
-                    BigAmount(value: budget == nil ? spent : abs(left), currency: d.base, size: 58, color: over ? Palette.coral : .white)
+                    BigAmount(value: budget == nil ? spent : abs(left), currency: d.base, size: 58, color: over ? Palette.coral : Palette.ink)
                         .moneyPrivacy(store.hide)
                     if let b = budget {
                         GeometryReader { g in
                             ZStack(alignment: .leading) {
-                                Capsule().fill(Color.white.opacity(0.08))
+                                Capsule().fill(Palette.ink.opacity(0.08))
                                 Capsule().fill(tint).frame(width: g.size.width * min(1, spent / b))
                             }
                         }
@@ -408,10 +408,10 @@ struct HomeView: View {
                             .font(.system(.subheadline, design: .rounded).weight(.semibold))
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 14)
-                            .background(RoundedRectangle(cornerRadius: 16).fill(Color.white.opacity(0.06)))
+                            .background(RoundedRectangle(cornerRadius: 16).fill(Palette.ink.opacity(0.06)))
                     }
                     .buttonStyle(PressStyle())
-                    .foregroundStyle(.white)
+                    .foregroundStyle(Palette.ink)
                 }
             }
             HStack(spacing: 10) {
@@ -438,7 +438,7 @@ struct HomeView: View {
             }
             Chart(week) { item in
                 BarMark(x: .value(String(localized: "День"), item.day, unit: .day), y: .value(String(localized: "Сумма"), item.sum))
-                    .foregroundStyle(cal.isDateInToday(item.day) ? Palette.accent : Color.white.opacity(0.22))
+                    .foregroundStyle(cal.isDateInToday(item.day) ? Palette.accent : Palette.ink.opacity(0.22))
                     .cornerRadius(6)
             }
             .chartYAxis(.hidden)
@@ -517,7 +517,7 @@ struct HomeView: View {
                 ForEach(items) { t in
                     Button { route = .detail(t.id) } label: { TxnRow(txn: t) }
                         .buttonStyle(PressStyle())
-                        .foregroundStyle(.white)
+                        .foregroundStyle(Palette.ink)
                 }
             }
         }
@@ -602,7 +602,7 @@ struct HomeView: View {
             if let b = budget {
                 GeometryReader { g in
                     ZStack(alignment: .leading) {
-                        Capsule().fill(Color.white.opacity(0.1))
+                        Capsule().fill(Palette.ink.opacity(0.1))
                         Capsule().fill(value < 0 ? Palette.coral : Palette.accent).frame(width: g.size.width * min(1, spent / b))
                     }
                 }
@@ -611,14 +611,14 @@ struct HomeView: View {
                 Text(String(localized: "За \(DayFormat.monthName(Date()))")).font(.subheadline).foregroundStyle(Palette.muted)
                 Spacer()
             }
-            BigAmount(value: abs(value), currency: d.base, size: 26, color: value < 0 ? Palette.coral : .white)
+            BigAmount(value: abs(value), currency: d.base, size: 26, color: value < 0 ? Palette.coral : Palette.ink)
                 .fixedSize()
                 .moneyPrivacy(store.hide)
         }
         .padding(.horizontal, 14)
         .frame(height: 58)
         .background(.ultraThinMaterial, in: Capsule())
-        .overlay(Capsule().strokeBorder(Color.white.opacity(0.1)))
+        .overlay(Capsule().strokeBorder(Palette.ink.opacity(0.1)))
         .padding(.horizontal, 16)
         .onTapGesture { route = .hub(.analytics) }
     }
@@ -657,7 +657,7 @@ struct AccountMiniCard: View {
             RoundedRectangle(cornerRadius: 20, style: .continuous)
                 .fill(LinearGradient(colors: [c.opacity(0.85), c.opacity(0.35)], startPoint: .topLeading, endPoint: .bottomTrailing))
         )
-        .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).strokeBorder(Color.white.opacity(0.15)))
+        .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).strokeBorder(Palette.ink.opacity(0.15)))
     }
 }
 

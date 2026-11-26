@@ -155,7 +155,7 @@ struct AccountPickerSheet: View {
                         HStack(spacing: 14) {
                             CategoryIcon(symbol: a.kind.symbol, color: Color(hex: a.colorHex), size: 40)
                             VStack(alignment: .leading) {
-                                Text(a.name).foregroundStyle(.white)
+                                Text(a.name).foregroundStyle(Palette.ink)
                                 Text(Money.format(d.balance(of: a), a.currency)).font(.footnote).foregroundStyle(Palette.muted)
                             }
                             Spacer()
@@ -250,7 +250,7 @@ struct TagsSheet: View {
                                 if tags.contains(t) { tags.removeAll { $0 == t } } else { tags.append(t) }
                             } label: {
                                 HStack {
-                                    Text("#\(t)").foregroundStyle(.white)
+                                    Text("#\(t)").foregroundStyle(Palette.ink)
                                     Spacer()
                                     if tags.contains(t) { Image(systemName: "checkmark").foregroundStyle(Palette.accent) }
                                 }

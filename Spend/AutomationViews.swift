@@ -99,13 +99,13 @@ struct AutoImportView: View {
         let open = step == i
         return HStack(alignment: .top, spacing: 14) {
             ZStack {
-                Circle().fill(open ? Palette.accent : Color.white.opacity(0.08))
-                Text("\(i + 1)").font(.system(.subheadline, design: .rounded).weight(.bold)).foregroundStyle(open ? .black : .white)
+                Circle().fill(open ? Palette.accent : Palette.ink.opacity(0.08))
+                Text("\(i + 1)").font(.system(.subheadline, design: .rounded).weight(.bold)).foregroundStyle(open ? .black : Palette.ink)
             }
             .frame(width: 32, height: 32)
             VStack(alignment: .leading, spacing: 4) {
                 HStack {
-                    Text(s.1).font(.body.weight(.semibold)).foregroundStyle(.white)
+                    Text(s.1).font(.body.weight(.semibold)).foregroundStyle(Palette.ink)
                     Spacer()
                     Image(systemName: s.0).foregroundStyle(open ? Palette.accent : Palette.faint)
                 }

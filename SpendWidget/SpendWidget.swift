@@ -135,7 +135,7 @@ struct SummaryWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: "SpendSummary", provider: SpendProvider()) { e in
             SummaryView(entry: e)
-                .containerBackground(for: .widget) { Palette.bg }
+                .environment(\.colorScheme, .dark).containerBackground(for: .widget) { Palette.bg.environment(\.colorScheme, .dark) }
         }
         .configurationDisplayName("Сводка")
         .description("Остаток бюджета, траты за сегодня и неделю.")
@@ -249,7 +249,7 @@ struct QuickAddWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: "SpendQuickAdd", provider: SpendProvider()) { e in
             QuickAddView(entry: e)
-                .containerBackground(for: .widget) { Palette.bg }
+                .environment(\.colorScheme, .dark).containerBackground(for: .widget) { Palette.bg.environment(\.colorScheme, .dark) }
         }
         .configurationDisplayName("Быстрая запись")
         .description("Шаблоны записываются одним касанием, без открытия Spend. Без шаблонов — частые категории.")
@@ -340,7 +340,7 @@ struct WaysWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: "SpendWays", provider: SpendProvider()) { e in
             WaysView(entry: e)
-                .containerBackground(for: .widget) { Palette.bg }
+                .environment(\.colorScheme, .dark).containerBackground(for: .widget) { Palette.bg.environment(\.colorScheme, .dark) }
         }
         .configurationDisplayName("Записать")
         .description("Скан чека, голос или клавиатура — в одно касание.")

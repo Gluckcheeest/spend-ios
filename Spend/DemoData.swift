@@ -48,6 +48,7 @@ enum DemoData {
         d.settings.userName = String(localized: "Алекс")
         d.settings.hourlyRate = 18
         d.settings.onboardingDone = true
+        if DebugFlags.args.contains("-light") { d.settings.theme = 2 }
 
         var accounts = DefaultData.accounts(currency: "EUR")
         if let i = accounts.firstIndex(where: { $0.kind == .card }) {

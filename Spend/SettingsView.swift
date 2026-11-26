@@ -107,6 +107,13 @@ struct SettingsView: View {
                     ShareLink(item: backupURL) { row("externaldrive.fill", Palette.violet, String(localized: "Резервная копия")) }
                 }
                 Button { importMode = .backup; importing = true } label: { row("arrow.counterclockwise.circle.fill", Palette.amber, String(localized: "Восстановить из копии")) }
+                Toggle(isOn: Binding(get: { s.iCloudSync }, set: { v in
+                    store.updateSettings { $0.iCloudSync = v }
+                    if v { store.pullCloud() }
+                })) {
+                    row("arrow.triangle.2.circlepath.icloud.fill", Palette.blue, String(localized: "Синхронизация между устройствами"))
+                }
+                .disabled(!CloudSync.available && !s.iCloudSync)
                 Toggle(isOn: Binding(get: { s.autoBackup }, set: { v in store.updateSettings { $0.autoBackup = v }; if v { AutoBackup.runIfNeeded(store, force: true) } })) {
                     row("icloud.fill", Color(hex: 0x38BDF8), String(localized: "Автокопия в iCloud Drive"))
                 }
@@ -117,7 +124,11 @@ struct SettingsView: View {
                     }
                 }
             } header: { Text(String(localized: "Данные")) } footer: {
+                if s.iCloudSync {
+                    Text(String(localized: "Данные синхронизируются между вашими устройствами через ваш iCloud — при правке на двух устройствах сразу остаётся последнее изменение. Spend не отправляет траты на свои серверы."))
+                } else {
                 Text(String(localized: "Все данные хранятся только на этом iPhone. Раз в сутки Spend кладёт копию в папку «Spend» в iCloud Drive (хранятся 7 последних) — из неё можно восстановиться на новом телефоне. Spend не отправляет ваши траты на свои серверы."))
+                }
             }
             .listRowBackground(Palette.card)
 
@@ -178,7 +189,7 @@ struct SettingsView: View {
             Image(systemName: "crown.fill").font(.system(size: 22, weight: .bold)).foregroundStyle(.black)
                 .frame(width: 50, height: 50).background(Circle().fill(Palette.amber))
             VStack(alignment: .leading, spacing: 2) {
-                Text("Spend Pro").font(.system(.headline, design: .rounded)).foregroundStyle(.white)
+                Text("Spend Pro").font(.system(.headline, design: .rounded)).foregroundStyle(Palette.ink)
                 Text(String(localized: "Без лимитов, семейный доступ, все виджеты")).font(.caption).foregroundStyle(Palette.muted)
             }
             Spacer()
@@ -196,7 +207,7 @@ struct SettingsView: View {
         HStack(spacing: 12) {
             Image(systemName: symbol).font(.system(size: 14, weight: .semibold)).foregroundStyle(tint == .white ? .black : .white)
                 .frame(width: 30, height: 30).background(RoundedRectangle(cornerRadius: 8, style: .continuous).fill(tint))
-            Text(title).foregroundStyle(.white)
+            Text(title).foregroundStyle(Palette.ink)
             if let value {
                 Spacer()
                 Text(value).foregroundStyle(Palette.muted)
@@ -377,7 +388,7 @@ struct AppIconPicker: View {
                                 .clipShape(RoundedRectangle(cornerRadius: 13, style: .continuous))
                                 .overlay(RoundedRectangle(cornerRadius: 15, style: .continuous)
                                     .strokeBorder(current == icon.0 ? Palette.accent : .clear, lineWidth: 2.5).padding(-4))
-                            Text(icon.2).font(.caption2).foregroundStyle(current == icon.0 ? .white : Palette.muted)
+                            Text(icon.2).font(.caption2).foregroundStyle(current == icon.0 ? Palette.ink : Palette.muted)
                         }
                     }
                     .buttonStyle(.borderless)

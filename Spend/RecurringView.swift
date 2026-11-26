@@ -90,14 +90,14 @@ struct RecurringView: View {
                         VStack(spacing: 6) {
                             Text(day.formatted(.dateTime.weekday(.abbreviated))).font(.caption2).foregroundStyle(Palette.muted)
                             Text("\(cal.component(.day, from: day))").font(.system(.headline, design: .rounded))
-                                .foregroundStyle(i == 0 ? Palette.accent : .white)
+                                .foregroundStyle(i == 0 ? Palette.accent : Palette.ink)
                             HStack(spacing: 2) {
                                 ForEach(items.prefix(3), id: \.id) { r in Circle().fill(Color(hex: r.colorHex)).frame(width: 6, height: 6) }
                             }
                             .frame(height: 6)
                         }
                         .frame(width: 44).padding(.vertical, 10)
-                        .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(items.isEmpty ? Color.white.opacity(0.04) : Color.white.opacity(0.1)))
+                        .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(items.isEmpty ? Palette.ink.opacity(0.04) : Palette.ink.opacity(0.1)))
                     }
                 }
             }
@@ -119,7 +119,7 @@ struct RecurringView: View {
                 CategoryIcon(symbol: c?.symbol ?? "arrow.triangle.2.circlepath", color: Color(hex: r.colorHex), size: 42)
                 VStack(alignment: .leading, spacing: 2) {
                     HStack(spacing: 6) {
-                        Text(r.name).foregroundStyle(.white)
+                        Text(r.name).foregroundStyle(Palette.ink)
                         if r.autoRecord { Image(systemName: "bolt.fill").font(.caption2).foregroundStyle(Palette.amber) }
                     }
                     Text(r.isActive ? (days <= 0 ? String(localized: "сегодня") : days == 1 ? String(localized: "завтра") : String(localized: "через \(days) \(plural(days, String(localized: "день"), String(localized: "дня"), String(localized: "дней")))")) + " · \(r.interval.title.lowercased())" : String(localized: "на паузе"))
@@ -128,7 +128,7 @@ struct RecurringView: View {
                 Spacer()
                 VStack(alignment: .trailing, spacing: 2) {
                     Text(Money.signed(r.amount, r.currency, kind: r.kind)).font(.system(.body, design: .rounded).weight(.semibold))
-                        .foregroundStyle(r.kind == .income ? Palette.income : .white)
+                        .foregroundStyle(r.kind == .income ? Palette.income : Palette.ink)
                         .moneyPrivacy(store.hide)
                     Text(r.isInstallment ? String(localized: "\((r.paidCount ?? 0)) из \(r.installments ?? 0)") : "/ \(r.interval.short)").font(.caption2).foregroundStyle(r.isInstallment ? Palette.violet : Palette.muted)
                 }
@@ -206,7 +206,7 @@ struct RecurringEditor: View {
                     }
                     Button { picking = true } label: {
                         HStack {
-                            Text(String(localized: "Категория")).foregroundStyle(.white)
+                            Text(String(localized: "Категория")).foregroundStyle(Palette.ink)
                             Spacer()
                             Text(c?.name ?? String(localized: "Без категории")).foregroundStyle(Palette.muted)
                         }
