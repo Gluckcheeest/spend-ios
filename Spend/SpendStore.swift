@@ -19,6 +19,7 @@ final class SpendStore {
 
     init() {
         data = SharedStore.load()
+        Palette.setAccent(data.settings.accentHex)
         Prefs.sync(data.settings)
     }
 
@@ -28,6 +29,7 @@ final class SpendStore {
 
     func reload() {
         data = SharedStore.load()
+        Palette.setAccent(data.settings.accentHex)
     }
 
     /// Все изменения идут через файл, чтобы не потерять то, что записали виджет или Siri.

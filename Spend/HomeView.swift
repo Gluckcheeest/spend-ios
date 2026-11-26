@@ -111,6 +111,7 @@ struct HomeView: View {
             ("leaf.fill", String(localized: "Дней без трат"), "\(quiet)", Palette.income),
         ]
         if let top { bubbles.append((top.category.symbol, top.category.name, Money.short(top.sum, d.base), Color(hex: top.category.colorHex))) }
+        if d.settings.showIncomeOnHome { bubbles.insert(("arrow.down.left", String(localized: "Доходы"), Money.short(earned, d.base), Palette.income), at: 0) }
         if earned > 0 { bubbles.append(("banknote.fill", String(localized: "Сбережено"), "\(Int(((earned - spent) / earned * 100).rounded()))%", Palette.violet)) }
         return ScrollView(.horizontal) {
             HStack(spacing: 8) {

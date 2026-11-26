@@ -529,6 +529,12 @@ struct AppSettings: Codable, Hashable {
     var shakeToAdd = false
     /// 0 — по времени суток, 1 — только имя, 2 — без приветствия.
     var greetingStyle = 0
+    var accentHex: UInt32 = 0x34D399
+    /// Переводы на счета вне капитала считаются расходом.
+    var transfersAsExpense = false
+    var showIncomeOnHome = false
+    /// Категории, которые не входят в общий бюджет.
+    var budgetExcluded: [String] = []
 
     init() {}
 
@@ -575,6 +581,10 @@ struct AppSettings: Codable, Hashable {
         favoriteCurrencies = v(.favoriteCurrencies, [])
         shakeToAdd = v(.shakeToAdd, false)
         greetingStyle = v(.greetingStyle, 0)
+        accentHex = v(.accentHex, 0x34D399)
+        transfersAsExpense = v(.transfersAsExpense, false)
+        showIncomeOnHome = v(.showIncomeOnHome, false)
+        budgetExcluded = v(.budgetExcluded, [])
     }
 }
 

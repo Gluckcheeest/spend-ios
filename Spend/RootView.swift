@@ -47,10 +47,15 @@ struct RootView: View {
     @State private var locked = false
 
     var body: some View {
+        content.tint(Palette.accent)
+    }
+
+    @ViewBuilder private var content: some View {
         ZStack {
             Palette.bg.ignoresSafeArea()
             if store.settings.onboardingDone {
                 HomeView(route: $route)
+                    .id(store.settings.accentHex)
                     .safeAreaInset(edge: .bottom) { hubBar }
                     .transition(.opacity)
                 // Контент не «пролезает» под статус-бар при прокрутке.

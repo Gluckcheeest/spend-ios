@@ -8,7 +8,17 @@ enum Palette {
     static let stroke = Color.white.opacity(0.07)
     static let muted = Color(hex: 0x8E8E98)
     static let faint = Color(hex: 0x55555E)
-    static let accent = Color(hex: 0x34D399)
+    /// Акцент выбирается в настройках; хранится в общей папке, чтобы виджеты красились так же.
+    static var accentHex: UInt32 = {
+        let v = UserDefaults(suiteName: SharedStore.appGroup)?.integer(forKey: "accentHex") ?? 0
+        return v > 0 ? UInt32(v) : 0x34D399
+    }()
+    static var accent: Color { Color(hex: accentHex) }
+    static let accents: [UInt32] = [0x34D399, 0x60A5FA, 0xA78BFA, 0xF472B6, 0xFB923C, 0xFBBF24, 0x22D3EE, 0xF5F5F5]
+    static func setAccent(_ hex: UInt32) {
+        accentHex = hex
+        UserDefaults(suiteName: SharedStore.appGroup)?.set(Int(hex), forKey: "accentHex")
+    }
     static let coral = Color(hex: 0xFF6B5E)
     static let income = Color(hex: 0x34D399)
     static let blue = Color(hex: 0x60A5FA)

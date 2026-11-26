@@ -113,6 +113,16 @@ struct BudgetsView: View {
                 }
                 .padding(.vertical, 6)
             }
+            NavigationLink {
+                BudgetCategoriesView()
+            } label: {
+                HStack {
+                    Text(String(localized: "Категории в бюджете"))
+                    Spacer()
+                    Text(s.budgetExcluded.isEmpty ? String(localized: "все") : String(localized: "без \(s.budgetExcluded.count)")).foregroundStyle(Palette.muted)
+                }
+            }
+            .padding(.vertical, 6)
             Toggle(String(localized: "Переносить остаток"), isOn: Binding(get: { s.budgetRollover }, set: { v in store.updateSettings { $0.budgetRollover = v } }))
                 .padding(.vertical, 6)
             Toggle(String(localized: "Учитывать будущие платежи"), isOn: Binding(get: { s.budgetIncludePlanned }, set: { v in store.updateSettings { $0.budgetIncludePlanned = v } }))
@@ -348,5 +358,34 @@ struct AmountPromptSheet: View {
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button(String(localized: "Отмена")) { dismiss() } } }
             .onAppear { focused = true }
         }
+    }
+}
+
+struct BudgetCategoriesView: View {
+    @Environment(SpendStore.self) private var store
+
+    var body: some View {
+        let d = store.data
+        let ex = Set(d.settings.budgetExcluded)
+        List {
+            Section {
+                ForEach(d.topCategories(.expense)) { c in
+                    Toggle(isOn: Binding(get: { !ex.contains(c.id) }, set: { on in
+                        store.updateSettings { s in s.budgetExcluded.removeAll { $0 == c.id }; if !on { s.budgetExcluded.append(c.id) } }
+                    })) {
+                        HStack(spacing: 12) {
+                            CategoryIcon(symbol: c.symbol, color: Color(hex: c.colorHex), size: 32)
+                            Text(c.name)
+                        }
+                    }
+                }
+            } footer: {
+                Text(String(localized: "Выключенные категории не тратят общий бюджет — например, аренда или крупные покупки."))
+            }
+            .listRowBackground(Palette.card)
+        }
+        .scrollContentBackground(.hidden)
+        .navigationTitle(String(localized: "Категории в бюджете"))
+        .navigationBarTitleDisplayMode(.inline)
     }
 }

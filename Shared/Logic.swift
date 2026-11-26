@@ -309,7 +309,21 @@ enum Period: String, CaseIterable, Identifiable, Hashable {
 
 extension AppData {
     func items(in interval: DateInterval, kind: TxKind? = nil) -> [Txn] {
-        txns.filter { interval.contains($0.date) && $0.date < interval.end && (kind == nil || $0.kind == kind) && $0.excluded != true }
+        txns.filter { t in
+            guard interval.contains(t.date), t.date < interval.end, t.excluded != true else { return false }
+            if let kind, t.kind != kind {
+                // Перевод на счёт вне капитала — как расход, если так настроено.
+                return kind == .expense && t.kind == .transfer && settings.transfersAsExpense && isOutflow(t)
+            }
+            return true
+        }
+    }
+
+    /// Перевод уходит со счёта капитала на счёт вне капитала (или в никуда).
+    func isOutflow(_ t: Txn) -> Bool {
+        guard t.kind == .transfer else { return false }
+        let from = account(t.accountID), to = account(t.toAccountID)
+        return (from.map { !$0.excludeFromNetWorth } ?? true) && (to?.excludeFromNetWorth ?? true)
     }
 
     func total(_ kind: TxKind, in interval: DateInterval) -> Double {
@@ -324,7 +338,11 @@ extension AppData {
 
     var spentToday: Double { spent(in: today) }
     /// Потрачено за текущий бюджетный период (по умолчанию — календарный месяц).
-    var spentThisMonth: Double { spent(in: budgetSpan) }
+    var spentThisMonth: Double {
+        let ex = Set(settings.budgetExcluded)
+        if ex.isEmpty { return spent(in: budgetSpan) }
+        return items(in: budgetSpan, kind: .expense).filter { !ex.contains(topCategory($0.categoryID)?.id ?? "") }.reduce(0) { $0 + baseAmount($1) }
+    }
 
     /// Бюджетный период с учётом настроек: неделя, 2 недели или месяц с выбранного числа.
     func budgetSpan(containing date: Date) -> DateInterval {

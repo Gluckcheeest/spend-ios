@@ -198,6 +198,7 @@ struct TripsView: View {
         let sorted = d.trips.sorted { $0.start > $1.start }
         ScrollView {
             VStack(spacing: 12) {
+                if !d.trips.isEmpty { travelYear(d) }
                 if d.trips.isEmpty {
                     emptyState("airplane", String(localized: "Поездки"), String(localized: "Создайте поездку с датами и бюджетом — пока она идёт, все траты попадут в неё сами, а на карте будет видно, где вы платили."))
                 }
@@ -212,6 +213,48 @@ struct TripsView: View {
         .navigationTitle(String(localized: "Поездки"))
         .navigationBarTitleDisplayMode(.inline)
         .sheet(isPresented: $adding) { TripEditor(trip: nil).environment(store) }
+    }
+
+    /// Год путешествий: сколько поездок, дней и денег, и все места на одной карте.
+    private func travelYear(_ d: AppData) -> some View {
+        let cal = Cal.current
+        let year = cal.component(.year, from: Date())
+        let trips = d.trips.filter { cal.component(.year, from: $0.start) == year }
+        let ids = Set(trips.map(\.id))
+        let txns = d.txns.filter { $0.tripID.map(ids.contains) ?? false }
+        let spent = txns.filter { $0.kind == .expense }.reduce(0) { $0 + d.baseAmount($1) }
+        let days = trips.reduce(0) { $0 + max(1, (cal.dateComponents([.day], from: cal.startOfDay(for: $1.start), to: cal.startOfDay(for: $1.end)).day ?? 0) + 1) }
+        let pins = d.txns.filter { $0.tripID != nil && $0.latitude != nil && $0.longitude != nil }
+        return VStack(alignment: .leading, spacing: 12) {
+            Text(String(localized: "Год путешествий · \(String(year))")).font(.headline)
+            HStack(spacing: 10) {
+                yearCell("\(trips.count)", String(localized: "поездок"))
+                yearCell("\(days)", String(localized: "дней в пути"))
+                yearCell(Money.short(spent, d.base), String(localized: "потрачено"))
+            }
+            if !pins.isEmpty {
+                Map {
+                    ForEach(pins) { t in
+                        Marker(d.title(of: t), systemImage: "mappin", coordinate: CLLocationCoordinate2D(latitude: t.latitude ?? 0, longitude: t.longitude ?? 0))
+                            .tint(Palette.coral)
+                    }
+                }
+                .mapStyle(.standard(elevation: .flat, pointsOfInterest: .excludingAll))
+                .frame(height: 200)
+                .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+            }
+        }
+        .card()
+    }
+
+    private func yearCell(_ value: String, _ title: String) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(value).font(.system(.title3, design: .rounded).weight(.bold)).lineLimit(1).minimumScaleFactor(0.6).moneyPrivacy(store.hide)
+            Text(title).font(.caption2).foregroundStyle(Palette.muted)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(12)
+        .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(Color.white.opacity(0.05)))
     }
 
     private func tripCard(_ trip: Trip, _ d: AppData) -> some View {
@@ -1026,6 +1069,27 @@ struct FamilyView: View {
             }
         }
         .card()
+        if byPerson.count > 1, total > 0 {
+            let fair = total / Double(byPerson.count)
+            let balances = byPerson.map { ($0.key, $0.value - fair) }
+            VStack(alignment: .leading, spacing: 10) {
+                Label(String(localized: "Поровну"), systemImage: "equal.circle.fill").font(.headline)
+                Text(String(localized: "Справедливая доля каждого — \(Money.format(fair, d.base))")).font(.caption).foregroundStyle(Palette.muted).moneyPrivacy(store.hide)
+                ForEach(FairShare.settle(balances), id: \.self) { s in
+                    HStack {
+                        Text(s.from).font(.subheadline.weight(.semibold))
+                        Image(systemName: "arrow.right").font(.caption).foregroundStyle(Palette.muted)
+                        Text(s.to).font(.subheadline.weight(.semibold))
+                        Spacer()
+                        Text(Money.format(s.amount, d.base)).font(.system(.subheadline, design: .rounded).weight(.bold)).foregroundStyle(Palette.amber).moneyPrivacy(store.hide)
+                    }
+                }
+                if FairShare.settle(balances).isEmpty {
+                    Text(String(localized: "Всё ровно — никто никому не должен")).font(.subheadline).foregroundStyle(Palette.income)
+                }
+            }
+            .card()
+        }
         HStack(spacing: 10) {
             if d.family.isOwner {
                 Button { invite() } label: { Label(String(localized: "Пригласить"), systemImage: "person.badge.plus") }
@@ -1104,4 +1168,23 @@ func emptyState(_ symbol: String, _ title: String, _ text: String) -> some View 
         Text(text).font(.subheadline).foregroundStyle(Palette.muted).multilineTextAlignment(.center)
     }
     .frame(maxWidth: .infinity).padding(.vertical, 30)
+}
+
+/// Кто кому сколько перевести, чтобы траты разделились поровну.
+enum FairShare {
+    struct Move: Hashable { var from: String; var to: String; var amount: Double }
+    static func settle(_ balances: [(String, Double)]) -> [Move] {
+        var debt = balances.filter { $0.1 < -0.5 }.map { ($0.0, -$0.1) }.sorted { $0.1 > $1.1 }
+        var cred = balances.filter { $0.1 > 0.5 }.sorted { $0.1 > $1.1 }
+        var out: [Move] = []
+        var i = 0, j = 0
+        while i < debt.count && j < cred.count {
+            let x = min(debt[i].1, cred[j].1)
+            out.append(Move(from: debt[i].0, to: cred[j].0, amount: x))
+            debt[i].1 -= x; cred[j].1 -= x
+            if debt[i].1 < 0.5 { i += 1 }
+            if cred[j].1 < 0.5 { j += 1 }
+        }
+        return out
+    }
 }

@@ -228,12 +228,33 @@ struct GeneralSettingsView: View {
                     Text(String(localized: "Только имя")).tag(1)
                     Text(String(localized: "Название месяца")).tag(2)
                 }
+                VStack(alignment: .leading, spacing: 10) {
+                    Text(String(localized: "Цвет акцента"))
+                    HStack(spacing: 10) {
+                        ForEach(Palette.accents, id: \.self) { h in
+                            Button {
+                                Palette.setAccent(h)
+                                store.updateSettings { $0.accentHex = h }
+                            } label: {
+                                Circle().fill(Color(hex: h)).frame(width: 30, height: 30)
+                                    .overlay(Circle().strokeBorder(.white, lineWidth: s.accentHex == h ? 3 : 0).padding(-4))
+                            }
+                            .buttonStyle(.plain)
+                            .accessibilityLabel(h == 0xF5F5F5 ? String(localized: "Монохром") : String(localized: "Цвет"))
+                        }
+                    }
+                }
+                .padding(.vertical, 4)
+                Toggle(String(localized: "Доходы на главной"), isOn: Binding(get: { s.showIncomeOnHome }, set: { v in store.updateSettings { $0.showIncomeOnHome = v } }))
+                Toggle(String(localized: "Переводы вне капитала — расход"), isOn: Binding(get: { s.transfersAsExpense }, set: { v in store.updateSettings { $0.transfersAsExpense = v } }))
                 Toggle(String(localized: "Встряхнуть — новая трата"), isOn: Binding(get: { s.shakeToAdd }, set: { v in store.updateSettings { $0.shakeToAdd = v } }))
                 Button(String(localized: "Показать подсказки заново")) {
                     UserDefaults.standard.set(true, forKey: "resetTips")
                     store.show(String(localized: "Подсказки появятся после перезапуска"), symbol: "lightbulb.fill")
                 }
-            } header: { Text(String(localized: "Главная")) }
+            } header: { Text(String(localized: "Главная")) } footer: {
+                Text(String(localized: "Перевод на счёт, который не входит в капитал (например, вклад у родителей), будет считаться тратой."))
+            }
             .listRowBackground(Palette.card)
             Section {
                 Button(String(localized: "Оценить Spend")) { requestReview() }
