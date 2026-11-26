@@ -32,37 +32,55 @@ mkdir -p shots
 shot() {
   local name=$1; shift
   xcrun simctl terminate "$UDID" com.gluckcheeest.spend 2>/dev/null || true
-  xcrun simctl launch "$UDID" com.gluckcheeest.spend "$@" >/dev/null
+  xcrun simctl launch "$UDID" com.gluckcheeest.spend -AppleLanguages "($L)" -AppleLocale "$LOC" "$@" >/dev/null
   sleep "${WAIT:-5}"
-  xcrun simctl io "$UDID" screenshot "shots/$name.png" >/dev/null
-  echo "✓ $name"
+  xcrun simctl io "$UDID" screenshot "shots/$L-$name.png" >/dev/null
+  echo "✓ $L-$name"
 }
 
-shot 01-onboarding -onboarding
-shot 02-home -demo
-shot 03-home-scrolled -demo -anchor bottom
-shot 04-entry -demo -route entry
-shot 05-entry-amount -demo -route entry-amount
-shot 06-hub -demo -route hub
-shot 07-transactions -demo -route hub:transactions
-shot 08-analytics -demo -route hub:analytics
-shot 09-analytics-bottom -demo -route hub:analytics -anchor bottom
-shot 10-budgets -demo -route hub:budgets
-shot 11-recurring -demo -route hub:recurring
-shot 12-goals -demo -route hub:goals
-shot 13-trackers -demo -route hub:trackers
-shot 14-accounts -demo -route hub:accounts
-shot 15-categories -demo -route hub:categories
-shot 16-settings -demo -route hub:settings
-shot 17-autoimport -demo -route hub:autoImport
-shot 18-siri -demo -route hub:siri
-shot 19-currency -demo -route hub:currency
-shot 20-detail -demo -route detail
-shot 21-phrase -demo -route phrase
-shot 22-scan -demo -route scan
-shot 23-history -demo -route hub:history
-shot 24-rules -demo -route hub:rules
-shot 25-templates -demo -route hub:templates
+full() {
+  shot 01-onboarding -onboarding
+  shot 02-home -demo
+  shot 03-home-scrolled -demo -anchor bottom
+  shot 04-entry -demo -route entry
+  shot 05-entry-amount -demo -route entry-amount
+  shot 06-hub -demo -route hub
+  shot 07-transactions -demo -route hub:transactions
+  shot 08-analytics -demo -route hub:analytics
+  shot 09-analytics-bottom -demo -route hub:analytics -anchor bottom
+  shot 10-budgets -demo -route hub:budgets
+  shot 11-recurring -demo -route hub:recurring
+  shot 12-goals -demo -route hub:goals
+  shot 13-trackers -demo -route hub:trackers
+  shot 14-accounts -demo -route hub:accounts
+  shot 15-categories -demo -route hub:categories
+  shot 16-settings -demo -route hub:settings
+  shot 17-autoimport -demo -route hub:autoImport
+  shot 18-siri -demo -route hub:siri
+  shot 19-currency -demo -route hub:currency
+  shot 20-detail -demo -route detail
+  shot 21-phrase -demo -route phrase
+  shot 22-scan -demo -route scan
+  shot 23-history -demo -route hub:history
+  shot 24-rules -demo -route hub:rules
+  shot 25-templates -demo -route hub:templates
+  shot 26-pro -demo -route pro
+}
+
+short() {
+  shot 01-onboarding -onboarding
+  shot 02-home -demo
+  shot 04-entry -demo -route entry
+  shot 08-analytics -demo -route hub:analytics
+  shot 16-settings -demo -route hub:settings
+  shot 26-pro -demo -route pro
+}
+
+L=ru LOC=ru_RU full
+L=en LOC=en_US full
+for pair in es:es_ES fr:fr_FR kk:kk_KZ uk:uk_UA; do
+  L=${pair%%:*} LOC=${pair##*:} short
+done
 ls -la shots
 
 echo "=== Unit tests ==="

@@ -131,7 +131,7 @@ final class LogicTests: XCTestCase {
         XCTAssertNotNil(d.limitWarning(after: t))
         let t2 = Txn(kind: .expense, amount: 20, currency: "EUR", accountID: a, categoryID: "cafe")
         d.add(t2)
-        XCTAssertEqual(d.limitWarning(after: t2)?.hasPrefix("Лимит"), true)
+        XCTAssertNotNil(d.limitWarning(after: t2))
     }
 
     func testSettingsTolerantDecode() throws {

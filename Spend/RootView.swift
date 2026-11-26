@@ -40,6 +40,7 @@ struct EntryConfig: Hashable {
 struct RootView: View {
     @Environment(SpendStore.self) private var store
     @Environment(\.scenePhase) private var scenePhase
+    @State private var showPro = false
     @State private var route: Route?
     @State private var locked = false
 
@@ -80,6 +81,7 @@ struct RootView: View {
                 .environment(\.hideAmounts, store.hide)
         }
         .onOpenURL(perform: handle)
+        .sheet(isPresented: $showPro) { ProView() }
         .onContinueUserActivity(CSSearchableItemActionType) { activity in
             if let s = activity.userInfo?[CSSearchableItemActivityIdentifier] as? String, let id = UUID(uuidString: s),
                store.data.txns.contains(where: { $0.id == id }) {
@@ -237,6 +239,7 @@ struct RootView: View {
             case "phrase": route = .phrase
             case "detail": if let t = store.data.txns.max(by: { $0.date < $1.date }) { route = .detail(t.id) }
             case "hub": route = .hub(nil)
+            case "pro": showPro = true
             default:
                 if r.hasPrefix("hub:"), let p = HubPage(rawValue: String(r.dropFirst(4))) { route = .hub(p) }
             }

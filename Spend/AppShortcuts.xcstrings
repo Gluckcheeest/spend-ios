@@ -1,0 +1,360 @@
+{
+  "sourceLanguage": "ru",
+  "strings": {
+    "Добавь трату в ${applicationName}": {
+      "localizations": {
+        "ru": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Добавь трату в ${applicationName}",
+              "Запиши трату в ${applicationName}",
+              "Новая трата в ${applicationName}"
+            ]
+          }
+        },
+        "en": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Add an expense in ${applicationName}",
+              "Log an expense in ${applicationName}",
+              "New expense in ${applicationName}"
+            ]
+          }
+        },
+        "es": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Añade un gasto en ${applicationName}",
+              "Registra un gasto en ${applicationName}",
+              "Nuevo gasto en ${applicationName}"
+            ]
+          }
+        },
+        "fr": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Ajoute une dépense dans ${applicationName}",
+              "Note une dépense dans ${applicationName}",
+              "Nouvelle dépense dans ${applicationName}"
+            ]
+          }
+        },
+        "kk": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "${applicationName} ішіне шығын қос",
+              "${applicationName} ішіне шығын жаз",
+              "${applicationName} жаңа шығын"
+            ]
+          }
+        },
+        "uk": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Додай витрату в ${applicationName}",
+              "Запиши витрату в ${applicationName}",
+              "Нова витрата в ${applicationName}"
+            ]
+          }
+        }
+      }
+    },
+    "Запиши фразой в ${applicationName}": {
+      "localizations": {
+        "ru": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Запиши фразой в ${applicationName}",
+              "Быстрая запись в ${applicationName}"
+            ]
+          }
+        },
+        "en": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Log a phrase in ${applicationName}",
+              "Quick log in ${applicationName}"
+            ]
+          }
+        },
+        "es": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Anota una frase en ${applicationName}",
+              "Registro rápido en ${applicationName}"
+            ]
+          }
+        },
+        "fr": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Note une phrase dans ${applicationName}",
+              "Saisie rapide dans ${applicationName}"
+            ]
+          }
+        },
+        "kk": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "${applicationName} ішіне фразамен жаз",
+              "${applicationName} жылдам жазу"
+            ]
+          }
+        },
+        "uk": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Запиши фразою в ${applicationName}",
+              "Швидкий запис у ${applicationName}"
+            ]
+          }
+        }
+      }
+    },
+    "Сканируй чек в ${applicationName}": {
+      "localizations": {
+        "ru": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Сканируй чек в ${applicationName}",
+              "Скан чека в ${applicationName}"
+            ]
+          }
+        },
+        "en": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Scan a receipt in ${applicationName}",
+              "Receipt scan in ${applicationName}"
+            ]
+          }
+        },
+        "es": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Escanea un recibo en ${applicationName}",
+              "Escanear recibo en ${applicationName}"
+            ]
+          }
+        },
+        "fr": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Scanne un ticket dans ${applicationName}",
+              "Scan de ticket dans ${applicationName}"
+            ]
+          }
+        },
+        "kk": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "${applicationName} ішінде чекті сканерле",
+              "${applicationName} чек сканері"
+            ]
+          }
+        },
+        "uk": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Скануй чек у ${applicationName}",
+              "Скан чека в ${applicationName}"
+            ]
+          }
+        }
+      }
+    },
+    "Сколько осталось в ${applicationName}": {
+      "localizations": {
+        "ru": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Сколько осталось в ${applicationName}",
+              "Остаток бюджета в ${applicationName}"
+            ]
+          }
+        },
+        "en": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "How much is left in ${applicationName}",
+              "Budget left in ${applicationName}"
+            ]
+          }
+        },
+        "es": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Cuánto me queda en ${applicationName}",
+              "Presupuesto restante en ${applicationName}"
+            ]
+          }
+        },
+        "fr": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Combien il reste dans ${applicationName}",
+              "Reste du budget dans ${applicationName}"
+            ]
+          }
+        },
+        "kk": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "${applicationName} ішінде қанша қалды",
+              "${applicationName} бюджет қалдығы"
+            ]
+          }
+        },
+        "uk": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Скільки залишилось у ${applicationName}",
+              "Залишок бюджету в ${applicationName}"
+            ]
+          }
+        }
+      }
+    },
+    "Сколько я потратил в ${applicationName}": {
+      "localizations": {
+        "ru": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Сколько я потратил в ${applicationName}",
+              "Мои траты в ${applicationName}"
+            ]
+          }
+        },
+        "en": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "How much did I spend in ${applicationName}",
+              "My spending in ${applicationName}"
+            ]
+          }
+        },
+        "es": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Cuánto he gastado en ${applicationName}",
+              "Mis gastos en ${applicationName}"
+            ]
+          }
+        },
+        "fr": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Combien j’ai dépensé dans ${applicationName}",
+              "Mes dépenses dans ${applicationName}"
+            ]
+          }
+        },
+        "kk": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "${applicationName} ішінде қанша жұмсадым",
+              "${applicationName} менің шығындарым"
+            ]
+          }
+        },
+        "uk": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Скільки я витратив у ${applicationName}",
+              "Мої витрати в ${applicationName}"
+            ]
+          }
+        }
+      }
+    },
+    "Трата голосом в ${applicationName}": {
+      "localizations": {
+        "ru": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Трата голосом в ${applicationName}",
+              "Скажу трату в ${applicationName}"
+            ]
+          }
+        },
+        "en": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Voice expense in ${applicationName}",
+              "Say an expense in ${applicationName}"
+            ]
+          }
+        },
+        "es": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Gasto por voz en ${applicationName}",
+              "Dictar un gasto en ${applicationName}"
+            ]
+          }
+        },
+        "fr": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Dépense vocale dans ${applicationName}",
+              "Dicter une dépense dans ${applicationName}"
+            ]
+          }
+        },
+        "kk": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "${applicationName} ішінде дауыспен шығын",
+              "${applicationName} ішіне шығынды айтамын"
+            ]
+          }
+        },
+        "uk": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Витрата голосом у ${applicationName}",
+              "Скажу витрату в ${applicationName}"
+            ]
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}
