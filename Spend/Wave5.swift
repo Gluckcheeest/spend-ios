@@ -545,7 +545,7 @@ struct PaymentsCalendarView: View {
                     Text(String(localized: "Запланировано на месяц: \(Money.format(planTotal, d.base))")).font(.subheadline).foregroundStyle(Palette.muted).moneyPrivacy(store.hide)
                 }
                 VStack(alignment: .leading, spacing: 10) {
-                    Text(DayFormat.full(selected)).font(.headline)
+                    Text(DayFormat.label(selected)).font(.headline)
                     let p = plan[selected] ?? []
                     let txns = d.txns.filter { cal.isDate($0.date, inSameDayAs: selected) }.sorted { $0.date > $1.date }
                     if p.isEmpty && txns.isEmpty {
