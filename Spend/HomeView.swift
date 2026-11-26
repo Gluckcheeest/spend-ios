@@ -46,6 +46,7 @@ struct HomeView: View {
         switch c {
         case .stats: statsRow(d)
         case .metrics: if d.txns.count >= 3 { metricsStrip(d) }
+        case .streak: if !d.txns.isEmpty { streakCard(d) }
         case .week: if !d.txns.isEmpty { weekCard(d) }
         case .scoreUpcoming:
             if !d.txns.isEmpty {
@@ -61,6 +62,36 @@ struct HomeView: View {
         case .wishlist: wishlistCard(d)
         case .accounts: accountsCard(d)
         }
+    }
+
+    // MARK: Серия записей
+
+    private func streakCard(_ d: AppData) -> some View {
+        let cal = Cal.current
+        let days = Set(d.txns.map { cal.startOfDay(for: $0.createdAt) })
+        var streak = 0
+        var day = cal.startOfDay(for: Date())
+        if !days.contains(day) { day = cal.date(byAdding: .day, value: -1, to: day) ?? day }
+        while days.contains(day) { streak += 1; day = cal.date(byAdding: .day, value: -1, to: day) ?? day }
+        let today = days.contains(cal.startOfDay(for: Date()))
+        let week = (0..<7).reversed().map { i in days.contains(cal.date(byAdding: .day, value: -i, to: cal.startOfDay(for: Date())) ?? Date()) }
+        return HStack(spacing: 14) {
+            Image(systemName: "flame.fill").font(.system(size: 26)).foregroundStyle(streak > 0 ? Palette.amber : Palette.muted)
+                .frame(width: 52, height: 52).background(Circle().fill(Palette.amber.opacity(streak > 0 ? 0.16 : 0.05)))
+            VStack(alignment: .leading, spacing: 4) {
+                Text(String(localized: "\(streak) \(plural(streak, String(localized: "день"), String(localized: "дня"), String(localized: "дней"))) подряд"))
+                    .font(.system(.headline, design: .rounded))
+                Text(today ? String(localized: "Сегодня уже записано — так держать") : String(localized: "Запишите трату сегодня, чтобы не прервать серию"))
+                    .font(.caption).foregroundStyle(Palette.muted)
+            }
+            Spacer()
+            HStack(spacing: 4) {
+                ForEach(Array(week.enumerated()), id: \.offset) { _, on in
+                    Capsule().fill(on ? Palette.amber : Color.white.opacity(0.1)).frame(width: 6, height: 22)
+                }
+            }
+        }
+        .card(padding: 16, radius: 24)
     }
 
     // MARK: Пузыри показателей
@@ -157,7 +188,11 @@ struct HomeView: View {
         let h = Cal.current.component(.hour, from: Date())
         let base = h < 5 ? String(localized: "Доброй ночи") : h < 12 ? String(localized: "Доброе утро") : h < 18 ? String(localized: "Добрый день") : String(localized: "Добрый вечер")
         let n = store.settings.userName
-        return n.isEmpty ? base : "\(base), \(n)"
+        switch store.settings.greetingStyle {
+        case 1: return n.isEmpty ? "Spend" : n
+        case 2: return DayFormat.monthName(Date()).capitalizedFirst
+        default: return n.isEmpty ? base : "\(base), \(n)"
+        }
     }
 
     private var header: some View {

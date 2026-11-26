@@ -2,7 +2,12 @@ import Foundation
 
 enum Currencies {
     static func name(_ code: String) -> String {
-        AppLocale.locale.localizedString(forCurrencyCode: code)?.capitalizedFirst ?? code
+        switch code {
+        case "BTC": return "Bitcoin"
+        case "ETH": return "Ethereum"
+        case "USDT": return "Tether"
+        default: return AppLocale.locale.localizedString(forCurrencyCode: code)?.capitalizedFirst ?? code
+        }
     }
 
     /// Все валюты, для которых есть курс.
@@ -11,6 +16,8 @@ enum Currencies {
     static func flag(_ code: String) -> String {
         let special: [String: String] = ["EUR": "🇪🇺", "USD": "🇺🇸", "GBP": "🇬🇧", "CHF": "🇨🇭"]
         if let f = special[code] { return f }
+        if FXRates.crypto.contains(code) { return "🪙" }
+        if code.hasPrefix("X") { return "💱" }
         let region = String(code.prefix(2))
         var s = ""
         for u in region.unicodeScalars {

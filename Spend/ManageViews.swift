@@ -421,7 +421,7 @@ struct CurrencyView: View {
 
     var body: some View {
         let d = store.data
-        let favourites = Array((d.accounts.map(\.currency) + d.txns.suffix(200).map(\.currency) + [d.base]).uniqued())
+        let favourites = Array((d.settings.favoriteCurrencies + d.accounts.map(\.currency) + d.txns.suffix(200).map(\.currency) + [d.base]).uniqued())
         List {
             Section {
                 VStack(alignment: .leading, spacing: 14) {
@@ -472,9 +472,13 @@ struct CurrencyView: View {
             .listRowBackground(Palette.card)
 
             Section(String(localized: "Курсы к \(d.base)")) {
-                ForEach(favourites.filter { $0 != d.base }, id: \.self) { c in rateRow(d, c) }
-                DisclosureGroup(String(localized: "Все валюты")) {
-                    ForEach(Currencies.all.filter { $0 != d.base && !favourites.contains($0) }, id: \.self) { c in rateRow(d, c) }
+                if query.isEmpty {
+                    ForEach(favourites.filter { $0 != d.base }, id: \.self) { c in rateRow(d, c) }
+                    DisclosureGroup(String(localized: "Все валюты · \(Currencies.all.count)")) {
+                        ForEach(Currencies.all.filter { $0 != d.base && !favourites.contains($0) }, id: \.self) { c in rateRow(d, c) }
+                    }
+                } else {
+                    ForEach(Currencies.all.filter { $0.localizedCaseInsensitiveContains(query) || Currencies.name($0).localizedCaseInsensitiveContains(query) }, id: \.self) { c in rateRow(d, c) }
                 }
             }
             .listRowBackground(Palette.card)
@@ -482,6 +486,7 @@ struct CurrencyView: View {
         .scrollContentBackground(.hidden)
         .navigationTitle(String(localized: "Валюта"))
         .navigationBarTitleDisplayMode(.inline)
+        .searchable(text: $query, prompt: String(localized: "Поиск валюты"))
         .onAppear {
             from = d.base
             to = d.accounts.map(\.currency).first { $0 != d.base } ?? (d.base == "EUR" ? "USD" : "EUR")
@@ -489,8 +494,22 @@ struct CurrencyView: View {
     }
 
     @ViewBuilder private func picker(_ b: Binding<String>) -> some View {
+        let fav = store.settings.favoriteCurrencies
         Picker(String(localized: "Валюта"), selection: b) {
-            ForEach(Currencies.all, id: \.self) { c in Text("\(Currencies.flag(c)) \(c) · \(Currencies.name(c))").tag(c) }
+            ForEach(fav, id: \.self) { c in Text("♥ \(c) · \(Currencies.name(c))").tag(c) }
+            ForEach(Currencies.all.filter { !fav.contains($0) }, id: \.self) { c in Text("\(Currencies.flag(c)) \(c) · \(Currencies.name(c))").tag(c) }
+        }
+        Divider()
+        ForEach([from, to].uniqued(), id: \.self) { c in
+            Button { toggleFavorite(c) } label: {
+                Label(fav.contains(c) ? String(localized: "Убрать \(c) из избранного") : String(localized: "\(c) в избранное"), systemImage: fav.contains(c) ? "heart.slash" : "heart")
+            }
+        }
+    }
+
+    private func toggleFavorite(_ c: String) {
+        store.updateSettings { s in
+            if let i = s.favoriteCurrencies.firstIndex(of: c) { s.favoriteCurrencies.remove(at: i) } else { s.favoriteCurrencies.append(c) }
         }
     }
 
@@ -513,8 +532,13 @@ struct CurrencyView: View {
                 Text(Currencies.name(c)).font(.caption).foregroundStyle(Palette.muted)
             }
             Spacer()
-            Text("1 \(d.base) = \(String(format: d.convert(1, from: d.base, to: c) > 100 ? "%.0f" : "%.4f", d.convert(1, from: d.base, to: c))) \(c)")
+            let r = d.convert(1, from: d.base, to: c)
+            Text(r < 0.01 ? "1 \(c) = \(Money.format(d.convert(1, from: c, to: d.base), d.base))" : "1 \(d.base) = \(String(format: r > 100 ? "%.0f" : "%.4f", r)) \(c)")
                 .font(.subheadline.monospacedDigit()).foregroundStyle(Palette.muted)
+            Button { toggleFavorite(c) } label: {
+                Image(systemName: store.settings.favoriteCurrencies.contains(c) ? "heart.fill" : "heart").foregroundStyle(Palette.coral)
+            }
+            .buttonStyle(.plain)
         }
     }
 }

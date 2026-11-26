@@ -318,6 +318,39 @@ struct CategorySpentIntent: AppIntent {
     }
 }
 
+struct UpcomingPaymentsIntent: AppIntent {
+    static var title: LocalizedStringResource = "Ближайшие платежи"
+    static var description = IntentDescription("Какие регулярные платежи спишутся в ближайшие 7 дней.")
+
+    init() {}
+
+    func perform() async throws -> some IntentResult & ReturnsValue<Double> & ProvidesDialog {
+        let d = SharedStore.load()
+        let end = Cal.current.date(byAdding: .day, value: 7, to: Date()) ?? Date()
+        let list = d.upcomingPayments(until: end).filter { $0.kind == .expense }.sorted { $0.nextDate < $1.nextDate }
+        let sum = list.reduce(0) { $0 + d.convert($1.amount, from: $1.currency, to: d.base) }
+        guard !list.isEmpty else {
+            return .result(value: 0, dialog: IntentDialog(stringLiteral: String(localized: "На этой неделе платежей нет.")))
+        }
+        let names = list.prefix(4).map { "\($0.name) \(DayFormat.dayMonth($0.nextDate))" }.joined(separator: ", ")
+        return .result(value: sum, dialog: IntentDialog(stringLiteral: String(localized: "За 7 дней спишется \(Money.format(sum, d.base)): \(names).")))
+    }
+}
+
+struct BalanceIntent: AppIntent {
+    static var title: LocalizedStringResource = "Баланс счетов"
+    static var description = IntentDescription("Сколько денег на всех счетах.")
+
+    init() {}
+
+    func perform() async throws -> some IntentResult & ReturnsValue<Double> & ProvidesDialog {
+        let d = SharedStore.load()
+        let parts = d.accounts.filter { !$0.isHidden }.prefix(4).map { "\($0.name): \(Money.format(d.balance(of: $0), $0.currency))" }.joined(separator: ", ")
+        let text = String(localized: "Всего \(Money.format(d.netWorth, d.base)). \(parts)")
+        return .result(value: d.netWorth, dialog: IntentDialog(stringLiteral: text))
+    }
+}
+
 // MARK: - Открыть ввод (кнопка Action, Пункт управления, виджеты)
 
 enum PendingRoute {

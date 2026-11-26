@@ -1,4 +1,5 @@
 import SwiftUI
+import StoreKit
 import PhotosUI
 import Vision
 import CoreImage
@@ -7,13 +8,14 @@ import UserNotifications
 // MARK: - Карточки главного экрана
 
 enum HomeCard: String, CaseIterable, Identifiable {
-    case stats, metrics, week, scoreUpcoming, subscriptions, recent, tracker, goal, wishlist, accounts
+    case stats, metrics, streak, week, scoreUpcoming, subscriptions, recent, tracker, goal, wishlist, accounts
     var id: String { rawValue }
 
     var title: String {
         switch self {
         case .stats: return String(localized: "Сегодня и неделя")
         case .metrics: return String(localized: "Пузыри показателей")
+        case .streak: return String(localized: "Серия записей")
         case .week: return String(localized: "Неделя по дням")
         case .scoreUpcoming: return String(localized: "Оценка и платежи")
         case .subscriptions: return String(localized: "Подписки")
@@ -29,6 +31,7 @@ enum HomeCard: String, CaseIterable, Identifiable {
         switch self {
         case .stats: return "calendar"
         case .metrics: return "circle.grid.2x1.fill"
+        case .streak: return "flame.fill"
         case .week: return "chart.bar.fill"
         case .scoreUpcoming: return "gauge.with.dots.needle.67percent"
         case .subscriptions: return "arrow.triangle.2.circlepath"
@@ -192,6 +195,8 @@ struct ReminderSettingsView: View {
 
 struct GeneralSettingsView: View {
     @Environment(SpendStore.self) private var store
+    @Environment(\.requestReview) private var requestReview
+    @State private var sampleURL: URL?
 
     var body: some View {
         let s = store.settings
@@ -217,10 +222,33 @@ struct GeneralSettingsView: View {
                 Text(String(localized: "Округление убирает копейки во всех суммах на экране; в данных они остаются."))
             }
             .listRowBackground(Palette.card)
+            Section {
+                Picker(String(localized: "Приветствие"), selection: Binding(get: { s.greetingStyle }, set: { v in store.updateSettings { $0.greetingStyle = v } })) {
+                    Text(String(localized: "По времени суток")).tag(0)
+                    Text(String(localized: "Только имя")).tag(1)
+                    Text(String(localized: "Название месяца")).tag(2)
+                }
+                Toggle(String(localized: "Встряхнуть — новая трата"), isOn: Binding(get: { s.shakeToAdd }, set: { v in store.updateSettings { $0.shakeToAdd = v } }))
+                Button(String(localized: "Показать подсказки заново")) {
+                    UserDefaults.standard.set(true, forKey: "resetTips")
+                    store.show(String(localized: "Подсказки появятся после перезапуска"), symbol: "lightbulb.fill")
+                }
+            } header: { Text(String(localized: "Главная")) }
+            .listRowBackground(Palette.card)
+            Section {
+                Button(String(localized: "Оценить Spend")) { requestReview() }
+                if let sampleURL {
+                    ShareLink(item: sampleURL) { Text(String(localized: "Пример CSV для импорта")) }
+                }
+            } header: { Text(String(localized: "Поддержка")) } footer: {
+                Text(String(localized: "Заполните пример своими операциями и загрузите через «Импорт из CSV» в настройках."))
+            }
+            .listRowBackground(Palette.card)
         }
         .scrollContentBackground(.hidden)
         .navigationTitle(String(localized: "Общие"))
         .navigationBarTitleDisplayMode(.inline)
+        .task { if sampleURL == nil { sampleURL = DataTransfer.writeTemp(DataTransfer.sampleCSV, name: "Spend-sample.csv") } }
     }
 }
 

@@ -15,6 +15,11 @@ enum DataTransfer {
 
     // MARK: CSV экспорт
 
+    /// Пример файла для импорта: заголовок и несколько строк.
+    static var sampleCSV: String {
+        csv(DemoData.make()).split(separator: "\n").prefix(7).joined(separator: "\n")
+    }
+
     static func csv(_ d: AppData) -> String {
         var rows = [header.joined(separator: ",")]
         for t in d.txns.sorted(by: { $0.date > $1.date }) {

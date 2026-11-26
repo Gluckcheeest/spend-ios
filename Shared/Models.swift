@@ -524,6 +524,11 @@ struct AppSettings: Codable, Hashable {
     var budgetRollover = false
     /// Учитывать предстоящие регулярные платежи в остатке.
     var budgetIncludePlanned = false
+    var favoriteCurrencies: [String] = []
+    /// Встряхнуть iPhone — открыть ввод траты.
+    var shakeToAdd = false
+    /// 0 — по времени суток, 1 — только имя, 2 — без приветствия.
+    var greetingStyle = 0
 
     init() {}
 
@@ -567,6 +572,9 @@ struct AppSettings: Codable, Hashable {
         budgetStartDay = v(.budgetStartDay, 1)
         budgetRollover = v(.budgetRollover, false)
         budgetIncludePlanned = v(.budgetIncludePlanned, false)
+        favoriteCurrencies = v(.favoriteCurrencies, [])
+        shakeToAdd = v(.shakeToAdd, false)
+        greetingStyle = v(.greetingStyle, 0)
     }
 }
 
@@ -585,7 +593,18 @@ struct FXRates: Codable, Hashable {
         "BRL": 5.9, "MXN": 20.5, "INR": 91, "KRW": 1480, "SGD": 1.45, "HKD": 8.5,
         "NZD": 1.8, "ZAR": 19.8, "THB": 37.5, "ISK": 150, "IDR": 17_300, "MYR": 4.9, "PHP": 62,
         "UAH": 48, "KZT": 590, "RUB": 95, "GEL": 3.1, "AMD": 450, "MDL": 20.5, "AED": 4.2,
+        // Остальной мир — примерные курсы до первого обновления.
+        "ALL": 98, "AZN": 1.9, "BAM": 1.956, "BYN": 3.6, "MKD": 61.5, "RSD": 117, "UZS": 14_000, "KGS": 95, "TJS": 11.8,
+        "TMT": 3.9, "MNT": 3_800, "SAR": 4.1, "QAR": 4.0, "KWD": 0.34, "BHD": 0.41, "OMR": 0.42, "JOD": 0.78, "LBP": 98_000,
+        "EGP": 54, "MAD": 10.8, "TND": 3.4, "DZD": 147, "NGN": 1_700, "KES": 141, "GHS": 16.5, "ETB": 130, "TZS": 2_900,
+        "UGX": 4_000, "XOF": 655.96, "XAF": 655.96, "MUR": 50, "SCR": 15.5, "PKR": 305, "BDT": 130, "LKR": 325, "NPR": 146,
+        "VND": 28_000, "TWD": 35, "KHR": 4_400, "LAK": 23_500, "MMK": 2_300, "MOP": 8.8, "CLP": 1_030, "COP": 4_500,
+        "PEN": 4.1, "ARS": 1_250, "UYU": 45, "PYG": 8_500, "BOB": 7.5, "DOP": 66, "CRC": 550, "GTQ": 8.4, "JMD": 170,
+        "TTD": 7.4, "IRR": 46_000, "IQD": 1_420, "AFN": 76, "XCD": 2.95, "FJD": 2.45, "MVR": 16.8,
+        // Крипта — примерный курс, не обновляется.
+        "BTC": 0.0000115, "ETH": 0.00033, "USDT": 1.09,
     ]
+    static let crypto: Set<String> = ["BTC", "ETH", "USDT"]
 
     func convert(_ amount: Double, from: String, to: String) -> Double {
         if from == to { return amount }

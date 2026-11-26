@@ -23,6 +23,10 @@ struct ApplePayTip: Tip {
 enum SpendTips {
     static func configure() {
         if DebugFlags.demo || DebugFlags.args.contains("-onboarding") { Tips.hideAllTipsForTesting() }
+        if UserDefaults.standard.bool(forKey: "resetTips") {
+            try? Tips.resetDatastore()
+            UserDefaults.standard.set(false, forKey: "resetTips")
+        }
         try? Tips.configure([.displayFrequency(.daily)])
     }
 }

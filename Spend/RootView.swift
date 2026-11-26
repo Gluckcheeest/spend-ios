@@ -83,6 +83,9 @@ struct RootView: View {
                 .environment(\.hideAmounts, store.hide)
         }
         .onOpenURL(perform: handle)
+        .onReceive(NotificationCenter.default.publisher(for: .deviceDidShake)) { _ in
+            if store.settings.shakeToAdd, store.settings.onboardingDone, route == nil { route = .entry(EntryConfig()) }
+        }
         .sheet(isPresented: $showPro) { ProView() }
         .onContinueUserActivity(CSSearchableItemActionType) { activity in
             if let s = activity.userInfo?[CSSearchableItemActivityIdentifier] as? String, let id = UUID(uuidString: s),
@@ -255,4 +258,17 @@ struct RootView: View {
         }
     }
     #endif
+}
+
+// MARK: - Встряхивание
+
+extension Notification.Name {
+    static let deviceDidShake = Notification.Name("deviceDidShake")
+}
+
+extension UIWindow {
+    open override func motionEnded(_ motion: UIEvent.EventSubtype, with event: UIEvent?) {
+        if motion == .motionShake { NotificationCenter.default.post(name: .deviceDidShake, object: nil) }
+        super.motionEnded(motion, with: event)
+    }
 }
