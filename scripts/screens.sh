@@ -65,8 +65,6 @@ full() {
   shot 24-rules -demo -route hub:rules
   shot 25-templates -demo -route hub:templates
   shot 26-pro -demo -route pro
-  shot 32-transfer -demo -route transfer
-  shot 33-scan-items -demo -route scan -scan-items
   shot 27-wishlist -demo -route hub:wishlist
   shot 28-analytics-mid -demo -route hub:analytics -anchor center
   shot 29-reminders -demo -route hub:reminders
@@ -84,6 +82,8 @@ short() {
   shot 08-analytics -demo -route hub:analytics
   shot 16-settings -demo -route hub:settings
   shot 26-pro -demo -route pro
+  shot 29-reminders -demo -route hub:reminders
+  shot 32-transfer -demo -route transfer
 }
 
 L=ru LOC=ru_RU full
