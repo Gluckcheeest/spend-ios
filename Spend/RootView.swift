@@ -1,3 +1,4 @@
+import CoreSpotlight
 import SwiftUI
 
 /// Что открыть поверх главной.
@@ -79,6 +80,12 @@ struct RootView: View {
                 .environment(\.hideAmounts, store.hide)
         }
         .onOpenURL(perform: handle)
+        .onContinueUserActivity(CSSearchableItemActionType) { activity in
+            if let s = activity.userInfo?[CSSearchableItemActivityIdentifier] as? String, let id = UUID(uuidString: s),
+               store.data.txns.contains(where: { $0.id == id }) {
+                route = .detail(id)
+            }
+        }
         .onChange(of: scenePhase) { _, phase in
             switch phase {
             case .active:
@@ -89,6 +96,7 @@ struct RootView: View {
             case .background:
                 if store.settings.lockWithFaceID { locked = true }
                 Reminder.schedule(store.data)
+                SpotlightIndex.reindex(store.data)
             default: break
             }
         }

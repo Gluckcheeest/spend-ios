@@ -73,8 +73,14 @@ struct SettingsView: View {
                 Toggle(isOn: Binding(get: { s.paymentReminders }, set: { v in togglePayments(v) })) {
                     row("calendar.badge.clock", Color(hex: 0x818CF8), "Напоминать о платежах")
                 }
+                Toggle(isOn: Binding(get: { s.spotlight }, set: { v in
+                    store.updateSettings { $0.spotlight = v }
+                    SpotlightIndex.reindex(store.data)
+                })) {
+                    row("magnifyingglass", Palette.muted, "Траты в поиске iPhone")
+                }
             } header: { Text("Безопасность и напоминания") } footer: {
-                Text("Напомним записать траты, только если за день ничего не добавлено, и накануне регулярных платежей.")
+                Text("Напомним записать траты, только если за день ничего не добавлено, и накануне регулярных платежей. В поиск iPhone попадают название, место и дата — без сумм.")
             }
             .listRowBackground(Palette.card)
 
@@ -134,6 +140,7 @@ struct SettingsView: View {
             Button("Удалить всё безвозвратно", role: .destructive) {
                 store.change { $0 = AppData() }
                 UNUserNotificationCenter.current().removeAllPendingNotificationRequests()
+                SpotlightIndex.removeAll()
             }
         } message: {
             Text("Операции, счета, цели и настройки будут удалены. Сначала сохраните резервную копию.")

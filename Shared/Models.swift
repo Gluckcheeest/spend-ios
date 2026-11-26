@@ -349,6 +349,8 @@ struct AppSettings: Codable, Hashable {
     var hourlyRate: Double? = nil
     /// Напоминать накануне о регулярных платежах.
     var paymentReminders = true
+    /// Показывать траты в поиске iPhone (без сумм).
+    var spotlight = true
 
     init() {}
 
@@ -369,6 +371,7 @@ struct AppSettings: Codable, Hashable {
         dailyReminder = v(.dailyReminder, false)
         hourlyRate = (try? c.decodeIfPresent(Double.self, forKey: .hourlyRate)) ?? nil
         paymentReminders = v(.paymentReminders, true)
+        spotlight = v(.spotlight, true)
     }
 }
 

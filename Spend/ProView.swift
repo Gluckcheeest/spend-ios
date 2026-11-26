@@ -1,5 +1,6 @@
 import SwiftUI
 import StoreKit
+import UserNotifications
 
 /// Покупки через StoreKit 2. Продукты появятся после настройки в App Store Connect:
 /// com.gluckcheeest.spend.pro.monthly (3,99 €/мес, подписка) и com.gluckcheeest.spend.pro.lifetime (24,99 €, навсегда).
@@ -12,6 +13,10 @@ final class ProStore {
 
     var products: [Product] = []
     var isPro = UserDefaults.standard.bool(forKey: "isPro")
+    /// Пробный период: доступен ли новому пользователю и когда заканчивается текущий.
+    var trialEligible = true
+    var trialEnds: Date?
+    var activeProductID: String?
     var loading = false
     var message: String?
     private var updates: Task<Void, Never>?
@@ -30,14 +35,26 @@ final class ProStore {
         defer { loading = false }
         products = ((try? await Product.products(for: [Self.monthlyID, Self.lifetimeID])) ?? [])
             .sorted { $0.price < $1.price }
+        if let sub = products.first(where: { $0.id == Self.monthlyID })?.subscription {
+            trialEligible = await sub.isEligibleForIntroOffer
+        }
         await refreshEntitlements()
     }
 
     func refreshEntitlements() async {
         var pro = false
+        var trialEnd: Date?
+        var active: String?
         for await result in Transaction.currentEntitlements {
-            if case .verified(let t) = result, [Self.monthlyID, Self.lifetimeID].contains(t.productID), t.revocationDate == nil { pro = true }
+            if case .verified(let t) = result, [Self.monthlyID, Self.lifetimeID].contains(t.productID), t.revocationDate == nil {
+                pro = true
+                active = t.productID
+                if t.offer?.type == .introductory, let exp = t.expirationDate, exp > Date() { trialEnd = exp }
+            }
         }
+        trialEnds = trialEnd
+        activeProductID = active
+        if let trialEnd { TrialReminder.schedule(ends: trialEnd) } else { TrialReminder.cancel() }
         isPro = pro
         UserDefaults.standard.set(pro, forKey: "isPro")
     }
@@ -49,13 +66,30 @@ final class ProStore {
             case .success(let v):
                 if case .verified(let t) = v { await t.finish() }
                 await refreshEntitlements()
-                if isPro { message = "Добро пожаловать в Spend Pro!" }
+                if let end = trialEnds {
+                    message = String(localized: "Пробный период до \(DayFormat.dayMonth(end)). Напомним за 2 дня до списания.")
+                } else if isPro {
+                    message = String(localized: "Добро пожаловать в Spend Pro!")
+                }
             case .pending: message = "Покупка ожидает подтверждения."
             case .userCancelled: break
             @unknown default: break
             }
         } catch {
             message = "Не получилось: \(error.localizedDescription)"
+        }
+    }
+
+    /// Длина пробного периода из App Store Connect (например, 7 дней).
+    func trialDays(_ p: Product?) -> Int? {
+        guard let offer = p?.subscription?.introductoryOffer, offer.paymentMode == .freeTrial else { return nil }
+        let v = offer.period.value
+        switch offer.period.unit {
+        case .day: return v
+        case .week: return v * 7
+        case .month: return v * 30
+        case .year: return v * 365
+        @unknown default: return nil
         }
     }
 
@@ -66,10 +100,39 @@ final class ProStore {
     }
 }
 
+/// Честный триал: напоминание за 2 дня до первого списания.
+enum TrialReminder {
+    static let id = "spend.trial.end"
+
+    static func schedule(ends: Date) {
+        let center = UNUserNotificationCenter.current()
+        center.removePendingNotificationRequests(withIdentifiers: [id])
+        let cal = Calendar.current
+        guard let day = cal.date(byAdding: .day, value: -2, to: ends),
+              var fire = cal.date(bySettingHour: 10, minute: 0, second: 0, of: day) else { return }
+        if fire <= Date() { fire = Date().addingTimeInterval(60 * 60) }
+        guard fire < ends else { return }
+        Task {
+            _ = try? await center.requestAuthorization(options: [.alert, .sound, .badge])
+            let content = UNMutableNotificationContent()
+            content.title = String(localized: "Пробный период Spend Pro заканчивается")
+            content.body = String(localized: "\(DayFormat.dayMonth(ends)) начнётся платная подписка. Отменить можно в Настройках → Apple ID → Подписки.")
+            content.sound = .default
+            let comps = cal.dateComponents([.year, .month, .day, .hour, .minute], from: fire)
+            try? await center.add(UNNotificationRequest(identifier: id, content: content, trigger: UNCalendarNotificationTrigger(dateMatching: comps, repeats: false)))
+        }
+    }
+
+    static func cancel() {
+        UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: [id])
+    }
+}
+
 struct ProView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var pro = ProStore()
-    @State private var selected = ProStore.lifetimeID
+    @State private var selected = ProStore.monthlyID
+    @State private var manage = false
 
     private let features: [(String, String, String)] = [
         ("infinity", "Без ограничений", "Счета, цели, трекеры и шаблоны — сколько угодно"),
@@ -96,6 +159,10 @@ struct ProView: View {
                         Text("Spend Pro").font(.system(size: 36, weight: .bold, design: .rounded))
                         Text(pro.isPro ? "У вас Pro. Спасибо, что поддерживаете Spend!" : "Всё, чтобы деньги считались сами")
                             .font(.body).foregroundStyle(Palette.muted).multilineTextAlignment(.center)
+                        if let end = pro.trialEnds {
+                            Label("Пробный период до \(DayFormat.dayMonth(end))", systemImage: "gift.fill")
+                                .font(.subheadline.weight(.semibold)).foregroundStyle(Palette.amber).padding(.top, 4)
+                        }
                     }
                     VStack(alignment: .leading, spacing: 16) {
                         ForEach(features.indices, id: \.self) { i in
@@ -112,6 +179,10 @@ struct ProView: View {
                     .card()
 
                     if !pro.isPro { plans }
+                    if pro.activeProductID == ProStore.monthlyID {
+                        Button("Управлять подпиской") { manage = true }
+                            .font(.subheadline.weight(.semibold)).foregroundStyle(Palette.accent)
+                    }
 
                     if let m = pro.message {
                         Text(m).font(.subheadline.weight(.semibold)).foregroundStyle(Palette.accent).multilineTextAlignment(.center)
@@ -126,15 +197,29 @@ struct ProView: View {
             }
         }
         .task { await pro.load() }
+        .manageSubscriptionsSheet(isPresented: $manage)
+    }
+
+    /// Пробный период: из App Store, а пока продуктов нет — 7 дней, как будет настроено.
+    private var trialDays: Int? {
+        guard pro.trialEligible else { return nil }
+        if pro.products.isEmpty { return 7 }
+        return pro.trialDays(pro.products.first { $0.id == ProStore.monthlyID })
     }
 
     @ViewBuilder private var plans: some View {
+        if let days = trialDays, selected == ProStore.monthlyID { trialTimeline(days) }
         VStack(spacing: 10) {
-            plan(id: ProStore.lifetimeID, title: "Навсегда", price: price(ProStore.lifetimeID, fallback: "24,99 €"), note: "Одна оплата · выгоднее всего", badge: "Лучший выбор")
-            plan(id: ProStore.monthlyID, title: "Месяц", price: price(ProStore.monthlyID, fallback: "3,99 €"), note: "Отмена в любой момент", badge: nil)
+            plan(id: ProStore.monthlyID, title: String(localized: "Месяц"), price: price(ProStore.monthlyID, fallback: "3,99 €"),
+                 note: trialDays.map { String(localized: "\($0) дней бесплатно, потом помесячно") } ?? String(localized: "Отмена в любой момент"),
+                 badge: trialDays == nil ? nil : String(localized: "Пробный период"))
+            plan(id: ProStore.lifetimeID, title: String(localized: "Навсегда"), price: price(ProStore.lifetimeID, fallback: "24,99 €"),
+                 note: String(localized: "Одна оплата · выгоднее всего"), badge: String(localized: "Лучшая цена"))
         }
         let product = pro.products.first { $0.id == selected }
-        PrimaryButton(title: product == nil ? (pro.loading ? "Загрузка…" : "Скоро в App Store") : (selected == ProStore.lifetimeID ? "Купить навсегда" : "Оформить подписку"),
+        PrimaryButton(title: product == nil ? (pro.loading ? String(localized: "Загрузка…") : String(localized: "Скоро в App Store"))
+                      : (selected == ProStore.lifetimeID ? String(localized: "Купить навсегда")
+                         : (trialDays != nil ? String(localized: "Попробовать бесплатно") : String(localized: "Оформить подписку"))),
                       tint: Palette.amber) {
             if let product { Task { await pro.buy(product) } }
         }
@@ -143,6 +228,39 @@ struct ProView: View {
         if pro.products.isEmpty && !pro.loading {
             Text("Покупки станут доступны после публикации приложения в App Store.").font(.caption).foregroundStyle(Palette.faint).multilineTextAlignment(.center)
         }
+    }
+
+    /// Честная шкала: что произойдёт и когда.
+    private func trialTimeline(_ days: Int) -> some View {
+        let cal = Calendar.current
+        let remind = cal.date(byAdding: .day, value: max(days - 2, 0), to: Date()) ?? Date()
+        let charge = cal.date(byAdding: .day, value: days, to: Date()) ?? Date()
+        let steps: [(String, String, String, Color)] = [
+            ("lock.open.fill", String(localized: "Сегодня"), String(localized: "Полный доступ ко всему Pro"), Palette.accent),
+            ("bell.fill", DayFormat.dayMonth(remind), String(localized: "Напомним, что пробный период заканчивается"), Palette.amber),
+            ("creditcard.fill", DayFormat.dayMonth(charge), String(localized: "Первое списание \(price(ProStore.monthlyID, fallback: "3,99 €")). Отмена — в любой момент до этого"), Palette.coral),
+        ]
+        return VStack(alignment: .leading, spacing: 0) {
+            Text("Как работает пробный период").font(.headline).padding(.bottom, 14)
+            ForEach(steps.indices, id: \.self) { i in
+                HStack(alignment: .top, spacing: 14) {
+                    VStack(spacing: 0) {
+                        Image(systemName: steps[i].0).font(.system(size: 14, weight: .bold)).foregroundStyle(.black)
+                            .frame(width: 32, height: 32).background(Circle().fill(steps[i].3))
+                        if i < steps.count - 1 {
+                            Rectangle().fill(Color.white.opacity(0.12)).frame(width: 2, height: 26)
+                        }
+                    }
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(steps[i].1).font(.subheadline.weight(.semibold))
+                        Text(steps[i].2).font(.caption).foregroundStyle(Palette.muted)
+                    }
+                    .padding(.top, 4)
+                }
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .card()
     }
 
     private func price(_ id: String, fallback: String) -> String {
