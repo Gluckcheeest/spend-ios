@@ -96,6 +96,17 @@ extension AppData {
         return b
     }
 
+    /// «≈ 3,5 ч работы» для суммы в валюте code.
+    func workHours(_ amount: Double, _ code: String) -> String? {
+        guard let rate = settings.hourlyRate, rate > 0 else { return nil }
+        let h = convert(amount, from: code, to: base) / rate
+        if h < 1 { return "≈ \(max(1, Int((h * 60).rounded()))) мин работы" }
+        if h < 10 { return "≈ \(String(format: "%.1f", h).replacingOccurrences(of: ".", with: ",")) ч работы" }
+        let days = h / 8
+        if days < 10 { return "≈ \(Int(h.rounded())) ч работы" }
+        return "≈ \(Int(days.rounded())) раб. \(plural(Int(days.rounded()), "день", "дня", "дней"))"
+    }
+
     var netWorth: Double {
         accounts.filter { !$0.excludeFromNetWorth }.reduce(0) { $0 + convert(balance(of: $1), from: $1.currency, to: base) }
     }

@@ -4,7 +4,9 @@ import SwiftUI
 struct PhraseEntryView: View {
     @Environment(SpendStore.self) private var store
     @Environment(\.dismiss) private var dismiss
+    var startVoice = false
     @State private var text = ""
+    @State private var voice = VoiceInput()
     @FocusState private var focused: Bool
 
     private let examples = ["кофе 4,50", "такси 12 и обед 18", "продукты 63,20 RON", "аптека 9.90"]
@@ -14,17 +16,37 @@ struct PhraseEntryView: View {
         let items = PhraseParser.parse(text)
         NavigationStack {
             VStack(alignment: .leading, spacing: 16) {
-                TextField("Например: кофе 4,50 и такси 12", text: $text, axis: .vertical)
-                    .font(.system(.title3, design: .rounded))
-                    .lineLimit(1...4)
-                    .focused($focused)
-                    .submitLabel(.done)
-                    .onSubmit { if !items.isEmpty { save(items) } }
-                    .padding(18)
-                    .background(RoundedRectangle(cornerRadius: 22, style: .continuous).fill(Palette.card))
+                HStack(alignment: .center, spacing: 12) {
+                    TextField(voice.isRecording ? "Говорите…" : "Например: кофе 4,50 и такси 12", text: $text, axis: .vertical)
+                        .font(.system(.title3, design: .rounded))
+                        .lineLimit(1...4)
+                        .focused($focused)
+                        .submitLabel(.done)
+                        .onSubmit { if !items.isEmpty { save(items) } }
+                    Button {
+                        focused = false
+                        voice.toggle()
+                    } label: {
+                        Image(systemName: voice.isRecording ? "stop.fill" : "mic.fill")
+                            .font(.system(size: 18, weight: .bold))
+                            .foregroundStyle(voice.isRecording ? .white : .black)
+                            .frame(width: 46, height: 46)
+                            .background(Circle().fill(voice.isRecording ? Palette.coral : Palette.accent))
+                            .scaleEffect(1 + voice.level * 0.25)
+                            .animation(.easeOut(duration: 0.1), value: voice.level)
+                    }
+                    .buttonStyle(PressStyle())
+                    .accessibilityLabel(voice.isRecording ? "Остановить запись" : "Сказать голосом")
+                }
+                .padding(.leading, 18).padding(.trailing, 8).padding(.vertical, 8)
+                .background(RoundedRectangle(cornerRadius: 26, style: .continuous).fill(Palette.card))
+
+                if let e = voice.error {
+                    Label(e, systemImage: "mic.slash.fill").font(.caption).foregroundStyle(Palette.amber)
+                }
 
                 if items.isEmpty {
-                    Text("Пишите или диктуйте 🎙 как в заметках. Несколько трат — через «и» или запятую.")
+                    Text("Напишите или нажмите 🎙 и скажите как другу. Несколько трат — через «и» или запятую. Голос распознаётся на iPhone.")
                         .font(.subheadline).foregroundStyle(Palette.muted)
                     ScrollView(.horizontal) {
                         HStack(spacing: 8) {
@@ -64,12 +86,19 @@ struct PhraseEntryView: View {
             .navigationTitle("Запись фразой")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button { dismiss() } label: { Image(systemName: "xmark") } } }
-            .onAppear { focused = true }
+            .onAppear {
+                if startVoice { voice.toggle() } else { focused = true }
+            }
+            .onChange(of: voice.text) { _, t in if !t.isEmpty { text = t } }
+            .onDisappear { voice.stop() }
         }
+        .overlay { EdgeGlow(active: voice.isRecording, level: voice.level) }
+        .sensoryFeedback(.start, trigger: voice.isRecording)
     }
 
     private func save(_ items: [PhraseParser.Item]) {
         guard !items.isEmpty else { return }
+        voice.stop()
         store.change { data in
             for p in items {
                 let acc = data.defaultAccount

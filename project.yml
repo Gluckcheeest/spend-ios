@@ -38,6 +38,8 @@ targets:
           UIColorName: LaunchBackground
         NSFaceIDUsageDescription: Spend использует Face ID, чтобы закрывать ваши финансы от чужих глаз.
         NSCameraUsageDescription: Камера нужна, чтобы сканировать чеки и сразу записывать сумму.
+        NSMicrophoneUsageDescription: Микрофон нужен, чтобы записывать траты голосом.
+        NSSpeechRecognitionUsageDescription: Spend превращает вашу фразу в траты. По возможности распознавание идёт прямо на iPhone.
         NSPhotoLibraryUsageDescription: Доступ к фото нужен, чтобы распознать чек со снимка.
         ITSAppUsesNonExemptEncryption: false
         NSSupportsLiveActivities: false

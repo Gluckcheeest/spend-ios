@@ -41,15 +41,6 @@ struct HomeView: View {
             withAnimation(.spring(duration: 0.35)) { collapsed = new }
         }
         .overlay(alignment: .top) {
-            // Контент не «пролезает» под статус-бар.
-            GeometryReader { g in
-                LinearGradient(colors: [Palette.bg, Palette.bg.opacity(0.85), .clear], startPoint: .top, endPoint: .bottom)
-                    .frame(height: g.safeAreaInsets.top + 18)
-                    .offset(y: -g.safeAreaInsets.top)
-            }
-            .allowsHitTesting(false)
-        }
-        .overlay(alignment: .top) {
             if collapsed { stickyBar(d).transition(.move(edge: .top).combined(with: .opacity)) }
         }
         .sensoryFeedback(.impact(weight: .medium), trigger: hideTrigger)

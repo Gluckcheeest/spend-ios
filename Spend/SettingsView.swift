@@ -24,8 +24,17 @@ struct SettingsView: View {
                     .listRowBackground(Color.clear)
             }
 
-            Section("Профиль") {
+            Section {
                 TextField("Ваше имя", text: Binding(get: { s.userName }, set: { v in store.updateSettings { $0.userName = v } }))
+                HStack {
+                    Text("Мой час работы")
+                    Spacer()
+                    AmountField(placeholder: "не задан", value: Binding(get: { s.hourlyRate }, set: { v in store.updateSettings { $0.hourlyRate = v } }), currency: d.base)
+                        .multilineTextAlignment(.trailing)
+                        .frame(maxWidth: 140)
+                }
+            } header: { Text("Профиль") } footer: {
+                Text("Зная, сколько стоит ваш час, Spend покажет цену покупок и целей в часах работы: «кроссовки = 9 ч».")
             }
             .listRowBackground(Palette.card)
 
@@ -60,8 +69,11 @@ struct SettingsView: View {
                 Toggle(isOn: Binding(get: { s.dailyReminder }, set: { v in toggleReminder(v) })) {
                     row("bell.badge.fill", Palette.coral, "Напоминание в 21:00")
                 }
+                Toggle(isOn: Binding(get: { s.paymentReminders }, set: { v in togglePayments(v) })) {
+                    row("calendar.badge.clock", Color(hex: 0x818CF8), "Напоминать о платежах")
+                }
             } header: { Text("Безопасность и напоминания") } footer: {
-                Text("Напомним записать траты, только если за день ничего не добавлено.")
+                Text("Напомним записать траты, только если за день ничего не добавлено, и накануне регулярных платежей.")
             }
             .listRowBackground(Palette.card)
 
@@ -185,6 +197,14 @@ struct SettingsView: View {
         }
     }
 
+    private func togglePayments(_ on: Bool) {
+        Task { @MainActor in
+            if on { _ = try? await UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound, .badge]) }
+            store.updateSettings { $0.paymentReminders = on }
+            Reminder.schedule(store.data)
+        }
+    }
+
     private func importCSV(_ result: Result<URL, Error>) {
         guard case .success(let url) = result else { return }
         let access = url.startAccessingSecurityScopedResource()
@@ -233,6 +253,7 @@ enum Reminder {
     static func schedule(_ d: AppData) {
         let center = UNUserNotificationCenter.current()
         center.removePendingNotificationRequests(withIdentifiers: (0..<7).map { "\(id).\($0)" })
+        schedulePayments(d)
         guard d.settings.dailyReminder else { return }
         let cal = Calendar.current
         for i in 0..<7 {
@@ -247,6 +268,28 @@ enum Reminder {
             let comps = cal.dateComponents([.year, .month, .day, .hour, .minute], from: fire)
             let req = UNNotificationRequest(identifier: "\(id).\(i)", content: content, trigger: UNCalendarNotificationTrigger(dateMatching: comps, repeats: false))
             center.add(req)
+        }
+    }
+
+    /// Накануне регулярного платежа в 10:00.
+    static func schedulePayments(_ d: AppData) {
+        let center = UNUserNotificationCenter.current()
+        center.getPendingNotificationRequests { reqs in
+            center.removePendingNotificationRequests(withIdentifiers: reqs.map(\.identifier).filter { $0.hasPrefix("spend.pay.") })
+            guard d.settings.paymentReminders else { return }
+            let cal = Calendar.current
+            let end = cal.date(byAdding: .day, value: 15, to: Date()) ?? Date()
+            for (i, r) in d.upcomingPayments(until: end).filter({ $0.kind == .expense }).prefix(20).enumerated() {
+                guard let dayBefore = cal.date(byAdding: .day, value: -1, to: cal.startOfDay(for: r.nextDate)),
+                      let fire = cal.date(bySettingHour: 10, minute: 0, second: 0, of: dayBefore), fire > Date() else { continue }
+                let content = UNMutableNotificationContent()
+                content.title = "Завтра: \(r.name)"
+                content.body = "Спишется \(Money.format(r.amount, r.currency))" + (r.autoRecord ? " — Spend запишет сам." : ".")
+                content.sound = .default
+                let comps = cal.dateComponents([.year, .month, .day, .hour, .minute], from: fire)
+                center.add(UNNotificationRequest(identifier: "spend.pay.\(i)", content: content,
+                                                 trigger: UNCalendarNotificationTrigger(dateMatching: comps, repeats: false)))
+            }
         }
     }
 

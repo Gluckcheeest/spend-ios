@@ -45,6 +45,7 @@ enum DemoData {
         d.settings.weekendBudget = 150
         d.settings.categoryLimits = ["cafe": 220, "shopping": 250, "transport": 120]
         d.settings.userName = "Алекс"
+        d.settings.hourlyRate = 18
         d.settings.onboardingDone = true
 
         var accounts = DefaultData.accounts(currency: "EUR")

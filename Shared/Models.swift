@@ -345,6 +345,31 @@ struct AppSettings: Codable, Hashable {
     var pureBlack = true
     var userName: String = ""
     var dailyReminder = false
+    /// Сколько зарабатываете в час (в основной валюте) — для «цены в часах работы».
+    var hourlyRate: Double? = nil
+    /// Напоминать накануне о регулярных платежах.
+    var paymentReminders = true
+
+    init() {}
+
+    // Терпимое чтение: отсутствующее или битое поле не сбрасывает остальные настройки.
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        func v<T: Decodable>(_ k: CodingKeys, _ def: T) -> T { ((try? c.decodeIfPresent(T.self, forKey: k)) ?? nil) ?? def }
+        baseCurrency = v(.baseCurrency, "EUR")
+        monthlyBudget = (try? c.decodeIfPresent(Double.self, forKey: .monthlyBudget)) ?? nil
+        categoryLimits = v(.categoryLimits, [:])
+        weekendBudget = (try? c.decodeIfPresent(Double.self, forKey: .weekendBudget)) ?? nil
+        heroStyle = v(.heroStyle, .ring)
+        hideAmounts = v(.hideAmounts, false)
+        onboardingDone = v(.onboardingDone, false)
+        lockWithFaceID = v(.lockWithFaceID, false)
+        pureBlack = v(.pureBlack, true)
+        userName = v(.userName, "")
+        dailyReminder = v(.dailyReminder, false)
+        hourlyRate = (try? c.decodeIfPresent(Double.self, forKey: .hourlyRate)) ?? nil
+        paymentReminders = v(.paymentReminders, true)
+    }
 }
 
 // MARK: - Курсы валют

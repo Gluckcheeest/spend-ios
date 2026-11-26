@@ -25,6 +25,15 @@ struct SpendShortcuts: AppShortcutsProvider {
             systemImageName: "text.bubble.fill"
         )
         AppShortcut(
+            intent: OpenVoiceIntent(),
+            phrases: [
+                "Трата голосом в \(.applicationName)",
+                "Скажу трату в \(.applicationName)",
+            ],
+            shortTitle: "Голосом",
+            systemImageName: "mic.fill"
+        )
+        AppShortcut(
             intent: SpentSummaryIntent(),
             phrases: [
                 "Сколько я потратил в \(.applicationName)",

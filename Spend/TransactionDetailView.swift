@@ -37,6 +37,11 @@ struct TransactionDetailView: View {
                             .font(.subheadline).foregroundStyle(Palette.muted)
                     }
                     Text(DayFormat.full(t.date)).font(.subheadline).foregroundStyle(Palette.muted)
+                    if t.kind == .expense, let h = d.workHours(t.amount, t.currency) {
+                        Label(h, systemImage: "clock.fill").font(.caption.weight(.semibold)).foregroundStyle(Palette.amber)
+                            .padding(.horizontal, 10).padding(.vertical, 5)
+                            .background(Capsule().fill(Palette.amber.opacity(0.12)))
+                    }
                 }
                 .padding(.top, 12)
                 .frame(maxWidth: .infinity)

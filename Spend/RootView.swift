@@ -7,6 +7,7 @@ enum Route: Identifiable, Hashable {
     case detail(UUID)
     case scan
     case phrase
+    case voice
 
     var id: String {
         switch self {
@@ -15,6 +16,7 @@ enum Route: Identifiable, Hashable {
         case .detail(let id): return "detail-\(id)"
         case .scan: return "scan"
         case .phrase: return "phrase"
+        case .voice: return "voice"
         }
     }
 }
@@ -47,6 +49,15 @@ struct RootView: View {
                 HomeView(route: $route)
                     .safeAreaInset(edge: .bottom) { hubBar }
                     .transition(.opacity)
+                // Контент не «пролезает» под статус-бар при прокрутке.
+                VStack(spacing: 0) {
+                    LinearGradient(stops: [.init(color: Palette.bg, location: 0), .init(color: Palette.bg, location: 0.55), .init(color: Palette.bg.opacity(0), location: 1)],
+                                   startPoint: .top, endPoint: .bottom)
+                        .frame(height: 64)
+                    Spacer()
+                }
+                .ignoresSafeArea()
+                .allowsHitTesting(false)
             } else {
                 OnboardingView()
                     .transition(.opacity)
@@ -131,6 +142,7 @@ struct RootView: View {
                 Divider()
                 Button { route = .scan } label: { Label("Сканировать чек", systemImage: "doc.viewfinder") }
                 Button { route = .phrase } label: { Label("Ввести фразой", systemImage: "text.bubble") }
+                Button { route = .voice } label: { Label("Сказать голосом", systemImage: "mic") }
             }
         }
         .padding(.horizontal, 16)
@@ -157,8 +169,8 @@ struct RootView: View {
             ScanView { result in
                 route = .entry(result)
             }
-        case .phrase:
-            PhraseEntryView()
+        case .phrase, .voice:
+            PhraseEntryView(startVoice: r == .voice)
                 .presentationDetents([.medium, .large])
                 .presentationCornerRadius(36)
         }
@@ -179,6 +191,7 @@ struct RootView: View {
             route = .entry(c)
         case "scan": route = .scan
         case "phrase": route = .phrase
+        case "voice": route = .voice
         case "hub": route = .hub(HubPage(rawValue: url.lastPathComponent))
         default: break
         }
@@ -189,6 +202,7 @@ struct RootView: View {
         case "add": route = .entry(EntryConfig(source: .widget))
         case "scan": route = .scan
         case "phrase": route = .phrase
+        case "voice": route = .voice
         default: break
         }
     }

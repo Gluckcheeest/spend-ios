@@ -7,8 +7,10 @@ struct SpendWidgetBundle: WidgetBundle {
     var body: some Widget {
         SummaryWidget()
         QuickAddWidget()
+        WaysWidget()
         LockScreenWidget()
         AddControl()
+        VoiceControl()
         ScanControl()
     }
 }
@@ -279,6 +281,58 @@ struct QuickAddView: View {
     }
 }
 
+// MARK: - Три способа записи: скан, голос, клавиатура
+
+struct WaysWidget: Widget {
+    var body: some WidgetConfiguration {
+        StaticConfiguration(kind: "SpendWays", provider: SpendProvider()) { e in
+            WaysView(entry: e)
+                .containerBackground(for: .widget) { Palette.bg }
+        }
+        .configurationDisplayName("Записать")
+        .description("Скан чека, голос или клавиатура — в одно касание.")
+        .supportedFamilies([.systemSmall, .systemMedium])
+    }
+}
+
+struct WaysView: View {
+    @Environment(\.widgetFamily) private var family
+    let entry: SpendEntry
+
+    var body: some View {
+        let ways: [(String, String, String, Color)] = [
+            ("doc.viewfinder", "Скан", "spend://scan", Color(hex: 0x22D3EE)),
+            ("mic.fill", "Голос", "spend://voice", Palette.violet),
+            ("plus", "Сумма", "spend://add?source=widget", Palette.accent),
+        ]
+        VStack(alignment: .leading, spacing: 8) {
+            if family == .systemMedium {
+                HStack {
+                    Text("Сегодня").font(.caption).foregroundStyle(Palette.muted)
+                    Text(entry.money(entry.today)).font(.system(.subheadline, design: .rounded).weight(.bold))
+                    Spacer()
+                    if let p = entry.perDay { Text("можно \(entry.short(p)) / день").font(.caption2.weight(.semibold)).foregroundStyle(Palette.accent) }
+                }
+            }
+            HStack(spacing: 8) {
+                ForEach(ways.indices, id: \.self) { i in
+                    Link(destination: URL(string: ways[i].2)!) {
+                        VStack(spacing: 6) {
+                            Image(systemName: ways[i].0)
+                                .font(.system(size: family == .systemSmall ? 17 : 22, weight: .bold))
+                                .foregroundStyle(i == 2 ? .black : ways[i].3)
+                                .frame(width: family == .systemSmall ? 38 : 50, height: family == .systemSmall ? 38 : 50)
+                                .background(Circle().fill(i == 2 ? ways[i].3 : ways[i].3.opacity(0.18)))
+                            Text(ways[i].1).font(.system(size: 10, weight: .semibold)).foregroundStyle(.white.opacity(0.85))
+                        }
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    }
+                }
+            }
+        }
+    }
+}
+
 // MARK: - Экран блокировки
 
 struct LockScreenWidget: Widget {
@@ -348,6 +402,18 @@ struct AddControl: ControlWidget {
         }
         .displayName("Новая трата")
         .description("Открывает Spend сразу на вводе суммы.")
+    }
+}
+
+struct VoiceControl: ControlWidget {
+    var body: some ControlWidgetConfiguration {
+        StaticControlConfiguration(kind: "com.gluckcheeest.spend.control.voice") {
+            ControlWidgetButton(action: OpenVoiceIntent()) {
+                Label("Трата голосом", systemImage: "mic.fill")
+            }
+        }
+        .displayName("Трата голосом")
+        .description("Скажите «кофе 4,50» — Spend запишет.")
     }
 }
 

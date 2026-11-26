@@ -1,4 +1,5 @@
 import SwiftUI
+import UserNotifications
 
 // MARK: - Повторяющиеся платежи и подписки
 
@@ -258,6 +259,12 @@ struct RecurringEditor: View {
             _ = d.postDueRecurring()
         }
         store.show(isNew ? "Платёж добавлен" : "Сохранено")
+        if store.settings.paymentReminders {
+            Task {
+                _ = try? await UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound, .badge])
+                await MainActor.run { Reminder.schedulePayments(store.data) }
+            }
+        }
         dismiss()
     }
 }

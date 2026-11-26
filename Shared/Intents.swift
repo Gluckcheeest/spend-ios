@@ -324,3 +324,16 @@ struct OpenScanIntent: AppIntent {
         return .result()
     }
 }
+
+struct OpenVoiceIntent: AppIntent {
+    static var title: LocalizedStringResource = "Трата голосом"
+    static var description = IntentDescription("Открывает Spend и сразу слушает: «кофе 4,50 и такси 12».")
+    static var openAppWhenRun = true
+
+    init() {}
+
+    func perform() async throws -> some IntentResult {
+        PendingRoute.set("voice")
+        return .result()
+    }
+}

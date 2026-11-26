@@ -88,6 +88,9 @@ struct GoalsView: View {
                 Text(g.name).font(.system(.headline, design: .rounded)).foregroundStyle(.white).lineLimit(2)
                 Text("\(Money.short(g.saved, g.currency)) из \(Money.short(g.target, g.currency))")
                     .font(.caption).foregroundStyle(Palette.muted).moneyPrivacy(store.hide)
+                if !g.isReached, let h = d.workHours(g.target, g.currency) {
+                    Text(h).font(.caption2).foregroundStyle(Palette.amber)
+                }
                 if g.isReached {
                     Text("Цель достигнута 🎉").font(.caption.weight(.semibold)).foregroundStyle(Palette.income)
                 } else if let m = GoalMath.perMonth(g) {
@@ -165,6 +168,10 @@ struct GoalDetailView: View {
                 .animation(.spring(duration: 0.6), value: g.saved)
 
                 Text(g.name).font(.system(.title2, design: .rounded).weight(.bold))
+                if let h = d.workHours(max(0, g.target - g.saved), g.currency), !g.isReached {
+                    Label("осталось \(h.replacingOccurrences(of: "≈ ", with: "≈\u{00A0}"))", systemImage: "clock.fill")
+                        .font(.subheadline.weight(.semibold)).foregroundStyle(Palette.amber)
+                }
 
                 HStack(spacing: 10) {
                     infoTile("Осталось", Money.format(max(0, g.target - g.saved), g.currency))
