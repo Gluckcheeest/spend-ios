@@ -52,6 +52,11 @@ final class SpendStore {
         change { d in
             if isNew { d.add(t) } else { d.update(t) }
         }
+        if isNew, let w = data.limitWarning(after: t) {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 2.4) { [weak self] in
+                self?.show(w, symbol: "exclamationmark.triangle.fill", tint: 0xFBBF24)
+            }
+        }
     }
 
     func delete(_ t: Txn) {

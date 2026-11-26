@@ -323,6 +323,27 @@ extension AppData {
         items(in: interval, kind: .expense).filter { topCategory($0.categoryID)?.id == categoryID }.reduce(0) { $0 + baseAmount($1) }
     }
 
+    /// Предупреждение после новой траты: лимит категории или бюджет месяца почти исчерпан.
+    func limitWarning(after t: Txn) -> String? {
+        guard t.kind == .expense else { return nil }
+        let month = thisMonth
+        guard month.contains(t.date) else { return nil }
+        let amount = baseAmount(t)
+        if let top = topCategory(t.categoryID), let limit = settings.categoryLimits[top.id], limit > 0 {
+            let now = limitSpent(top.id, in: month)
+            let before = now - amount
+            if before <= limit, now > limit { return "Лимит «\(top.name)» превышен на \(Money.format(now - limit, base))" }
+            if before < limit * 0.85, now >= limit * 0.85 { return "«\(top.name)»: осталось \(Money.format(max(0, limit - now), base)) до лимита" }
+        }
+        if let b = budget {
+            let now = spentThisMonth
+            let before = now - amount
+            if before <= b, now > b { return "Бюджет месяца превышен" }
+            if before < b * 0.9, now >= b * 0.9 { return "Осталось \(Money.format(max(0, b - now), base)) до конца бюджета" }
+        }
+        return nil
+    }
+
     // MARK: Выходные
 
     /// Пятница 18:00 … воскресенье 23:59 текущей (или ближайшей) недели.

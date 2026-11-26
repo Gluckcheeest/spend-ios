@@ -221,7 +221,9 @@ struct WalletImportIntent: AppIntent {
             if t.categoryID == nil, data.rule(for: m) == nil { t.categoryID = data.matchCategory(m)?.id }
             data.add(t)
             UserDefaults(suiteName: SharedStore.appGroup)?.set(Date(), forKey: "lastWalletImport")
-            return "Spend: \(m.isEmpty ? "оплата" : m) — \(Money.format(value, cur))"
+            let recorded = data.txns.last ?? t
+            let warning = data.limitWarning(after: recorded).map { " ⚠️ \($0)" } ?? ""
+            return "Spend: \(m.isEmpty ? "оплата" : m) — \(Money.format(value, cur))" + warning
         }
         return .result(dialog: IntentDialog(stringLiteral: text))
     }
@@ -334,6 +336,29 @@ struct OpenVoiceIntent: AppIntent {
 
     func perform() async throws -> some IntentResult {
         PendingRoute.set("voice")
+        return .result()
+    }
+}
+
+// MARK: - Шаблон одним касанием (интерактивный виджет)
+
+struct LogTemplateIntent: AppIntent {
+    static var title: LocalizedStringResource = "Записать шаблон"
+    static var description = IntentDescription("Записывает частую трату из шаблона, не открывая приложение.")
+    static var isDiscoverable = false
+
+    @Parameter(title: "Шаблон")
+    var templateID: String
+
+    init() {}
+    init(templateID: String) { self.templateID = templateID }
+
+    func perform() async throws -> some IntentResult {
+        SharedStore.mutate { data in
+            guard let tpl = data.templates.first(where: { $0.id.uuidString == templateID }) else { return }
+            data.add(Txn(kind: tpl.kind, amount: tpl.amount, currency: tpl.currency, accountID: tpl.accountID ?? data.defaultAccount?.id,
+                         categoryID: tpl.categoryID, note: tpl.note.isEmpty ? tpl.name : tpl.note, source: .widget))
+        }
         return .result()
     }
 }

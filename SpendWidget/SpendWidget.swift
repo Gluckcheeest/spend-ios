@@ -24,6 +24,14 @@ struct QuickCategory: Hashable {
     var color: UInt32
 }
 
+struct QuickTemplate: Hashable {
+    var id: String
+    var name: String
+    var amount: String
+    var symbol: String
+    var color: UInt32
+}
+
 struct SpendEntry: TimelineEntry {
     let date: Date
     let currency: String
@@ -34,6 +42,7 @@ struct SpendEntry: TimelineEntry {
     let week: [Double]
     let quick: [QuickCategory]
     let hidden: Bool
+    var templates: [QuickTemplate] = []
 
     var left: Double? { budget.map { $0 - month } }
     var progress: Double { budget.map { $0 > 0 ? min(month / $0, 1) : 0 } ?? 0 }
@@ -49,8 +58,13 @@ struct SpendEntry: TimelineEntry {
         var ids = counts.sorted { $0.value > $1.value }.map { $0.key }
         for fallback in ["food", "cafe", "transport", "shopping", "home", "fun"] where !ids.contains(fallback) { ids.append(fallback) }
         let quick = ids.compactMap { d.category($0) }.prefix(4).map { QuickCategory(id: $0.id, name: $0.name, symbol: $0.symbol, color: $0.colorHex) }
+        let templates = d.templates.prefix(4).map { t in
+            QuickTemplate(id: t.id.uuidString, name: t.name, amount: Money.short(t.amount, t.currency),
+                          symbol: d.category(t.categoryID)?.symbol ?? "bookmark.fill", color: d.category(t.categoryID)?.colorHex ?? 0x8B5CF6)
+        }
         return SpendEntry(date: Date(), currency: d.base, today: d.spentToday, month: d.spentThisMonth, budget: d.budget,
-                          perDay: d.perDayAllowance, week: d.lastWeek.map(\.sum), quick: Array(quick), hidden: d.settings.hideAmounts)
+                          perDay: d.perDayAllowance, week: d.lastWeek.map(\.sum), quick: Array(quick), hidden: d.settings.hideAmounts,
+                          templates: Array(templates))
     }
 
     static let sample = SpendEntry(date: Date(), currency: "EUR", today: 23.4, month: 812, budget: 1500, perDay: 41,
@@ -228,7 +242,7 @@ struct QuickAddWidget: Widget {
                 .containerBackground(for: .widget) { Palette.bg }
         }
         .configurationDisplayName("Быстрая запись")
-        .description("Частые категории — одно касание до ввода суммы.")
+        .description("Шаблоны записываются одним касанием, без открытия Spend. Без шаблонов — частые категории.")
         .supportedFamilies([.systemSmall, .systemMedium])
     }
 }
@@ -249,6 +263,9 @@ struct QuickAddView: View {
                     }
                     .frame(width: 84)
                 }
+                if !entry.templates.isEmpty {
+                    templateGrid
+                } else {
                 VStack(spacing: 8) {
                     HStack(spacing: 8) {
                         ForEach(entry.quick.prefix(2), id: \.self) { QuickButton(category: $0) }
@@ -261,6 +278,7 @@ struct QuickAddView: View {
                                 .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Color.white.opacity(0.1)))
                         }
                     }
+                }
                 }
             }
         } else {
@@ -276,6 +294,31 @@ struct QuickAddView: View {
                             .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Palette.accent))
                     }
                 }
+            }
+        }
+    }
+}
+
+extension QuickAddView {
+    /// Шаблоны записываются сразу, без открытия приложения.
+    var templateGrid: some View {
+        let cols = [GridItem(.flexible(), spacing: 8), GridItem(.flexible(), spacing: 8)]
+        return LazyVGrid(columns: cols, spacing: 8) {
+            ForEach(entry.templates, id: \.self) { t in
+                Button(intent: LogTemplateIntent(templateID: t.id)) {
+                    HStack(spacing: 6) {
+                        Image(systemName: t.symbol).font(.system(size: 14, weight: .semibold)).foregroundStyle(Color(hex: t.color))
+                        VStack(alignment: .leading, spacing: 0) {
+                            Text(t.name).font(.system(size: 11, weight: .semibold)).lineLimit(1)
+                            Text(t.amount).font(.system(size: 10)).foregroundStyle(Palette.muted).lineLimit(1)
+                        }
+                        Spacer(minLength: 0)
+                    }
+                    .padding(.horizontal, 8)
+                    .frame(maxWidth: .infinity, minHeight: 50, maxHeight: .infinity)
+                    .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Color(hex: t.color).opacity(0.16)))
+                }
+                .buttonStyle(.plain)
             }
         }
     }
