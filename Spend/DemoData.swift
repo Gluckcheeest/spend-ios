@@ -49,6 +49,11 @@ enum DemoData {
         d.settings.hourlyRate = 18
         d.settings.onboardingDone = true
         if DebugFlags.args.contains("-light") { d.settings.theme = 2 }
+        if let h = DebugFlags.value("-hero").flatMap(HeroStyle.init(rawValue:)) { d.settings.heroStyle = h }
+        if let b = DebugFlags.value("-bg").flatMap(Int.init) { d.settings.homeBackground = b }
+        if let i = DebugFlags.value("-icons").flatMap(Int.init) { d.settings.iconStyle = i }
+        if let f = DebugFlags.value("-font").flatMap(Int.init) { d.settings.fontStyle = f }
+        if DebugFlags.args.contains("-motto") { d.settings.greetingStyle = 3 }
 
         var accounts = DefaultData.accounts(currency: "EUR")
         if let i = accounts.firstIndex(where: { $0.kind == .card }) {

@@ -33,13 +33,33 @@ struct CategoryIcon: View {
     var color: Color
     var size: CGFloat = 44
     var badge: String? = nil
+    @Environment(\.iconStyle) private var style
+    @Environment(\.squareIcons) private var square
+
+    private var shape: AnyShape { square ? AnyShape(RoundedRectangle(cornerRadius: size * 0.28, style: .continuous)) : AnyShape(Circle()) }
 
     var body: some View {
         ZStack {
-            Circle().fill(color.opacity(0.16))
-            Image(systemName: symbol)
-                .font(.system(size: size * 0.42, weight: .semibold))
-                .foregroundStyle(color)
+            switch style {
+            case 1:
+                shape.fill(color)
+                Image(systemName: symbol).font(.system(size: size * 0.42, weight: .semibold)).foregroundStyle(.white)
+            case 2:
+                shape.fill(.ultraThinMaterial)
+                shape.fill(LinearGradient(colors: [color.opacity(0.45), color.opacity(0.1)], startPoint: .topLeading, endPoint: .bottomTrailing))
+                shape.strokeBorder(Color.white.opacity(0.25), lineWidth: 1)
+                Image(systemName: symbol).font(.system(size: size * 0.42, weight: .semibold)).foregroundStyle(.white)
+            case 3:
+                shape.strokeBorder(color, lineWidth: max(1.5, size * 0.04))
+                Image(systemName: symbol).font(.system(size: size * 0.4, weight: .regular)).foregroundStyle(color)
+            case 4:
+                shape.fill(LinearGradient(colors: [color, color.opacity(0.55)], startPoint: .top, endPoint: .bottom))
+                    .shadow(color: color.opacity(0.5), radius: size * 0.15)
+                Image(systemName: symbol).font(.system(size: size * 0.44, weight: .bold)).foregroundStyle(.white)
+            default:
+                shape.fill(color.opacity(0.16))
+                Image(systemName: symbol).font(.system(size: size * 0.42, weight: .semibold)).foregroundStyle(color)
+            }
         }
         .frame(width: size, height: size)
         .overlay(alignment: .bottomTrailing) {
@@ -118,19 +138,19 @@ struct BigAmount: View {
         HStack(alignment: .firstTextBaseline, spacing: 2) {
             if first {
                 Text(Money.symbol(currency))
-                    .font(.system(size: size * 0.6, weight: .bold, design: .rounded))
+                    .font(.system(size: size * 0.6, weight: .bold, design: Prefs.fontDesign))
                     .foregroundStyle(color.opacity(0.45))
             }
             Text(p.whole)
-                .font(.system(size: size, weight: .bold, design: .rounded))
+                .font(.system(size: size, weight: .bold, design: Prefs.fontDesign))
                 .foregroundStyle(color)
                 .contentTransition(.numericText(value: value))
             Text(p.cents)
-                .font(.system(size: size * 0.5, weight: .bold, design: .rounded))
+                .font(.system(size: size * 0.5, weight: .bold, design: Prefs.fontDesign))
                 .foregroundStyle(color.opacity(0.45))
             if !first {
                 Text(" " + Money.symbol(currency))
-                    .font(.system(size: size * 0.5, weight: .bold, design: .rounded))
+                    .font(.system(size: size * 0.5, weight: .bold, design: Prefs.fontDesign))
                     .foregroundStyle(color.opacity(0.45))
             }
         }

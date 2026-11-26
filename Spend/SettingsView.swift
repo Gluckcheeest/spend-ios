@@ -67,6 +67,7 @@ struct SettingsView: View {
                     row("eye.slash.fill", Palette.muted, String(localized: "Скрывать суммы"))
                 }
                 NavigationLink { HomeEditorView() } label: { row("square.grid.2x2.fill", Palette.accent, String(localized: "Карточки на главной")) }
+                NavigationLink { AppearanceView() } label: { row("paintpalette.fill", Palette.coral, String(localized: "Оформление"), value: nil) }
                 NavigationLink { EntrySettingsView() } label: { row("keyboard", Palette.accent, String(localized: "Ввод операции"), value: nil) }
                 Button {
                     if let u = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(u) }

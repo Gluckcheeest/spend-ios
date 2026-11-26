@@ -1,0 +1,226 @@
+import SwiftUI
+
+// MARK: - Стили главного кольца
+
+/// Визуал вокруг главной суммы: кольцо, объектив, аура, орбита или циферблат.
+struct HeroVisual: View {
+    var style: HeroStyle
+    var progress: Double
+    var tint: Color
+
+    private var p: Double { max(0, min(progress, 1)) }
+
+    var body: some View {
+        switch style {
+        case .lens: lens
+        case .aura: aura
+        case .orbit: orbit
+        case .dial: dial
+        default: ProgressRing(progress: progress, lineWidth: 18, tint: tint)
+        }
+    }
+
+    /// Объектив: кольца разной толщины, как оправа линзы.
+    private var lens: some View {
+        ZStack {
+            Circle().fill(RadialGradient(colors: [tint.opacity(0.18), .clear], center: .center, startRadius: 10, endRadius: 120))
+            Circle().stroke(Palette.ink.opacity(0.06), lineWidth: 26)
+            Circle().trim(from: 0, to: max(0.001, p))
+                .stroke(tint, style: StrokeStyle(lineWidth: 26, lineCap: .butt))
+                .rotationEffect(.degrees(-90))
+            Circle().stroke(Palette.ink.opacity(0.12), lineWidth: 1).padding(22)
+            Circle().stroke(Palette.ink.opacity(0.08), lineWidth: 1).padding(34)
+            ForEach(0..<60, id: \.self) { i in
+                Capsule().fill(Palette.ink.opacity(i % 5 == 0 ? 0.35 : 0.12))
+                    .frame(width: 1.5, height: i % 5 == 0 ? 8 : 4)
+                    .offset(y: -100)
+                    .rotationEffect(.degrees(Double(i) * 6))
+            }
+        }
+        .animation(.spring(duration: 0.9), value: p)
+    }
+
+    /// Аура: мягкое свечение, которое растёт вместе с тратами.
+    private var aura: some View {
+        TimelineView(.animation(minimumInterval: 1 / 20)) { t in
+            let phase = t.date.timeIntervalSinceReferenceDate
+            ZStack {
+                ForEach(0..<3, id: \.self) { i in
+                    Circle()
+                        .fill(tint.opacity(0.35 - Double(i) * 0.08))
+                        .frame(width: 120 + CGFloat(p) * 90 + CGFloat(i) * 30)
+                        .offset(x: cos(phase * 0.6 + Double(i) * 2) * 14, y: sin(phase * 0.5 + Double(i)) * 12)
+                        .blur(radius: 30 + CGFloat(i) * 10)
+                }
+                Circle().stroke(tint.opacity(0.25), lineWidth: 1)
+            }
+        }
+    }
+
+    /// Орбита: точка-спутник показывает, сколько прошло.
+    private var orbit: some View {
+        GeometryReader { g in
+            let r = min(g.size.width, g.size.height) / 2 - 10
+            ZStack {
+                Circle().stroke(Palette.ink.opacity(0.1), style: StrokeStyle(lineWidth: 1.5, dash: [2, 6]))
+                Circle().trim(from: 0, to: max(0.001, p))
+                    .stroke(tint.opacity(0.7), style: StrokeStyle(lineWidth: 2, lineCap: .round))
+                    .rotationEffect(.degrees(-90))
+                Circle().stroke(Palette.ink.opacity(0.06), lineWidth: 1).padding(28)
+                Circle().fill(tint)
+                    .frame(width: 18, height: 18)
+                    .shadow(color: tint, radius: 10)
+                    .offset(x: r * sin(p * 2 * .pi), y: -r * cos(p * 2 * .pi))
+            }
+            .frame(width: g.size.width, height: g.size.height)
+        }
+        .animation(.spring(duration: 1.1), value: p)
+    }
+
+    /// Циферблат: полукруглый спидометр со стрелкой.
+    private var dial: some View {
+        ZStack {
+            Circle().trim(from: 0.125, to: 0.875)
+                .stroke(Palette.ink.opacity(0.07), style: StrokeStyle(lineWidth: 16, lineCap: .round))
+                .rotationEffect(.degrees(90))
+            Circle().trim(from: 0.125, to: 0.125 + 0.75 * max(0.001, p))
+                .stroke(AngularGradient(colors: [Palette.income, Palette.amber, Palette.coral], center: .center, startAngle: .degrees(135), endAngle: .degrees(405)),
+                        style: StrokeStyle(lineWidth: 16, lineCap: .round))
+                .rotationEffect(.degrees(90))
+            ForEach(0..<11, id: \.self) { i in
+                Capsule().fill(Palette.ink.opacity(0.3)).frame(width: 2, height: 9)
+                    .offset(y: -86)
+                    .rotationEffect(.degrees(-135 + Double(i) * 27))
+            }
+            Capsule().fill(tint).frame(width: 4, height: 70)
+                .offset(y: -35)
+                .rotationEffect(.degrees(-135 + 270 * p))
+                .shadow(color: tint.opacity(0.6), radius: 6)
+                .opacity(0.35)
+        }
+        .animation(.spring(duration: 1), value: p)
+    }
+}
+
+// MARK: - Фон главной
+
+struct HomeBackground: View {
+    var style: Int
+
+    var body: some View {
+        switch style {
+        case 1: Color.clear
+        case 2:
+            RadialGradient(colors: [Palette.accent.opacity(0.28), .clear], center: .top, startRadius: 0, endRadius: 460)
+        case 3:
+            ZStack {
+                Circle().fill(Palette.violet.opacity(0.25)).frame(width: 340).blur(radius: 90).offset(x: -120, y: -260)
+                Circle().fill(Palette.accent.opacity(0.22)).frame(width: 300).blur(radius: 90).offset(x: 140, y: -180)
+                Circle().fill(Palette.blue.opacity(0.18)).frame(width: 280).blur(radius: 100).offset(x: 0, y: 120)
+            }
+        case 4:
+            Canvas { ctx, size in
+                let step: CGFloat = 32
+                var x: CGFloat = 0
+                while x < size.width { ctx.fill(Path(CGRect(x: x, y: 0, width: 0.5, height: size.height)), with: .color(Palette.ink.opacity(0.05))); x += step }
+                var y: CGFloat = 0
+                while y < size.height { ctx.fill(Path(CGRect(x: 0, y: y, width: size.width, height: 0.5)), with: .color(Palette.ink.opacity(0.05))); y += step }
+            }
+        default: DotGrid()
+        }
+    }
+}
+
+// MARK: - Настройки оформления
+
+struct AppearanceView: View {
+    @Environment(SpendStore.self) private var store
+
+    var body: some View {
+        let s = store.settings
+        List {
+            Section {
+                ScrollView(.horizontal) {
+                    HStack(spacing: 12) {
+                        ForEach(HeroStyle.allCases) { h in
+                            Button { store.updateSettings { $0.heroStyle = h } } label: {
+                                VStack(spacing: 8) {
+                                    ZStack {
+                                        if h == .number {
+                                            Text("492").font(.system(size: 26, weight: .bold, design: Prefs.fontDesign)).foregroundStyle(Palette.ink)
+                                        } else {
+                                            HeroVisual(style: h, progress: 0.68, tint: Palette.accent).frame(width: 74, height: 74)
+                                                .scaleEffect(h == .lens || h == .dial ? 0.36 : 0.9)
+                                                .frame(width: 80, height: 80)
+                                        }
+                                    }
+                                    .frame(width: 86, height: 86)
+                                    .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(Palette.bg))
+                                    .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(s.heroStyle == h ? Palette.accent : .clear, lineWidth: 2))
+                                    .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+                                    Text(h.title).font(.caption).foregroundStyle(s.heroStyle == h ? Palette.accent : Palette.muted)
+                                }
+                            }
+                            .buttonStyle(.plain)
+                        }
+                    }
+                    .padding(.vertical, 6)
+                }
+                .scrollIndicators(.hidden)
+            } header: { Text(String(localized: "Главная сумма")) }
+            .listRowBackground(Palette.card)
+
+            Section {
+                Picker(String(localized: "Фон главной"), selection: Binding(get: { s.homeBackground }, set: { v in store.updateSettings { $0.homeBackground = v } })) {
+                    Text(String(localized: "Точки")).tag(0)
+                    Text(String(localized: "Без фона")).tag(1)
+                    Text(String(localized: "Свечение")).tag(2)
+                    Text(String(localized: "Аврора")).tag(3)
+                    Text(String(localized: "Сетка")).tag(4)
+                }
+                Picker(String(localized: "Приветствие"), selection: Binding(get: { s.greetingStyle }, set: { v in store.updateSettings { $0.greetingStyle = v } })) {
+                    Text(String(localized: "По времени суток")).tag(0)
+                    Text(String(localized: "Мотивационное")).tag(3)
+                    Text(String(localized: "Только имя")).tag(1)
+                    Text(String(localized: "Название месяца")).tag(2)
+                    Text(String(localized: "Без приветствия")).tag(4)
+                }
+            }
+            .listRowBackground(Palette.card)
+
+            Section {
+                Picker(String(localized: "Шрифт"), selection: Binding(get: { s.fontStyle }, set: { v in store.updateSettings { $0.fontStyle = v } })) {
+                    Text(String(localized: "Округлый")).tag(0)
+                    Text(String(localized: "Системный")).tag(1)
+                    Text(String(localized: "С засечками")).tag(2)
+                    Text(String(localized: "Моноширинный")).tag(3)
+                }
+                Text("1 234,56 €").font(.system(size: 34, weight: .bold, design: Prefs.fontDesign)).frame(maxWidth: .infinity)
+            }
+            .listRowBackground(Palette.card)
+
+            Section {
+                let samples: [(String, UInt32)] = [("cart.fill", 0x4ADE80), ("cup.and.saucer.fill", 0xFB923C), ("car.fill", 0x60A5FA), ("house.fill", 0xA78BFA), ("heart.fill", 0xFB7185)]
+                ForEach(0..<5, id: \.self) { i in
+                    Button { store.updateSettings { $0.iconStyle = i } } label: {
+                        HStack(spacing: 10) {
+                            ForEach(samples, id: \.0) { sm in
+                                CategoryIcon(symbol: sm.0, color: Color(hex: sm.1), size: 34).environment(\.iconStyle, i)
+                            }
+                            Spacer()
+                            Text([String(localized: "Мягкие"), String(localized: "Залитые"), String(localized: "Стекло"), String(localized: "Контур"), String(localized: "Яркие")][i])
+                                .font(.subheadline).foregroundStyle(s.iconStyle == i ? Palette.accent : Palette.muted)
+                            if s.iconStyle == i { Image(systemName: "checkmark").foregroundStyle(Palette.accent) }
+                        }
+                    }
+                    .buttonStyle(.plain)
+                }
+                Toggle(String(localized: "Квадратные значки"), isOn: Binding(get: { s.squareIcons }, set: { v in store.updateSettings { $0.squareIcons = v } }))
+            } header: { Text(String(localized: "Значки категорий")) }
+            .listRowBackground(Palette.card)
+        }
+        .scrollContentBackground(.hidden)
+        .navigationTitle(String(localized: "Оформление"))
+        .navigationBarTitleDisplayMode(.inline)
+    }
+}

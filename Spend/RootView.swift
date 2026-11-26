@@ -86,6 +86,9 @@ struct RootView: View {
             sheet(for: r)
                 .environment(store)
                 .environment(\.hideAmounts, store.hide)
+                .environment(\.iconStyle, store.settings.iconStyle)
+                .environment(\.squareIcons, store.settings.squareIcons)
+                .fontDesign(Prefs.fontDesign)
         }
         .onOpenURL(perform: handle)
         .onReceive(NotificationCenter.default.publisher(for: .deviceDidShake)) { _ in

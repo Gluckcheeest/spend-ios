@@ -38,7 +38,7 @@ struct HomeView: View {
             if collapsed { stickyBar(d).transition(.move(edge: .top).combined(with: .opacity)) }
         }
         .haptic(.impact(weight: .medium), trigger: hideTrigger)
-        .background(DotGrid().ignoresSafeArea())
+        .background(HomeBackground(style: d.settings.homeBackground).ignoresSafeArea())
     }
 
     @ViewBuilder
@@ -271,6 +271,12 @@ struct HomeView: View {
         switch store.settings.greetingStyle {
         case 1: return n.isEmpty ? "Spend" : n
         case 2: return DayFormat.monthName(Date()).capitalizedFirst
+        case 3:
+            let lines = [String(localized: "Каждая запись — шаг к цели"), String(localized: "Сегодня — хороший день, чтобы сэкономить"),
+                         String(localized: "Маленькие траты тоже считаются"), String(localized: "Деньги любят счёт"), String(localized: "Вы управляете деньгами, а не они вами")]
+            return lines[(Cal.current.ordinality(of: .day, in: .year, for: Date()) ?? 0) % lines.count]
+        case 4: return ""
+        
         default: return n.isEmpty ? base : "\(base), \(n)"
         }
     }
@@ -278,7 +284,9 @@ struct HomeView: View {
     private var header: some View {
         HStack(alignment: .center) {
             VStack(alignment: .leading, spacing: 2) {
-                Text(greeting).font(.system(.title2, design: .rounded).weight(.bold))
+                if !greeting.isEmpty {
+                    Text(greeting).font(.system(store.settings.greetingStyle == 3 ? .headline : .title2, design: Prefs.fontDesign).weight(.bold)).lineLimit(2)
+                }
                 Text(DayFormat.label(Date())).font(.subheadline).foregroundStyle(Palette.muted)
             }
             Spacer()
@@ -300,9 +308,9 @@ struct HomeView: View {
         let monthName = DayFormat.monthName(Date())
 
         VStack(spacing: 14) {
-            if d.settings.heroStyle == .ring {
+            if d.settings.heroStyle != .number {
                 ZStack {
-                    ProgressRing(progress: budget.map { spent / $0 } ?? monthProgress, lineWidth: 18, tint: tint)
+                    HeroVisual(style: d.settings.heroStyle, progress: budget.map { spent / $0 } ?? monthProgress, tint: tint)
                         .frame(width: 236, height: 236)
                     VStack(spacing: 4) {
                         Text(budget == nil ? String(localized: "Потрачено за \(monthName)") : over ? String(localized: "Перерасход") : String(localized: "Осталось"))

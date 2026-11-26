@@ -447,9 +447,18 @@ struct HistoryEvent: Codable, Identifiable, Hashable {
 // MARK: - Настройки
 
 enum HeroStyle: String, Codable, CaseIterable, Identifiable, Hashable {
-    case ring, number
+    case ring, number, lens, aura, orbit, dial
     var id: String { rawValue }
-    var title: String { self == .ring ? String(localized: "Кольцо") : String(localized: "Просто цифра") }
+    var title: String {
+        switch self {
+        case .ring: return String(localized: "Кольцо")
+        case .number: return String(localized: "Просто цифра")
+        case .lens: return String(localized: "Объектив")
+        case .aura: return String(localized: "Аура")
+        case .orbit: return String(localized: "Орбита")
+        case .dial: return String(localized: "Циферблат")
+        }
+    }
 }
 
 enum AppLockMode: String, Codable, CaseIterable, Identifiable, Hashable {
@@ -546,6 +555,13 @@ struct AppSettings: Codable, Hashable {
     var theme = 0
     /// Синхронизация между своими устройствами через iCloud.
     var iCloudSync = false
+    /// Шрифт: 0 — округлый, 1 — системный, 2 — с засечками, 3 — моноширинный.
+    var fontStyle = 0
+    /// Значки категорий: 0 — мягкий, 1 — залитый, 2 — стекло, 3 — контур, 4 — яркий.
+    var iconStyle = 0
+    var squareIcons = false
+    /// Фон главной: 0 — точки, 1 — без фона, 2 — свечение, 3 — аврора, 4 — сетка.
+    var homeBackground = 0
 
     init() {}
 
@@ -598,6 +614,10 @@ struct AppSettings: Codable, Hashable {
         budgetExcluded = v(.budgetExcluded, [])
         theme = v(.theme, 0)
         iCloudSync = v(.iCloudSync, false)
+        fontStyle = v(.fontStyle, 0)
+        iconStyle = v(.iconStyle, 0)
+        squareIcons = v(.squareIcons, false)
+        homeBackground = v(.homeBackground, 0)
     }
 }
 

@@ -232,3 +232,17 @@ extension EnvironmentValues {
         set { self[HideAmountsKey.self] = newValue }
     }
 }
+
+private struct IconStyleKey: EnvironmentKey { static let defaultValue = 0 }
+private struct SquareIconsKey: EnvironmentKey { static let defaultValue = false }
+
+extension EnvironmentValues {
+    var iconStyle: Int {
+        get { self[IconStyleKey.self] }
+        set { self[IconStyleKey.self] = newValue }
+    }
+    var squareIcons: Bool {
+        get { self[SquareIconsKey.self] }
+        set { self[SquareIconsKey.self] = newValue }
+    }
+}

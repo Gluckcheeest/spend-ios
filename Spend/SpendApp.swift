@@ -12,6 +12,9 @@ struct SpendApp: App {
             RootView()
                 .environment(store)
                 .environment(\.hideAmounts, store.hide)
+                .environment(\.iconStyle, store.settings.iconStyle)
+                .environment(\.squareIcons, store.settings.squareIcons)
+                .fontDesign(Prefs.fontDesign)
                 .preferredColorScheme(store.settings.theme == 1 ? nil : store.settings.theme == 2 ? .light : .dark)
                 .tint(Palette.accent)
                 .onReceive(NotificationCenter.default.publisher(for: .familyJoined)) { n in

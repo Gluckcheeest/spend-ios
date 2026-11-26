@@ -230,11 +230,7 @@ struct GeneralSettingsView: View {
             }
             .listRowBackground(Palette.card)
             Section {
-                Picker(String(localized: "Приветствие"), selection: Binding(get: { s.greetingStyle }, set: { v in store.updateSettings { $0.greetingStyle = v } })) {
-                    Text(String(localized: "По времени суток")).tag(0)
-                    Text(String(localized: "Только имя")).tag(1)
-                    Text(String(localized: "Название месяца")).tag(2)
-                }
+                NavigationLink { AppearanceView() } label: { Label(String(localized: "Оформление"), systemImage: "paintpalette.fill") }
                 Picker(String(localized: "Тема"), selection: Binding(get: { s.theme }, set: { v in store.updateSettings { $0.theme = v } })) {
                     Text(String(localized: "Тёмная")).tag(0)
                     Text(String(localized: "Как в системе")).tag(1)

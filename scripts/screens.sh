@@ -93,6 +93,11 @@ full() {
   shot 53-light-accounts -demo -light -route hub:accounts
   shot 54-trips -demo -route hub:trips
   shot 55-shopping-light -demo -light -route hub:shopping -shop-sample
+  shot 56-appearance -demo -route hub:appearance
+  shot 57-hero-lens -demo -hero lens -bg 2 -icons 1
+  shot 58-hero-aura -demo -hero aura -bg 3 -motto
+  shot 59-hero-orbit -demo -hero orbit -bg 4 -icons 3 -font 2
+  shot 60-hero-dial -demo -hero dial -icons 4 -font 3
 }
 
 short() {

@@ -5,7 +5,7 @@ enum HubPage: String, Hashable, CaseIterable, Identifiable {
     case transactions, analytics, budgets, recurring, goals, trackers, accounts, categories,
          history, templates, rules, autoImport, siri, settings, currency, wishlist, reminders, general, homeEditor,
          shopping, trips, debts, merchants, bankImport, yearRecap, family, entrySettings,
-         warranties, work, business, assets, calendar
+         warranties, work, business, assets, calendar, appearance
     var id: String { rawValue }
 
     var title: String {
@@ -42,6 +42,7 @@ enum HubPage: String, Hashable, CaseIterable, Identifiable {
         case .business: return String(localized: "Бизнес")
         case .assets: return String(localized: "Активы")
         case .calendar: return String(localized: "Календарь платежей")
+        case .appearance: return String(localized: "Оформление")
         }
     }
 
@@ -79,6 +80,7 @@ enum HubPage: String, Hashable, CaseIterable, Identifiable {
         case .business: return "briefcase.fill"
         case .assets: return "chart.line.uptrend.xyaxis"
         case .calendar: return "calendar"
+        case .appearance: return "paintpalette.fill"
         }
     }
 
@@ -116,6 +118,7 @@ enum HubPage: String, Hashable, CaseIterable, Identifiable {
         case .business: return Color(hex: 0xA3A3A3)
         case .assets: return Palette.income
         case .calendar: return Palette.coral
+        case .appearance: return Palette.coral
         }
     }
 
@@ -153,6 +156,7 @@ enum HubPage: String, Hashable, CaseIterable, Identifiable {
         case .business: BusinessView()
         case .assets: AssetsView()
         case .calendar: PaymentsCalendarView()
+        case .appearance: AppearanceView()
         }
     }
 }

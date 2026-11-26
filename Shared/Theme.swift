@@ -207,12 +207,14 @@ extension String {
 /// Быстрые флаги из настроек для мест, где нет доступа к хранилищу (форматирование, вибро).
 enum Prefs {
     nonisolated(unsafe) static var haptics = true
+    nonisolated(unsafe) static var fontDesign: Font.Design = .rounded
     nonisolated(unsafe) static var voiceLanguage: String? = nil
     nonisolated(unsafe) static var roundTotals = UserDefaults(suiteName: SharedStore.appGroup)?.bool(forKey: "roundTotals") ?? false
 
     static func sync(_ s: AppSettings) {
         haptics = s.haptics
         voiceLanguage = s.voiceLanguage
+        fontDesign = [Font.Design.rounded, .default, .serif, .monospaced][min(max(s.fontStyle, 0), 3)]
         if roundTotals != s.roundTotals {
             roundTotals = s.roundTotals
             UserDefaults(suiteName: SharedStore.appGroup)?.set(s.roundTotals, forKey: "roundTotals")
