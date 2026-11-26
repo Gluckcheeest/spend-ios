@@ -88,7 +88,7 @@ short() {
 
 L=ru LOC=ru_RU full
 L=en LOC=en_US full
-for pair in es:es_ES fr:fr_FR kk:kk_KZ uk:uk_UA; do
+[ "${LANGS:-main}" = "all" ] && for pair in es:es_ES fr:fr_FR kk:kk_KZ uk:uk_UA; do
   L=${pair%%:*} LOC=${pair##*:} short
 done
 ls -la shots

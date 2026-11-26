@@ -1,8 +1,12 @@
 name: Screens
 
+# Только вручную: полный прогон ~12 мин macOS. Запуск: gh workflow run Screens --ref <ветка>
 on:
-  push:
   workflow_dispatch:
+    inputs:
+      langs:
+        description: "all — все 6 языков, main — только ru и en"
+        default: main
 
 permissions:
   contents: write
@@ -30,6 +34,8 @@ jobs:
       - name: Generate Xcode project
         run: xcodegen generate
       - name: Take screenshots
+        env:
+          LANGS: ${{ inputs.langs }}
         run: ./scripts/screens.sh
       - name: Publish to ci-screens branch
         run: |

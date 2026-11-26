@@ -2,7 +2,13 @@ name: Build
 
 on:
   push:
+    branches: [main, stages-1-4]
+    paths-ignore: ["README.md", "scripts/screens.sh", ".github/workflows/screens.yml"]
   workflow_dispatch:
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
 
 permissions:
   contents: write
