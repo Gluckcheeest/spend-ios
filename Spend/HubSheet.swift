@@ -4,7 +4,8 @@ import SwiftUI
 enum HubPage: String, Hashable, CaseIterable, Identifiable {
     case transactions, analytics, budgets, recurring, goals, trackers, accounts, categories,
          history, templates, rules, autoImport, siri, settings, currency, wishlist, reminders, general, homeEditor,
-         shopping, trips, debts, merchants, bankImport, yearRecap, family, entrySettings
+         shopping, trips, debts, merchants, bankImport, yearRecap, family, entrySettings,
+         warranties, work, business, assets, calendar
     var id: String { rawValue }
 
     var title: String {
@@ -36,6 +37,11 @@ enum HubPage: String, Hashable, CaseIterable, Identifiable {
         case .yearRecap: return String(localized: "Итоги года")
         case .family: return String(localized: "Семья")
         case .entrySettings: return String(localized: "Ввод операции")
+        case .warranties: return String(localized: "Гарантии")
+        case .work: return String(localized: "Работа и смены")
+        case .business: return String(localized: "Бизнес")
+        case .assets: return String(localized: "Активы")
+        case .calendar: return String(localized: "Календарь платежей")
         }
     }
 
@@ -68,6 +74,11 @@ enum HubPage: String, Hashable, CaseIterable, Identifiable {
         case .yearRecap: return "sparkles.rectangle.stack.fill"
         case .family: return "person.2.fill"
         case .entrySettings: return "keyboard"
+        case .warranties: return "checkmark.shield.fill"
+        case .work: return "clock.badge.checkmark.fill"
+        case .business: return "briefcase.fill"
+        case .assets: return "chart.line.uptrend.xyaxis"
+        case .calendar: return "calendar"
         }
     }
 
@@ -100,6 +111,11 @@ enum HubPage: String, Hashable, CaseIterable, Identifiable {
         case .yearRecap: return Color(hex: 0xF472B6)
         case .family: return Palette.violet
         case .entrySettings: return Palette.accent
+        case .warranties: return Color(hex: 0x38BDF8)
+        case .work: return Palette.amber
+        case .business: return Color(hex: 0xA3A3A3)
+        case .assets: return Palette.income
+        case .calendar: return Palette.coral
         }
     }
 
@@ -132,6 +148,11 @@ enum HubPage: String, Hashable, CaseIterable, Identifiable {
         case .yearRecap: YearRecapView()
         case .family: FamilyView()
         case .entrySettings: EntrySettingsView()
+        case .warranties: WarrantiesView()
+        case .work: WorkView()
+        case .business: BusinessView()
+        case .assets: AssetsView()
+        case .calendar: PaymentsCalendarView()
         }
     }
 }
@@ -226,6 +247,7 @@ struct HubSheet: View {
                 squareTile(.accounts)
             }
             listSection(String(localized: "Деньги"), [.transactions, .shopping, .trips, .debts, .merchants, .wishlist, .currency, .templates])
+            listSection(String(localized: "Учёт"), [.calendar, .assets, .work, .business, .warranties])
             listSection(String(localized: "Вместе"), [.family, .yearRecap])
             listSection(String(localized: "Автоматизация"), [.autoImport, .bankImport, .siri, .rules])
             listSection(String(localized: "Ещё"), [.history, .settings])

@@ -182,6 +182,25 @@ enum DemoData {
         ]
         d.rules = [MerchantRule(contains: "Lidl", categoryID: "food.super"), MerchantRule(contains: "Uber", categoryID: "transport.taxi")]
         d.pinnedAccountIDs = accounts.prefix(2).map(\.id)
+        d.warranties = [
+            Warranty(name: String(localized: "Наушники"), store: "Media Galaxy", purchased: cal.date(byAdding: .month, value: -22, to: now) ?? now, months: 24, price: 199, currency: "EUR"),
+            Warranty(name: String(localized: "Ноутбук"), store: "eMAG", purchased: cal.date(byAdding: .month, value: -5, to: now) ?? now, months: 36, price: 1290, currency: "EUR"),
+            Warranty(name: String(localized: "Кофемашина"), store: "Altex", purchased: cal.date(byAdding: .month, value: -14, to: now) ?? now, months: 24, price: 340, currency: "EUR"),
+        ]
+        d.shifts = (0..<6).map { i in
+            WorkShift(date: cal.date(byAdding: .day, value: -i * 3 - 1, to: now) ?? now, hours: [8, 6, 10, 8, 4, 8][i], rate: 18, currency: "EUR",
+                      note: i % 2 == 0 ? String(localized: "Склад") : "", paid: i > 1)
+        }
+        d.assets = [
+            Asset(name: String(localized: "Вклад 12 мес"), kind: .deposit, value: 5000, currency: "EUR", apy: 3.5),
+            Asset(name: "ETF S&P 500", kind: .stocks, value: 3240, currency: "EUR", invested: 2800),
+            Asset(name: "Bitcoin", kind: .crypto, value: 860, currency: "EUR", invested: 1000),
+        ]
+        d.business = BusinessInfo(taxRate: 10, clients: ["Studio Nord", "Café Luna"], tag: String(localized: "бизнес"))
+        d.txns.append(Txn(kind: .income, amount: 1200, currency: "EUR", accountID: card, categoryID: nil, note: String(localized: "Сайт"), merchant: "Studio Nord",
+                          tags: [String(localized: "бизнес")], date: cal.date(byAdding: .day, value: -4, to: now) ?? now, source: .manual))
+        d.txns.append(Txn(kind: .income, amount: 450, currency: "EUR", accountID: card, categoryID: nil, note: String(localized: "Меню"), merchant: "Café Luna",
+                          tags: [String(localized: "бизнес")], date: cal.date(byAdding: .day, value: -2, to: now) ?? now, source: .manual))
         d.log(.added, type: String(localized: "Демо"), title: String(localized: "Примерные данные"), symbol: "sparkles", color: 0xA78BFA)
         return d
     }

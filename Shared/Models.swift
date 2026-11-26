@@ -596,6 +596,75 @@ struct FXRates: Codable, Hashable {
     func has(_ code: String) -> Bool { rates[code] != nil }
 }
 
+// MARK: - Гарантии, смены, активы, бизнес
+
+struct Warranty: Codable, Identifiable, Hashable {
+    var id = UUID()
+    var name: String
+    var store: String = ""
+    var purchased: Date = Date()
+    var months: Int = 24
+    var price: Double? = nil
+    var currency: String = "EUR"
+    var note: String = ""
+    var expires: Date { Cal.current.date(byAdding: .month, value: months, to: purchased) ?? purchased }
+    var daysLeft: Int { Cal.current.dateComponents([.day], from: Cal.current.startOfDay(for: Date()), to: expires).day ?? 0 }
+}
+
+struct WorkShift: Codable, Identifiable, Hashable {
+    var id = UUID()
+    var date: Date = Date()
+    var hours: Double
+    var rate: Double
+    var currency: String
+    var note: String = ""
+    var paid: Bool = false
+    var earned: Double { hours * rate }
+}
+
+enum AssetKind: String, Codable, CaseIterable, Identifiable, Hashable {
+    case deposit, stocks, crypto, property, other
+    var id: String { rawValue }
+    var title: String {
+        switch self {
+        case .deposit: return String(localized: "Вклад")
+        case .stocks: return String(localized: "Акции и фонды")
+        case .crypto: return String(localized: "Крипта")
+        case .property: return String(localized: "Недвижимость")
+        case .other: return String(localized: "Другое")
+        }
+    }
+    var symbol: String {
+        switch self {
+        case .deposit: return "building.columns.fill"
+        case .stocks: return "chart.line.uptrend.xyaxis"
+        case .crypto: return "bitcoinsign.circle.fill"
+        case .property: return "house.fill"
+        case .other: return "shippingbox.fill"
+        }
+    }
+}
+
+struct Asset: Codable, Identifiable, Hashable {
+    var id = UUID()
+    var name: String
+    var kind: AssetKind
+    var value: Double
+    var currency: String
+    /// Годовая доходность, % (для вкладов — ставка).
+    var apy: Double? = nil
+    var start: Date = Date()
+    var invested: Double? = nil
+}
+
+struct BusinessInfo: Codable, Hashable {
+    /// Налог, % от дохода.
+    var taxRate: Double = 0
+    var clients: [String] = []
+    /// Тег, которым помечены операции бизнеса.
+    var tag: String = "бизнес"
+}
+
 // MARK: - Весь файл данных
 
 struct AppData: Codable {
@@ -617,6 +686,10 @@ struct AppData: Codable {
     var debts: [Debt] = []
     var family = FamilyState()
     var familyFeed: [FamilyTxn] = []
+    var warranties: [Warranty] = []
+    var shifts: [WorkShift] = []
+    var assets: [Asset] = []
+    var business = BusinessInfo()
 
     init() {}
 
@@ -641,6 +714,10 @@ struct AppData: Codable {
         debts = (try? c.decodeIfPresent([Debt].self, forKey: .debts)) ?? []
         family = (try? c.decodeIfPresent(FamilyState.self, forKey: .family)) ?? FamilyState()
         familyFeed = (try? c.decodeIfPresent([FamilyTxn].self, forKey: .familyFeed)) ?? []
+        warranties = (try? c.decodeIfPresent([Warranty].self, forKey: .warranties)) ?? []
+        shifts = (try? c.decodeIfPresent([WorkShift].self, forKey: .shifts)) ?? []
+        assets = (try? c.decodeIfPresent([Asset].self, forKey: .assets)) ?? []
+        business = (try? c.decodeIfPresent(BusinessInfo.self, forKey: .business)) ?? BusinessInfo()
     }
 }
 
