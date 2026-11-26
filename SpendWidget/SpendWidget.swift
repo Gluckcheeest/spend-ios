@@ -9,6 +9,7 @@ struct SpendWidgetBundle: WidgetBundle {
         QuickAddWidget()
         WaysWidget()
         LockScreenWidget()
+        WeekendLockWidget()
         AddControl()
         VoiceControl()
         ScanControl()
@@ -43,6 +44,10 @@ struct SpendEntry: TimelineEntry {
     let quick: [QuickCategory]
     let hidden: Bool
     var templates: [QuickTemplate] = []
+    var weekendBudget: Double? = nil
+    var weekendSpent: Double = 0
+    var weekendStart: Date = .distantFuture
+    var weekendEnd: Date = .distantFuture
 
     var left: Double? { budget.map { $0 - month } }
     var progress: Double { budget.map { $0 > 0 ? min(month / $0, 1) : 0 } ?? 0 }
@@ -62,9 +67,12 @@ struct SpendEntry: TimelineEntry {
             QuickTemplate(id: t.id.uuidString, name: t.name, amount: Money.short(t.amount, t.currency),
                           symbol: d.category(t.categoryID)?.symbol ?? "bookmark.fill", color: d.category(t.categoryID)?.colorHex ?? 0x8B5CF6)
         }
+        let wk = d.weekendInterval
         return SpendEntry(date: Date(), currency: d.base, today: d.spentToday, month: d.spentThisMonth, budget: d.budget,
                           perDay: d.perDayAllowance, week: d.lastWeek.map(\.sum), quick: Array(quick), hidden: d.settings.hideAmounts,
-                          templates: Array(templates))
+                          templates: Array(templates), weekendBudget: d.settings.weekendBudget,
+                          weekendSpent: d.spent(in: DateInterval(start: wk.start, end: max(wk.start, min(Date(), wk.end)))),
+                          weekendStart: wk.start, weekendEnd: wk.end)
     }
 
     static let sample = SpendEntry(date: Date(), currency: "EUR", today: 23.4, month: 812, budget: 1500, perDay: 41,
@@ -87,9 +95,11 @@ struct SpendProvider: TimelineProvider {
     }
 
     func getTimeline(in context: Context, completion: @escaping (Timeline<SpendEntry>) -> Void) {
-        // Обновляем в полночь, чтобы «сегодня» обнулилось; приложение и Siri обновляют виджет сразу после записи.
+        // Обновляем в полночь, чтобы «сегодня» обнулилось, и в начале/конце выходных; приложение и Siri обновляют виджет сразу после записи.
+        let e = SpendEntry.current()
         let midnight = Cal.current.startOfDay(for: Date().addingTimeInterval(86_400))
-        completion(Timeline(entries: [.current()], policy: .after(midnight)))
+        let next = [midnight, e.weekendStart, e.weekendEnd].filter { $0 > Date() }.min() ?? midnight
+        completion(Timeline(entries: [e], policy: .after(next)))
     }
 }
 
@@ -431,6 +441,72 @@ struct LockScreenView: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .widgetURL(addURL())
         }
+    }
+}
+
+// MARK: - Бюджет на выходные (экран блокировки)
+
+struct WeekendLockWidget: Widget {
+    var body: some WidgetConfiguration {
+        StaticConfiguration(kind: "SpendWeekend", provider: SpendProvider()) { e in
+            WeekendLockView(entry: e)
+                .containerBackground(for: .widget) { Color.clear }
+        }
+        .configurationDisplayName(String(localized: "Выходные"))
+        .description(String(localized: "Сколько осталось на выходные."))
+        .supportedFamilies([.accessoryCircular, .accessoryRectangular, .accessoryInline])
+    }
+}
+
+struct WeekendLockView: View {
+    @Environment(\.widgetFamily) private var family
+    let entry: SpendEntry
+
+    private var isWeekend: Bool { (entry.weekendStart...entry.weekendEnd).contains(entry.date) }
+    private var left: Double? { entry.weekendBudget.map { $0 - (isWeekend ? entry.weekendSpent : 0) } }
+    private var progress: Double {
+        guard let b = entry.weekendBudget, b > 0 else { return 0 }
+        return min(1, (isWeekend ? entry.weekendSpent : 0) / b)
+    }
+    private var daysTo: Int { max(0, Cal.current.dateComponents([.day], from: Cal.current.startOfDay(for: entry.date), to: Cal.current.startOfDay(for: entry.weekendStart)).day ?? 0) }
+
+    var body: some View {
+        Group {
+            if entry.weekendBudget == nil {
+                switch family {
+                case .accessoryInline: Text(String(localized: "Задайте бюджет на выходные"))
+                case .accessoryCircular: ZStack { AccessoryWidgetBackground(); Image(systemName: "sun.max.fill").font(.title3) }
+                default:
+                    VStack(alignment: .leading, spacing: 2) {
+                        Label(String(localized: "Выходные"), systemImage: "sun.max.fill").font(.caption2).widgetAccentable()
+                        Text(String(localized: "Задайте бюджет в Spend")).font(.caption)
+                    }
+                }
+            } else {
+                switch family {
+                case .accessoryCircular:
+                    Gauge(value: 1 - progress) {
+                        Image(systemName: "sun.max.fill")
+                    } currentValueLabel: {
+                        Text(entry.hidden ? "•" : Money.compact(max(0, left ?? 0), entry.currency)).minimumScaleFactor(0.5)
+                    }
+                    .gaugeStyle(.accessoryCircular)
+                case .accessoryInline:
+                    Text(isWeekend ? String(localized: "Выходные: \(entry.short(max(0, left ?? 0))) осталось") : String(localized: "До выходных \(daysTo) дн. · \(entry.short(entry.weekendBudget ?? 0))"))
+                default:
+                    VStack(alignment: .leading, spacing: 2) {
+                        Label(isWeekend ? String(localized: "Выходные · осталось") : String(localized: "Бюджет на выходные"), systemImage: "sun.max.fill")
+                            .font(.caption2).widgetAccentable()
+                        Text(entry.money(isWeekend ? max(0, left ?? 0) : (entry.weekendBudget ?? 0)))
+                            .font(.system(.headline, design: .rounded)).minimumScaleFactor(0.6)
+                        Text(isWeekend ? String(localized: "потрачено \(entry.short(entry.weekendSpent))") : String(localized: "начнутся через \(daysTo) дн."))
+                            .font(.caption2)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                }
+            }
+        }
+        .widgetURL(URL(string: "spend://add?source=widget"))
     }
 }
 

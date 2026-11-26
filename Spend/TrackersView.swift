@@ -42,7 +42,7 @@ struct TrackersView: View {
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) { Button { editing = newTracker(d) } label: { Image(systemName: "plus") } }
         }
-        .sheet(item: $editing) { e in TrackerEditor(tracker: e.tracker, isNew: e.isNew).environment(store) }
+        .sheet(item: $editing) { e in LimitGate(kind: .trackers, count: store.data.trackers.count, isNew: e.isNew) { TrackerEditor(tracker: e.tracker, isNew: e.isNew).environment(store) } }
     }
 
     private func newTracker(_ d: AppData, name: String = "", symbol: String = "leaf.fill", cost: Double = 0) -> TrackerEdit {

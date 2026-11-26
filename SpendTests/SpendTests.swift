@@ -62,6 +62,24 @@ final class ReceiptTests: XCTestCase {
         XCTAssertFalse(r.candidates.contains(24.11))
     }
 
+    func testReceiptItems() {
+        let r = ReceiptParser.parse(["S.C. LIDL ROMANIA S.R.L.", "Lapte 6,49", "Paine 3,20", "TOTAL 9,69", "CARD 9,69"])
+        XCTAssertEqual(r.items.map(\.name), ["Lapte", "Paine"])
+        XCTAssertEqual(r.items.map(\.amount), [6.49, 3.20])
+    }
+
+    func testCrossCurrencyTransfer() {
+        var d = AppData()
+        let a = Account(name: "A", kind: .card, currency: "EUR", colorHex: 0), b = Account(name: "B", kind: .card, currency: "RON", colorHex: 0)
+        d.accounts = [a, b]
+        var t = Txn(kind: .transfer, amount: 100, currency: "EUR", accountID: a.id)
+        t.toAccountID = b.id
+        t.toAmount = 495
+        d.txns = [t]
+        XCTAssertEqual(d.balance(of: d.accounts[1]), 495, accuracy: 0.001)
+        XCTAssertEqual(d.balance(of: d.accounts[0]), -100, accuracy: 0.001)
+    }
+
     func testRussianReceipt() {
         let r = ReceiptParser.parse(["ООО Ромашка", "Кофе 150,00", "ИТОГО", "150,00", "Наличными 200,00", "Сдача 50,00"])
         XCTAssertEqual(r.total, 150)

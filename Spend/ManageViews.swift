@@ -72,7 +72,9 @@ struct AccountsView: View {
         .navigationTitle(String(localized: "Счета"))
         .navigationBarTitleDisplayMode(.inline)
         .sheet(item: $editing) { e in
-            AccountEditor(account: e.account, isNew: e.isNew, balance: e.balance).environment(store)
+            LimitGate(kind: .accounts, count: store.data.accounts.count, isNew: e.isNew) {
+                AccountEditor(account: e.account, isNew: e.isNew, balance: e.balance).environment(store)
+            }
         }
     }
 

@@ -44,7 +44,7 @@ struct GoalsView: View {
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) { Button { editing = newGoal(d) } label: { Image(systemName: "plus") } }
         }
-        .sheet(item: $editing) { e in GoalEditor(goal: e.goal, isNew: e.isNew).environment(store) }
+        .sheet(item: $editing) { e in LimitGate(kind: .goals, count: store.data.goals.count, isNew: e.isNew) { GoalEditor(goal: e.goal, isNew: e.isNew).environment(store) } }
     }
 
     private func newGoal(_ d: AppData, name: String = "", symbol: String = "target", color: UInt32 = 0xFF6B5E) -> GoalEdit {

@@ -41,6 +41,7 @@ struct RootView: View {
     @Environment(SpendStore.self) private var store
     @Environment(\.scenePhase) private var scenePhase
     @State private var showPro = false
+    @State private var pro = ProStore()
     @State private var route: Route?
     @State private var locked = false
 
@@ -103,6 +104,7 @@ struct RootView: View {
             default: break
             }
         }
+        .task { await pro.load() }
         .onAppear {
             #if DEBUG
             applyDebugFlags()

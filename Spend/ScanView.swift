@@ -16,6 +16,8 @@ struct ScanView: View {
     @State private var working = false
     @State private var result: ReceiptParser.Result?
     @State private var failed = false
+    @State private var byItems = false
+    @State private var picked: Set<UUID> = []
 
     private var cameraAvailable: Bool { UIImagePickerController.isSourceTypeAvailable(.camera) }
 
@@ -117,6 +119,16 @@ struct ScanView: View {
                 Image(systemName: "checkmark.seal.fill").foregroundStyle(Palette.accent)
                 Text(String(localized: "Нашёл в чеке")).font(.headline)
             }
+            if !r.items.isEmpty {
+                Picker("", selection: $byItems.animation(.snappy)) {
+                    Text(String(localized: "Одной суммой")).tag(false)
+                    Text(String(localized: "По позициям")).tag(true)
+                }
+                .pickerStyle(.segmented)
+            }
+            if byItems && !r.items.isEmpty {
+                itemsList(r, currency: currency)
+            } else {
             Text(Money.format(r.total ?? 0, currency)).font(.system(size: 40, weight: .bold, design: .rounded))
             VStack(alignment: .leading, spacing: 6) {
                 if let m = r.merchant { Label(m, systemImage: "storefront").font(.subheadline) }
@@ -137,8 +149,60 @@ struct ScanView: View {
                 .scrollIndicators(.hidden)
             }
             PrimaryButton(title: String(localized: "Продолжить")) { finish(r) }
+            }
         }
         .card()
+    }
+
+    /// Каждая позиция чека — отдельная трата со своей категорией.
+    private func itemsList(_ r: ReceiptParser.Result, currency: String) -> some View {
+        let d = store.data
+        let chosen = r.items.filter { picked.contains($0.id) }
+        let sum = chosen.reduce(0) { $0 + $1.amount }
+        return VStack(alignment: .leading, spacing: 10) {
+            ForEach(r.items) { it in
+                let on = picked.contains(it.id)
+                let cat = d.rule(for: it.name).flatMap { d.category($0.categoryID) } ?? d.matchCategory(it.name)
+                Button {
+                    if on { picked.remove(it.id) } else { picked.insert(it.id) }
+                } label: {
+                    HStack(spacing: 12) {
+                        Image(systemName: on ? "checkmark.circle.fill" : "circle").font(.title3)
+                            .foregroundStyle(on ? Palette.accent : Palette.faint)
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(it.name).font(.subheadline.weight(.semibold)).foregroundStyle(.white).lineLimit(1)
+                            Text(cat?.name ?? String(localized: "Без категории")).font(.caption).foregroundStyle(Color(hex: cat?.colorHex ?? 0x94A3B8))
+                        }
+                        Spacer()
+                        Text(Money.format(it.amount, currency)).font(.system(.subheadline, design: .rounded).weight(.semibold)).foregroundStyle(.white)
+                    }
+                }
+                .buttonStyle(.plain)
+            }
+            if let t = r.total, abs(t - r.items.reduce(0) { $0 + $1.amount }) > 0.009 {
+                Text(String(localized: "Сумма позиций отличается от итога \(Money.format(t, currency)) — проверьте скидки.")).font(.caption).foregroundStyle(Palette.amber)
+            }
+            PrimaryButton(title: String(localized: "Записать \(chosen.count) · \(Money.format(sum, currency))")) { saveItems(chosen, r, currency: currency) }
+                .disabled(chosen.isEmpty)
+                .opacity(chosen.isEmpty ? 0.5 : 1)
+        }
+        .onAppear { if picked.isEmpty { picked = Set(r.items.map(\.id)) } }
+    }
+
+    private func saveItems(_ items: [ReceiptParser.LineItem], _ r: ReceiptParser.Result, currency: String) {
+        let d = store.data
+        for it in items {
+            var t = Txn(kind: .expense, amount: it.amount, currency: currency, accountID: d.defaultAccount?.id)
+            t.note = it.name
+            t.merchant = r.merchant ?? ""
+            t.date = r.date ?? Date()
+            t.source = .scan
+            t.categoryID = d.rule(for: it.name)?.categoryID ?? d.matchCategory(it.name)?.id
+                ?? r.merchant.flatMap { d.rule(for: $0)?.categoryID ?? d.matchCategory($0)?.id }
+            store.save(t, isNew: true)
+        }
+        store.show(String(localized: "Записано \(items.count) \(plural(items.count, String(localized: "трата"), String(localized: "траты"), String(localized: "трат")))"))
+        dismiss()
     }
 
     private func process(_ img: UIImage) {

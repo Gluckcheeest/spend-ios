@@ -37,8 +37,21 @@ struct PhraseEntryView: View {
         NavigationStack {
             VStack(alignment: .leading, spacing: 16) {
                 HStack(alignment: .center, spacing: 12) {
-                    TextField(voice.isRecording ? String(localized: "Говорите…") : String(localized: "Например: кофе 4,50 и такси 12"), text: $text, axis: .vertical)
+                    TextField("", text: $text, axis: .vertical)
                         .font(.system(.title3, design: .rounded))
+                        .overlay(alignment: .leading) {
+                            if text.isEmpty {
+                                Group {
+                                    if voice.isRecording { Text(String(localized: "Говорите…")) }
+                                    else { TypingPlaceholder(phrases: examples.map { String(localized: "Например: \($0)") }) }
+                                }
+                                .font(.system(.title3, design: .rounded))
+                                .foregroundStyle(Palette.faint)
+                                .allowsHitTesting(false)
+                                .accessibilityHidden(true)
+                            }
+                        }
+                        .accessibilityLabel(String(localized: "Например: кофе 4,50 и такси 12"))
                         .lineLimit(1...4)
                         .focused($focused)
                         .submitLabel(.done)
@@ -65,7 +78,13 @@ struct PhraseEntryView: View {
                     Label(e, systemImage: "mic.slash.fill").font(.caption).foregroundStyle(Palette.amber)
                 }
 
-                if items.isEmpty {
+                if items.isEmpty && thinking {
+                    VStack(spacing: 12) {
+                        ForEach(0..<2, id: \.self) { _ in SkeletonRow() }
+                    }
+                    .card(padding: 14, radius: 22)
+                    .transition(.opacity)
+                } else if items.isEmpty {
                     Text(String(localized: "Напишите или нажмите 🎙 и скажите как другу. Несколько трат — через «и» или запятую. Голос распознаётся на iPhone."))
                         .font(.subheadline).foregroundStyle(Palette.muted)
                     ScrollView(.horizontal) {
@@ -94,6 +113,7 @@ struct PhraseEntryView: View {
                                 Spacer()
                                 Text(Money.format(item.amount, cur)).font(.system(.body, design: .rounded).weight(.semibold))
                             }
+                            .shimmer(thinking)
                             .transition(.move(edge: .bottom).combined(with: .opacity))
                         }
                         if thinking || usedAI {

@@ -60,6 +60,14 @@ enum ReceiptParser {
         var merchant: String?
         var date: Date?
         var candidates: [Double]
+        /// Позиции чека: «Молоко 1,29», «Хлеб 0,89».
+        var items: [LineItem] = []
+    }
+
+    struct LineItem: Equatable, Hashable, Identifiable {
+        var id = UUID()
+        var name: String
+        var amount: Double
     }
 
     static let totalWords = ["итого", "итог", "к оплате", "всего", "сумма", "total", "amount due", "to pay", "balance due",
@@ -104,7 +112,37 @@ enum ReceiptParser {
         }
         .map(cleanMerchant)
 
-        return Result(total: total, currency: currency, merchant: merchant, date: date(in: lines), candidates: candidates)
+        return Result(total: total, currency: currency, merchant: merchant, date: date(in: lines), candidates: candidates,
+                      items: items(in: lines, total: total))
+    }
+
+    /// Строки «название … цена» выше итога. Количество «2 x 0,99» и цены за кг не считаются позициями.
+    static func items(in lines: [String], total: Double?) -> [LineItem] {
+        let lower = lines.map { $0.lowercased() }
+        let end = lower.firstIndex { l in totalWords.contains { l.contains($0) } } ?? lines.count
+        var out: [LineItem] = []
+        for i in 0..<end {
+            let l = lower[i]
+            if skipWords.contains(where: { l.contains($0) }) { continue }
+            guard let price = amounts(in: lines[i]).last else { continue }
+            var name = lines[i].replacingOccurrences(of: #"[\d.,\s]+[a-zA-Zа-яА-Я€$£₴₸₽]{0,3}\s*$"#, with: "", options: .regularExpression)
+            name = name.replacingOccurrences(of: #"^\d+\s*[xх×*]\s*"#, with: "", options: .regularExpression)
+                .trimmingCharacters(in: .whitespacesAndNewlines.union(.punctuationCharacters))
+            if name.filter(\.isLetter).count < 2 {
+                // Цена на отдельной строке — берём название из строки выше.
+                guard i > 0, amounts(in: lines[i - 1]).isEmpty else { continue }
+                name = lines[i - 1].trimmingCharacters(in: .whitespacesAndNewlines)
+                if name.filter(\.isLetter).count < 2 { continue }
+            }
+            if let t = total, price >= t { continue }
+            out.append(LineItem(name: name.prefix(1).uppercased() + name.dropFirst().lowercased(), amount: price))
+        }
+        // Если сумма позиций далека от итога — это не позиции, а мусор.
+        if let t = total, !out.isEmpty {
+            let sum = out.reduce(0) { $0 + $1.amount }
+            if abs(sum - t) > t * 0.25 { return [] }
+        }
+        return out.count >= 2 ? out : []
     }
 
     /// «S.C. LIDL ROMANIA S.R.L.» → «Lidl Romania», «ООО Ромашка» → «Ромашка».

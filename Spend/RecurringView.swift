@@ -66,7 +66,7 @@ struct RecurringView: View {
                 Button { editing = newItem(d) } label: { Image(systemName: "plus") }
             }
         }
-        .sheet(item: $editing) { e in RecurringEditor(item: e.item, isNew: e.isNew).environment(store) }
+        .sheet(item: $editing) { e in LimitGate(kind: .recurring, count: store.data.recurring.count, isNew: e.isNew) { RecurringEditor(item: e.item, isNew: e.isNew).environment(store) } }
     }
 
     private func newItem(_ d: AppData) -> RecurringEdit {

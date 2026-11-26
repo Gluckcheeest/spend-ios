@@ -440,6 +440,10 @@ struct EntrySheet: View {
 
     private func saveTemplate() {
         let d = store.data
+        if FreeLimits.blocks(.templates, count: store.data.templates.count) {
+            store.show(FreeLimits.reason(.templates), symbol: "lock.fill", tint: 0xFBBF24)
+            return
+        }
         let name = d.category(categoryID)?.name ?? (note.isEmpty ? kind.title : note)
         store.change { data in
             data.templates.append(TxnTemplate(name: merchant.isEmpty ? name : merchant, kind: kind, amount: value, currency: currency,

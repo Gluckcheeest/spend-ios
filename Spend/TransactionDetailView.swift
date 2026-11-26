@@ -136,6 +136,10 @@ struct TransactionDetailView: View {
     }
 
     private func saveTemplate(_ t: Txn, _ d: AppData) {
+        if FreeLimits.blocks(.templates, count: store.data.templates.count) {
+            store.show(FreeLimits.reason(.templates), symbol: "lock.fill", tint: 0xFBBF24)
+            return
+        }
         store.change { data in
             data.templates.append(TxnTemplate(name: d.title(of: t), kind: t.kind, amount: t.amount, currency: t.currency,
                                               categoryID: t.categoryID, accountID: t.accountID, note: t.note))

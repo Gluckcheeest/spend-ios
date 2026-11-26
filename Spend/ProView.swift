@@ -35,6 +35,8 @@ final class ProStore {
         defer { loading = false }
         products = ((try? await Product.products(for: [Self.monthlyID, Self.lifetimeID])) ?? [])
             .sorted { $0.price < $1.price }
+        // Лимиты бесплатной версии включаются, только когда покупки реально доступны в App Store.
+        UserDefaults.standard.set(!products.isEmpty, forKey: FreeLimits.storeReadyKey)
         if let sub = products.first(where: { $0.id == Self.monthlyID })?.subscription {
             trialEligible = await sub.isEligibleForIntroOffer
         }
@@ -129,6 +131,8 @@ enum TrialReminder {
 }
 
 struct ProView: View {
+    /// Почему открылся экран — например, упёрлись в лимит.
+    var reason: String? = nil
     @Environment(\.dismiss) private var dismiss
     @State private var pro = ProStore()
     @State private var selected = ProStore.monthlyID
@@ -141,6 +145,13 @@ struct ProView: View {
         ("chart.bar.xaxis", String(localized: "Глубокая аналитика"), String(localized: "Прогноз, сравнение периодов, оценка финансов")),
         ("person.2.fill", String(localized: "Семейный доступ"), String(localized: "Одна покупка — до 6 человек в семье")),
         ("lock.shield.fill", String(localized: "Ваши данные — ваши"), String(localized: "Без рекламы и без отправки трат на серверы")),
+    ]
+
+    private let capsules: [(String, String)] = [
+        ("doc.viewfinder", String(localized: "Скан чеков")), ("mic.fill", String(localized: "Голос")), ("sparkles", String(localized: "Инсайты")),
+        ("icloud.fill", String(localized: "Автокопия")), ("gift.fill", String(localized: "Хотелки")), ("arrow.left.arrow.right", String(localized: "Мультивалютность")),
+        ("bell.badge.fill", String(localized: "Напоминания")), ("magnifyingglass", String(localized: "Поиск в iPhone")), ("leaf.fill", String(localized: "Отказ от привычек")),
+        ("target", String(localized: "Цели")), ("chart.pie.fill", String(localized: "Бюджеты")), ("faceid", String(localized: "Face ID")),
     ]
 
     var body: some View {
@@ -164,6 +175,13 @@ struct ProView: View {
                                 .font(.subheadline.weight(.semibold)).foregroundStyle(Palette.amber).padding(.top, 4)
                         }
                     }
+                    if let reason {
+                        Label(reason, systemImage: "lock.fill")
+                            .font(.subheadline.weight(.semibold)).foregroundStyle(Palette.amber)
+                            .padding(12).frame(maxWidth: .infinity)
+                            .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(Palette.amber.opacity(0.12)))
+                    }
+                    FeatureMarquee(items: capsules).padding(.horizontal, -20)
                     VStack(alignment: .leading, spacing: 16) {
                         ForEach(features.indices, id: \.self) { i in
                             HStack(alignment: .top, spacing: 14) {
@@ -290,5 +308,64 @@ struct ProView: View {
             .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).strokeBorder(on ? Palette.amber : Color.white.opacity(0.06), lineWidth: on ? 2 : 1))
         }
         .buttonStyle(PressStyle())
+    }
+}
+
+
+/// Две ленты капсул с возможностями, плывущие навстречу друг другу.
+struct FeatureMarquee: View {
+    let items: [(String, String)]
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        let half = items.count / 2
+        VStack(spacing: 10) {
+            row(Array(items.prefix(half)), speed: 28)
+            row(Array(items.suffix(items.count - half)), speed: -22)
+        }
+        .accessibilityHidden(true)
+    }
+
+    private func row(_ list: [(String, String)], speed: Double) -> some View {
+        MarqueeRow(list: list, speed: speed, paused: reduceMotion)
+    }
+}
+
+private struct MarqueeRow: View {
+    let list: [(String, String)]
+    let speed: Double
+    let paused: Bool
+    @State private var width: CGFloat = 0
+
+    private var strip: some View {
+        HStack(spacing: 8) {
+            ForEach(list.indices, id: \.self) { i in
+                Label(list[i].1, systemImage: list[i].0)
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(.white)
+                    .padding(.horizontal, 14).padding(.vertical, 9)
+                    .background(Capsule().fill(Color.white.opacity(0.07)))
+                    .overlay(Capsule().strokeBorder(Palette.amber.opacity(0.25)))
+                    .fixedSize()
+            }
+        }
+        .padding(.trailing, 8)
+    }
+
+    var body: some View {
+        TimelineView(.animation(paused: paused)) { ctx in
+            let t = ctx.date.timeIntervalSinceReferenceDate * abs(speed)
+            let x = width > 0 ? CGFloat(t.truncatingRemainder(dividingBy: Double(width))) : 0
+            HStack(spacing: 0) {
+                strip.onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
+                strip
+                strip
+            }
+            .fixedSize()
+            .offset(x: speed > 0 ? -x : x - width)
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .frame(height: 40)
+        .clipped()
     }
 }

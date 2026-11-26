@@ -350,7 +350,7 @@ struct WishlistView: View {
         .navigationTitle(String(localized: "Хотелки"))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar { ToolbarItem(placement: .primaryAction) { Button { adding = true } label: { Image(systemName: "plus") } } }
-        .sheet(isPresented: $adding) { WishEditor(wish: nil).environment(store) }
+        .sheet(isPresented: $adding) { LimitGate(kind: .wishes, count: store.data.wishes.count, isNew: true) { WishEditor(wish: nil).environment(store) } }
         .sheet(item: $editing) { w in WishEditor(wish: w).environment(store) }
     }
 }
@@ -481,5 +481,134 @@ struct WishEditor: View {
             }
         }
         dismiss()
+    }
+}
+
+// MARK: - Мерцание и печатающаяся подсказка
+
+struct Shimmer: ViewModifier {
+    var active: Bool
+    @State private var phase: CGFloat = -1
+
+    func body(content: Content) -> some View {
+        content
+            .overlay {
+                if active {
+                    GeometryReader { g in
+                        LinearGradient(colors: [.clear, .white.opacity(0.18), .clear], startPoint: .leading, endPoint: .trailing)
+                            .frame(width: g.size.width * 0.6)
+                            .offset(x: phase * g.size.width * 1.6)
+                    }
+                    .mask(content)
+                    .allowsHitTesting(false)
+                    .onAppear {
+                        phase = -1
+                        withAnimation(.linear(duration: 1.2).repeatForever(autoreverses: false)) { phase = 1 }
+                    }
+                }
+            }
+    }
+}
+
+extension View {
+    func shimmer(_ active: Bool = true) -> some View { modifier(Shimmer(active: active)) }
+}
+
+/// Заготовка строки, пока фраза разбирается.
+struct SkeletonRow: View {
+    var body: some View {
+        HStack(spacing: 12) {
+            Circle().fill(Color.white.opacity(0.08)).frame(width: 40, height: 40)
+            VStack(alignment: .leading, spacing: 6) {
+                Capsule().fill(Color.white.opacity(0.08)).frame(width: 120, height: 12)
+                Capsule().fill(Color.white.opacity(0.06)).frame(width: 70, height: 10)
+            }
+            Spacer()
+            Capsule().fill(Color.white.opacity(0.08)).frame(width: 64, height: 14)
+        }
+        .shimmer()
+        .accessibilityLabel(String(localized: "Разбираю фразу"))
+    }
+}
+
+/// Подсказка, которая сама «печатается» и стирается, перебирая примеры.
+struct TypingPlaceholder: View {
+    let phrases: [String]
+    @State private var shown = ""
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        Text(shown.isEmpty ? " " : shown)
+            .lineLimit(1)
+            .task {
+                guard !phrases.isEmpty else { return }
+                if reduceMotion { shown = phrases[0]; return }
+                var i = 0
+                while !Task.isCancelled {
+                    let p = phrases[i % phrases.count]
+                    for n in 1...p.count {
+                        shown = String(p.prefix(n))
+                        try? await Task.sleep(for: .milliseconds(55))
+                        if Task.isCancelled { return }
+                    }
+                    try? await Task.sleep(for: .milliseconds(1600))
+                    while !shown.isEmpty && !Task.isCancelled {
+                        shown.removeLast()
+                        try? await Task.sleep(for: .milliseconds(25))
+                    }
+                    try? await Task.sleep(for: .milliseconds(300))
+                    i += 1
+                }
+            }
+    }
+}
+
+// MARK: - Лимиты бесплатной версии
+
+enum FreeLimits {
+    static let storeReadyKey = "storeReady"
+
+    enum Kind { case accounts, goals, trackers, recurring, templates, wishes }
+
+    static func limit(_ k: Kind) -> Int {
+        switch k {
+        case .accounts: return 3
+        case .goals: return 2
+        case .trackers: return 1
+        case .recurring: return 5
+        case .templates: return 5
+        case .wishes: return 10
+        }
+    }
+
+    /// Пока продуктов нет в App Store (или у пользователя Pro) — ничего не ограничиваем.
+    static var enforced: Bool {
+        UserDefaults.standard.bool(forKey: storeReadyKey) && !UserDefaults.standard.bool(forKey: "isPro")
+    }
+
+    static func blocks(_ k: Kind, count: Int) -> Bool { enforced && count >= limit(k) }
+
+    static func reason(_ k: Kind) -> String {
+        let n = limit(k)
+        switch k {
+        case .accounts: return String(localized: "В бесплатной версии — до \(n) счетов")
+        case .goals: return String(localized: "В бесплатной версии — до \(n) целей")
+        case .trackers: return String(localized: "В бесплатной версии — \(n) трекер привычки")
+        case .recurring: return String(localized: "В бесплатной версии — до \(n) регулярных платежей")
+        case .templates: return String(localized: "В бесплатной версии — до \(n) шаблонов")
+        case .wishes: return String(localized: "В бесплатной версии — до \(n) хотелок")
+        }
+    }
+}
+
+/// Редактор новой записи — или экран Pro, если упёрлись в лимит.
+struct LimitGate<Content: View>: View {
+    let kind: FreeLimits.Kind
+    let count: Int
+    let isNew: Bool
+    @ViewBuilder var content: Content
+
+    var body: some View {
+        if isNew && FreeLimits.blocks(kind, count: count) { ProView(reason: FreeLimits.reason(kind)) } else { content }
     }
 }
