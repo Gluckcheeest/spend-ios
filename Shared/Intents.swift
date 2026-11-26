@@ -274,8 +274,8 @@ struct SpentSummaryIntent: AppIntent {
 
     func perform() async throws -> some IntentResult & ReturnsValue<Double> & ProvidesDialog {
         let d = SharedStore.load()
-        let text = String(localized: "Сегодня: \(Money.format(d.spentToday, d.base)). За месяц: \(Money.format(d.spentThisMonth, d.base)).")
-        return .result(value: d.spentThisMonth, dialog: IntentDialog(stringLiteral: text))
+        let text = String(localized: "Сегодня: \(Money.format(d.spentToday, d.base)). За месяц: \(Money.format(d.spent(in: d.thisMonth), d.base)).")
+        return .result(value: d.spent(in: d.thisMonth), dialog: IntentDialog(stringLiteral: text))
     }
 }
 

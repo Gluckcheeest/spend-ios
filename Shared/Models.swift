@@ -432,6 +432,25 @@ enum AppLockMode: String, Codable, CaseIterable, Identifiable, Hashable {
     var id: String { rawValue }
 }
 
+struct SavedRange: Codable, Hashable, Identifiable {
+    var id = UUID()
+    var name: String
+    var start: Date
+    var end: Date
+}
+
+enum BudgetPeriod: String, Codable, CaseIterable, Identifiable, Hashable {
+    case week, twoWeeks, month
+    var id: String { rawValue }
+    var title: String {
+        switch self {
+        case .week: return String(localized: "Неделя")
+        case .twoWeeks: return String(localized: "2 недели")
+        case .month: return String(localized: "Месяц")
+        }
+    }
+}
+
 struct AppSettings: Codable, Hashable {
     var baseCurrency: String = "EUR"
     var monthlyBudget: Double? = nil
@@ -477,6 +496,16 @@ struct AppSettings: Codable, Hashable {
     /// Записывать кнопкой, без смахивания.
     var quickAdd = false
     var squareKeys = false
+    /// Сохранённые свои периоды аналитики.
+    var savedRanges: [SavedRange] = []
+    /// Период бюджета: неделя, 2 недели или месяц.
+    var budgetPeriod: BudgetPeriod = .month
+    /// С какого числа начинается бюджетный месяц (1–28).
+    var budgetStartDay = 1
+    /// Перенос остатка прошлого периода.
+    var budgetRollover = false
+    /// Учитывать предстоящие регулярные платежи в остатке.
+    var budgetIncludePlanned = false
 
     init() {}
 
@@ -515,6 +544,11 @@ struct AppSettings: Codable, Hashable {
         entryHidden = v(.entryHidden, [])
         quickAdd = v(.quickAdd, false)
         squareKeys = v(.squareKeys, false)
+        savedRanges = v(.savedRanges, [])
+        budgetPeriod = v(.budgetPeriod, .month)
+        budgetStartDay = v(.budgetStartDay, 1)
+        budgetRollover = v(.budgetRollover, false)
+        budgetIncludePlanned = v(.budgetIncludePlanned, false)
     }
 }
 

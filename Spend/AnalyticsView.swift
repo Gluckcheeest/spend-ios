@@ -21,6 +21,30 @@ struct AnalyticsView: View {
     @State private var customStart = Cal.current.date(byAdding: .day, value: -13, to: Date()) ?? Date()
     @State private var customEnd = Date()
     @State private var pickingRange = false
+    @State private var accountFilter: UUID?
+    @State private var groupBy: GroupBy = .category
+    @State private var lineChart = false
+    @State private var naming = false
+    @State private var rangeName = ""
+
+    enum GroupBy: String, CaseIterable, Identifiable {
+        case category, account, tag
+        var id: String { rawValue }
+        var title: String {
+            switch self {
+            case .category: return String(localized: "Категории")
+            case .account: return String(localized: "Счета")
+            case .tag: return String(localized: "Теги")
+            }
+        }
+    }
+
+    /// Данные с учётом фильтра по счёту.
+    private var data: AppData {
+        var d = store.data
+        if let a = accountFilter { d.txns = d.txns.filter { $0.accountID == a || $0.toAccountID == a } }
+        return d
+    }
 
     private var interval: DateInterval {
         switch period {
@@ -42,7 +66,7 @@ struct AnalyticsView: View {
     }
 
     var body: some View {
-        let d = store.data
+        let d = data
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 periodBar
@@ -51,6 +75,7 @@ struct AnalyticsView: View {
                 if period == .month { cumulativeCard(d) }
                 donutCard(d)
                 insightsGrid(d)
+                extremesCard(d)
                 flowCard(d)
                 if period == .month && isCurrent { forecastCard(d) }
                 scoreCard(d)
@@ -64,6 +89,21 @@ struct AnalyticsView: View {
         .navigationTitle(String(localized: "Аналитика"))
         .navigationBarTitleDisplayMode(.inline)
         .haptic(.selection, trigger: anchor)
+        .toolbar {
+            ToolbarItem(placement: .primaryAction) {
+                ShareLink(item: report(d)) { Image(systemName: "square.and.arrow.up") }
+                    .accessibilityLabel(String(localized: "Поделиться отчётом"))
+            }
+        }
+        .alert(String(localized: "Название периода"), isPresented: $naming) {
+            TextField(String(localized: "Например: Отпуск"), text: $rangeName)
+            Button(String(localized: "Сохранить")) {
+                let r = SavedRange(name: rangeName.isEmpty ? period.label(anchor) : rangeName, start: interval.start, end: interval.end.addingTimeInterval(-1))
+                store.updateSettings { $0.savedRanges.append(r) }
+                rangeName = ""
+            }
+            Button(String(localized: "Отмена"), role: .cancel) {}
+        }
     }
 
     // MARK: Период
@@ -85,9 +125,41 @@ struct AnalyticsView: View {
                         }
                         .buttonStyle(.plain)
                     }
+                    ForEach(store.settings.savedRanges) { r in
+                        Button {
+                            withAnimation(.snappy) { customStart = r.start; customEnd = r.end; period = .custom; selectedCategory = nil }
+                        } label: {
+                            Chip(title: r.name, symbol: "bookmark.fill", active: period == .custom && Cal.current.isDate(customStart, inSameDayAs: r.start) && Cal.current.isDate(customEnd, inSameDayAs: r.end), tint: Palette.violet)
+                        }
+                        .buttonStyle(.plain)
+                        .contextMenu {
+                            Button(String(localized: "Удалить"), role: .destructive) { store.updateSettings { $0.savedRanges.removeAll { $0.id == r.id } } }
+                        }
+                    }
                 }
             }
             .scrollIndicators(.hidden)
+            HStack(spacing: 8) {
+                Menu {
+                    Button { accountFilter = nil } label: { if accountFilter == nil { Label(String(localized: "Все счета"), systemImage: "checkmark") } else { Text(String(localized: "Все счета")) } }
+                    ForEach(store.data.accounts) { a in
+                        Button { accountFilter = a.id } label: { if accountFilter == a.id { Label(a.name, systemImage: "checkmark") } else { Text(a.name) } }
+                    }
+                } label: {
+                    Chip(title: store.data.account(accountFilter)?.name ?? String(localized: "Все счета"), symbol: "creditcard", active: accountFilter != nil, tint: Palette.blue)
+                }
+                Menu {
+                    ForEach(GroupBy.allCases) { g in Button { groupBy = g } label: { if groupBy == g { Label(g.title, systemImage: "checkmark") } else { Text(g.title) } } }
+                } label: {
+                    Chip(title: groupBy.title, symbol: "square.stack.3d.up", active: groupBy != .category, tint: Palette.amber)
+                }
+                Spacer()
+                if period == .custom || period == .last7 || period == .last30 {
+                    Button { naming = true } label: { Image(systemName: "bookmark").font(.subheadline.weight(.semibold)) }
+                        .buttonStyle(.plain).foregroundStyle(Palette.muted)
+                        .accessibilityLabel(String(localized: "Сохранить период"))
+                }
+            }
             HStack {
                 GlassButton(symbol: "chevron.left", size: 38) { anchor = period.shift(anchor, by: -1); selectedCategory = nil }
                     .opacity(period.shiftable ? 1 : 0).disabled(!period.shiftable)
@@ -173,6 +245,31 @@ struct AnalyticsView: View {
         let cal = Cal.current
         let top = d.byCategory(kind, in: interval).prefix(4).map(\.category.id)
         var dict: [String: BarPoint] = [:]
+        if groupBy != .category {
+            let palette: [UInt32] = [0x60A5FA, 0xA78BFA, 0xF472B6, 0xFBBF24, 0x34D399, 0x4B5563]
+            let key: (Txn) -> String = { t in
+                switch groupBy {
+                case .account: return d.account(t.accountID)?.name ?? String(localized: "Без счёта")
+                case .tag: return t.tags.first ?? String(localized: "Без тега")
+                case .category: return ""
+                }
+            }
+            let items = d.items(in: interval, kind: kind)
+            var totals: [String: Double] = [:]
+            for t in items { totals[key(t), default: 0] += d.baseAmount(t) }
+            let topNames = totals.sorted { $0.value > $1.value }.prefix(5).map(\.key)
+            for t in items {
+                let bucket = cal.dateInterval(of: unit, for: t.date)?.start ?? t.date
+                let k = key(t)
+                let idx = topNames.firstIndex(of: k)
+                let group = idx == nil ? String(localized: "Другое") : k
+                let id = "\(bucket.timeIntervalSince1970)-\(group)"
+                var p = dict[id] ?? BarPoint(bucket: bucket, group: group, color: palette[idx ?? 5], sum: 0)
+                p.sum += d.baseAmount(t)
+                dict[id] = p
+            }
+            return dict.values.sorted { $0.bucket < $1.bucket }
+        }
         for t in d.items(in: interval, kind: kind) {
             let bucket = cal.dateInterval(of: unit, for: t.date)?.start ?? t.date
             let topID = d.topCategory(t.categoryID)?.id ?? "__none"
@@ -197,6 +294,12 @@ struct AnalyticsView: View {
         return VStack(alignment: .leading, spacing: 12) {
             HStack(alignment: .firstTextBaseline) {
                 Text(kind == .expense ? String(localized: "Расходы") : String(localized: "Доходы")).font(.headline)
+                Button { withAnimation(.snappy) { lineChart.toggle() } } label: {
+                    Image(systemName: lineChart ? "chart.bar.fill" : "chart.xyaxis.line").font(.caption.weight(.bold))
+                        .foregroundStyle(Palette.muted).frame(width: 28, height: 28).background(Circle().fill(Color.white.opacity(0.06)))
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(lineChart ? String(localized: "Столбики") : String(localized: "Линии"))
                 Spacer()
                 if total > 0 {
                     Text(String(localized: "в среднем \(Money.short(total / Double(max(buckets, 1)), d.base)) / \(unit == .month ? String(localized: "мес") : unit == .hour ? String(localized: "ч") : String(localized: "день"))"))
@@ -208,9 +311,16 @@ struct AnalyticsView: View {
                     .frame(maxWidth: .infinity, minHeight: 160)
             } else {
                 Chart(pts) { p in
-                    BarMark(x: .value(String(localized: "Дата"), p.bucket, unit: unit), y: .value(String(localized: "Сумма"), p.sum))
-                        .foregroundStyle(by: .value(String(localized: "Категория"), p.group))
-                        .cornerRadius(4)
+                    if lineChart {
+                        LineMark(x: .value(String(localized: "Дата"), p.bucket, unit: unit), y: .value(String(localized: "Сумма"), p.sum))
+                            .foregroundStyle(by: .value(String(localized: "Категория"), p.group))
+                            .interpolationMethod(.catmullRom)
+                            .symbol(.circle)
+                    } else {
+                        BarMark(x: .value(String(localized: "Дата"), p.bucket, unit: unit), y: .value(String(localized: "Сумма"), p.sum))
+                            .foregroundStyle(by: .value(String(localized: "Категория"), p.group))
+                            .cornerRadius(4)
+                    }
                 }
                 .chartForegroundStyleScale(domain: groups, range: colors)
                 .chartLegend(position: .bottom, alignment: .leading, spacing: 10)
@@ -587,5 +697,60 @@ struct CategoryTxnsView: View {
         .navigationTitle(d.category(categoryID)?.name ?? "")
         .navigationBarTitleDisplayMode(.inline)
     }
+
+    // MARK: Рекорды периода
+
+    private func extremesCard(_ d: AppData) -> some View {
+        let cal = Cal.current
+        let daily = d.dailyExpenses(in: interval)
+        let topDay = daily.max { $0.value < $1.value }
+        var weekly: [Date: Double] = [:]
+        for (day, sum) in daily { weekly[cal.dateInterval(of: .weekOfYear, for: day)?.start ?? day, default: 0] += sum }
+        let topWeek = weekly.count > 1 ? weekly.max { $0.value < $1.value } : nil
+        let end = min(Date(), interval.end)
+        let totalDays = max(0, cal.dateComponents([.day], from: cal.startOfDay(for: interval.start), to: end).day ?? 0) + (end < interval.end ? 1 : 0)
+        let quiet = max(0, totalDays - daily.filter { $0.value > 0 }.count)
+        return Group {
+            if kind == .expense, topDay != nil {
+                VStack(alignment: .leading, spacing: 10) {
+                    Label(String(localized: "Рекорды"), systemImage: "trophy.fill").font(.headline)
+                    if let t = topDay {
+                        recordRow("flame.fill", Palette.coral, String(localized: "Самый дорогой день"), DayFormat.chip(t.key), Money.short(t.value, d.base))
+                    }
+                    if let w = topWeek {
+                        recordRow("calendar", Palette.amber, String(localized: "Самая дорогая неделя"),
+                                  "\(DayFormat.dayMonth(w.key)) – \(DayFormat.dayMonth(cal.date(byAdding: .day, value: 6, to: w.key) ?? w.key))", Money.short(w.value, d.base))
+                    }
+                    if totalDays > 1 {
+                        recordRow("leaf.fill", Palette.income, String(localized: "Тихие дни"), String(localized: "без единой траты"), "\(quiet)")
+                    }
+                }
+                .card()
+            }
+        }
+    }
+
+    private func recordRow(_ symbol: String, _ tint: Color, _ title: String, _ sub: String, _ value: String) -> some View {
+        HStack(spacing: 12) {
+            Image(systemName: symbol).foregroundStyle(tint).frame(width: 34, height: 34).background(Circle().fill(tint.opacity(0.15)))
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title).font(.subheadline.weight(.semibold))
+                Text(sub).font(.caption).foregroundStyle(Palette.muted)
+            }
+            Spacer()
+            Text(value).font(.system(.headline, design: .rounded)).moneyPrivacy(store.hide)
+        }
+    }
+
+    /// Текст отчёта для «Поделиться».
+    private func report(_ d: AppData) -> String {
+        let label = period == .custom ? "\(DayFormat.dayMonth(interval.start)) – \(DayFormat.dayMonth(interval.end.addingTimeInterval(-1)))" : period.label(anchor)
+        var lines = ["Spend · \(label)",
+                     String(localized: "Расходы") + ": " + Money.format(d.spent(in: interval), d.base),
+                     String(localized: "Доходы") + ": " + Money.format(d.earned(in: interval), d.base)]
+        for c in d.byCategory(.expense, in: interval).prefix(6) { lines.append("• \(c.category.name): \(Money.format(c.sum, d.base))") }
+        return lines.joined(separator: "\n")
+    }
+
 }
 

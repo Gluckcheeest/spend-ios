@@ -220,12 +220,13 @@ struct DayGroup: Identifiable, Hashable {
 }
 
 enum Period: String, CaseIterable, Identifiable, Hashable {
-    case day, week, twoWeeks, month, last30, year, all, custom
+    case day, week, last7, twoWeeks, month, last30, year, all, custom
     var id: String { rawValue }
     var title: String {
         switch self {
         case .day: return String(localized: "День")
         case .week: return String(localized: "Неделя")
+        case .last7: return String(localized: "7 дней")
         case .twoWeeks: return String(localized: "2 недели")
         case .month: return String(localized: "Месяц")
         case .last30: return String(localized: "30 дней")
@@ -239,6 +240,7 @@ enum Period: String, CaseIterable, Identifiable, Hashable {
         switch self {
         case .day: return String(localized: "День")
         case .week: return String(localized: "Нед.")
+        case .last7: return String(localized: "7 дн.")
         case .twoWeeks: return String(localized: "2 нед.")
         case .month: return String(localized: "Мес.")
         case .last30: return String(localized: "30 дн.")
@@ -259,9 +261,9 @@ enum Period: String, CaseIterable, Identifiable, Hashable {
             let w = cal.dateInterval(of: .weekOfYear, for: date) ?? DateInterval(start: date, duration: 7 * 86_400)
             return DateInterval(start: cal.date(byAdding: .day, value: -7, to: w.start) ?? w.start, end: w.end)
         case .month: return cal.dateInterval(of: .month, for: date) ?? DateInterval(start: date, duration: 30 * 86_400)
-        case .last30:
+        case .last30, .last7:
             let end = cal.date(byAdding: .day, value: 1, to: cal.startOfDay(for: date)) ?? date
-            return DateInterval(start: cal.date(byAdding: .day, value: -30, to: end) ?? date, end: end)
+            return DateInterval(start: cal.date(byAdding: .day, value: self == .last7 ? -7 : -30, to: end) ?? date, end: end)
         case .year: return cal.dateInterval(of: .year, for: date) ?? DateInterval(start: date, duration: 365 * 86_400)
         case .all, .custom:
             return DateInterval(start: Date(timeIntervalSince1970: 946_684_800), end: cal.date(byAdding: .year, value: 1, to: Date()) ?? Date())
@@ -276,6 +278,7 @@ enum Period: String, CaseIterable, Identifiable, Hashable {
         case .twoWeeks: return cal.date(byAdding: .weekOfYear, value: 2 * n, to: date) ?? date
         case .month: return cal.date(byAdding: .month, value: n, to: date) ?? date
         case .last30: return cal.date(byAdding: .day, value: 30 * n, to: date) ?? date
+        case .last7: return cal.date(byAdding: .day, value: 7 * n, to: date) ?? date
         case .year: return cal.date(byAdding: .year, value: n, to: date) ?? date
         case .all, .custom: return date
         }
@@ -293,7 +296,7 @@ enum Period: String, CaseIterable, Identifiable, Hashable {
     func label(_ date: Date) -> String {
         switch self {
         case .day: return DayFormat.label(date)
-        case .week, .twoWeeks, .last30:
+        case .week, .twoWeeks, .last30, .last7:
             let i = interval(containing: date)
             return "\(DayFormat.dayMonth(i.start)) – \(DayFormat.dayMonth(i.end.addingTimeInterval(-1)))"
         case .month: return DayFormat.month(date)
@@ -320,7 +323,32 @@ extension AppData {
     var today: DateInterval { Cal.current.dateInterval(of: .day, for: Date()) ?? DateInterval(start: Date(), duration: 86_400) }
 
     var spentToday: Double { spent(in: today) }
-    var spentThisMonth: Double { spent(in: thisMonth) }
+    /// Потрачено за текущий бюджетный период (по умолчанию — календарный месяц).
+    var spentThisMonth: Double { spent(in: budgetSpan) }
+
+    /// Бюджетный период с учётом настроек: неделя, 2 недели или месяц с выбранного числа.
+    func budgetSpan(containing date: Date) -> DateInterval {
+        let cal = Cal.current
+        switch settings.budgetPeriod {
+        case .week:
+            return Period.week.interval(containing: date)
+        case .twoWeeks:
+            let w = Period.week.interval(containing: date)
+            let ref = Period.week.interval(containing: Date(timeIntervalSince1970: 1_704_067_200)).start
+            let n = cal.dateComponents([.weekOfYear], from: ref, to: w.start).weekOfYear ?? 0
+            let start = n % 2 == 0 ? w.start : (cal.date(byAdding: .day, value: -7, to: w.start) ?? w.start)
+            return DateInterval(start: start, end: cal.date(byAdding: .day, value: 14, to: start) ?? w.end)
+        case .month:
+            let day = min(max(settings.budgetStartDay, 1), 28)
+            if day == 1 { return Period.month.interval(containing: date) }
+            var c = cal.dateComponents([.year, .month], from: date)
+            c.day = day
+            var start = cal.startOfDay(for: cal.date(from: c) ?? date)
+            if date < start { start = cal.date(byAdding: .month, value: -1, to: start) ?? start }
+            return DateInterval(start: start, end: cal.date(byAdding: .month, value: 1, to: start) ?? start)
+        }
+    }
+    var budgetSpan: DateInterval { budgetSpan(containing: Date()) }
 
     /// Расходы по категориям верхнего уровня, по убыванию.
     func byCategory(_ kind: TxKind = .expense, in interval: DateInterval) -> [CategorySum] {
@@ -355,11 +383,24 @@ extension AppData {
 
     // MARK: Бюджет
 
-    var budget: Double? { settings.monthlyBudget.flatMap { $0 > 0 ? $0 : nil } }
+    /// Бюджет на текущий период: с переносом остатка и за вычетом ближайших платежей, если включено.
+    var budget: Double? {
+        guard let b = settings.monthlyBudget, b > 0 else { return nil }
+        var e = b
+        let span = budgetSpan
+        if settings.budgetRollover {
+            let prev = budgetSpan(containing: span.start.addingTimeInterval(-1))
+            if txns.contains(where: { $0.date < span.start }) { e += b - spent(in: prev) }
+        }
+        if settings.budgetIncludePlanned {
+            e -= upcomingPayments(until: span.end).filter { $0.kind == .expense }.reduce(0) { $0 + convert($1.amount, from: $1.currency, to: base) }
+        }
+        return e
+    }
 
     var daysLeftInMonth: Int {
         let cal = Cal.current
-        let end = thisMonth.end
+        let end = budgetSpan.end
         return max(1, cal.dateComponents([.day], from: cal.startOfDay(for: Date()), to: end).day ?? 1)
     }
 
@@ -377,7 +418,7 @@ extension AppData {
     /// Предупреждение после новой траты: лимит категории или бюджет месяца почти исчерпан.
     func limitWarning(after t: Txn) -> String? {
         guard t.kind == .expense else { return nil }
-        let month = thisMonth
+        let month = budgetSpan
         guard month.contains(t.date) else { return nil }
         let amount = baseAmount(t)
         if let top = topCategory(t.categoryID), let limit = settings.categoryLimits[top.id], limit > 0 {
@@ -416,10 +457,10 @@ extension AppData {
     /// Прогноз трат на конец месяца: потрачено + темп последних 7 дней × оставшиеся дни + предстоящие платежи.
     var forecast: (total: Double, usual: Double?, upcoming: Double) {
         let cal = Cal.current
-        let spentNow = spentThisMonth
+        let spentNow = spent(in: thisMonth)
         let weekStart = cal.date(byAdding: .day, value: -7, to: Date()) ?? Date()
         let pace = spent(in: DateInterval(start: weekStart, end: Date())) / 7
-        let daysAfterToday = Double(max(0, daysLeftInMonth - 1))
+        let daysAfterToday = Double(max(0, (cal.dateComponents([.day], from: cal.startOfDay(for: Date()), to: thisMonth.end).day ?? 1) - 1))
         let upcoming = upcomingPayments(until: thisMonth.end).filter { $0.kind == .expense }.reduce(0) { $0 + convert($1.amount, from: $1.currency, to: base) }
         let total = spentNow + pace * daysAfterToday + upcoming
         // «Обычно» — среднее трёх прошлых месяцев, где были траты.
@@ -587,7 +628,7 @@ extension AppData {
     var score: Score {
         var points = 5.0
         let earned = self.earned(in: thisMonth)
-        let spent = spentThisMonth
+        let spent = self.spent(in: thisMonth)
         if earned > 0 {
             let rate = (earned - spent) / earned
             points += max(-3, min(3, rate * 10))

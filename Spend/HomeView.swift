@@ -45,6 +45,7 @@ struct HomeView: View {
     private func homeCard(_ c: HomeCard, _ d: AppData) -> some View {
         switch c {
         case .stats: statsRow(d)
+        case .metrics: if d.txns.count >= 3 { metricsStrip(d) }
         case .week: if !d.txns.isEmpty { weekCard(d) }
         case .scoreUpcoming:
             if !d.txns.isEmpty {
@@ -60,6 +61,44 @@ struct HomeView: View {
         case .wishlist: wishlistCard(d)
         case .accounts: accountsCard(d)
         }
+    }
+
+    // MARK: Пузыри показателей
+
+    private func metricsStrip(_ d: AppData) -> some View {
+        let month = d.thisMonth
+        let s = d.periodInsights(month)
+        let earned = d.earned(in: month), spent = d.spent(in: month)
+        let cal = Cal.current
+        let daily = d.dailyExpenses(in: month)
+        let passed = max(1, cal.component(.day, from: Date()))
+        let quiet = max(0, passed - daily.filter { $0.value > 0 && $0.key <= Date() }.count)
+        let top = d.byCategory(.expense, in: month).first
+        var bubbles: [(String, String, String, Color)] = [
+            ("sun.max.fill", String(localized: "Средний день"), Money.short(s.averageDay, d.base), Palette.amber),
+            ("number", String(localized: "Операций"), "\(s.count)", Palette.blue),
+            ("leaf.fill", String(localized: "Дней без трат"), "\(quiet)", Palette.income),
+        ]
+        if let top { bubbles.append((top.category.symbol, top.category.name, Money.short(top.sum, d.base), Color(hex: top.category.colorHex))) }
+        if earned > 0 { bubbles.append(("banknote.fill", String(localized: "Сбережено"), "\(Int(((earned - spent) / earned * 100).rounded()))%", Palette.violet)) }
+        return ScrollView(.horizontal) {
+            HStack(spacing: 8) {
+                ForEach(bubbles, id: \.1) { b in
+                    HStack(spacing: 8) {
+                        Image(systemName: b.0).font(.system(size: 13, weight: .bold)).foregroundStyle(b.3)
+                            .frame(width: 28, height: 28).background(Circle().fill(b.3.opacity(0.16)))
+                        VStack(alignment: .leading, spacing: 0) {
+                            Text(b.2).font(.system(.subheadline, design: .rounded).weight(.bold)).moneyPrivacy(store.hide)
+                            Text(b.1).font(.caption2).foregroundStyle(Palette.muted).lineLimit(1)
+                        }
+                    }
+                    .padding(.leading, 6).padding(.trailing, 14).padding(.vertical, 6)
+                    .background(Capsule().fill(Palette.card))
+                }
+            }
+        }
+        .scrollIndicators(.hidden)
+        .scrollClipDisabled()
     }
 
     // MARK: Подписки — веер иконок

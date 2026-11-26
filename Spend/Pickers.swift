@@ -9,6 +9,8 @@ struct CategoryPickerSheet: View {
     @Binding var selection: String?
     @State private var parent: SpendCategory?
     @State private var editing: SpendCategory?
+    @State private var query = ""
+    @State private var expanded = false
 
     private let columns = Array(repeating: GridItem(.flexible(), spacing: 12), count: 4)
 
@@ -16,7 +18,31 @@ struct CategoryPickerSheet: View {
         let d = store.data
         NavigationStack {
             ScrollView {
-                if let p = parent {
+                if !query.isEmpty {
+                    let found = d.categories.filter { $0.kind == kind && $0.name.localizedCaseInsensitiveContains(query) }
+                    LazyVGrid(columns: columns, spacing: 18) {
+                        ForEach(found) { c in
+                            cell(c, title: c.name, selected: selection == c.id) { pick(c.id) }
+                        }
+                    }
+                    .padding(20)
+                    if found.isEmpty {
+                        Text(String(localized: "Ничего не найдено")).foregroundStyle(Palette.muted).padding(.top, 40)
+                    }
+                } else if expanded && parent == nil {
+                    VStack(alignment: .leading, spacing: 18) {
+                        ForEach(d.topCategories(kind)) { top in
+                            VStack(alignment: .leading, spacing: 10) {
+                                Text(top.name).font(.subheadline.weight(.semibold)).foregroundStyle(Palette.muted)
+                                LazyVGrid(columns: columns, spacing: 14) {
+                                    cell(top, title: top.name, selected: selection == top.id) { pick(top.id) }
+                                    ForEach(d.children(of: top.id)) { c in cell(c, title: c.name, selected: selection == c.id) { pick(c.id) } }
+                                }
+                            }
+                        }
+                    }
+                    .padding(20)
+                } else if let p = parent {
                     LazyVGrid(columns: columns, spacing: 18) {
                         cell(p, title: String(localized: "Вся «\(p.name)»"), selected: selection == p.id) { pick(p.id) }
                         ForEach(d.children(of: p.id)) { c in
@@ -47,7 +73,16 @@ struct CategoryPickerSheet: View {
             }
             .navigationTitle(parent?.name ?? String(localized: "Категория"))
             .navigationBarTitleDisplayMode(.inline)
+            .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: String(localized: "Поиск категории"))
             .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    if parent == nil {
+                        Button { withAnimation(.snappy) { expanded.toggle() } } label: {
+                            Image(systemName: expanded ? "square.grid.2x2" : "list.bullet.indent")
+                        }
+                        .accessibilityLabel(expanded ? String(localized: "Только группы") : String(localized: "Все подкатегории"))
+                    }
+                }
                 ToolbarItem(placement: .topBarLeading) {
                     if parent != nil {
                         Button { withAnimation(.snappy) { parent = nil } } label: { Image(systemName: "chevron.left") }

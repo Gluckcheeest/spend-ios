@@ -7,12 +7,13 @@ import UserNotifications
 // MARK: - Карточки главного экрана
 
 enum HomeCard: String, CaseIterable, Identifiable {
-    case stats, week, scoreUpcoming, subscriptions, recent, tracker, goal, wishlist, accounts
+    case stats, metrics, week, scoreUpcoming, subscriptions, recent, tracker, goal, wishlist, accounts
     var id: String { rawValue }
 
     var title: String {
         switch self {
         case .stats: return String(localized: "Сегодня и неделя")
+        case .metrics: return String(localized: "Пузыри показателей")
         case .week: return String(localized: "Неделя по дням")
         case .scoreUpcoming: return String(localized: "Оценка и платежи")
         case .subscriptions: return String(localized: "Подписки")
@@ -27,6 +28,7 @@ enum HomeCard: String, CaseIterable, Identifiable {
     var symbol: String {
         switch self {
         case .stats: return "calendar"
+        case .metrics: return "circle.grid.2x1.fill"
         case .week: return "chart.bar.fill"
         case .scoreUpcoming: return "gauge.with.dots.needle.67percent"
         case .subscriptions: return "arrow.triangle.2.circlepath"

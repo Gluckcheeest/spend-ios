@@ -29,7 +29,7 @@ struct BudgetsView: View {
         .navigationBarTitleDisplayMode(.inline)
         .sheet(item: $editing) { e in LimitEditor(edit: e).environment(store).presentationDetents([.medium]) }
         .sheet(isPresented: $editingMonthly) {
-            AmountPromptSheet(title: String(localized: "Бюджет на месяц"), subtitle: String(localized: "Сколько вы готовы тратить в месяц, не считая переводов."),
+            AmountPromptSheet(title: d.settings.budgetPeriod == .month ? String(localized: "Бюджет на месяц") : String(localized: "Бюджет на период"), subtitle: String(localized: "Сколько вы готовы тратить в месяц, не считая переводов."),
                               value: d.settings.monthlyBudget, currency: d.base, allowRemove: d.budget != nil) { v in
                 store.updateSettings { $0.monthlyBudget = v }
             }
@@ -54,10 +54,8 @@ struct BudgetsView: View {
                 let left = b - spent
                 let tint = progress > 1 ? Palette.coral : progress > 0.85 ? Palette.amber : Palette.accent
                 // Ожидаемая доля бюджета к сегодняшнему дню.
-                let cal = Cal.current
-                let dayOfMonth = Double(cal.component(.day, from: Date()))
-                let days = Double(cal.range(of: .day, in: .month, for: Date())?.count ?? 30)
-                let expected = dayOfMonth / days
+                let span = d.budgetSpan
+                let expected = min(1, max(0, Date().timeIntervalSince(span.start) / span.duration))
                 ZStack {
                     ProgressRing(progress: min(progress, 1), lineWidth: 20, tint: tint)
                     // Метка «где должны быть сегодня».
@@ -86,6 +84,7 @@ struct BudgetsView: View {
                     .font(.caption).foregroundStyle(Palette.muted).multilineTextAlignment(.center)
                 Button(String(localized: "Изменить бюджет")) { editingMonthly = true }
                     .font(.subheadline.weight(.semibold)).foregroundStyle(Palette.accent)
+                periodSettings(d)
             } else {
                 EmptyState(symbol: "chart.pie.fill", title: String(localized: "Бюджет на месяц"),
                            subtitle: String(localized: "Задайте сумму — и главная покажет, сколько можно тратить в день, а виджет подскажет остаток."),
@@ -94,6 +93,37 @@ struct BudgetsView: View {
         }
         .frame(maxWidth: .infinity)
         .card()
+    }
+
+    private func periodSettings(_ d: AppData) -> some View {
+        let s = d.settings
+        return VStack(spacing: 0) {
+            Picker(String(localized: "Период"), selection: Binding(get: { s.budgetPeriod }, set: { v in store.updateSettings { $0.budgetPeriod = v } })) {
+                ForEach(BudgetPeriod.allCases) { Text($0.title).tag($0) }
+            }
+            .pickerStyle(.segmented)
+            .padding(.bottom, 12)
+            if s.budgetPeriod == .month {
+                Stepper(value: Binding(get: { s.budgetStartDay }, set: { v in store.updateSettings { $0.budgetStartDay = v } }), in: 1...28) {
+                    HStack {
+                        Text(String(localized: "Начало месяца"))
+                        Spacer()
+                        Text(String(localized: "\(s.budgetStartDay)-е число")).foregroundStyle(Palette.muted)
+                    }
+                }
+                .padding(.vertical, 6)
+            }
+            Toggle(String(localized: "Переносить остаток"), isOn: Binding(get: { s.budgetRollover }, set: { v in store.updateSettings { $0.budgetRollover = v } }))
+                .padding(.vertical, 6)
+            Toggle(String(localized: "Учитывать будущие платежи"), isOn: Binding(get: { s.budgetIncludePlanned }, set: { v in store.updateSettings { $0.budgetIncludePlanned = v } }))
+                .padding(.vertical, 6)
+            Text(String(localized: "Остаток прошлого периода добавится к бюджету, перерасход — вычтется. Будущие платежи заранее уменьшают остаток."))
+                .font(.caption2).foregroundStyle(Palette.faint).frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .font(.subheadline)
+        .tint(Palette.accent)
+        .padding(14)
+        .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(Color.white.opacity(0.04)))
     }
 
     private func stat(_ title: String, _ value: String, _ tint: Color) -> some View {
@@ -110,7 +140,7 @@ struct BudgetsView: View {
     // MARK: Лимиты категорий
 
     private func limits(_ d: AppData) -> some View {
-        let month = d.thisMonth
+        let month = d.budgetSpan
         let items = d.settings.categoryLimits.compactMap { id, limit -> LimitRow? in
             guard let c = d.category(id) else { return nil }
             return LimitRow(category: c, limit: limit, spent: d.limitSpent(id, in: month))
@@ -246,7 +276,7 @@ struct LimitEditor: View {
                     AmountField(placeholder: String(localized: "Лимит в месяц"), value: $amount, currency: d.base)
                 } footer: {
                     if let id = categoryID {
-                        Text(String(localized: "В этом месяце уже потрачено \(Money.format(d.limitSpent(id, in: d.thisMonth), d.base))."))
+                        Text(String(localized: "В этом месяце уже потрачено \(Money.format(d.limitSpent(id, in: d.budgetSpan), d.base))."))
                     }
                 }
                 if edit.categoryID != nil {

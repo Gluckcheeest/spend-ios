@@ -125,6 +125,9 @@ struct CategoriesView: View {
     @Environment(SpendStore.self) private var store
     @State private var kind: TxKind = .expense
     @State private var editing: CategoryEdit?
+    @State private var query = ""
+
+    private func matches(_ c: SpendCategory) -> Bool { query.isEmpty || c.name.localizedCaseInsensitiveContains(query) }
 
     struct CategoryEdit: Identifiable {
         var category: SpendCategory
@@ -145,10 +148,10 @@ struct CategoriesView: View {
                 .listRowBackground(Color.clear)
                 .listRowInsets(EdgeInsets())
             }
-            ForEach(d.topCategories(kind)) { top in
+            ForEach(d.topCategories(kind).filter { t in matches(t) || d.children(of: t.id).contains(where: matches) }) { top in
                 Section {
                     row(d, top, month: month, isTop: true)
-                    ForEach(d.children(of: top.id)) { c in row(d, c, month: month, isTop: false) }
+                    ForEach(d.children(of: top.id).filter { matches(top) || matches($0) }) { c in row(d, c, month: month, isTop: false) }
                         .onMove { from, to in move(parent: top.id, from: from, to: to) }
                     Button {
                         editing = CategoryEdit(category: SpendCategory(id: UUID().uuidString, name: "", symbol: top.symbol, colorHex: top.colorHex, parentID: top.id, kind: kind, order: d.children(of: top.id).count), isNew: true)
@@ -170,6 +173,7 @@ struct CategoriesView: View {
         .scrollContentBackground(.hidden)
         .navigationTitle(String(localized: "Категории"))
         .navigationBarTitleDisplayMode(.inline)
+        .searchable(text: $query, prompt: String(localized: "Поиск категории"))
         .sheet(item: $editing) { e in CategoryEditor(category: e.category, isNew: e.isNew).environment(store) }
     }
 
