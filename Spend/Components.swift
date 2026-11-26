@@ -47,10 +47,10 @@ struct CategoryIcon: View {
             case 2:
                 shape.fill(.ultraThinMaterial)
                 shape.fill(LinearGradient(colors: [color.opacity(0.45), color.opacity(0.1)], startPoint: .topLeading, endPoint: .bottomTrailing))
-                shape.strokeBorder(Color.white.opacity(0.25), lineWidth: 1)
+                shape.stroke(Color.white.opacity(0.25), lineWidth: 1).padding(0.5)
                 Image(systemName: symbol).font(.system(size: size * 0.42, weight: .semibold)).foregroundStyle(.white)
             case 3:
-                shape.strokeBorder(color, lineWidth: max(1.5, size * 0.04))
+                shape.stroke(color, lineWidth: max(1.5, size * 0.04)).padding(max(0.75, size * 0.02))
                 Image(systemName: symbol).font(.system(size: size * 0.4, weight: .regular)).foregroundStyle(color)
             case 4:
                 shape.fill(LinearGradient(colors: [color, color.opacity(0.55)], startPoint: .top, endPoint: .bottom))
