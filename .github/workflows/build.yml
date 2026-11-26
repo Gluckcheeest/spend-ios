@@ -73,7 +73,7 @@ jobs:
         if: success()
         run: |
           xcodebuild -exportLocalizations -project Spend.xcodeproj -localizationPath loc -exportLanguage en \
-            -sdk iphonesimulator CODE_SIGNING_ALLOWED=NO > export.log 2>&1 || (tail -40 export.log; exit 0)
+            CODE_SIGNING_ALLOWED=NO > export.log 2>&1 || (tail -40 export.log; exit 0)
           find loc -name "*.xliff" | head
           X=$(find loc -name "*.xliff" | head -1)
           [ -z "$X" ] && exit 0

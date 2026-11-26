@@ -59,6 +59,10 @@ final class WatchModel: NSObject, WCSessionDelegate {
         apply(session.receivedApplicationContext)
     }
     func session(_ session: WCSession, didReceiveApplicationContext ctx: [String: Any]) { apply(ctx) }
+    #if os(iOS)
+    func sessionDidBecomeInactive(_ session: WCSession) {}
+    func sessionDidDeactivate(_ session: WCSession) {}
+    #endif
 }
 
 private func money(_ v: Double, _ code: String) -> String {
