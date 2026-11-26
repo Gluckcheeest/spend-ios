@@ -101,7 +101,7 @@ extension AppData {
         guard let rate = settings.hourlyRate, rate > 0 else { return nil }
         let h = convert(amount, from: code, to: base) / rate
         if h < 1 { return String(localized: "≈ \(max(1, Int((h * 60).rounded()))) мин работы") }
-        if h < 10 { return String(localized: "≈ \(String(format: "%.1f", h).replacingOccurrences(of: ".", with: ",")) ч работы") }
+        if h < 10 { return String(localized: "≈ \(String(format: "%.1f", h).replacingOccurrences(of: ".", with: AppLocale.decimalSeparator)) ч работы") }
         let days = h / 8
         if days < 10 { return String(localized: "≈ \(Int(h.rounded())) ч работы") }
         return String(localized: "≈ \(Int(days.rounded())) раб. \(plural(Int(days.rounded()), String(localized: "день"), String(localized: "дня"), String(localized: "дней")))")

@@ -392,7 +392,7 @@ struct AmountField: View {
             Text(Money.symbol(currency)).foregroundStyle(Palette.muted)
         }
         .onAppear {
-            if let v = value, text.isEmpty { text = v == v.rounded() ? String(Int(v)) : String(format: "%.2f", v).replacingOccurrences(of: ".", with: ",") }
+            if let v = value, text.isEmpty { text = v == v.rounded() ? String(Int(v)) : String(format: "%.2f", v).replacingOccurrences(of: ".", with: AppLocale.decimalSeparator) }
         }
     }
 }
