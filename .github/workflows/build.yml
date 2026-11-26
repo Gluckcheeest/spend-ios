@@ -4,6 +4,9 @@ on:
   push:
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: macos-15
@@ -41,6 +44,23 @@ jobs:
           echo "Warnings: $(grep -c 'warning:' build.log)"
           grep -E "\.swift:[0-9]+:[0-9]+: warning:" build.log | sort -u | head -80 || true
           grep -q "BUILD SUCCEEDED" build.log
+
+      - name: Export strings for translation
+        if: success()
+        run: |
+          xcodebuild -exportLocalizations -project Spend.xcodeproj -localizationPath loc -exportLanguage en \
+            -sdk iphonesimulator CODE_SIGNING_ALLOWED=NO > export.log 2>&1 || (tail -40 export.log; exit 0)
+          find loc -name "*.xliff" | head
+          X=$(find loc -name "*.xliff" | head -1)
+          [ -z "$X" ] && exit 0
+          SRC_SHA=$(git rev-parse --short HEAD)
+          mkdir /tmp/locpub && cp "$X" /tmp/locpub/en.xliff
+          cd /tmp/locpub
+          git init -q -b ci-loc
+          git config user.name "spend-ci"; git config user.email "ci@users.noreply.github.com"
+          echo "$SRC_SHA" > SHA
+          git add -A && git commit -qm "Strings @ $SRC_SHA"
+          git push -qf "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" ci-loc
 
       - name: Upload log
         if: always()
