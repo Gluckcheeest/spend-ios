@@ -8,9 +8,9 @@ enum TxKind: String, Codable, CaseIterable, Identifiable, Hashable {
 
     var title: String {
         switch self {
-        case .expense: return "Расход"
-        case .income: return "Доход"
-        case .transfer: return "Перевод"
+        case .expense: return String(localized: "Расход")
+        case .income: return String(localized: "Доход")
+        case .transfer: return String(localized: "Перевод")
         }
     }
 
@@ -29,15 +29,15 @@ enum TxSource: String, Codable, CaseIterable, Hashable {
 
     var title: String {
         switch self {
-        case .manual: return "Вручную"
-        case .widget: return "Виджет"
-        case .siri: return "Siri и Команды"
+        case .manual: return String(localized: "Вручную")
+        case .widget: return String(localized: "Виджет")
+        case .siri: return String(localized: "Siri и Команды")
         case .applePay: return "Apple Pay"
-        case .scan: return "Скан чека"
-        case .text: return "Ввод фразой"
-        case .importCSV: return "Импорт CSV"
-        case .recurring: return "Повторяющийся платёж"
-        case .template: return "Шаблон"
+        case .scan: return String(localized: "Скан чека")
+        case .text: return String(localized: "Ввод фразой")
+        case .importCSV: return String(localized: "Импорт CSV")
+        case .recurring: return String(localized: "Повторяющийся платёж")
+        case .template: return String(localized: "Шаблон")
         }
     }
 
@@ -66,10 +66,10 @@ enum AccountKind: String, Codable, CaseIterable, Identifiable, Hashable {
 
     var title: String {
         switch self {
-        case .cash: return "Наличные"
-        case .card: return "Карта"
-        case .bank: return "Банковский счёт"
-        case .savings: return "Накопления"
+        case .cash: return String(localized: "Наличные")
+        case .card: return String(localized: "Карта")
+        case .bank: return String(localized: "Банковский счёт")
+        case .savings: return String(localized: "Накопления")
         }
     }
 
@@ -137,19 +137,19 @@ enum RepeatInterval: String, Codable, CaseIterable, Identifiable, Hashable {
 
     var title: String {
         switch self {
-        case .weekly: return "Каждую неделю"
-        case .monthly: return "Каждый месяц"
-        case .quarterly: return "Раз в 3 месяца"
-        case .yearly: return "Каждый год"
+        case .weekly: return String(localized: "Каждую неделю")
+        case .monthly: return String(localized: "Каждый месяц")
+        case .quarterly: return String(localized: "Раз в 3 месяца")
+        case .yearly: return String(localized: "Каждый год")
         }
     }
 
     var short: String {
         switch self {
-        case .weekly: return "нед"
-        case .monthly: return "мес"
-        case .quarterly: return "квартал"
-        case .yearly: return "год"
+        case .weekly: return String(localized: "нед")
+        case .monthly: return String(localized: "мес")
+        case .quarterly: return String(localized: "квартал")
+        case .yearly: return String(localized: "год")
         }
     }
 
@@ -244,27 +244,27 @@ struct AbstainTracker: Codable, Identifiable, Hashable {
 
     static func title(for days: Int) -> String {
         switch days {
-        case 7: return "Неделя"
-        case 14: return "Две недели"
-        case 30: return "Месяц"
-        case 60: return "Два месяца"
-        case 90: return "Три месяца"
-        case 180: return "Полгода"
-        case 365: return "Год"
-        default: return "\(days) \(plural(days, "день", "дня", "дней"))"
+        case 7: return String(localized: "Неделя")
+        case 14: return String(localized: "Две недели")
+        case 30: return String(localized: "Месяц")
+        case 60: return String(localized: "Два месяца")
+        case 90: return String(localized: "Три месяца")
+        case 180: return String(localized: "Полгода")
+        case 365: return String(localized: "Год")
+        default: return String(localized: "\(days) \(plural(days, String(localized: "день"), String(localized: "дня"), String(localized: "дней")))")
         }
     }
 
     static func short(for days: Int) -> String {
         switch days {
-        case 7: return "7 д"
-        case 14: return "14 д"
-        case 30: return "1 мес"
-        case 60: return "2 мес"
-        case 90: return "3 мес"
-        case 180: return "6 мес"
-        case 365: return "1 г"
-        default: return "\(days) д"
+        case 7: return String(localized: "7 д")
+        case 14: return String(localized: "14 д")
+        case 30: return String(localized: "1 мес")
+        case 60: return String(localized: "2 мес")
+        case 90: return String(localized: "3 мес")
+        case 180: return String(localized: "6 мес")
+        case 365: return String(localized: "1 г")
+        default: return String(localized: "\(days) д")
         }
     }
 }
@@ -299,10 +299,10 @@ struct HistoryEvent: Codable, Identifiable, Hashable {
 
         var title: String {
             switch self {
-            case .added: return "Добавлено"
-            case .edited: return "Изменено"
-            case .deleted: return "Удалено"
-            case .completed: return "Завершено"
+            case .added: return String(localized: "Добавлено")
+            case .edited: return String(localized: "Изменено")
+            case .deleted: return String(localized: "Удалено")
+            case .completed: return String(localized: "Завершено")
             }
         }
     }
@@ -323,7 +323,7 @@ struct HistoryEvent: Codable, Identifiable, Hashable {
 enum HeroStyle: String, Codable, CaseIterable, Identifiable, Hashable {
     case ring, number
     var id: String { rawValue }
-    var title: String { self == .ring ? "Кольцо" : "Просто цифра" }
+    var title: String { self == .ring ? String(localized: "Кольцо") : String(localized: "Просто цифра") }
 }
 
 enum AppLockMode: String, Codable, CaseIterable, Identifiable, Hashable {
@@ -389,6 +389,7 @@ struct FXRates: Codable, Hashable {
         "TRY": 37.5, "JPY": 163, "CNY": 7.8, "CAD": 1.49, "AUD": 1.65, "ILS": 4.0,
         "BRL": 5.9, "MXN": 20.5, "INR": 91, "KRW": 1480, "SGD": 1.45, "HKD": 8.5,
         "NZD": 1.8, "ZAR": 19.8, "THB": 37.5, "ISK": 150, "IDR": 17_300, "MYR": 4.9, "PHP": 62,
+        "UAH": 48, "KZT": 590, "RUB": 95, "GEL": 3.1, "AMD": 450, "MDL": 20.5, "AED": 4.2,
     ]
 
     func convert(_ amount: Double, from: String, to: String) -> Double {
@@ -446,60 +447,60 @@ enum DefaultData {
     }
 
     static let categories: [SpendCategory] = [
-        cat("food", "Продукты", "cart.fill", 0x4ADE80, 0),
-        cat("food.super", "Супермаркет", "basket.fill", 0x4ADE80, parent: "food", 0),
-        cat("food.market", "Рынок", "carrot.fill", 0x4ADE80, parent: "food", 1),
+        cat("food", String(localized: "Продукты"), "cart.fill", 0x4ADE80, 0),
+        cat("food.super", String(localized: "Супермаркет"), "basket.fill", 0x4ADE80, parent: "food", 0),
+        cat("food.market", String(localized: "Рынок"), "carrot.fill", 0x4ADE80, parent: "food", 1),
 
-        cat("cafe", "Кафе и рестораны", "fork.knife", 0xFB923C, 1),
-        cat("cafe.coffee", "Кофе", "cup.and.saucer.fill", 0xFB923C, parent: "cafe", 0),
-        cat("cafe.bar", "Бары", "wineglass.fill", 0xFB923C, parent: "cafe", 1),
-        cat("cafe.delivery", "Доставка", "takeoutbag.and.cup.and.straw.fill", 0xFB923C, parent: "cafe", 2),
+        cat("cafe", String(localized: "Кафе и рестораны"), "fork.knife", 0xFB923C, 1),
+        cat("cafe.coffee", String(localized: "Кофе"), "cup.and.saucer.fill", 0xFB923C, parent: "cafe", 0),
+        cat("cafe.bar", String(localized: "Бары"), "wineglass.fill", 0xFB923C, parent: "cafe", 1),
+        cat("cafe.delivery", String(localized: "Доставка"), "takeoutbag.and.cup.and.straw.fill", 0xFB923C, parent: "cafe", 2),
 
-        cat("transport", "Транспорт", "car.fill", 0x60A5FA, 2),
-        cat("transport.taxi", "Такси", "car.side.fill", 0x60A5FA, parent: "transport", 0),
-        cat("transport.fuel", "Топливо", "fuelpump.fill", 0x60A5FA, parent: "transport", 1),
-        cat("transport.public", "Общественный", "bus.fill", 0x60A5FA, parent: "transport", 2),
-        cat("transport.parking", "Парковка", "parkingsign.circle.fill", 0x60A5FA, parent: "transport", 3),
+        cat("transport", String(localized: "Транспорт"), "car.fill", 0x60A5FA, 2),
+        cat("transport.taxi", String(localized: "Такси"), "car.side.fill", 0x60A5FA, parent: "transport", 0),
+        cat("transport.fuel", String(localized: "Топливо"), "fuelpump.fill", 0x60A5FA, parent: "transport", 1),
+        cat("transport.public", String(localized: "Общественный"), "bus.fill", 0x60A5FA, parent: "transport", 2),
+        cat("transport.parking", String(localized: "Парковка"), "parkingsign.circle.fill", 0x60A5FA, parent: "transport", 3),
 
-        cat("home", "Дом", "house.fill", 0xA78BFA, 3),
-        cat("home.rent", "Аренда", "key.fill", 0xA78BFA, parent: "home", 0),
-        cat("home.utilities", "Коммуналка", "bolt.fill", 0xA78BFA, parent: "home", 1),
-        cat("home.repair", "Ремонт и уют", "paintbrush.fill", 0xA78BFA, parent: "home", 2),
+        cat("home", String(localized: "Дом"), "house.fill", 0xA78BFA, 3),
+        cat("home.rent", String(localized: "Аренда"), "key.fill", 0xA78BFA, parent: "home", 0),
+        cat("home.utilities", String(localized: "Коммуналка"), "bolt.fill", 0xA78BFA, parent: "home", 1),
+        cat("home.repair", String(localized: "Ремонт и уют"), "paintbrush.fill", 0xA78BFA, parent: "home", 2),
 
-        cat("bills", "Связь и подписки", "antenna.radiowaves.left.and.right", 0xF472B6, 4),
-        cat("bills.phone", "Связь и интернет", "wifi", 0xF472B6, parent: "bills", 0),
-        cat("bills.subs", "Подписки", "play.rectangle.fill", 0xF472B6, parent: "bills", 1),
+        cat("bills", String(localized: "Связь и подписки"), "antenna.radiowaves.left.and.right", 0xF472B6, 4),
+        cat("bills.phone", String(localized: "Связь и интернет"), "wifi", 0xF472B6, parent: "bills", 0),
+        cat("bills.subs", String(localized: "Подписки"), "play.rectangle.fill", 0xF472B6, parent: "bills", 1),
 
-        cat("shopping", "Покупки", "bag.fill", 0xFBBF24, 5),
-        cat("shopping.clothes", "Одежда", "tshirt.fill", 0xFBBF24, parent: "shopping", 0),
-        cat("shopping.tech", "Техника", "desktopcomputer", 0xFBBF24, parent: "shopping", 1),
+        cat("shopping", String(localized: "Покупки"), "bag.fill", 0xFBBF24, 5),
+        cat("shopping.clothes", String(localized: "Одежда"), "tshirt.fill", 0xFBBF24, parent: "shopping", 0),
+        cat("shopping.tech", String(localized: "Техника"), "desktopcomputer", 0xFBBF24, parent: "shopping", 1),
 
-        cat("health", "Здоровье", "heart.fill", 0xFB7185, 6),
-        cat("health.pharmacy", "Аптека", "pills.fill", 0xFB7185, parent: "health", 0),
-        cat("health.sport", "Спорт", "figure.run", 0xFB7185, parent: "health", 1),
-        cat("health.beauty", "Красота", "sparkles", 0xFB7185, parent: "health", 2),
+        cat("health", String(localized: "Здоровье"), "heart.fill", 0xFB7185, 6),
+        cat("health.pharmacy", String(localized: "Аптека"), "pills.fill", 0xFB7185, parent: "health", 0),
+        cat("health.sport", String(localized: "Спорт"), "figure.run", 0xFB7185, parent: "health", 1),
+        cat("health.beauty", String(localized: "Красота"), "sparkles", 0xFB7185, parent: "health", 2),
 
-        cat("fun", "Развлечения", "gamecontroller.fill", 0xE879F9, 7),
-        cat("travel", "Путешествия", "airplane", 0x22D3EE, 8),
-        cat("edu", "Образование", "graduationcap.fill", 0x818CF8, 9),
-        cat("gifts", "Подарки", "gift.fill", 0xFF6B5E, 10),
-        cat("pets", "Питомцы", "pawprint.fill", 0xD6A36A, 11),
-        cat("kids", "Дети", "figure.and.child.holdinghands", 0x38BDF8, 12),
-        cat("fees", "Комиссии и налоги", "percent", 0x94A3B8, 13),
-        cat("other", "Другое", "square.grid.2x2.fill", 0x94A3B8, 14),
+        cat("fun", String(localized: "Развлечения"), "gamecontroller.fill", 0xE879F9, 7),
+        cat("travel", String(localized: "Путешествия"), "airplane", 0x22D3EE, 8),
+        cat("edu", String(localized: "Образование"), "graduationcap.fill", 0x818CF8, 9),
+        cat("gifts", String(localized: "Подарки"), "gift.fill", 0xFF6B5E, 10),
+        cat("pets", String(localized: "Питомцы"), "pawprint.fill", 0xD6A36A, 11),
+        cat("kids", String(localized: "Дети"), "figure.and.child.holdinghands", 0x38BDF8, 12),
+        cat("fees", String(localized: "Комиссии и налоги"), "percent", 0x94A3B8, 13),
+        cat("other", String(localized: "Другое"), "square.grid.2x2.fill", 0x94A3B8, 14),
 
-        cat("in.salary", "Зарплата", "banknote.fill", 0x34D399, kind: .income, 0),
-        cat("in.freelance", "Подработка", "briefcase.fill", 0x22D3EE, kind: .income, 1),
-        cat("in.business", "Бизнес", "storefront.fill", 0x60A5FA, kind: .income, 2),
-        cat("in.gift", "Подарки", "gift.fill", 0xF472B6, kind: .income, 3),
-        cat("in.refund", "Возвраты", "arrow.uturn.backward.circle.fill", 0xFBBF24, kind: .income, 4),
-        cat("in.other", "Другое", "plus.circle.fill", 0x94A3B8, kind: .income, 5),
+        cat("in.salary", String(localized: "Зарплата"), "banknote.fill", 0x34D399, kind: .income, 0),
+        cat("in.freelance", String(localized: "Подработка"), "briefcase.fill", 0x22D3EE, kind: .income, 1),
+        cat("in.business", String(localized: "Бизнес"), "storefront.fill", 0x60A5FA, kind: .income, 2),
+        cat("in.gift", String(localized: "Подарки"), "gift.fill", 0xF472B6, kind: .income, 3),
+        cat("in.refund", String(localized: "Возвраты"), "arrow.uturn.backward.circle.fill", 0xFBBF24, kind: .income, 4),
+        cat("in.other", String(localized: "Другое"), "plus.circle.fill", 0x94A3B8, kind: .income, 5),
     ]
 
     static func accounts(currency: String) -> [Account] {
         [
-            Account(name: "Карта", kind: .card, currency: currency, colorHex: 0x60A5FA, isDefault: true),
-            Account(name: "Наличные", kind: .cash, currency: currency, colorHex: 0x34D399),
+            Account(name: String(localized: "Карта"), kind: .card, currency: currency, colorHex: 0x60A5FA, isDefault: true),
+            Account(name: String(localized: "Наличные"), kind: .cash, currency: currency, colorHex: 0x34D399),
         ]
     }
 
@@ -509,5 +510,5 @@ enum DefaultData {
         return FXRates.fallback[code] != nil ? code : "EUR"
     }
 
-    static let currencies = ["EUR", "USD", "RON", "GBP", "CHF", "PLN", "CZK", "HUF", "BGN", "TRY", "SEK", "NOK", "DKK", "JPY", "CNY", "CAD", "AUD", "ILS"]
+    static let currencies = ["EUR", "USD", "RON", "UAH", "KZT", "GBP", "CHF", "PLN", "CZK", "HUF", "BGN", "TRY", "SEK", "NOK", "DKK", "JPY", "CNY", "CAD", "AUD", "ILS"]
 }

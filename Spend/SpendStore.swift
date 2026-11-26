@@ -61,7 +61,7 @@ final class SpendStore {
 
     func delete(_ t: Txn) {
         change { $0.deleteTxn(t.id) }
-        show("Удалено", symbol: "trash.fill", tint: 0xFF6B5E)
+        show(String(localized: "Удалено"), symbol: "trash.fill", tint: 0xFF6B5E)
     }
 
     func duplicate(_ t: Txn) {
@@ -71,7 +71,7 @@ final class SpendStore {
         copy.createdAt = Date()
         copy.source = .manual
         change { $0.add(copy) }
-        show("Скопировано")
+        show(String(localized: "Скопировано"))
     }
 
     // MARK: Счета, категории
@@ -81,10 +81,10 @@ final class SpendStore {
             if a.isDefault { for i in d.accounts.indices { d.accounts[i].isDefault = false } }
             if let i = d.accounts.firstIndex(where: { $0.id == a.id }) {
                 d.accounts[i] = a
-                d.log(.edited, type: "Счёт", title: a.name, amount: a.initialBalance, currency: a.currency, symbol: a.kind.symbol, color: a.colorHex)
+                d.log(.edited, type: String(localized: "Счёт"), title: a.name, amount: a.initialBalance, currency: a.currency, symbol: a.kind.symbol, color: a.colorHex)
             } else {
                 d.accounts.append(a)
-                d.log(.added, type: "Счёт", title: a.name, amount: a.initialBalance, currency: a.currency, symbol: a.kind.symbol, color: a.colorHex)
+                d.log(.added, type: String(localized: "Счёт"), title: a.name, amount: a.initialBalance, currency: a.currency, symbol: a.kind.symbol, color: a.colorHex)
             }
             if !d.accounts.contains(where: { $0.isDefault }), !d.accounts.isEmpty { d.accounts[0].isDefault = true }
         }
@@ -100,7 +100,7 @@ final class SpendStore {
                 if d.txns[i].toAccountID == a.id { d.txns[i].toAccountID = nil }
             }
             if !d.accounts.contains(where: { $0.isDefault }), !d.accounts.isEmpty { d.accounts[0].isDefault = true }
-            d.log(.deleted, type: "Счёт", title: a.name, symbol: a.kind.symbol, color: a.colorHex)
+            d.log(.deleted, type: String(localized: "Счёт"), title: a.name, symbol: a.kind.symbol, color: a.colorHex)
         }
     }
 
@@ -108,10 +108,10 @@ final class SpendStore {
         change { d in
             if let i = d.categories.firstIndex(where: { $0.id == c.id }) {
                 d.categories[i] = c
-                d.log(.edited, type: "Категория", title: c.name, symbol: c.symbol, color: c.colorHex)
+                d.log(.edited, type: String(localized: "Категория"), title: c.name, symbol: c.symbol, color: c.colorHex)
             } else {
                 d.categories.append(c)
-                d.log(.added, type: "Категория", title: c.name, symbol: c.symbol, color: c.colorHex)
+                d.log(.added, type: String(localized: "Категория"), title: c.name, symbol: c.symbol, color: c.colorHex)
             }
         }
     }
@@ -124,7 +124,7 @@ final class SpendStore {
                 d.txns[i].categoryID = c.parentID
             }
             d.settings.categoryLimits[c.id] = nil
-            d.log(.deleted, type: "Категория", title: c.name, symbol: c.symbol, color: c.colorHex)
+            d.log(.deleted, type: String(localized: "Категория"), title: c.name, symbol: c.symbol, color: c.colorHex)
         }
     }
 
@@ -171,7 +171,7 @@ final class SpendStore {
     func postDue() {
         var n = 0
         change { n = $0.postDueRecurring() }
-        if n > 0 { show("Записано платежей: \(n)", symbol: "arrow.triangle.2.circlepath") }
+        if n > 0 { show(String(localized: "Записано платежей: \(n)"), symbol: "arrow.triangle.2.circlepath") }
     }
 }
 

@@ -64,7 +64,7 @@ enum AmountParser {
     static func currency(in raw: String) -> String? {
         let upper = raw.uppercased()
         for code in Currencies.all where upper.contains(code) { return code }
-        let symbols: [String: String] = ["€": "EUR", "$": "USD", "£": "GBP", "LEI": "RON", "ЛЕЙ": "RON", "ZŁ": "PLN", "₺": "TRY", "¥": "JPY", "₪": "ILS"]
+        let symbols: [String: String] = ["€": "EUR", "$": "USD", "£": "GBP", "LEI": "RON", "ЛЕЙ": "RON", "₴": "UAH", "ГРН": "UAH", "ГРИВ": "UAH", "₸": "KZT", "ТЕНГЕ": "KZT", "ТЕҢГЕ": "KZT", "₽": "RUB", "ZŁ": "PLN", "₺": "TRY", "¥": "JPY", "₪": "ILS"] // noloc
         for (sym, code) in symbols where upper.contains(sym) { return code }
         return nil
     }
@@ -95,7 +95,7 @@ struct AddExpenseIntent: AppIntent {
 
     func perform() async throws -> some IntentResult & ProvidesDialog {
         guard amount > 0 else {
-            return .result(dialog: IntentDialog(stringLiteral: "Сумма должна быть больше нуля."))
+            return .result(dialog: IntentDialog(stringLiteral: String(localized: "Сумма должна быть больше нуля.")))
         }
         let value = (amount * 100).rounded() / 100
         let summary: String = SharedStore.mutate { data in
@@ -104,10 +104,10 @@ struct AddExpenseIntent: AppIntent {
             if catID == nil, let n = note { catID = data.matchCategory(n)?.id }
             data.add(Txn(kind: .expense, amount: value, currency: acc?.currency ?? data.base, accountID: acc?.id,
                          categoryID: catID, note: note ?? "", source: .siri))
-            let name = data.category(catID)?.name ?? "без категории"
-            var text = "Записал \(Money.format(value, acc?.currency ?? data.base)) — \(name)."
+            let name = data.category(catID)?.name ?? String(localized: "без категории")
+            var text = String(localized: "Записал \(Money.format(value, acc?.currency ?? data.base)) — \(name).")
             if let left = data.budget.map({ $0 - data.spentThisMonth }) {
-                text += left >= 0 ? " В бюджете осталось \(Money.format(left, data.base))." : " Бюджет превышен на \(Money.format(-left, data.base))."
+                text += left >= 0 ? String(localized: " В бюджете осталось \(Money.format(left, data.base)).") : String(localized: " Бюджет превышен на \(Money.format(-left, data.base)).")
             }
             return text
         }
@@ -129,7 +129,7 @@ struct LogPhraseIntent: AppIntent {
     func perform() async throws -> some IntentResult & ProvidesDialog {
         let parsed = PhraseParser.parse(phrase)
         guard !parsed.isEmpty else {
-            return .result(dialog: IntentDialog(stringLiteral: "Не нашёл сумму. Скажите, например: «кофе 4,50»."))
+            return .result(dialog: IntentDialog(stringLiteral: String(localized: "Не нашёл сумму. Скажите, например: «кофе 4,50».")))
         }
         let text: String = SharedStore.mutate { data in
             var parts: [String] = []
@@ -139,9 +139,9 @@ struct LogPhraseIntent: AppIntent {
                 let cat = data.matchCategory(p.text)?.id
                 data.add(Txn(kind: .expense, amount: p.amount, currency: cur, accountID: acc?.id, categoryID: cat,
                              note: p.text.capitalizedFirst, source: .text))
-                parts.append("\(p.text.isEmpty ? "трата" : p.text) — \(Money.format(p.amount, cur))")
+                parts.append(String(localized: "\(p.text.isEmpty ? String(localized: "трата") : p.text) — \(Money.format(p.amount, cur))"))
             }
-            return "Записал: " + parts.joined(separator: ", ") + "."
+            return String(localized: "Записал: ") + parts.joined(separator: ", ") + "."
         }
         return .result(dialog: IntentDialog(stringLiteral: text))
     }
@@ -158,7 +158,11 @@ enum PhraseParser {
     static func parse(_ phrase: String) -> [Item] {
         let separators = CharacterSet(charactersIn: ";\n")
         var chunks = phrase.components(separatedBy: separators)
-        chunks = chunks.flatMap { $0.components(separatedBy: " и ") }.flatMap { $0.components(separatedBy: ", ") }
+        chunks = chunks.flatMap { $0.components(separatedBy: " и ") }
+            .flatMap { $0.components(separatedBy: " and ") }.flatMap { $0.components(separatedBy: " y ") }
+            .flatMap { $0.components(separatedBy: " et ") }.flatMap { $0.components(separatedBy: " і ") }
+            .flatMap { $0.components(separatedBy: " та ") }.flatMap { $0.components(separatedBy: " және ") } // noloc
+            .flatMap { $0.components(separatedBy: ", ") }
         var items: [Item] = []
         for chunk in chunks {
             let words = chunk.split(separator: " ").map(String.init)
@@ -169,7 +173,7 @@ enum PhraseParser {
             }
             guard let a = amount, a > 0 else { continue }
             let cur = AmountParser.currency(in: chunk)
-            let text = rest.filter { AmountParser.currency(in: $0) == nil && !["евро", "лей", "леев", "долларов", "доллара", "руб"].contains($0.lowercased()) }
+            let text = rest.filter { AmountParser.currency(in: $0) == nil && !["евро", "лей", "леев", "долларов", "доллара", "руб", "euro", "euros", "eur", "dollars", "dollar", "lei", "грн", "гривень", "гривні", "тенге", "теңге", "rub"].contains($0.lowercased()) } // noloc
                 .joined(separator: " ").trimmingCharacters(in: .punctuationCharacters.union(.whitespaces))
             items.append(Item(text: text, amount: a, currency: cur))
         }
@@ -207,11 +211,11 @@ struct WalletImportIntent: AppIntent {
 
     func perform() async throws -> some IntentResult & ProvidesDialog {
         guard let value = AmountParser.parse(amount), value > 0 else {
-            return .result(dialog: IntentDialog(stringLiteral: "Spend: не удалось прочитать сумму «\(amount)»."))
+            return .result(dialog: IntentDialog(stringLiteral: String(localized: "Spend: не удалось прочитать сумму «\(amount)».")))
         }
         let text: String = SharedStore.mutate { data in
             let m = (merchant ?? "").trimmingCharacters(in: .whitespaces)
-            if let r = data.rule(for: m), r.ignore { return "Spend: \(m) в списке игнорируемых." }
+            if let r = data.rule(for: m), r.ignore { return String(localized: "Spend: \(m) в списке игнорируемых.") }
             let cardName = (card ?? "").lowercased()
             let acc = data.accounts.first { !$0.walletCardName.isEmpty && cardName.contains($0.walletCardName.lowercased()) }
                 ?? data.accounts.first { !cardName.isEmpty && cardName.contains($0.name.lowercased()) }
@@ -223,7 +227,7 @@ struct WalletImportIntent: AppIntent {
             UserDefaults(suiteName: SharedStore.appGroup)?.set(Date(), forKey: "lastWalletImport")
             let recorded = data.txns.last ?? t
             let warning = data.limitWarning(after: recorded).map { " ⚠️ \($0)" } ?? ""
-            return "Spend: \(m.isEmpty ? "оплата" : m) — \(Money.format(value, cur))" + warning
+            return String(localized: "Spend: \(m.isEmpty ? String(localized: "оплата") : m) — \(Money.format(value, cur))") + warning
         }
         return .result(dialog: IntentDialog(stringLiteral: text))
     }
@@ -239,7 +243,7 @@ struct SpentSummaryIntent: AppIntent {
 
     func perform() async throws -> some IntentResult & ReturnsValue<Double> & ProvidesDialog {
         let d = SharedStore.load()
-        let text = "Сегодня: \(Money.format(d.spentToday, d.base)). За месяц: \(Money.format(d.spentThisMonth, d.base))."
+        let text = String(localized: "Сегодня: \(Money.format(d.spentToday, d.base)). За месяц: \(Money.format(d.spentThisMonth, d.base)).")
         return .result(value: d.spentThisMonth, dialog: IntentDialog(stringLiteral: text))
     }
 }
@@ -253,13 +257,13 @@ struct BudgetLeftIntent: AppIntent {
     func perform() async throws -> some IntentResult & ReturnsValue<Double> & ProvidesDialog {
         let d = SharedStore.load()
         guard let b = d.budget else {
-            return .result(value: 0, dialog: IntentDialog(stringLiteral: "Бюджет не задан. Откройте Spend и задайте сумму на месяц."))
+            return .result(value: 0, dialog: IntentDialog(stringLiteral: String(localized: "Бюджет не задан. Откройте Spend и задайте сумму на месяц.")))
         }
         let left = b - d.spentThisMonth
         let perDay = d.perDayAllowance ?? 0
         let text = left >= 0
-            ? "Осталось \(Money.format(left, d.base)) — это \(Money.format(perDay, d.base)) в день."
-            : "Бюджет превышен на \(Money.format(-left, d.base))."
+            ? String(localized: "Осталось \(Money.format(left, d.base)) — это \(Money.format(perDay, d.base)) в день.")
+            : String(localized: "Бюджет превышен на \(Money.format(-left, d.base)).")
         return .result(value: left, dialog: IntentDialog(stringLiteral: text))
     }
 }
@@ -279,7 +283,7 @@ struct CategorySpentIntent: AppIntent {
         let sum = d.items(in: d.thisMonth, kind: .expense)
             .filter { $0.categoryID == category.id || d.topCategory($0.categoryID)?.id == top && category.id == top }
             .reduce(0) { $0 + d.baseAmount($1) }
-        return .result(value: sum, dialog: IntentDialog(stringLiteral: "\(category.name): \(Money.format(sum, d.base)) в этом месяце."))
+        return .result(value: sum, dialog: IntentDialog(stringLiteral: String(localized: "\(category.name): \(Money.format(sum, d.base)) в этом месяце.")))
     }
 }
 

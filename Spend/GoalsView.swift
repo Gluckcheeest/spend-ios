@@ -18,13 +18,13 @@ struct GoalsView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 if d.goals.isEmpty {
-                    EmptyState(symbol: "target", title: "Копите на мечту",
-                               subtitle: "Отпуск, подушка безопасности, новый телефон. Spend посчитает, сколько откладывать в месяц, чтобы успеть.",
-                               tint: Palette.coral, button: "Создать цель") { editing = newGoal(d) }
+                    EmptyState(symbol: "target", title: String(localized: "Копите на мечту"),
+                               subtitle: String(localized: "Отпуск, подушка безопасности, новый телефон. Spend посчитает, сколько откладывать в месяц, чтобы успеть."),
+                               tint: Palette.coral, button: String(localized: "Создать цель")) { editing = newGoal(d) }
                     ideas(d)
                 } else {
                     VStack(alignment: .leading, spacing: 4) {
-                        Text("Отложено на цели").font(.subheadline).foregroundStyle(Palette.muted)
+                        Text(String(localized: "Отложено на цели")).font(.subheadline).foregroundStyle(Palette.muted)
                         BigAmount(value: total, currency: d.base, size: 38).moneyPrivacy(store.hide)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -38,7 +38,7 @@ struct GoalsView: View {
             }
             .padding(.horizontal, 16).padding(.bottom, 30)
         }
-        .navigationTitle("Цели")
+        .navigationTitle(String(localized: "Цели"))
         .navigationBarTitleDisplayMode(.inline)
         .navigationDestination(for: GoalRoute.self) { r in GoalDetailView(id: r.id) }
         .toolbar {
@@ -53,13 +53,13 @@ struct GoalsView: View {
 
     private func ideas(_ d: AppData) -> some View {
         let list: [(String, String, UInt32)] = [
-            ("Подушка безопасности", "shield.fill", 0x34D399),
-            ("Отпуск", "beach.umbrella.fill", 0x38BDF8),
-            ("Новый телефон", "iphone", 0xA78BFA),
-            ("Подарки на праздники", "gift.fill", 0xFF6B5E),
+            (String(localized: "Подушка безопасности"), "shield.fill", 0x34D399),
+            (String(localized: "Отпуск"), "beach.umbrella.fill", 0x38BDF8),
+            (String(localized: "Новый телефон"), "iphone", 0xA78BFA),
+            (String(localized: "Подарки на праздники"), "gift.fill", 0xFF6B5E),
         ]
         return VStack(alignment: .leading, spacing: 10) {
-            Text("Идеи").font(.headline)
+            Text(String(localized: "Идеи")).font(.headline)
             ForEach(list.indices, id: \.self) { i in
                 let item = list[i]
                 Button { editing = newGoal(d, name: item.0, symbol: item.1, color: item.2) } label: {
@@ -86,15 +86,15 @@ struct GoalsView: View {
             .frame(width: 64, height: 64)
             VStack(alignment: .leading, spacing: 3) {
                 Text(g.name).font(.system(.headline, design: .rounded)).foregroundStyle(.white).lineLimit(2)
-                Text("\(Money.short(g.saved, g.currency)) из \(Money.short(g.target, g.currency))")
+                Text(String(localized: "\(Money.short(g.saved, g.currency)) из \(Money.short(g.target, g.currency))"))
                     .font(.caption).foregroundStyle(Palette.muted).moneyPrivacy(store.hide)
                 if !g.isReached, let h = d.workHours(g.target, g.currency) {
                     Text(h).font(.caption2).foregroundStyle(Palette.amber)
                 }
                 if g.isReached {
-                    Text("Цель достигнута 🎉").font(.caption.weight(.semibold)).foregroundStyle(Palette.income)
+                    Text(String(localized: "Цель достигнута 🎉")).font(.caption.weight(.semibold)).foregroundStyle(Palette.income)
                 } else if let m = GoalMath.perMonth(g) {
-                    Text("\(Money.short(m, g.currency)) / мес").font(.caption.weight(.semibold)).foregroundStyle(tint).moneyPrivacy(store.hide)
+                    Text(String(localized: "\(Money.short(m, g.currency)) / мес")).font(.caption.weight(.semibold)).foregroundStyle(tint).moneyPrivacy(store.hide)
                 }
             }
         }
@@ -143,7 +143,7 @@ struct GoalDetailView: View {
             if let g = d.goals.first(where: { $0.id == id }) {
                 content(d, g)
             } else {
-                EmptyState(symbol: "target", title: "Цель удалена", subtitle: "")
+                EmptyState(symbol: "target", title: String(localized: "Цель удалена"), subtitle: "")
             }
         }
         .navigationBarTitleDisplayMode(.inline)
@@ -159,7 +159,7 @@ struct GoalDetailView: View {
                         Image(systemName: g.symbol).font(.system(size: 26, weight: .bold)).foregroundStyle(tint)
                         Text("\(Int((g.progress * 100).rounded()))%").font(.system(size: 40, weight: .bold, design: .rounded))
                             .contentTransition(.numericText())
-                        Text("\(Money.format(g.saved, g.currency)) из \(Money.format(g.target, g.currency))")
+                        Text(String(localized: "\(Money.format(g.saved, g.currency)) из \(Money.format(g.target, g.currency))"))
                             .font(.caption).foregroundStyle(Palette.muted).moneyPrivacy(store.hide)
                     }
                 }
@@ -169,24 +169,24 @@ struct GoalDetailView: View {
 
                 Text(g.name).font(.system(.title2, design: .rounded).weight(.bold))
                 if let h = d.workHours(max(0, g.target - g.saved), g.currency), !g.isReached {
-                    Label("осталось \(h.replacingOccurrences(of: "≈ ", with: "≈\u{00A0}"))", systemImage: "clock.fill")
+                    Label(String(localized: "осталось \(h.replacingOccurrences(of: "≈ ", with: "≈\u{00A0}"))"), systemImage: "clock.fill")
                         .font(.subheadline.weight(.semibold)).foregroundStyle(Palette.amber)
                 }
 
                 HStack(spacing: 10) {
-                    infoTile("Осталось", Money.format(max(0, g.target - g.saved), g.currency))
+                    infoTile(String(localized: "Осталось"), Money.format(max(0, g.target - g.saved), g.currency))
                     if let m = GoalMath.perMonth(g) {
-                        infoTile("В месяц", Money.format(m, g.currency))
+                        infoTile(String(localized: "В месяц"), Money.format(m, g.currency))
                     }
                     if let dl = g.deadline {
-                        infoTile("Срок", DayFormat.dayMonth(dl))
+                        infoTile(String(localized: "Срок"), DayFormat.dayMonth(dl))
                     } else if let eta = GoalMath.eta(g) {
-                        infoTile("При текущем темпе", DayFormat.chip(eta))
+                        infoTile(String(localized: "При текущем темпе"), DayFormat.chip(eta))
                     }
                 }
 
                 HStack(spacing: 12) {
-                    PrimaryButton(title: "Пополнить", tint: tint) { adding = true }
+                    PrimaryButton(title: String(localized: "Пополнить"), tint: tint) { adding = true }
                     Button { adding = false } label: {
                         Image(systemName: "minus").font(.headline).foregroundStyle(.white)
                             .frame(width: 56, height: 56)
@@ -198,7 +198,7 @@ struct GoalDetailView: View {
 
                 if !g.contributions.isEmpty {
                     VStack(alignment: .leading, spacing: 12) {
-                        Text("История").font(.headline)
+                        Text(String(localized: "История")).font(.headline)
                         ForEach(g.contributions.sorted { $0.date > $1.date }) { c in
                             HStack {
                                 Image(systemName: c.amount >= 0 ? "arrow.down.circle.fill" : "arrow.up.circle.fill")
@@ -209,7 +209,7 @@ struct GoalDetailView: View {
                                     .font(.subheadline.weight(.semibold)).moneyPrivacy(store.hide)
                             }
                             .contextMenu {
-                                Button(role: .destructive) { removeContribution(g, c) } label: { Label("Удалить", systemImage: "trash") }
+                                Button(role: .destructive) { removeContribution(g, c) } label: { Label(String(localized: "Удалить"), systemImage: "trash") }
                             }
                         }
                     }
@@ -224,8 +224,8 @@ struct GoalDetailView: View {
         }
         .sheet(isPresented: $editing) { GoalEditor(goal: g, isNew: false).environment(store) }
         .sheet(item: Binding(get: { adding.map { ContributionMode(deposit: $0) } }, set: { adding = $0?.deposit })) { mode in
-            AmountPromptSheet(title: mode.deposit ? "Пополнить «\(g.name)»" : "Снять с «\(g.name)»",
-                              subtitle: mode.deposit ? "Сколько отложили сейчас?" : "Сколько забираете из накоплений?",
+            AmountPromptSheet(title: mode.deposit ? String(localized: "Пополнить «\(g.name)»") : String(localized: "Снять с «\(g.name)»"),
+                              subtitle: mode.deposit ? String(localized: "Сколько отложили сейчас?") : String(localized: "Сколько забираете из накоплений?"),
                               value: nil, currency: g.currency) { v in
                 guard let v, v > 0 else { return }
                 contribute(g, mode.deposit ? v : -min(v, g.saved))
@@ -233,9 +233,9 @@ struct GoalDetailView: View {
             .presentationDetents([.medium])
         }
         .fullScreenCover(isPresented: $celebrate) {
-            CelebrationView(symbol: g.symbol, tint: tint, title: "Цель достигнута!",
-                            subtitle: "«\(g.name)» — \(Money.format(g.target, g.currency)). Вы молодец.",
-                            shareText: "Я накопил(а) на «\(g.name)» с помощью Spend 🎉")
+            CelebrationView(symbol: g.symbol, tint: tint, title: String(localized: "Цель достигнута!"),
+                            subtitle: String(localized: "«\(g.name)» — \(Money.format(g.target, g.currency)). Вы молодец."),
+                            shareText: String(localized: "Я накопил(а) на «\(g.name)» с помощью Spend 🎉"))
         }
     }
 
@@ -255,9 +255,9 @@ struct GoalDetailView: View {
             guard let i = d.goals.firstIndex(where: { $0.id == g.id }) else { return }
             d.goals[i].contributions.append(GoalContribution(amount: amount))
             reachedNow = !wasReached && d.goals[i].isReached
-            if reachedNow { d.log(.completed, type: "Цель", title: g.name, amount: g.target, currency: g.currency, symbol: g.symbol, color: g.colorHex) }
+            if reachedNow { d.log(.completed, type: String(localized: "Цель"), title: g.name, amount: g.target, currency: g.currency, symbol: g.symbol, color: g.colorHex) }
         }
-        if reachedNow { celebrate = true } else { store.show(amount >= 0 ? "Отложено" : "Снято", symbol: amount >= 0 ? "arrow.down.circle.fill" : "arrow.up.circle.fill") }
+        if reachedNow { celebrate = true } else { store.show(amount >= 0 ? String(localized: "Отложено") : String(localized: "Снято"), symbol: amount >= 0 ? "arrow.down.circle.fill" : "arrow.up.circle.fill") }
     }
 
     private func removeContribution(_ g: Goal, _ c: GoalContribution) {
@@ -293,43 +293,43 @@ struct GoalEditor: View {
             SpendForm {
                 EditorHeader(symbol: goal.symbol, color: Color(hex: goal.colorHex), title: goal.name)
                 Section {
-                    TextField("Название", text: $goal.name)
-                    AmountField(placeholder: "Сколько нужно", value: $goal.target.optional, currency: goal.currency)
+                    TextField(String(localized: "Название"), text: $goal.name)
+                    AmountField(placeholder: String(localized: "Сколько нужно"), value: $goal.target.optional, currency: goal.currency)
                     CurrencyMenu(code: $goal.currency)
                 }
                 Section {
-                    Toggle("Срок", isOn: $hasDeadline.animation())
+                    Toggle(String(localized: "Срок"), isOn: $hasDeadline.animation())
                     if hasDeadline {
-                        DatePicker("К какому числу", selection: Binding(get: { goal.deadline ?? Calendar.current.date(byAdding: .month, value: 6, to: Date()) ?? Date() },
+                        DatePicker(String(localized: "К какому числу"), selection: Binding(get: { goal.deadline ?? Calendar.current.date(byAdding: .month, value: 6, to: Date()) ?? Date() },
                                                                        set: { goal.deadline = $0 }),
                                    in: Date()..., displayedComponents: .date)
                     }
                 } footer: {
                     if hasDeadline, goal.target > 0, let m = GoalMath.perMonth(withDeadline(goal)) {
-                        Text("Нужно откладывать примерно \(Money.format(m, goal.currency)) в месяц.")
+                        Text(String(localized: "Нужно откладывать примерно \(Money.format(m, goal.currency)) в месяц."))
                     }
                 }
-                Section("Цвет") { SwatchRow(hex: $goal.colorHex) }
-                Section("Иконка") { SymbolGrid(symbol: $goal.symbol, color: Color(hex: goal.colorHex)) }
+                Section(String(localized: "Цвет")) { SwatchRow(hex: $goal.colorHex) }
+                Section(String(localized: "Иконка")) { SymbolGrid(symbol: $goal.symbol, color: Color(hex: goal.colorHex)) }
                 if !isNew {
-                    Section { Button("Удалить цель", role: .destructive) { confirmDelete = true } }
+                    Section { Button(String(localized: "Удалить цель"), role: .destructive) { confirmDelete = true } }
                 }
             }
-            .navigationTitle(isNew ? "Новая цель" : "Цель")
+            .navigationTitle(isNew ? String(localized: "Новая цель") : String(localized: "Цель"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Отмена") { dismiss() } }
+                ToolbarItem(placement: .cancellationAction) { Button(String(localized: "Отмена")) { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Готово") { save() }
+                    Button(String(localized: "Готово")) { save() }
                         .disabled(goal.name.trimmingCharacters(in: .whitespaces).isEmpty || goal.target <= 0)
                 }
             }
-            .confirmationDialog("Удалить «\(goal.name)»?", isPresented: $confirmDelete, titleVisibility: .visible) {
-                Button("Удалить", role: .destructive) {
+            .confirmationDialog(String(localized: "Удалить «\(goal.name)»?"), isPresented: $confirmDelete, titleVisibility: .visible) {
+                Button(String(localized: "Удалить"), role: .destructive) {
                     let g = goal
                     store.change { d in
                         d.goals.removeAll { $0.id == g.id }
-                        d.log(.deleted, type: "Цель", title: g.name, amount: g.target, currency: g.currency, symbol: g.symbol, color: g.colorHex)
+                        d.log(.deleted, type: String(localized: "Цель"), title: g.name, amount: g.target, currency: g.currency, symbol: g.symbol, color: g.colorHex)
                     }
                     dismiss()
                 }
@@ -350,13 +350,13 @@ struct GoalEditor: View {
         store.change { d in
             if let i = d.goals.firstIndex(where: { $0.id == g.id }) {
                 d.goals[i] = g
-                d.log(.edited, type: "Цель", title: g.name, amount: g.target, currency: g.currency, symbol: g.symbol, color: g.colorHex)
+                d.log(.edited, type: String(localized: "Цель"), title: g.name, amount: g.target, currency: g.currency, symbol: g.symbol, color: g.colorHex)
             } else {
                 d.goals.append(g)
-                d.log(.added, type: "Цель", title: g.name, amount: g.target, currency: g.currency, symbol: g.symbol, color: g.colorHex)
+                d.log(.added, type: String(localized: "Цель"), title: g.name, amount: g.target, currency: g.currency, symbol: g.symbol, color: g.colorHex)
             }
         }
-        store.show(isNew ? "Цель создана" : "Сохранено", symbol: "target")
+        store.show(isNew ? String(localized: "Цель создана") : String(localized: "Сохранено"), symbol: "target")
         dismiss()
     }
 }

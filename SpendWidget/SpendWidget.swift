@@ -69,10 +69,10 @@ struct SpendEntry: TimelineEntry {
 
     static let sample = SpendEntry(date: Date(), currency: "EUR", today: 23.4, month: 812, budget: 1500, perDay: 41,
                                    week: [32, 18, 54, 12, 40, 66, 23],
-                                   quick: [QuickCategory(id: "food", name: "Продукты", symbol: "cart.fill", color: 0x34D399),
-                                           QuickCategory(id: "cafe", name: "Кафе", symbol: "fork.knife", color: 0xFB923C),
-                                           QuickCategory(id: "transport", name: "Транспорт", symbol: "car.fill", color: 0x60A5FA),
-                                           QuickCategory(id: "shopping", name: "Покупки", symbol: "bag.fill", color: 0xA78BFA)],
+                                   quick: [QuickCategory(id: "food", name: String(localized: "Продукты"), symbol: "cart.fill", color: 0x34D399),
+                                           QuickCategory(id: "cafe", name: String(localized: "Кафе"), symbol: "fork.knife", color: 0xFB923C),
+                                           QuickCategory(id: "transport", name: String(localized: "Транспорт"), symbol: "car.fill", color: 0x60A5FA),
+                                           QuickCategory(id: "shopping", name: String(localized: "Покупки"), symbol: "bag.fill", color: 0xA78BFA)],
                                    hidden: false)
 
     func money(_ v: Double) -> String { hidden ? "•••" : Money.format(v, currency) }
@@ -157,17 +157,17 @@ struct SummaryView: View {
             }
             Spacer(minLength: 0)
             if let left = entry.left {
-                Text(left >= 0 ? "Осталось" : "Перерасход").font(.caption).foregroundStyle(Palette.muted)
+                Text(left >= 0 ? String(localized: "Осталось") : String(localized: "Перерасход")).font(.caption).foregroundStyle(Palette.muted)
                 Text(entry.money(abs(left)))
                     .font(.system(size: 24, weight: .bold, design: .rounded))
                     .foregroundStyle(left >= 0 ? .white : Palette.coral)
                     .minimumScaleFactor(0.5).lineLimit(1)
                     .contentTransition(.numericText())
-                Text(entry.perDay.map { "\(entry.short($0)) в день" } ?? "").font(.caption2.weight(.semibold)).foregroundStyle(Palette.accent)
+                Text(entry.perDay.map { String(localized: "\(entry.short($0)) в день") } ?? "").font(.caption2.weight(.semibold)).foregroundStyle(Palette.accent)
             } else {
-                Text("Сегодня").font(.caption).foregroundStyle(Palette.muted)
+                Text(String(localized: "Сегодня")).font(.caption).foregroundStyle(Palette.muted)
                 Text(entry.money(entry.today)).font(.system(size: 24, weight: .bold, design: .rounded)).minimumScaleFactor(0.5).lineLimit(1)
-                Text("месяц: \(entry.short(entry.month))").font(.caption2.weight(.semibold)).foregroundStyle(Palette.muted)
+                Text(String(localized: "месяц: \(entry.short(entry.month))")).font(.caption2.weight(.semibold)).foregroundStyle(Palette.muted)
             }
         }
         .widgetURL(addURL())
@@ -176,13 +176,13 @@ struct SummaryView: View {
     private var medium: some View {
         HStack(spacing: 14) {
             VStack(alignment: .leading, spacing: 4) {
-                Text(entry.budget == nil ? "За месяц" : "Осталось").font(.caption).foregroundStyle(Palette.muted)
+                Text(entry.budget == nil ? String(localized: "За месяц") : String(localized: "Осталось")).font(.caption).foregroundStyle(Palette.muted)
                 Text(entry.money(entry.left.map(abs) ?? entry.month))
                     .font(.system(size: 26, weight: .bold, design: .rounded))
                     .foregroundStyle((entry.left ?? 0) < 0 ? Palette.coral : .white)
                     .minimumScaleFactor(0.5).lineLimit(1)
                 HStack(spacing: 4) {
-                    Text("Сегодня").foregroundStyle(Palette.muted)
+                    Text(String(localized: "Сегодня")).foregroundStyle(Palette.muted)
                     Text(entry.short(entry.today)).foregroundStyle(.white)
                 }
                 .font(.caption2.weight(.semibold))
@@ -258,8 +258,8 @@ struct QuickAddView: View {
                     VStack(spacing: 6) {
                         Image(systemName: "plus").font(.system(size: 26, weight: .bold)).foregroundStyle(.black)
                             .frame(width: 54, height: 54).background(Circle().fill(Palette.accent))
-                        Text("Трата").font(.caption.weight(.semibold))
-                        Text("сегодня \(entry.short(entry.today))").font(.system(size: 9)).foregroundStyle(Palette.muted)
+                        Text(String(localized: "Трата")).font(.caption.weight(.semibold))
+                        Text(String(localized: "сегодня \(entry.short(entry.today))")).font(.system(size: 9)).foregroundStyle(Palette.muted)
                     }
                     .frame(width: 84)
                 }
@@ -344,17 +344,17 @@ struct WaysView: View {
 
     var body: some View {
         let ways: [(String, String, String, Color)] = [
-            ("doc.viewfinder", "Скан", "spend://scan", Color(hex: 0x22D3EE)),
-            ("mic.fill", "Голос", "spend://voice", Palette.violet),
-            ("plus", "Сумма", "spend://add?source=widget", Palette.accent),
+            ("doc.viewfinder", String(localized: "Скан"), "spend://scan", Color(hex: 0x22D3EE)),
+            ("mic.fill", String(localized: "Голос"), "spend://voice", Palette.violet),
+            ("plus", String(localized: "Сумма"), "spend://add?source=widget", Palette.accent),
         ]
         VStack(alignment: .leading, spacing: 8) {
             if family == .systemMedium {
                 HStack {
-                    Text("Сегодня").font(.caption).foregroundStyle(Palette.muted)
+                    Text(String(localized: "Сегодня")).font(.caption).foregroundStyle(Palette.muted)
                     Text(entry.money(entry.today)).font(.system(.subheadline, design: .rounded).weight(.bold))
                     Spacer()
-                    if let p = entry.perDay { Text("можно \(entry.short(p)) / день").font(.caption2.weight(.semibold)).foregroundStyle(Palette.accent) }
+                    if let p = entry.perDay { Text(String(localized: "можно \(entry.short(p)) / день")).font(.caption2.weight(.semibold)).foregroundStyle(Palette.accent) }
                 }
             }
             HStack(spacing: 8) {
@@ -414,18 +414,18 @@ struct LockScreenView: View {
             }
         case .accessoryInline:
             if let left = entry.left {
-                Text("\(entry.short(max(0, left))) осталось")
+                Text(String(localized: "\(entry.short(max(0, left))) осталось"))
             } else {
-                Text("Сегодня \(entry.short(entry.today))")
+                Text(String(localized: "Сегодня \(entry.short(entry.today))"))
             }
         default:
             VStack(alignment: .leading, spacing: 2) {
-                Text(entry.budget == nil ? "Spend · месяц" : "Spend · осталось").font(.caption2).widgetAccentable()
+                Text(entry.budget == nil ? String(localized: "Spend · месяц") : String(localized: "Spend · осталось")).font(.caption2).widgetAccentable()
                 Text(entry.money(entry.left ?? entry.month)).font(.system(.headline, design: .rounded)).minimumScaleFactor(0.6)
                 if let p = entry.perDay {
-                    Text("\(entry.short(p)) в день · сегодня \(entry.short(entry.today))").font(.caption2).minimumScaleFactor(0.7)
+                    Text(String(localized: "\(entry.short(p)) в день · сегодня \(entry.short(entry.today))")).font(.caption2).minimumScaleFactor(0.7)
                 } else {
-                    Text("сегодня \(entry.short(entry.today))").font(.caption2)
+                    Text(String(localized: "сегодня \(entry.short(entry.today))")).font(.caption2)
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -440,7 +440,7 @@ struct AddControl: ControlWidget {
     var body: some ControlWidgetConfiguration {
         StaticControlConfiguration(kind: "com.gluckcheeest.spend.control.add") {
             ControlWidgetButton(action: OpenAddIntent()) {
-                Label("Новая трата", systemImage: "plus.circle.fill")
+                Label(String(localized: "Новая трата"), systemImage: "plus.circle.fill")
             }
         }
         .displayName("Новая трата")
@@ -452,7 +452,7 @@ struct VoiceControl: ControlWidget {
     var body: some ControlWidgetConfiguration {
         StaticControlConfiguration(kind: "com.gluckcheeest.spend.control.voice") {
             ControlWidgetButton(action: OpenVoiceIntent()) {
-                Label("Трата голосом", systemImage: "mic.fill")
+                Label(String(localized: "Трата голосом"), systemImage: "mic.fill")
             }
         }
         .displayName("Трата голосом")
@@ -464,7 +464,7 @@ struct ScanControl: ControlWidget {
     var body: some ControlWidgetConfiguration {
         StaticControlConfiguration(kind: "com.gluckcheeest.spend.control.scan") {
             ControlWidgetButton(action: OpenScanIntent()) {
-                Label("Скан чека", systemImage: "doc.viewfinder")
+                Label(String(localized: "Скан чека"), systemImage: "doc.viewfinder")
             }
         }
         .displayName("Скан чека")

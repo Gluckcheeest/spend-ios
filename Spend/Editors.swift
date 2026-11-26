@@ -84,7 +84,7 @@ struct EditorHeader: View {
     var body: some View {
         VStack(spacing: 10) {
             CategoryIcon(symbol: symbol, color: color, size: 76)
-            Text(title.isEmpty ? "Без названия" : title)
+            Text(title.isEmpty ? String(localized: "Без названия") : title)
                 .font(.system(.title3, design: .rounded).weight(.bold))
                 .foregroundStyle(title.isEmpty ? Palette.muted : .white)
         }
@@ -98,7 +98,7 @@ struct EditorHeader: View {
 struct CurrencyMenu: View {
     @Binding var code: String
     var body: some View {
-        Picker("Валюта", selection: $code) {
+        Picker(String(localized: "Валюта"), selection: $code) {
             ForEach(Currencies.all, id: \.self) { c in
                 Text("\(Currencies.flag(c)) \(c) · \(Currencies.name(c))").tag(c)
             }
@@ -128,36 +128,36 @@ struct CategoryEditor: View {
             SpendForm {
                 EditorHeader(symbol: category.symbol, color: Color(hex: category.colorHex), title: category.name)
                 Section {
-                    TextField("Название", text: $category.name)
-                    Picker("Тип", selection: $category.kind) {
-                        Text("Расход").tag(TxKind.expense)
-                        Text("Доход").tag(TxKind.income)
+                    TextField(String(localized: "Название"), text: $category.name)
+                    Picker(String(localized: "Тип"), selection: $category.kind) {
+                        Text(String(localized: "Расход")).tag(TxKind.expense)
+                        Text(String(localized: "Доход")).tag(TxKind.income)
                     }
                     .disabled(category.parentID != nil)
-                    Picker("Входит в", selection: $category.parentID) {
-                        Text("Верхний уровень").tag(String?.none)
+                    Picker(String(localized: "Входит в"), selection: $category.parentID) {
+                        Text(String(localized: "Верхний уровень")).tag(String?.none)
                         ForEach(d.topCategories(category.kind).filter { $0.id != category.id }) { c in
                             Label(c.name, systemImage: c.symbol).tag(String?.some(c.id))
                         }
                     }
                     .disabled(!d.children(of: category.id).isEmpty)
                 }
-                Section("Цвет") { SwatchRow(hex: $category.colorHex) }
-                Section("Иконка") { SymbolGrid(symbol: $category.symbol, color: Color(hex: category.colorHex)) }
+                Section(String(localized: "Цвет")) { SwatchRow(hex: $category.colorHex) }
+                Section(String(localized: "Иконка")) { SymbolGrid(symbol: $category.symbol, color: Color(hex: category.colorHex)) }
                 if !isNew {
                     Section {
-                        Button("Удалить категорию", role: .destructive) { confirmDelete = true }
+                        Button(String(localized: "Удалить категорию"), role: .destructive) { confirmDelete = true }
                     } footer: {
-                        Text("Операции останутся — они перейдут в родительскую категорию или станут «без категории».")
+                        Text(String(localized: "Операции останутся — они перейдут в родительскую категорию или станут «без категории»."))
                     }
                 }
             }
-            .navigationTitle(isNew ? "Новая категория" : "Категория")
+            .navigationTitle(isNew ? String(localized: "Новая категория") : String(localized: "Категория"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Отмена") { dismiss() } }
+                ToolbarItem(placement: .cancellationAction) { Button(String(localized: "Отмена")) { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Готово") {
+                    Button(String(localized: "Готово")) {
                         var c = category
                         c.name = c.name.trimmingCharacters(in: .whitespaces)
                         if let p = c.parentID.flatMap({ d.category($0) }) { c.kind = p.kind }
@@ -168,8 +168,8 @@ struct CategoryEditor: View {
                     .disabled(category.name.trimmingCharacters(in: .whitespaces).isEmpty)
                 }
             }
-            .confirmationDialog("Удалить «\(category.name)»?", isPresented: $confirmDelete, titleVisibility: .visible) {
-                Button("Удалить", role: .destructive) {
+            .confirmationDialog(String(localized: "Удалить «\(category.name)»?"), isPresented: $confirmDelete, titleVisibility: .visible) {
+                Button(String(localized: "Удалить"), role: .destructive) {
                     store.deleteCategory(category)
                     dismiss()
                 }
@@ -201,50 +201,50 @@ struct AccountEditor: View {
             SpendForm {
                 EditorHeader(symbol: account.kind.symbol, color: Color(hex: account.colorHex), title: account.name)
                 Section {
-                    TextField("Название", text: $account.name)
-                    Picker("Тип", selection: $account.kind) {
+                    TextField(String(localized: "Название"), text: $account.name)
+                    Picker(String(localized: "Тип"), selection: $account.kind) {
                         ForEach(AccountKind.allCases) { k in Label(k.title, systemImage: k.symbol).tag(k) }
                     }
                     CurrencyMenu(code: $account.currency)
                 }
                 Section {
                     if isNew {
-                        AmountField(placeholder: "Начальный остаток", value: $account.initialBalance.optional, currency: account.currency)
+                        AmountField(placeholder: String(localized: "Начальный остаток"), value: $account.initialBalance.optional, currency: account.currency)
                     } else {
-                        AmountField(placeholder: "Текущий остаток", value: $balanceNow, currency: account.currency)
+                        AmountField(placeholder: String(localized: "Текущий остаток"), value: $balanceNow, currency: account.currency)
                     }
                 } header: {
-                    Text(isNew ? "Сколько сейчас на счёте" : "Остаток")
+                    Text(isNew ? String(localized: "Сколько сейчас на счёте") : String(localized: "Остаток"))
                 } footer: {
-                    if !isNew { Text("Измените, если остаток разошёлся с банком, — разница учтётся в начальном балансе, история не изменится.") }
+                    if !isNew { Text(String(localized: "Измените, если остаток разошёлся с банком, — разница учтётся в начальном балансе, история не изменится.")) }
                 }
                 Section {
-                    Toggle("Счёт по умолчанию", isOn: $account.isDefault)
-                    Toggle("Не учитывать в капитале", isOn: $account.excludeFromNetWorth)
-                    Toggle("Скрыть из списков", isOn: $account.isHidden)
+                    Toggle(String(localized: "Счёт по умолчанию"), isOn: $account.isDefault)
+                    Toggle(String(localized: "Не учитывать в капитале"), isOn: $account.excludeFromNetWorth)
+                    Toggle(String(localized: "Скрыть из списков"), isOn: $account.isHidden)
                 }
                 Section {
-                    TextField("Например, Revolut или Visa ••1234", text: $account.walletCardName)
+                    TextField(String(localized: "Например, Revolut или Visa ••1234"), text: $account.walletCardName)
                 } header: {
-                    Text("Карта в Apple Wallet")
+                    Text(String(localized: "Карта в Apple Wallet"))
                 } footer: {
-                    Text("Покупки Apple Pay с этой карты будут попадать на этот счёт. Пишите так, как карта называется в Wallet.")
+                    Text(String(localized: "Покупки Apple Pay с этой карты будут попадать на этот счёт. Пишите так, как карта называется в Wallet."))
                 }
-                Section("Цвет") { SwatchRow(hex: $account.colorHex) }
+                Section(String(localized: "Цвет")) { SwatchRow(hex: $account.colorHex) }
                 if !isNew {
                     Section {
-                        Button("Удалить счёт", role: .destructive) { confirmDelete = true }
+                        Button(String(localized: "Удалить счёт"), role: .destructive) { confirmDelete = true }
                     } footer: {
-                        Text("Операции счёта останутся в истории без привязки к счёту.")
+                        Text(String(localized: "Операции счёта останутся в истории без привязки к счёту."))
                     }
                 }
             }
-            .navigationTitle(isNew ? "Новый счёт" : "Счёт")
+            .navigationTitle(isNew ? String(localized: "Новый счёт") : String(localized: "Счёт"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Отмена") { dismiss() } }
+                ToolbarItem(placement: .cancellationAction) { Button(String(localized: "Отмена")) { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Готово") {
+                    Button(String(localized: "Готово")) {
                         var a = account
                         a.name = a.name.trimmingCharacters(in: .whitespaces)
                         if !isNew, let original = d.account(a.id) {
@@ -258,8 +258,8 @@ struct AccountEditor: View {
                     .disabled(account.name.trimmingCharacters(in: .whitespaces).isEmpty)
                 }
             }
-            .confirmationDialog("Удалить «\(account.name)»?", isPresented: $confirmDelete, titleVisibility: .visible) {
-                Button("Удалить", role: .destructive) {
+            .confirmationDialog(String(localized: "Удалить «\(account.name)»?"), isPresented: $confirmDelete, titleVisibility: .visible) {
+                Button(String(localized: "Удалить"), role: .destructive) {
                     store.deleteAccount(account)
                     dismiss()
                 }

@@ -37,7 +37,7 @@ struct PhraseEntryView: View {
         NavigationStack {
             VStack(alignment: .leading, spacing: 16) {
                 HStack(alignment: .center, spacing: 12) {
-                    TextField(voice.isRecording ? "Говорите…" : "Например: кофе 4,50 и такси 12", text: $text, axis: .vertical)
+                    TextField(voice.isRecording ? String(localized: "Говорите…") : String(localized: "Например: кофе 4,50 и такси 12"), text: $text, axis: .vertical)
                         .font(.system(.title3, design: .rounded))
                         .lineLimit(1...4)
                         .focused($focused)
@@ -56,7 +56,7 @@ struct PhraseEntryView: View {
                             .animation(.easeOut(duration: 0.1), value: voice.level)
                     }
                     .buttonStyle(PressStyle())
-                    .accessibilityLabel(voice.isRecording ? "Остановить запись" : "Сказать голосом")
+                    .accessibilityLabel(voice.isRecording ? String(localized: "Остановить запись") : String(localized: "Сказать голосом"))
                 }
                 .padding(.leading, 18).padding(.trailing, 8).padding(.vertical, 8)
                 .background(RoundedRectangle(cornerRadius: 26, style: .continuous).fill(Palette.card))
@@ -66,7 +66,7 @@ struct PhraseEntryView: View {
                 }
 
                 if items.isEmpty {
-                    Text("Напишите или нажмите 🎙 и скажите как другу. Несколько трат — через «и» или запятую. Голос распознаётся на iPhone.")
+                    Text(String(localized: "Напишите или нажмите 🎙 и скажите как другу. Несколько трат — через «и» или запятую. Голос распознаётся на iPhone."))
                         .font(.subheadline).foregroundStyle(Palette.muted)
                     ScrollView(.horizontal) {
                         HStack(spacing: 8) {
@@ -77,7 +77,7 @@ struct PhraseEntryView: View {
                     }
                     .scrollIndicators(.hidden)
                     if SmartParser.isAvailable {
-                        Label("Фразу понимает Apple Intelligence прямо на iPhone — можно говорить свободно.", systemImage: "sparkles")
+                        Label(String(localized: "Фразу понимает Apple Intelligence прямо на iPhone — можно говорить свободно."), systemImage: "sparkles")
                             .font(.caption).foregroundStyle(Palette.violet)
                     }
                 } else {
@@ -99,7 +99,7 @@ struct PhraseEntryView: View {
                         if thinking || usedAI {
                             HStack(spacing: 6) {
                                 if thinking { ProgressView().controlSize(.mini) } else { Image(systemName: "sparkles") }
-                                Text(thinking ? "Уточняю…" : "Разобрано Apple Intelligence на iPhone")
+                                Text(thinking ? String(localized: "Уточняю…") : String(localized: "Разобрано Apple Intelligence на iPhone"))
                             }
                             .font(.caption2.weight(.semibold)).foregroundStyle(Palette.violet)
                             .frame(maxWidth: .infinity, alignment: .trailing)
@@ -108,14 +108,14 @@ struct PhraseEntryView: View {
                     .card(padding: 14, radius: 22)
                 }
                 Spacer(minLength: 0)
-                PrimaryButton(title: items.count > 1 ? String(localized: "Записать \(items.count) \(plural(items.count, "трату", "траты", "трат"))") : String(localized: "Записать")) { save(items) }
+                PrimaryButton(title: items.count > 1 ? String(localized: "Записать \(items.count) \(plural(items.count, String(localized: "трату"), String(localized: "траты"), String(localized: "трат")))") : String(localized: "Записать")) { save(items) }
                     .disabled(items.isEmpty)
                     .opacity(items.isEmpty ? 0.4 : 1)
             }
             .padding(20)
             .animation(.snappy, value: items)
             .background(Palette.bg)
-            .navigationTitle("Запись фразой")
+            .navigationTitle(String(localized: "Запись фразой"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button { dismiss() } label: { Image(systemName: "xmark") } } }
             .onAppear {
@@ -157,7 +157,7 @@ struct PhraseEntryView: View {
                              note: p.text.capitalizedFirst, source: .text))
             }
         }
-        store.show(items.count > 1 ? String(localized: "Записано \(items.count) \(plural(items.count, "трата", "траты", "трат"))") : String(localized: "Записано"))
+        store.show(items.count > 1 ? String(localized: "Записано \(items.count) \(plural(items.count, String(localized: "трата"), String(localized: "траты"), String(localized: "трат")))") : String(localized: "Записано"))
         dismiss()
     }
 }

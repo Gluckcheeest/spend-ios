@@ -19,24 +19,24 @@ struct BudgetsView: View {
                 monthly(d)
                 limits(d)
                 weekend(d)
-                Text("Бюджеты считаются в \(d.base). Траты в других валютах пересчитываются по текущему курсу.")
+                Text(String(localized: "Бюджеты считаются в \(d.base). Траты в других валютах пересчитываются по текущему курсу."))
                     .font(.caption).foregroundStyle(Palette.faint).padding(.horizontal, 4)
             }
             .padding(.horizontal, 16).padding(.bottom, 30)
         }
         .defaultScrollAnchor(DebugFlags.anchor)
-        .navigationTitle("Бюджеты")
+        .navigationTitle(String(localized: "Бюджеты"))
         .navigationBarTitleDisplayMode(.inline)
         .sheet(item: $editing) { e in LimitEditor(edit: e).environment(store).presentationDetents([.medium]) }
         .sheet(isPresented: $editingMonthly) {
-            AmountPromptSheet(title: "Бюджет на месяц", subtitle: "Сколько вы готовы тратить в месяц, не считая переводов.",
+            AmountPromptSheet(title: String(localized: "Бюджет на месяц"), subtitle: String(localized: "Сколько вы готовы тратить в месяц, не считая переводов."),
                               value: d.settings.monthlyBudget, currency: d.base, allowRemove: d.budget != nil) { v in
                 store.updateSettings { $0.monthlyBudget = v }
             }
             .presentationDetents([.medium])
         }
         .sheet(isPresented: $editingWeekend) {
-            AmountPromptSheet(title: "Бюджет на выходные", subtitle: "С вечера пятницы до конца воскресенья. Одна сумма — меньше соблазна.",
+            AmountPromptSheet(title: String(localized: "Бюджет на выходные"), subtitle: String(localized: "С вечера пятницы до конца воскресенья. Одна сумма — меньше соблазна."),
                               value: d.settings.weekendBudget, currency: d.base, allowRemove: d.settings.weekendBudget != nil) { v in
                 store.updateSettings { $0.weekendBudget = v }
             }
@@ -66,30 +66,30 @@ struct BudgetsView: View {
                         .stroke(Color.white.opacity(0.9), style: StrokeStyle(lineWidth: 26, lineCap: .butt))
                         .rotationEffect(.degrees(-90))
                     VStack(spacing: 4) {
-                        Text(left >= 0 ? "Осталось" : "Перерасход").font(.subheadline).foregroundStyle(Palette.muted)
+                        Text(left >= 0 ? String(localized: "Осталось") : String(localized: "Перерасход")).font(.subheadline).foregroundStyle(Palette.muted)
                         Text(Money.format(abs(left), d.base))
                             .font(.system(size: 34, weight: .bold, design: .rounded))
                             .foregroundStyle(left >= 0 ? .white : Palette.coral)
                             .moneyPrivacy(store.hide)
-                        Text("из \(Money.format(b, d.base))").font(.caption).foregroundStyle(Palette.muted).moneyPrivacy(store.hide)
+                        Text(String(localized: "из \(Money.format(b, d.base))")).font(.caption).foregroundStyle(Palette.muted).moneyPrivacy(store.hide)
                     }
                 }
                 .frame(width: 220, height: 220)
                 .padding(.top, 6)
                 HStack(spacing: 10) {
-                    stat("В день можно", d.perDayAllowance.map { Money.format($0, d.base) } ?? "—", Palette.accent)
-                    stat("Дней осталось", "\(d.daysLeftInMonth)", .white)
-                    stat("Потрачено", "\(Int((progress * 100).rounded()))%", tint)
+                    stat(String(localized: "В день можно"), d.perDayAllowance.map { Money.format($0, d.base) } ?? "—", Palette.accent)
+                    stat(String(localized: "Дней осталось"), "\(d.daysLeftInMonth)", .white)
+                    stat(String(localized: "Потрачено"), "\(Int((progress * 100).rounded()))%", tint)
                 }
-                Text(progress > expected + 0.05 ? "Вы идёте быстрее плана — белая метка показывает, где стоило бы быть сегодня."
-                     : "Вы в графике — белая метка показывает, где стоило бы быть сегодня.")
+                Text(progress > expected + 0.05 ? String(localized: "Вы идёте быстрее плана — белая метка показывает, где стоило бы быть сегодня.")
+                     : String(localized: "Вы в графике — белая метка показывает, где стоило бы быть сегодня."))
                     .font(.caption).foregroundStyle(Palette.muted).multilineTextAlignment(.center)
-                Button("Изменить бюджет") { editingMonthly = true }
+                Button(String(localized: "Изменить бюджет")) { editingMonthly = true }
                     .font(.subheadline.weight(.semibold)).foregroundStyle(Palette.accent)
             } else {
-                EmptyState(symbol: "chart.pie.fill", title: "Бюджет на месяц",
-                           subtitle: "Задайте сумму — и главная покажет, сколько можно тратить в день, а виджет подскажет остаток.",
-                           button: "Задать бюджет") { editingMonthly = true }
+                EmptyState(symbol: "chart.pie.fill", title: String(localized: "Бюджет на месяц"),
+                           subtitle: String(localized: "Задайте сумму — и главная покажет, сколько можно тратить в день, а виджет подскажет остаток."),
+                           button: String(localized: "Задать бюджет")) { editingMonthly = true }
             }
         }
         .frame(maxWidth: .infinity)
@@ -118,7 +118,7 @@ struct BudgetsView: View {
         .sorted { $0.spent / $0.limit > $1.spent / $1.limit }
         return VStack(alignment: .leading, spacing: 14) {
             HStack {
-                Text("Лимиты по категориям").font(.headline)
+                Text(String(localized: "Лимиты по категориям")).font(.headline)
                 Spacer()
                 Button { editing = LimitEdit(categoryID: nil, amount: nil) } label: {
                     Image(systemName: "plus").font(.headline).foregroundStyle(Palette.accent)
@@ -126,7 +126,7 @@ struct BudgetsView: View {
                 }
             }
             if items.isEmpty {
-                Text("Например, «Кафе — не больше 200 в месяц». Мы предупредим, когда останется 15%.")
+                Text(String(localized: "Например, «Кафе — не больше 200 в месяц». Мы предупредим, когда останется 15%."))
                     .font(.subheadline).foregroundStyle(Palette.muted)
             }
             ForEach(items) { r in
@@ -136,7 +136,7 @@ struct BudgetsView: View {
                             CategoryIcon(symbol: r.category.symbol, color: Color(hex: r.category.colorHex), size: 38)
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(r.category.name).foregroundStyle(.white)
-                                Text(r.left >= 0 ? "осталось \(Money.format(r.left, d.base))" : "превышен на \(Money.format(-r.left, d.base))")
+                                Text(r.left >= 0 ? String(localized: "осталось \(Money.format(r.left, d.base))") : String(localized: "превышен на \(Money.format(-r.left, d.base))"))
                                     .font(.caption).foregroundStyle(r.left >= 0 ? Palette.muted : Palette.coral)
                                     .moneyPrivacy(store.hide)
                             }
@@ -168,16 +168,16 @@ struct BudgetsView: View {
         return VStack(alignment: .leading, spacing: 12) {
             HStack {
                 Image(systemName: "sun.max.fill").foregroundStyle(Palette.amber)
-                Text("Бюджет на выходные").font(.headline)
+                Text(String(localized: "Бюджет на выходные")).font(.headline)
                 Spacer()
-                Button(d.settings.weekendBudget == nil ? "Задать" : "Изменить") { editingWeekend = true }
+                Button(d.settings.weekendBudget == nil ? String(localized: "Задать") : String(localized: "Изменить")) { editingWeekend = true }
                     .font(.subheadline.weight(.semibold)).foregroundStyle(Palette.accent)
             }
             if let b = d.settings.weekendBudget, b > 0 {
                 let p = spent / b
                 HStack(alignment: .firstTextBaseline) {
                     Text(Money.format(max(0, b - spent), d.base)).font(.system(.title, design: .rounded).weight(.bold)).moneyPrivacy(store.hide)
-                    Text(d.isWeekendNow ? "осталось на эти выходные" : "на ближайшие выходные").font(.subheadline).foregroundStyle(Palette.muted)
+                    Text(d.isWeekendNow ? String(localized: "осталось на эти выходные") : String(localized: "на ближайшие выходные")).font(.subheadline).foregroundStyle(Palette.muted)
                 }
                 GeometryReader { g in
                     Capsule().fill(Color.white.opacity(0.07))
@@ -189,7 +189,7 @@ struct BudgetsView: View {
                 Text("\(DayFormat.dayMonth(w.start)), 18:00 — \(DayFormat.dayMonth(w.end.addingTimeInterval(-1)))")
                     .font(.caption).foregroundStyle(Palette.muted)
             } else {
-                Text("Одна сумма на пятницу-вечер, субботу и воскресенье. На главной в эти дни вместо «в день» будет остаток на выходные.")
+                Text(String(localized: "Одна сумма на пятницу-вечер, субботу и воскресенье. На главной в эти дни вместо «в день» будет остаток на выходные."))
                     .font(.subheadline).foregroundStyle(Palette.muted)
             }
         }
@@ -236,34 +236,34 @@ struct LimitEditor: View {
                                 CategoryIcon(symbol: c.symbol, color: Color(hex: c.colorHex), size: 32)
                                 Text(c.name).foregroundStyle(.white)
                             } else {
-                                Text("Выберите категорию").foregroundStyle(.white)
+                                Text(String(localized: "Выберите категорию")).foregroundStyle(.white)
                             }
                             Spacer()
                             Image(systemName: "chevron.right").foregroundStyle(Palette.faint)
                         }
                     }
                     .disabled(edit.categoryID != nil)
-                    AmountField(placeholder: "Лимит в месяц", value: $amount, currency: d.base)
+                    AmountField(placeholder: String(localized: "Лимит в месяц"), value: $amount, currency: d.base)
                 } footer: {
                     if let id = categoryID {
-                        Text("В этом месяце уже потрачено \(Money.format(d.limitSpent(id, in: d.thisMonth), d.base)).")
+                        Text(String(localized: "В этом месяце уже потрачено \(Money.format(d.limitSpent(id, in: d.thisMonth), d.base))."))
                     }
                 }
                 if edit.categoryID != nil {
                     Section {
-                        Button("Убрать лимит", role: .destructive) {
+                        Button(String(localized: "Убрать лимит"), role: .destructive) {
                             if let id = edit.categoryID { store.updateSettings { $0.categoryLimits[id] = nil } }
                             dismiss()
                         }
                     }
                 }
             }
-            .navigationTitle("Лимит")
+            .navigationTitle(String(localized: "Лимит"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Отмена") { dismiss() } }
+                ToolbarItem(placement: .cancellationAction) { Button(String(localized: "Отмена")) { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Готово") {
+                    Button(String(localized: "Готово")) {
                         if let id = categoryID, let a = amount, a > 0 {
                             // Лимит ставится на категорию верхнего уровня.
                             let top = d.topCategory(id)?.id ?? id
@@ -301,12 +301,12 @@ struct AmountPromptSheet: View {
                     .padding(18)
                     .background(RoundedRectangle(cornerRadius: 22, style: .continuous).fill(Palette.card))
                 Spacer()
-                PrimaryButton(title: "Сохранить") {
+                PrimaryButton(title: String(localized: "Сохранить")) {
                     onSave(value.flatMap { $0 > 0 ? $0 : nil })
                     dismiss()
                 }
                 if allowRemove {
-                    Button("Убрать") { onSave(nil); dismiss() }
+                    Button(String(localized: "Убрать")) { onSave(nil); dismiss() }
                         .font(.subheadline.weight(.semibold)).foregroundStyle(Palette.coral)
                         .frame(maxWidth: .infinity)
                 }
@@ -315,7 +315,7 @@ struct AmountPromptSheet: View {
             .background(Palette.bg)
             .navigationTitle(title)
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Отмена") { dismiss() } } }
+            .toolbar { ToolbarItem(placement: .cancellationAction) { Button(String(localized: "Отмена")) { dismiss() } } }
             .onAppear { focused = true }
         }
     }

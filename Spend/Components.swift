@@ -276,7 +276,7 @@ struct SwipeToConfirm: View {
                 Capsule().fill(tint.opacity(0.25)).frame(width: offset + knob + 8)
                 HStack {
                     Spacer()
-                    Text(done ? "Готово" : title)
+                    Text(done ? String(localized: "Готово") : title)
                         .font(.system(.headline, design: .rounded))
                         .lineLimit(1).minimumScaleFactor(0.7)
                         .foregroundStyle(.white.opacity(enabled ? 0.85 : 0.35))

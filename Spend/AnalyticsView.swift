@@ -38,7 +38,7 @@ struct AnalyticsView: View {
             .animation(.snappy, value: anchor)
         }
         .defaultScrollAnchor(DebugFlags.anchor)
-        .navigationTitle("Аналитика")
+        .navigationTitle(String(localized: "Аналитика"))
         .navigationBarTitleDisplayMode(.inline)
         .sensoryFeedback(.selection, trigger: anchor)
     }
@@ -47,7 +47,7 @@ struct AnalyticsView: View {
 
     private var periodBar: some View {
         VStack(spacing: 12) {
-            Picker("Период", selection: $period) {
+            Picker(String(localized: "Период"), selection: $period) {
                 ForEach(Period.allCases) { p in Text(p.title).tag(p) }
             }
             .pickerStyle(.segmented)
@@ -71,9 +71,9 @@ struct AnalyticsView: View {
         let pSpent = d.spent(in: previous), pEarned = d.earned(in: previous)
         let saved = earned - spent, pSaved = pEarned - pSpent
         return HStack(spacing: 10) {
-            trioCell("Расходы", spent, pSpent, Palette.coral, d.base, kind == .expense, lowerIsBetter: true) { kind = .expense }
-            trioCell("Доходы", earned, pEarned, Palette.income, d.base, kind == .income, lowerIsBetter: false) { kind = .income }
-            trioCell("Накоплено", saved, pSaved, Palette.blue, d.base, false, lowerIsBetter: false, footnote: earned > 0 ? "\(Int((saved / earned * 100).rounded()))% дохода" : nil)
+            trioCell(String(localized: "Расходы"), spent, pSpent, Palette.coral, d.base, kind == .expense, lowerIsBetter: true) { kind = .expense }
+            trioCell(String(localized: "Доходы"), earned, pEarned, Palette.income, d.base, kind == .income, lowerIsBetter: false) { kind = .income }
+            trioCell(String(localized: "Накоплено"), saved, pSaved, Palette.blue, d.base, false, lowerIsBetter: false, footnote: earned > 0 ? String(localized: "\(Int((saved / earned * 100).rounded()))% дохода") : nil)
         }
     }
 
@@ -124,7 +124,7 @@ struct AnalyticsView: View {
             let topID = d.topCategory(t.categoryID)?.id ?? "__none"
             let inTop = top.contains(topID)
             let c = d.category(topID)
-            let group = inTop ? (c?.name ?? "Без категории") : "Другое"
+            let group = inTop ? (c?.name ?? String(localized: "Без категории")) : String(localized: "Другое")
             let color = inTop ? (c?.colorHex ?? 0x6B7280) : 0x4B5563
             let key = "\(bucket.timeIntervalSince1970)-\(group)"
             var p = dict[key] ?? BarPoint(bucket: bucket, group: group, color: color, sum: 0)
@@ -143,20 +143,20 @@ struct AnalyticsView: View {
         let buckets = max(1, Set(pts.map(\.bucket)).count)
         return VStack(alignment: .leading, spacing: 12) {
             HStack(alignment: .firstTextBaseline) {
-                Text(kind == .expense ? "Расходы" : "Доходы").font(.headline)
+                Text(kind == .expense ? String(localized: "Расходы") : String(localized: "Доходы")).font(.headline)
                 Spacer()
                 if total > 0 {
-                    Text("в среднем \(Money.short(total / Double(period == .year ? 12 : max(buckets, 1)), d.base)) / \(period == .year ? "мес" : "день")")
+                    Text(String(localized: "в среднем \(Money.short(total / Double(period == .year ? 12 : max(buckets, 1)), d.base)) / \(period == .year ? String(localized: "мес") : String(localized: "день"))"))
                         .font(.caption).foregroundStyle(Palette.muted).moneyPrivacy(store.hide)
                 }
             }
             if pts.isEmpty {
-                Text("Нет данных за этот период").font(.subheadline).foregroundStyle(Palette.muted)
+                Text(String(localized: "Нет данных за этот период")).font(.subheadline).foregroundStyle(Palette.muted)
                     .frame(maxWidth: .infinity, minHeight: 160)
             } else {
                 Chart(pts) { p in
-                    BarMark(x: .value("Дата", p.bucket, unit: unit), y: .value("Сумма", p.sum))
-                        .foregroundStyle(by: .value("Категория", p.group))
+                    BarMark(x: .value(String(localized: "Дата"), p.bucket, unit: unit), y: .value(String(localized: "Сумма"), p.sum))
+                        .foregroundStyle(by: .value(String(localized: "Категория"), p.group))
                         .cornerRadius(4)
                 }
                 .chartForegroundStyleScale(domain: groups, range: colors)
@@ -190,20 +190,20 @@ struct AnalyticsView: View {
         let prev = Dictionary(uniqueKeysWithValues: d.byCategory(kind, in: previous).map { ($0.category.id, $0.sum) })
         let selected = cats.first { $0.category.id == selectedCategory }
         return VStack(alignment: .leading, spacing: 14) {
-            Text("По категориям").font(.headline)
+            Text(String(localized: "По категориям")).font(.headline)
             if cats.isEmpty {
-                Text("Пока пусто").font(.subheadline).foregroundStyle(Palette.muted).frame(maxWidth: .infinity, minHeight: 80)
+                Text(String(localized: "Пока пусто")).font(.subheadline).foregroundStyle(Palette.muted).frame(maxWidth: .infinity, minHeight: 80)
             } else {
                 ZStack {
                     Chart(cats) { c in
-                        SectorMark(angle: .value("Сумма", c.sum), innerRadius: .ratio(0.68), angularInset: 2)
+                        SectorMark(angle: .value(String(localized: "Сумма"), c.sum), innerRadius: .ratio(0.68), angularInset: 2)
                             .cornerRadius(5)
                             .foregroundStyle(Color(hex: c.category.colorHex))
                             .opacity(selectedCategory == nil || selectedCategory == c.category.id ? 1 : 0.3)
                     }
                     .frame(height: 220)
                     VStack(spacing: 2) {
-                        Text(selected?.category.name ?? "Всего").font(.caption).foregroundStyle(Palette.muted)
+                        Text(selected?.category.name ?? String(localized: "Всего")).font(.caption).foregroundStyle(Palette.muted)
                         Text(Money.format(selected?.sum ?? total, d.base))
                             .font(.system(.title2, design: .rounded).weight(.bold))
                             .contentTransition(.numericText())
@@ -261,7 +261,7 @@ struct AnalyticsView: View {
         return VStack(alignment: .leading, spacing: 12) {
             HStack {
                 Image(systemName: "sparkles").foregroundStyle(Palette.violet)
-                Text("Прогноз на конец месяца").font(.headline)
+                Text(String(localized: "Прогноз на конец месяца")).font(.headline)
             }
             Text(Money.format(f.total, d.base))
                 .font(.system(size: 34, weight: .bold, design: .rounded))
@@ -270,13 +270,13 @@ struct AnalyticsView: View {
             VStack(alignment: .leading, spacing: 6) {
                 if let u = f.usual {
                     let diff = f.total - u
-                    line("Обычно в месяц", Money.format(u, d.base))
-                    line(diff > 0 ? "Больше обычного на" : "Меньше обычного на", Money.format(abs(diff), d.base), tint: diff > 0 ? Palette.coral : Palette.income)
+                    line(String(localized: "Обычно в месяц"), Money.format(u, d.base))
+                    line(diff > 0 ? String(localized: "Больше обычного на") : String(localized: "Меньше обычного на"), Money.format(abs(diff), d.base), tint: diff > 0 ? Palette.coral : Palette.income)
                 }
-                if f.upcoming > 0 { line("Включая будущие платежи", Money.format(f.upcoming, d.base)) }
-                if let b = budget { line(over ? "Выше бюджета на" : "Запас до бюджета", Money.format(abs(b - f.total), d.base), tint: over ? Palette.coral : Palette.income) }
+                if f.upcoming > 0 { line(String(localized: "Включая будущие платежи"), Money.format(f.upcoming, d.base)) }
+                if let b = budget { line(over ? String(localized: "Выше бюджета на") : String(localized: "Запас до бюджета"), Money.format(abs(b - f.total), d.base), tint: over ? Palette.coral : Palette.income) }
             }
-            Text("Это оценка, а не обещание: уже потраченное + средний темп последних 7 дней на оставшиеся дни + запланированные платежи. Разовые крупные покупки её искажают.")
+            Text(String(localized: "Это оценка, а не обещание: уже потраченное + средний темп последних 7 дней на оставшиеся дни + запланированные платежи. Разовые крупные покупки её искажают."))
                 .font(.caption).foregroundStyle(Palette.faint)
         }
         .card()
@@ -303,7 +303,7 @@ struct AnalyticsView: View {
             }
             .frame(width: 70, height: 70)
             VStack(alignment: .leading, spacing: 4) {
-                Text("Финансовое здоровье: \(s.title.lowercased())").font(.headline)
+                Text(String(localized: "Финансовое здоровье: \(s.title.lowercased())")).font(.headline)
                 Text(s.tip).font(.subheadline).foregroundStyle(Palette.muted)
             }
         }
@@ -321,7 +321,7 @@ struct AnalyticsView: View {
         return Group {
             if !grouped.isEmpty {
                 VStack(alignment: .leading, spacing: 12) {
-                    Text("Где тратите больше всего").font(.headline)
+                    Text(String(localized: "Где тратите больше всего")).font(.headline)
                     ForEach(Array(grouped)) { m in
                         HStack {
                             Image(systemName: "mappin.circle.fill").foregroundStyle(Palette.blue)

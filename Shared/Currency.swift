@@ -2,7 +2,7 @@ import Foundation
 
 enum Currencies {
     static func name(_ code: String) -> String {
-        Locale(identifier: "ru_RU").localizedString(forCurrencyCode: code)?.capitalizedFirst ?? code
+        AppLocale.locale.localizedString(forCurrencyCode: code)?.capitalizedFirst ?? code
     }
 
     /// Все валюты, для которых есть курс.
@@ -28,15 +28,26 @@ enum FXService {
     }
 
     static func fetch() async throws -> FXRates {
-        let url = URL(string: "https://api.frankfurter.app/latest?from=EUR")!
-        var req = URLRequest(url: url)
+        // ЕЦБ — основной источник; гривну, тенге и другие валюты вне ЕЦБ берём из open.er-api.com.
+        async let ecb = load("https://api.frankfurter.app/latest?from=EUR")
+        async let extra = load("https://open.er-api.com/v6/latest/EUR")
+        let primary = try? await ecb
+        let secondary = try? await extra
+        guard primary != nil || secondary != nil else { throw URLError(.cannotConnectToHost) }
+        var rates = FXRates.fallback
+        for (k, v) in secondary ?? [:] where v > 0 { rates[k] = v }
+        for (k, v) in primary ?? [:] where v > 0 { rates[k] = v }
+        rates["EUR"] = 1
+        // Только валюты, которые знает приложение.
+        rates = rates.filter { FXRates.fallback[$0.key] != nil }
+        return FXRates(rates: rates, updatedAt: Date())
+    }
+
+    private static func load(_ s: String) async throws -> [String: Double] {
+        var req = URLRequest(url: URL(string: s)!)
         req.timeoutInterval = 15
         let (data, response) = try await URLSession.shared.data(for: req)
         guard (response as? HTTPURLResponse)?.statusCode == 200 else { throw URLError(.badServerResponse) }
-        let r = try JSONDecoder().decode(Response.self, from: data)
-        var rates = FXRates.fallback
-        for (k, v) in r.rates { rates[k] = v }
-        rates["EUR"] = 1
-        return FXRates(rates: rates, updatedAt: Date())
+        return try JSONDecoder().decode(Response.self, from: data).rates
     }
 }

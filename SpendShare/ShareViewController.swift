@@ -88,7 +88,7 @@ final class ShareModel {
         let merchant = r.merchant ?? ""
         let cur = r.currency ?? data.defaultAccount?.currency ?? data.base
         let cat = data.rule(for: merchant)?.categoryID ?? data.matchCategory(merchant)?.id
-        items = [ShareItem(amount: total, currency: cur, title: merchant.isEmpty ? "Покупка" : merchant, merchant: merchant, categoryID: cat, date: r.date ?? Date())]
+        items = [ShareItem(amount: total, currency: cur, title: merchant.isEmpty ? String(localized: "Покупка") : merchant, merchant: merchant, categoryID: cat, date: r.date ?? Date())]
     }
 
     private func parsePhrase(_ text: String) {
@@ -96,7 +96,7 @@ final class ShareModel {
         guard !parsed.isEmpty else { failed = true; return }
         items = parsed.map { p in
             ShareItem(amount: p.amount, currency: p.currency ?? data.defaultAccount?.currency ?? data.base,
-                      title: p.text.isEmpty ? "Трата" : p.text.capitalizedFirst, merchant: "", categoryID: data.matchCategory(p.text)?.id, date: Date())
+                      title: p.text.isEmpty ? String(localized: "Трата") : p.text.capitalizedFirst, merchant: "", categoryID: data.matchCategory(p.text)?.id, date: Date())
         }
     }
 
@@ -130,29 +130,29 @@ struct ShareView: View {
                             .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
                     }
                     if model.loading {
-                        ProgressView("Читаю…").padding(.top, 30)
+                        ProgressView(String(localized: "Читаю…")).padding(.top, 30)
                     } else if model.failed {
                         VStack(spacing: 10) {
                             Image(systemName: "questionmark.circle").font(.system(size: 40)).foregroundStyle(Palette.amber)
-                            Text("Не нашёл сумму").font(.headline)
-                            Text("Откройте Spend и введите трату вручную.").font(.subheadline).foregroundStyle(Palette.muted)
+                            Text(String(localized: "Не нашёл сумму")).font(.headline)
+                            Text(String(localized: "Откройте Spend и введите трату вручную.")).font(.subheadline).foregroundStyle(Palette.muted)
                         }
                         .padding(.top, 20)
                     } else {
                         ForEach($model.items) { $it in row($it) }
                     }
-                    Label("Распознавание прошло на iPhone — ничего не отправлялось.", systemImage: "lock.fill")
+                    Label(String(localized: "Распознавание прошло на iPhone — ничего не отправлялось."), systemImage: "lock.fill")
                         .font(.caption).foregroundStyle(Palette.faint)
                 }
                 .padding(20)
             }
             .background(Palette.bg)
-            .navigationTitle("Записать в Spend")
+            .navigationTitle(String(localized: "Записать в Spend"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Отмена") { model.cancel() } }
+                ToolbarItem(placement: .cancellationAction) { Button(String(localized: "Отмена")) { model.cancel() } }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Записать") { model.save() }.bold().disabled(model.items.isEmpty)
+                    Button(String(localized: "Записать")) { model.save() }.bold().disabled(model.items.isEmpty)
                 }
             }
         }
@@ -165,13 +165,13 @@ struct ShareView: View {
                 .font(.system(size: 18, weight: .semibold)).foregroundStyle(Color(hex: c?.colorHex ?? 0x6B7280))
                 .frame(width: 44, height: 44).background(Circle().fill(Color(hex: c?.colorHex ?? 0x6B7280).opacity(0.18)))
             VStack(alignment: .leading, spacing: 2) {
-                TextField("Название", text: it.title).font(.body.weight(.semibold))
+                TextField(String(localized: "Название"), text: it.title).font(.body.weight(.semibold))
                 Menu {
                     ForEach(model.data.topCategories(.expense)) { cat in
                         Button { it.wrappedValue.categoryID = cat.id } label: { Label(cat.name, systemImage: cat.symbol) }
                     }
                 } label: {
-                    Text(c?.name ?? "Выбрать категорию").font(.caption).foregroundStyle(Palette.accent)
+                    Text(c?.name ?? String(localized: "Выбрать категорию")).font(.caption).foregroundStyle(Palette.accent)
                 }
             }
             Spacer()

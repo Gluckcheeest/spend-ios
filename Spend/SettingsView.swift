@@ -25,89 +25,89 @@ struct SettingsView: View {
             }
 
             Section {
-                TextField("Ваше имя", text: Binding(get: { s.userName }, set: { v in store.updateSettings { $0.userName = v } }))
+                TextField(String(localized: "Ваше имя"), text: Binding(get: { s.userName }, set: { v in store.updateSettings { $0.userName = v } }))
                 HStack {
-                    Text("Мой час работы")
+                    Text(String(localized: "Мой час работы"))
                     Spacer()
-                    AmountField(placeholder: "не задан", value: Binding(get: { s.hourlyRate }, set: { v in store.updateSettings { $0.hourlyRate = v } }), currency: d.base)
+                    AmountField(placeholder: String(localized: "не задан"), value: Binding(get: { s.hourlyRate }, set: { v in store.updateSettings { $0.hourlyRate = v } }), currency: d.base)
                         .multilineTextAlignment(.trailing)
                         .frame(maxWidth: 140)
                 }
-            } header: { Text("Профиль") } footer: {
-                Text("Зная, сколько стоит ваш час, Spend покажет цену покупок и целей в часах работы: «кроссовки = 9 ч».")
+            } header: { Text(String(localized: "Профиль")) } footer: {
+                Text(String(localized: "Зная, сколько стоит ваш час, Spend покажет цену покупок и целей в часах работы: «кроссовки = 9 ч»."))
             }
             .listRowBackground(Palette.card)
 
             Section {
                 NavigationLink(value: HubPage.currency) {
-                    row("eurosign.circle.fill", Palette.accent, "Основная валюта", value: "\(Currencies.flag(s.baseCurrency)) \(s.baseCurrency)")
+                    row("eurosign.circle.fill", Palette.accent, String(localized: "Основная валюта"), value: "\(Currencies.flag(s.baseCurrency)) \(s.baseCurrency)")
                 }
                 NavigationLink(value: HubPage.budgets) {
-                    row("chart.pie.fill", Color(hex: 0x4ADE80), "Бюджет на месяц", value: d.budget.map { Money.format($0, d.base) } ?? "не задан")
+                    row("chart.pie.fill", Color(hex: 0x4ADE80), String(localized: "Бюджет на месяц"), value: d.budget.map { Money.format($0, d.base) } ?? String(localized: "не задан"))
                 }
-                NavigationLink(value: HubPage.categories) { row("folder.fill", Color(hex: 0x38BDF8), "Категории") }
-                NavigationLink(value: HubPage.accounts) { row("building.columns.fill", Color(hex: 0x60A5FA), "Счета") }
-            } header: { Text("Основное") }
+                NavigationLink(value: HubPage.categories) { row("folder.fill", Color(hex: 0x38BDF8), String(localized: "Категории")) }
+                NavigationLink(value: HubPage.accounts) { row("building.columns.fill", Color(hex: 0x60A5FA), String(localized: "Счета")) }
+            } header: { Text(String(localized: "Основное")) }
             .listRowBackground(Palette.card)
 
             Section {
                 Picker(selection: Binding(get: { s.heroStyle }, set: { v in store.updateSettings { $0.heroStyle = v } })) {
                     ForEach(HeroStyle.allCases) { h in Text(h.title).tag(h) }
-                } label: { row("circle.dashed", Palette.violet, "Главный экран") }
+                } label: { row("circle.dashed", Palette.violet, String(localized: "Главный экран")) }
                 Toggle(isOn: Binding(get: { s.hideAmounts }, set: { v in store.updateSettings { $0.hideAmounts = v } })) {
-                    row("eye.slash.fill", Palette.muted, "Скрывать суммы")
+                    row("eye.slash.fill", Palette.muted, String(localized: "Скрывать суммы"))
                 }
                 AppIconPicker()
-            } header: { Text("Вид") } footer: {
-                Text("Суммы можно быстро скрыть и долгим нажатием на главную цифру — удобно в метро.")
+            } header: { Text(String(localized: "Вид")) } footer: {
+                Text(String(localized: "Суммы можно быстро скрыть и долгим нажатием на главную цифру — удобно в метро."))
             }
             .listRowBackground(Palette.card)
 
             Section {
                 Toggle(isOn: Binding(get: { s.lockWithFaceID }, set: { v in toggleLock(v) })) {
-                    row("faceid", Palette.blue, "Вход по Face ID")
+                    row("faceid", Palette.blue, String(localized: "Вход по Face ID"))
                 }
                 Toggle(isOn: Binding(get: { s.dailyReminder }, set: { v in toggleReminder(v) })) {
-                    row("bell.badge.fill", Palette.coral, "Напоминание в 21:00")
+                    row("bell.badge.fill", Palette.coral, String(localized: "Напоминание в 21:00"))
                 }
                 Toggle(isOn: Binding(get: { s.paymentReminders }, set: { v in togglePayments(v) })) {
-                    row("calendar.badge.clock", Color(hex: 0x818CF8), "Напоминать о платежах")
+                    row("calendar.badge.clock", Color(hex: 0x818CF8), String(localized: "Напоминать о платежах"))
                 }
                 Toggle(isOn: Binding(get: { s.spotlight }, set: { v in
                     store.updateSettings { $0.spotlight = v }
                     SpotlightIndex.reindex(store.data)
                 })) {
-                    row("magnifyingglass", Palette.muted, "Траты в поиске iPhone")
+                    row("magnifyingglass", Palette.muted, String(localized: "Траты в поиске iPhone"))
                 }
-            } header: { Text("Безопасность и напоминания") } footer: {
-                Text("Напомним записать траты, только если за день ничего не добавлено, и накануне регулярных платежей. В поиск iPhone попадают название, место и дата — без сумм.")
+            } header: { Text(String(localized: "Безопасность и напоминания")) } footer: {
+                Text(String(localized: "Напомним записать траты, только если за день ничего не добавлено, и накануне регулярных платежей. В поиск iPhone попадают название, место и дата — без сумм."))
             }
             .listRowBackground(Palette.card)
 
             Section {
                 if let csvURL {
-                    ShareLink(item: csvURL) { row("tablecells.fill", Palette.accent, "Экспорт в CSV", value: "\(d.txns.count)") }
+                    ShareLink(item: csvURL) { row("tablecells.fill", Palette.accent, String(localized: "Экспорт в CSV"), value: "\(d.txns.count)") }
                 }
-                Button { importMode = .csv; importing = true } label: { row("square.and.arrow.down.fill", Palette.blue, "Импорт из CSV") }
+                Button { importMode = .csv; importing = true } label: { row("square.and.arrow.down.fill", Palette.blue, String(localized: "Импорт из CSV")) }
                 if let backupURL {
-                    ShareLink(item: backupURL) { row("externaldrive.fill", Palette.violet, "Резервная копия") }
+                    ShareLink(item: backupURL) { row("externaldrive.fill", Palette.violet, String(localized: "Резервная копия")) }
                 }
-                Button { importMode = .backup; importing = true } label: { row("arrow.counterclockwise.circle.fill", Palette.amber, "Восстановить из копии") }
-            } header: { Text("Данные") } footer: {
-                Text("Все данные хранятся только на этом iPhone и в его резервной копии iCloud. Spend не отправляет ваши траты на серверы.")
+                Button { importMode = .backup; importing = true } label: { row("arrow.counterclockwise.circle.fill", Palette.amber, String(localized: "Восстановить из копии")) }
+            } header: { Text(String(localized: "Данные")) } footer: {
+                Text(String(localized: "Все данные хранятся только на этом iPhone и в его резервной копии iCloud. Spend не отправляет ваши траты на серверы."))
             }
             .listRowBackground(Palette.card)
 
             Section {
-                NavigationLink(value: HubPage.siri) { row("waveform", Color(hex: 0xE879F9), "Siri и Команды") }
-                NavigationLink(value: HubPage.autoImport) { row("apple.logo", .white, "Apple Pay автоимпорт") }
-                NavigationLink(value: HubPage.history) { row("clock.arrow.circlepath", Palette.violet, "История изменений") }
+                NavigationLink(value: HubPage.siri) { row("waveform", Color(hex: 0xE879F9), String(localized: "Siri и Команды")) }
+                NavigationLink(value: HubPage.autoImport) { row("apple.logo", .white, String(localized: "Apple Pay автоимпорт")) }
+                NavigationLink(value: HubPage.history) { row("clock.arrow.circlepath", Palette.violet, String(localized: "История изменений")) }
             }
             .listRowBackground(Palette.card)
 
             Section {
                 Button(role: .destructive) { confirmWipe = true } label: {
-                    Label("Удалить все данные", systemImage: "trash").foregroundStyle(Palette.coral)
+                    Label(String(localized: "Удалить все данные"), systemImage: "trash").foregroundStyle(Palette.coral)
                 }
             }
             .listRowBackground(Palette.card)
@@ -116,14 +116,14 @@ struct SettingsView: View {
                 VStack(spacing: 6) {
                     Text("Spend \(Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "1.0")")
                         .font(.footnote.weight(.semibold)).foregroundStyle(Palette.muted)
-                    Text("Сделано с заботой о ваших деньгах").font(.caption).foregroundStyle(Palette.faint)
+                    Text(String(localized: "Сделано с заботой о ваших деньгах")).font(.caption).foregroundStyle(Palette.faint)
                 }
                 .frame(maxWidth: .infinity)
                 .listRowBackground(Color.clear)
             }
         }
         .scrollContentBackground(.hidden)
-        .navigationTitle("Настройки")
+        .navigationTitle(String(localized: "Настройки"))
         .navigationBarTitleDisplayMode(.inline)
         .onAppear {
             csvURL = DataTransfer.exportCSV(d)
@@ -133,17 +133,17 @@ struct SettingsView: View {
                       allowedContentTypes: importMode == .csv ? [.commaSeparatedText, .plainText, .text] : [.json]) { result in
             if importMode == .csv { importCSV(result) } else { restore(result) }
         }
-        .alert("Импорт", isPresented: Binding(get: { importMessage != nil }, set: { if !$0 { importMessage = nil } })) {
+        .alert(String(localized: "Импорт"), isPresented: Binding(get: { importMessage != nil }, set: { if !$0 { importMessage = nil } })) {
             Button("OK", role: .cancel) {}
         } message: { Text(importMessage ?? "") }
-        .confirmationDialog("Удалить все данные?", isPresented: $confirmWipe, titleVisibility: .visible) {
-            Button("Удалить всё безвозвратно", role: .destructive) {
+        .confirmationDialog(String(localized: "Удалить все данные?"), isPresented: $confirmWipe, titleVisibility: .visible) {
+            Button(String(localized: "Удалить всё безвозвратно"), role: .destructive) {
                 store.change { $0 = AppData() }
                 UNUserNotificationCenter.current().removeAllPendingNotificationRequests()
                 SpotlightIndex.removeAll()
             }
         } message: {
-            Text("Операции, счета, цели и настройки будут удалены. Сначала сохраните резервную копию.")
+            Text(String(localized: "Операции, счета, цели и настройки будут удалены. Сначала сохраните резервную копию."))
         }
         .sheet(isPresented: $showPro) { ProView() }
     }
@@ -154,7 +154,7 @@ struct SettingsView: View {
                 .frame(width: 50, height: 50).background(Circle().fill(Palette.amber))
             VStack(alignment: .leading, spacing: 2) {
                 Text("Spend Pro").font(.system(.headline, design: .rounded)).foregroundStyle(.white)
-                Text("Без лимитов, семейный доступ, все виджеты").font(.caption).foregroundStyle(Palette.muted)
+                Text(String(localized: "Без лимитов, семейный доступ, все виджеты")).font(.caption).foregroundStyle(Palette.muted)
             }
             Spacer()
             Image(systemName: "chevron.right").foregroundStyle(Palette.muted)
@@ -185,7 +185,7 @@ struct SettingsView: View {
         Task { @MainActor in
             // Включаем только после успешной проверки — чтобы не запереть себя.
             if on {
-                if await Biometrics.authenticate(reason: "Включить вход по Face ID") { store.updateSettings { $0.lockWithFaceID = true } }
+                if await Biometrics.authenticate(reason: String(localized: "Включить вход по Face ID")) { store.updateSettings { $0.lockWithFaceID = true } }
             } else {
                 store.updateSettings { $0.lockWithFaceID = false }
             }
@@ -197,7 +197,7 @@ struct SettingsView: View {
             if on {
                 let ok = (try? await UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound, .badge])) ?? false
                 store.updateSettings { $0.dailyReminder = ok }
-                if ok { Reminder.schedule(store.data) } else { importMessage = "Разрешите уведомления для Spend в Настройках iOS." }
+                if ok { Reminder.schedule(store.data) } else { importMessage = String(localized: "Разрешите уведомления для Spend в Настройках iOS.") }
             } else {
                 store.updateSettings { $0.dailyReminder = false }
                 Reminder.cancel()
@@ -219,23 +219,23 @@ struct SettingsView: View {
         defer { if access { url.stopAccessingSecurityScopedResource() } }
         guard let data = try? Data(contentsOf: url),
               let text = String(data: data, encoding: .utf8) ?? String(data: data, encoding: .windowsCP1251) ?? String(data: data, encoding: .isoLatin1) else {
-            importMessage = "Не удалось прочитать файл."
+            importMessage = String(localized: "Не удалось прочитать файл.")
             return
         }
         let parsed = DataTransfer.parse(text, into: store.data)
         let fresh = DataTransfer.dedupe(parsed.txns, against: store.data.txns)
         guard !fresh.isEmpty else {
-            importMessage = parsed.txns.isEmpty ? "Не нашёл операций. Нужны колонки с датой и суммой." : "Все операции из файла уже есть в Spend."
+            importMessage = parsed.txns.isEmpty ? String(localized: "Не нашёл операций. Нужны колонки с датой и суммой.") : String(localized: "Все операции из файла уже есть в Spend.")
             return
         }
         store.change { d in
             d.txns.append(contentsOf: fresh)
-            d.log(.added, type: "Импорт", title: "CSV: \(fresh.count) операций", symbol: "square.and.arrow.down.fill", color: 0x60A5FA)
+            d.log(.added, type: String(localized: "Импорт"), title: String(localized: "CSV: \(fresh.count) операций"), symbol: "square.and.arrow.down.fill", color: 0x60A5FA)
         }
         let dup = parsed.txns.count - fresh.count
-        importMessage = "Добавлено \(fresh.count) \(plural(fresh.count, "операция", "операции", "операций"))."
-            + (dup > 0 ? " Пропущено дубликатов: \(dup)." : "")
-            + (parsed.skipped > 0 ? " Не распознано строк: \(parsed.skipped)." : "")
+        importMessage = String(localized: "Добавлено \(fresh.count) \(plural(fresh.count, String(localized: "операция"), String(localized: "операции"), String(localized: "операций"))).")
+            + (dup > 0 ? String(localized: " Пропущено дубликатов: \(dup).") : "")
+            + (parsed.skipped > 0 ? String(localized: " Не распознано строк: \(parsed.skipped).") : "")
         csvURL = DataTransfer.exportCSV(store.data)
     }
 
@@ -244,11 +244,11 @@ struct SettingsView: View {
         let access = url.startAccessingSecurityScopedResource()
         defer { if access { url.stopAccessingSecurityScopedResource() } }
         guard let data = try? Data(contentsOf: url), let restored = DataTransfer.restore(from: data) else {
-            importMessage = "Это не резервная копия Spend."
+            importMessage = String(localized: "Это не резервная копия Spend.")
             return
         }
         store.change { $0 = restored }
-        importMessage = "Восстановлено: \(restored.txns.count) операций, \(restored.accounts.count) счетов."
+        importMessage = String(localized: "Восстановлено: \(restored.txns.count) операций, \(restored.accounts.count) счетов.")
     }
 }
 
@@ -271,7 +271,7 @@ enum Reminder {
             if hasEntries { continue }
             let content = UNMutableNotificationContent()
             content.title = "Spend"
-            content.body = ["Как прошёл день? Запишите траты — это 10 секунд.", "Не забудьте записать сегодняшние траты 💸", "Пара касаний — и день учтён."][i % 3]
+            content.body = [String(localized: "Как прошёл день? Запишите траты — это 10 секунд."), String(localized: "Не забудьте записать сегодняшние траты 💸"), String(localized: "Пара касаний — и день учтён.")][i % 3]
             content.sound = .default
             let comps = cal.dateComponents([.year, .month, .day, .hour, .minute], from: fire)
             let req = UNNotificationRequest(identifier: "\(id).\(i)", content: content, trigger: UNCalendarNotificationTrigger(dateMatching: comps, repeats: false))
@@ -291,8 +291,8 @@ enum Reminder {
                 guard let dayBefore = cal.date(byAdding: .day, value: -1, to: cal.startOfDay(for: r.nextDate)),
                       let fire = cal.date(bySettingHour: 10, minute: 0, second: 0, of: dayBefore), fire > Date() else { continue }
                 let content = UNMutableNotificationContent()
-                content.title = "Завтра: \(r.name)"
-                content.body = "Спишется \(Money.format(r.amount, r.currency))" + (r.autoRecord ? " — Spend запишет сам." : ".")
+                content.title = String(localized: "Завтра: \(r.name)")
+                content.body = String(localized: "Спишется \(Money.format(r.amount, r.currency))") + (r.autoRecord ? String(localized: " — Spend запишет сам.") : ".")
                 content.sound = .default
                 let comps = cal.dateComponents([.year, .month, .day, .hour, .minute], from: fire)
                 center.add(UNNotificationRequest(identifier: "spend.pay.\(i)", content: content,
@@ -311,12 +311,12 @@ enum Reminder {
 struct AppIconPicker: View {
     @State private var current = UIApplication.shared.alternateIconName
     private let icons: [(String?, String, String)] = [
-        (nil, "Default", "Мята"), ("AppIcon-Light", "Light", "Светлая"), ("AppIcon-Coral", "Coral", "Коралл"), ("AppIcon-Mono", "Mono", "Моно"),
+        (nil, "Default", String(localized: "Мята")), ("AppIcon-Light", "Light", String(localized: "Светлая")), ("AppIcon-Coral", "Coral", String(localized: "Коралл")), ("AppIcon-Mono", "Mono", String(localized: "Моно")),
     ]
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text("Иконка приложения")
+            Text(String(localized: "Иконка приложения"))
             HStack(spacing: 14) {
                 ForEach(icons.indices, id: \.self) { i in
                     let icon = icons[i]

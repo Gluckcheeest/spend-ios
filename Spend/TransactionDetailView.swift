@@ -13,7 +13,7 @@ struct TransactionDetailView: View {
             if let t = d.txns.first(where: { $0.id == id }) {
                 content(d, t)
             } else {
-                EmptyState(symbol: "trash", title: "Операция удалена", subtitle: "Её больше нет в списке.")
+                EmptyState(symbol: "trash", title: String(localized: "Операция удалена"), subtitle: String(localized: "Её больше нет в списке."))
             }
         }
         .navigationBarTitleDisplayMode(.inline)
@@ -25,7 +25,7 @@ struct TransactionDetailView: View {
             VStack(spacing: 18) {
                 VStack(spacing: 10) {
                     CategoryIcon(symbol: d.symbol(of: t), color: tint, size: 84, badge: t.source.isAutomatic ? t.source.symbol : nil)
-                    Text(t.kind == .transfer ? "Перевод" : (d.category(t.categoryID)?.name ?? "Без категории"))
+                    Text(t.kind == .transfer ? String(localized: "Перевод") : (d.category(t.categoryID)?.name ?? String(localized: "Без категории")))
                         .font(.headline).foregroundStyle(Palette.muted)
                     Text(Money.signed(t.amount, t.currency, kind: t.kind))
                         .font(.system(size: 44, weight: .bold, design: .rounded))
@@ -33,7 +33,7 @@ struct TransactionDetailView: View {
                         .lineLimit(1).minimumScaleFactor(0.5)
                         .moneyPrivacy(store.hide)
                     if t.currency != d.base {
-                        Text("≈ " + Money.format(d.baseAmount(t), d.base) + " по текущему курсу")
+                        Text("≈ " + Money.format(d.baseAmount(t), d.base) + String(localized: " по текущему курсу"))
                             .font(.subheadline).foregroundStyle(Palette.muted)
                     }
                     Text(DayFormat.full(t.date)).font(.subheadline).foregroundStyle(Palette.muted)
@@ -48,8 +48,8 @@ struct TransactionDetailView: View {
                 .background(RadialGradient(colors: [tint.opacity(0.25), .clear], center: .top, startRadius: 0, endRadius: 260))
 
                 VStack(spacing: 0) {
-                    if !t.merchant.isEmpty { row("mappin.circle.fill", "Где", t.merchant) }
-                    if !t.note.isEmpty { row("text.alignleft", "Заметка", t.note) }
+                    if !t.merchant.isEmpty { row("mappin.circle.fill", String(localized: "Где"), t.merchant) }
+                    if !t.note.isEmpty { row("text.alignleft", String(localized: "Заметка"), t.note) }
                     if !t.tags.isEmpty {
                         HStack(spacing: 14) {
                             Image(systemName: "tag.fill").foregroundStyle(Palette.muted).frame(width: 24)
@@ -68,12 +68,12 @@ struct TransactionDetailView: View {
                         .padding(.vertical, 12)
                         Divider().opacity(0.3)
                     }
-                    row("building.columns.fill", t.kind == .transfer ? "Откуда" : "Счёт", d.account(t.accountID)?.name ?? "—")
-                    if t.kind == .transfer { row("arrow.right.circle.fill", "Куда", d.account(t.toAccountID)?.name ?? "—") }
+                    row("building.columns.fill", t.kind == .transfer ? String(localized: "Откуда") : String(localized: "Счёт"), d.account(t.accountID)?.name ?? "—")
+                    if t.kind == .transfer { row("arrow.right.circle.fill", String(localized: "Куда"), d.account(t.toAccountID)?.name ?? "—") }
                     if let c = d.category(t.categoryID), let p = c.parentID.flatMap({ d.category($0) }) {
-                        row("folder.fill", "Группа", p.name)
+                        row("folder.fill", String(localized: "Группа"), p.name)
                     }
-                    row("plus.circle.fill", "Добавлено", DayFormat.full(t.createdAt), last: true)
+                    row("plus.circle.fill", String(localized: "Добавлено"), DayFormat.full(t.createdAt), last: true)
                 }
                 .padding(.horizontal, 16)
                 .background(RoundedRectangle(cornerRadius: 24, style: .continuous).fill(Palette.card))
@@ -83,13 +83,13 @@ struct TransactionDetailView: View {
                     Text(t.source.title).foregroundStyle(Palette.amber)
                     if t.source.isAutomatic {
                         Text("|").foregroundStyle(Palette.faint)
-                        Text("Записано автоматически").foregroundStyle(Palette.blue)
+                        Text(String(localized: "Записано автоматически")).foregroundStyle(Palette.blue)
                     }
                 }
                 .font(.subheadline.weight(.semibold))
 
                 if !t.merchant.isEmpty, t.categoryID != nil {
-                    Text("Следующие покупки в «\(t.merchant)» получат ту же категорию.")
+                    Text(String(localized: "Следующие покупки в «\(t.merchant)» получат ту же категорию."))
                         .font(.caption).foregroundStyle(Palette.muted).multilineTextAlignment(.center)
                 }
             }
@@ -99,16 +99,16 @@ struct TransactionDetailView: View {
         .toolbar {
             ToolbarItemGroup(placement: .topBarTrailing) {
                 Menu {
-                    Button { store.duplicate(t) } label: { Label("Повторить сегодня", systemImage: "plus.square.on.square") }
-                    Button { saveTemplate(t, d) } label: { Label("Сохранить как шаблон", systemImage: "bookmark") }
-                    ShareLink(item: shareText(t, d)) { Label("Поделиться", systemImage: "square.and.arrow.up") }
+                    Button { store.duplicate(t) } label: { Label(String(localized: "Повторить сегодня"), systemImage: "plus.square.on.square") }
+                    Button { saveTemplate(t, d) } label: { Label(String(localized: "Сохранить как шаблон"), systemImage: "bookmark") }
+                    ShareLink(item: shareText(t, d)) { Label(String(localized: "Поделиться"), systemImage: "square.and.arrow.up") }
                 } label: { Image(systemName: "ellipsis.circle") }
                 Button { editing = true } label: { Image(systemName: "pencil") }
                 Button(role: .destructive) { confirmDelete = true } label: { Image(systemName: "trash").foregroundStyle(Palette.coral) }
             }
         }
-        .confirmationDialog("Удалить операцию?", isPresented: $confirmDelete, titleVisibility: .visible) {
-            Button("Удалить", role: .destructive) {
+        .confirmationDialog(String(localized: "Удалить операцию?"), isPresented: $confirmDelete, titleVisibility: .visible) {
+            Button(String(localized: "Удалить"), role: .destructive) {
                 store.delete(t)
                 dismiss()
             }
@@ -136,7 +136,7 @@ struct TransactionDetailView: View {
             data.templates.append(TxnTemplate(name: d.title(of: t), kind: t.kind, amount: t.amount, currency: t.currency,
                                               categoryID: t.categoryID, accountID: t.accountID, note: t.note))
         }
-        store.show("Шаблон сохранён", symbol: "bookmark.fill")
+        store.show(String(localized: "Шаблон сохранён"), symbol: "bookmark.fill")
     }
 
     private func shareText(_ t: Txn, _ d: AppData) -> String {

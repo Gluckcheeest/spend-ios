@@ -18,15 +18,15 @@ struct OnboardingView: View {
     }
 
     private let slides: [Slide] = [
-        Slide(symbol: "bolt.fill", title: "Записывай\nза секунду",
-              text: "Калькулятор, голос, скан чека или Apple Pay — трата появится сама.",
-              color: 0x34D399, chips: ["☕️ Кофе 4,50", "🚕 Такси 25", "🛒 Продукты 82"]),
-        Slide(symbol: "chart.pie.fill", title: "Видно, сколько\nможно тратить",
-              text: "Бюджет на месяц, остаток на день, прогноз и понятная аналитика.",
-              color: 0x60A5FA, chips: ["Осталось 12 € в день", "−18% к обычному", "Тихих дней: 9"]),
-        Slide(symbol: "lock.shield.fill", title: "Всё остаётся\nна iPhone",
-              text: "Без регистрации и банковских паролей. Данные — только у вас и в вашем iCloud.",
-              color: 0xA78BFA, chips: ["Face ID", "Без аккаунта", "Экспорт в CSV"]),
+        Slide(symbol: "bolt.fill", title: String(localized: "Записывай\nза секунду"),
+              text: String(localized: "Калькулятор, голос, скан чека или Apple Pay — трата появится сама."),
+              color: 0x34D399, chips: [String(localized: "☕️ Кофе 4,50"), String(localized: "🚕 Такси 25"), String(localized: "🛒 Продукты 82")]),
+        Slide(symbol: "chart.pie.fill", title: String(localized: "Видно, сколько\nможно тратить"),
+              text: String(localized: "Бюджет на месяц, остаток на день, прогноз и понятная аналитика."),
+              color: 0x60A5FA, chips: [String(localized: "Осталось 12 € в день"), String(localized: "−18% к обычному"), String(localized: "Тихих дней: 9")]),
+        Slide(symbol: "lock.shield.fill", title: String(localized: "Всё остаётся\nна iPhone"),
+              text: String(localized: "Без регистрации и банковских паролей. Данные — только у вас и в вашем iCloud."),
+              color: 0xA78BFA, chips: ["Face ID", String(localized: "Без аккаунта"), String(localized: "Экспорт в CSV")]),
     ]
 
     var body: some View {
@@ -56,7 +56,7 @@ struct OnboardingView: View {
                 .animation(.spring(duration: 0.4), value: page)
                 .padding(.bottom, 22)
 
-                PrimaryButton(title: page < slides.count ? "Дальше" : "Начать", tint: tint) {
+                PrimaryButton(title: page < slides.count ? String(localized: "Дальше") : String(localized: "Начать"), tint: tint) {
                     if page < slides.count {
                         withAnimation { page += 1 }
                     } else {
@@ -106,21 +106,21 @@ struct OnboardingView: View {
     private var setup: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 22) {
-                Text("Пара настроек")
+                Text(String(localized: "Пара настроек"))
                     .font(.system(size: 34, weight: .bold, design: .rounded))
                     .padding(.top, 40)
-                Text("Всё можно поменять позже в настройках.")
+                Text(String(localized: "Всё можно поменять позже в настройках."))
                     .foregroundStyle(Palette.muted)
 
                 VStack(alignment: .leading, spacing: 8) {
-                    Text("Как к вам обращаться").font(.footnote.weight(.semibold)).foregroundStyle(Palette.muted)
-                    TextField("Имя (необязательно)", text: $name)
+                    Text(String(localized: "Как к вам обращаться")).font(.footnote.weight(.semibold)).foregroundStyle(Palette.muted)
+                    TextField(String(localized: "Имя (необязательно)"), text: $name)
                         .textInputAutocapitalization(.words)
                         .card(padding: 16, radius: 18)
                 }
 
                 VStack(alignment: .leading, spacing: 8) {
-                    Text("Основная валюта").font(.footnote.weight(.semibold)).foregroundStyle(Palette.muted)
+                    Text(String(localized: "Основная валюта")).font(.footnote.weight(.semibold)).foregroundStyle(Palette.muted)
                     Menu {
                         ForEach(DefaultData.currencies, id: \.self) { c in
                             Button("\(Currencies.flag(c)) \(c) — \(Currencies.name(c))") { currency = c }
@@ -140,11 +140,11 @@ struct OnboardingView: View {
                 }
 
                 VStack(alignment: .leading, spacing: 8) {
-                    Text("Бюджет на месяц").font(.footnote.weight(.semibold)).foregroundStyle(Palette.muted)
-                    AmountField(placeholder: "Например, 1500", value: $budget, currency: currency)
+                    Text(String(localized: "Бюджет на месяц")).font(.footnote.weight(.semibold)).foregroundStyle(Palette.muted)
+                    AmountField(placeholder: String(localized: "Например, 1500"), value: $budget, currency: currency)
                         .font(.title3.weight(.semibold))
                         .card(padding: 16, radius: 18)
-                    Text("С бюджетом на главной будет видно, сколько осталось и сколько можно тратить в день.")
+                    Text(String(localized: "С бюджетом на главной будет видно, сколько осталось и сколько можно тратить в день."))
                         .font(.footnote).foregroundStyle(Palette.muted)
                 }
             }

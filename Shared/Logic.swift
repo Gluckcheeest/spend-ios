@@ -50,12 +50,12 @@ extension AppData {
 
     func title(of t: Txn) -> String {
         if t.kind == .transfer {
-            return "\(account(t.accountID)?.name ?? "Счёт") → \(account(t.toAccountID)?.name ?? "Счёт")"
+            return String(localized: "\(account(t.accountID)?.name ?? String(localized: "Счёт")) → \(account(t.toAccountID)?.name ?? String(localized: "Счёт"))")
         }
         if !t.merchant.isEmpty { return t.merchant }
         if let c = category(t.categoryID) { return c.name }
         if !t.note.isEmpty { return t.note }
-        return "Без категории"
+        return String(localized: "Без категории")
     }
 
     func symbol(of t: Txn) -> String {
@@ -100,11 +100,11 @@ extension AppData {
     func workHours(_ amount: Double, _ code: String) -> String? {
         guard let rate = settings.hourlyRate, rate > 0 else { return nil }
         let h = convert(amount, from: code, to: base) / rate
-        if h < 1 { return "≈ \(max(1, Int((h * 60).rounded()))) мин работы" }
-        if h < 10 { return "≈ \(String(format: "%.1f", h).replacingOccurrences(of: ".", with: ",")) ч работы" }
+        if h < 1 { return String(localized: "≈ \(max(1, Int((h * 60).rounded()))) мин работы") }
+        if h < 10 { return String(localized: "≈ \(String(format: "%.1f", h).replacingOccurrences(of: ".", with: ",")) ч работы") }
         let days = h / 8
-        if days < 10 { return "≈ \(Int(h.rounded())) ч работы" }
-        return "≈ \(Int(days.rounded())) раб. \(plural(Int(days.rounded()), "день", "дня", "дней"))"
+        if days < 10 { return String(localized: "≈ \(Int(h.rounded())) ч работы") }
+        return String(localized: "≈ \(Int(days.rounded())) раб. \(plural(Int(days.rounded()), String(localized: "день"), String(localized: "дня"), String(localized: "дней")))")
     }
 
     var netWorth: Double {
@@ -124,7 +124,7 @@ extension AppData {
         var t = t
         applyRules(to: &t)
         txns.append(t)
-        log(.added, type: "Транзакция", title: title(of: t), amount: t.amount, currency: t.currency, symbol: symbol(of: t), color: color(of: t))
+        log(.added, type: String(localized: "Транзакция"), title: title(of: t), amount: t.amount, currency: t.currency, symbol: symbol(of: t), color: color(of: t))
     }
 
     mutating func update(_ t: Txn) {
@@ -135,13 +135,13 @@ extension AppData {
         if !t.merchant.isEmpty, old.categoryID != t.categoryID, let cat = t.categoryID {
             learnRule(merchant: t.merchant, categoryID: cat)
         }
-        log(.edited, type: "Транзакция", title: title(of: t), amount: t.amount, currency: t.currency, symbol: symbol(of: t), color: color(of: t))
+        log(.edited, type: String(localized: "Транзакция"), title: title(of: t), amount: t.amount, currency: t.currency, symbol: symbol(of: t), color: color(of: t))
     }
 
     mutating func deleteTxn(_ id: UUID) {
         guard let i = txns.firstIndex(where: { $0.id == id }) else { return }
         let t = txns.remove(at: i)
-        log(.deleted, type: "Транзакция", title: title(of: t), amount: t.amount, currency: t.currency, symbol: symbol(of: t), color: color(of: t))
+        log(.deleted, type: String(localized: "Транзакция"), title: title(of: t), amount: t.amount, currency: t.currency, symbol: symbol(of: t), color: color(of: t))
     }
 
     mutating func learnRule(merchant: String, categoryID: String) {
@@ -221,9 +221,9 @@ enum Period: String, CaseIterable, Identifiable, Hashable {
     var id: String { rawValue }
     var title: String {
         switch self {
-        case .week: return "Неделя"
-        case .month: return "Месяц"
-        case .year: return "Год"
+        case .week: return String(localized: "Неделя")
+        case .month: return String(localized: "Месяц")
+        case .year: return String(localized: "Год")
         }
     }
     var component: Calendar.Component {
@@ -278,7 +278,7 @@ extension AppData {
             let key = topCategory(t.categoryID)?.id ?? "__none"
             sums[key, default: 0] += baseAmount(t)
         }
-        let uncategorized = SpendCategory(id: "__none", name: "Без категории", symbol: "questionmark", colorHex: 0x6B7280)
+        let uncategorized = SpendCategory(id: "__none", name: String(localized: "Без категории"), symbol: "questionmark", colorHex: 0x6B7280)
         return sums.map { CategorySum(category: category($0.key) ?? uncategorized, sum: $0.value) }.sorted { $0.sum > $1.sum }
     }
 
@@ -332,14 +332,14 @@ extension AppData {
         if let top = topCategory(t.categoryID), let limit = settings.categoryLimits[top.id], limit > 0 {
             let now = limitSpent(top.id, in: month)
             let before = now - amount
-            if before <= limit, now > limit { return "Лимит «\(top.name)» превышен на \(Money.format(now - limit, base))" }
-            if before < limit * 0.85, now >= limit * 0.85 { return "«\(top.name)»: осталось \(Money.format(max(0, limit - now), base)) до лимита" }
+            if before <= limit, now > limit { return String(localized: "Лимит «\(top.name)» превышен на \(Money.format(now - limit, base))") }
+            if before < limit * 0.85, now >= limit * 0.85 { return String(localized: "«\(top.name)»: осталось \(Money.format(max(0, limit - now), base)) до лимита") }
         }
         if let b = budget {
             let now = spentThisMonth
             let before = now - amount
-            if before <= b, now > b { return "Бюджет месяца превышен" }
-            if before < b * 0.9, now >= b * 0.9 { return "Осталось \(Money.format(max(0, b - now), base)) до конца бюджета" }
+            if before <= b, now > b { return String(localized: "Бюджет месяца превышен") }
+            if before < b * 0.9, now >= b * 0.9 { return String(localized: "Осталось \(Money.format(max(0, b - now), base)) до конца бюджета") }
         }
         return nil
     }
@@ -453,13 +453,13 @@ extension AppData {
         if !goals.isEmpty { points += 0.5 }
         if subscriptionsMonthly > 0, earned > 0, subscriptionsMonthly / earned > 0.15 { points -= 1 }
         let v = Int(max(0, min(10, points)).rounded())
-        let title = v >= 8 ? "Отлично" : v >= 6 ? "Хорошо" : v >= 4 ? "Нормально" : "Требует внимания"
+        let title = v >= 8 ? String(localized: "Отлично") : v >= 6 ? String(localized: "Хорошо") : v >= 4 ? String(localized: "Нормально") : String(localized: "Требует внимания")
         let tip: String
-        if earned == 0 { tip = "Добавьте доход, чтобы оценка стала точной." }
-        else if budget == nil { tip = "Следующий шаг: задать бюджет на месяц." }
-        else if goals.isEmpty { tip = "Следующий шаг: создать резервный фонд." }
-        else if spent > earned { tip = "Траты больше дохода — посмотрите крупные категории." }
-        else { tip = "Так держать: вы тратите меньше, чем зарабатываете." }
+        if earned == 0 { tip = String(localized: "Добавьте доход, чтобы оценка стала точной.") }
+        else if budget == nil { tip = String(localized: "Следующий шаг: задать бюджет на месяц.") }
+        else if goals.isEmpty { tip = String(localized: "Следующий шаг: создать резервный фонд.") }
+        else if spent > earned { tip = String(localized: "Траты больше дохода — посмотрите крупные категории.") }
+        else { tip = String(localized: "Так держать: вы тратите меньше, чем зарабатываете.") }
         return Score(value: v, title: title, tip: tip)
     }
 }
@@ -468,31 +468,31 @@ extension AppData {
 
 enum Keywords {
     static let map: [(words: [String], category: String)] = [
-        (["кофе", "coffee", "латте", "капучино", "starbucks", "кофейня"], "cafe.coffee"),
-        (["бар", "пиво", "вино", "коктейль", "beer", "pub"], "cafe.bar"),
-        (["glovo", "bolt food", "доставк", "wolt", "tazz"], "cafe.delivery"),
-        (["кафе", "ресторан", "обед", "ужин", "завтрак", "пицц", "суши", "бургер", "mcdonald", "kfc", "restaurant"], "cafe"),
-        (["продукт", "магазин", "супермаркет", "lidl", "kaufland", "carrefour", "mega image", "auchan", "profi", "penny", "еда"], "food"),
-        (["такси", "uber", "bolt", "yandex"], "transport.taxi"),
-        (["бензин", "топливо", "заправк", "petrom", "omv", "mol", "rompetrol", "lukoil"], "transport.fuel"),
-        (["метро", "автобус", "трамвай", "билет", "stb", "metrorex"], "transport.public"),
-        (["парковк", "parking"], "transport.parking"),
-        (["аренд", "квартир", "rent"], "home.rent"),
-        (["свет", "газ", "вода", "коммунал", "enel", "engie", "electrica"], "home.utilities"),
+        (["кофе", "coffee", "латте", "капучино", "starbucks", "кофейня", "café", "cafe con", "latte", "espresso", "кава", "кавʼярня", "кофе", "кофе-", "капучіно"], "cafe.coffee"),
+        (["бар", "пиво", "вино", "коктейль", "beer", "pub", "bar", "cerveza", "bière", "biere", "vin ", "пиво", "сыра", "шарап"], "cafe.bar"),
+        (["glovo", "bolt food", "доставк", "wolt", "tazz", "delivery", "livraison", "entrega", "доставка", "жеткізу"], "cafe.delivery"),
+        (["кафе", "ресторан", "обед", "ужин", "завтрак", "пицц", "суши", "бургер", "mcdonald", "kfc", "restaurant", "lunch", "dinner", "breakfast", "restaurante", "comida", "déjeuner", "dejeuner", "dîner", "resto", "обід", "вечеря", "сніданок", "ресторан", "түскі ас", "кешкі ас", "мейрамхана", "pizza", "sushi", "burger"], "cafe"),
+        (["продукт", "магазин", "супермаркет", "lidl", "kaufland", "carrefour", "mega image", "auchan", "profi", "penny", "еда", "grocer", "supermarket", "groceries", "supermercado", "mercado", "épicerie", "courses", "supermarché", "продукти", "супермаркет", "азық", "дүкен", "silpo", "сільпо", "атб", "magnum"], "food"),
+        (["такси", "uber", "bolt", "yandex", "taxi", "таксі", "такси"], "transport.taxi"),
+        (["бензин", "топливо", "заправк", "petrom", "omv", "mol", "rompetrol", "lukoil", "fuel", "gas station", "petrol", "gasolina", "essence", "carburant", "пальне", "бензин", "жанармай", "wog", "okko"], "transport.fuel"),
+        (["метро", "автобус", "трамвай", "билет", "stb", "metrorex", "metro", "subway", "autobús", "bus ticket", "autobus", "métro", "tram", "квиток", "автобус", "метро", "билет"], "transport.public"),
+        (["парковк", "parking", "aparcamiento", "stationnement", "парковка", "паркінг", "тұрақ"], "transport.parking"),
+        (["аренд", "квартир", "rent", "alquiler", "loyer", "оренда", "жалдау", "аренда"], "home.rent"),
+        (["свет", "газ", "вода", "коммунал", "enel", "engie", "electrica", "electric", "water bill", "luz", "agua", "électricité", "комуналь", "світло", "коммуналдық"], "home.utilities"),
         (["netflix", "spotify", "youtube", "apple", "icloud", "подписк", "chatgpt", "claude"], "bills.subs"),
-        (["телефон", "интернет", "связь", "orange", "vodafone", "digi"], "bills.phone"),
-        (["одежд", "zara", "h&m", "обув", "кроссовк"], "shopping.clothes"),
-        (["emag", "техник", "наушник", "iphone", "ноутбук"], "shopping.tech"),
-        (["аптек", "лекарств", "catena", "dona", "sensiblu", "help net"], "health.pharmacy"),
-        (["спорт", "зал", "фитнес", "gym", "бассейн", "падел"], "health.sport"),
-        (["врач", "клиник", "стоматолог", "анализ"], "health"),
-        (["кино", "концерт", "игр", "steam", "playstation", "театр"], "fun"),
-        (["отель", "авиа", "самолёт", "самолет", "booking", "airbnb", "wizz", "ryanair"], "travel"),
-        (["курс", "книг", "учёб", "учеб", "школ"], "edu"),
-        (["подарок", "подарки", "цветы"], "gifts"),
-        (["корм", "ветеринар", "собак", "кошк", "pet"], "pets"),
-        (["комисси", "налог", "штраф"], "fees"),
-        (["зарплат", "salary", "аванс"], "in.salary"),
+        (["телефон", "интернет", "связь", "orange", "vodafone", "digi", "phone", "internet", "teléfono", "téléphone", "мобільн", "kyivstar", "київстар", "beeline", "kcell", "tele2", "activ"], "bills.phone"),
+        (["одежд", "zara", "h&m", "обув", "кроссовк", "clothes", "shoes", "ropa", "zapatos", "vêtements", "chaussures", "одяг", "взуття", "киім", "аяқ киім"], "shopping.clothes"),
+        (["emag", "техник", "наушник", "iphone", "ноутбук", "electronics", "laptop", "headphones", "rozetka", "розетка", "technodom", "sulpak"], "shopping.tech"),
+        (["аптек", "лекарств", "catena", "dona", "sensiblu", "help net", "pharmacy", "farmacia", "pharmacie", "аптека", "дәріхана", "ліки"], "health.pharmacy"),
+        (["спорт", "зал", "фитнес", "gym", "бассейн", "падел", "fitness", "gimnasio", "salle de sport", "спортзал", "фітнес"], "health.sport"),
+        (["врач", "клиник", "стоматолог", "анализ", "doctor", "dentist", "médico", "médecin", "лікар", "дантист", "дәрігер"], "health"),
+        (["кино", "концерт", "игр", "steam", "playstation", "театр", "cinema", "movie", "cine", "cinéma", "кіно", "концерт", "театр"], "fun"),
+        (["отель", "авиа", "самолёт", "самолет", "booking", "airbnb", "wizz", "ryanair", "hotel", "flight", "vuelo", "vol ", "hôtel", "готель", "квитки", "отель", "ұшақ", "қонақүй"], "travel"),
+        (["курс", "книг", "учёб", "учеб", "школ", "course", "book", "libro", "livre", "курси", "книга", "кітап", "оқу"], "edu"),
+        (["подарок", "подарки", "цветы", "gift", "regalo", "cadeau", "подарунок", "сыйлық", "квіти", "гүл"], "gifts"),
+        (["корм", "ветеринар", "собак", "кошк", "pet", "pet food", "vet", "mascota", "veterinario", "vétérinaire", "корм", "ветеринар", "мысық"], "pets"),
+        (["комисси", "налог", "штраф", "fee", "tax", "comisión", "impuesto", "frais", "impôt", "комісія", "податок", "штраф", "салық"], "fees"),
+        (["зарплат", "salary", "аванс", "salary", "paycheck", "salario", "sueldo", "salaire", "зарплата", "зарплатня", "жалақы"], "in.salary"),
     ]
 
     static func category(for text: String) -> String? {

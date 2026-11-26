@@ -3,20 +3,20 @@ import TipKit
 
 /// Подсказки показываются по одной и только пока функция не использована.
 struct HideAmountsTip: Tip {
-    var title: Text { Text("Скрыть суммы") }
-    var message: Text? { Text("Удерживайте кольцо — цифры спрячутся. Удобно в метро и при показе экрана.") }
+    var title: Text { Text(String(localized: "Скрыть суммы")) }
+    var message: Text? { Text(String(localized: "Удерживайте кольцо — цифры спрячутся. Удобно в метро и при показе экрана.")) }
     var image: Image? { Image(systemName: "eye.slash.fill") }
 }
 
 struct QuickWaysTip: Tip {
-    var title: Text { Text("Ещё способы записи") }
-    var message: Text? { Text("Удерживайте «+»: доход, перевод, скан чека или голос.") }
+    var title: Text { Text(String(localized: "Ещё способы записи")) }
+    var message: Text? { Text(String(localized: "Удерживайте «+»: доход, перевод, скан чека или голос.")) }
     var image: Image? { Image(systemName: "hand.tap.fill") }
 }
 
 struct ApplePayTip: Tip {
-    var title: Text { Text("Траты Apple Pay — сами") }
-    var message: Text? { Text("Настройте автоимпорт за минуту — и покупки картой будут записываться без вас.") }
+    var title: Text { Text(String(localized: "Траты Apple Pay — сами")) }
+    var message: Text? { Text(String(localized: "Настройте автоимпорт за минуту — и покупки картой будут записываться без вас.")) }
     var image: Image? { Image(systemName: "apple.logo") }
 }
 

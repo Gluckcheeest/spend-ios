@@ -18,7 +18,7 @@ struct CategoryPickerSheet: View {
             ScrollView {
                 if let p = parent {
                     LazyVGrid(columns: columns, spacing: 18) {
-                        cell(p, title: "Вся «\(p.name)»", selected: selection == p.id) { pick(p.id) }
+                        cell(p, title: String(localized: "Вся «\(p.name)»"), selected: selection == p.id) { pick(p.id) }
                         ForEach(d.children(of: p.id)) { c in
                             cell(c, title: c.name, selected: selection == c.id) { pick(c.id) }
                         }
@@ -38,14 +38,14 @@ struct CategoryPickerSheet: View {
                     }
                     .padding(20)
                     if selection != nil {
-                        Button("Без категории") { pick(nil) }
+                        Button(String(localized: "Без категории")) { pick(nil) }
                             .font(.subheadline.weight(.semibold))
                             .foregroundStyle(Palette.muted)
                             .padding(.bottom, 20)
                     }
                 }
             }
-            .navigationTitle(parent?.name ?? "Категория")
+            .navigationTitle(parent?.name ?? String(localized: "Категория"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
@@ -93,7 +93,7 @@ struct CategoryPickerSheet: View {
                 Image(systemName: "plus").font(.system(size: 22, weight: .semibold)).foregroundStyle(Palette.muted)
                     .frame(width: 58, height: 58)
                     .background(Circle().strokeBorder(style: StrokeStyle(lineWidth: 1.5, dash: [5])).foregroundStyle(Palette.faint))
-                Text("Новая").font(.caption.weight(.medium)).foregroundStyle(Palette.muted).frame(height: 32, alignment: .top)
+                Text(String(localized: "Новая")).font(.caption.weight(.medium)).foregroundStyle(Palette.muted).frame(height: 32, alignment: .top)
             }
         }
         .buttonStyle(PressStyle())
@@ -129,7 +129,7 @@ struct AccountPickerSheet: View {
                     }
                 }
             }
-            .navigationTitle("Куда")
+            .navigationTitle(String(localized: "Куда"))
             .navigationBarTitleDisplayMode(.inline)
         }
     }
@@ -151,19 +151,19 @@ struct NoteSheet: View {
         NavigationStack {
             Form {
                 Section {
-                    TextField("Заметка", text: $note, axis: .vertical).focused($focus)
+                    TextField(String(localized: "Заметка"), text: $note, axis: .vertical).focused($focus)
                     if !recentNotes.isEmpty { chips(recentNotes) { note = $0 } }
-                } header: { Text("Заметка") }
+                } header: { Text(String(localized: "Заметка")) }
                 Section {
-                    TextField("Магазин, кафе, сайт…", text: $merchant)
+                    TextField(String(localized: "Магазин, кафе, сайт…"), text: $merchant)
                     if !recentPlaces.isEmpty { chips(recentPlaces) { merchant = $0 } }
-                } header: { Text("Где") } footer: {
-                    Text("По названию продавца Spend запомнит категорию и подставит её в следующий раз.")
+                } header: { Text(String(localized: "Где")) } footer: {
+                    Text(String(localized: "По названию продавца Spend запомнит категорию и подставит её в следующий раз."))
                 }
             }
-            .navigationTitle("Заметка")
+            .navigationTitle(String(localized: "Заметка"))
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Готово") { dismiss() }.bold() } }
+            .toolbar { ToolbarItem(placement: .confirmationAction) { Button(String(localized: "Готово")) { dismiss() }.bold() } }
             .onAppear { focus = true }
         }
     }
@@ -195,14 +195,14 @@ struct TagsSheet: View {
             Form {
                 Section {
                     HStack {
-                        TextField("Новый тег", text: $text)
+                        TextField(String(localized: "Новый тег"), text: $text)
                             .textInputAutocapitalization(.never)
                             .onSubmit(add)
-                        Button("Добавить", action: add).disabled(text.trimmingCharacters(in: .whitespaces).isEmpty)
+                        Button(String(localized: "Добавить"), action: add).disabled(text.trimmingCharacters(in: .whitespaces).isEmpty)
                     }
                 }
                 if !all.isEmpty {
-                    Section("Теги") {
+                    Section(String(localized: "Теги")) {
                         ForEach(all, id: \.self) { t in
                             Button {
                                 if tags.contains(t) { tags.removeAll { $0 == t } } else { tags.append(t) }
@@ -217,9 +217,9 @@ struct TagsSheet: View {
                     }
                 }
             }
-            .navigationTitle("Теги")
+            .navigationTitle(String(localized: "Теги"))
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Готово") { dismiss() }.bold() } }
+            .toolbar { ToolbarItem(placement: .confirmationAction) { Button(String(localized: "Готово")) { dismiss() }.bold() } }
         }
     }
 
@@ -241,21 +241,21 @@ struct DateSheet: View {
         NavigationStack {
             VStack(spacing: 16) {
                 HStack(spacing: 10) {
-                    quick("Сегодня", 0)
-                    quick("Вчера", -1)
-                    quick("Позавчера", -2)
+                    quick(String(localized: "Сегодня"), 0)
+                    quick(String(localized: "Вчера"), -1)
+                    quick(String(localized: "Позавчера"), -2)
                 }
-                DatePicker("Дата", selection: $date, in: ...Date().addingTimeInterval(365 * 86_400), displayedComponents: [.date])
+                DatePicker(String(localized: "Дата"), selection: $date, in: ...Date().addingTimeInterval(365 * 86_400), displayedComponents: [.date])
                     .datePickerStyle(.graphical)
                     .tint(Palette.accent)
-                DatePicker("Время", selection: $date, displayedComponents: [.hourAndMinute])
+                DatePicker(String(localized: "Время"), selection: $date, displayedComponents: [.hourAndMinute])
                     .padding(.horizontal, 4)
                 Spacer()
             }
             .padding(20)
-            .navigationTitle("Дата")
+            .navigationTitle(String(localized: "Дата"))
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Готово") { dismiss() }.bold() } }
+            .toolbar { ToolbarItem(placement: .confirmationAction) { Button(String(localized: "Готово")) { dismiss() }.bold() } }
         }
     }
 

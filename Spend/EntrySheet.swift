@@ -59,7 +59,7 @@ struct EntrySheet: View {
                 accountPicker(d)
                 optionsStrip(d)
                 keypad(d)
-                SwipeToConfirm(title: isEditing ? "Сдвиньте, чтобы сохранить" : "Сдвиньте, чтобы записать",
+                SwipeToConfirm(title: isEditing ? String(localized: "Сдвиньте, чтобы сохранить") : String(localized: "Сдвиньте, чтобы записать"),
                                tint: tint, enabled: canSave) { save() }
                     .id(canSave)
             }
@@ -119,22 +119,22 @@ struct EntrySheet: View {
         HStack {
             GlassButton(symbol: "xmark", size: 44) { dismiss() }
             Spacer()
-            Text(isEditing ? "Изменить" : kind.title)
+            Text(isEditing ? String(localized: "Изменить") : kind.title)
                 .font(.system(.headline, design: .rounded))
                 .foregroundStyle(.white.opacity(0.8))
             Spacer()
             Menu {
                 if value > 0 {
-                    Button { saveTemplate() } label: { Label("Сохранить как шаблон", systemImage: "bookmark") }
+                    Button { saveTemplate() } label: { Label(String(localized: "Сохранить как шаблон"), systemImage: "bookmark") }
                 }
                 if !store.data.templates.isEmpty {
-                    Section("Шаблоны") {
+                    Section(String(localized: "Шаблоны")) {
                         ForEach(store.data.templates) { tpl in
                             Button { apply(tpl) } label: { Label("\(tpl.name) · \(Money.short(tpl.amount, tpl.currency))", systemImage: store.data.category(tpl.categoryID)?.symbol ?? "bookmark") }
                         }
                     }
                 }
-                Button { sheet = .date } label: { Label("Дата и время", systemImage: "calendar") }
+                Button { sheet = .date } label: { Label(String(localized: "Дата и время"), systemImage: "calendar") }
             } label: {
                 Image(systemName: "ellipsis")
                     .font(.system(size: 17, weight: .bold))
@@ -199,7 +199,7 @@ struct EntrySheet: View {
                     .foregroundStyle(Color(hex: a?.colorHex ?? 0x94A3B8))
                     .frame(width: 30, height: 30)
                     .background(Circle().fill(Color.white.opacity(0.08)))
-                Text(kind == .transfer ? "Откуда: \(a?.name ?? "Счёт")" : (a?.name ?? "Без счёта"))
+                Text(kind == .transfer ? String(localized: "Откуда: \(a?.name ?? String(localized: "Счёт"))") : (a?.name ?? String(localized: "Без счёта")))
                     .font(.system(.subheadline, design: .rounded).weight(.semibold))
                     .foregroundStyle(.white)
                 Image(systemName: "chevron.down").font(.caption.weight(.bold)).foregroundStyle(Palette.muted)
@@ -236,7 +236,7 @@ struct EntrySheet: View {
                 }
 
                 Button { sheet = .tags } label: {
-                    Chip(title: tags.isEmpty ? "Теги" : tags.map { "#\($0)" }.joined(separator: " "), symbol: "tag", active: !tags.isEmpty, tint: Palette.blue)
+                    Chip(title: tags.isEmpty ? String(localized: "Теги") : tags.map { "#\($0)" }.joined(separator: " "), symbol: "tag", active: !tags.isEmpty, tint: Palette.blue)
                 }
 
                 Button { sheet = .date } label: {
@@ -253,7 +253,7 @@ struct EntrySheet: View {
     private var noteTitle: String {
         if !merchant.isEmpty { return merchant }
         if !note.isEmpty { return note }
-        return "Заметка"
+        return String(localized: "Заметка")
     }
 
     private func setKind(_ k: TxKind) {
@@ -302,7 +302,7 @@ struct EntrySheet: View {
             Button { sheet = .toAccount } label: {
                 VStack(spacing: 4) {
                     Image(systemName: to?.kind.symbol ?? "arrow.right.circle").font(.system(size: 20, weight: .semibold))
-                    Text(to?.name ?? "Куда").font(.caption2.weight(.semibold)).lineLimit(1)
+                    Text(to?.name ?? String(localized: "Куда")).font(.caption2.weight(.semibold)).lineLimit(1)
                 }
                 .foregroundStyle(to.map { Color(hex: $0.colorHex) } ?? Palette.blue)
                 .frame(maxWidth: .infinity).frame(height: 64)
@@ -325,7 +325,7 @@ struct EntrySheet: View {
             Button { sheet = .category } label: {
                 VStack(spacing: 4) {
                     Image(systemName: "folder.badge.plus").font(.system(size: 20, weight: .semibold))
-                    Text("Категория").font(.caption2.weight(.semibold))
+                    Text(String(localized: "Категория")).font(.caption2.weight(.semibold))
                 }
                 .foregroundStyle(Palette.blue)
                 .frame(maxWidth: .infinity).frame(height: 64)
@@ -389,7 +389,7 @@ struct EntrySheet: View {
         store.save(t, isNew: !isEditing)
         withAnimation(.spring(duration: 0.35)) { saved = true }
         let name = d.category(cat)?.name ?? kind.title
-        store.show(isEditing ? "Сохранено" : "Записано · \(name) · \(Money.format(value, currency))")
+        store.show(isEditing ? String(localized: "Сохранено") : String(localized: "Записано · \(name) · \(Money.format(value, currency))"))
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.55) { dismiss() }
     }
 
@@ -400,7 +400,7 @@ struct EntrySheet: View {
             data.templates.append(TxnTemplate(name: merchant.isEmpty ? name : merchant, kind: kind, amount: value, currency: currency,
                                               categoryID: categoryID, accountID: accountID, note: note))
         }
-        store.show("Шаблон сохранён", symbol: "bookmark.fill")
+        store.show(String(localized: "Шаблон сохранён"), symbol: "bookmark.fill")
     }
 
     private func apply(_ tpl: TxnTemplate) {

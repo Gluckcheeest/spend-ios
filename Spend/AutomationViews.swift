@@ -11,11 +11,11 @@ struct AutoImportView: View {
     private var lastImport: Date? { UserDefaults(suiteName: SharedStore.appGroup)?.object(forKey: "lastWalletImport") as? Date }
 
     private let steps: [(String, String, String)] = [
-        ("apps.iphone", "Откройте «Команды»", "Вкладка «Автоматизация» → кнопка «+» → «Создать автоматизацию для себя»."),
-        ("wallet.pass.fill", "Выберите «Wallet»", "Отметьте свои карты и «При касании». Включите «Запускать сразу» и выключите «Уведомлять»."),
-        ("plus.square.on.square", "Добавьте действие Spend", "«Новая пустая автоматизация» → «Добавить действие» → найдите «Wallet Import» от Spend."),
-        ("link", "Свяжите поля", "Нажмите «Сумма» → «Входные данные» → «Сумма». Так же: «Продавец» → «Продавец», «Карта» → «Карта»."),
-        ("checkmark.seal.fill", "Готово", "Оплатите что-нибудь телефоном или часами — трата появится в Spend за секунду, с категорией по правилам."),
+        ("apps.iphone", String(localized: "Откройте «Команды»"), String(localized: "Вкладка «Автоматизация» → кнопка «+» → «Создать автоматизацию для себя».")),
+        ("wallet.pass.fill", String(localized: "Выберите «Wallet»"), String(localized: "Отметьте свои карты и «При касании». Включите «Запускать сразу» и выключите «Уведомлять».")),
+        ("plus.square.on.square", String(localized: "Добавьте действие Spend"), String(localized: "«Новая пустая автоматизация» → «Добавить действие» → найдите «Wallet Import» от Spend.")),
+        ("link", String(localized: "Свяжите поля"), String(localized: "Нажмите «Сумма» → «Входные данные» → «Сумма». Так же: «Продавец» → «Продавец», «Карта» → «Карта».")),
+        ("checkmark.seal.fill", String(localized: "Готово"), String(localized: "Оплатите что-нибудь телефоном или часами — трата появится в Spend за секунду, с категорией по правилам.")),
     ]
 
     var body: some View {
@@ -26,11 +26,11 @@ struct AutoImportView: View {
                 hero
                 status(d, count: month.count)
                 VStack(alignment: .leading, spacing: 14) {
-                    Text("Настройка за 1 минуту").font(.headline)
+                    Text(String(localized: "Настройка за 1 минуту")).font(.headline)
                     ForEach(steps.indices, id: \.self) { i in
                         Button { withAnimation(.snappy) { step = i } } label: { stepRow(i) }.buttonStyle(.plain)
                     }
-                    PrimaryButton(title: "Открыть «Команды»") {
+                    PrimaryButton(title: String(localized: "Открыть «Команды»")) {
                         if let url = URL(string: "shortcuts://") { openURL(url) }
                     }
                 }
@@ -38,15 +38,15 @@ struct AutoImportView: View {
                 cards(d)
                 sources
                 VStack(alignment: .leading, spacing: 8) {
-                    Label("Почему так", systemImage: "info.circle").font(.subheadline.weight(.semibold))
-                    Text("Apple не даёт приложениям читать покупки напрямую. Автоматизация «Команд» — официальный способ: iOS сама передаёт в Spend сумму, место и карту в момент оплаты. Данные остаются на телефоне.")
+                    Label(String(localized: "Почему так"), systemImage: "info.circle").font(.subheadline.weight(.semibold))
+                    Text(String(localized: "Apple не даёт приложениям читать покупки напрямую. Автоматизация «Команд» — официальный способ: iOS сама передаёт в Spend сумму, место и карту в момент оплаты. Данные остаются на телефоне."))
                         .font(.caption).foregroundStyle(Palette.muted)
                 }
                 .card()
             }
             .padding(.horizontal, 16).padding(.bottom, 30)
         }
-        .navigationTitle("Автоимпорт")
+        .navigationTitle(String(localized: "Автоимпорт"))
         .navigationBarTitleDisplayMode(.inline)
     }
 
@@ -54,7 +54,7 @@ struct AutoImportView: View {
         HStack(spacing: 0) {
             node("apple.logo", "Apple Pay", .white)
             arrow
-            node("square.stack.3d.up.fill", "Команды", Color(hex: 0xE879F9))
+            node("square.stack.3d.up.fill", String(localized: "Команды"), Color(hex: 0xE879F9))
             arrow
             node("circle.dashed.inset.filled", "Spend", Palette.accent)
         }
@@ -85,8 +85,8 @@ struct AutoImportView: View {
             Circle().fill(lastImport == nil ? Palette.faint : Palette.accent).frame(width: 12, height: 12)
                 .shadow(color: lastImport == nil ? .clear : Palette.accent, radius: 6)
             VStack(alignment: .leading, spacing: 2) {
-                Text(lastImport == nil ? "Ещё не настроено" : "Работает").font(.headline)
-                Text(lastImport.map { "Последняя покупка: \(DayFormat.relative($0)) · в этом месяце \(count)" } ?? "Пока не пришло ни одной покупки")
+                Text(lastImport == nil ? String(localized: "Ещё не настроено") : String(localized: "Работает")).font(.headline)
+                Text(lastImport.map { String(localized: "Последняя покупка: \(DayFormat.relative($0)) · в этом месяце \(count)") } ?? String(localized: "Пока не пришло ни одной покупки"))
                     .font(.caption).foregroundStyle(Palette.muted)
             }
             Spacer()
@@ -120,23 +120,23 @@ struct AutoImportView: View {
 
     private func cards(_ d: AppData) -> some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("Карты и счета").font(.headline)
-            Text("Укажите, как карта называется в Wallet, — покупки попадут на нужный счёт. Без этого — на основной счёт.")
+            Text(String(localized: "Карты и счета")).font(.headline)
+            Text(String(localized: "Укажите, как карта называется в Wallet, — покупки попадут на нужный счёт. Без этого — на основной счёт."))
                 .font(.caption).foregroundStyle(Palette.muted)
             ForEach(d.visibleAccounts.filter { $0.kind == .card || $0.kind == .bank }) { a in
                 HStack {
                     Image(systemName: a.kind.symbol).foregroundStyle(Color(hex: a.colorHex))
                     Text(a.name)
                     Spacer()
-                    Text(a.walletCardName.isEmpty ? "не связана" : "«\(a.walletCardName)»")
+                    Text(a.walletCardName.isEmpty ? String(localized: "не связана") : "«\(a.walletCardName)»")
                         .font(.caption).foregroundStyle(a.walletCardName.isEmpty ? Palette.faint : Palette.accent)
                 }
             }
             NavigationLink(value: HubPage.accounts) {
-                Label("Настроить счета", systemImage: "building.columns").font(.subheadline.weight(.semibold)).foregroundStyle(Palette.accent)
+                Label(String(localized: "Настроить счета"), systemImage: "building.columns").font(.subheadline.weight(.semibold)).foregroundStyle(Palette.accent)
             }
             NavigationLink(value: HubPage.rules) {
-                Label("Правила категорий (\(d.rules.count))", systemImage: "wand.and.stars").font(.subheadline.weight(.semibold)).foregroundStyle(Palette.accent)
+                Label(String(localized: "Правила категорий (\(d.rules.count))"), systemImage: "wand.and.stars").font(.subheadline.weight(.semibold)).foregroundStyle(Palette.accent)
             }
         }
         .card()
@@ -144,7 +144,7 @@ struct AutoImportView: View {
 
     private var sources: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("Все способы записи").font(.headline)
+            Text(String(localized: "Все способы записи")).font(.headline)
             ForEach([TxSource.applePay, .widget, .siri, .text, .scan, .importCSV, .recurring], id: \.self) { s in
                 HStack(spacing: 12) {
                     Image(systemName: s.symbol).font(.system(size: 14, weight: .semibold)).foregroundStyle(Palette.amber)
@@ -164,13 +164,13 @@ struct AutoImportView: View {
 
 struct SiriView: View {
     private let items: [(String, String, String)] = [
-        ("plus.circle.fill", "Добавить трату", "«Привет, Siri, добавь трату в Spend» — спросит сумму и категорию."),
-        ("text.bubble.fill", "Запись фразой", "«Запиши фразой в Spend» → «кофе 4,50 и такси 12»."),
-        ("chart.bar.fill", "Сколько потрачено", "«Сколько я потратил в Spend» — сегодня и за месяц."),
-        ("chart.pie.fill", "Сколько осталось", "«Сколько осталось в Spend» — остаток бюджета и сумма на день."),
-        ("folder.fill", "Траты по категории", "Есть в «Командах»: удобно для своих сценариев и виджетов."),
-        ("doc.viewfinder", "Скан чека", "«Скан чека в Spend» — сразу открывает камеру."),
-        ("apple.logo", "Wallet Import", "Для автоматизации Apple Pay — см. «Автоимпорт»."),
+        ("plus.circle.fill", String(localized: "Добавить трату"), String(localized: "«Привет, Siri, добавь трату в Spend» — спросит сумму и категорию.")),
+        ("text.bubble.fill", String(localized: "Запись фразой"), String(localized: "«Запиши фразой в Spend» → «кофе 4,50 и такси 12».")),
+        ("chart.bar.fill", String(localized: "Сколько потрачено"), String(localized: "«Сколько я потратил в Spend» — сегодня и за месяц.")),
+        ("chart.pie.fill", String(localized: "Сколько осталось"), String(localized: "«Сколько осталось в Spend» — остаток бюджета и сумма на день.")),
+        ("folder.fill", String(localized: "Траты по категории"), String(localized: "Есть в «Командах»: удобно для своих сценариев и виджетов.")),
+        ("doc.viewfinder", String(localized: "Скан чека"), String(localized: "«Скан чека в Spend» — сразу открывает камеру.")),
+        ("apple.logo", "Wallet Import", String(localized: "Для автоматизации Apple Pay — см. «Автоимпорт».")),
     ]
 
     var body: some View {
@@ -178,8 +178,8 @@ struct SiriView: View {
             VStack(alignment: .leading, spacing: 18) {
                 VStack(alignment: .leading, spacing: 12) {
                     Image(systemName: "waveform").font(.system(size: 34, weight: .semibold)).foregroundStyle(Color(hex: 0xE879F9))
-                    Text("Говорите — Spend запишет").font(.system(.title2, design: .rounded).weight(.bold))
-                    Text("Команды работают сразу, без настройки: с Siri, в приложении «Команды», на кнопке действия и через «Коснуться задней панели».")
+                    Text(String(localized: "Говорите — Spend запишет")).font(.system(.title2, design: .rounded).weight(.bold))
+                    Text(String(localized: "Команды работают сразу, без настройки: с Siri, в приложении «Команды», на кнопке действия и через «Коснуться задней панели»."))
                         .font(.subheadline).foregroundStyle(Palette.muted)
                 }
                 .card()
@@ -199,8 +199,8 @@ struct SiriView: View {
                 .card()
 
                 VStack(alignment: .leading, spacing: 10) {
-                    Label("Кнопка действия", systemImage: "button.horizontal.top.press.fill").font(.headline)
-                    Text("Настройки → Кнопка действия → «Команда» → Spend → «Новая трата». Одно нажатие — и вы уже вводите сумму.")
+                    Label(String(localized: "Кнопка действия"), systemImage: "button.horizontal.top.press.fill").font(.headline)
+                    Text(String(localized: "Настройки → Кнопка действия → «Команда» → Spend → «Новая трата». Одно нажатие — и вы уже вводите сумму."))
                         .font(.subheadline).foregroundStyle(Palette.muted)
                 }
                 .card()
@@ -211,7 +211,7 @@ struct SiriView: View {
             }
             .padding(.horizontal, 16).padding(.bottom, 30)
         }
-        .navigationTitle("Siri и Команды")
+        .navigationTitle(String(localized: "Siri и Команды"))
         .navigationBarTitleDisplayMode(.inline)
     }
 }

@@ -21,15 +21,15 @@ struct RecurringView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 VStack(alignment: .leading, spacing: 6) {
-                    Text("Регулярные траты").font(.subheadline).foregroundStyle(Palette.muted)
+                    Text(String(localized: "Регулярные траты")).font(.subheadline).foregroundStyle(Palette.muted)
                     HStack(alignment: .firstTextBaseline, spacing: 6) {
                         Text(Money.format(monthly, d.base)).font(.system(size: 38, weight: .bold, design: .rounded)).moneyPrivacy(store.hide)
-                        Text("/ мес").foregroundStyle(Palette.muted)
+                        Text(String(localized: "/ мес")).foregroundStyle(Palette.muted)
                     }
-                    Text("≈ \(Money.format(monthly * 12, d.base)) в год").font(.subheadline).foregroundStyle(Palette.muted).moneyPrivacy(store.hide)
+                    Text(String(localized: "≈ \(Money.format(monthly * 12, d.base)) в год")).font(.subheadline).foregroundStyle(Palette.muted).moneyPrivacy(store.hide)
                     let earned = d.earned(in: d.thisMonth)
                     if earned > 0 && monthly > 0 {
-                        Text("\(Int((monthly / earned * 100).rounded()))% дохода этого месяца").font(.caption.weight(.semibold))
+                        Text(String(localized: "\(Int((monthly / earned * 100).rounded()))% дохода этого месяца")).font(.caption.weight(.semibold))
                             .foregroundStyle(monthly / earned > 0.15 ? Palette.coral : Palette.income)
                     }
                 }
@@ -39,9 +39,9 @@ struct RecurringView: View {
                 calendarStrip(d)
 
                 if active.isEmpty && paused.isEmpty {
-                    EmptyState(symbol: "arrow.triangle.2.circlepath", title: "Нет регулярных платежей",
-                               subtitle: "Добавьте подписки, аренду, связь — Spend запишет их в нужный день и учтёт в прогнозе.",
-                               button: "Добавить платёж") { editing = newItem(d) }
+                    EmptyState(symbol: "arrow.triangle.2.circlepath", title: String(localized: "Нет регулярных платежей"),
+                               subtitle: String(localized: "Добавьте подписки, аренду, связь — Spend запишет их в нужный день и учтёт в прогнозе."),
+                               button: String(localized: "Добавить платёж")) { editing = newItem(d) }
                 }
                 if !active.isEmpty {
                     VStack(alignment: .leading, spacing: 14) {
@@ -50,7 +50,7 @@ struct RecurringView: View {
                     .card()
                 }
                 if !paused.isEmpty {
-                    Text("На паузе").font(.subheadline.weight(.semibold)).foregroundStyle(Palette.muted).padding(.leading, 4)
+                    Text(String(localized: "На паузе")).font(.subheadline.weight(.semibold)).foregroundStyle(Palette.muted).padding(.leading, 4)
                     VStack(alignment: .leading, spacing: 14) {
                         ForEach(paused) { r in row(d, r).opacity(0.5) }
                     }
@@ -59,7 +59,7 @@ struct RecurringView: View {
             }
             .padding(.horizontal, 16).padding(.bottom, 30)
         }
-        .navigationTitle("Платежи")
+        .navigationTitle(String(localized: "Платежи"))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
@@ -81,7 +81,7 @@ struct RecurringView: View {
         let end = cal.date(byAdding: .day, value: 14, to: today) ?? today
         let upcoming = d.upcomingPayments(until: end)
         return VStack(alignment: .leading, spacing: 10) {
-            Text("Ближайшие две недели").font(.headline)
+            Text(String(localized: "Ближайшие две недели")).font(.headline)
             ScrollView(.horizontal) {
                 HStack(spacing: 8) {
                     ForEach(0..<14, id: \.self) { i in
@@ -104,7 +104,7 @@ struct RecurringView: View {
             .scrollIndicators(.hidden)
             let sum = upcoming.filter { $0.kind == .expense }.reduce(0) { $0 + d.convert($1.amount, from: $1.currency, to: d.base) }
             if sum > 0 {
-                Text("Спишется \(Money.format(sum, d.base)) за \(upcoming.count) \(plural(upcoming.count, "платёж", "платежа", "платежей"))")
+                Text(String(localized: "Спишется \(Money.format(sum, d.base)) за \(upcoming.count) \(plural(upcoming.count, String(localized: "платёж"), String(localized: "платежа"), String(localized: "платежей")))"))
                     .font(.caption).foregroundStyle(Palette.muted).moneyPrivacy(store.hide)
             }
         }
@@ -122,7 +122,7 @@ struct RecurringView: View {
                         Text(r.name).foregroundStyle(.white)
                         if r.autoRecord { Image(systemName: "bolt.fill").font(.caption2).foregroundStyle(Palette.amber) }
                     }
-                    Text(r.isActive ? (days <= 0 ? "сегодня" : days == 1 ? "завтра" : "через \(days) \(plural(days, "день", "дня", "дней"))") + " · \(r.interval.title.lowercased())" : "на паузе")
+                    Text(r.isActive ? (days <= 0 ? String(localized: "сегодня") : days == 1 ? String(localized: "завтра") : String(localized: "через \(days) \(plural(days, String(localized: "день"), String(localized: "дня"), String(localized: "дней")))")) + " · \(r.interval.title.lowercased())" : String(localized: "на паузе"))
                         .font(.caption).foregroundStyle(days <= 2 && r.isActive ? Palette.amber : Palette.muted)
                 }
                 Spacer()
@@ -137,8 +137,8 @@ struct RecurringView: View {
         }
         .buttonStyle(.plain)
         .contextMenu {
-            Button { pay(r) } label: { Label("Записать сейчас", systemImage: "checkmark.circle") }
-            Button { toggle(r) } label: { Label(r.isActive ? "Поставить на паузу" : "Возобновить", systemImage: r.isActive ? "pause" : "play") }
+            Button { pay(r) } label: { Label(String(localized: "Записать сейчас"), systemImage: "checkmark.circle") }
+            Button { toggle(r) } label: { Label(r.isActive ? String(localized: "Поставить на паузу") : String(localized: "Возобновить"), systemImage: r.isActive ? "pause" : "play") }
         }
     }
 
@@ -151,7 +151,7 @@ struct RecurringView: View {
                 d.recurring[i].nextDate = r.interval.next(after: d.recurring[i].nextDate)
             }
         }
-        store.show("Записано: \(r.name)")
+        store.show(String(localized: "Записано: \(r.name)"))
     }
 
     private func toggle(_ r: RecurringPayment) {
@@ -181,62 +181,62 @@ struct RecurringEditor: View {
             SpendForm {
                 EditorHeader(symbol: c?.symbol ?? "arrow.triangle.2.circlepath", color: Color(hex: item.colorHex), title: item.name)
                 Section {
-                    TextField("Название (Netflix, аренда…)", text: $item.name)
-                    Picker("Тип", selection: $item.kind) {
-                        Text("Расход").tag(TxKind.expense)
-                        Text("Доход").tag(TxKind.income)
+                    TextField(String(localized: "Название (Netflix, аренда…)"), text: $item.name)
+                    Picker(String(localized: "Тип"), selection: $item.kind) {
+                        Text(String(localized: "Расход")).tag(TxKind.expense)
+                        Text(String(localized: "Доход")).tag(TxKind.income)
                     }
                     .pickerStyle(.segmented)
-                    AmountField(placeholder: "Сумма", value: $item.amount.optional, currency: item.currency)
+                    AmountField(placeholder: String(localized: "Сумма"), value: $item.amount.optional, currency: item.currency)
                     CurrencyMenu(code: $item.currency)
                 }
                 Section {
-                    Picker("Повторять", selection: $item.interval) {
+                    Picker(String(localized: "Повторять"), selection: $item.interval) {
                         ForEach(RepeatInterval.allCases) { i in Text(i.title).tag(i) }
                     }
-                    DatePicker("Следующий платёж", selection: $item.nextDate, displayedComponents: .date)
+                    DatePicker(String(localized: "Следующий платёж"), selection: $item.nextDate, displayedComponents: .date)
                     Button { picking = true } label: {
                         HStack {
-                            Text("Категория").foregroundStyle(.white)
+                            Text(String(localized: "Категория")).foregroundStyle(.white)
                             Spacer()
-                            Text(c?.name ?? "Без категории").foregroundStyle(Palette.muted)
+                            Text(c?.name ?? String(localized: "Без категории")).foregroundStyle(Palette.muted)
                         }
                     }
-                    Picker("Счёт", selection: $item.accountID) {
-                        Text("Основной").tag(UUID?.none)
+                    Picker(String(localized: "Счёт"), selection: $item.accountID) {
+                        Text(String(localized: "Основной")).tag(UUID?.none)
                         ForEach(d.accounts) { a in Text(a.name).tag(UUID?.some(a.id)) }
                     }
                 }
                 Section {
-                    Toggle("Записывать автоматически", isOn: $item.autoRecord)
-                    Toggle("Это подписка", isOn: $item.isSubscription)
-                    Toggle("Активен", isOn: $item.isActive)
+                    Toggle(String(localized: "Записывать автоматически"), isOn: $item.autoRecord)
+                    Toggle(String(localized: "Это подписка"), isOn: $item.isSubscription)
+                    Toggle(String(localized: "Активен"), isOn: $item.isActive)
                 } footer: {
-                    Text("С автозаписью трата появится сама в день платежа, когда вы откроете Spend. Без неё — только напоминание в прогнозе.")
+                    Text(String(localized: "С автозаписью трата появится сама в день платежа, когда вы откроете Spend. Без неё — только напоминание в прогнозе."))
                 }
-                Section("Цвет") { SwatchRow(hex: $item.colorHex) }
+                Section(String(localized: "Цвет")) { SwatchRow(hex: $item.colorHex) }
                 if !isNew {
-                    Section { Button("Удалить платёж", role: .destructive) { confirmDelete = true } }
+                    Section { Button(String(localized: "Удалить платёж"), role: .destructive) { confirmDelete = true } }
                 }
             }
-            .navigationTitle(isNew ? "Новый платёж" : "Платёж")
+            .navigationTitle(isNew ? String(localized: "Новый платёж") : String(localized: "Платёж"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Отмена") { dismiss() } }
+                ToolbarItem(placement: .cancellationAction) { Button(String(localized: "Отмена")) { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Готово") { save() }
+                    Button(String(localized: "Готово")) { save() }
                         .disabled(item.name.trimmingCharacters(in: .whitespaces).isEmpty || item.amount <= 0)
                 }
             }
             .sheet(isPresented: $picking) {
                 CategoryPickerSheet(kind: item.kind, selection: $item.categoryID).environment(store)
             }
-            .confirmationDialog("Удалить «\(item.name)»?", isPresented: $confirmDelete, titleVisibility: .visible) {
-                Button("Удалить", role: .destructive) {
+            .confirmationDialog(String(localized: "Удалить «\(item.name)»?"), isPresented: $confirmDelete, titleVisibility: .visible) {
+                Button(String(localized: "Удалить"), role: .destructive) {
                     let r = item
                     store.change { d in
                         d.recurring.removeAll { $0.id == r.id }
-                        d.log(.deleted, type: "Платёж", title: r.name, amount: r.amount, currency: r.currency, symbol: "arrow.triangle.2.circlepath", color: r.colorHex)
+                        d.log(.deleted, type: String(localized: "Платёж"), title: r.name, amount: r.amount, currency: r.currency, symbol: "arrow.triangle.2.circlepath", color: r.colorHex)
                     }
                     dismiss()
                 }
@@ -251,14 +251,14 @@ struct RecurringEditor: View {
         store.change { d in
             if let i = d.recurring.firstIndex(where: { $0.id == r.id }) {
                 d.recurring[i] = r
-                d.log(.edited, type: "Платёж", title: r.name, amount: r.amount, currency: r.currency, symbol: "arrow.triangle.2.circlepath", color: r.colorHex)
+                d.log(.edited, type: String(localized: "Платёж"), title: r.name, amount: r.amount, currency: r.currency, symbol: "arrow.triangle.2.circlepath", color: r.colorHex)
             } else {
                 d.recurring.append(r)
-                d.log(.added, type: "Платёж", title: r.name, amount: r.amount, currency: r.currency, symbol: "arrow.triangle.2.circlepath", color: r.colorHex)
+                d.log(.added, type: String(localized: "Платёж"), title: r.name, amount: r.amount, currency: r.currency, symbol: "arrow.triangle.2.circlepath", color: r.colorHex)
             }
             _ = d.postDueRecurring()
         }
-        store.show(isNew ? "Платёж добавлен" : "Сохранено")
+        store.show(isNew ? String(localized: "Платёж добавлен") : String(localized: "Сохранено"))
         if store.settings.paymentReminders {
             Task {
                 _ = try? await UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound, .badge])

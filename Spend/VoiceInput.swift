@@ -14,7 +14,7 @@ final class VoiceInput {
     private let engine = AVAudioEngine()
     private var request: SFSpeechAudioBufferRecognitionRequest?
     private var task: SFSpeechRecognitionTask?
-    private let recognizer = SFSpeechRecognizer(locale: Locale(identifier: Locale.current.language.languageCode?.identifier == "en" ? "en-US" : "ru-RU"))
+    private let recognizer = SFSpeechRecognizer(locale: Locale(identifier: ["en": "en-US", "es": "es-ES", "fr": "fr-FR", "uk": "uk-UA", "kk": "kk-KZ"][AppLocale.language] ?? "ru-RU"))
         ?? SFSpeechRecognizer()
 
     func toggle() {
@@ -24,10 +24,10 @@ final class VoiceInput {
     func start() async {
         error = nil
         let speech = await withCheckedContinuation { c in SFSpeechRecognizer.requestAuthorization { c.resume(returning: $0) } }
-        guard speech == .authorized else { error = "Разрешите распознавание речи в Настройках → Spend."; return }
+        guard speech == .authorized else { error = String(localized: "Разрешите распознавание речи в Настройках → Spend."); return }
         let mic = await AVAudioApplication.requestRecordPermission()
-        guard mic else { error = "Разрешите доступ к микрофону в Настройках → Spend."; return }
-        guard let recognizer, recognizer.isAvailable else { error = "Распознавание речи сейчас недоступно."; return }
+        guard mic else { error = String(localized: "Разрешите доступ к микрофону в Настройках → Spend."); return }
+        guard let recognizer, recognizer.isAvailable else { error = String(localized: "Распознавание речи сейчас недоступно."); return }
 
         do {
             let session = AVAudioSession.sharedInstance()
@@ -58,7 +58,7 @@ final class VoiceInput {
                 }
             })
         } catch {
-            self.error = "Не удалось включить микрофон."
+            self.error = String(localized: "Не удалось включить микрофон.")
             stop()
         }
     }

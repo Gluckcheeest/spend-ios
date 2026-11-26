@@ -35,7 +35,7 @@ struct ScanView: View {
                                         RoundedRectangle(cornerRadius: 26, style: .continuous).fill(.black.opacity(0.45))
                                         VStack(spacing: 10) {
                                             ProgressView().tint(.white)
-                                            Text("Читаю чек…").font(.subheadline.weight(.semibold))
+                                            Text(String(localized: "Читаю чек…")).font(.subheadline.weight(.semibold))
                                         }
                                     }
                                 }
@@ -48,7 +48,7 @@ struct ScanView: View {
                     if let r = result { resultCard(r) }
 
                     if failed {
-                        Label("Не удалось найти сумму. Попробуйте снять ровнее и ближе или введите вручную.", systemImage: "exclamationmark.triangle.fill")
+                        Label(String(localized: "Не удалось найти сумму. Попробуйте снять ровнее и ближе или введите вручную."), systemImage: "exclamationmark.triangle.fill")
                             .font(.subheadline).foregroundStyle(Palette.amber)
                             .padding(14).frame(maxWidth: .infinity, alignment: .leading)
                             .background(RoundedRectangle(cornerRadius: 18).fill(Palette.amber.opacity(0.12)))
@@ -56,15 +56,15 @@ struct ScanView: View {
 
                     VStack(spacing: 10) {
                         if cameraAvailable {
-                            PrimaryButton(title: image == nil ? "Сфотографировать чек" : "Переснять") { showCamera = true }
+                            PrimaryButton(title: image == nil ? String(localized: "Сфотографировать чек") : String(localized: "Переснять")) { showCamera = true }
                         }
                         PhotosPicker(selection: $photoItem, matching: .images) {
-                            Label("Выбрать из фото", systemImage: "photo.on.rectangle")
+                            Label(String(localized: "Выбрать из фото"), systemImage: "photo.on.rectangle")
                                 .font(.headline).frame(maxWidth: .infinity).frame(height: 54)
                                 .background(Capsule().fill(Color.white.opacity(0.08))).foregroundStyle(.white)
                         }
                         if failed || result != nil {
-                            Button("Ввести вручную") { finish(nil) }
+                            Button(String(localized: "Ввести вручную")) { finish(nil) }
                                 .font(.subheadline.weight(.semibold)).foregroundStyle(Palette.muted).padding(.top, 4)
                         }
                     }
@@ -72,7 +72,7 @@ struct ScanView: View {
                 .padding(20)
             }
             .background(Palette.bg)
-            .navigationTitle("Скан чека")
+            .navigationTitle(String(localized: "Скан чека"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button { dismiss() } label: { Image(systemName: "xmark") } } }
             .fullScreenCover(isPresented: $showCamera) {
@@ -100,8 +100,8 @@ struct ScanView: View {
                     .strokeBorder(Palette.accent.opacity(0.6), style: StrokeStyle(lineWidth: 2, dash: [10, 8]))
                 VStack(spacing: 12) {
                     Image(systemName: "doc.viewfinder").font(.system(size: 54, weight: .light)).foregroundStyle(Palette.accent)
-                    Text("Сфотографируйте чек целиком").font(.headline)
-                    Text("Spend найдёт итоговую сумму, магазин и дату. Распознавание идёт на телефоне — фото никуда не отправляется.")
+                    Text(String(localized: "Сфотографируйте чек целиком")).font(.headline)
+                    Text(String(localized: "Spend найдёт итоговую сумму, магазин и дату. Распознавание идёт на телефоне — фото никуда не отправляется."))
                         .font(.subheadline).foregroundStyle(Palette.muted).multilineTextAlignment(.center).padding(.horizontal, 20)
                 }
             }
@@ -115,7 +115,7 @@ struct ScanView: View {
         return VStack(alignment: .leading, spacing: 14) {
             HStack {
                 Image(systemName: "checkmark.seal.fill").foregroundStyle(Palette.accent)
-                Text("Нашёл в чеке").font(.headline)
+                Text(String(localized: "Нашёл в чеке")).font(.headline)
             }
             Text(Money.format(r.total ?? 0, currency)).font(.system(size: 40, weight: .bold, design: .rounded))
             VStack(alignment: .leading, spacing: 6) {
@@ -124,7 +124,7 @@ struct ScanView: View {
             }
             .foregroundStyle(Palette.muted)
             if r.candidates.count > 1 {
-                Text("Не та сумма? Выберите:").font(.caption).foregroundStyle(Palette.muted)
+                Text(String(localized: "Не та сумма? Выберите:")).font(.caption).foregroundStyle(Palette.muted)
                 ScrollView(.horizontal) {
                     HStack(spacing: 8) {
                         ForEach(r.candidates, id: \.self) { v in
@@ -136,7 +136,7 @@ struct ScanView: View {
                 }
                 .scrollIndicators(.hidden)
             }
-            PrimaryButton(title: "Продолжить") { finish(r) }
+            PrimaryButton(title: String(localized: "Продолжить")) { finish(r) }
         }
         .card()
     }

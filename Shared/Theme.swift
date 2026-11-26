@@ -45,7 +45,7 @@ enum Money {
         if let f = cache[key] { return f }
         let f = NumberFormatter()
         f.numberStyle = .currency
-        f.locale = Locale(identifier: "ru_RU")
+        f.locale = AppLocale.locale
         f.currencyCode = code
         f.minimumFractionDigits = fraction
         f.maximumFractionDigits = fraction
@@ -66,8 +66,9 @@ enum Money {
     /// Компактно: «12,4 тыс. €».
     static func compact(_ value: Double, _ code: String) -> String {
         let a = abs(value)
-        if a >= 1_000_000 { return String(format: "%.1f млн %@", value / 1_000_000, symbol(code)).replacingOccurrences(of: ".", with: ",") }
-        if a >= 10_000 { return String(format: "%.1f тыс. %@", value / 1_000, symbol(code)).replacingOccurrences(of: ".", with: ",") }
+        func one(_ v: Double) -> String { String(format: "%.1f", v).replacingOccurrences(of: ".", with: AppLocale.decimalSeparator) }
+        if a >= 1_000_000 { return String(localized: "\(one(value / 1_000_000)) млн \(symbol(code))") }
+        if a >= 10_000 { return String(localized: "\(one(value / 1_000)) тыс. \(symbol(code))") }
         return short(value, code)
     }
 
@@ -90,44 +91,45 @@ enum Money {
         let total = Int((abs(value) * 100).rounded())
         let f = NumberFormatter()
         f.numberStyle = .decimal
-        f.locale = Locale(identifier: "ru_RU")
+        f.locale = AppLocale.locale
         f.maximumFractionDigits = 0
         let whole = f.string(from: NSNumber(value: total / 100)) ?? "\(total / 100)"
-        return ((value < 0 ? "−" : "") + whole, String(format: ",%02d", total % 100))
+        return ((value < 0 ? "−" : "") + whole, AppLocale.decimalSeparator + String(format: "%02d", total % 100))
     }
 }
 
 // MARK: - Даты
 
 enum DayFormat {
-    private static func make(_ format: String) -> DateFormatter {
+    /// Для русского — точные форматы, для остальных языков — шаблоны локали.
+    private static func make(_ format: String, _ template: String) -> DateFormatter {
         let f = DateFormatter()
-        f.locale = Locale(identifier: "ru_RU")
-        f.dateFormat = format
+        f.locale = AppLocale.locale
+        if AppLocale.language == "ru" { f.dateFormat = format } else { f.setLocalizedDateFormatFromTemplate(template) }
         return f
     }
 
-    private static let dayF = make("d MMMM")
-    private static let dayWeekF = make("EEEE, d MMMM")
-    private static let dayYearF = make("d MMMM yyyy")
-    private static let monthYearF = make("LLLL yyyy")
-    private static let monthOnlyF = make("LLLL")
-    private static let shortDayF = make("d MMM")
-    private static let timeF = make("HH:mm")
-    private static let fullF = make("d MMMM yyyy, HH:mm")
+    private static let dayF = make("d MMMM", "dMMMM")
+    private static let dayWeekF = make("EEEE, d MMMM", "EEEEdMMMM")
+    private static let dayYearF = make("d MMMM yyyy", "dMMMMyyyy")
+    private static let monthYearF = make("LLLL yyyy", "LLLLyyyy")
+    private static let monthOnlyF = make("LLLL", "LLLL")
+    private static let shortDayF = make("d MMM", "dMMM")
+    private static let timeF = make("HH:mm", "jmm")
+    private static let fullF = make("d MMMM yyyy, HH:mm", "dMMMMyyyyjmm")
 
     static func label(_ date: Date) -> String {
         let cal = Calendar.current
-        if cal.isDateInToday(date) { return "Сегодня" }
-        if cal.isDateInYesterday(date) { return "Вчера" }
+        if cal.isDateInToday(date) { return String(localized: "Сегодня") }
+        if cal.isDateInYesterday(date) { return String(localized: "Вчера") }
         if cal.isDate(date, equalTo: Date(), toGranularity: .year) { return dayWeekF.string(from: date).capitalizedFirst }
         return dayYearF.string(from: date)
     }
 
     static func chip(_ date: Date) -> String {
         let cal = Calendar.current
-        if cal.isDateInToday(date) { return "Сегодня" }
-        if cal.isDateInYesterday(date) { return "Вчера" }
+        if cal.isDateInToday(date) { return String(localized: "Сегодня") }
+        if cal.isDateInYesterday(date) { return String(localized: "Вчера") }
         return shortDayF.string(from: date)
     }
 
@@ -139,9 +141,9 @@ enum DayFormat {
 
     static func relative(_ date: Date) -> String {
         let s = Date().timeIntervalSince(date)
-        if s < 60 { return "только что" }
-        if s < 3600 { return "\(Int(s / 60)) мин назад" }
-        if s < 86_400 { return "\(Int(s / 3600)) ч назад" }
+        if s < 60 { return String(localized: "только что") }
+        if s < 3600 { return String(localized: "\(Int(s / 60)) мин назад") }
+        if s < 86_400 { return String(localized: "\(Int(s / 3600)) ч назад") }
         return dayF.string(from: date)
     }
 }
@@ -151,8 +153,30 @@ extension String {
 }
 
 /// Склонение: plural(5, "день", "дня", "дней").
+/// Язык интерфейса (из поддерживаемых приложением) и локаль для чисел и дат.
+enum AppLocale {
+    static let language: String = {
+        let l = Bundle.main.preferredLocalizations.first ?? "ru"
+        return String(l.prefix(2))
+    }()
+
+    static let locale: Locale = {
+        if let region = Locale.current.region?.identifier { return Locale(identifier: "\(language)_\(region)") }
+        return Locale(identifier: language)
+    }()
+
+    static var decimalSeparator: String { locale.decimalSeparator ?? "," }
+}
+
+/// Формы слова после числа. Аргументы — русские формы, уже переведённые через String(localized:).
 func plural(_ n: Int, _ one: String, _ few: String, _ many: String) -> String {
-    let n10 = n % 10, n100 = n % 100
+    switch AppLocale.language {
+    case "ru", "uk": break
+    case "kk": return one
+    case "fr": return abs(n) <= 1 ? one : many
+    default: return abs(n) == 1 ? one : many
+    }
+    let n10 = abs(n) % 10, n100 = abs(n) % 100
     if n10 == 1 && n100 != 11 { return one }
     if (2...4).contains(n10) && !(12...14).contains(n100) { return few }
     return many

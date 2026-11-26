@@ -53,7 +53,7 @@ struct HomeView: View {
 
     private var greeting: String {
         let h = Calendar.current.component(.hour, from: Date())
-        let base = h < 5 ? "Доброй ночи" : h < 12 ? "Доброе утро" : h < 18 ? "Добрый день" : "Добрый вечер"
+        let base = h < 5 ? String(localized: "Доброй ночи") : h < 12 ? String(localized: "Доброе утро") : h < 18 ? String(localized: "Добрый день") : String(localized: "Добрый вечер")
         let n = store.settings.userName
         return n.isEmpty ? base : "\(base), \(n)"
     }
@@ -88,22 +88,22 @@ struct HomeView: View {
                     ProgressRing(progress: budget.map { spent / $0 } ?? monthProgress, lineWidth: 18, tint: tint)
                         .frame(width: 236, height: 236)
                     VStack(spacing: 4) {
-                        Text(budget == nil ? "Потрачено за \(monthName)" : over ? "Перерасход" : "Осталось")
+                        Text(budget == nil ? String(localized: "Потрачено за \(monthName)") : over ? String(localized: "Перерасход") : String(localized: "Осталось"))
                             .font(.subheadline.weight(.medium)).foregroundStyle(Palette.muted)
                         BigAmount(value: budget == nil ? spent : abs(left), currency: d.base, size: 40, color: over ? Palette.coral : .white)
                             .moneyPrivacy(store.hide)
                             .padding(.horizontal, 30)
                         if let b = budget {
-                            Text("из \(Money.short(b, d.base))").font(.footnote).foregroundStyle(Palette.muted).moneyPrivacy(store.hide)
+                            Text(String(localized: "из \(Money.short(b, d.base))")).font(.footnote).foregroundStyle(Palette.muted).moneyPrivacy(store.hide)
                         } else {
-                            Text("день \(Calendar.current.component(.day, from: Date())) из \(daysInMonth)").font(.footnote).foregroundStyle(Palette.muted)
+                            Text(String(localized: "день \(Calendar.current.component(.day, from: Date())) из \(daysInMonth)")).font(.footnote).foregroundStyle(Palette.muted)
                         }
                     }
                 }
                 .padding(.top, 10)
             } else {
                 VStack(spacing: 6) {
-                    Text(budget == nil ? "Потрачено за \(monthName)" : over ? "Перерасход" : "Осталось на \(monthName)")
+                    Text(budget == nil ? String(localized: "Потрачено за \(monthName)") : over ? String(localized: "Перерасход") : String(localized: "Осталось на \(monthName)"))
                         .font(.subheadline.weight(.medium)).foregroundStyle(Palette.muted)
                     BigAmount(value: budget == nil ? spent : abs(left), currency: d.base, size: 58, color: over ? Palette.coral : .white)
                         .moneyPrivacy(store.hide)
@@ -124,7 +124,7 @@ struct HomeView: View {
 
             if budget == nil {
                 Button { route = .hub(.budgets) } label: {
-                    Label("Задать бюджет на месяц", systemImage: "plus.circle.fill")
+                    Label(String(localized: "Задать бюджет на месяц"), systemImage: "plus.circle.fill")
                         .font(.system(.subheadline, design: .rounded).weight(.semibold))
                         .padding(.horizontal, 16).padding(.vertical, 10)
                         .background(Capsule().fill(Palette.accent.opacity(0.15)))
@@ -132,7 +132,7 @@ struct HomeView: View {
                 }
                 .buttonStyle(PressStyle())
             } else {
-                Text("Потрачено \(Money.format(spent, d.base))")
+                Text(String(localized: "Потрачено \(Money.format(spent, d.base))"))
                     .font(.footnote).foregroundStyle(Palette.muted)
                     .moneyPrivacy(store.hide)
             }
@@ -141,7 +141,7 @@ struct HomeView: View {
         .padding(.vertical, 8)
         .contentShape(Rectangle())
         .onTapGesture { route = .hub(.analytics) }
-        .accessibilityHint("Долгое нажатие скрывает суммы")
+        .accessibilityHint(String(localized: "Долгое нажатие скрывает суммы"))
     }
 
     private var daysInMonth: Int { Calendar.current.range(of: .day, in: .month, for: Date())?.count ?? 30 }
@@ -151,14 +151,14 @@ struct HomeView: View {
 
     private func statsRow(_ d: AppData) -> some View {
         HStack(spacing: 12) {
-            stat("Сегодня", Money.format(d.spentToday, d.base), "sun.max.fill", Palette.amber)
+            stat(String(localized: "Сегодня"), Money.format(d.spentToday, d.base), "sun.max.fill", Palette.amber)
             if d.isWeekendNow, let wb = d.settings.weekendBudget {
                 let left = wb - d.spent(in: d.weekendInterval)
-                stat("На выходные", Money.format(left, d.base), "party.popper.fill", left < 0 ? Palette.coral : Palette.violet)
+                stat(String(localized: "На выходные"), Money.format(left, d.base), "party.popper.fill", left < 0 ? Palette.coral : Palette.violet)
             } else if let per = d.perDayAllowance {
-                stat("Можно в день", Money.format(per, d.base), "calendar", Palette.accent)
+                stat(String(localized: "Можно в день"), Money.format(per, d.base), "calendar", Palette.accent)
             } else {
-                stat("Средний день", Money.format(d.insights(for: Date()).averageDay, d.base), "chart.bar.fill", Palette.blue)
+                stat(String(localized: "Средний день"), Money.format(d.insights(for: Date()).averageDay, d.base), "chart.bar.fill", Palette.blue)
             }
         }
     }
@@ -180,8 +180,8 @@ struct HomeView: View {
 
     private var firstRun: some View {
         VStack(alignment: .leading, spacing: 14) {
-            Text("Первая трата").font(.system(.title3, design: .rounded).weight(.bold))
-            Text("Нажмите на пример или на «+» внизу").font(.subheadline).foregroundStyle(Palette.muted)
+            Text(String(localized: "Первая трата")).font(.system(.title3, design: .rounded).weight(.bold))
+            Text(String(localized: "Нажмите на пример или на «+» внизу")).font(.subheadline).foregroundStyle(Palette.muted)
             LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 10) {
                 ForEach(Example.all) { e in
                     Button {
@@ -198,8 +198,8 @@ struct HomeView: View {
                 }
             }
             HStack(spacing: 10) {
-                Button { route = .scan } label: { Chip(title: "Скан чека", symbol: "doc.viewfinder") }
-                Button { route = .phrase } label: { Chip(title: "Фразой", symbol: "text.bubble") }
+                Button { route = .scan } label: { Chip(title: String(localized: "Скан чека"), symbol: "doc.viewfinder") }
+                Button { route = .phrase } label: { Chip(title: String(localized: "Фразой"), symbol: "text.bubble") }
                 Button { route = .hub(.autoImport) } label: { Chip(title: "Apple Pay", symbol: "apple.logo") }
             }
             .buttonStyle(PressStyle())
@@ -215,12 +215,12 @@ struct HomeView: View {
         let cal = Calendar.current
         return VStack(alignment: .leading, spacing: 14) {
             HStack(alignment: .firstTextBaseline) {
-                Text("7 дней").font(.system(.headline, design: .rounded))
+                Text(String(localized: "7 дней")).font(.system(.headline, design: .rounded))
                 Spacer()
                 Text(Money.format(total, d.base)).font(.system(.headline, design: .rounded)).moneyPrivacy(store.hide)
             }
             Chart(week) { item in
-                BarMark(x: .value("День", item.day, unit: .day), y: .value("Сумма", item.sum))
+                BarMark(x: .value(String(localized: "День"), item.day, unit: .day), y: .value(String(localized: "Сумма"), item.sum))
                     .foregroundStyle(cal.isDateInToday(item.day) ? Palette.accent : Color.white.opacity(0.22))
                     .cornerRadius(6)
             }
@@ -244,7 +244,7 @@ struct HomeView: View {
         let s = d.score
         let tint = s.value >= 6 ? Palette.accent : s.value >= 4 ? Palette.amber : Palette.coral
         return VStack(alignment: .leading, spacing: 10) {
-            Label("Ваш балл", systemImage: "heart.fill").font(.footnote.weight(.semibold)).foregroundStyle(Palette.coral)
+            Label(String(localized: "Ваш балл"), systemImage: "heart.fill").font(.footnote.weight(.semibold)).foregroundStyle(Palette.coral)
             HStack(alignment: .firstTextBaseline, spacing: 4) {
                 Text("\(s.value)").font(.system(size: 34, weight: .bold, design: .rounded)).foregroundStyle(tint)
                 Text("/10").font(.footnote.weight(.semibold)).foregroundStyle(Palette.muted)
@@ -261,17 +261,17 @@ struct HomeView: View {
     private func upcomingCard(_ d: AppData) -> some View {
         let next = d.upcomingPayments(until: Calendar.current.date(byAdding: .day, value: 30, to: Date()) ?? Date())
         return VStack(alignment: .leading, spacing: 10) {
-            Label("Платежи", systemImage: "arrow.triangle.2.circlepath").font(.footnote.weight(.semibold)).foregroundStyle(Palette.violet)
+            Label(String(localized: "Платежи"), systemImage: "arrow.triangle.2.circlepath").font(.footnote.weight(.semibold)).foregroundStyle(Palette.violet)
             if let first = next.first {
-                Text(Money.short(d.subscriptionsMonthly, d.base) + "/мес")
+                Text(Money.short(d.subscriptionsMonthly, d.base) + String(localized: "/мес"))
                     .font(.system(size: 26, weight: .bold, design: .rounded)).lineLimit(1).minimumScaleFactor(0.6)
                     .moneyPrivacy(store.hide)
-                Text("Ближайший: \(first.name)").font(.subheadline.weight(.semibold)).lineLimit(1)
+                Text(String(localized: "Ближайший: \(first.name)")).font(.subheadline.weight(.semibold)).lineLimit(1)
                 Text(DayFormat.chip(first.nextDate) + " · " + Money.format(first.amount, first.currency))
                     .font(.caption).foregroundStyle(Palette.muted).moneyPrivacy(store.hide)
             } else {
-                Text("Нет").font(.system(size: 26, weight: .bold, design: .rounded))
-                Text("Добавьте подписки и регулярные платежи").font(.caption).foregroundStyle(Palette.muted)
+                Text(String(localized: "Нет")).font(.system(size: 26, weight: .bold, design: .rounded))
+                Text(String(localized: "Добавьте подписки и регулярные платежи")).font(.caption).foregroundStyle(Palette.muted)
             }
             Spacer(minLength: 0)
         }
@@ -286,7 +286,7 @@ struct HomeView: View {
         let recent = d.txns.sorted { $0.date > $1.date }.prefix(6)
         let groups = DayGroup.make(Array(recent))
         return VStack(alignment: .leading, spacing: 12) {
-            SectionTitle(title: "Недавние", trailing: "Все") { route = .hub(.transactions) }
+            SectionTitle(title: String(localized: "Недавние"), trailing: String(localized: "Все")) { route = .hub(.transactions) }
             ForEach(groups) { group in
                 let day = group.day
                 let items = group.items
@@ -319,10 +319,10 @@ struct HomeView: View {
             }
             .frame(width: 64, height: 64)
             VStack(alignment: .leading, spacing: 4) {
-                Text("\(t.name): \(days) \(plural(days, "день", "дня", "дней")) без")
+                Text(String(localized: "\(t.name): \(days) \(plural(days, String(localized: "день"), String(localized: "дня"), String(localized: "дней"))) без"))
                     .font(.system(.headline, design: .rounded))
-                Text("Сэкономлено \(Money.format(t.saved(), t.currency))").font(.subheadline).foregroundStyle(Color(hex: t.colorHex)).moneyPrivacy(store.hide)
-                if let n = next { Text("До значка «\(AbstainTracker.title(for: n))»: \(n - days) дн.").font(.caption).foregroundStyle(Palette.muted) }
+                Text(String(localized: "Сэкономлено \(Money.format(t.saved(), t.currency))")).font(.subheadline).foregroundStyle(Color(hex: t.colorHex)).moneyPrivacy(store.hide)
+                if let n = next { Text(String(localized: "До значка «\(AbstainTracker.title(for: n))»: \(n - days) дн.")).font(.caption).foregroundStyle(Palette.muted) }
             }
             Spacer()
         }
@@ -339,7 +339,7 @@ struct HomeView: View {
             .frame(width: 64, height: 64)
             VStack(alignment: .leading, spacing: 4) {
                 Text(g.name).font(.system(.headline, design: .rounded))
-                Text("\(Money.short(g.saved, g.currency)) из \(Money.short(g.target, g.currency))")
+                Text(String(localized: "\(Money.short(g.saved, g.currency)) из \(Money.short(g.target, g.currency))"))
                     .font(.subheadline).foregroundStyle(Palette.muted).moneyPrivacy(store.hide)
                 Text("\(Int(g.progress * 100))%").font(.caption.weight(.bold)).foregroundStyle(Color(hex: g.colorHex))
             }
@@ -353,7 +353,7 @@ struct HomeView: View {
 
     private func accountsCard(_ d: AppData) -> some View {
         VStack(alignment: .leading, spacing: 12) {
-            SectionTitle(title: "Счета", trailing: Money.short(d.netWorth, d.base)) { route = .hub(.accounts) }
+            SectionTitle(title: String(localized: "Счета"), trailing: Money.short(d.netWorth, d.base)) { route = .hub(.accounts) }
                 .moneyPrivacy(store.hide)
             ScrollView(.horizontal) {
                 HStack(spacing: 12) {
@@ -391,7 +391,7 @@ struct HomeView: View {
                 }
                 .frame(height: 6)
             } else {
-                Text("За \(DayFormat.monthName(Date()))").font(.subheadline).foregroundStyle(Palette.muted)
+                Text(String(localized: "За \(DayFormat.monthName(Date()))")).font(.subheadline).foregroundStyle(Palette.muted)
                 Spacer()
             }
             BigAmount(value: abs(value), currency: d.base, size: 26, color: value < 0 ? Palette.coral : .white)
@@ -451,10 +451,10 @@ private struct Example: Identifiable {
     var id: String { category }
 
     static let all = [
-        Example(title: "☕️ Кофе", category: "cafe.coffee", amount: 4.5),
-        Example(title: "🛒 Продукты", category: "food", amount: 35),
-        Example(title: "🚕 Такси", category: "transport.taxi", amount: 12),
-        Example(title: "🍕 Обед", category: "cafe", amount: 15),
+        Example(title: String(localized: "☕️ Кофе"), category: "cafe.coffee", amount: 4.5),
+        Example(title: String(localized: "🛒 Продукты"), category: "food", amount: 35),
+        Example(title: String(localized: "🚕 Такси"), category: "transport.taxi", amount: 12),
+        Example(title: String(localized: "🍕 Обед"), category: "cafe", amount: 15),
     ]
 }
 

@@ -44,7 +44,7 @@ enum DemoData {
         d.settings.monthlyBudget = 1500
         d.settings.weekendBudget = 150
         d.settings.categoryLimits = ["cafe": 220, "shopping": 250, "transport": 120]
-        d.settings.userName = "Алекс"
+        d.settings.userName = String(localized: "Алекс")
         d.settings.hourlyRate = 18
         d.settings.onboardingDone = true
 
@@ -54,8 +54,8 @@ enum DemoData {
             accounts[i].walletCardName = "Visa"
         }
         if let i = accounts.firstIndex(where: { $0.kind == .cash }) { accounts[i].initialBalance = 650 }
-        accounts.append(Account(name: "Накопления", kind: .savings, currency: "EUR", colorHex: 0xA78BFA, initialBalance: 4200))
-        accounts.append(Account(name: "Леи", kind: .cash, currency: "RON", colorHex: 0xFBBF24, initialBalance: 450))
+        accounts.append(Account(name: String(localized: "Накопления"), kind: .savings, currency: "EUR", colorHex: 0xA78BFA, initialBalance: 4200))
+        accounts.append(Account(name: String(localized: "Леи"), kind: .cash, currency: "RON", colorHex: 0xFBBF24, initialBalance: 450))
         d.accounts = accounts
         let card = accounts.first { $0.kind == .card }?.id
         let cash = accounts.first { $0.kind == .cash }?.id
@@ -63,15 +63,15 @@ enum DemoData {
         struct Pattern { var cat: String; var merchant: String; var range: ClosedRange<Double>; var perWeek: Double; var applePay: Bool }
         let patterns = [
             Pattern(cat: "food.super", merchant: "Lidl", range: 18...64, perWeek: 2, applePay: true),
-            Pattern(cat: "food.market", merchant: "Рынок", range: 6...22, perWeek: 0.7, applePay: false),
+            Pattern(cat: "food.market", merchant: String(localized: "Рынок"), range: 6...22, perWeek: 0.7, applePay: false),
             Pattern(cat: "cafe.coffee", merchant: "Starbucks", range: 3.2...5.9, perWeek: 3, applePay: true),
             Pattern(cat: "cafe", merchant: "Bistro 9", range: 12...38, perWeek: 1.2, applePay: true),
             Pattern(cat: "cafe.delivery", merchant: "Glovo", range: 14...32, perWeek: 0.8, applePay: false),
             Pattern(cat: "transport.taxi", merchant: "Uber", range: 6...19, perWeek: 1.5, applePay: true),
-            Pattern(cat: "transport.public", merchant: "Метро", range: 1.5...3, perWeek: 2, applePay: true),
+            Pattern(cat: "transport.public", merchant: String(localized: "Метро"), range: 1.5...3, perWeek: 2, applePay: true),
             Pattern(cat: "shopping.clothes", merchant: "Zara", range: 25...90, perWeek: 0.25, applePay: true),
-            Pattern(cat: "health.pharmacy", merchant: "Аптека", range: 5...28, perWeek: 0.4, applePay: true),
-            Pattern(cat: "fun", merchant: "Кино", range: 9...24, perWeek: 0.4, applePay: false),
+            Pattern(cat: "health.pharmacy", merchant: String(localized: "Аптека"), range: 5...28, perWeek: 0.4, applePay: true),
+            Pattern(cat: "fun", merchant: String(localized: "Кино"), range: 9...24, perWeek: 0.4, applePay: false),
         ]
         var txns: [Txn] = []
         let start = cal.date(byAdding: .day, value: -95, to: cal.startOfDay(for: now)) ?? now
@@ -83,8 +83,8 @@ enum DemoData {
                 let amount = (Double.random(in: p.range, using: &rng) * 100).rounded() / 100
                 var t = Txn(kind: .expense, amount: amount, currency: "EUR", accountID: p.applePay ? card : cash, categoryID: p.cat,
                             merchant: p.merchant, date: date, source: p.applePay && Bool.random(using: &rng) ? .applePay : .manual)
-                if p.cat == "cafe", Double.random(in: 0...1, using: &rng) < 0.3 { t.tags = ["друзья"] }
-                if p.cat == "transport.taxi", Double.random(in: 0...1, using: &rng) < 0.3 { t.tags = ["работа"] }
+                if p.cat == "cafe", Double.random(in: 0...1, using: &rng) < 0.3 { t.tags = [String(localized: "друзья")] }
+                if p.cat == "transport.taxi", Double.random(in: 0...1, using: &rng) < 0.3 { t.tags = [String(localized: "работа")] }
                 t.createdAt = date
                 txns.append(t)
             }
@@ -95,22 +95,22 @@ enum DemoData {
             guard let month = cal.date(byAdding: .month, value: -m, to: now),
                   let pay = cal.date(from: { var c = cal.dateComponents([.year, .month], from: month); c.day = 5; c.hour = 10; return c }()),
                   pay <= now else { continue }
-            txns.append(Txn(kind: .income, amount: 2900, currency: "EUR", accountID: card, categoryID: "in.salary", note: "Зарплата", date: pay, source: .manual))
+            txns.append(Txn(kind: .income, amount: 2900, currency: "EUR", accountID: card, categoryID: "in.salary", note: String(localized: "Зарплата"), date: pay, source: .manual))
             if m % 2 == 0, let f = cal.date(byAdding: .day, value: 12, to: pay), f <= now {
-                txns.append(Txn(kind: .income, amount: 450, currency: "EUR", accountID: card, categoryID: "in.freelance", note: "Логотип для кафе", date: f))
+                txns.append(Txn(kind: .income, amount: 450, currency: "EUR", accountID: card, categoryID: "in.freelance", note: String(localized: "Логотип для кафе"), date: f))
             }
         }
         // Аренда и связь — как записанные платежи
         for m in 0...3 {
             guard let month = cal.date(byAdding: .month, value: -m, to: now),
                   let rent = cal.date(from: { var c = cal.dateComponents([.year, .month], from: month); c.day = 1; c.hour = 9; return c }()), rent <= now else { continue }
-            txns.append(Txn(kind: .expense, amount: 650, currency: "EUR", accountID: card, categoryID: "home.rent", note: "Аренда", date: rent, source: .recurring))
+            txns.append(Txn(kind: .expense, amount: 650, currency: "EUR", accountID: card, categoryID: "home.rent", note: String(localized: "Аренда"), date: rent, source: .recurring))
         }
         // Покупка в леях и перевод
         txns.append(Txn(kind: .expense, amount: 86.5, currency: "RON", accountID: accounts.last?.id, categoryID: "cafe.bar", merchant: "Beer Point",
                         date: cal.date(byAdding: .day, value: -2, to: now) ?? now, source: .text))
         txns.append(Txn(kind: .transfer, amount: 300, currency: "EUR", accountID: card, toAccountID: accounts.first { $0.kind == .savings }?.id,
-                        note: "В копилку", date: cal.date(byAdding: .day, value: -6, to: now) ?? now))
+                        note: String(localized: "В копилку"), date: cal.date(byAdding: .day, value: -6, to: now) ?? now))
         d.txns = txns
 
         let nextMonth = { (day: Int) -> Date in
@@ -119,39 +119,39 @@ enum DemoData {
             return cal.date(from: c) ?? now
         }
         d.recurring = [
-            RecurringPayment(name: "Аренда", amount: 650, currency: "EUR", categoryID: "home.rent", accountID: card, nextDate: nextMonth(1), isSubscription: false, colorHex: 0xF97316),
+            RecurringPayment(name: String(localized: "Аренда"), amount: 650, currency: "EUR", categoryID: "home.rent", accountID: card, nextDate: nextMonth(1), isSubscription: false, colorHex: 0xF97316),
             RecurringPayment(name: "Netflix", amount: 13.99, currency: "EUR", categoryID: "bills.subs", accountID: card,
                              nextDate: cal.date(byAdding: .day, value: 3, to: now) ?? now, colorHex: 0xEF4444),
             RecurringPayment(name: "Spotify", amount: 10.99, currency: "EUR", categoryID: "bills.subs", accountID: card,
                              nextDate: cal.date(byAdding: .day, value: 9, to: now) ?? now, colorHex: 0x22C55E),
-            RecurringPayment(name: "Мобильная связь", amount: 15, currency: "EUR", categoryID: "bills.phone", accountID: card,
+            RecurringPayment(name: String(localized: "Мобильная связь"), amount: 15, currency: "EUR", categoryID: "bills.phone", accountID: card,
                              nextDate: cal.date(byAdding: .day, value: 12, to: now) ?? now, isSubscription: false, colorHex: 0x38BDF8),
-            RecurringPayment(name: "Спортзал", amount: 39, currency: "EUR", categoryID: "health.sport", accountID: card,
+            RecurringPayment(name: String(localized: "Спортзал"), amount: 39, currency: "EUR", categoryID: "health.sport", accountID: card,
                              nextDate: cal.date(byAdding: .day, value: 1, to: now) ?? now, colorHex: 0xA78BFA),
         ]
 
-        var cushion = Goal(name: "Подушка безопасности", symbol: "shield.fill", colorHex: 0x34D399, target: 6000, currency: "EUR")
+        var cushion = Goal(name: String(localized: "Подушка безопасности"), symbol: "shield.fill", colorHex: 0x34D399, target: 6000, currency: "EUR")
         cushion.contributions = (0..<5).map { i in GoalContribution(amount: 600, date: cal.date(byAdding: .month, value: -i, to: now) ?? now) }
         cushion.deadline = cal.date(byAdding: .month, value: 8, to: now)
-        var trip = Goal(name: "Отпуск в Японии", symbol: "airplane", colorHex: 0x38BDF8, target: 3200, currency: "EUR")
+        var trip = Goal(name: String(localized: "Отпуск в Японии"), symbol: "airplane", colorHex: 0x38BDF8, target: 3200, currency: "EUR")
         trip.contributions = [GoalContribution(amount: 900, date: cal.date(byAdding: .day, value: -40, to: now) ?? now),
                               GoalContribution(amount: 400, date: cal.date(byAdding: .day, value: -10, to: now) ?? now)]
         trip.deadline = cal.date(byAdding: .month, value: 6, to: now)
         d.goals = [cushion, trip]
 
-        var smoke = AbstainTracker(name: "Курение", symbol: "smoke.fill", colorHex: 0x4ADE80, dailyCost: 7, currency: "EUR")
+        var smoke = AbstainTracker(name: String(localized: "Курение"), symbol: "smoke.fill", colorHex: 0x4ADE80, dailyCost: 7, currency: "EUR")
         smoke.startDate = cal.date(byAdding: .day, value: -34, to: now) ?? now
         smoke.bestStreak = 12
         smoke.celebrated = [7, 14, 30]
         d.trackers = [smoke]
 
         d.templates = [
-            TxnTemplate(name: "Кофе", kind: .expense, amount: 4.2, currency: "EUR", categoryID: "cafe.coffee", accountID: card),
-            TxnTemplate(name: "Обед", kind: .expense, amount: 12.5, currency: "EUR", categoryID: "cafe", accountID: card),
+            TxnTemplate(name: String(localized: "Кофе"), kind: .expense, amount: 4.2, currency: "EUR", categoryID: "cafe.coffee", accountID: card),
+            TxnTemplate(name: String(localized: "Обед"), kind: .expense, amount: 12.5, currency: "EUR", categoryID: "cafe", accountID: card),
         ]
         d.rules = [MerchantRule(contains: "Lidl", categoryID: "food.super"), MerchantRule(contains: "Uber", categoryID: "transport.taxi")]
         d.pinnedAccountIDs = accounts.prefix(2).map(\.id)
-        d.log(.added, type: "Демо", title: "Примерные данные", symbol: "sparkles", color: 0xA78BFA)
+        d.log(.added, type: String(localized: "Демо"), title: String(localized: "Примерные данные"), symbol: "sparkles", color: 0xA78BFA)
         return d
     }
 }

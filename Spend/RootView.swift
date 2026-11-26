@@ -121,7 +121,7 @@ struct RootView: View {
             Button { route = .hub(nil) } label: {
                 HStack(spacing: 10) {
                     Image(systemName: "magnifyingglass").font(.system(size: 17, weight: .semibold))
-                    Text("Поиск и разделы").font(.system(.body, design: .rounded))
+                    Text(String(localized: "Поиск и разделы")).font(.system(.body, design: .rounded))
                     Spacer()
                     Image(systemName: "square.grid.2x2.fill").font(.system(size: 15)).foregroundStyle(Palette.muted)
                 }
@@ -142,16 +142,16 @@ struct RootView: View {
                     .shadow(color: Palette.accent.opacity(0.5), radius: 16, y: 4)
             }
             .buttonStyle(PressStyle())
-            .accessibilityLabel("Новая трата")
+            .accessibilityLabel(String(localized: "Новая трата"))
             .popoverTip(store.data.txns.count >= 1 ? QuickWaysTip() : nil, arrowEdge: .bottom)
             .contextMenu {
-                Button { route = .entry(EntryConfig(kind: .expense)) } label: { Label("Расход", systemImage: "arrow.up.right") }
-                Button { route = .entry(EntryConfig(kind: .income)) } label: { Label("Доход", systemImage: "arrow.down.left") }
-                Button { route = .entry(EntryConfig(kind: .transfer)) } label: { Label("Перевод", systemImage: "arrow.left.arrow.right") }
+                Button { route = .entry(EntryConfig(kind: .expense)) } label: { Label(String(localized: "Расход"), systemImage: "arrow.up.right") }
+                Button { route = .entry(EntryConfig(kind: .income)) } label: { Label(String(localized: "Доход"), systemImage: "arrow.down.left") }
+                Button { route = .entry(EntryConfig(kind: .transfer)) } label: { Label(String(localized: "Перевод"), systemImage: "arrow.left.arrow.right") }
                 Divider()
-                Button { route = .scan } label: { Label("Сканировать чек", systemImage: "doc.viewfinder") }
-                Button { route = .phrase } label: { Label("Ввести фразой", systemImage: "text.bubble") }
-                Button { route = .voice } label: { Label("Сказать голосом", systemImage: "mic") }
+                Button { route = .scan } label: { Label(String(localized: "Сканировать чек"), systemImage: "doc.viewfinder") }
+                Button { route = .phrase } label: { Label(String(localized: "Ввести фразой"), systemImage: "text.bubble") }
+                Button { route = .voice } label: { Label(String(localized: "Сказать голосом"), systemImage: "mic") }
             }
         }
         .padding(.horizontal, 16)

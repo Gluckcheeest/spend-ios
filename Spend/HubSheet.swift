@@ -8,21 +8,21 @@ enum HubPage: String, Hashable, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .transactions: return "Транзакции"
-        case .analytics: return "Аналитика"
-        case .budgets: return "Бюджеты"
-        case .recurring: return "Платежи"
-        case .goals: return "Цели"
-        case .trackers: return "Отказ от привычки"
-        case .accounts: return "Счета"
-        case .categories: return "Категории"
-        case .history: return "История"
-        case .templates: return "Шаблоны"
-        case .rules: return "Правила"
-        case .autoImport: return "Автоимпорт"
-        case .siri: return "Siri и Команды"
-        case .settings: return "Настройки"
-        case .currency: return "Валюта"
+        case .transactions: return String(localized: "Транзакции")
+        case .analytics: return String(localized: "Аналитика")
+        case .budgets: return String(localized: "Бюджеты")
+        case .recurring: return String(localized: "Платежи")
+        case .goals: return String(localized: "Цели")
+        case .trackers: return String(localized: "Отказ от привычки")
+        case .accounts: return String(localized: "Счета")
+        case .categories: return String(localized: "Категории")
+        case .history: return String(localized: "История")
+        case .templates: return String(localized: "Шаблоны")
+        case .rules: return String(localized: "Правила")
+        case .autoImport: return String(localized: "Автоимпорт")
+        case .siri: return String(localized: "Siri и Команды")
+        case .settings: return String(localized: "Настройки")
+        case .currency: return String(localized: "Валюта")
         }
     }
 
@@ -130,7 +130,7 @@ struct HubSheet: View {
         HStack(spacing: 10) {
             HStack(spacing: 8) {
                 Image(systemName: "magnifyingglass").foregroundStyle(Palette.muted)
-                TextField("Поиск: разделы, траты, суммы", text: $query)
+                TextField(String(localized: "Поиск: разделы, траты, суммы"), text: $query)
                     .focused($searching)
                     .submitLabel(.search)
                 if !query.isEmpty {
@@ -154,31 +154,31 @@ struct HubSheet: View {
             HStack(spacing: 12) {
                 VStack(spacing: 12) {
                     HStack(spacing: 12) {
-                        roundTile("Бюджеты", "chart.pie.fill", Color(hex: 0x4ADE80)) { path.append(HubPage.budgets) }
-                        roundTile("Аналитика", "chart.bar.fill", Color(hex: 0xFB923C)) { path.append(HubPage.analytics) }
+                        roundTile(String(localized: "Бюджеты"), "chart.pie.fill", Color(hex: 0x4ADE80)) { path.append(HubPage.budgets) }
+                        roundTile(String(localized: "Аналитика"), "chart.bar.fill", Color(hex: 0xFB923C)) { path.append(HubPage.analytics) }
                     }
                     HStack(spacing: 12) {
-                        roundTile("Скан чека", "doc.viewfinder", Color(hex: 0x22D3EE)) { onRoute(.scan) }
-                        roundTile("Фразой", "text.bubble.fill", Palette.violet) { onRoute(.phrase) }
+                        roundTile(String(localized: "Скан чека"), "doc.viewfinder", Color(hex: 0x22D3EE)) { onRoute(.scan) }
+                        roundTile(String(localized: "Фразой"), "text.bubble.fill", Palette.violet) { onRoute(.phrase) }
                     }
                 }
                 .padding(14)
                 .background(RoundedRectangle(cornerRadius: 28, style: .continuous).fill(Color.white.opacity(0.06)))
                 VStack(spacing: 12) {
-                    wideTile("Цели", subtitle: d.goals.isEmpty ? "Начать" : "\(d.goals.count) \(plural(d.goals.count, "цель", "цели", "целей"))", "target", Palette.coral) { path.append(HubPage.goals) }
-                    wideTile("Отказ", subtitle: d.trackers.first.map { "\($0.days()) дн. без" } ?? "Начать", "leaf.fill", Color(hex: 0x4ADE80)) { path.append(HubPage.trackers) }
+                    wideTile(String(localized: "Цели"), subtitle: d.goals.isEmpty ? String(localized: "Начать") : String(localized: "\(d.goals.count) \(plural(d.goals.count, String(localized: "цель"), String(localized: "цели"), String(localized: "целей")))"), "target", Palette.coral) { path.append(HubPage.goals) }
+                    wideTile(String(localized: "Отказ"), subtitle: d.trackers.first.map { String(localized: "\($0.days()) дн. без") } ?? String(localized: "Начать"), "leaf.fill", Color(hex: 0x4ADE80)) { path.append(HubPage.trackers) }
                 }
             }
             LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 12), count: 4), spacing: 12) {
                 squareTile(.autoImport, title: "Apple Pay", symbol: "apple.logo", tint: .white)
                     .popoverTip(UserDefaults(suiteName: SharedStore.appGroup)?.object(forKey: "lastWalletImport") == nil ? ApplePayTip() : nil)
-                squareTile(.recurring, title: "Платежи")
+                squareTile(.recurring, title: String(localized: "Платежи"))
                 squareTile(.categories)
                 squareTile(.accounts)
             }
-            listSection("Деньги", [.transactions, .currency, .templates])
-            listSection("Автоматизация", [.autoImport, .siri, .rules])
-            listSection("Ещё", [.history, .settings])
+            listSection(String(localized: "Деньги"), [.transactions, .currency, .templates])
+            listSection(String(localized: "Автоматизация"), [.autoImport, .siri, .rules])
+            listSection(String(localized: "Ещё"), [.history, .settings])
             Text("Spend \(Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "")")
                 .font(.caption).foregroundStyle(Palette.faint).padding(.top, 8)
         }
@@ -301,7 +301,7 @@ struct HubSheet: View {
         }.sorted { $0.date > $1.date }.prefix(50)
         return VStack(alignment: .leading, spacing: 12) {
             if !pages.isEmpty {
-                Text("Разделы").font(.footnote.weight(.semibold)).foregroundStyle(Palette.muted)
+                Text(String(localized: "Разделы")).font(.footnote.weight(.semibold)).foregroundStyle(Palette.muted)
                 ForEach(pages) { p in
                     Button { path.append(p) } label: {
                         Label(p.title, systemImage: p.symbol).foregroundStyle(.white)
@@ -311,7 +311,7 @@ struct HubSheet: View {
                 }
             }
             if !found.isEmpty {
-                Text("Операции · \(found.count)").font(.footnote.weight(.semibold)).foregroundStyle(Palette.muted).padding(.top, 6)
+                Text(String(localized: "Операции · \(found.count)")).font(.footnote.weight(.semibold)).foregroundStyle(Palette.muted).padding(.top, 6)
                 VStack(spacing: 12) {
                     ForEach(Array(found)) { t in
                         NavigationLink(value: t.id) { TxnRow(txn: t, showDate: true) }.buttonStyle(.plain)
@@ -320,7 +320,7 @@ struct HubSheet: View {
                 .card()
             }
             if pages.isEmpty && found.isEmpty {
-                EmptyState(symbol: "magnifyingglass", title: "Ничего не нашлось", subtitle: "Попробуйте название, заметку, тег или сумму.")
+                EmptyState(symbol: "magnifyingglass", title: String(localized: "Ничего не нашлось"), subtitle: String(localized: "Попробуйте название, заметку, тег или сумму."))
             }
         }
     }

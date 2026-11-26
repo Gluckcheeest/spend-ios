@@ -71,12 +71,12 @@ final class ProStore {
                 } else if isPro {
                     message = String(localized: "Добро пожаловать в Spend Pro!")
                 }
-            case .pending: message = "Покупка ожидает подтверждения."
+            case .pending: message = String(localized: "Покупка ожидает подтверждения.")
             case .userCancelled: break
             @unknown default: break
             }
         } catch {
-            message = "Не получилось: \(error.localizedDescription)"
+            message = String(localized: "Не получилось: \(error.localizedDescription)")
         }
     }
 
@@ -96,7 +96,7 @@ final class ProStore {
     func restore() async {
         try? await AppStore.sync()
         await refreshEntitlements()
-        message = isPro ? "Покупки восстановлены." : "Покупок не найдено."
+        message = isPro ? String(localized: "Покупки восстановлены.") : String(localized: "Покупок не найдено.")
     }
 }
 
@@ -135,12 +135,12 @@ struct ProView: View {
     @State private var manage = false
 
     private let features: [(String, String, String)] = [
-        ("infinity", "Без ограничений", "Счета, цели, трекеры и шаблоны — сколько угодно"),
-        ("apple.logo", "Apple Pay автоимпорт", "Покупки записываются сами, с категориями по правилам"),
-        ("square.grid.2x2.fill", "Все виджеты", "Экран «Домой», блокировки и Пункт управления"),
-        ("chart.bar.xaxis", "Глубокая аналитика", "Прогноз, сравнение периодов, оценка финансов"),
-        ("person.2.fill", "Семейный доступ", "Одна покупка — до 6 человек в семье"),
-        ("lock.shield.fill", "Ваши данные — ваши", "Без рекламы и без отправки трат на серверы"),
+        ("infinity", String(localized: "Без ограничений"), String(localized: "Счета, цели, трекеры и шаблоны — сколько угодно")),
+        ("apple.logo", String(localized: "Apple Pay автоимпорт"), String(localized: "Покупки записываются сами, с категориями по правилам")),
+        ("square.grid.2x2.fill", String(localized: "Все виджеты"), String(localized: "Экран «Домой», блокировки и Пункт управления")),
+        ("chart.bar.xaxis", String(localized: "Глубокая аналитика"), String(localized: "Прогноз, сравнение периодов, оценка финансов")),
+        ("person.2.fill", String(localized: "Семейный доступ"), String(localized: "Одна покупка — до 6 человек в семье")),
+        ("lock.shield.fill", String(localized: "Ваши данные — ваши"), String(localized: "Без рекламы и без отправки трат на серверы")),
     ]
 
     var body: some View {
@@ -157,10 +157,10 @@ struct ProView: View {
                         .shadow(color: Palette.amber.opacity(0.6), radius: 20)
                     VStack(spacing: 6) {
                         Text("Spend Pro").font(.system(size: 36, weight: .bold, design: .rounded))
-                        Text(pro.isPro ? "У вас Pro. Спасибо, что поддерживаете Spend!" : "Всё, чтобы деньги считались сами")
+                        Text(pro.isPro ? String(localized: "У вас Pro. Спасибо, что поддерживаете Spend!") : String(localized: "Всё, чтобы деньги считались сами"))
                             .font(.body).foregroundStyle(Palette.muted).multilineTextAlignment(.center)
                         if let end = pro.trialEnds {
-                            Label("Пробный период до \(DayFormat.dayMonth(end))", systemImage: "gift.fill")
+                            Label(String(localized: "Пробный период до \(DayFormat.dayMonth(end))"), systemImage: "gift.fill")
                                 .font(.subheadline.weight(.semibold)).foregroundStyle(Palette.amber).padding(.top, 4)
                         }
                     }
@@ -180,7 +180,7 @@ struct ProView: View {
 
                     if !pro.isPro { plans }
                     if pro.activeProductID == ProStore.monthlyID {
-                        Button("Управлять подпиской") { manage = true }
+                        Button(String(localized: "Управлять подпиской")) { manage = true }
                             .font(.subheadline.weight(.semibold)).foregroundStyle(Palette.accent)
                     }
 
@@ -188,8 +188,8 @@ struct ProView: View {
                         Text(m).font(.subheadline.weight(.semibold)).foregroundStyle(Palette.accent).multilineTextAlignment(.center)
                     }
                     HStack(spacing: 18) {
-                        Button("Восстановить покупки") { Task { await pro.restore() } }
-                        Link("Условия", destination: URL(string: "https://www.apple.com/legal/internet-services/itunes/dev/stdeula/")!)
+                        Button(String(localized: "Восстановить покупки")) { Task { await pro.restore() } }
+                        Link(String(localized: "Условия"), destination: URL(string: "https://www.apple.com/legal/internet-services/itunes/dev/stdeula/")!)
                     }
                     .font(.caption).foregroundStyle(Palette.muted)
                 }
@@ -226,7 +226,7 @@ struct ProView: View {
         .opacity(product == nil ? 0.5 : 1)
         .disabled(product == nil)
         if pro.products.isEmpty && !pro.loading {
-            Text("Покупки станут доступны после публикации приложения в App Store.").font(.caption).foregroundStyle(Palette.faint).multilineTextAlignment(.center)
+            Text(String(localized: "Покупки станут доступны после публикации приложения в App Store.")).font(.caption).foregroundStyle(Palette.faint).multilineTextAlignment(.center)
         }
     }
 
@@ -241,7 +241,7 @@ struct ProView: View {
             ("creditcard.fill", DayFormat.dayMonth(charge), String(localized: "Первое списание \(price(ProStore.monthlyID, fallback: "3,99 €")). Отмена — в любой момент до этого"), Palette.coral),
         ]
         return VStack(alignment: .leading, spacing: 0) {
-            Text("Как работает пробный период").font(.headline).padding(.bottom, 14)
+            Text(String(localized: "Как работает пробный период")).font(.headline).padding(.bottom, 14)
             ForEach(steps.indices, id: \.self) { i in
                 HStack(alignment: .top, spacing: 14) {
                     VStack(spacing: 0) {

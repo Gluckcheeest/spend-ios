@@ -17,14 +17,14 @@ struct TrackersView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 if d.trackers.isEmpty {
-                    EmptyState(symbol: "leaf.fill", title: "Откажитесь от лишнего",
-                               subtitle: "Сигареты, доставка, кофе навынос. Считаем дни без привычки и деньги, которые остались у вас.",
-                               tint: Color(hex: 0x4ADE80), button: "Начать отсчёт") { editing = newTracker(d) }
+                    EmptyState(symbol: "leaf.fill", title: String(localized: "Откажитесь от лишнего"),
+                               subtitle: String(localized: "Сигареты, доставка, кофе навынос. Считаем дни без привычки и деньги, которые остались у вас."),
+                               tint: Color(hex: 0x4ADE80), button: String(localized: "Начать отсчёт")) { editing = newTracker(d) }
                     presets(d)
                 } else {
                     let total = d.trackers.reduce(0) { $0 + d.convert($1.saved(), from: $1.currency, to: d.base) }
                     VStack(alignment: .leading, spacing: 4) {
-                        Text("Сэкономлено без привычек").font(.subheadline).foregroundStyle(Palette.muted)
+                        Text(String(localized: "Сэкономлено без привычек")).font(.subheadline).foregroundStyle(Palette.muted)
                         BigAmount(value: total, currency: d.base, size: 38, color: Color(hex: 0x4ADE80)).moneyPrivacy(store.hide)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -36,7 +36,7 @@ struct TrackersView: View {
             }
             .padding(.horizontal, 16).padding(.bottom, 30)
         }
-        .navigationTitle("Отказ от привычки")
+        .navigationTitle(String(localized: "Отказ от привычки"))
         .navigationBarTitleDisplayMode(.inline)
         .navigationDestination(for: TrackerRoute.self) { r in TrackerDetailView(id: r.id) }
         .toolbar {
@@ -51,11 +51,11 @@ struct TrackersView: View {
 
     private func presets(_ d: AppData) -> some View {
         let list: [(String, String)] = [
-            ("Курение", "smoke.fill"), ("Алкоголь", "wineglass.fill"), ("Доставка еды", "takeoutbag.and.cup.and.straw.fill"),
-            ("Кофе навынос", "cup.and.saucer.fill"), ("Импульсные покупки", "bag.fill"), ("Такси", "car.fill"),
+            (String(localized: "Курение"), "smoke.fill"), (String(localized: "Алкоголь"), "wineglass.fill"), (String(localized: "Доставка еды"), "takeoutbag.and.cup.and.straw.fill"),
+            (String(localized: "Кофе навынос"), "cup.and.saucer.fill"), (String(localized: "Импульсные покупки"), "bag.fill"), (String(localized: "Такси"), "car.fill"),
         ]
         return VStack(alignment: .leading, spacing: 10) {
-            Text("Популярное").font(.headline)
+            Text(String(localized: "Популярное")).font(.headline)
             LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 10) {
                 ForEach(list.indices, id: \.self) { i in
                     Button { editing = newTracker(d, name: list[i].0, symbol: list[i].1) } label: {
@@ -85,12 +85,12 @@ struct TrackersView: View {
                 CategoryIcon(symbol: t.symbol, color: tint, size: 44)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(t.name).font(.system(.headline, design: .rounded)).foregroundStyle(.white)
-                    Text(t.pausedAt != nil ? "На паузе" : "с \(DayFormat.dayMonth(t.startDate))").font(.caption).foregroundStyle(Palette.muted)
+                    Text(t.pausedAt != nil ? String(localized: "На паузе") : String(localized: "с \(DayFormat.dayMonth(t.startDate))")).font(.caption).foregroundStyle(Palette.muted)
                 }
                 Spacer()
                 VStack(alignment: .trailing, spacing: 0) {
                     Text("\(days)").font(.system(size: 34, weight: .bold, design: .rounded)).foregroundStyle(tint)
-                    Text(plural(days, "день", "дня", "дней")).font(.caption).foregroundStyle(Palette.muted)
+                    Text(plural(days, String(localized: "день"), String(localized: "дня"), String(localized: "дней"))).font(.caption).foregroundStyle(Palette.muted)
                 }
             }
             HStack {
@@ -98,7 +98,7 @@ struct TrackersView: View {
                     .moneyPrivacy(store.hide)
                 Spacer()
                 if let n = next {
-                    Text("до «\(AbstainTracker.title(for: n))» \(n - days) \(plural(n - days, "день", "дня", "дней"))").font(.caption).foregroundStyle(Palette.muted)
+                    Text(String(localized: "до «\(AbstainTracker.title(for: n))» \(n - days) \(plural(n - days, String(localized: "день"), String(localized: "дня"), String(localized: "дней")))")).font(.caption).foregroundStyle(Palette.muted)
                 }
             }
             GeometryReader { g in
@@ -168,7 +168,7 @@ struct TrackerDetailView: View {
             if let t = d.trackers.first(where: { $0.id == id }) {
                 content(d, t)
             } else {
-                EmptyState(symbol: "leaf", title: "Трекер удалён", subtitle: "")
+                EmptyState(symbol: "leaf", title: String(localized: "Трекер удалён"), subtitle: "")
             }
         }
         .navigationBarTitleDisplayMode(.inline)
@@ -182,21 +182,21 @@ struct TrackerDetailView: View {
             VStack(spacing: 18) {
                 VStack(spacing: 6) {
                     CategoryIcon(symbol: t.symbol, color: tint, size: 64)
-                    Text("Без «\(t.name.lowercased())»").font(.headline).foregroundStyle(Palette.muted)
+                    Text(String(localized: "Без «\(t.name.lowercased())»")).font(.headline).foregroundStyle(Palette.muted)
                     Text("\(days)").font(.system(size: 96, weight: .heavy, design: .rounded)).foregroundStyle(tint)
                         .contentTransition(.numericText())
-                    Text(plural(days, "день", "дня", "дней")).font(.title3.weight(.semibold))
+                    Text(plural(days, String(localized: "день"), String(localized: "дня"), String(localized: "дней"))).font(.title3.weight(.semibold))
                 }
                 .padding(.top, 10)
 
                 HStack(spacing: 10) {
-                    tile("Сэкономлено", Money.format(t.saved(), t.currency), tint)
-                    tile("Лучшая серия", "\(max(t.bestStreak, days)) дн.", .white)
-                    tile("За год будет", Money.short(t.dailyCost * 365, t.currency), .white)
+                    tile(String(localized: "Сэкономлено"), Money.format(t.saved(), t.currency), tint)
+                    tile(String(localized: "Лучшая серия"), String(localized: "\(max(t.bestStreak, days)) дн."), .white)
+                    tile(String(localized: "За год будет"), Money.short(t.dailyCost * 365, t.currency), .white)
                 }
 
                 VStack(alignment: .leading, spacing: 14) {
-                    Text("Награды").font(.headline)
+                    Text(String(localized: "Награды")).font(.headline)
                     LazyVGrid(columns: Array(repeating: GridItem(.flexible()), count: 4), spacing: 16) {
                         ForEach(AbstainTracker.milestones, id: \.self) { m in
                             Button { if days >= m { reward = m } } label: {
@@ -212,25 +212,25 @@ struct TrackerDetailView: View {
                 .card()
 
                 if let n = t.nextMilestone() {
-                    Text("Следующая награда — «\(AbstainTracker.title(for: n))» через \(n - days) \(plural(n - days, "день", "дня", "дней")). Это ещё \(Money.format(Double(n - days) * t.dailyCost, t.currency)) в копилку.")
+                    Text(String(localized: "Следующая награда — «\(AbstainTracker.title(for: n))» через \(n - days) \(plural(n - days, String(localized: "день"), String(localized: "дня"), String(localized: "дней"))). Это ещё \(Money.format(Double(n - days) * t.dailyCost, t.currency)) в копилку."))
                         .font(.subheadline).foregroundStyle(Palette.muted).multilineTextAlignment(.center)
                         .moneyPrivacy(store.hide)
                 }
 
                 VStack(spacing: 10) {
-                    ShareLink(item: image, preview: SharePreview("\(days) \(plural(days, "день", "дня", "дней")) без «\(t.name)»", image: image)) {
-                        Label("Поделиться успехом", systemImage: "square.and.arrow.up")
+                    ShareLink(item: image, preview: SharePreview(String(localized: "\(days) \(plural(days, String(localized: "день"), String(localized: "дня"), String(localized: "дней"))) без «\(t.name)»"), image: image)) {
+                        Label(String(localized: "Поделиться успехом"), systemImage: "square.and.arrow.up")
                             .font(.headline).frame(maxWidth: .infinity).frame(height: 54)
                             .background(Capsule().fill(tint)).foregroundStyle(.black)
                     }
                     HStack(spacing: 10) {
                         Button { togglePause(t) } label: {
-                            Label(t.pausedAt == nil ? "Пауза" : "Продолжить", systemImage: t.pausedAt == nil ? "pause.fill" : "play.fill")
+                            Label(t.pausedAt == nil ? String(localized: "Пауза") : String(localized: "Продолжить"), systemImage: t.pausedAt == nil ? "pause.fill" : "play.fill")
                                 .frame(maxWidth: .infinity).frame(height: 50)
                                 .background(Capsule().fill(Color.white.opacity(0.08)))
                         }
                         Button { confirmReset = true } label: {
-                            Label("Сорвался", systemImage: "arrow.counterclockwise")
+                            Label(String(localized: "Сорвался"), systemImage: "arrow.counterclockwise")
                                 .frame(maxWidth: .infinity).frame(height: 50)
                                 .background(Capsule().fill(Palette.coral.opacity(0.15)))
                                 .foregroundStyle(Palette.coral)
@@ -245,15 +245,15 @@ struct TrackerDetailView: View {
         .background(RadialGradient(colors: [tint.opacity(0.22), .clear], center: .top, startRadius: 0, endRadius: 380).ignoresSafeArea())
         .toolbar { ToolbarItem(placement: .topBarTrailing) { Button { editing = true } label: { Image(systemName: "pencil") } } }
         .sheet(isPresented: $editing) { TrackerEditor(tracker: t, isNew: false).environment(store) }
-        .confirmationDialog("Начать заново?", isPresented: $confirmReset, titleVisibility: .visible) {
-            Button("Начать отсчёт с сегодняшнего дня", role: .destructive) { reset(t) }
+        .confirmationDialog(String(localized: "Начать заново?"), isPresented: $confirmReset, titleVisibility: .visible) {
+            Button(String(localized: "Начать отсчёт с сегодняшнего дня"), role: .destructive) { reset(t) }
         } message: {
-            Text("Ничего страшного — лучшая серия (\(max(t.bestStreak, days)) дн.) сохранится.")
+            Text(String(localized: "Ничего страшного — лучшая серия (\(max(t.bestStreak, days)) дн.) сохранится."))
         }
         .fullScreenCover(item: Binding(get: { reward.map { RewardItem(days: $0) } }, set: { reward = $0?.days })) { r in
             CelebrationView(symbol: "star.fill", tint: tint, title: AbstainTracker.title(for: r.days),
-                            subtitle: "\(r.days) \(plural(r.days, "день", "дня", "дней")) без «\(t.name.lowercased())». Сэкономлено \(Money.format(Double(r.days) * t.dailyCost, t.currency)).",
-                            shareText: "\(r.days) \(plural(r.days, "день", "дня", "дней")) без «\(t.name.lowercased())» 💪 #Spend")
+                            subtitle: String(localized: "\(r.days) \(plural(r.days, String(localized: "день"), String(localized: "дня"), String(localized: "дней"))) без «\(t.name.lowercased())». Сэкономлено \(Money.format(Double(r.days) * t.dailyCost, t.currency))."),
+                            shareText: String(localized: "\(r.days) \(plural(r.days, String(localized: "день"), String(localized: "дня"), String(localized: "дней"))) без «\(t.name.lowercased())» 💪 #Spend"))
         }
         .onAppear { checkNewMedal(t) }
     }
@@ -301,7 +301,7 @@ struct TrackerDetailView: View {
             d.trackers[i].pausedAt = nil
             d.trackers[i].celebrated = []
         }
-        store.show("Новый отсчёт. Вы справитесь!", symbol: "arrow.counterclockwise", tint: 0x4ADE80)
+        store.show(String(localized: "Новый отсчёт. Вы справитесь!"), symbol: "arrow.counterclockwise", tint: 0x4ADE80)
     }
 
     @MainActor
@@ -331,7 +331,7 @@ struct ShareCard: View {
             VStack(spacing: 14) {
                 Image(systemName: tracker.symbol).font(.system(size: 34, weight: .bold)).foregroundStyle(tint)
                 Text("\(days)").font(.system(size: 110, weight: .heavy, design: .rounded)).foregroundStyle(.white)
-                Text("\(plural(days, "день", "дня", "дней")) без «\(tracker.name.lowercased())»")
+                Text(String(localized: "\(plural(days, String(localized: "день"), String(localized: "дня"), String(localized: "дней"))) без «\(tracker.name.lowercased())»"))
                     .font(.system(.title3, design: .rounded).weight(.semibold)).foregroundStyle(.white.opacity(0.85))
                 MedalStrip(days: days, tint: tint, size: 28).padding(.horizontal, 20)
                 Spacer().frame(height: 10)
@@ -374,11 +374,11 @@ struct CelebrationView: View {
                 Text(subtitle).font(.body).foregroundStyle(.white.opacity(0.75)).multilineTextAlignment(.center).padding(.horizontal, 30)
                 Spacer()
                 ShareLink(item: shareText) {
-                    Label("Поделиться", systemImage: "square.and.arrow.up")
+                    Label(String(localized: "Поделиться"), systemImage: "square.and.arrow.up")
                         .font(.headline).frame(maxWidth: .infinity).frame(height: 56)
                         .background(Capsule().fill(Color.white.opacity(0.1))).foregroundStyle(.white)
                 }
-                PrimaryButton(title: "Спасибо!", tint: tint) { dismiss() }
+                PrimaryButton(title: String(localized: "Спасибо!"), tint: tint) { dismiss() }
             }
             .padding(24)
             .opacity(appear ? 1 : 0)
@@ -444,35 +444,35 @@ struct TrackerEditor: View {
             SpendForm {
                 EditorHeader(symbol: tracker.symbol, color: Color(hex: tracker.colorHex), title: tracker.name)
                 Section {
-                    TextField("От чего отказываетесь", text: $tracker.name)
-                    DatePicker("Без привычки с", selection: $tracker.startDate, in: ...Date(), displayedComponents: .date)
+                    TextField(String(localized: "От чего отказываетесь"), text: $tracker.name)
+                    DatePicker(String(localized: "Без привычки с"), selection: $tracker.startDate, in: ...Date(), displayedComponents: .date)
                 }
                 Section {
-                    AmountField(placeholder: "Сколько уходило в день", value: $tracker.dailyCost.optional, currency: tracker.currency)
+                    AmountField(placeholder: String(localized: "Сколько уходило в день"), value: $tracker.dailyCost.optional, currency: tracker.currency)
                     CurrencyMenu(code: $tracker.currency)
                 } footer: {
-                    Text("Например, пачка сигарет в день или средний чек доставки, делённый на 7, если заказывали раз в неделю.")
+                    Text(String(localized: "Например, пачка сигарет в день или средний чек доставки, делённый на 7, если заказывали раз в неделю."))
                 }
-                Section("Цвет") { SwatchRow(hex: $tracker.colorHex) }
-                Section("Иконка") { SymbolGrid(symbol: $tracker.symbol, color: Color(hex: tracker.colorHex)) }
+                Section(String(localized: "Цвет")) { SwatchRow(hex: $tracker.colorHex) }
+                Section(String(localized: "Иконка")) { SymbolGrid(symbol: $tracker.symbol, color: Color(hex: tracker.colorHex)) }
                 if !isNew {
-                    Section { Button("Удалить трекер", role: .destructive) { confirmDelete = true } }
+                    Section { Button(String(localized: "Удалить трекер"), role: .destructive) { confirmDelete = true } }
                 }
             }
-            .navigationTitle(isNew ? "Новый трекер" : "Трекер")
+            .navigationTitle(isNew ? String(localized: "Новый трекер") : String(localized: "Трекер"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Отмена") { dismiss() } }
+                ToolbarItem(placement: .cancellationAction) { Button(String(localized: "Отмена")) { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Готово") { save() }.disabled(tracker.name.trimmingCharacters(in: .whitespaces).isEmpty)
+                    Button(String(localized: "Готово")) { save() }.disabled(tracker.name.trimmingCharacters(in: .whitespaces).isEmpty)
                 }
             }
-            .confirmationDialog("Удалить «\(tracker.name)»?", isPresented: $confirmDelete, titleVisibility: .visible) {
-                Button("Удалить", role: .destructive) {
+            .confirmationDialog(String(localized: "Удалить «\(tracker.name)»?"), isPresented: $confirmDelete, titleVisibility: .visible) {
+                Button(String(localized: "Удалить"), role: .destructive) {
                     let t = tracker
                     store.change { d in
                         d.trackers.removeAll { $0.id == t.id }
-                        d.log(.deleted, type: "Трекер", title: t.name, symbol: t.symbol, color: t.colorHex)
+                        d.log(.deleted, type: String(localized: "Трекер"), title: t.name, symbol: t.symbol, color: t.colorHex)
                     }
                     dismiss()
                 }
@@ -487,13 +487,13 @@ struct TrackerEditor: View {
         store.change { d in
             if let i = d.trackers.firstIndex(where: { $0.id == t.id }) {
                 d.trackers[i] = t
-                d.log(.edited, type: "Трекер", title: t.name, symbol: t.symbol, color: t.colorHex)
+                d.log(.edited, type: String(localized: "Трекер"), title: t.name, symbol: t.symbol, color: t.colorHex)
             } else {
                 d.trackers.append(t)
-                d.log(.added, type: "Трекер", title: t.name, symbol: t.symbol, color: t.colorHex)
+                d.log(.added, type: String(localized: "Трекер"), title: t.name, symbol: t.symbol, color: t.colorHex)
             }
         }
-        store.show(isNew ? "Отсчёт начат" : "Сохранено", symbol: "leaf.fill", tint: 0x4ADE80)
+        store.show(isNew ? String(localized: "Отсчёт начат") : String(localized: "Сохранено"), symbol: "leaf.fill", tint: 0x4ADE80)
         dismiss()
     }
 }

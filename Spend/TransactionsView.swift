@@ -24,9 +24,9 @@ struct TransactionsView: View {
         }
         var title: String {
             switch self {
-            case .list: return "Список"
-            case .grid: return "Плитки"
-            case .calendar: return "Календарь"
+            case .list: return String(localized: "Список")
+            case .grid: return String(localized: "Плитки")
+            case .calendar: return String(localized: "Календарь")
             }
         }
     }
@@ -63,13 +63,13 @@ struct TransactionsView: View {
         }
         .defaultScrollAnchor(DebugFlags.anchor)
         .scrollDismissesKeyboard(.interactively)
-        .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .automatic), prompt: "Поиск операций")
-        .navigationTitle("Транзакции")
+        .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .automatic), prompt: String(localized: "Поиск операций"))
+        .navigationTitle(String(localized: "Транзакции"))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItemGroup(placement: .topBarTrailing) {
                 Menu {
-                    Picker("Вид", selection: $mode) {
+                    Picker(String(localized: "Вид"), selection: $mode) {
                         ForEach(Mode.allCases, id: \.self) { m in Label(m.title, systemImage: m.symbol).tag(m) }
                     }
                 } label: { Image(systemName: mode.symbol) }
@@ -92,15 +92,15 @@ struct TransactionsView: View {
                 Text(DayFormat.month(month)).font(.system(size: 30, weight: .bold, design: .rounded))
                 HStack(spacing: 4) {
                     Text(Money.format(spent, d.base)).foregroundStyle(.white)
-                    Text("потрачено ·").foregroundStyle(Palette.muted)
+                    Text(String(localized: "потрачено ·")).foregroundStyle(Palette.muted)
                     Text(Money.format(got, d.base)).foregroundStyle(Palette.income)
-                    Text("получено").foregroundStyle(Palette.muted)
+                    Text(String(localized: "получено")).foregroundStyle(Palette.muted)
                 }
                 .font(.footnote.weight(.semibold))
                 .lineLimit(1).minimumScaleFactor(0.7)
                 .moneyPrivacy(store.hide)
                 if hasFilter {
-                    Button("Сбросить фильтры") {
+                    Button(String(localized: "Сбросить фильтры")) {
                         kindFilter = nil; categoryFilter = nil; accountFilter = nil; tagFilter = nil
                     }
                     .font(.caption.weight(.semibold)).foregroundStyle(Palette.accent)
@@ -117,32 +117,32 @@ struct TransactionsView: View {
 
     private func filterMenu(_ d: AppData) -> some View {
         Menu {
-            Picker("Тип", selection: $kindFilter) {
-                Label("Все операции", systemImage: "square.grid.3x3").tag(TxKind?.none)
+            Picker(String(localized: "Тип"), selection: $kindFilter) {
+                Label(String(localized: "Все операции"), systemImage: "square.grid.3x3").tag(TxKind?.none)
                 ForEach(TxKind.allCases) { k in Label(k.title, systemImage: k.symbol).tag(TxKind?.some(k)) }
             }
             Menu {
-                Picker("Категория", selection: $categoryFilter) {
-                    Text("Все").tag(String?.none)
+                Picker(String(localized: "Категория"), selection: $categoryFilter) {
+                    Text(String(localized: "Все")).tag(String?.none)
                     ForEach(d.categories.filter { $0.parentID == nil }.sorted { ($0.kind.rawValue, $0.order) < ($1.kind.rawValue, $1.order) }) { c in
                         Label(c.name, systemImage: c.symbol).tag(String?.some(c.id))
                     }
                 }
-            } label: { Label("Категории", systemImage: "square.grid.2x2") }
+            } label: { Label(String(localized: "Категории"), systemImage: "square.grid.2x2") }
             Menu {
-                Picker("Счёт", selection: $accountFilter) {
-                    Text("Все").tag(UUID?.none)
+                Picker(String(localized: "Счёт"), selection: $accountFilter) {
+                    Text(String(localized: "Все")).tag(UUID?.none)
                     ForEach(d.accounts) { a in Label(a.name, systemImage: a.kind.symbol).tag(UUID?.some(a.id)) }
                 }
-            } label: { Label("Счета", systemImage: "building.columns") }
+            } label: { Label(String(localized: "Счета"), systemImage: "building.columns") }
             let tags = Array(Set(d.txns.flatMap(\.tags))).sorted()
             if !tags.isEmpty {
                 Menu {
-                    Picker("Тег", selection: $tagFilter) {
-                        Text("Все").tag(String?.none)
+                    Picker(String(localized: "Тег"), selection: $tagFilter) {
+                        Text(String(localized: "Все")).tag(String?.none)
                         ForEach(tags, id: \.self) { t in Text("#\(t)").tag(String?.some(t)) }
                     }
-                } label: { Label("Теги", systemImage: "tag") }
+                } label: { Label(String(localized: "Теги"), systemImage: "tag") }
             }
         } label: {
             Image(systemName: hasFilter ? "line.3.horizontal.decrease.circle.fill" : "line.3.horizontal.decrease")
@@ -154,7 +154,7 @@ struct TransactionsView: View {
     @ViewBuilder
     private func listView(_ d: AppData, _ list: [Txn]) -> some View {
         if list.isEmpty {
-            EmptyState(symbol: "tray", title: "Нет операций", subtitle: hasFilter || !query.isEmpty ? "Попробуйте изменить фильтр." : "За этот месяц пока ничего не записано.")
+            EmptyState(symbol: "tray", title: String(localized: "Нет операций"), subtitle: hasFilter || !query.isEmpty ? String(localized: "Попробуйте изменить фильтр.") : String(localized: "За этот месяц пока ничего не записано."))
         } else {
             ForEach(DayGroup.make(list)) { g in
                 VStack(alignment: .leading, spacing: 12) {
@@ -181,9 +181,9 @@ struct TransactionsView: View {
 
     @ViewBuilder
     private func rowMenu(_ t: Txn) -> some View {
-        Button { editing = t } label: { Label("Изменить", systemImage: "pencil") }
-        Button { store.duplicate(t) } label: { Label("Повторить сегодня", systemImage: "plus.square.on.square") }
-        Button(role: .destructive) { store.delete(t) } label: { Label("Удалить", systemImage: "trash") }
+        Button { editing = t } label: { Label(String(localized: "Изменить"), systemImage: "pencil") }
+        Button { store.duplicate(t) } label: { Label(String(localized: "Повторить сегодня"), systemImage: "plus.square.on.square") }
+        Button(role: .destructive) { store.delete(t) } label: { Label(String(localized: "Удалить"), systemImage: "trash") }
     }
 
     // MARK: Плитки
@@ -191,7 +191,7 @@ struct TransactionsView: View {
     @ViewBuilder
     private func gridView(_ d: AppData, _ list: [Txn]) -> some View {
         if list.isEmpty {
-            EmptyState(symbol: "square.grid.2x2", title: "Нет операций", subtitle: "За этот месяц пока ничего не записано.")
+            EmptyState(symbol: "square.grid.2x2", title: String(localized: "Нет операций"), subtitle: String(localized: "За этот месяц пока ничего не записано."))
         } else {
             ForEach(DayGroup.make(list)) { g in
                 VStack(alignment: .leading, spacing: 10) {
@@ -237,7 +237,7 @@ struct TransactionsView: View {
 
         VStack(spacing: 8) {
             HStack {
-                ForEach(["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс"], id: \.self) { w in
+                ForEach([String(localized: "Пн"), String(localized: "Вт"), String(localized: "Ср"), String(localized: "Чт"), String(localized: "Пт"), String(localized: "Сб"), String(localized: "Вс")], id: \.self) { w in
                     Text(w).font(.caption.weight(.semibold)).foregroundStyle(Palette.muted).frame(maxWidth: .infinity)
                 }
             }
@@ -285,14 +285,14 @@ struct TransactionsView: View {
             VStack(alignment: .leading, spacing: 12) {
                 Text(DayFormat.label(day)).font(.subheadline.weight(.semibold))
                 if items.isEmpty {
-                    Text("Тихий день — ни одной траты 🌿").font(.subheadline).foregroundStyle(Palette.muted)
+                    Text(String(localized: "Тихий день — ни одной траты 🌿")).font(.subheadline).foregroundStyle(Palette.muted)
                 }
                 ForEach(items) { t in NavigationLink(value: t.id) { TxnRow(txn: t) }.buttonStyle(.plain) }
             }
             .card()
         } else {
             topCategories(d)
-            Text("Нажмите на день, чтобы увидеть операции").font(.caption).foregroundStyle(Palette.muted)
+            Text(String(localized: "Нажмите на день, чтобы увидеть операции")).font(.caption).foregroundStyle(Palette.muted)
         }
     }
 
@@ -312,13 +312,13 @@ struct TransactionsView: View {
         return ScrollView(.horizontal) {
             HStack(spacing: 10) {
                 if let m = s.maxDay {
-                    insight("Самый дорогой день", Money.format(m.sum, d.base), DayFormat.chip(m.day), "flame.fill", Palette.amber)
+                    insight(String(localized: "Самый дорогой день"), Money.format(m.sum, d.base), DayFormat.chip(m.day), "flame.fill", Palette.amber)
                 }
                 if let w = s.maxWeek {
-                    insight("Самая дорогая неделя", Money.format(w.sum, d.base), DayFormat.dayMonth(w.start), "calendar", Palette.coral)
+                    insight(String(localized: "Самая дорогая неделя"), Money.format(w.sum, d.base), DayFormat.dayMonth(w.start), "calendar", Palette.coral)
                 }
-                insight("Средний день", Money.format(s.averageDay, d.base), nil, "chart.bar.fill", Palette.blue)
-                insight("Тихие дни", "\(s.quietDays)", "из \(s.daysCounted) дн.", "leaf.fill", Palette.accent)
+                insight(String(localized: "Средний день"), Money.format(s.averageDay, d.base), nil, "chart.bar.fill", Palette.blue)
+                insight(String(localized: "Тихие дни"), "\(s.quietDays)", String(localized: "из \(s.daysCounted) дн."), "leaf.fill", Palette.accent)
             }
         }
         .scrollIndicators(.hidden)
@@ -342,7 +342,7 @@ struct TransactionsView: View {
     private func topCategories(_ d: AppData) -> some View {
         let top = d.byCategory(in: interval).prefix(5)
         return VStack(alignment: .leading, spacing: 12) {
-            Text("ЛУЧШИЕ КАТЕГОРИИ").font(.caption.weight(.bold)).foregroundStyle(Palette.muted)
+            Text(String(localized: "ЛУЧШИЕ КАТЕГОРИИ")).font(.caption.weight(.bold)).foregroundStyle(Palette.muted)
             ForEach(Array(top)) { item in
                 HStack(spacing: 12) {
                     CategoryIcon(symbol: item.category.symbol, color: Color(hex: item.category.colorHex), size: 38)
