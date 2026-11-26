@@ -195,7 +195,7 @@ struct GeneralSettingsView: View {
         let s = store.settings
         List {
             Section {
-                Picker(String(localized: "Язык голосового ввода"), selection: Binding(get: { s.voiceLanguage ?? "" }, set: { v in
+                Picker(String(localized: "Язык голоса"), selection: Binding(get: { s.voiceLanguage ?? "" }, set: { v in
                     store.updateSettings { $0.voiceLanguage = v.isEmpty ? nil : v }
                 })) {
                     Text(String(localized: "Как в приложении")).tag("")

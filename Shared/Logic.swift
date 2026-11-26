@@ -623,7 +623,7 @@ enum Keywords {
         (["телефон", "интернет", "связь", "orange", "vodafone", "digi", "phone", "internet", "teléfono", "téléphone", "мобільн", "kyivstar", "київстар", "beeline", "kcell", "tele2", "activ"], "bills.phone"),
         (["одежд", "zara", "h&m", "обув", "кроссовк", "clothes", "shoes", "ropa", "zapatos", "vêtements", "chaussures", "одяг", "взуття", "киім", "аяқ киім"], "shopping.clothes"),
         (["emag", "техник", "наушник", "iphone", "ноутбук", "electronics", "laptop", "headphones", "rozetka", "розетка", "technodom", "sulpak"], "shopping.tech"),
-        (["аптек", "лекарств", "catena", "dona", "sensiblu", "help net", "pharmacy", "farmacia", "pharmacie", "аптека", "дәріхана", "ліки"], "health.pharmacy"),
+        (["аптек", "витамин", "vitamin", "лекарств", "catena", "dona", "sensiblu", "help net", "pharmacy", "farmacia", "pharmacie", "аптека", "дәріхана", "ліки"], "health.pharmacy"),
         (["спорт", "зал", "фитнес", "gym", "бассейн", "падел", "fitness", "gimnasio", "salle de sport", "спортзал", "фітнес"], "health.sport"),
         (["врач", "клиник", "стоматолог", "анализ", "doctor", "dentist", "médico", "médecin", "лікар", "дантист", "дәрігер"], "health"),
         (["кино", "концерт", "игр", "steam", "playstation", "театр", "cinema", "movie", "cine", "cinéma", "кіно", "концерт", "театр"], "fun"),

@@ -135,7 +135,9 @@ enum ReceiptParser {
                 if name.filter(\.isLetter).count < 2 { continue }
             }
             if let t = total, price >= t { continue }
-            out.append(LineItem(name: name.prefix(1).uppercased() + name.dropFirst().lowercased(), amount: price))
+            // «LAPTE 1,5%» → «Lapte 1,5%», «Vitamine C» оставляем как есть.
+            let pretty = name == name.uppercased() ? name.prefix(1) + name.dropFirst().lowercased() : name.prefix(1).uppercased() + name.dropFirst()
+            out.append(LineItem(name: pretty, amount: price))
         }
         // Если сумма позиций далека от итога — это не позиции, а мусор.
         if let t = total, !out.isEmpty {

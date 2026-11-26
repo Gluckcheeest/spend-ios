@@ -175,6 +175,7 @@ struct ScanView: View {
             ForEach(r.items) { it in
                 let on = picked.contains(it.id)
                 let cat = d.rule(for: it.name).flatMap { d.category($0.categoryID) } ?? d.matchCategory(it.name)
+                    ?? r.merchant.flatMap { m in d.rule(for: m).flatMap { d.category($0.categoryID) } ?? d.matchCategory(m) }
                 Button {
                     if on { picked.remove(it.id) } else { picked.insert(it.id) }
                 } label: {

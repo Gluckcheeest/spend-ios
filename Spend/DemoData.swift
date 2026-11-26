@@ -43,6 +43,7 @@ enum DemoData {
         d.settings.baseCurrency = "EUR"
         d.settings.monthlyBudget = 1500
         d.settings.weekendBudget = 150
+        d.settings.dailyReminder = true
         d.settings.categoryLimits = ["cafe": 220, "shopping": 250, "transport": 120]
         d.settings.userName = String(localized: "Алекс")
         d.settings.hourlyRate = 18
