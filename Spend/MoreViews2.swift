@@ -998,10 +998,13 @@ struct FamilyView: View {
         let monthStart = Cal.current.date(from: Cal.current.dateComponents([.year, .month], from: Date())) ?? Date()
         let mine = d.txns.filter { $0.shared == true && $0.kind == .expense && $0.date >= monthStart }
         let others = d.familyFeed.filter { $0.kind == .expense && $0.date >= monthStart }
-        var byPerson: [String: Double] = [:]
         let me = d.family.myName.isEmpty ? String(localized: "Я") : d.family.myName
-        for t in mine { byPerson[me, default: 0] += d.baseAmount(t) }
-        for t in others { byPerson[t.author.isEmpty ? "?" : t.author, default: 0] += d.convert(t.amount, from: t.currency, to: d.base) }
+        let byPerson: [String: Double] = {
+            var m: [String: Double] = [:]
+            for t in mine { m[me, default: 0] += d.baseAmount(t) }
+            for t in others { m[t.author.isEmpty ? "?" : t.author, default: 0] += d.convert(t.amount, from: t.currency, to: d.base) }
+            return m
+        }()
         let total = byPerson.values.reduce(0, +)
         VStack(alignment: .leading, spacing: 10) {
             Text(d.family.name).font(.title3.weight(.bold))
@@ -1078,7 +1081,10 @@ struct FamilyView: View {
 
     private func invite() {
         Task {
-            do { share = try await FamilySync.shared.existingShare() ?? FamilySync.shared.createSpace(name: store.data.family.name) }
+            do {
+                if let s = try await FamilySync.shared.existingShare() { share = s }
+                else { share = try await FamilySync.shared.createSpace(name: store.data.family.name) }
+            }
             catch { self.error = error.localizedDescription }
         }
     }
