@@ -145,6 +145,12 @@ enum DemoData {
         smoke.celebrated = [7, 14, 30]
         d.trackers = [smoke]
 
+        d.wishes = [
+            Wish(name: String(localized: "Наушники"), price: 249, currency: "EUR"),
+            Wish(name: String(localized: "Кроссовки"), price: 140, currency: "EUR"),
+            Wish(name: String(localized: "Кофемашина"), price: 389, currency: "EUR"),
+        ]
+
         d.templates = [
             TxnTemplate(name: String(localized: "Кофе"), kind: .expense, amount: 4.2, currency: "EUR", categoryID: "cafe.coffee", accountID: card),
             TxnTemplate(name: String(localized: "Обед"), kind: .expense, amount: 12.5, currency: "EUR", categoryID: "cafe", accountID: card),
