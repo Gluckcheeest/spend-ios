@@ -147,7 +147,14 @@ struct RootView: View {
             }
         }
         .padding(.horizontal, 16)
+        .padding(.top, 18)
         .padding(.bottom, 4)
+        .background(
+            LinearGradient(stops: [.init(color: Palette.bg.opacity(0), location: 0), .init(color: Palette.bg.opacity(0.9), location: 0.45), .init(color: Palette.bg, location: 1)],
+                           startPoint: .top, endPoint: .bottom)
+                .ignoresSafeArea()
+                .allowsHitTesting(false)
+        )
     }
 
     @ViewBuilder
