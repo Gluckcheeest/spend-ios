@@ -73,7 +73,7 @@ jobs:
         if: success() && github.ref == 'refs/heads/stages-1-4'
         env:
           APPETIZE_TOKEN: ${{ secrets.APPETIZE_TOKEN }}
-          APPETIZE_KEY: ${{ secrets.APPETIZE_PUBLIC_KEY }}
+          APPETIZE_KEY: va6y7pzlyhd62ftjjlhaiz7omi
         run: |
           if [ -z "$APPETIZE_TOKEN" ]; then echo "No APPETIZE_TOKEN secret — skipping"; exit 0; fi
           URL=https://api.appetize.io/v1/apps
