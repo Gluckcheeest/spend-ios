@@ -98,9 +98,9 @@ extension View {
 
 /// Тактильный отклик без привязки к виду: превышение бюджета и т. п.
 enum Haptic {
-    @MainActor static func warning() {
+    static func warning() {
         guard Prefs.haptics else { return }
-        UINotificationFeedbackGenerator().notificationOccurred(.warning)
+        DispatchQueue.main.async { UINotificationFeedbackGenerator().notificationOccurred(.warning) }
     }
 }
 
