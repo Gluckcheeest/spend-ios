@@ -106,6 +106,9 @@ full() {
   shot 66-home-editor -demo -route hub:homeEditor -anchor center
   shot 67-help -demo -route hub:help
   shot 68-home-mid -demo -anchor center
+  shot 69-hero-particles -demo -hero particles
+  shot 70-accounts -demo -route hub:accounts
+  shot 71-business -demo -route hub:business
 }
 
 short() {

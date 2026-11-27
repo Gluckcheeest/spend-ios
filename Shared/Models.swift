@@ -456,7 +456,7 @@ struct HistoryEvent: Codable, Identifiable, Hashable {
 // MARK: - Настройки
 
 enum HeroStyle: String, Codable, CaseIterable, Identifiable, Hashable {
-    case ring, number, lens, aura, orbit, dial
+    case ring, number, lens, aura, orbit, dial, particles
     var id: String { rawValue }
     var title: String {
         switch self {
@@ -466,6 +466,7 @@ enum HeroStyle: String, Codable, CaseIterable, Identifiable, Hashable {
         case .aura: return String(localized: "Аура")
         case .orbit: return String(localized: "Орбита")
         case .dial: return String(localized: "Циферблат")
+        case .particles: return String(localized: "Частицы")
         }
     }
 }
@@ -496,13 +497,14 @@ struct SavedRange: Codable, Hashable, Identifiable {
 }
 
 enum BudgetPeriod: String, Codable, CaseIterable, Identifiable, Hashable {
-    case week, twoWeeks, month
+    case week, twoWeeks, month, payday
     var id: String { rawValue }
     var title: String {
         switch self {
         case .week: return String(localized: "Неделя")
         case .twoWeeks: return String(localized: "2 недели")
         case .month: return String(localized: "Месяц")
+        case .payday: return String(localized: "От зарплаты")
         }
     }
 }
@@ -852,6 +854,8 @@ struct BusinessInfo: Codable, Hashable {
     var clients: [String] = []
     /// Тег, которым помечены операции бизнеса.
     var tag: String = "бизнес"
+    /// Название — когда бизнесов несколько.
+    var name: String? = nil
 }
 
 // MARK: - Весь файл данных
@@ -879,6 +883,8 @@ struct AppData: Codable {
     var shifts: [WorkShift] = []
     var assets: [Asset] = []
     var business = BusinessInfo()
+    /// Второй и следующие бизнесы.
+    var moreBusinesses: [BusinessInfo] = []
 
     init() {}
 
@@ -907,6 +913,7 @@ struct AppData: Codable {
         shifts = (try? c.decodeIfPresent([WorkShift].self, forKey: .shifts)) ?? []
         assets = (try? c.decodeIfPresent([Asset].self, forKey: .assets)) ?? []
         business = (try? c.decodeIfPresent(BusinessInfo.self, forKey: .business)) ?? BusinessInfo()
+        moreBusinesses = (try? c.decodeIfPresent([BusinessInfo].self, forKey: .moreBusinesses)) ?? []
     }
 }
 

@@ -109,6 +109,7 @@ struct RootView: View {
                 store.reload()
                 store.pullCloud()
                 store.postDue()
+                LiveTrials.sync(store.data)
                 if let p = PendingRoute.take() { open(p) }
                 Task { await store.refreshRates() }
                 if store.data.settings.saveLocation || store.data.activeTrip != nil { LocationOnce.shared.start() }

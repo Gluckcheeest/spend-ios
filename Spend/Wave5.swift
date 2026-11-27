@@ -273,16 +273,55 @@ struct BusinessView: View {
     @Environment(SpendStore.self) private var store
     @State private var newClient = ""
     @State private var confirmReset = false
+    @State private var sel = 0
+
+    private func current(_ d: AppData) -> BusinessInfo {
+        sel == 0 || sel > d.moreBusinesses.count ? d.business : d.moreBusinesses[sel - 1]
+    }
+
+    private func edit(_ f: @escaping (inout BusinessInfo) -> Void) {
+        let i = sel
+        store.change { d in
+            if i == 0 || i > d.moreBusinesses.count { f(&d.business) } else { f(&d.moreBusinesses[i - 1]) }
+        }
+    }
+
+    private func title(_ b: BusinessInfo, _ i: Int) -> String {
+        if let n = b.name, !n.isEmpty { return n }
+        return i == 0 ? String(localized: "Основной") : String(localized: "Бизнес \(i + 1)")
+    }
 
     var body: some View {
         let d = store.data
-        let b = d.business
+        let b = current(d)
+        let all = [d.business] + d.moreBusinesses
         let month = d.thisMonth
         let tagged = d.items(in: month).filter { t in t.tags.contains { $0.lowercased() == b.tag.lowercased() } || b.clients.contains { c in !c.isEmpty && t.merchant.localizedCaseInsensitiveContains(c) } }
         let income = tagged.filter { $0.kind == .income }.reduce(0) { $0 + d.baseAmount($1) }
         let expense = tagged.filter { $0.kind == .expense }.reduce(0) { $0 + d.baseAmount($1) }
         let tax = max(0, income - expense) * b.taxRate / 100
         List {
+            Section {
+                if all.count > 1 {
+                    Picker(String(localized: "Бизнес"), selection: $sel) {
+                        ForEach(Array(all.enumerated()), id: \.offset) { i, x in Text(title(x, i)).tag(i) }
+                    }
+                }
+                HStack {
+                    Text(String(localized: "Название"))
+                    Spacer()
+                    TextField(title(b, sel), text: Binding(get: { b.name ?? "" }, set: { v in edit { $0.name = v } }))
+                        .multilineTextAlignment(.trailing).frame(width: 170)
+                }
+                Button {
+                    let n = d.moreBusinesses.count + 2
+                    store.change { $0.moreBusinesses.append(BusinessInfo(tag: String(localized: "бизнес") + " \(n)")) }
+                    sel = d.moreBusinesses.count + 1
+                } label: { Label(String(localized: "Добавить бизнес"), systemImage: "plus") }
+            } footer: {
+                Text(String(localized: "У каждого бизнеса свой тег, клиенты и налог."))
+            }
+            .listRowBackground(Palette.card)
             Section {
                 HStack(spacing: 10) {
                     cell(String(localized: "Доход"), income, Palette.income, d.base)
@@ -322,13 +361,13 @@ struct BusinessView: View {
                 HStack {
                     Text(String(localized: "Налог в процентах"))
                     Spacer()
-                    TextField("0", value: Binding(get: { b.taxRate }, set: { v in store.change { $0.business.taxRate = max(0, min(100, v)) } }), format: .number)
+                    TextField("0", value: Binding(get: { b.taxRate }, set: { v in edit { $0.taxRate = max(0, min(100, v)) } }), format: .number)
                         .keyboardType(.decimalPad).multilineTextAlignment(.trailing).frame(width: 80)
                 }
                 HStack {
                     Text(String(localized: "Тег операций"))
                     Spacer()
-                    TextField("бизнес", text: Binding(get: { b.tag }, set: { v in store.change { $0.business.tag = v } }))
+                    TextField("бизнес", text: Binding(get: { b.tag }, set: { v in edit { $0.tag = v } }))
                         .multilineTextAlignment(.trailing).frame(width: 140)
                 }
             } footer: {
@@ -346,7 +385,7 @@ struct BusinessView: View {
                         Text(Money.format(sum, d.base)).foregroundStyle(Palette.muted).moneyPrivacy(store.hide)
                     }
                 }
-                .onDelete { idx in store.change { $0.business.clients.remove(atOffsets: idx) } }
+                .onDelete { idx in edit { $0.clients.remove(atOffsets: idx) } }
                 HStack {
                     TextField(String(localized: "Новый клиент"), text: $newClient).onSubmit(addClient)
                     Button(action: addClient) { Image(systemName: "plus.circle.fill").font(.title3) }.disabled(newClient.trimmingCharacters(in: .whitespaces).isEmpty)
@@ -367,7 +406,7 @@ struct BusinessView: View {
                 .listRowBackground(Palette.card)
             }
             Section {
-                Button(String(localized: "Сбросить бизнес-профиль"), role: .destructive) { confirmReset = true }
+                Button(sel == 0 ? String(localized: "Сбросить бизнес-профиль") : String(localized: "Удалить этот бизнес"), role: .destructive) { confirmReset = true }
             } footer: {
                 Text(String(localized: "Удаляет клиентов, налог и тег бизнеса. Сами операции остаются в истории."))
             }
@@ -377,14 +416,20 @@ struct BusinessView: View {
         .navigationTitle(String(localized: "Бизнес"))
         .navigationBarTitleDisplayMode(.inline)
         .confirmationDialog(String(localized: "Сбросить бизнес-профиль?"), isPresented: $confirmReset, titleVisibility: .visible) {
-            Button(String(localized: "Сбросить"), role: .destructive) { store.change { $0.business = BusinessInfo() } }
+            Button(String(localized: "Сбросить"), role: .destructive) {
+                let i = sel
+                if i == 0 { store.change { $0.business = BusinessInfo() } } else {
+                    sel = 0
+                    store.change { d in if i - 1 < d.moreBusinesses.count { d.moreBusinesses.remove(at: i - 1) } }
+                }
+            }
         }
     }
 
     private func addClient() {
         let n = newClient.trimmingCharacters(in: .whitespaces)
         guard !n.isEmpty else { return }
-        store.change { if !$0.business.clients.contains(n) { $0.business.clients.append(n) } }
+        edit { if !$0.clients.contains(n) { $0.clients.append(n) } }
         newClient = ""
     }
 

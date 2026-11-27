@@ -372,6 +372,20 @@ extension AppData {
             var start = cal.startOfDay(for: cal.date(from: c) ?? date)
             if date < start { start = cal.date(byAdding: .month, value: -1, to: start) ?? start }
             return DateInterval(start: start, end: cal.date(byAdding: .month, value: 1, to: start) ?? start)
+        case .payday:
+            // От зарплаты до зарплаты: дни поступлений в категории «Зарплата».
+            let days = Array(Set(txns.filter { $0.kind == .income && ($0.categoryID == "in.salary" || $0.categoryID?.hasPrefix("in.salary.") == true) }
+                .map { cal.startOfDay(for: $0.date) })).sorted()
+            guard let start = days.last(where: { $0 <= date }) else {
+                return span(containing: date, period: .month, startDay: startDay)
+            }
+            if let next = days.first(where: { $0 > start }) { return DateInterval(start: start, end: next) }
+            // Следующей зарплаты ещё нет: средний промежуток между прошлыми, иначе месяц.
+            let gaps = zip(days.dropFirst(), days).map { $0.timeIntervalSince($1) }.suffix(6)
+            let avg = gaps.isEmpty ? nil : gaps.reduce(0, +) / Double(gaps.count)
+            var end = avg.map { start.addingTimeInterval(max(7 * 86_400, $0)) } ?? (cal.date(byAdding: .month, value: 1, to: start) ?? start)
+            while end <= date { end = cal.date(byAdding: .day, value: 1, to: end) ?? date.addingTimeInterval(86_400) }
+            return DateInterval(start: start, end: end)
         }
     }
     var budgetSpan: DateInterval { budgetSpan(containing: Date()) }

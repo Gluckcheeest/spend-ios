@@ -1,3 +1,4 @@
+import MapKit
 import SwiftUI
 
 struct TransactionDetailView: View {
@@ -9,6 +10,7 @@ struct TransactionDetailView: View {
     @State private var commenting = false
     @State private var commentText = ""
     @State private var confirmDelete = false
+    @State private var pinning = false
 
     var body: some View {
         let d = store.data
@@ -131,6 +133,9 @@ struct TransactionDetailView: View {
                     Button { if let u = TxnReceipt.make(t, d) { receipt = ShareURL(url: u) } } label: {
                         Label(String(localized: "Скачать чек (PDF)"), systemImage: "doc.richtext")
                     }
+                    Button { pinning = true } label: {
+                        Label(t.latitude == nil ? String(localized: "Отметить на карте") : String(localized: "Изменить место"), systemImage: "mappin.and.ellipse")
+                    }
                     Button { commentText = t.comment ?? ""; commenting = true } label: {
                         Label(String(localized: "Комментарий"), systemImage: "text.bubble")
                     }
@@ -154,6 +159,12 @@ struct TransactionDetailView: View {
                 store.save(x, isNew: false)
             }
             Button(String(localized: "Отмена"), role: .cancel) {}
+        }
+        .sheet(isPresented: $pinning) {
+            MapPinSheet(title: d.title(of: t), initial: t.latitude.flatMap { la in t.longitude.map { CLLocationCoordinate2D(latitude: la, longitude: $0) } }) { c in
+                var x = t; x.latitude = c.latitude; x.longitude = c.longitude
+                store.save(x, isNew: false)
+            }
         }
         .sheet(isPresented: $editing) {
             EntrySheet(config: EntryConfig(existing: t)).environment(store)

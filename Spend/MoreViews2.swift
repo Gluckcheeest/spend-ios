@@ -91,6 +91,7 @@ struct SankeyView: View {
 struct MerchantsView: View {
     @Environment(SpendStore.self) private var store
     @State private var query = ""
+    @State private var pinFor: PinTarget?
 
     var body: some View {
         let d = store.data
@@ -109,6 +110,22 @@ struct MerchantsView: View {
                     .mapStyle(.standard(pointsOfInterest: .excludingAll))
                     .frame(height: 200)
                     .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+                }
+                let placedNames = Set(placed.map(\.0))
+                let unplaced = all.filter { !placedNames.contains($0.name) }.prefix(8)
+                if !unplaced.isEmpty && query.isEmpty {
+                    VStack(alignment: .leading, spacing: 10) {
+                        Text(String(localized: "Ещё не на карте")).font(.headline)
+                        ForEach(Array(unplaced)) { m in
+                            HStack {
+                                Text(m.name).font(.subheadline).lineLimit(1)
+                                Spacer()
+                                Button(String(localized: "Отметить")) { pinFor = PinTarget(title: m.name) }
+                                    .font(.subheadline.weight(.semibold)).foregroundStyle(Palette.accent)
+                            }
+                        }
+                    }
+                    .card()
                 }
                 if all.isEmpty {
                     emptyState("storefront.fill", String(localized: "Пока нет магазинов"), String(localized: "Магазины появятся, когда у трат будет указан продавец: из Apple Pay, скана чека или вручную."))
@@ -139,6 +156,15 @@ struct MerchantsView: View {
             .padding(.horizontal, 16).padding(.bottom, 30)
         }
         .searchable(text: $query, prompt: String(localized: "Найти магазин"))
+        .sheet(item: $pinFor) { p in
+            MapPinSheet(title: p.title, initial: nil) { c in
+                store.change { d in
+                    for i in d.txns.indices where d.txns[i].merchant.caseInsensitiveCompare(p.title) == .orderedSame && d.txns[i].latitude == nil {
+                        d.txns[i].latitude = c.latitude; d.txns[i].longitude = c.longitude
+                    }
+                }
+            }
+        }
         .navigationTitle(String(localized: "Магазины"))
         .navigationBarTitleDisplayMode(.inline)
     }

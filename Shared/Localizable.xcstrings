@@ -5801,6 +5801,46 @@
         }
       }
     },
+    "Бизнес %lld": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Business %lld"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Negocio %lld"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Activité %lld"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Бизнес %lld"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Afacere %lld"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Бізнес %lld"
+          }
+        }
+      }
+    },
     "Билеты на концерт": {
       "localizations": {
         "en": {
@@ -13761,6 +13801,46 @@
         }
       }
     },
+    "Добавить бизнес": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add business"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Añadir negocio"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajouter une activité"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Бизнес қосу"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adaugă afacere"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Додати бізнес"
+          }
+        }
+      }
+    },
     "Добавить гарантию": {
       "localizations": {
         "en": {
@@ -15917,6 +15997,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ще"
+          }
+        }
+      }
+    },
+    "Ещё не на карте": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not on the map yet"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aún no en el mapa"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pas encore sur la carte"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Әлі картада жоқ"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Încă nu pe hartă"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ще не на мапі"
           }
         }
       }
@@ -19597,6 +19717,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "Змінити бюджет"
+          }
+        }
+      }
+    },
+    "Изменить место": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Change place"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cambiar lugar"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modifier le lieu"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Орынды өзгерту"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schimbă locul"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Змінити місце"
           }
         }
       }
@@ -26121,6 +26281,46 @@
         }
       }
     },
+    "Можно нажать в другом месте, чтобы передвинуть": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap elsewhere to move it"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toca en otro lugar para moverla"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Touchez ailleurs pour le déplacer"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Жылжыту үшін басқа жерді басыңыз"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Atingeți în altă parte pentru a-l muta"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Натисніть в іншому місці, щоб пересунути"
+          }
+        }
+      }
+    },
     "Мой %@ в Spend": {
       "localizations": {
         "en": {
@@ -27237,6 +27437,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "Натисніть на день, щоб побачити операції"
+          }
+        }
+      }
+    },
+    "Нажмите на карту, чтобы поставить метку": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap the map to drop a pin"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toca el mapa para poner una marca"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Touchez la carte pour placer un repère"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Белгі қою үшін картаны басыңыз"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Atingeți harta pentru a pune un pin"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Натисніть на мапу, щоб поставити мітку"
           }
         }
       }
@@ -34121,6 +34361,46 @@
         }
       }
     },
+    "От зарплаты": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Payday to payday"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De nómina a nómina"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De paie à paie"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Жалақыдан жалақыға"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De la salariu la salariu"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Від зарплати"
+          }
+        }
+      }
+    },
     "От чего отказываетесь": {
       "localizations": {
         "en": {
@@ -35117,6 +35397,86 @@
           "stringUnit": {
             "state": "translated",
             "value": "Скасування будь-коли"
+          }
+        }
+      }
+    },
+    "Отметить": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pin"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Marcar"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Placer"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Белгілеу"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Marchează"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Позначити"
+          }
+        }
+      }
+    },
+    "Отметить на карте": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pin on map"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Marcar en el mapa"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Placer sur la carte"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Картада белгілеу"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Marchează pe hartă"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Позначити на мапі"
           }
         }
       }
@@ -36517,6 +36877,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "Період"
+          }
+        }
+      }
+    },
+    "Период начинается в день зарплаты и длится до следующей. Зарплатой считаются доходы в категории «Зарплата»; пока их нет — считаем по месяцу.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The period starts on payday and lasts until the next one. Income in the “Salary” category counts as pay; until there is some, we use the calendar month."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El periodo empieza el día de cobro y dura hasta el siguiente. Cuentan los ingresos de la categoría «Salario»; mientras no haya, se usa el mes."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La période commence le jour de paie et dure jusqu’à la suivante. Les revenus de la catégorie « Salaire » comptent comme paie ; à défaut, on utilise le mois."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Кезең жалақы күні басталып, келесісіне дейін созылады. «Жалақы» санатындағы табыстар есептеледі; олар болмаса — ай бойынша."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Perioada începe în ziua salariului și durează până la următorul. Contează veniturile din categoria „Salariu”; până atunci, folosim luna."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Період починається в день зарплати й триває до наступної. Зарплатою вважаються доходи в категорії «Зарплата»; поки їх немає — рахуємо за місяцем."
           }
         }
       }
@@ -40997,6 +41397,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "Пробний період до %@. Нагадаємо за 2 дні до списання."
+          }
+        }
+      }
+    },
+    "Пробный период закончится": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trial ends"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La prueba termina"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L’essai se termine"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сынақ мерзімі аяқталады"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Perioada de probă se încheie"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Пробний період закінчиться"
           }
         }
       }
@@ -48801,6 +49241,46 @@
         }
       }
     },
+    "Спишут": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You’ll be charged"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se cobrará"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sera débité"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Шегеріледі"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se va încasa"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Спишуть"
+          }
+        }
+      }
+    },
     "Сплошной": {
       "localizations": {
         "en": {
@@ -53161,6 +53641,46 @@
         }
       }
     },
+    "У каждого бизнеса свой тег, клиенты и налог.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Each business has its own tag, clients and tax."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cada negocio tiene su etiqueta, clientes e impuesto."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chaque activité a sa propre étiquette, ses clients et sa taxe."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Әр бизнестің өз тегі, клиенттері және салығы бар."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fiecare afacere are eticheta, clienții și taxa proprie."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Кожен бізнес має свій тег, клієнтів і податок."
+          }
+        }
+      }
+    },
     "Уборка": {
       "localizations": {
         "en": {
@@ -54077,6 +54597,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "Видалити ціль"
+          }
+        }
+      }
+    },
+    "Удалить этот бизнес": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete this business"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eliminar este negocio"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Supprimer cette activité"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Осы бизнесті жою"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Șterge această afacere"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Видалити цей бізнес"
           }
         }
       }
@@ -56237,6 +56797,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "Годин за місяць"
+          }
+        }
+      }
+    },
+    "Частицы": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Particles"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Partículas"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Particules"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Бөлшектер"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Particule"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Частинки"
           }
         }
       }

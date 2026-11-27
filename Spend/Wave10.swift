@@ -1,4 +1,5 @@
 import Charts
+import MapKit
 import CoreImage
 import SwiftUI
 import UIKit
@@ -778,5 +779,76 @@ struct HomeLookSection: View {
             Text(String(localized: "Кнопки появятся рядом с «+» внизу главного экрана."))
         }
         .listRowBackground(Palette.card)
+    }
+}
+
+// MARK: - Ручная метка на карте
+
+
+struct MapPinSheet: View {
+    var title: String
+    var initial: CLLocationCoordinate2D?
+    var onSave: (CLLocationCoordinate2D) -> Void
+    @Environment(\.dismiss) private var dismiss
+    @State private var position: MapCameraPosition = .userLocation(fallback: .automatic)
+    @State private var pin: CLLocationCoordinate2D?
+
+    var body: some View {
+        NavigationStack {
+            MapReader { proxy in
+                Map(position: $position) {
+                    if let pin { Marker(title, systemImage: "mappin", coordinate: pin).tint(Palette.coral) }
+                    UserAnnotation()
+                }
+                .mapControls { MapUserLocationButton() }
+                .onTapGesture { p in
+                    if let c = proxy.convert(p, from: .local) { withAnimation(.snappy) { pin = c } }
+                }
+            }
+            .ignoresSafeArea(edges: .bottom)
+            .overlay(alignment: .bottom) {
+                Text(pin == nil ? String(localized: "Нажмите на карту, чтобы поставить метку") : String(localized: "Можно нажать в другом месте, чтобы передвинуть"))
+                    .font(.footnote.weight(.semibold)).padding(.horizontal, 14).padding(.vertical, 10)
+                    .background(.ultraThinMaterial, in: Capsule()).padding(.bottom, 30)
+            }
+            .navigationTitle(title)
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button(String(localized: "Отмена")) { dismiss() } }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button(String(localized: "Готово")) { if let pin { onSave(pin) }; dismiss() }.disabled(pin == nil)
+                }
+            }
+            .onAppear {
+                if let initial {
+                    pin = initial
+                    position = .region(MKCoordinateRegion(center: initial, latitudinalMeters: 800, longitudinalMeters: 800))
+                }
+            }
+        }
+    }
+}
+
+struct PinTarget: Identifiable {
+    var id: String { title }
+    var title: String
+    var initial: CLLocationCoordinate2D?
+}
+
+// MARK: - Счета | Цели
+
+struct AccountsGoalsView: View {
+    @State var tab: Int
+
+    var body: some View {
+        VStack(spacing: 0) {
+            Picker("", selection: $tab) {
+                Text(String(localized: "Счета")).tag(0)
+                Text(String(localized: "Цели")).tag(1)
+            }
+            .pickerStyle(.segmented)
+            .padding(.horizontal, 16).padding(.vertical, 8)
+            if tab == 0 { AccountsView() } else { GoalsView() }
+        }
     }
 }

@@ -15,6 +15,7 @@ struct SpendWidgetBundle: WidgetBundle {
         VoiceControl()
         ScanControl()
         ShoppingLiveActivity()
+        TrialLiveActivity()
     }
 }
 
@@ -593,6 +594,53 @@ struct ShoppingLiveActivity: Widget {
                 Text(Money.short(ctx.state.total, ctx.attributes.currency)).font(.caption.weight(.semibold))
             } minimal: {
                 Image(systemName: "cart.fill").foregroundStyle(Palette.accent)
+            }
+        }
+    }
+}
+
+// MARK: - Живая активность «Пробный период»
+
+struct TrialLiveActivity: Widget {
+    var body: some WidgetConfiguration {
+        ActivityConfiguration(for: TrialActivityAttributes.self) { ctx in
+            HStack(spacing: 14) {
+                Image(systemName: "hourglass").font(.title2).foregroundStyle(Palette.amber)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(ctx.attributes.name).font(.headline).lineLimit(1)
+                    Text(String(localized: "Пробный период закончится")).font(.caption).foregroundStyle(.secondary)
+                    Text(ctx.state.ends, style: .relative).font(.system(.title3, design: .rounded).weight(.bold)).foregroundStyle(Palette.amber)
+                }
+                Spacer()
+                VStack(alignment: .trailing, spacing: 2) {
+                    Text(String(localized: "Спишут")).font(.caption2).foregroundStyle(.secondary)
+                    Text(Money.format(ctx.attributes.amount, ctx.attributes.currency)).font(.headline)
+                }
+            }
+            .padding(16)
+            .activityBackgroundTint(Color.black.opacity(0.85))
+            .foregroundStyle(.white)
+        } dynamicIsland: { ctx in
+            DynamicIsland {
+                DynamicIslandExpandedRegion(.leading) {
+                    Label(ctx.attributes.name, systemImage: "hourglass").foregroundStyle(Palette.amber).lineLimit(1)
+                }
+                DynamicIslandExpandedRegion(.trailing) {
+                    Text(Money.format(ctx.attributes.amount, ctx.attributes.currency)).font(.headline)
+                }
+                DynamicIslandExpandedRegion(.bottom) {
+                    HStack {
+                        Text(String(localized: "Пробный период закончится"))
+                        Text(ctx.state.ends, style: .relative).foregroundStyle(Palette.amber)
+                    }
+                    .font(.caption)
+                }
+            } compactLeading: {
+                Image(systemName: "hourglass").foregroundStyle(Palette.amber)
+            } compactTrailing: {
+                Text(ctx.state.ends, style: .timer).font(.caption.weight(.semibold)).frame(maxWidth: 56).monospacedDigit()
+            } minimal: {
+                Image(systemName: "hourglass").foregroundStyle(Palette.amber)
             }
         }
     }

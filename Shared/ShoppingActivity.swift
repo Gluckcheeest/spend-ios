@@ -13,4 +13,15 @@ struct ShoppingActivityAttributes: ActivityAttributes {
     var currency: String
 }
 
+/// Живая активность «Пробный период заканчивается»: отсчёт до списания на экране блокировки.
+struct TrialActivityAttributes: ActivityAttributes {
+    struct ContentState: Codable, Hashable {
+        var ends: Date
+    }
+    var subscriptionID: UUID
+    var name: String
+    var amount: Double
+    var currency: String
+}
+
 #endif

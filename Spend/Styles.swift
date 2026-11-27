@@ -17,6 +17,7 @@ struct HeroVisual: View {
         case .aura: aura
         case .orbit: orbit
         case .dial: dial
+        case .particles: ParticleRing(progress: p, tint: tint)
         default: ProgressRing(progress: progress, lineWidth: 18, tint: tint)
         }
     }
@@ -270,5 +271,42 @@ struct AppearanceView: View {
         .scrollContentBackground(.hidden)
         .navigationTitle(String(localized: "Оформление"))
         .navigationBarTitleDisplayMode(.inline)
+    }
+}
+
+/// Частицы: облако точек кружит по кольцу; доля цветных — прогресс бюджета.
+struct ParticleRing: View {
+    var progress: Double
+    var tint: Color
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    private struct Seed { var angle: Double; var radius: Double; var speed: Double; var size: Double; var phase: Double }
+    private static let seeds: [Seed] = {
+        var g = SystemRandomNumberGenerator()
+        return (0..<140).map { _ in
+            Seed(angle: .random(in: 0..<(2 * .pi), using: &g), radius: .random(in: -14...14, using: &g),
+                 speed: .random(in: 0.05...0.22, using: &g), size: .random(in: 1.5...4, using: &g), phase: .random(in: 0..<(2 * .pi), using: &g))
+        }
+    }()
+
+    var body: some View {
+        TimelineView(.animation(minimumInterval: 1 / 30, paused: reduceMotion)) { tl in
+            let t = tl.date.timeIntervalSinceReferenceDate
+            Canvas { ctx, size in
+                let c = CGPoint(x: size.width / 2, y: size.height / 2)
+                let r = min(size.width, size.height) / 2 - 18
+                let lit = Int((Double(Self.seeds.count) * progress).rounded())
+                for (i, s) in Self.seeds.enumerated() {
+                    let a = s.angle + t * s.speed
+                    let rr = r + s.radius + sin(t * 1.3 + s.phase) * 3
+                    let p = CGPoint(x: c.x + rr * cos(a), y: c.y + rr * sin(a))
+                    let on = i < lit
+                    let alpha = on ? 0.55 + 0.45 * (0.5 + 0.5 * sin(t * 2 + s.phase)) : 0.16
+                    let rect = CGRect(x: p.x - s.size / 2, y: p.y - s.size / 2, width: s.size, height: s.size)
+                    ctx.fill(Path(ellipseIn: rect), with: .color(on ? tint.opacity(alpha) : Palette.ink.opacity(alpha)))
+                }
+            }
+        }
+        .accessibilityHidden(true)
     }
 }

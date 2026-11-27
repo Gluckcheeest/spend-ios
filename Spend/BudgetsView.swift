@@ -107,6 +107,10 @@ struct BudgetsView: View {
             }
             .pickerStyle(.segmented)
             .padding(.bottom, 12)
+            if s.budgetPeriod == .payday {
+                Text(String(localized: "Период начинается в день зарплаты и длится до следующей. Зарплатой считаются доходы в категории «Зарплата»; пока их нет — считаем по месяцу."))
+                    .font(.caption).foregroundStyle(Palette.muted).frame(maxWidth: .infinity, alignment: .leading).padding(.bottom, 8)
+            }
             if s.budgetPeriod == .month {
                 Stepper(value: Binding(get: { s.budgetStartDay }, set: { v in store.updateSettings { $0.budgetStartDay = v } }), in: 1...28) {
                     HStack {
