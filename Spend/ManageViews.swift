@@ -82,6 +82,18 @@ struct AccountsView: View {
         }
         .navigationTitle(String(localized: "Счета"))
         .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .primaryAction) {
+                Menu {
+                    ForEach(AccountKind.allCases, id: \.self) { k in
+                        Button {
+                            editing = AccountEdit(account: Account(name: "", kind: k, currency: store.data.base, colorHex: Palette.swatches.randomElement() ?? 0x60A5FA), isNew: true)
+                        } label: { Label(k.title, systemImage: k.symbol) }
+                    }
+                } label: { Image(systemName: "plus") }
+                .accessibilityLabel(String(localized: "Добавить счёт"))
+            }
+        }
         .sheet(item: $sharing) { s in ShareSheet(items: [s.url]).presentationDetents([.medium, .large]) }
         .sheet(item: $editing) { e in
             LimitGate(kind: .accounts, count: store.data.accounts.count, isNew: e.isNew) {

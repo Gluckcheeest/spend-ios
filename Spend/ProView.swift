@@ -106,9 +106,15 @@ final class ProStore {
 enum TrialReminder {
     static let id = "spend.trial.end"
 
+    static var enabled: Bool {
+        get { !UserDefaults.standard.bool(forKey: "trialReminderOff") }
+        set { UserDefaults.standard.set(!newValue, forKey: "trialReminderOff") }
+    }
+
     static func schedule(ends: Date) {
         let center = UNUserNotificationCenter.current()
         center.removePendingNotificationRequests(withIdentifiers: [id])
+        guard enabled else { return }
         let cal = Cal.current
         guard let day = cal.date(byAdding: .day, value: -2, to: ends),
               var fire = cal.date(bySettingHour: 10, minute: 0, second: 0, of: day) else { return }
@@ -137,6 +143,7 @@ struct ProView: View {
     @State private var pro = ProStore()
     @State private var selected = ProStore.monthlyID
     @State private var manage = false
+    @State private var remindTrial = TrialReminder.enabled
 
     private let features: [(String, String, String)] = [
         ("infinity", String(localized: "Без ограничений"), String(localized: "Счета, цели, трекеры и шаблоны — сколько угодно")),
@@ -259,6 +266,15 @@ struct ProView: View {
                  badge: trialDays == nil ? nil : String(localized: "Пробный период"))
             plan(id: ProStore.lifetimeID, title: String(localized: "Навсегда"), price: price(ProStore.lifetimeID, fallback: "24,99 €"),
                  note: String(localized: "Одна оплата · выгоднее всего"), badge: String(localized: "Лучшая цена"))
+        }
+        if trialDays != nil, selected == ProStore.monthlyID {
+            Toggle(String(localized: "Напомнить за 2 дня до оплаты"), isOn: Binding(get: { remindTrial }, set: { v in
+                remindTrial = v
+                TrialReminder.enabled = v
+                if !v { TrialReminder.cancel() } else if let end = pro.trialEnds { TrialReminder.schedule(ends: end) }
+            }))
+            .font(.subheadline).tint(Palette.amber)
+            .padding(.horizontal, 4)
         }
         let product = pro.products.first { $0.id == selected }
         PrimaryButton(title: product == nil ? (pro.loading ? String(localized: "Загрузка…") : String(localized: "Скоро в App Store"))

@@ -393,6 +393,8 @@ struct TripEditor: View {
     @State private var saveLocation = false
     @State private var country: String?
 
+    @State private var pastSpent: Double?
+
     private let emojis = ["✈️", "🏖️", "🏔️", "🚗", "🚆", "🏙️", "🎿", "⛺️", "🗺️", "🎡"]
 
     var body: some View {
@@ -433,6 +435,13 @@ struct TripEditor: View {
                 } footer: {
                     Text(String(localized: "Место сохраняется только на этом iPhone."))
                 }
+                if trip == nil && end < Cal.current.startOfDay(for: Date()) {
+                    Section {
+                        AmountField(placeholder: String(localized: "Потрачено за поездку"), value: $pastSpent, currency: currency)
+                    } header: { Text(String(localized: "Прошлая поездка")) } footer: {
+                        Text(String(localized: "Если траты не записаны по отдельности, укажите общую сумму — она войдёт в историю без списания со счёта."))
+                    }
+                }
                 if let trip {
                     Section {
                         Button(String(localized: "Удалить поездку"), role: .destructive) {
@@ -471,6 +480,13 @@ struct TripEditor: View {
             if trip == nil {
                 let range = Cal.current.startOfDay(for: t.start)...(Cal.current.startOfDay(for: t.end).addingTimeInterval(86_399))
                 for i in d.txns.indices where d.txns[i].tripID == nil && d.txns[i].kind == .expense && range.contains(d.txns[i].date) { d.txns[i].tripID = t.id }
+            }
+            if trip == nil, let sum = pastSpent, sum > 0 {
+                var x = Txn(kind: .expense, amount: sum, currency: t.currency, accountID: nil, note: "\(t.emoji) \(t.name)", source: .manual)
+                x.categoryID = d.category("travel") == nil ? nil : "travel"
+                x.date = t.start
+                x.tripID = t.id
+                d.add(x)
             }
             d.settings.saveLocation = saveLocation
         }

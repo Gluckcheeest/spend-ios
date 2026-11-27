@@ -15801,6 +15801,46 @@
         }
       }
     },
+    "Если траты не записаны по отдельности, укажите общую сумму — она войдёт в историю без списания со счёта.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "If expenses weren’t logged one by one, enter the total — it goes into history without being taken from an account."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Si los gastos no se anotaron uno a uno, indica el total: entrará en el historial sin descontarse de ninguna cuenta."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Si les dépenses n’ont pas été notées une à une, indiquez le total — il entre dans l’historique sans être débité d’un compte."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Шығындар жеке жазылмаса, жалпы соманы көрсетіңіз — ол шоттан шегерілмей тарихқа кіреді."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dacă cheltuielile nu au fost notate separat, introduceți totalul — intră în istoric fără a fi scăzut din vreun cont."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Якщо витрати не записані окремо, вкажіть загальну суму — вона потрапить в історію без списання з рахунку."
+          }
+        }
+      }
+    },
     "Есть в «Командах»: удобно для своих сценариев и виджетов.": {
       "localizations": {
         "en": {
@@ -28161,6 +28201,46 @@
         }
       }
     },
+    "Напомнить за 2 дня до оплаты": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remind me 2 days before billing"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recordármelo 2 días antes del cobro"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Me le rappeler 2 jours avant le paiement"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Төлемге 2 күн қалғанда еске салу"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Amintește-mi cu 2 zile înainte de plată"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Нагадати за 2 дні до оплати"
+          }
+        }
+      }
+    },
     "Например, 1500": {
       "localizations": {
         "en": {
@@ -40201,6 +40281,46 @@
         }
       }
     },
+    "Потрачено за поездку": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spent on the trip"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gastado en el viaje"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dépensé pendant le voyage"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сапарда жұмсалды"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cheltuit în călătorie"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Витрачено за поїздку"
+          }
+        }
+      }
+    },
     "Потрачено сегодня": {
       "localizations": {
         "en": {
@@ -41517,6 +41637,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "Профіль"
+          }
+        }
+      }
+    },
+    "Прошлая поездка": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Past trip"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Viaje pasado"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voyage passé"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Өткен сапар"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Călătorie trecută"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Минула поїздка"
           }
         }
       }
