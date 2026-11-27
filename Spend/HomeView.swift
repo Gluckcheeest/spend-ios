@@ -31,12 +31,15 @@ struct HomeView: View {
                     .popoverTip(d.txns.count >= 3 ? HideAmountsTip() : nil, arrowEdge: .bottom)
                 if d.family.enabled { familyAvatars(d) }
                 if d.txns.isEmpty { firstRun }
-                ForEach(HomeCard.ordered(d.settings).filter { !d.settings.homeHidden.contains($0.rawValue) }) { c in
-                    homeCard(c, d)
+                let cards = HomeCard.ordered(d.settings).filter { !d.settings.homeHidden.contains($0.rawValue) }
+                ForEach(Array(cards.enumerated()), id: \.element) { i, c in
+                    homeCard(c, d).entrance(i)
                 }
                 Color.clear.frame(height: 8)
             }
             .padding(.horizontal, 16)
+            // Новая операция: кольцо, суммы и список меняются одним движением.
+            .animation(.snappy(duration: 0.35), value: d.txns.count)
         }
         .defaultScrollAnchor(DebugFlags.anchor)
         .scrollIndicators(.hidden)
@@ -51,6 +54,7 @@ struct HomeView: View {
         .haptic(.impact(weight: .medium), trigger: hideTrigger)
         .background(
             ZStack {
+                HomeAura()
                 HomeBackground(style: d.settings.homeBackground)
                 BackgroundGradient(style: d.settings.bgGradient)
             }

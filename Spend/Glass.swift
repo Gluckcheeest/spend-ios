@@ -70,29 +70,67 @@ struct LivingBackground: View {
     }
 }
 
-/// Фон приложения: живой градиент, либо сплошной цвет, если включены «сплошные панели».
-struct AppBackground: View {
-    var solid: Bool
+/// Живое свечение только за кольцом на главной: сверху яркое, к середине экрана гаснет в сплошной фон.
+struct HomeAura: View {
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
 
     var body: some View {
-        ZStack {
-            Palette.bg.ignoresSafeArea()
-            if !solid { LivingBackground() }
+        if !Prefs.solid && !reduceTransparency {
+            LivingBackground()
+                .mask(LinearGradient(stops: [.init(color: .black, location: 0), .init(color: .black.opacity(0.5), location: 0.3), .init(color: .clear, location: 0.62)],
+                                     startPoint: .top, endPoint: .bottom).ignoresSafeArea())
         }
     }
 }
 
-// MARK: - Стекло
+// MARK: - Стекло (только слой управления)
 
 extension View {
-    /// Стеклянная подложка произвольной формы: размытие, блик сверху-слева, неоновая кромка.
-    func glass<S: InsettableShape>(_ shape: S, tint: Color = Palette.accent) -> some View {
-        background(
-            shape.fill(.ultraThinMaterial)
-                .overlay(shape.fill(LinearGradient(colors: [Color.white.opacity(0.10), Color.white.opacity(0.02)], startPoint: .topLeading, endPoint: .bottomTrailing)))
-                .overlay(shape.strokeBorder(LinearGradient(colors: [Color.white.opacity(0.34), Color.white.opacity(0.05), tint.opacity(0.28)],
-                                                           startPoint: .topLeading, endPoint: .bottomTrailing), lineWidth: 1))
-        )
+    /// Системное стекло: Liquid Glass на iOS 26, Material на iOS 18. Только для кнопок и панелей, не для контента.
+    @ViewBuilder
+    func glass<S: Shape>(_ shape: S, tint: Color? = nil) -> some View {
+        if #available(iOS 26.0, *) {
+            self.glassEffect(.regular.interactive(), in: shape)
+        } else {
+            self.background(.ultraThinMaterial, in: shape).overlay(shape.stroke(Palette.ink.opacity(0.1), lineWidth: 1))
+        }
+    }
+
+    /// Таб-бар сворачивается при прокрутке вниз (iOS 26).
+    @ViewBuilder
+    func minimizingTabBar() -> some View {
+        if #available(iOS 26.0, *) { self.tabBarMinimizeBehavior(.onScrollDown) } else { self }
+    }
+
+    /// Появление блока: один раз, снизу вверх, с небольшой задержкой по порядку.
+    func entrance(_ index: Int) -> some View { modifier(Entrance(index: index)) }
+
+    /// Значок один раз «подпрыгивает» при появлении.
+    func bounceOnAppear() -> some View { modifier(BounceOnAppear()) }
+}
+
+private struct Entrance: ViewModifier {
+    var index: Int
+    @State private var shown = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    func body(content: Content) -> some View {
+        content
+            .opacity(shown ? 1 : 0)
+            .offset(y: shown ? 0 : 14)
+            .onAppear {
+                guard !shown else { return }
+                if reduceMotion { shown = true } else {
+                    withAnimation(.spring(duration: 0.45).delay(Double(min(index, 6)) * 0.05)) { shown = true }
+                }
+            }
+    }
+}
+
+private struct BounceOnAppear: ViewModifier {
+    @State private var tick = 0
+    func body(content: Content) -> some View {
+        content.symbolEffect(.bounce, value: tick).onAppear { tick += 1 }
     }
 }
 
@@ -101,6 +139,11 @@ enum Haptic {
     static func warning() {
         guard Prefs.haptics else { return }
         DispatchQueue.main.async { UINotificationFeedbackGenerator().notificationOccurred(.warning) }
+    }
+
+    static func success() {
+        guard Prefs.haptics else { return }
+        DispatchQueue.main.async { UINotificationFeedbackGenerator().notificationOccurred(.success) }
     }
 }
 

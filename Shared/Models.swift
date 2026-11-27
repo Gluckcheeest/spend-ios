@@ -542,8 +542,9 @@ struct AppSettings: Codable, Hashable {
     var reminderMinute = 0
     var reminderText = ""
     /// Карточки главного экрана: порядок и скрытые.
-    var homeOrder: [String] = []
-    var homeHidden: [String] = []
+    /// По умолчанию главная короткая: остальное включается в редакторе.
+    var homeOrder: [String] = ["stats", "recent", "week", "metrics", "scoreUpcoming", "goal", "accounts"]
+    var homeHidden: [String] = ["streak", "subscriptions", "tracker", "wishlist", "credit", "debts", "work", "trends", "catBudgets"]
     /// Автоматическая резервная копия в iCloud Drive.
     var autoBackup = true
     var lastBackup: Date? = nil

@@ -86,6 +86,8 @@ final class SpendStore {
         if !wasOver, data.isOverBudget {
             Haptic.warning()
             show(String(localized: "Бюджет превышен"), symbol: "exclamationmark.triangle.fill", tint: 0xFF6B5E)
+        } else if isNew {
+            Haptic.success()
         }
         if data.family.enabled, let saved = data.txns.first(where: { $0.id == t.id }) {
             let author = data.family.myName, title = data.title(of: saved)

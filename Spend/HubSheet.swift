@@ -177,10 +177,30 @@ enum HubPage: String, Hashable, CaseIterable, Identifiable {
     }
 }
 
+/// Стек вкладки: те же переходы, что и в «Разделах».
+struct TabStack<Content: View>: View {
+    @Environment(SpendStore.self) private var store
+    @ViewBuilder var content: Content
+
+    var body: some View {
+        NavigationStack {
+            content
+                .navigationDestination(for: HubPage.self) { page in
+                    page.destination.environment(store).environment(\.hideAmounts, store.hide)
+                }
+                .navigationDestination(for: UUID.self) { id in
+                    TransactionDetailView(id: id).environment(store)
+                }
+        }
+    }
+}
+
 struct HubSheet: View {
     @Environment(SpendStore.self) private var store
     @Environment(\.dismiss) private var dismiss
     var initial: HubPage?
+    /// Встроен во вкладку «Разделы»: без кнопки закрытия.
+    var embedded = false
     var onRoute: (Route) -> Void = { _ in }
 
     @State private var path = NavigationPath()
@@ -232,9 +252,9 @@ struct HubSheet: View {
             .padding(.horizontal, 16)
             .frame(height: 52)
             .background(Capsule().fill(Palette.ink.opacity(0.08)))
-            GlassButton(symbol: "xmark", size: 48) { dismiss() }
+            if !embedded { GlassButton(symbol: "xmark", size: 48) { dismiss() } }
         }
-        .padding(.top, 20)
+        .padding(.top, embedded ? 8 : 20)
     }
 
     // MARK: Плитки
@@ -313,7 +333,7 @@ struct HubSheet: View {
                     .foregroundStyle(tint)
                     .frame(width: 58, height: 58)
                     .background(Circle().fill(tint.opacity(0.16)))
-                Text(title).font(.caption.weight(.semibold)).foregroundStyle(.white.opacity(0.8)).lineLimit(1).minimumScaleFactor(0.65)
+                Text(title).font(.caption.weight(.semibold)).foregroundStyle(Palette.ink.opacity(0.8)).lineLimit(1).minimumScaleFactor(0.65)
             }
             .frame(maxWidth: .infinity)
         }
@@ -349,11 +369,11 @@ struct HubSheet: View {
                     .foregroundStyle(tint ?? page.color)
                     .frame(width: 48, height: 48)
                     .background(Circle().fill((tint ?? page.color).opacity(0.14)))
-                Text(title ?? page.title).font(.caption2.weight(.semibold)).foregroundStyle(.white.opacity(0.8)).lineLimit(1).minimumScaleFactor(0.8)
+                Text(title ?? page.title).font(.caption2.weight(.semibold)).foregroundStyle(Palette.ink.opacity(0.8)).lineLimit(1).minimumScaleFactor(0.8)
             }
             .frame(maxWidth: .infinity)
             .padding(.vertical, 12)
-            .glass(RoundedRectangle(cornerRadius: 24, style: .continuous))
+            .background(RoundedRectangle(cornerRadius: 24, style: .continuous).fill(Palette.card))
         }
         .buttonStyle(PressStyle())
     }

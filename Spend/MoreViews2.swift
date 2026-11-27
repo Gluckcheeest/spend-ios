@@ -1325,7 +1325,7 @@ struct FamilyView: View {
 @ViewBuilder
 func emptyState(_ symbol: String, _ title: String, _ text: String) -> some View {
     VStack(spacing: 10) {
-        Image(systemName: symbol).font(.system(size: 38)).foregroundStyle(Palette.violet)
+        Image(systemName: symbol).font(.system(size: 38)).foregroundStyle(Palette.violet).bounceOnAppear()
         Text(title).font(.title3.weight(.bold))
         Text(text).font(.subheadline).foregroundStyle(Palette.muted).multilineTextAlignment(.center)
     }

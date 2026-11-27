@@ -16,9 +16,8 @@ enum Palette {
         UserDefaults(suiteName: SharedStore.appGroup)?.set(on, forKey: "pureBlack")
     }
     static var bg: Color { pureBlack ? dyn(0x050507, 0xF4F4F6) : dyn(0x17171C, 0xF4F4F6) }
-    /// Полупрозрачные панели: на чёрном выглядят как прежний графит, поверх живого фона — как стекло.
-    static let card = Color(UIColor { $0.userInterfaceStyle == .light ? UIColor(white: 1, alpha: 0.78) : UIColor(white: 1, alpha: 0.075) })
-    static let cardHi = Color(UIColor { $0.userInterfaceStyle == .light ? UIColor(Color(hex: 0xEDEDF1)) : UIColor(white: 1, alpha: 0.13) })
+    static let card = dyn(0x141418, 0xFFFFFF)
+    static let cardHi = dyn(0x1D1D23, 0xEDEDF1)
     static let ink = dyn(0xFFFFFF, 0x0B0B0F)
     static let stroke = ink.opacity(0.07)
     static let muted = dyn(0x8E8E98, 0x6B6B75)

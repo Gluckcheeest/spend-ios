@@ -38,6 +38,10 @@ struct EntryConfig: Hashable {
     var source: TxSource = .manual
 }
 
+enum AppTab: String, Hashable {
+    case home, transactions, analytics, more, add
+}
+
 struct RootView: View {
     @Environment(SpendStore.self) private var store
     @Environment(\.scenePhase) private var scenePhase
@@ -45,6 +49,7 @@ struct RootView: View {
     @State private var pro = ProStore()
     @State private var route: Route?
     @State private var locked = false
+    @State private var tab: AppTab = .home
 
     var body: some View {
         content.tint(Palette.accent)
@@ -53,22 +58,9 @@ struct RootView: View {
 
     @ViewBuilder private var content: some View {
         ZStack {
-            AppBackground(solid: store.settings.solidPanels)
+            Palette.bg.ignoresSafeArea()
             if store.settings.onboardingDone {
-                HomeView(route: $route)
-                    .id(store.settings.accentHex)
-                    .safeAreaInset(edge: .bottom) { hubBar }
-                    .transition(.opacity)
-                // Контент не «пролезает» под статус-бар при прокрутке.
-                VStack(spacing: 0) {
-                    Rectangle().fill(.ultraThinMaterial)
-                        .mask(LinearGradient(stops: [.init(color: .black, location: 0), .init(color: .black, location: 0.55), .init(color: .clear, location: 1)],
-                                             startPoint: .top, endPoint: .bottom))
-                        .frame(height: 64)
-                    Spacer()
-                }
-                .ignoresSafeArea()
-                .allowsHitTesting(false)
+                tabs.transition(.opacity)
             } else {
                 OnboardingView()
                     .transition(.opacity)
@@ -138,77 +130,31 @@ struct RootView: View {
         }
     }
 
-    // MARK: Нижняя капсула Hub
+    // MARK: Вкладки
 
-    private var hubBar: some View {
-        HStack(spacing: 12) {
-            Button { route = .hub(nil) } label: {
-                HStack(spacing: 10) {
-                    Image(systemName: "magnifyingglass").font(.system(size: 17, weight: .semibold))
-                    Text(String(localized: "Поиск и разделы")).font(.system(.body, design: .rounded))
-                    Spacer()
-                    Image(systemName: "square.grid.2x2.fill").font(.system(size: 15)).foregroundStyle(Palette.muted)
-                }
-                .foregroundStyle(Palette.ink.opacity(0.8))
-                .padding(.horizontal, 20)
-                .frame(height: 60)
-                .background(.ultraThinMaterial, in: Capsule())
-                .overlay(Capsule().strokeBorder(Palette.ink.opacity(0.1)))
+    /// «+» — отдельная круглая кнопка справа от таб-бара: открывает ввод и не переключает вкладку.
+    private var tabs: some View {
+        TabView(selection: Binding(get: { tab }, set: { v in
+            if v == .add { route = .entry(EntryConfig()) } else { tab = v }
+        })) {
+            Tab(String(localized: "Главная"), systemImage: "house.fill", value: AppTab.home) {
+                HomeView(route: $route).id(store.settings.accentHex)
             }
-            .buttonStyle(PressStyle())
-
-            if store.settings.homeScanButton {
-                Button { route = .scan } label: {
-                    Image(systemName: "doc.viewfinder").font(.system(size: 20, weight: .semibold)).foregroundStyle(Palette.ink)
-                        .frame(width: 52, height: 52).background(.ultraThinMaterial, in: Circle())
-                        .overlay(Circle().strokeBorder(Palette.ink.opacity(0.1)))
-                }
-                .buttonStyle(PressStyle())
-                .accessibilityLabel(String(localized: "Сканировать чек"))
+            Tab(String(localized: "Операции"), systemImage: "list.bullet", value: AppTab.transactions) {
+                TabStack { TransactionsView() }
             }
-            if store.settings.homeVoiceButton {
-                Button { route = .voice } label: {
-                    Image(systemName: "mic.fill").font(.system(size: 20, weight: .semibold)).foregroundStyle(Palette.ink)
-                        .frame(width: 52, height: 52).background(.ultraThinMaterial, in: Circle())
-                        .overlay(Circle().strokeBorder(Palette.ink.opacity(0.1)))
-                }
-                .buttonStyle(PressStyle())
-                .accessibilityLabel(String(localized: "Сказать голосом"))
+            Tab(String(localized: "Аналитика"), systemImage: "chart.bar.fill", value: AppTab.analytics) {
+                TabStack { AnalyticsView() }
             }
-            Button { route = .entry(EntryConfig()) } label: {
-                Image(systemName: "plus")
-                    .font(.system(size: 26, weight: .bold))
-                    .foregroundStyle(.black)
-                    .frame(width: 60, height: 60)
-                    .background(
-                        Circle().fill(LinearGradient(colors: [Palette.accent, Palette.accent.opacity(0.75)], startPoint: .top, endPoint: .bottom))
-                            .overlay(Circle().strokeBorder(LinearGradient(colors: [Color.white.opacity(0.6), .clear], startPoint: .top, endPoint: .center), lineWidth: 1))
-                    )
-                    .shadow(color: Palette.accent.opacity(0.7), radius: 5)
-                    .shadow(color: Palette.accent.opacity(0.45), radius: 22, y: 4)
+            Tab(String(localized: "Разделы"), systemImage: "square.grid.2x2.fill", value: AppTab.more) {
+                HubSheet(initial: nil, embedded: true) { r in route = r }
             }
-            .buttonStyle(PressStyle())
-            .accessibilityLabel(String(localized: "Новая трата"))
-            .popoverTip(store.data.txns.count >= 1 ? QuickWaysTip() : nil, arrowEdge: .bottom)
-            .contextMenu {
-                Button { route = .entry(EntryConfig(kind: .expense)) } label: { Label(String(localized: "Расход"), systemImage: "arrow.up.right") }
-                Button { route = .entry(EntryConfig(kind: .income)) } label: { Label(String(localized: "Доход"), systemImage: "arrow.down.left") }
-                Button { route = .entry(EntryConfig(kind: .transfer)) } label: { Label(String(localized: "Перевод"), systemImage: "arrow.left.arrow.right") }
-                Divider()
-                Button { route = .scan } label: { Label(String(localized: "Сканировать чек"), systemImage: "doc.viewfinder") }
-                Button { route = .phrase } label: { Label(String(localized: "Ввести фразой"), systemImage: "text.bubble") }
-                Button { route = .voice } label: { Label(String(localized: "Сказать голосом"), systemImage: "mic") }
+            Tab(String(localized: "Новая трата"), systemImage: "plus", value: AppTab.add, role: .search) {
+                Color.clear
             }
         }
-        .padding(.horizontal, 16)
-        .padding(.top, 18)
-        .padding(.bottom, 4)
-        .background(
-            LinearGradient(stops: [.init(color: Palette.bg.opacity(0), location: 0), .init(color: Palette.bg.opacity(0.9), location: 0.45), .init(color: Palette.bg, location: 1)],
-                           startPoint: .top, endPoint: .bottom)
-                .ignoresSafeArea()
-                .allowsHitTesting(false)
-        )
+        .minimizingTabBar()
+        .environment(\.hideAmounts, store.hide)
     }
 
     @ViewBuilder
@@ -223,7 +169,7 @@ struct RootView: View {
             HubSheet(initial: page) { r in route = r }
                 .presentationDetents(page == nil ? [.medium, .large] : [.large])
                 .presentationCornerRadius(36)
-                .presentationBackground(store.settings.solidPanels ? AnyShapeStyle(Palette.bg) : AnyShapeStyle(.ultraThinMaterial))
+                .presentationBackground(Palette.bg)
         case .detail(let id):
             NavigationStack { TransactionDetailView(id: id) }
                 .presentationDetents([.medium, .large])
@@ -275,6 +221,7 @@ struct RootView: View {
     private func applyDebugFlags() {
         if DebugFlags.demo { store.change { $0 = DemoData.make() } }
         if DebugFlags.args.contains("-onboarding") { store.updateSettings { $0.onboardingDone = false } }
+        if let t = DebugFlags.value("-tab").flatMap(AppTab.init(rawValue:)) { tab = t }
         guard let r = DebugFlags.route else { return }
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) {
             switch r {

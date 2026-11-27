@@ -109,6 +109,10 @@ full() {
   shot 69-hero-particles -demo -hero particles
   shot 70-accounts -demo -route hub:accounts
   shot 71-business -demo -route hub:business
+  shot 72-tab-transactions -demo -tab transactions
+  shot 73-tab-analytics -demo -tab analytics
+  shot 74-tab-more -demo -tab more
+  shot 75-light-tab-more -demo -light -tab more
 }
 
 short() {

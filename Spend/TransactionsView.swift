@@ -64,6 +64,7 @@ struct TransactionsView: View {
             }
             .padding(.horizontal, 16)
             .padding(.bottom, 30)
+            .animation(.snappy(duration: 0.3), value: list.map(\.id))
         }
         .defaultScrollAnchor(DebugFlags.anchor)
         .scrollDismissesKeyboard(.interactively)
