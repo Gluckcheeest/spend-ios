@@ -101,6 +101,11 @@ full() {
   shot 61-tags -demo -route hub:tags
   shot 62-entry-settings2 -demo -route hub:entrySettings
   shot 63-budgets -demo -route hub:budgets -anchor center
+  shot 64-score -demo -route hub:score
+  shot 65-forecast -demo -route hub:forecast
+  shot 66-home-editor -demo -route hub:homeEditor -anchor center
+  shot 67-help -demo -route hub:help
+  shot 68-home-mid -demo -anchor center
 }
 
 short() {
