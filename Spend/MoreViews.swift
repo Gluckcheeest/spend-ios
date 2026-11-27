@@ -9,7 +9,7 @@ import UserNotifications
 // MARK: - Карточки главного экрана
 
 enum HomeCard: String, CaseIterable, Identifiable {
-    case stats, metrics, streak, week, scoreUpcoming, subscriptions, recent, tracker, goal, wishlist, accounts, credit, debts, work, family
+    case stats, metrics, streak, week, scoreUpcoming, subscriptions, recent, tracker, goal, wishlist, accounts, credit, debts, work, family, trends, catBudgets
     var id: String { rawValue }
 
     var title: String {
@@ -29,6 +29,8 @@ enum HomeCard: String, CaseIterable, Identifiable {
         case .debts: return String(localized: "Долги")
         case .work: return String(localized: "Работа и смены")
         case .family: return String(localized: "Кто что платит")
+        case .trends: return String(localized: "Тенденции")
+        case .catBudgets: return String(localized: "Бюджеты категорий")
         }
     }
 
@@ -49,6 +51,8 @@ enum HomeCard: String, CaseIterable, Identifiable {
         case .debts: return "arrow.left.arrow.right.circle.fill"
         case .work: return "clock.badge.checkmark.fill"
         case .family: return "person.2.fill"
+        case .trends: return "chart.line.uptrend.xyaxis"
+        case .catBudgets: return "chart.pie.fill"
         }
     }
 
@@ -91,6 +95,7 @@ struct HomeEditorView: View {
                 Text(String(localized: "Перетащите, чтобы поменять порядок. Выключенные карточки не показываются на главном экране."))
             }
             .listRowBackground(Palette.card)
+            HomeLookSection()
             Section {
                 NavigationLink { MetricsEditor() } label: { Label(String(localized: "Пузыри показателей"), systemImage: "circle.grid.2x1.fill") }
                 NavigationLink { AppearanceView() } label: { Label(String(localized: "Оформление"), systemImage: "paintpalette.fill") }
@@ -271,16 +276,20 @@ struct GeneralSettingsView: View {
                 .padding(.vertical, 4)
                 Toggle(String(localized: "Доходы на главной"), isOn: Binding(get: { s.showIncomeOnHome }, set: { v in store.updateSettings { $0.showIncomeOnHome = v } }))
                 Toggle(String(localized: "Переводы вне капитала — расход"), isOn: Binding(get: { s.transfersAsExpense }, set: { v in store.updateSettings { $0.transfersAsExpense = v } }))
+                Toggle(String(localized: "Корректировка как доход/расход"), isOn: Binding(get: { s.adjustmentAsFlow }, set: { v in store.updateSettings { $0.adjustmentAsFlow = v } }))
+                Toggle(String(localized: "Долг как доход/расход"), isOn: Binding(get: { s.debtAsFlow }, set: { v in store.updateSettings { $0.debtAsFlow = v } }))
                 Toggle(String(localized: "Встряхнуть — новая трата"), isOn: Binding(get: { s.shakeToAdd }, set: { v in store.updateSettings { $0.shakeToAdd = v } }))
                 Button(String(localized: "Показать подсказки заново")) {
                     UserDefaults.standard.set(true, forKey: "resetTips")
                     store.show(String(localized: "Подсказки появятся после перезапуска"), symbol: "lightbulb.fill")
                 }
             } header: { Text(String(localized: "Главная")) } footer: {
-                Text(String(localized: "Перевод на счёт, который не входит в капитал (например, вклад у родителей), будет считаться тратой."))
+                Text(String(localized: "Перевод на счёт, который не входит в капитал (например, вклад у родителей), будет считаться тратой. Корректировка остатка и движение по долгам по умолчанию не попадают в статистику."))
             }
             .listRowBackground(Palette.card)
             Section {
+                NavigationLink { HelpView() } label: { Label(String(localized: "Справочник"), systemImage: "questionmark.circle.fill") }
+                NavigationLink { DeeplinksView() } label: { Label(String(localized: "Ссылки и касание сзади"), systemImage: "link") }
                 Button(String(localized: "Оценить Spend")) { requestReview() }
                 if let sampleURL {
                     ShareLink(item: sampleURL) { Text(String(localized: "Пример CSV для импорта")) }

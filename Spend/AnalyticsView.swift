@@ -322,16 +322,28 @@ struct AnalyticsView: View {
                 Text(String(localized: "Нет данных за этот период")).font(.subheadline).foregroundStyle(Palette.muted)
                     .frame(maxWidth: .infinity, minHeight: 160)
             } else {
-                Chart(pts) { p in
-                    if lineChart {
-                        LineMark(x: .value(String(localized: "Дата"), p.bucket, unit: unit), y: .value(String(localized: "Сумма"), p.sum))
-                            .foregroundStyle(by: .value(String(localized: "Категория"), p.group))
-                            .interpolationMethod(.catmullRom)
-                            .symbol(.circle)
-                    } else {
-                        BarMark(x: .value(String(localized: "Дата"), p.bucket, unit: unit), y: .value(String(localized: "Сумма"), p.sum))
-                            .foregroundStyle(by: .value(String(localized: "Категория"), p.group))
-                            .cornerRadius(4)
+                let avg = total / Double(max(buckets, 1))
+                Chart {
+                    ForEach(pts) { p in
+                        if lineChart {
+                            LineMark(x: .value(String(localized: "Дата"), p.bucket, unit: unit), y: .value(String(localized: "Сумма"), p.sum))
+                                .foregroundStyle(by: .value(String(localized: "Категория"), p.group))
+                                .interpolationMethod(.catmullRom)
+                                .symbol(.circle)
+                        } else {
+                            BarMark(x: .value(String(localized: "Дата"), p.bucket, unit: unit), y: .value(String(localized: "Сумма"), p.sum))
+                                .foregroundStyle(by: .value(String(localized: "Категория"), p.group))
+                                .cornerRadius(4)
+                        }
+                    }
+                    if !lineChart && buckets > 1 && avg > 0 {
+                        RuleMark(y: .value(String(localized: "Среднее"), avg))
+                            .foregroundStyle(Palette.ink.opacity(0.55))
+                            .lineStyle(StrokeStyle(lineWidth: 1, dash: [4, 3]))
+                            .annotation(position: .top, alignment: .leading) {
+                                Text(store.hide ? String(localized: "ср.") : String(localized: "ср. \(Money.compact(avg, d.base))"))
+                                    .font(.caption2.weight(.semibold)).foregroundStyle(Palette.muted)
+                            }
                     }
                 }
                 .chartForegroundStyleScale(domain: groups, range: colors)

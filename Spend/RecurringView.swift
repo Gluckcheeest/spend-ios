@@ -6,6 +6,7 @@ import UserNotifications
 struct RecurringView: View {
     @Environment(SpendStore.self) private var store
     @State private var editing: RecurringEdit?
+    @State private var filter = 0
 
     struct RecurringEdit: Identifiable {
         var item: RecurringPayment
@@ -15,8 +16,9 @@ struct RecurringView: View {
 
     var body: some View {
         let d = store.data
-        let active = d.recurring.filter(\.isActive).sorted { $0.nextDate < $1.nextDate }
-        let paused = d.recurring.filter { !$0.isActive }
+        let pass: (RecurringPayment) -> Bool = { r in filter == 0 || (filter == 1 ? r.kind == .expense : r.kind == .income) }
+        let active = d.recurring.filter { $0.isActive && pass($0) }.sorted { $0.nextDate < $1.nextDate }
+        let paused = d.recurring.filter { !$0.isActive && pass($0) }
         let monthly = d.subscriptionsMonthly
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
@@ -37,6 +39,15 @@ struct RecurringView: View {
                 .card()
 
                 calendarStrip(d)
+
+                if d.recurring.contains(where: { $0.kind == .income }) {
+                    Picker("", selection: $filter) {
+                        Text(String(localized: "Все")).tag(0)
+                        Text(String(localized: "Расходы")).tag(1)
+                        Text(String(localized: "Доходы")).tag(2)
+                    }
+                    .pickerStyle(.segmented)
+                }
 
                 if active.isEmpty && paused.isEmpty {
                     EmptyState(symbol: "arrow.triangle.2.circlepath", title: String(localized: "Нет регулярных платежей"),

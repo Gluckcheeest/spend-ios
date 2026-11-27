@@ -201,10 +201,18 @@ struct WalletImportIntent: AppIntent {
     @Parameter(title: "Карта")
     var card: String?
 
+    @Parameter(title: "Широта")
+    var latitude: Double?
+
+    @Parameter(title: "Долгота")
+    var longitude: Double?
+
     static var parameterSummary: some ParameterSummary {
         Summary("Записать \(\.$amount) у \(\.$merchant)") {
             \.$currency
             \.$card
+            \.$latitude
+            \.$longitude
         }
     }
 
@@ -224,6 +232,10 @@ struct WalletImportIntent: AppIntent {
             let cur = currency.flatMap { AmountParser.currency(in: $0) } ?? AmountParser.currency(in: amount) ?? acc?.currency ?? data.base
             var t = Txn(kind: .expense, amount: value, currency: cur, accountID: acc?.id, merchant: m, source: .applePay)
             if t.categoryID == nil, data.rule(for: m) == nil { t.categoryID = data.matchCategory(m)?.id }
+            if data.settings.walletMerchantNote, !m.isEmpty { t.note = m }
+            let cardTag = (card ?? "").trimmingCharacters(in: .whitespaces)
+            if data.settings.walletCardTag, !cardTag.isEmpty { t.tags.append(cardTag) }
+            if let latitude, let longitude, latitude != 0 || longitude != 0 { t.latitude = latitude; t.longitude = longitude }
             data.add(t)
             UserDefaults(suiteName: SharedStore.appGroup)?.set(Date(), forKey: "lastWalletImport")
             let recorded = data.txns.last ?? t
@@ -348,6 +360,35 @@ struct BalanceIntent: AppIntent {
         let parts = d.accounts.filter { !$0.isHidden }.prefix(4).map { "\($0.name): \(Money.format(d.balance(of: $0), $0.currency))" }.joined(separator: ", ")
         let text = String(localized: "Всего \(Money.format(d.netWorth, d.base)). \(parts)")
         return .result(value: d.netWorth, dialog: IntentDialog(stringLiteral: text))
+    }
+}
+
+struct UpdateAssetPriceIntent: AppIntent {
+    static var title: LocalizedStringResource = "Обновить цену актива"
+    static var description = IntentDescription("Записывает новую стоимость актива (акции, ETF, крипта). Цены берите из любого источника, который вправе использовать.")
+    static var openAppWhenRun = false
+
+    @Parameter(title: "Актив")
+    var name: String
+
+    @Parameter(title: "Стоимость")
+    var price: Double
+
+    init() {}
+
+    func perform() async throws -> some IntentResult & ProvidesDialog {
+        let key = name.trimmingCharacters(in: .whitespaces).lowercased()
+        let text: String = SharedStore.mutate { d in
+            guard let i = d.assets.firstIndex(where: { $0.name.lowercased() == key }) else {
+                return String(localized: "Spend: актив «\(name)» не найден.")
+            }
+            d.assets[i].value = price
+            var h = d.assets[i].history ?? []
+            h.append(AssetPoint(date: Date(), value: price))
+            d.assets[i].history = Array(h.suffix(120))
+            return String(localized: "Spend: \(d.assets[i].name) — \(Money.format(price, d.assets[i].currency))")
+        }
+        return .result(dialog: IntentDialog(stringLiteral: text))
     }
 }
 

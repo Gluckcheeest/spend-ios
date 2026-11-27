@@ -48,6 +48,7 @@ struct RootView: View {
 
     var body: some View {
         content.tint(Palette.accent)
+            .grayscale(store.settings.monochrome ? 1 : 0)
     }
 
     @ViewBuilder private var content: some View {
@@ -89,6 +90,7 @@ struct RootView: View {
                 .environment(\.iconStyle, store.settings.iconStyle)
                 .environment(\.squareIcons, store.settings.squareIcons)
                 .fontDesign(Prefs.fontDesign)
+                .grayscale(store.settings.monochrome ? 1 : 0)
         }
         .onOpenURL(perform: handle)
         .onReceive(NotificationCenter.default.publisher(for: .deviceDidShake)) { _ in
@@ -145,7 +147,7 @@ struct RootView: View {
                     Spacer()
                     Image(systemName: "square.grid.2x2.fill").font(.system(size: 15)).foregroundStyle(Palette.muted)
                 }
-                .foregroundStyle(.white.opacity(0.8))
+                .foregroundStyle(Palette.ink.opacity(0.8))
                 .padding(.horizontal, 20)
                 .frame(height: 60)
                 .background(.ultraThinMaterial, in: Capsule())
@@ -153,6 +155,24 @@ struct RootView: View {
             }
             .buttonStyle(PressStyle())
 
+            if store.settings.homeScanButton {
+                Button { route = .scan } label: {
+                    Image(systemName: "doc.viewfinder").font(.system(size: 20, weight: .semibold)).foregroundStyle(Palette.ink)
+                        .frame(width: 52, height: 52).background(.ultraThinMaterial, in: Circle())
+                        .overlay(Circle().strokeBorder(Palette.ink.opacity(0.1)))
+                }
+                .buttonStyle(PressStyle())
+                .accessibilityLabel(String(localized: "Сканировать чек"))
+            }
+            if store.settings.homeVoiceButton {
+                Button { route = .voice } label: {
+                    Image(systemName: "mic.fill").font(.system(size: 20, weight: .semibold)).foregroundStyle(Palette.ink)
+                        .frame(width: 52, height: 52).background(.ultraThinMaterial, in: Circle())
+                        .overlay(Circle().strokeBorder(Palette.ink.opacity(0.1)))
+                }
+                .buttonStyle(PressStyle())
+                .accessibilityLabel(String(localized: "Сказать голосом"))
+            }
             Button { route = .entry(EntryConfig()) } label: {
                 Image(systemName: "plus")
                     .font(.system(size: 26, weight: .bold))

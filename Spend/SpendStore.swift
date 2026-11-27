@@ -20,8 +20,13 @@ final class SpendStore {
     init() {
         data = SharedStore.load()
         Palette.setAccent(data.settings.accentHex)
+        Palette.setPureBlack(data.settings.pureBlack)
         Prefs.sync(data.settings)
         WatchBridge.shared.start(self)
+        if !UserDefaults.standard.bool(forKey: "catsV10"), !data.categories.isEmpty {
+            UserDefaults.standard.set(true, forKey: "catsV10")
+            change { DefaultData.addMissing(to: &$0.categories) }
+        }
     }
 
     var settings: AppSettings { data.settings }

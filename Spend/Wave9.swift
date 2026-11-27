@@ -204,9 +204,14 @@ struct AccountDetailView: View {
 // MARK: - Свои бюджеты
 
 extension AppData {
+    func span(for b: CustomBudget) -> DateInterval {
+        guard let p = b.period else { return budgetSpan }
+        return span(containing: Date(), period: p, startDay: b.startDay ?? 1)
+    }
+
     func spent(on b: CustomBudget) -> Double {
         let cats = Set(b.categoryIDs)
-        return items(in: budgetSpan, kind: .expense).filter { t in
+        return items(in: span(for: b), kind: .expense).filter { t in
             (cats.isEmpty || cats.contains(t.categoryID ?? "") || cats.contains(topCategory(t.categoryID)?.id ?? ""))
                 && (b.accountID == nil || t.accountID == b.accountID)
         }.reduce(0) { $0 + baseAmount($1) }
@@ -274,6 +279,19 @@ struct CustomBudgetEditor: View {
                     Picker(String(localized: "Счёт"), selection: $budget.accountID) {
                         Text(String(localized: "Все счета")).tag(UUID?.none)
                         ForEach(d.accounts) { a in Text(a.name).tag(Optional(a.id)) }
+                    }
+                    Picker(String(localized: "Период"), selection: $budget.period) {
+                        Text(String(localized: "Как общий бюджет")).tag(BudgetPeriod?.none)
+                        ForEach(BudgetPeriod.allCases) { p in Text(p.title).tag(Optional(p)) }
+                    }
+                    if budget.period == .month {
+                        Stepper(value: Binding(get: { budget.startDay ?? 1 }, set: { budget.startDay = $0 }), in: 1...28) {
+                            HStack {
+                                Text(String(localized: "Начало месяца"))
+                                Spacer()
+                                Text(String(localized: "\(budget.startDay ?? 1)-е число")).foregroundStyle(Palette.muted)
+                            }
+                        }
                     }
                 }
                 Section(String(localized: "Категории")) {

@@ -1,0 +1,782 @@
+import Charts
+import CoreImage
+import SwiftUI
+import UIKit
+
+// MARK: - Своё фото на фоне главной
+
+enum BackgroundPhoto {
+    static var url: URL? {
+        FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: SharedStore.appGroup)?.appendingPathComponent("home-bg.jpg")
+    }
+    static var exists: Bool { url.map { FileManager.default.fileExists(atPath: $0.path) } ?? false }
+    static var image: UIImage? { url.flatMap { UIImage(contentsOfFile: $0.path) } }
+
+    /// Уменьшаем до ширины экрана, чтобы не держать в памяти 12 Мп.
+    static func save(_ data: Data) -> Bool {
+        guard let url, let img = UIImage(data: data) else { return false }
+        let maxSide: CGFloat = 1400
+        let scale = min(1, maxSide / max(img.size.width, img.size.height))
+        let size = CGSize(width: img.size.width * scale, height: img.size.height * scale)
+        let out = UIGraphicsImageRenderer(size: size).image { _ in img.draw(in: CGRect(origin: .zero, size: size)) }
+        guard let jpg = out.jpegData(compressionQuality: 0.82) else { return false }
+        return (try? jpg.write(to: url, options: .atomic)) != nil
+    }
+}
+
+/// Мягкий градиент поверх фона главной.
+struct BackgroundGradient: View {
+    var style: Int
+
+    var body: some View {
+        let colors: [UInt32] = switch style {
+        case 1: [0xD6A36A, 0x8B5E34]
+        case 2: [0x22D3EE, 0x1E3A8A]
+        case 3: [0x4ADE80, 0x14532D]
+        case 4: [0xFB7185, 0x7C2D12]
+        default: []
+        }
+        if colors.isEmpty {
+            Color.clear
+        } else {
+            LinearGradient(colors: [Color(hex: colors[0]).opacity(0.34), Color(hex: colors[1]).opacity(0.18), .clear],
+                           startPoint: .top, endPoint: .center)
+        }
+    }
+}
+
+/// Свечение за главной суммой.
+struct HeroGlow: View {
+    var style: Int
+    var tint: Color
+
+    var body: some View {
+        switch style {
+        case 1:
+            LinearGradient(colors: [tint.opacity(0.45), .clear, tint.opacity(0.2)], startPoint: .topLeading, endPoint: .bottomTrailing)
+                .blur(radius: 50)
+                .frame(width: 300, height: 260)
+        case 2:
+            RadialGradient(colors: [tint.opacity(0.42), tint.opacity(0.08), .clear], center: .center, startRadius: 10, endRadius: 170)
+                .frame(width: 340, height: 300)
+        default:
+            Circle().fill(tint.opacity(0.18)).frame(width: 220, height: 220).blur(radius: 60)
+        }
+    }
+}
+
+// MARK: - Доступный баланс
+
+extension AppData {
+    /// Деньги на счетах капитала минус отложенное.
+    var availableBalance: Double {
+        accounts.filter { !$0.excludeFromNetWorth && $0.kind != .credit }.reduce(0) { sum, a in
+            sum + convert(balance(of: a) - (a.reserved ?? 0), from: a.currency, to: base)
+        }
+    }
+}
+
+// MARK: - Балл 0–100
+
+struct ScoreArea: Identifiable {
+    var id: String
+    var title: String
+    var symbol: String
+    var value: String?
+    var text: String
+    var hint: String?
+    var progress: Double?
+}
+
+struct ScoreDetail {
+    var value: Int
+    var title: String
+    var next: String
+    var areas: [ScoreArea]
+}
+
+extension AppData {
+    var scoreDetail: ScoreDetail {
+        // Сбережения и бюджет — по трём завершённым месяцам: сегодняшние траты на них не влияют.
+        let months: [DateInterval] = (1...3).map { Period.month.interval(containing: Period.month.shift(Date(), by: -$0)) }
+        let inc = months.reduce(0) { $0 + earned(in: $1) }
+        let out = months.reduce(0) { $0 + spent(in: $1) }
+        var areas: [ScoreArea] = []
+        var scores: [(String, Double)] = []
+
+        if inc > 0 {
+            let rate = max(0, (inc - out) / inc)
+            let sc = min(1, rate / 0.2)
+            let pct = "\(Int((rate * 100).rounded()))%"
+            scores.append(("savings", sc))
+            areas.append(ScoreArea(id: "savings", title: String(localized: "Сбережения"), symbol: "arrow.down.circle.fill", value: pct,
+                                   text: String(localized: "Вы сохранили \(pct) дохода за последние 3 месяца."),
+                                   hint: String(localized: "Старайтесь откладывать хотя бы пятую часть поступлений."), progress: sc))
+        } else {
+            areas.append(ScoreArea(id: "savings", title: String(localized: "Сбережения"), symbol: "arrow.down.circle.fill",
+                                   text: String(localized: "Пока без оценки. Добавьте доходы."), progress: nil))
+        }
+
+        if let b = settings.monthlyBudget, b > 0 {
+            let used = months.filter { spent(in: $0) > 0 }
+            let ok = used.filter { spent(in: $0) <= b }.count
+            if used.isEmpty {
+                areas.append(ScoreArea(id: "budget", title: String(localized: "Соблюдение бюджета"), symbol: "chart.pie.fill",
+                                       text: String(localized: "Оценка появится после первого полного месяца."), progress: nil))
+            } else {
+                let sc = Double(ok) / Double(used.count)
+                scores.append(("budget", sc))
+                areas.append(ScoreArea(id: "budget", title: String(localized: "Соблюдение бюджета"), symbol: "chart.pie.fill", value: "\(ok)/\(used.count)",
+                                       text: String(localized: "В бюджет уложились \(ok) из \(used.count) месяцев."), hint: nil, progress: sc))
+            }
+        } else {
+            areas.append(ScoreArea(id: "budget", title: String(localized: "Соблюдение бюджета"), symbol: "chart.pie.fill",
+                                   text: String(localized: "Пока без оценки. Задайте бюджет или лимиты по категориям."), progress: nil))
+        }
+
+        let open = goals.filter { $0.target > 0 }
+        if open.isEmpty {
+            areas.append(ScoreArea(id: "goals", title: String(localized: "Прогресс целей"), symbol: "target",
+                                   text: String(localized: "Пока без оценки. Добавьте цель накопления."), progress: nil))
+        } else {
+            let sc = open.reduce(0) { $0 + $1.progress } / Double(open.count)
+            scores.append(("goals", sc))
+            areas.append(ScoreArea(id: "goals", title: String(localized: "Прогресс целей"), symbol: "target", value: "\(Int((sc * 100).rounded()))%",
+                                   text: String(localized: "Средний прогресс по целям: \(Int((sc * 100).rounded())) из 100."), hint: nil, progress: sc))
+        }
+
+        let usual = out / 3
+        if usual > 0 {
+            let m = max(0, netWorth) / usual
+            let sc = min(1, m / 3)
+            scores.append(("reserve", sc))
+            let mText = String(format: "%.1f", m)
+            areas.append(ScoreArea(id: "reserve", title: String(localized: "Резервный фонд"), symbol: "shield.lefthalf.filled", value: String(localized: "\(mText) мес."),
+                                   text: String(localized: "Ваших счетов хватит на \(mText) мес. обычных расходов."),
+                                   hint: String(localized: "Цель: 3 месяца. Идеально 6."), progress: sc))
+        } else {
+            areas.append(ScoreArea(id: "reserve", title: String(localized: "Резервный фонд"), symbol: "shield.lefthalf.filled",
+                                   text: String(localized: "Пока без оценки. Нужны траты хотя бы за один прошлый месяц."), progress: nil))
+        }
+
+        let value = scores.isEmpty ? 0 : Int((scores.reduce(0) { $0 + $1.1 } / Double(scores.count) * 100).rounded())
+        let title = scores.isEmpty ? String(localized: "Пока мало данных") : value >= 80 ? String(localized: "Отлично") : value >= 60 ? String(localized: "Хорошо") : value >= 40 ? String(localized: "Нормально") : String(localized: "Требует внимания")
+        let weakest = scores.min { $0.1 < $1.1 }?.0
+        let next: String
+        if settings.monthlyBudget == nil { next = String(localized: "Следующий шаг: задать бюджет.") }
+        else if weakest == "reserve" { next = String(localized: "Следующий шаг: создать резервный фонд.") }
+        else if weakest == "savings" { next = String(localized: "Следующий шаг: откладывать часть каждого дохода.") }
+        else if goals.isEmpty { next = String(localized: "Следующий шаг: добавить цель накопления.") }
+        else if weakest == "budget" { next = String(localized: "Следующий шаг: уложиться в бюджет в этом месяце.") }
+        else { next = String(localized: "Так держать — все области в порядке.") }
+        return ScoreDetail(value: value, title: title, next: next, areas: areas)
+    }
+}
+
+/// Кольцо из точек: заполненная часть — балл.
+struct DotRing: View {
+    var progress: Double
+    var tint: Color
+    var count = 36
+
+    var body: some View {
+        GeometryReader { g in
+            let r = min(g.size.width, g.size.height) / 2 - 8
+            ZStack {
+                ForEach(0..<count, id: \.self) { i in
+                    let a = Double(i) / Double(count) * 2 * .pi - .pi / 2
+                    let on = Double(i) < progress * Double(count)
+                    Circle().fill(on ? tint : Palette.ink.opacity(0.12))
+                        .frame(width: on ? 10 : 7, height: on ? 10 : 7)
+                        .position(x: g.size.width / 2 + r * cos(a), y: g.size.height / 2 + r * sin(a))
+                }
+            }
+        }
+    }
+}
+
+struct ScoreView: View {
+    @Environment(SpendStore.self) private var store
+
+    var body: some View {
+        let s = store.data.scoreDetail
+        let tint = s.value >= 60 ? Palette.accent : s.value >= 40 ? Palette.amber : Palette.coral
+        ScrollView {
+            VStack(spacing: 16) {
+                ZStack {
+                    DotRing(progress: Double(s.value) / 100, tint: tint)
+                    VStack(spacing: 2) {
+                        Text("\(s.value)").font(.system(size: 64, weight: .bold, design: .rounded))
+                        Text(String(localized: "из 100")).font(.subheadline).foregroundStyle(Palette.muted)
+                    }
+                }
+                .frame(width: 230, height: 230)
+                Text(s.title).font(.title2.weight(.bold))
+                Text(s.next).font(.subheadline).foregroundStyle(Palette.muted).multilineTextAlignment(.center)
+                VStack(spacing: 0) {
+                    ForEach(s.areas) { a in
+                        HStack(alignment: .top, spacing: 12) {
+                            Image(systemName: a.symbol).font(.system(size: 15, weight: .semibold)).foregroundStyle(a.progress == nil ? Palette.muted : tint)
+                                .frame(width: 34, height: 34).background(Circle().fill((a.progress == nil ? Palette.muted : tint).opacity(0.15)))
+                            VStack(alignment: .leading, spacing: 5) {
+                                HStack {
+                                    Text(a.title).font(.headline)
+                                    Spacer()
+                                    if let v = a.value { Text(v).font(.subheadline.weight(.semibold)).foregroundStyle(Palette.muted) }
+                                }
+                                Text(a.text).font(.subheadline).foregroundStyle(a.progress == nil ? Palette.muted : Palette.ink)
+                                if let p = a.progress {
+                                    ProgressView(value: p).tint(tint)
+                                }
+                                if let h = a.hint { Text(h).font(.caption).foregroundStyle(Palette.muted) }
+                            }
+                        }
+                        .padding(.vertical, 14)
+                        if a.id != s.areas.last?.id { Divider().opacity(0.3) }
+                    }
+                }
+                .card()
+                VStack(alignment: .leading, spacing: 8) {
+                    Label(String(localized: "Когда обновляется балл"), systemImage: "clock.arrow.circlepath").font(.headline)
+                    Text(String(localized: "Сбережения и бюджет берутся из трёх последних завершённых месяцев. Завершённые месяцы не меняются, поэтому они считаются один раз, когда начинается новый месяц. Сегодняшние расходы на них не влияют."))
+                        .font(.subheadline).foregroundStyle(Palette.muted)
+                    Text(String(localized: "Цели и остатки на счетах обновляются по мере того, как вы их меняете."))
+                        .font(.subheadline).foregroundStyle(Palette.muted)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .card()
+            }
+            .padding(.horizontal, 16).padding(.bottom, 30)
+        }
+        .navigationTitle(String(localized: "Ваш балл"))
+        .navigationBarTitleDisplayMode(.inline)
+    }
+}
+
+// MARK: - Прогноз
+
+struct ForecastView: View {
+    @Environment(SpendStore.self) private var store
+    @State private var mode = 0
+
+    var body: some View {
+        let d = store.data
+        ScrollView {
+            VStack(spacing: 16) {
+                Picker("", selection: $mode) {
+                    Text(String(localized: "Месяц")).tag(0)
+                    Text(String(localized: "Год")).tag(1)
+                    Text(String(localized: "Вперёд")).tag(2)
+                }
+                .pickerStyle(.segmented)
+                switch mode {
+                case 1: yearForecast(d)
+                case 2: forward(d)
+                default: monthForecast(d)
+                }
+                Text(String(localized: "Прогноз добавляет предстоящие платежи к вашему темпу за последние 7 дней. Категории показывают только уже потраченное. «Обычно» — среднее за 3 прошлых периода."))
+                    .font(.caption).foregroundStyle(Palette.faint).frame(maxWidth: .infinity, alignment: .leading)
+            }
+            .padding(.horizontal, 16).padding(.bottom, 30)
+        }
+        .navigationTitle(String(localized: "Прогноз"))
+        .navigationBarTitleDisplayMode(.inline)
+    }
+
+    private func headline(_ title: String, _ total: Double, _ usual: Double?, _ d: AppData) -> some View {
+        VStack(spacing: 8) {
+            Text(title).font(.subheadline).foregroundStyle(Palette.muted)
+            Text(Money.format(total, d.base)).font(.system(size: 44, weight: .bold, design: .rounded)).moneyPrivacy(store.hide)
+            if let u = usual, u > 0 {
+                let diff = total - u
+                Text(diff > 0 ? String(localized: "На \(Money.format(diff, d.base)) больше обычного") : String(localized: "На \(Money.format(-diff, d.base)) меньше обычного"))
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(diff > 0 ? Palette.coral : Palette.income)
+                    .padding(.horizontal, 12).padding(.vertical, 6)
+                    .background(Capsule().fill((diff > 0 ? Palette.coral : Palette.income).opacity(0.14)))
+                    .moneyPrivacy(store.hide)
+            }
+        }
+        .frame(maxWidth: .infinity)
+    }
+
+    private func monthForecast(_ d: AppData) -> some View {
+        let f = d.forecast
+        let pts = d.cumulative(month: Date()).filter { $0.series == "now" }
+        let count = Cal.current.range(of: .day, in: .month, for: Date())?.count ?? 30
+        let lastDay = pts.last?.day ?? 1
+        let lastVal = pts.last?.value ?? 0
+        let endDay = DayFormat.chip(Cal.current.date(byAdding: .day, value: count - Cal.current.component(.day, from: Date()), to: Date()) ?? Date())
+        return VStack(spacing: 16) {
+            headline(String(localized: "Итог на \(endDay)"), f.total, f.usual, d)
+            Chart {
+                ForEach(pts) { p in
+                    LineMark(x: .value("d", p.day), y: .value("s", p.value), series: .value("k", "now"))
+                        .foregroundStyle(Palette.accent).lineStyle(StrokeStyle(lineWidth: 3))
+                }
+                LineMark(x: .value("d", lastDay), y: .value("s", lastVal), series: .value("k", "proj"))
+                    .foregroundStyle(Palette.accent.opacity(0.6))
+                LineMark(x: .value("d", count), y: .value("s", f.total), series: .value("k", "proj"))
+                    .foregroundStyle(Palette.accent.opacity(0.6)).lineStyle(StrokeStyle(lineWidth: 2, dash: [5, 4]))
+                if let u = f.usual {
+                    RuleMark(y: .value("u", u)).foregroundStyle(Palette.muted).lineStyle(StrokeStyle(lineWidth: 1, dash: [3, 3]))
+                        .annotation(position: .top, alignment: .trailing) {
+                            Text(String(localized: "обычно \(Money.short(u, d.base))")).font(.caption2).foregroundStyle(Palette.muted)
+                        }
+                }
+            }
+            .chartXScale(domain: 1...count)
+            .chartYAxis(.hidden)
+            .frame(height: 180)
+            .moneyPrivacy(store.hide)
+            .card()
+            categories(d, interval: d.thisMonth, prev: { d.previousInterval($0) })
+        }
+    }
+
+    private func yearForecast(_ d: AppData) -> some View {
+        let cal = Cal.current
+        let year = cal.dateInterval(of: .year, for: Date()) ?? d.thisMonth
+        let spentSoFar = d.spent(in: DateInterval(start: year.start, end: Date()))
+        let usualMonth = d.forecast.usual ?? d.forecast.total
+        let monthsLeft = Double(12 - cal.component(.month, from: Date()))
+        let total = spentSoFar + max(0, d.forecast.total - d.spent(in: d.thisMonth)) + usualMonth * monthsLeft
+        let lastYear = cal.dateInterval(of: .year, for: cal.date(byAdding: .year, value: -1, to: Date()) ?? Date())
+        let prevTotal = lastYear.map { d.spent(in: $0) } ?? 0
+        return VStack(spacing: 16) {
+            headline(String(localized: "Итог года"), total, prevTotal > 0 ? prevTotal : nil, d)
+            categories(d, interval: year, prev: { d.previousInterval($0) })
+        }
+    }
+
+    private func forward(_ d: AppData) -> some View {
+        let cal = Cal.current
+        let usual = d.forecast.usual ?? d.forecast.total
+        let regular = d.recurring.filter { $0.isActive && $0.kind == .expense }.reduce(0) { $0 + d.convert($1.amount, from: $1.currency, to: d.base) * $1.interval.perMonth }
+        let variable = max(0, usual - regular)
+        let months: [(Date, Double)] = (1...12).compactMap { i in
+            guard let m = cal.date(byAdding: .month, value: i, to: Date()), let iv = cal.dateInterval(of: .month, for: m) else { return nil }
+            let planned = d.upcomingPayments(until: iv.end).filter { $0.kind == .expense && iv.contains($0.nextDate) }
+                .reduce(0) { $0 + d.convert($1.amount, from: $1.currency, to: d.base) }
+            return (iv.start, variable + planned)
+        }
+        let total = months.reduce(0) { $0 + $1.1 }
+        return VStack(spacing: 16) {
+            headline(String(localized: "Следующие 12 месяцев"), total, nil, d)
+            Chart(months, id: \.0) { m in
+                BarMark(x: .value("m", m.0, unit: .month), y: .value("s", m.1)).foregroundStyle(Palette.violet.gradient).cornerRadius(5)
+            }
+            .chartXAxis { AxisMarks(values: .stride(by: .month)) { _ in AxisValueLabel(format: .dateTime.month(.narrow)) } }
+            .chartYAxis(.hidden)
+            .frame(height: 170)
+            .moneyPrivacy(store.hide)
+            .card()
+            if usual > 0 {
+                let runway = d.netWorth / usual
+                Text(String(localized: "Денег на счетах хватит примерно на \(String(format: "%.1f", runway)) мес. обычных трат."))
+                    .font(.subheadline).foregroundStyle(Palette.muted).frame(maxWidth: .infinity, alignment: .leading)
+            }
+        }
+    }
+
+    private func categories(_ d: AppData, interval: DateInterval, prev: (DateInterval) -> DateInterval) -> some View {
+        let now = d.byCategory(.expense, in: interval)
+        var windows: [DateInterval] = []
+        var w = interval
+        for _ in 0..<3 { w = prev(w); windows.insert(w, at: 0) }
+        let past = windows.map { iv in Dictionary(uniqueKeysWithValues: d.byCategory(.expense, in: iv).map { ($0.category.id, $0.sum) }) }
+        let ids = Set(now.map(\.category.id)).union(past.flatMap(\.keys))
+        let rows: [(SpendCategory, Double, Double, [Double])] = ids.compactMap { id in
+            guard let c = d.category(id) else { return nil }
+            let cur = now.first { $0.category.id == id }?.sum ?? 0
+            let hist = past.map { $0[id] ?? 0 }
+            return (c, cur, hist.reduce(0, +) / 3, hist + [cur])
+        }
+        .sorted { max($0.1, $0.2) > max($1.1, $1.2) }
+        return VStack(alignment: .leading, spacing: 0) {
+            HStack {
+                Text(String(localized: "Категории")).font(.headline)
+                Spacer()
+                Text(String(localized: "Потрачено")).font(.caption).foregroundStyle(Palette.muted)
+            }
+            .padding(.bottom, 8)
+            if rows.isEmpty {
+                Text(String(localized: "Трат пока нет.")).font(.subheadline).foregroundStyle(Palette.muted)
+            }
+            ForEach(rows.prefix(15), id: \.0.id) { r in
+                let pct = r.2 > 0 ? Int(((r.1 / r.2) - 1) * 100) : nil
+                let mx = max(r.3.max() ?? 1, 0.01)
+                HStack(spacing: 10) {
+                    CategoryIcon(symbol: r.0.symbol, color: Color(hex: r.0.colorHex), size: 32)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(r.0.name).font(.subheadline.weight(.semibold)).lineLimit(1)
+                        if let pct {
+                            let p = (pct > 0 ? "+" : "") + "\(pct)%"
+                            Text(String(localized: "\(p) к обычному"))
+                                .font(.caption).foregroundStyle(pct > 0 ? Palette.coral : Palette.income)
+                        }
+                    }
+                    Spacer()
+                    HStack(alignment: .bottom, spacing: 2) {
+                        ForEach(Array(r.3.enumerated()), id: \.offset) { i, v in
+                            RoundedRectangle(cornerRadius: 1.5).fill(i == r.3.count - 1 ? Palette.coral : Palette.ink.opacity(0.3))
+                                .frame(width: 5, height: max(2, 22 * v / mx))
+                        }
+                    }
+                    .frame(height: 22)
+                    VStack(alignment: .trailing, spacing: 2) {
+                        Text(Money.format(r.1, d.base)).font(.subheadline.weight(.semibold))
+                        if r.2 > 0 { Text(String(localized: "обычно \(Money.short(r.2, d.base))")).font(.caption2).foregroundStyle(Palette.muted) }
+                    }
+                    .moneyPrivacy(store.hide)
+                }
+                .padding(.vertical, 8)
+            }
+        }
+        .card()
+    }
+}
+
+// MARK: - Обзор бюджета (по нажатию на пузырь)
+
+struct BudgetOverviewSheet: View {
+    @Environment(SpendStore.self) private var store
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        let d = store.data
+        let span = d.budgetSpan
+        let inc = d.earned(in: span), out = d.spent(in: span)
+        let share = inc > 0 ? out / inc : 0
+        let saved = inc - out
+        NavigationStack {
+            VStack(spacing: 18) {
+                ZStack {
+                    ProgressRing(progress: min(share, 1), lineWidth: 14, tint: share > 1 ? Palette.coral : Palette.accent)
+                    Image(systemName: "chart.pie.fill").font(.system(size: 34)).foregroundStyle(share > 1 ? Palette.coral : Palette.accent)
+                }
+                .frame(width: 110, height: 110)
+                Text("\(Int((share * 100).rounded()))%").font(.system(size: 44, weight: .bold, design: .rounded))
+                Text(String(localized: "Сколько дохода вы потратили за этот период.")).font(.subheadline).foregroundStyle(Palette.muted).multilineTextAlignment(.center)
+                VStack(spacing: 0) {
+                    row(String(localized: "Доход"), Money.format(inc, d.base), Palette.income)
+                    Divider().opacity(0.3)
+                    row(String(localized: "Всего потрачено"), Money.format(out, d.base), Palette.ink)
+                    Divider().opacity(0.3)
+                    row(String(localized: "Сбережено"), Money.format(saved, d.base) + (inc > 0 ? " (\(Int((saved / inc * 100).rounded()))%)" : ""), saved >= 0 ? Palette.income : Palette.coral)
+                }
+                .card(padding: 14, radius: 20)
+                Spacer()
+            }
+            .padding(20)
+            .navigationTitle(String(localized: "Обзор бюджета"))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar { ToolbarItem(placement: .cancellationAction) { Button(String(localized: "Закрыть")) { dismiss() } } }
+        }
+    }
+
+    private func row(_ t: String, _ v: String, _ c: Color) -> some View {
+        HStack {
+            Text(t).foregroundStyle(Palette.muted)
+            Spacer()
+            Text(v).font(.subheadline.weight(.semibold)).foregroundStyle(c).moneyPrivacy(store.hide)
+        }
+        .padding(.vertical, 12)
+    }
+}
+
+// MARK: - Справочник
+
+struct HelpView: View {
+    private let items: [(String, String)] = [
+        (String(localized: "Как записать трату быстрее всего?"), String(localized: "Нажмите «+» и наберите сумму — категорию можно выбрать потом. Ещё быстрее: долгое нажатие на «+», виджет, Siri («Добавить расход в Spend»), кнопка «Действие» или касание сзади.")),
+        (String(localized: "Как включить автоимпорт Apple Pay?"), String(localized: "Разделы → Автоимпорт → Apple Pay. Там пошаговая инструкция: в «Командах» создаётся автоматизация «Когда я касаюсь любой карты» с действием Wallet Import.")),
+        (String(localized: "Что такое корректировка?"), String(localized: "Если вы меняете остаток счёта вручную, Spend записывает разницу операцией «Корректировка». По умолчанию она не входит в статистику; это можно изменить в Настройки → Общие.")),
+        (String(localized: "Почему сумма в бюджете не совпадает с потраченным?"), String(localized: "В бюджет не входят исключённые категории, переводы и операции с пометкой «Исключить». Валюты пересчитываются по текущему курсу.")),
+        (String(localized: "Как разделить трату с друзьями?"), String(localized: "На экране ввода нажмите «Разделить». Можно записать весь счёт или только свою долю; доли других попадут в «Долги».")),
+        (String(localized: "Как работает семья?"), String(localized: "Разделы → Семья. Пригласите до 5 человек; общие операции синхронизируются через iCloud. На главной можно смотреть «Вместе», «Оплатил я» или «Моя доля».")),
+        (String(localized: "Где мои данные?"), String(localized: "Только на вашем iPhone и в вашем iCloud. Spend не отправляет данные на свои серверы. Резервная копия — Настройки → Данные.")),
+        (String(localized: "Как перенести данные из другого приложения?"), String(localized: "Экспортируйте CSV и загрузите через Настройки → Импорт. Нужны столбцы Date и Amount; остальные — по желанию. Образец CSV есть в Настройки → Общие.")),
+        (String(localized: "Что такое балл?"), String(localized: "Оценка от 0 до 100 по четырём областям: сбережения, соблюдение бюджета, прогресс целей и резервный фонд. Нажмите на карточку балла, чтобы увидеть подробности.")),
+        (String(localized: "Как скрыть суммы?"), String(localized: "Нажмите на глаз в шапке или подержите палец на главной сумме. Суммы размоются везде, пока вы не включите их снова.")),
+    ]
+
+    var body: some View {
+        List {
+            ForEach(items, id: \.0) { q in
+                DisclosureGroup {
+                    Text(q.1).font(.subheadline).foregroundStyle(Palette.muted).padding(.vertical, 4)
+                } label: {
+                    Text(q.0).font(.subheadline.weight(.semibold))
+                }
+                .listRowBackground(Palette.card)
+            }
+        }
+        .scrollContentBackground(.hidden)
+        .tint(Palette.accent)
+        .navigationTitle(String(localized: "Справочник"))
+        .navigationBarTitleDisplayMode(.inline)
+    }
+}
+
+// MARK: - Ссылки и касание сзади
+
+struct DeeplinksView: View {
+    @Environment(SpendStore.self) private var store
+
+    private let links: [(String, String)] = [
+        ("spend://add", String(localized: "Новая трата")),
+        ("spend://add?kind=income", String(localized: "Новый доход")),
+        ("spend://add?kind=transfer", String(localized: "Перевод")),
+        ("spend://scan", String(localized: "Сканировать чек")),
+        ("spend://voice", String(localized: "Сказать голосом")),
+        ("spend://phrase", String(localized: "Ввести фразой")),
+        ("spend://hub/analytics", String(localized: "Аналитика")),
+        ("spend://hub/budgets", String(localized: "Бюджеты")),
+        ("spend://hub/shopping", String(localized: "Поход в магазин")),
+        ("spend://hub/forecast", String(localized: "Прогноз")),
+    ]
+
+    var body: some View {
+        List {
+            Section {
+                ForEach(links, id: \.0) { l in
+                    HStack {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(l.1).font(.subheadline.weight(.semibold))
+                            Text(l.0).font(.caption.monospaced()).foregroundStyle(Palette.muted)
+                        }
+                        Spacer()
+                        Button {
+                            UIPasteboard.general.string = l.0
+                            store.show(String(localized: "Скопировано"), symbol: "doc.on.doc.fill")
+                        } label: { Image(systemName: "doc.on.doc").foregroundStyle(Palette.accent) }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel(String(localized: "Копировать"))
+                    }
+                }
+            } header: { Text(String(localized: "Ссылки")) } footer: {
+                Text(String(localized: "В «Командах» добавьте действие «Открыть URL» с этой ссылкой. Для траты в категории добавьте ?category=cafe."))
+            }
+            .listRowBackground(Palette.card)
+            Section {
+                step("1", String(localized: "Настройки → Универсальный доступ → Касание → Касание сзади."))
+                step("2", String(localized: "Выберите «Двойное касание» или «Тройное касание»."))
+                step("3", String(localized: "Пролистайте до раздела «Быстрые команды» и выберите «Добавить расход» (Spend)."))
+            } header: { Text(String(localized: "Касание сзади")) } footer: {
+                Text(String(localized: "Теперь достаточно дважды постучать по задней крышке iPhone, чтобы записать трату."))
+            }
+            .listRowBackground(Palette.card)
+            Section {
+                step("1", String(localized: "Настройки → Кнопка «Действие» → Команда."))
+                step("2", String(localized: "Выберите «Добавить расход» (Spend)."))
+            } header: { Text(String(localized: "Кнопка «Действие»")) } footer: {
+                Text(String(localized: "Нужен iPhone 15 Pro или новее."))
+            }
+            .listRowBackground(Palette.card)
+            Section {
+                Button(String(localized: "Открыть «Команды»")) {
+                    if let u = URL(string: "shortcuts://") { UIApplication.shared.open(u) }
+                }
+            }
+            .listRowBackground(Palette.card)
+        }
+        .scrollContentBackground(.hidden)
+        .navigationTitle(String(localized: "Ссылки и касание сзади"))
+        .navigationBarTitleDisplayMode(.inline)
+    }
+
+    private func step(_ n: String, _ text: String) -> some View {
+        HStack(alignment: .top, spacing: 12) {
+            Text(n).font(.caption.weight(.bold)).foregroundStyle(.black).frame(width: 22, height: 22).background(Circle().fill(Palette.accent))
+            Text(text).font(.subheadline)
+        }
+    }
+}
+
+// MARK: - Авто-план бюджета
+
+extension AppData {
+    /// Делит бюджет по категориям пропорционально средним тратам за 3 прошлых месяца.
+    func autoPlan() -> [String: Double] {
+        guard let b = settings.monthlyBudget, b > 0 else { return [:] }
+        var avg: [String: Double] = [:]
+        for i in 1...3 {
+            let iv = Period.month.interval(containing: Period.month.shift(Date(), by: -i))
+            for c in byCategory(.expense, in: iv) where !settings.budgetExcluded.contains(c.category.id) {
+                avg[c.category.id, default: 0] += c.sum / 3
+            }
+        }
+        let total = avg.values.reduce(0, +)
+        guard total > 0 else { return [:] }
+        var out: [String: Double] = [:]
+        for (id, v) in avg where v / total >= 0.02 {
+            out[id] = (b * v / total / 5).rounded() * 5
+        }
+        return out
+    }
+
+    var limitsTotal: Double { settings.categoryLimits.values.reduce(0, +) }
+}
+
+// MARK: - Карточки главной: тенденции и бюджеты категорий
+
+struct TrendsHomeCard: View {
+    @Environment(SpendStore.self) private var store
+    var onTap: () -> Void
+
+    var body: some View {
+        let d = store.data
+        let months: [(Date, Double)] = (0..<7).reversed().map { i in
+            let m = Period.month.shift(Date(), by: -i)
+            return (Period.month.interval(containing: m).start, d.spent(in: Period.month.interval(containing: m)))
+        }
+        let mx = max(months.map(\.1).max() ?? 1, 0.01)
+        let prev = months.dropLast().last?.1 ?? 0
+        let now = months.last?.1 ?? 0
+        VStack(alignment: .leading, spacing: 10) {
+            Label(String(localized: "Тенденции"), systemImage: "chart.line.uptrend.xyaxis").font(.footnote.weight(.semibold)).foregroundStyle(Palette.violet)
+            Text(String(localized: "Этот месяц")).font(.caption).foregroundStyle(Palette.muted)
+            Text(Money.format(now, d.base)).font(.system(.title3, design: .rounded).weight(.bold)).moneyPrivacy(store.hide)
+            if prev > 0 {
+                let diff = Int(((now / prev) - 1) * 100)
+                let p = (diff > 0 ? "+" : "") + "\(diff)%"
+                Text(String(localized: "\(p) к прошлому месяцу"))
+                    .font(.caption.weight(.semibold)).foregroundStyle(diff > 0 ? Palette.coral : Palette.income)
+            }
+            HStack(alignment: .bottom, spacing: 6) {
+                ForEach(months, id: \.0) { m in
+                    VStack(spacing: 4) {
+                        Capsule().fill(m.0 == months.last?.0 ? Palette.coral : Palette.ink.opacity(0.25))
+                            .frame(width: 6, height: max(4, 46 * m.1 / mx))
+                        Text(m.0.formatted(.dateTime.month(.narrow))).font(.system(size: 9)).foregroundStyle(Palette.muted)
+                    }
+                    .frame(maxWidth: .infinity)
+                }
+            }
+            .frame(height: 62, alignment: .bottom)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .card(padding: 16, radius: 22)
+        .onTapGesture(perform: onTap)
+    }
+}
+
+struct CategoryBudgetsHomeCard: View {
+    @Environment(SpendStore.self) private var store
+    var onTap: () -> Void
+
+    var body: some View {
+        let d = store.data
+        let span = d.budgetSpan
+        let rows = d.settings.categoryLimits.compactMap { id, lim -> (SpendCategory, Double, Double)? in
+            guard let c = d.category(id), lim > 0 else { return nil }
+            return (c, d.limitSpent(id, in: span), lim)
+        }
+        .sorted { $0.1 / $0.2 > $1.1 / $1.2 }
+        VStack(alignment: .leading, spacing: 12) {
+            HStack {
+                Label(String(localized: "Бюджеты категорий"), systemImage: "chart.pie.fill").font(.headline)
+                Spacer()
+                Image(systemName: "chevron.right").font(.caption.weight(.semibold)).foregroundStyle(Palette.faint)
+            }
+            if rows.isEmpty {
+                VStack(spacing: 8) {
+                    Image(systemName: "chart.pie").font(.title).foregroundStyle(Palette.muted)
+                    Text(String(localized: "Установите бюджеты для своих категорий, чтобы отслеживать расходы"))
+                        .font(.subheadline).foregroundStyle(Palette.muted).multilineTextAlignment(.center)
+                }
+                .frame(maxWidth: .infinity).padding(.vertical, 10)
+            }
+            ForEach(rows.prefix(4), id: \.0.id) { r in
+                VStack(spacing: 6) {
+                    HStack(spacing: 10) {
+                        CategoryIcon(symbol: r.0.symbol, color: Color(hex: r.0.colorHex), size: 28)
+                        Text(r.0.name).font(.subheadline).lineLimit(1)
+                        Spacer()
+                        Text("\(Money.short(r.1, d.base)) / \(Money.short(r.2, d.base))").font(.caption.weight(.semibold))
+                            .foregroundStyle(r.1 > r.2 ? Palette.coral : Palette.muted).moneyPrivacy(store.hide)
+                    }
+                    ProgressView(value: min(r.1, r.2), total: r.2).tint(r.1 > r.2 ? Palette.coral : r.1 / r.2 > 0.85 ? Palette.amber : Palette.accent)
+                }
+            }
+        }
+        .card()
+        .onTapGesture(perform: onTap)
+    }
+}
+
+// MARK: - Недавние категории над клавиатурой
+
+extension AppData {
+    /// Последние разные категории операций этого вида.
+    func recentCategories(_ kind: TxKind, limit: Int = 8) -> [SpendCategory] {
+        var seen = Set<String>()
+        var out: [SpendCategory] = []
+        for t in txns.sorted(by: { $0.createdAt > $1.createdAt }) where t.kind == kind {
+            guard let id = t.categoryID, !seen.contains(id), let c = category(id) else { continue }
+            seen.insert(id)
+            out.append(c)
+            if out.count >= limit { break }
+        }
+        return out
+    }
+}
+
+// MARK: - Вид главной (в редакторе карточек)
+
+struct HomeLookSection: View {
+    @Environment(SpendStore.self) private var store
+
+    var body: some View {
+        let s = store.settings
+        let d = store.data
+        Section {
+            Picker(String(localized: "Показатели"), selection: Binding(get: { s.metricsStyle }, set: { v in store.updateSettings { $0.metricsStyle = v } })) {
+                Text(String(localized: "Пузыри")).tag(0)
+                Text(String(localized: "Классический")).tag(1)
+            }
+            Picker(String(localized: "Цвет значков"), selection: Binding(get: { s.metricIcons }, set: { v in store.updateSettings { $0.metricIcons = v } })) {
+                Text(String(localized: "Автоматически")).tag(0)
+                Text(String(localized: "Всегда цветные")).tag(1)
+                Text(String(localized: "Всегда нейтральные")).tag(2)
+            }
+            Toggle(String(localized: "Быстрые действия вместо показателей"), isOn: Binding(get: { s.quickActions }, set: { v in store.updateSettings { $0.quickActions = v } }))
+            Picker(String(localized: "Недавние операции"), selection: Binding(get: { s.recentStyle }, set: { v in store.updateSettings { $0.recentStyle = v } })) {
+                Text(String(localized: "Список")).tag(0)
+                Text(String(localized: "Компактно")).tag(1)
+            }
+        } header: { Text(String(localized: "Вид")) } footer: {
+            Text(String(localized: "Нажмите на показатель на главной — откроется обзор бюджета. Быстрые действия: Добавить, Сканировать, Перевести и Аналитика."))
+        }
+        .listRowBackground(Palette.card)
+        Section {
+            Picker(String(localized: "Макет"), selection: Binding(get: { s.accountsLayout }, set: { v in store.updateSettings { $0.accountsLayout = v } })) {
+                Text(String(localized: "Карусель")).tag(0)
+                Text(String(localized: "Стопка")).tag(1)
+            }
+            Picker(String(localized: "Стиль"), selection: Binding(get: { s.accountsStyle }, set: { v in store.updateSettings { $0.accountsStyle = v } })) {
+                Text(String(localized: "Цветной")).tag(0)
+                Text(String(localized: "Нейтральный")).tag(1)
+            }
+            ForEach(d.visibleAccounts) { a in
+                Toggle(isOn: Binding(get: { !s.accountsHidden.contains(a.id) }, set: { on in
+                    store.updateSettings { st in
+                        st.accountsHidden.removeAll { $0 == a.id }
+                        if !on { st.accountsHidden.append(a.id) }
+                    }
+                })) {
+                    Label(a.name, systemImage: a.kind.symbol)
+                }
+            }
+        } header: { Text(String(localized: "Денежные счета")) }
+        .listRowBackground(Palette.card)
+        Section {
+            Toggle(String(localized: "Кнопка «Сканировать»"), isOn: Binding(get: { s.homeScanButton }, set: { v in store.updateSettings { $0.homeScanButton = v } }))
+            Toggle(String(localized: "Кнопка «Голосом»"), isOn: Binding(get: { s.homeVoiceButton }, set: { v in store.updateSettings { $0.homeVoiceButton = v } }))
+        } header: { Text(String(localized: "Нижняя панель")) } footer: {
+            Text(String(localized: "Кнопки появятся рядом с «+» внизу главного экрана."))
+        }
+        .listRowBackground(Palette.card)
+    }
+}

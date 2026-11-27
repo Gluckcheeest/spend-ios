@@ -25,7 +25,7 @@ enum TxKind: String, Codable, CaseIterable, Identifiable, Hashable {
 
 /// Откуда пришла запись — показываем бейджем и в деталях.
 enum TxSource: String, Codable, CaseIterable, Hashable {
-    case manual, widget, siri, applePay, scan, text, importCSV, recurring, template, bank, shopping, family
+    case manual, widget, siri, applePay, scan, text, importCSV, recurring, template, bank, shopping, family, adjustment
 
     var title: String {
         switch self {
@@ -41,6 +41,7 @@ enum TxSource: String, Codable, CaseIterable, Hashable {
         case .bank: return String(localized: "Уведомление банка")
         case .shopping: return String(localized: "Поход в магазин")
         case .family: return String(localized: "Семья")
+        case .adjustment: return String(localized: "Корректировка")
         }
     }
 
@@ -58,6 +59,7 @@ enum TxSource: String, Codable, CaseIterable, Hashable {
         case .bank: return "message.fill"
         case .shopping: return "cart.fill"
         case .family: return "person.2.fill"
+        case .adjustment: return "plusminus.circle.fill"
         }
     }
 
@@ -481,6 +483,9 @@ struct CustomBudget: Codable, Hashable, Identifiable {
     var accountID: UUID? = nil
     var colorHex: UInt32 = 0x60A5FA
     var symbol: String = "chart.pie.fill"
+    /// Свой период: nil — как у общего бюджета.
+    var period: BudgetPeriod? = nil
+    var startDay: Int? = nil
 }
 
 struct SavedRange: Codable, Hashable, Identifiable {
@@ -597,6 +602,36 @@ struct AppSettings: Codable, Hashable {
     var themeByTime = false
     var solidPanels = false
     var shoppingList: [String] = []
+    /// Корректировка остатка и долги — как доход/расход (иначе вне статистики).
+    var adjustmentAsFlow = false
+    var debtAsFlow = false
+    /// Свечение за суммой: 0 — сплошное, 1 — диагональное, 2 — радиальное.
+    var glowStyle = 0
+    var monochrome = false
+    /// Сворачивать циферблат в полосу при прокрутке.
+    var compactHero = true
+    /// Полоса показателей: 0 — пузыри, 1 — классическая строка.
+    var metricsStyle = 0
+    /// Вместо полосы показателей — кнопки Добавить, Сканировать, Перевести, Аналитика.
+    var quickActions = false
+    /// Значки показателей: 0 — авто, 1 — цветные, 2 — нейтральные.
+    var metricIcons = 0
+    /// Счета на главной: 0 — карусель, 1 — стопка; стиль: 0 — цветной, 1 — нейтральный.
+    var accountsLayout = 0
+    var accountsStyle = 0
+    var accountsHidden: [UUID] = []
+    /// Последние операции: 0 — список, 1 — компактно.
+    var recentStyle = 0
+    /// Кнопки на нижней панели главной.
+    var homeScanButton = false
+    var homeVoiceButton = false
+    /// Главная цифра: 0 — остаток бюджета, 1 — доступный баланс счетов.
+    var heroValue = 0
+    /// Градиент фона: 0 — нет, 1 — тёплый, 2 — холодный, 3 — лесной, 4 — закат.
+    var bgGradient = 0
+    /// Импорт Apple Pay: продавец в заметке, карта как тег.
+    var walletMerchantNote = false
+    var walletCardTag = false
 
     init() {}
 
@@ -664,6 +699,24 @@ struct AppSettings: Codable, Hashable {
         themeByTime = v(.themeByTime, false)
         solidPanels = v(.solidPanels, false)
         shoppingList = v(.shoppingList, [])
+        adjustmentAsFlow = v(.adjustmentAsFlow, false)
+        debtAsFlow = v(.debtAsFlow, false)
+        glowStyle = v(.glowStyle, 0)
+        monochrome = v(.monochrome, false)
+        compactHero = v(.compactHero, true)
+        metricsStyle = v(.metricsStyle, 0)
+        quickActions = v(.quickActions, false)
+        metricIcons = v(.metricIcons, 0)
+        accountsLayout = v(.accountsLayout, 0)
+        accountsStyle = v(.accountsStyle, 0)
+        accountsHidden = v(.accountsHidden, [])
+        recentStyle = v(.recentStyle, 0)
+        homeScanButton = v(.homeScanButton, false)
+        homeVoiceButton = v(.homeVoiceButton, false)
+        heroValue = v(.heroValue, 0)
+        bgGradient = v(.bgGradient, 0)
+        walletMerchantNote = v(.walletMerchantNote, false)
+        walletCardTag = v(.walletCardTag, false)
     }
 }
 
@@ -700,8 +753,11 @@ struct FXRates: Codable, Hashable {
         "XAU": 0.00045, "XAG": 0.036,
         // Крипта — примерный курс, не обновляется.
         "BTC": 0.0000115, "ETH": 0.00033, "USDT": 1.09, "SOL": 0.0062, "TON": 0.21,
+        "BNB": 0.0018, "XRP": 0.5, "USDC": 1.09, "TRX": 4.2, "ZEC": 0.025,
+        // Палладий и платина: унция.
+        "XPD": 0.0011, "XPT": 0.0011,
     ]
-    static let crypto: Set<String> = ["BTC", "ETH", "USDT", "SOL", "TON", "XAU", "XAG"]
+    static let crypto: Set<String> = ["BTC", "ETH", "USDT", "SOL", "TON", "BNB", "XRP", "USDC", "TRX", "ZEC", "XAU", "XAG", "XPD", "XPT"]
 
     func convert(_ amount: Double, from: String, to: String) -> Double {
         if from == to { return amount }
@@ -775,12 +831,19 @@ struct Asset: Codable, Identifiable, Hashable {
     var apy: Double? = nil
     var start: Date = Date()
     var invested: Double? = nil
+    /// История цены: дата → стоимость (для графика портфеля).
+    var history: [AssetPoint]? = nil
     /// Вклад растёт сам: сложный процент со дня открытия.
     var current: Double {
         guard kind == .deposit, let apy, apy > 0 else { return value }
         let years = max(0, Date().timeIntervalSince(start) / (365.25 * 86_400))
         return value * pow(1 + apy / 100, years)
     }
+}
+
+struct AssetPoint: Codable, Hashable {
+    var date: Date
+    var value: Double
 }
 
 struct BusinessInfo: Codable, Hashable {
@@ -938,7 +1001,26 @@ enum DefaultData {
         cat("in.sale", String(localized: "Продажа вещей"), "tag.fill", 0x60A5FA, kind: .income, 8),
         cat("in.payouts", String(localized: "Выплаты и пособия"), "building.columns.fill", 0xA78BFA, kind: .income, 9),
         cat("in.cashback", String(localized: "Кэшбэк"), "arrow.triangle.2.circlepath", 0x22D3EE, kind: .income, 10),
+        cat("health.mental", String(localized: "Психолог"), "brain.head.profile", 0xFB7185, parent: "health", 5),
+        cat("health.haircut", String(localized: "Стрижка"), "scissors", 0xFB7185, parent: "health", 6),
+        cat("health.skincare", String(localized: "Уход за собой"), "drop.fill", 0xFB7185, parent: "health", 7),
+        cat("health.spa", String(localized: "Спа и массаж"), "leaf.fill", 0xFB7185, parent: "health", 8),
+        cat("pets.food", String(localized: "Корм"), "fork.knife", 0xD6A36A, parent: "pets", 0),
+        cat("pets.vet", String(localized: "Ветеринар"), "cross.case.fill", 0xD6A36A, parent: "pets", 1),
+        cat("pets.supplies", String(localized: "Товары для питомцев"), "cart.fill", 0xD6A36A, parent: "pets", 2),
+        cat("transport.rental", String(localized: "Аренда авто"), "car.fill", 0x60A5FA, parent: "transport", 8),
+        cat("travel.vacation", String(localized: "Отдых"), "sun.max.fill", 0x22D3EE, parent: "travel", 2),
+        cat("edu.tuition", String(localized: "Обучение"), "graduationcap.fill", 0x818CF8, parent: "edu", 1),
     ]
+
+    /// Новые стандартные подкатегории для тех, кто начал раньше: добавляются один раз, если есть родитель.
+    static func addMissing(to cats: inout [SpendCategory]) {
+        let ids = Set(cats.map(\.id))
+        for c in categories where !ids.contains(c.id) {
+            guard let p = c.parentID, ids.contains(p) else { continue }
+            cats.append(c)
+        }
+    }
 
     static func accounts(currency: String) -> [Account] {
         [

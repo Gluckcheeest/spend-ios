@@ -1,3 +1,4 @@
+import PhotosUI
 import SwiftUI
 
 // MARK: - Стили главного кольца
@@ -118,6 +119,13 @@ struct HomeBackground: View {
                 Circle().fill(Palette.accent.opacity(0.22)).frame(width: 300).blur(radius: 90).offset(x: 140, y: -180)
                 Circle().fill(Palette.blue.opacity(0.18)).frame(width: 280).blur(radius: 100).offset(x: 0, y: 120)
             }
+        case 5:
+            if let img = BackgroundPhoto.image {
+                GeometryReader { g in
+                    Image(uiImage: img).resizable().scaledToFill().frame(width: g.size.width, height: g.size.height).clipped()
+                        .overlay(LinearGradient(colors: [Palette.bg.opacity(0.35), Palette.bg.opacity(0.85), Palette.bg], startPoint: .top, endPoint: .bottom))
+                }
+            } else { DotGrid() }
         case 4:
             Canvas { ctx, size in
                 let step: CGFloat = 32
@@ -135,6 +143,7 @@ struct HomeBackground: View {
 
 struct AppearanceView: View {
     @Environment(SpendStore.self) private var store
+    @State private var photoItem: PhotosPickerItem?
 
     var body: some View {
         let s = store.settings
@@ -167,14 +176,28 @@ struct AppearanceView: View {
                     .padding(.vertical, 6)
                 }
                 .scrollIndicators(.hidden)
-            } header: { Text(String(localized: "Главная сумма")) }
+                Picker(String(localized: "Что показывать"), selection: Binding(get: { s.heroValue }, set: { v in store.updateSettings { $0.heroValue = v } })) {
+                    Text(String(localized: "Остаток бюджета")).tag(0)
+                    Text(String(localized: "Доступный баланс")).tag(1)
+                }
+                Picker(String(localized: "Стиль свечения"), selection: Binding(get: { s.glowStyle }, set: { v in store.updateSettings { $0.glowStyle = v } })) {
+                    Text(String(localized: "Сплошной")).tag(0)
+                    Text(String(localized: "Диагональный")).tag(1)
+                    Text(String(localized: "Радиальный")).tag(2)
+                }
+                Toggle(String(localized: "Компактный циферблат при прокрутке"), isOn: Binding(get: { s.compactHero }, set: { v in store.updateSettings { $0.compactHero = v } }))
+            } header: { Text(String(localized: "Главная сумма")) } footer: {
+                Text(String(localized: "Доступный баланс — деньги на счетах минус отложенное. Свечение — как цвет светится за суммой."))
+            }
             .listRowBackground(Palette.card)
 
             Section {
                 Toggle(String(localized: "Тема по времени суток"), isOn: Binding(get: { s.themeByTime }, set: { v in store.updateSettings { $0.themeByTime = v } }))
                 Toggle(String(localized: "Сплошные панели без прозрачности"), isOn: Binding(get: { s.solidPanels }, set: { v in store.updateSettings { $0.solidPanels = v } }))
+                Toggle(String(localized: "Чистый чёрный"), isOn: Binding(get: { s.pureBlack }, set: { v in Palette.setPureBlack(v); store.updateSettings { $0.pureBlack = v } }))
+                Toggle(String(localized: "Монохромный"), isOn: Binding(get: { s.monochrome }, set: { v in store.updateSettings { $0.monochrome = v } }))
             } footer: {
-                Text(String(localized: "По времени суток: с 7 до 20 светлая тема, вечером и ночью — тёмная."))
+                Text(String(localized: "По времени суток: с 7 до 20 светлая тема, вечером и ночью — тёмная. Чистый чёрный — самый тёмный фон; монохромный убирает все цвета."))
             }
             .listRowBackground(Palette.card)
             Section {
@@ -184,6 +207,24 @@ struct AppearanceView: View {
                     Text(String(localized: "Свечение")).tag(2)
                     Text(String(localized: "Аврора")).tag(3)
                     Text(String(localized: "Сетка")).tag(4)
+                    if BackgroundPhoto.exists { Text(String(localized: "Своё фото")).tag(5) }
+                }
+                PhotosPicker(selection: $photoItem, matching: .images) {
+                    Label(String(localized: "Изменить фон"), systemImage: "photo")
+                }
+                .onChange(of: photoItem) { _, item in
+                    Task {
+                        if let data = try? await item?.loadTransferable(type: Data.self), BackgroundPhoto.save(data) {
+                            store.updateSettings { $0.homeBackground = 5 }
+                        }
+                    }
+                }
+                Picker(String(localized: "Градиент фона"), selection: Binding(get: { s.bgGradient }, set: { v in store.updateSettings { $0.bgGradient = v } })) {
+                    Text(String(localized: "Нет")).tag(0)
+                    Text(String(localized: "Тёплая слоновая кость")).tag(1)
+                    Text(String(localized: "Холодный океан")).tag(2)
+                    Text(String(localized: "Лес")).tag(3)
+                    Text(String(localized: "Закат")).tag(4)
                 }
                 Picker(String(localized: "Приветствие"), selection: Binding(get: { s.greetingStyle }, set: { v in store.updateSettings { $0.greetingStyle = v } })) {
                     Text(String(localized: "По времени суток")).tag(0)

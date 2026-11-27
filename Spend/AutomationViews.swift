@@ -36,6 +36,7 @@ struct AutoImportView: View {
                 }
                 .card()
                 cards(d)
+                extras(d)
                 sources
                 VStack(alignment: .leading, spacing: 8) {
                     Label(String(localized: "Почему так"), systemImage: "info.circle").font(.subheadline.weight(.semibold))
@@ -139,6 +140,19 @@ struct AutoImportView: View {
                 Label(String(localized: "Правила категорий (\(d.rules.count))"), systemImage: "wand.and.stars").font(.subheadline.weight(.semibold)).foregroundStyle(Palette.accent)
             }
         }
+        .card()
+    }
+
+    private func extras(_ d: AppData) -> some View {
+        let s = d.settings
+        return VStack(alignment: .leading, spacing: 10) {
+            Text(String(localized: "Ещё получает")).font(.headline)
+            Toggle(String(localized: "Продавец в заметке"), isOn: Binding(get: { s.walletMerchantNote }, set: { v in store.updateSettings { $0.walletMerchantNote = v } }))
+            Toggle(String(localized: "Карта как тег"), isOn: Binding(get: { s.walletCardTag }, set: { v in store.updateSettings { $0.walletCardTag = v } }))
+            Text(String(localized: "Метка на карте: добавьте перед Spend действие «Получить текущую геопозицию» (точность — до ста метров) и передайте широту и долготу в поля «Широта» и «Долгота».")) 
+                .font(.caption).foregroundStyle(Palette.muted)
+        }
+        .tint(Palette.accent)
         .card()
     }
 

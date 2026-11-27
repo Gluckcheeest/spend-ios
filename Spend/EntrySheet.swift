@@ -32,6 +32,7 @@ struct EntrySheet: View {
     @State private var photoPick: PhotosPickerItem?
     @State private var excluded = false
     @State private var split: [SplitShare] = []
+    @State private var splitMine = false
     @State private var keyTick = 0
     @State private var errorTick = 0
     @State private var saved = false
@@ -74,6 +75,7 @@ struct EntrySheet: View {
                 amountDisplay(d)
                 accountPicker(d)
                 optionsStrip(d)
+                if kind != .transfer { recentStrip(d) }
                 keypad(d)
                 if store.settings.quickAdd {
                     Button { save() } label: {
@@ -105,6 +107,38 @@ struct EntrySheet: View {
         .haptic(.impact(weight: .light, intensity: 0.6), trigger: keyTick)
         .haptic(.error, trigger: errorTick)
         .onAppear(perform: setup)
+    }
+
+    // MARK: Недавние категории
+
+    @ViewBuilder
+    private func recentStrip(_ d: AppData) -> some View {
+        let recent = d.recentCategories(kind, limit: 8)
+        if !recent.isEmpty {
+            ScrollView(.horizontal) {
+                HStack(spacing: 6) {
+                    ForEach(recent) { c in
+                        let on = categoryID == c.id
+                        Button {
+                            withAnimation(.snappy) { categoryID = on ? nil : c.id }
+                            keyTick += 1
+                        } label: {
+                            HStack(spacing: 5) {
+                                Image(systemName: c.symbol).font(.system(size: 11, weight: .bold)).foregroundStyle(Color(hex: c.colorHex))
+                                Text(c.name).font(.caption.weight(.semibold)).lineLimit(1)
+                            }
+                            .padding(.horizontal, 10).frame(height: 30)
+                            .background(Capsule().fill(on ? Color(hex: c.colorHex).opacity(0.3) : Color.white.opacity(0.07)))
+                            .overlay(Capsule().strokeBorder(on ? Color(hex: c.colorHex) : .clear, lineWidth: 1))
+                        }
+                        .buttonStyle(.plain)
+                        .foregroundStyle(.white)
+                    }
+                }
+            }
+            .scrollIndicators(.hidden)
+            .frame(height: 30)
+        }
     }
 
     // MARK: Начальные значения
@@ -538,7 +572,7 @@ struct EntrySheet: View {
             DateSheet(date: $date)
                 .presentationDetents([.large])
         case .split:
-            SplitSheet(total: value, currency: currency, shares: $split)
+            SplitSheet(total: value, currency: currency, shares: $split, onlyMine: $splitMine)
                 .presentationDetents([.large])
         case .debt:
             DebtEditor(debt: nil, presetAmount: value > 0 ? value : nil, presetCurrency: currency, presetNote: note)
@@ -578,7 +612,19 @@ struct EntrySheet: View {
         t.photo = photo
         t.excluded = excluded ? true : nil
         if !isEditing { t.source = config.source }
+        // «Твоя доля»: в статистику идёт только своя часть, остальное — отдельной операцией вне статистики.
+        let othersPart = split.filter { $0.amount > 0 }.reduce(0) { $0 + $1.amount }
+        if splitMine, !split.isEmpty, !isEditing, othersPart > 0, othersPart < value {
+            t.amount = value - othersPart
+        }
         store.save(t, isNew: !isEditing)
+        if splitMine, !split.isEmpty, !isEditing, othersPart > 0, othersPart < value {
+            var rest = Txn(kind: .expense, amount: othersPart, currency: currency, accountID: accountID,
+                           note: String(localized: "Доли других · \(t.merchant.isEmpty ? (d.category(t.categoryID)?.name ?? "") : t.merchant)"), source: t.source)
+            rest.date = date
+            rest.excluded = true
+            store.change { $0.add(rest) }
+        }
         if let every = repeatEvery, !isEditing {
             let r = RecurringPayment(name: t.merchant.isEmpty ? (d.category(cat)?.name ?? kind.title) : t.merchant, kind: kind, amount: value,
                                      currency: currency, categoryID: cat, accountID: accountID, interval: every,

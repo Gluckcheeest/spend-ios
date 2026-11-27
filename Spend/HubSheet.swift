@@ -5,7 +5,7 @@ enum HubPage: String, Hashable, CaseIterable, Identifiable {
     case transactions, analytics, budgets, recurring, goals, trackers, accounts, categories,
          history, templates, rules, autoImport, siri, settings, currency, wishlist, reminders, general, homeEditor,
          shopping, trips, debts, merchants, bankImport, yearRecap, family, entrySettings,
-         warranties, work, business, assets, calendar, appearance, tags
+         warranties, work, business, assets, calendar, appearance, tags, forecast, score, help
     var id: String { rawValue }
 
     var title: String {
@@ -44,6 +44,9 @@ enum HubPage: String, Hashable, CaseIterable, Identifiable {
         case .calendar: return String(localized: "Календарь платежей")
         case .appearance: return String(localized: "Оформление")
         case .tags: return String(localized: "Теги")
+        case .forecast: return String(localized: "Прогноз")
+        case .score: return String(localized: "Ваш балл")
+        case .help: return String(localized: "Справочник")
         }
     }
 
@@ -83,6 +86,9 @@ enum HubPage: String, Hashable, CaseIterable, Identifiable {
         case .calendar: return "calendar"
         case .appearance: return "paintpalette.fill"
         case .tags: return "tag.fill"
+        case .forecast: return "chart.line.uptrend.xyaxis.circle.fill"
+        case .score: return "heart.fill"
+        case .help: return "questionmark.circle.fill"
         }
     }
 
@@ -122,6 +128,9 @@ enum HubPage: String, Hashable, CaseIterable, Identifiable {
         case .calendar: return Palette.coral
         case .appearance: return Palette.coral
         case .tags: return Palette.blue
+        case .forecast: return Color(hex: 0x818CF8)
+        case .score: return Palette.coral
+        case .help: return Palette.blue
         }
     }
 
@@ -161,6 +170,9 @@ enum HubPage: String, Hashable, CaseIterable, Identifiable {
         case .calendar: PaymentsCalendarView()
         case .appearance: AppearanceView()
         case .tags: TagsView()
+        case .forecast: ForecastView()
+        case .score: ScoreView()
+        case .help: HelpView()
         }
     }
 }
@@ -255,10 +267,10 @@ struct HubSheet: View {
                 squareTile(.accounts)
             }
             listSection(String(localized: "Деньги"), [.transactions, .tags, .shopping, .trips, .debts, .merchants, .wishlist, .currency, .templates])
-            listSection(String(localized: "Учёт"), [.calendar, .assets, .work, .business, .warranties])
+            listSection(String(localized: "Учёт"), [.forecast, .score, .calendar, .assets, .work, .business, .warranties])
             listSection(String(localized: "Вместе"), [.family, .yearRecap])
             listSection(String(localized: "Автоматизация"), [.autoImport, .bankImport, .siri, .rules])
-            listSection(String(localized: "Ещё"), [.history, .settings])
+            listSection(String(localized: "Ещё"), [.history, .settings, .help])
             Text("Spend \(Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "")")
                 .font(.caption).foregroundStyle(Palette.faint).padding(.top, 8)
         }

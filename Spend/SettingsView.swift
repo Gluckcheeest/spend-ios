@@ -105,7 +105,10 @@ struct SettingsView: View {
                 Button { exporting = true } label: { row("tablecells.fill", Palette.accent, String(localized: "Экспорт в CSV"), value: "\(d.txns.count)") }
                 Button { importMode = .csv; importing = true } label: { row("square.and.arrow.down.fill", Palette.blue, String(localized: "Импорт из CSV")) }
                 if let backupURL {
-                    ShareLink(item: backupURL) { row("externaldrive.fill", Palette.violet, String(localized: "Резервная копия")) }
+                    let size = ((try? FileManager.default.attributesOfItem(atPath: backupURL.path)[.size]) as? Int).map {
+                        ByteCountFormatter.string(fromByteCount: Int64($0), countStyle: .file)
+                    }
+                    ShareLink(item: backupURL) { row("externaldrive.fill", Palette.violet, String(localized: "Резервная копия"), value: size) }
                 }
                 Button { importMode = .backup; importing = true } label: { row("arrow.counterclockwise.circle.fill", Palette.amber, String(localized: "Восстановить из копии")) }
                 Toggle(isOn: Binding(get: { s.iCloudSync }, set: { v in

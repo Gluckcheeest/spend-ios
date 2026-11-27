@@ -1,3 +1,4 @@
+import Charts
 import SwiftUI
 
 // MARK: - Гарантии
@@ -271,6 +272,7 @@ struct ShiftEditor: View {
 struct BusinessView: View {
     @Environment(SpendStore.self) private var store
     @State private var newClient = ""
+    @State private var confirmReset = false
 
     var body: some View {
         let d = store.data
@@ -364,10 +366,19 @@ struct BusinessView: View {
                 }
                 .listRowBackground(Palette.card)
             }
+            Section {
+                Button(String(localized: "Сбросить бизнес-профиль"), role: .destructive) { confirmReset = true }
+            } footer: {
+                Text(String(localized: "Удаляет клиентов, налог и тег бизнеса. Сами операции остаются в истории."))
+            }
+            .listRowBackground(Palette.card)
         }
         .scrollContentBackground(.hidden)
         .navigationTitle(String(localized: "Бизнес"))
         .navigationBarTitleDisplayMode(.inline)
+        .confirmationDialog(String(localized: "Сбросить бизнес-профиль?"), isPresented: $confirmReset, titleVisibility: .visible) {
+            Button(String(localized: "Сбросить"), role: .destructive) { store.change { $0.business = BusinessInfo() } }
+        }
     }
 
     private func addClient() {
@@ -495,6 +506,19 @@ struct AssetEditor: View {
                         Text(String(localized: "Через год: \(Money.format(v * (1 + apy / 100), a.currency)), через 5 лет: \(Money.format(v * pow(1 + apy / 100, 5), a.currency)) — со сложным процентом."))
                     }
                 }
+                if let h = a.history, h.count > 1 {
+                    Section(String(localized: "История цены")) {
+                        Chart(h, id: \.date) { p in
+                            LineMark(x: .value("d", p.date), y: .value("v", p.value)).foregroundStyle(Palette.income)
+                            PointMark(x: .value("d", p.date), y: .value("v", p.value)).foregroundStyle(Palette.income).symbolSize(20)
+                        }
+                        .chartYAxis(.hidden)
+                        .frame(height: 140)
+                        ForEach(h.reversed(), id: \.date) { p in
+                            LabeledContent(DayFormat.chip(p.date), value: Money.format(p.value, a.currency))
+                        }
+                    }
+                }
                 if item != nil {
                     Section {
                         Button(String(localized: "Удалить"), role: .destructive) {
@@ -510,7 +534,14 @@ struct AssetEditor: View {
                 ToolbarItem(placement: .cancellationAction) { Button(String(localized: "Отмена")) { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
                     Button(String(localized: "Готово")) {
-                        a.value = value ?? 0
+                        let newValue = value ?? 0
+                        if a.kind != .deposit, newValue > 0, newValue != item?.value || (a.history ?? []).isEmpty {
+                            var h = a.history ?? []
+                            if h.isEmpty, let old = item?.value, old != newValue { h.append(AssetPoint(date: item?.start ?? Date(), value: old)) }
+                            h.append(AssetPoint(date: Date(), value: newValue))
+                            a.history = Array(h.suffix(120))
+                        }
+                        a.value = newValue
                         store.change { d in
                             if let i = d.assets.firstIndex(where: { $0.id == a.id }) { d.assets[i] = a } else { d.assets.append(a) }
                         }

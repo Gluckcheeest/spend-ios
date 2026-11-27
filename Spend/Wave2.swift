@@ -36,6 +36,7 @@ struct SplitSheet: View {
     let total: Double
     let currency: String
     @Binding var shares: [SplitShare]
+    @Binding var onlyMine: Bool
     @State private var people: [SplitShare] = []
     @State private var newName = ""
     @State private var equal = true
@@ -56,6 +57,13 @@ struct SplitSheet: View {
                         Label(String(localized: "Введите сумму перед разделением"), systemImage: "exclamationmark.circle").foregroundStyle(Palette.coral)
                     }
                     Toggle(String(localized: "Поровну"), isOn: $equal).onChange(of: equal) { _, _ in rebalance() }
+                    Picker(String(localized: "Записать"), selection: $onlyMine) {
+                        Text(String(localized: "Весь счёт · \(Money.format(total, currency))")).tag(false)
+                        Text(String(localized: "Твоя доля · \(Money.format(mine, currency))")).tag(true)
+                    }
+                    .pickerStyle(.segmented)
+                } footer: {
+                    Text(onlyMine ? String(localized: "В статистику попадёт только ваша доля; баланс счёта уменьшится на весь счёт.") : String(localized: "В статистику попадёт весь счёт."))
                 }
                 Section {
                     ForEach($people) { $p in

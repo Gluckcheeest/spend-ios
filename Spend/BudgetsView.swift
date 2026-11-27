@@ -5,6 +5,8 @@ struct BudgetsView: View {
     @State private var editing: LimitEdit?
     @State private var editingMonthly = false
     @State private var editingWeekend = false
+    @State private var offset = 0
+    @State private var confirmPlan = false
 
     struct LimitEdit: Identifiable {
         var categoryID: String?
@@ -16,7 +18,8 @@ struct BudgetsView: View {
         let d = store.data
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
-                monthly(d)
+                periodNav(d)
+                if offset == 0 { monthly(d) } else { pastPeriod(d) }
                 CustomBudgetsSection()
                 limits(d)
                 weekend(d)
@@ -150,8 +153,62 @@ struct BudgetsView: View {
 
     // MARK: Лимиты категорий
 
+    private var viewDate: Date {
+        let span = store.data.budgetSpan
+        guard offset != 0 else { return Date() }
+        var date = span.start
+        for _ in 0..<abs(offset) {
+            let iv = store.data.budgetSpan(containing: date)
+            date = offset < 0 ? iv.start.addingTimeInterval(-1) : iv.end.addingTimeInterval(1)
+        }
+        return date
+    }
+
+    private func periodNav(_ d: AppData) -> some View {
+        let span = d.budgetSpan(containing: viewDate)
+        let f = Date.FormatStyle().day().month(.abbreviated)
+        let title = d.settings.budgetPeriod == .month && d.settings.budgetStartDay == 1
+            ? DayFormat.monthName(span.start).capitalizedFirst
+            : "\(span.start.formatted(f)) – \(span.end.addingTimeInterval(-1).formatted(f))"
+        return HStack {
+            Button { withAnimation { offset -= 1 } } label: { Image(systemName: "chevron.left").font(.headline) }
+                .accessibilityLabel(String(localized: "Назад"))
+            Spacer()
+            Text(title).font(.headline)
+            Spacer()
+            Button { withAnimation { offset += 1 } } label: { Image(systemName: "chevron.right").font(.headline) }
+                .disabled(offset >= 0)
+                .accessibilityLabel(String(localized: "Вперёд"))
+        }
+        .foregroundStyle(Palette.ink)
+        .padding(.horizontal, 6)
+    }
+
+    private func pastPeriod(_ d: AppData) -> some View {
+        let span = d.budgetSpan(containing: viewDate)
+        let spent = d.spent(in: span)
+        let b = d.settings.monthlyBudget
+        return VStack(spacing: 12) {
+            ZStack {
+                ProgressRing(progress: b.map { min(spent / max($0, 0.01), 1) } ?? 0, lineWidth: 18, tint: (b ?? .infinity) < spent ? Palette.coral : Palette.accent)
+                VStack(spacing: 4) {
+                    Text(String(localized: "Потрачено")).font(.subheadline).foregroundStyle(Palette.muted)
+                    Text(Money.format(spent, d.base)).font(.system(size: 30, weight: .bold, design: .rounded)).moneyPrivacy(store.hide)
+                    if let b { Text(String(localized: "из \(Money.format(b, d.base))")).font(.caption).foregroundStyle(Palette.muted).moneyPrivacy(store.hide) }
+                }
+            }
+            .frame(width: 200, height: 200)
+            if let b {
+                Text(spent <= b ? String(localized: "Уложились, запас \(Money.format(b - spent, d.base))") : String(localized: "Перерасход \(Money.format(spent - b, d.base))"))
+                    .font(.subheadline.weight(.semibold)).foregroundStyle(spent <= b ? Palette.income : Palette.coral).moneyPrivacy(store.hide)
+            }
+        }
+        .frame(maxWidth: .infinity)
+        .card()
+    }
+
     private func limits(_ d: AppData) -> some View {
-        let month = d.budgetSpan
+        let month = d.budgetSpan(containing: viewDate)
         let items = d.settings.categoryLimits.compactMap { id, limit -> LimitRow? in
             guard let c = d.category(id) else { return nil }
             return LimitRow(category: c, limit: limit, spent: d.limitSpent(id, in: month))
@@ -164,6 +221,36 @@ struct BudgetsView: View {
                 Button { editing = LimitEdit(categoryID: nil, amount: nil) } label: {
                     Image(systemName: "plus").font(.headline).foregroundStyle(Palette.accent)
                         .frame(width: 34, height: 34).background(Circle().fill(Palette.accent.opacity(0.15)))
+                }
+            }
+            if let b = d.settings.monthlyBudget, b > 0 {
+                HStack {
+                    Button { confirmPlan = true } label: {
+                        Label(String(localized: "Авто-план"), systemImage: "sparkles").font(.subheadline.weight(.semibold))
+                    }
+                    .foregroundStyle(Palette.accent)
+                    Spacer()
+                    if !items.isEmpty {
+                        let total = d.limitsTotal
+                        HStack(spacing: 6) {
+                            Circle().fill(total <= b ? Palette.income : Palette.coral).frame(width: 8, height: 8)
+                            Text(total <= b ? String(localized: "Сбалансировано") : String(localized: "Лимиты больше бюджета на \(Money.short(total - b, d.base))"))
+                                .font(.caption.weight(.semibold)).foregroundStyle(total <= b ? Palette.income : Palette.coral)
+                        }
+                    }
+                }
+                .confirmationDialog(String(localized: "Разложить бюджет по категориям?"), isPresented: $confirmPlan, titleVisibility: .visible) {
+                    Button(String(localized: "Разложить")) {
+                        let plan = d.autoPlan()
+                        if plan.isEmpty {
+                            store.show(String(localized: "Нужны траты хотя бы за один прошлый месяц"), symbol: "info.circle.fill")
+                        } else {
+                            store.updateSettings { $0.categoryLimits = plan }
+                            store.show(String(localized: "Лимиты заданы по вашим обычным тратам"), symbol: "sparkles")
+                        }
+                    }
+                } message: {
+                    Text(String(localized: "Лимиты категорий будут заменены: бюджет делится пропорционально вашим средним тратам за 3 прошлых месяца."))
                 }
             }
             if items.isEmpty {

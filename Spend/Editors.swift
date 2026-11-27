@@ -271,12 +271,22 @@ struct AccountEditor: View {
                     Button(String(localized: "Готово")) {
                         var a = account
                         a.name = a.name.trimmingCharacters(in: .whitespaces)
+                        var diff = 0.0
                         if !isNew, let original = d.account(a.id) {
                             let current = d.balance(of: original)
                             let now = balanceNow ?? 0
-                            if abs(now - current) > 0.004 { a.initialBalance += now - current }
+                            if abs(now - current) > 0.004 { diff = now - current }
                         }
                         store.saveAccount(a)
+                        if diff != 0 {
+                            // Видимая операция «Корректировка» вместо тихой правки остатка.
+                            store.change { dd in
+                                var t = Txn(kind: diff > 0 ? .income : .expense, amount: abs(diff), currency: a.currency, accountID: a.id,
+                                            note: String(localized: "Корректировка"), source: .adjustment)
+                                t.excluded = dd.settings.adjustmentAsFlow ? nil : true
+                                dd.add(t)
+                            }
+                        }
                         dismiss()
                     }
                     .disabled(account.name.trimmingCharacters(in: .whitespaces).isEmpty)

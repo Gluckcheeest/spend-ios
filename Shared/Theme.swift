@@ -7,7 +7,15 @@ enum Palette {
     static func dyn(_ dark: UInt32, _ light: UInt32) -> Color {
         Color(UIColor { $0.userInterfaceStyle == .light ? UIColor(Color(hex: light)) : UIColor(Color(hex: dark)) })
     }
-    static let bg = dyn(0x050507, 0xF4F4F6)
+    /// «Чистый чёрный» по умолчанию; без него — мягкий графитовый фон.
+    static var pureBlack: Bool = {
+        (UserDefaults(suiteName: SharedStore.appGroup)?.object(forKey: "pureBlack") as? Bool) ?? true
+    }()
+    static func setPureBlack(_ on: Bool) {
+        pureBlack = on
+        UserDefaults(suiteName: SharedStore.appGroup)?.set(on, forKey: "pureBlack")
+    }
+    static var bg: Color { pureBlack ? dyn(0x050507, 0xF4F4F6) : dyn(0x17171C, 0xF4F4F6) }
     static let card = dyn(0x141418, 0xFFFFFF)
     static let cardHi = dyn(0x1D1D23, 0xEDEDF1)
     static let ink = dyn(0xFFFFFF, 0x0B0B0F)

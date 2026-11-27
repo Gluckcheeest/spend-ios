@@ -1,5 +1,7 @@
 import SwiftUI
+import PDFKit
 import PhotosUI
+import UniformTypeIdentifiers
 import Vision
 import UIKit
 
@@ -18,6 +20,7 @@ struct ScanView: View {
     @State private var failed = false
     @State private var byItems = false
     @State private var picked: Set<UUID> = []
+    @State private var importingFile = false
 
     #if DEBUG
     /// Снимок экрана «по позициям» в CI: `-route scan -scan-items`.
@@ -74,6 +77,11 @@ struct ScanView: View {
                                 .font(.headline).frame(maxWidth: .infinity).frame(height: 54)
                                 .background(Capsule().fill(Palette.ink.opacity(0.08))).foregroundStyle(Palette.ink)
                         }
+                        Button { importingFile = true } label: {
+                            Label(String(localized: "Файл или PDF"), systemImage: "doc.fill")
+                                .font(.headline).frame(maxWidth: .infinity).frame(height: 54)
+                                .background(Capsule().fill(Palette.ink.opacity(0.08))).foregroundStyle(Palette.ink)
+                        }
                         if failed || result != nil {
                             Button(String(localized: "Ввести вручную")) { finish(nil) }
                                 .font(.subheadline.weight(.semibold)).foregroundStyle(Palette.muted).padding(.top, 4)
@@ -96,6 +104,12 @@ struct ScanView: View {
                 }
                 .ignoresSafeArea()
             }
+            .fileImporter(isPresented: $importingFile, allowedContentTypes: [.pdf, .image]) { res in
+                guard case .success(let url) = res else { return }
+                let access = url.startAccessingSecurityScopedResource()
+                defer { if access { url.stopAccessingSecurityScopedResource() } }
+                if let img = Self.image(from: url) { process(img) } else { failed = true }
+            }
             .onChange(of: photoItem) { _, item in
                 guard let item else { return }
                 Task {
@@ -105,6 +119,26 @@ struct ScanView: View {
                 }
             }
         }
+    }
+
+    /// Картинка из файла: первая страница PDF или изображение.
+    static func image(from url: URL) -> UIImage? {
+        if url.pathExtension.lowercased() == "pdf" {
+            guard let doc = PDFDocument(url: url), let page = doc.page(at: 0) else { return nil }
+            let box = page.bounds(for: .mediaBox)
+            let scale: CGFloat = 2.5
+            let size = CGSize(width: box.width * scale, height: box.height * scale)
+            return UIGraphicsImageRenderer(size: size).image { ctx in
+                UIColor.white.setFill()
+                ctx.fill(CGRect(origin: .zero, size: size))
+                ctx.cgContext.translateBy(x: 0, y: size.height)
+                ctx.cgContext.scaleBy(x: scale, y: -scale)
+                ctx.cgContext.translateBy(x: -box.minX, y: -box.minY)
+                page.draw(with: .mediaBox, to: ctx.cgContext)
+            }
+        }
+        guard let data = try? Data(contentsOf: url) else { return nil }
+        return UIImage(data: data)
     }
 
     private var intro: some View {

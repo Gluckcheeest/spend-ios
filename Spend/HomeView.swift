@@ -3,9 +3,11 @@ import SwiftUI
 
 struct HomeView: View {
     @Environment(SpendStore.self) private var store
+    @Environment(\.colorScheme) private var colorScheme
     @Binding var route: Route?
     @State private var collapsed = false
     @State private var hideTrigger = false
+    @State private var overview = false
 
     var body: some View {
         let d = store.data
@@ -27,6 +29,7 @@ struct HomeView: View {
                         HideAmountsTip().invalidate(reason: .actionPerformed)
                     }
                     .popoverTip(d.txns.count >= 3 ? HideAmountsTip() : nil, arrowEdge: .bottom)
+                if d.family.enabled { familyAvatars(d) }
                 if d.txns.isEmpty { firstRun }
                 ForEach(HomeCard.ordered(d.settings).filter { !d.settings.homeHidden.contains($0.rawValue) }) { c in
                     homeCard(c, d)
@@ -43,10 +46,19 @@ struct HomeView: View {
             withAnimation(.spring(duration: 0.35)) { collapsed = new }
         }
         .overlay(alignment: .top) {
-            if collapsed { stickyBar(d).transition(.move(edge: .top).combined(with: .opacity)) }
+            if collapsed && d.settings.compactHero { stickyBar(d).transition(.move(edge: .top).combined(with: .opacity)) }
         }
         .haptic(.impact(weight: .medium), trigger: hideTrigger)
-        .background(HomeBackground(style: d.settings.homeBackground).ignoresSafeArea())
+        .background(
+            ZStack {
+                HomeBackground(style: d.settings.homeBackground)
+                BackgroundGradient(style: d.settings.bgGradient)
+            }
+            .ignoresSafeArea()
+        )
+        .sheet(isPresented: $overview) {
+            BudgetOverviewSheet().environment(store).presentationDetents([.medium, .large]).presentationCornerRadius(36)
+        }
     }
 
     @ViewBuilder
@@ -73,6 +85,8 @@ struct HomeView: View {
         case .debts: debtsCard(d)
         case .work: workCard(d)
         case .family: FamilyHomeCard()
+        case .trends: if !d.txns.isEmpty { TrendsHomeCard { route = .hub(.forecast) } }
+        case .catBudgets: CategoryBudgetsHomeCard { route = .hub(.budgets) }
         }
     }
 
@@ -212,24 +226,74 @@ struct HomeView: View {
             }
         }
         if d.settings.showIncomeOnHome { bubbles.insert(("arrow.down.left", String(localized: "Доходы"), Money.short(earned, d.base), Palette.income), at: 0) }
-        return ScrollView(.horizontal) {
-            HStack(spacing: 8) {
-                ForEach(Array(bubbles.enumerated()), id: \.offset) { _, b in
-                    HStack(spacing: 8) {
-                        Image(systemName: b.0).font(.system(size: 13, weight: .bold)).foregroundStyle(b.3)
-                            .frame(width: 28, height: 28).background(Circle().fill(b.3.opacity(0.16)))
-                        VStack(alignment: .leading, spacing: 0) {
-                            Text(b.2).font(.system(.subheadline, design: .rounded).weight(.bold)).moneyPrivacy(store.hide)
-                            Text(b.1).font(.caption2).foregroundStyle(Palette.muted).lineLimit(1)
-                        }
-                    }
-                    .padding(.leading, 6).padding(.trailing, 14).padding(.vertical, 6)
-                    .background(Capsule().fill(Palette.card))
-                }
+        // Цвет значков: авто — цветные в светлой теме и нейтральные в тёмной.
+        let iconMode = d.settings.metricIcons
+        func iconTint(_ c: Color) -> Color {
+            switch iconMode {
+            case 1: return c
+            case 2: return Palette.muted
+            default: return colorScheme == .light ? c : Palette.ink.opacity(0.85)
             }
         }
-        .scrollIndicators(.hidden)
-        .scrollClipDisabled()
+        return Group {
+            if d.settings.quickActions {
+                HStack(spacing: 10) {
+                    quickAction(String(localized: "Добавить"), "plus") { route = .entry(EntryConfig()) }
+                    quickAction(String(localized: "Сканировать"), "doc.viewfinder") { route = .scan }
+                    quickAction(String(localized: "Перевести"), "arrow.left.arrow.right") { route = .entry(EntryConfig(kind: .transfer)) }
+                    quickAction(String(localized: "Аналитика"), "chart.bar.xaxis") { route = .hub(.analytics) }
+                }
+            } else if d.settings.metricsStyle == 1 {
+                HStack(spacing: 0) {
+                    ForEach(Array(bubbles.prefix(4).enumerated()), id: \.offset) { i, b in
+                        if i > 0 { Divider().frame(height: 34).opacity(0.4) }
+                        VStack(spacing: 4) {
+                            Image(systemName: b.0).font(.system(size: 12, weight: .bold)).foregroundStyle(iconTint(b.3))
+                            Text(b.2).font(.system(.subheadline, design: .rounded).weight(.bold)).lineLimit(1).minimumScaleFactor(0.6).moneyPrivacy(store.hide)
+                            Text(b.1).font(.caption2).foregroundStyle(Palette.muted).lineLimit(1)
+                        }
+                        .frame(maxWidth: .infinity)
+                    }
+                }
+                .card(padding: 12, radius: 22)
+                .onTapGesture { overview = true }
+            } else {
+                ScrollView(.horizontal) {
+                    HStack(spacing: 8) {
+                        ForEach(Array(bubbles.enumerated()), id: \.offset) { _, b in
+                            Button { overview = true } label: {
+                                HStack(spacing: 8) {
+                                    Image(systemName: b.0).font(.system(size: 13, weight: .bold)).foregroundStyle(iconTint(b.3))
+                                        .frame(width: 28, height: 28).background(Circle().fill(iconTint(b.3).opacity(0.16)))
+                                    VStack(alignment: .leading, spacing: 0) {
+                                        Text(b.2).font(.system(.subheadline, design: .rounded).weight(.bold)).moneyPrivacy(store.hide)
+                                        Text(b.1).font(.caption2).foregroundStyle(Palette.muted).lineLimit(1)
+                                    }
+                                }
+                                .padding(.leading, 6).padding(.trailing, 14).padding(.vertical, 6)
+                                .background(Capsule().fill(Palette.card))
+                            }
+                            .buttonStyle(PressStyle())
+                            .foregroundStyle(Palette.ink)
+                        }
+                    }
+                }
+                .scrollIndicators(.hidden)
+                .scrollClipDisabled()
+            }
+        }
+    }
+
+    private func quickAction(_ title: String, _ symbol: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            VStack(spacing: 6) {
+                Image(systemName: symbol).font(.system(size: 18, weight: .semibold)).foregroundStyle(Palette.accent)
+                    .frame(width: 44, height: 44).background(Circle().fill(Palette.accent.opacity(0.15)))
+                Text(title).font(.caption2.weight(.semibold)).foregroundStyle(Palette.ink).lineLimit(1)
+            }
+            .frame(maxWidth: .infinity)
+        }
+        .buttonStyle(PressStyle())
     }
 
     // MARK: Подписки — веер иконок
@@ -327,18 +391,23 @@ struct HomeView: View {
         let tint = over ? Palette.coral : Palette.accent
         let monthName = DayFormat.monthName(Date())
 
+        let showBalance = d.settings.heroValue == 1
+        let balance = d.availableBalance
         VStack(spacing: 14) {
             if d.settings.heroStyle != .number {
                 ZStack {
+                    HeroGlow(style: d.settings.glowStyle, tint: tint)
                     HeroVisual(style: d.settings.heroStyle, progress: budget.map { spent / $0 } ?? monthProgress, tint: tint)
                         .frame(width: 236, height: 236)
                     VStack(spacing: 4) {
-                        Text(budget == nil ? String(localized: "Потрачено за \(monthName)") : over ? String(localized: "Перерасход") : String(localized: "Осталось"))
+                        Text(showBalance ? String(localized: "доступный баланс") : budget == nil ? String(localized: "Потрачено за \(monthName)") : over ? String(localized: "Перерасход") : String(localized: "Осталось"))
                             .font(.subheadline.weight(.medium)).foregroundStyle(Palette.muted)
-                        BigAmount(value: budget == nil ? spent : abs(left), currency: d.base, size: 40, color: over ? Palette.coral : Palette.ink)
+                        BigAmount(value: showBalance ? balance : budget == nil ? spent : abs(left), currency: d.base, size: 40, color: !showBalance && over ? Palette.coral : Palette.ink)
                             .moneyPrivacy(store.hide)
                             .padding(.horizontal, 30)
-                        if let b = budget {
+                        if showBalance {
+                            Text(String(localized: "потрачено \(Money.short(spent, d.base))")).font(.footnote).foregroundStyle(Palette.muted).moneyPrivacy(store.hide)
+                        } else if let b = budget {
                             Text(String(localized: "из \(Money.short(b, d.base))")).font(.footnote).foregroundStyle(Palette.muted).moneyPrivacy(store.hide)
                         } else {
                             Text(String(localized: "день \(Cal.current.component(.day, from: Date())) из \(daysInMonth)")).font(.footnote).foregroundStyle(Palette.muted)
@@ -348,10 +417,11 @@ struct HomeView: View {
                 .padding(.top, 10)
             } else {
                 VStack(spacing: 6) {
-                    Text(budget == nil ? String(localized: "Потрачено за \(monthName)") : over ? String(localized: "Перерасход") : String(localized: "Осталось на \(monthName)"))
+                    Text(showBalance ? String(localized: "доступный баланс") : budget == nil ? String(localized: "Потрачено за \(monthName)") : over ? String(localized: "Перерасход") : String(localized: "Осталось на \(monthName)"))
                         .font(.subheadline.weight(.medium)).foregroundStyle(Palette.muted)
-                    BigAmount(value: budget == nil ? spent : abs(left), currency: d.base, size: 58, color: over ? Palette.coral : Palette.ink)
+                    BigAmount(value: showBalance ? balance : budget == nil ? spent : abs(left), currency: d.base, size: 58, color: !showBalance && over ? Palette.coral : Palette.ink)
                         .moneyPrivacy(store.hide)
+                        .background(HeroGlow(style: d.settings.glowStyle, tint: tint))
                     if let b = budget {
                         GeometryReader { g in
                             ZStack(alignment: .leading) {
@@ -387,6 +457,27 @@ struct HomeView: View {
         .contentShape(Rectangle())
         .onTapGesture { route = .hub(.analytics) }
         .accessibilityHint(String(localized: "Долгое нажатие скрывает суммы"))
+    }
+
+    /// Участники семьи под суммой: кто сколько потратил.
+    @ViewBuilder
+    private func familyAvatars(_ d: AppData) -> some View {
+        let people = d.familyByPerson().sorted { $0.value > $1.value }
+        if people.count > 1 {
+            HStack(spacing: 18) {
+                ForEach(Array(people.prefix(5).enumerated()), id: \.offset) { i, p in
+                    let c = Color(hex: Palette.swatches[(i * 3 + 3) % Palette.swatches.count])
+                    VStack(spacing: 4) {
+                        Text(String(p.key.prefix(1)).uppercased()).font(.subheadline.weight(.bold)).foregroundStyle(.white)
+                            .frame(width: 38, height: 38).background(Circle().fill(c))
+                            .overlay(Circle().strokeBorder(c.opacity(0.5), style: StrokeStyle(lineWidth: 2, dash: [2, 3])).padding(-4))
+                        Text(p.key).font(.caption2.weight(.semibold)).lineLimit(1)
+                        Text(Money.short(p.value, d.base)).font(.caption2).foregroundStyle(Palette.muted).moneyPrivacy(store.hide)
+                    }
+                    .frame(maxWidth: 70)
+                }
+            }
+        }
     }
 
     private var daysInMonth: Int { Cal.current.range(of: .day, in: .month, for: Date())?.count ?? 30 }
@@ -486,21 +577,24 @@ struct HomeView: View {
     // MARK: Балл и платежи
 
     private func scoreCard(_ d: AppData) -> some View {
-        let s = d.score
-        let tint = s.value >= 6 ? Palette.accent : s.value >= 4 ? Palette.amber : Palette.coral
+        let s = d.scoreDetail
+        let tint = s.value >= 60 ? Palette.accent : s.value >= 40 ? Palette.amber : Palette.coral
         return VStack(alignment: .leading, spacing: 10) {
             Label(String(localized: "Ваш балл"), systemImage: "heart.fill").font(.footnote.weight(.semibold)).foregroundStyle(Palette.coral)
-            HStack(alignment: .firstTextBaseline, spacing: 4) {
-                Text("\(s.value)").font(.system(size: 34, weight: .bold, design: .rounded)).foregroundStyle(tint)
-                Text("/10").font(.footnote.weight(.semibold)).foregroundStyle(Palette.muted)
+            HStack(spacing: 10) {
+                ZStack {
+                    DotRing(progress: Double(s.value) / 100, tint: tint, count: 20)
+                    Text("\(s.value)").font(.system(size: 22, weight: .bold, design: .rounded)).foregroundStyle(tint)
+                }
+                .frame(width: 64, height: 64)
+                Text(s.title).font(.subheadline.weight(.semibold)).lineLimit(2)
             }
-            Text(s.title).font(.subheadline.weight(.semibold))
-            Text(s.tip).font(.caption).foregroundStyle(Palette.muted).lineLimit(3).fixedSize(horizontal: false, vertical: true)
+            Text(s.next).font(.caption).foregroundStyle(Palette.muted).lineLimit(3).fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 0)
         }
         .frame(maxHeight: .infinity, alignment: .top)
         .card(padding: 16, radius: 22)
-        .onTapGesture { route = .hub(.analytics) }
+        .onTapGesture { route = .hub(.score) }
     }
 
     private func upcomingCard(_ d: AppData) -> some View {
@@ -543,9 +637,23 @@ struct HomeView: View {
                 }
                 .padding(.top, 4)
                 ForEach(items) { t in
-                    Button { route = .detail(t.id) } label: { TxnRow(txn: t) }
-                        .buttonStyle(PressStyle())
-                        .foregroundStyle(Palette.ink)
+                    Button { route = .detail(t.id) } label: {
+                        if d.settings.recentStyle == 1 {
+                            HStack(spacing: 10) {
+                                CategoryIcon(symbol: d.symbol(of: t), color: Color(hex: d.color(of: t)), size: 26)
+                                Text(d.title(of: t)).font(.subheadline).lineLimit(1)
+                                Spacer()
+                                Text((t.kind == .income ? "+" : t.kind == .expense ? "−" : "") + Money.format(t.amount, t.currency))
+                                    .font(.subheadline.weight(.semibold)).foregroundStyle(t.kind == .income ? Palette.income : Palette.ink)
+                                    .moneyPrivacy(store.hide)
+                            }
+                            .padding(.vertical, 2)
+                        } else {
+                            TxnRow(txn: t)
+                        }
+                    }
+                    .buttonStyle(PressStyle())
+                    .foregroundStyle(Palette.ink)
                 }
             }
         }
@@ -600,10 +708,22 @@ struct HomeView: View {
         VStack(alignment: .leading, spacing: 12) {
             SectionTitle(title: String(localized: "Счета"), trailing: Money.short(d.netWorth, d.base)) { route = .hub(.accounts) }
                 .moneyPrivacy(store.hide)
+            let shown = d.visibleAccounts.filter { !d.settings.accountsHidden.contains($0.id) }
+            if d.settings.accountsLayout == 1 {
+                VStack(spacing: -62) {
+                    ForEach(shown) { a in
+                        AccountMiniCard(account: a, balance: d.balance(of: a), base: d.base, baseBalance: d.convert(d.balance(of: a), from: a.currency, to: d.base),
+                                        neutral: d.settings.accountsStyle == 1, wide: true)
+                            .onTapGesture { route = .hub(.accounts) }
+                    }
+                }
+                .padding(.bottom, 4)
+            } else {
             ScrollView(.horizontal) {
                 HStack(spacing: 12) {
-                    ForEach(d.visibleAccounts) { a in
-                        AccountMiniCard(account: a, balance: d.balance(of: a), base: d.base, baseBalance: d.convert(d.balance(of: a), from: a.currency, to: d.base))
+                    ForEach(shown) { a in
+                        AccountMiniCard(account: a, balance: d.balance(of: a), base: d.base, baseBalance: d.convert(d.balance(of: a), from: a.currency, to: d.base),
+                                        neutral: d.settings.accountsStyle == 1)
                             .onTapGesture { route = .hub(.accounts) }
                     }
                     Button { route = .hub(.accounts) } label: {
@@ -614,6 +734,7 @@ struct HomeView: View {
                 }
             }
             .scrollIndicators(.hidden)
+            }
         }
         .card()
     }
@@ -661,9 +782,11 @@ struct AccountMiniCard: View {
     var balance: Double
     var base: String
     var baseBalance: Double
+    var neutral = false
+    var wide = false
 
     var body: some View {
-        let c = Color(hex: account.colorHex)
+        let c = neutral ? Color(hex: 0x3F3F46) : Color(hex: account.colorHex)
         VStack(alignment: .leading, spacing: 6) {
             HStack {
                 Image(systemName: account.kind.symbol).font(.system(size: 15, weight: .semibold))
@@ -680,7 +803,8 @@ struct AccountMiniCard: View {
             }
         }
         .padding(14)
-        .frame(width: 168, height: 108)
+        .frame(width: wide ? nil : 168, height: 108)
+        .frame(maxWidth: wide ? .infinity : nil)
         .background(
             RoundedRectangle(cornerRadius: 20, style: .continuous)
                 .fill(LinearGradient(colors: [c.opacity(0.85), c.opacity(0.35)], startPoint: .topLeading, endPoint: .bottomTrailing))

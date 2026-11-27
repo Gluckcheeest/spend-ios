@@ -350,8 +350,12 @@ extension AppData {
 
     /// Бюджетный период с учётом настроек: неделя, 2 недели или месяц с выбранного числа.
     func budgetSpan(containing date: Date) -> DateInterval {
+        span(containing: date, period: settings.budgetPeriod, startDay: settings.budgetStartDay)
+    }
+
+    func span(containing date: Date, period: BudgetPeriod, startDay: Int) -> DateInterval {
         let cal = Cal.current
-        switch settings.budgetPeriod {
+        switch period {
         case .week:
             return Period.week.interval(containing: date)
         case .twoWeeks:
@@ -361,7 +365,7 @@ extension AppData {
             let start = n % 2 == 0 ? w.start : (cal.date(byAdding: .day, value: -7, to: w.start) ?? w.start)
             return DateInterval(start: start, end: cal.date(byAdding: .day, value: 14, to: start) ?? w.end)
         case .month:
-            let day = min(max(settings.budgetStartDay, 1), 28)
+            let day = min(max(startDay, 1), 28)
             if day == 1 { return Period.month.interval(containing: date) }
             var c = cal.dateComponents([.year, .month], from: date)
             c.day = day
@@ -675,6 +679,7 @@ extension AppData {
 
 enum Keywords {
     static let map: [(words: [String], category: String)] = [
+        (["аренда авто", "прокат авто", "car rental", "rent a car", "hertz", "avis", "sixt", "inchirieri auto"], "transport.rental"),
         (["кофе", "coffee", "латте", "капучино", "starbucks", "кофейня", "café", "cafe con", "latte", "espresso", "кава", "кавʼярня", "кофе", "кофе-", "капучіно", "cafea", "cafenea"], "cafe.coffee"),
         (["бар", "пиво", "вино", "коктейль", "beer", "pub", "bar", "cerveza", "bière", "biere", "vin ", "пиво", "сыра", "шарап", "bere", "vin"], "cafe.bar"),
         (["glovo", "bolt food", "доставк", "wolt", "tazz", "delivery", "livraison", "entrega", "доставка", "жеткізу", "livrare"], "cafe.delivery"),
@@ -691,6 +696,9 @@ enum Keywords {
         (["одежд", "zara", "h&m", "обув", "кроссовк", "clothes", "shoes", "ropa", "zapatos", "vêtements", "chaussures", "одяг", "взуття", "киім", "аяқ киім", "haine", "pantofi", "adidași", "adidasi"], "shopping.clothes"),
         (["emag", "техник", "наушник", "iphone", "ноутбук", "electronics", "laptop", "headphones", "rozetka", "розетка", "technodom", "sulpak", "electronice", "altex", "flanco"], "shopping.tech"),
         (["аптек", "витамин", "vitamin", "лекарств", "catena", "dona", "sensiblu", "help net", "pharmacy", "farmacia", "pharmacie", "аптека", "дәріхана", "ліки", "farmacie", "medicamente"], "health.pharmacy"),
+        (["психолог", "психотерап", "therapy", "therapist", "psycholog", "психолог", "terapie"], "health.mental"),
+        (["стрижк", "барбер", "парикмахер", "haircut", "barber", "peluquer", "coiffeur", "frizer", "перукар"], "health.haircut"),
+        (["ветеринар", "vet clinic", "veterinar", "vétérinaire", "veterinario"], "pets.vet"),
         (["спорт", "зал", "фитнес", "gym", "бассейн", "падел", "fitness", "gimnasio", "salle de sport", "спортзал", "фітнес", "sală", "sala"], "health.sport"),
         (["врач", "клиник", "стоматолог", "анализ", "doctor", "dentist", "médico", "médecin", "лікар", "дантист", "дәрігер", "medic", "clinică", "clinica", "analize"], "health"),
         (["кино", "концерт", "игр", "steam", "playstation", "театр", "cinema", "movie", "cine", "cinéma", "кіно", "концерт", "театр", "film", "concert", "teatru", "joc"], "fun"),

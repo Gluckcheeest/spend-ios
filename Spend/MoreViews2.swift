@@ -576,7 +576,7 @@ struct DebtEditor: View {
         // giving: деньги уходят со счёта (я дал в долг или возвращаю свой долг).
         var t = Txn(kind: giving ? .expense : .income, amount: amount, currency: debt.currency, accountID: acc,
                     note: String(localized: "Долг · \(debt.person)"), source: .manual)
-        t.excluded = true
+        t.excluded = d.settings.debtAsFlow ? nil : true
         d.add(t)
     }
 
