@@ -53,7 +53,7 @@ struct RootView: View {
 
     @ViewBuilder private var content: some View {
         ZStack {
-            Palette.bg.ignoresSafeArea()
+            AppBackground(solid: store.settings.solidPanels)
             if store.settings.onboardingDone {
                 HomeView(route: $route)
                     .id(store.settings.accentHex)
@@ -61,8 +61,9 @@ struct RootView: View {
                     .transition(.opacity)
                 // Контент не «пролезает» под статус-бар при прокрутке.
                 VStack(spacing: 0) {
-                    LinearGradient(stops: [.init(color: Palette.bg, location: 0), .init(color: Palette.bg, location: 0.55), .init(color: Palette.bg.opacity(0), location: 1)],
-                                   startPoint: .top, endPoint: .bottom)
+                    Rectangle().fill(.ultraThinMaterial)
+                        .mask(LinearGradient(stops: [.init(color: .black, location: 0), .init(color: .black, location: 0.55), .init(color: .clear, location: 1)],
+                                             startPoint: .top, endPoint: .bottom))
                         .frame(height: 64)
                     Spacer()
                 }
@@ -179,8 +180,12 @@ struct RootView: View {
                     .font(.system(size: 26, weight: .bold))
                     .foregroundStyle(.black)
                     .frame(width: 60, height: 60)
-                    .background(Circle().fill(Palette.accent))
-                    .shadow(color: Palette.accent.opacity(0.5), radius: 16, y: 4)
+                    .background(
+                        Circle().fill(LinearGradient(colors: [Palette.accent, Palette.accent.opacity(0.75)], startPoint: .top, endPoint: .bottom))
+                            .overlay(Circle().strokeBorder(LinearGradient(colors: [Color.white.opacity(0.6), .clear], startPoint: .top, endPoint: .center), lineWidth: 1))
+                    )
+                    .shadow(color: Palette.accent.opacity(0.7), radius: 5)
+                    .shadow(color: Palette.accent.opacity(0.45), radius: 22, y: 4)
             }
             .buttonStyle(PressStyle())
             .accessibilityLabel(String(localized: "Новая трата"))

@@ -79,8 +79,13 @@ final class SpendStore {
             t.latitude = loc.coordinate.latitude
             t.longitude = loc.coordinate.longitude
         }
+        let wasOver = data.isOverBudget
         change { d in
             if isNew { d.add(t) } else { d.update(t) }
+        }
+        if !wasOver, data.isOverBudget {
+            Haptic.warning()
+            show(String(localized: "Бюджет превышен"), symbol: "exclamationmark.triangle.fill", tint: 0xFF6B5E)
         }
         if data.family.enabled, let saved = data.txns.first(where: { $0.id == t.id }) {
             let author = data.family.myName, title = data.title(of: saved)

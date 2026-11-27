@@ -396,7 +396,7 @@ struct HomeView: View {
         VStack(spacing: 14) {
             if d.settings.heroStyle != .number {
                 ZStack {
-                    HeroGlow(style: d.settings.glowStyle, tint: tint)
+                    HeroGlow(style: d.settings.glowStyle, tint: tint, pulse: over && !showBalance)
                     HeroVisual(style: d.settings.heroStyle, progress: budget.map { spent / $0 } ?? monthProgress, tint: tint)
                         .frame(width: 236, height: 236)
                     VStack(spacing: 4) {
@@ -421,7 +421,7 @@ struct HomeView: View {
                         .font(.subheadline.weight(.medium)).foregroundStyle(Palette.muted)
                     BigAmount(value: showBalance ? balance : budget == nil ? spent : abs(left), currency: d.base, size: 58, color: !showBalance && over ? Palette.coral : Palette.ink)
                         .moneyPrivacy(store.hide)
-                        .background(HeroGlow(style: d.settings.glowStyle, tint: tint))
+                        .background(HeroGlow(style: d.settings.glowStyle, tint: tint, pulse: over && !showBalance))
                     if let b = budget {
                         GeometryReader { g in
                             ZStack(alignment: .leading) {

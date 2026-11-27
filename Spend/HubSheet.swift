@@ -184,6 +184,7 @@ struct HubSheet: View {
     var onRoute: (Route) -> Void = { _ in }
 
     @State private var path = NavigationPath()
+    @Namespace private var zoom
     @State private var query = ""
     @FocusState private var searching: Bool
 
@@ -204,6 +205,7 @@ struct HubSheet: View {
                 page.destination
                     .environment(store)
                     .environment(\.hideAmounts, store.hide)
+                    .navigationTransition(.zoom(sourceID: page, in: zoom))
             }
             .navigationDestination(for: UUID.self) { id in
                 TransactionDetailView(id: id).environment(store)
@@ -245,7 +247,9 @@ struct HubSheet: View {
                 VStack(spacing: 12) {
                     HStack(spacing: 12) {
                         roundTile(String(localized: "Бюджеты"), "chart.pie.fill", Color(hex: 0x4ADE80)) { path.append(HubPage.budgets) }
+                            .matchedTransitionSource(id: HubPage.budgets, in: zoom)
                         roundTile(String(localized: "Аналитика"), "chart.bar.fill", Color(hex: 0xFB923C)) { path.append(HubPage.analytics) }
+                            .matchedTransitionSource(id: HubPage.analytics, in: zoom)
                     }
                     HStack(spacing: 12) {
                         roundTile(String(localized: "Скан чека"), "doc.viewfinder", Color(hex: 0x22D3EE)) { onRoute(.scan) }
@@ -349,7 +353,7 @@ struct HubSheet: View {
             }
             .frame(maxWidth: .infinity)
             .padding(.vertical, 12)
-            .background(RoundedRectangle(cornerRadius: 24, style: .continuous).fill(Palette.ink.opacity(0.06)))
+            .glass(RoundedRectangle(cornerRadius: 24, style: .continuous))
         }
         .buttonStyle(PressStyle())
     }
@@ -372,6 +376,7 @@ struct HubSheet: View {
                         .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
+                    .matchedTransitionSource(id: p, in: zoom)
                     if i < pages.count - 1 { Divider().padding(.leading, 62).opacity(0.4) }
                 }
             }

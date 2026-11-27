@@ -50,8 +50,18 @@ struct BackgroundGradient: View {
 struct HeroGlow: View {
     var style: Int
     var tint: Color
+    /// Пульсирует при перерасходе.
+    var pulse = false
 
     var body: some View {
+        if pulse {
+            glow.phaseAnimator([0.55, 1.0]) { v, o in v.opacity(o).scaleEffect(0.94 + o * 0.08) } animation: { _ in .easeInOut(duration: 1.1) }
+        } else {
+            glow
+        }
+    }
+
+    @ViewBuilder private var glow: some View {
         switch style {
         case 1:
             LinearGradient(colors: [tint.opacity(0.45), .clear, tint.opacity(0.2)], startPoint: .topLeading, endPoint: .bottomTrailing)
