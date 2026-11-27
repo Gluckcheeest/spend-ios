@@ -65,6 +65,12 @@ struct OnboardingView: View {
                 }
                 .padding(.horizontal, 24)
                 .padding(.bottom, 12)
+                #if DEBUG
+                // Тестовая сборка: сразу посмотреть приложение с примерными данными.
+                Button(String(localized: "Посмотреть на примере")) { store.change { $0 = DemoData.make() } }
+                    .font(.subheadline.weight(.semibold)).foregroundStyle(Palette.muted)
+                    .padding(.bottom, 8)
+                #endif
             }
         }
         .haptic(.selection, trigger: page)

@@ -69,6 +69,22 @@ jobs:
           path: Spend-simulator.zip
           retention-days: 14
 
+      - name: Upload to Appetize (try in browser)
+        if: success() && github.ref == 'refs/heads/stages-1-4'
+        env:
+          APPETIZE_TOKEN: ${{ secrets.APPETIZE_TOKEN }}
+          APPETIZE_KEY: ${{ secrets.APPETIZE_PUBLIC_KEY }}
+        run: |
+          if [ -z "$APPETIZE_TOKEN" ]; then echo "No APPETIZE_TOKEN secret — skipping"; exit 0; fi
+          URL=https://api.appetize.io/v1/apps
+          [ -n "$APPETIZE_KEY" ] && URL="$URL/$APPETIZE_KEY"
+          RES=$(curl -s -X POST "$URL" -H "X-API-KEY: $APPETIZE_TOKEN" -F "file=@Spend-simulator.zip" -F "platform=ios" -F "note=Spend $(git rev-parse --short HEAD)")
+          KEY=$(echo "$RES" | python3 -c "import sys,json; print(json.load(sys.stdin).get('publicKey',''))" 2>/dev/null || true)
+          if [ -z "$KEY" ]; then echo "Appetize error: $RES"; exit 0; fi
+          echo "Appetize: https://appetize.io/app/$KEY"
+          echo "### ▶️ Открыть в браузере: https://appetize.io/app/$KEY?device=iphone16pro&scale=auto" >> "$GITHUB_STEP_SUMMARY"
+          echo "$KEY" > appetize-key.txt
+
       - name: Export strings for translation
         if: success()
         run: |
