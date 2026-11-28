@@ -261,6 +261,13 @@ struct EntrySheet: View {
                 }
                 .animation(.snappy(duration: 0.2), value: expr)
             }
+            if kind == .transfer, !isEditing, let to = d.account(toAccountID), value > 0 {
+                let got = to.currency == currency ? value : (toAmount ?? d.convert(value, from: currency, to: to.currency))
+                Text(String(localized: "На «\(to.name)» станет \(Money.format(d.balance(of: to) + got, to.currency))"))
+                    .font(.subheadline.weight(.semibold)).monospacedDigit().foregroundStyle(Palette.muted)
+                    .lineLimit(1).minimumScaleFactor(0.7).contentTransition(.numericText())
+                    .animation(.snappy(duration: 0.2), value: expr)
+            }
             if kind == .transfer, let to = d.account(toAccountID), to.currency != currency, value > 0 {
                 let received = toAmount ?? d.convert(value, from: currency, to: to.currency)
                 Button {
@@ -585,7 +592,7 @@ struct EntrySheet: View {
             NoteSheet(note: $note, merchant: $merchant)
                 .presentationDetents([.medium, .large])
         case .tags:
-            TagsSheet(tags: $tags)
+            TagsSheet(tags: $tags, categoryID: categoryID)
                 .presentationDetents([.medium, .large])
         case .date:
             DateSheet(date: $date)

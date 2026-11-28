@@ -35,8 +35,11 @@ struct TransactionsView: View {
     private var interval: DateInterval { Period.month.interval(containing: month) }
 
     private func filtered(_ d: AppData) -> [Txn] {
-        let q = query.lowercased().trimmingCharacters(in: .whitespaces)
-        return d.items(in: interval).filter { t in
+        let rawQ = query.lowercased().trimmingCharacters(in: .whitespaces)
+        let smart = SmartQuery.parse(rawQ)
+        var q = rawQ
+        if case .text = smart {} else { q = "" }
+        return d.items(in: interval).filter { smart.match($0, d) ?? true }.filter { t in
             (kindFilter == nil || t.kind == kindFilter)
                 && (categoryFilter == nil || t.categoryID == categoryFilter || d.topCategory(t.categoryID)?.id == categoryFilter)
                 && (accountFilter == nil || t.accountID == accountFilter || t.toAccountID == accountFilter)
@@ -72,6 +75,9 @@ struct TransactionsView: View {
         .scrollDismissesKeyboard(.interactively)
         .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .automatic), prompt: String(localized: "Сумма, магазин, категория, тег"))
         .searchSuggestions {
+            if query.isEmpty {
+                ForEach(SmartQuery.examples, id: \.self) { e in Label(e, systemImage: "sparkle.magnifyingglass").searchCompletion(e) }
+            }
             if query.count < 2 {
                 let names = Array((d.txns.suffix(300).map(\.merchant).filter { !$0.isEmpty } + d.categories.filter { $0.parentID == nil }.map(\.name)).uniqued().prefix(8))
                 ForEach(names, id: \.self) { n in Label(n, systemImage: "magnifyingglass").searchCompletion(n) }

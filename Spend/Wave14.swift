@@ -651,3 +651,55 @@ struct TimeZoneTripPrompt: ViewModifier {
             }
     }
 }
+
+// MARK: - Волна 19
+
+/// Поиск понимает «больше 100», «меньше 10» и «подписки», остальное ищется как текст.
+enum SmartQuery {
+    case over(Double), under(Double), subscriptions, text
+
+    static var overWord: String { String(localized: "больше") }
+    static var underWord: String { String(localized: "меньше") }
+    static var subsWord: String { String(localized: "подписки") }
+    static var examples: [String] { ["\(overWord) 100", "\(underWord) 10", subsWord] }
+
+    private static func number(_ s: Substring) -> Double? {
+        Double(s.trimmingCharacters(in: .whitespaces).replacingOccurrences(of: ",", with: ".").filter { $0.isNumber || $0 == "." })
+    }
+
+    static func parse(_ q: String) -> SmartQuery {
+        let over = overWord.lowercased(), under = underWord.lowercased()
+        if q == subsWord.lowercased() { return .subscriptions }
+        if q.hasPrefix(">"), let n = number(q.dropFirst()) { return .over(n) }
+        if q.hasPrefix("<"), let n = number(q.dropFirst()) { return .under(n) }
+        if q.hasPrefix(over + " "), let n = number(q.dropFirst(over.count)) { return .over(n) }
+        if q.hasPrefix(under + " "), let n = number(q.dropFirst(under.count)) { return .under(n) }
+        return .text
+    }
+
+    /// nil — обычный текстовый поиск.
+    func match(_ t: Txn, _ d: AppData) -> Bool? {
+        switch self {
+        case .over(let n): return d.baseAmount(t) > n
+        case .under(let n): return d.baseAmount(t) < n
+        case .subscriptions: return t.source == .recurring
+        case .text: return nil
+        }
+    }
+}
+
+extension SpendStore {
+    func makeRecurring(_ t: Txn) {
+        let name = data.title(of: t)
+        guard !data.recurring.contains(where: { $0.name == name && abs($0.amount - t.amount) < 0.01 }) else {
+            show(String(localized: "Такой платёж уже есть"), symbol: "arrow.triangle.2.circlepath")
+            return
+        }
+        let next = Cal.current.date(byAdding: .month, value: 1, to: t.date) ?? Date()
+        change { d in
+            d.recurring.append(RecurringPayment(name: name, kind: t.kind, amount: t.amount, currency: t.currency,
+                                                categoryID: t.categoryID, accountID: t.accountID, nextDate: max(next, Date())))
+        }
+        show(String(localized: "Будет повторяться каждый месяц"), symbol: "arrow.triangle.2.circlepath")
+    }
+}

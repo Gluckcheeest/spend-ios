@@ -243,6 +243,9 @@ private struct TxnMenu: ViewModifier {
             .contextMenu {
                 Button { editing = txn } label: { Label(String(localized: "Изменить"), systemImage: "pencil") }
                 Button { store.duplicate(txn) } label: { Label(String(localized: "Повторить сегодня"), systemImage: "plus.square.on.square") }
+                if txn.kind != .transfer {
+                    Button { store.makeRecurring(txn) } label: { Label(String(localized: "Повторять каждый месяц"), systemImage: "arrow.triangle.2.circlepath") }
+                }
                 if txn.kind == .expense {
                     Button { store.addWarranty(for: txn) } label: { Label(String(localized: "Добавить гарантию"), systemImage: "checkmark.seal") }
                 }

@@ -229,7 +229,16 @@ struct TagsSheet: View {
     @Environment(SpendStore.self) private var store
     @Environment(\.dismiss) private var dismiss
     @Binding var tags: [String]
+    var categoryID: String? = nil
     @State private var text = ""
+
+    /// Теги, которые чаще всего ставили с этой категорией.
+    private var frequent: [String] {
+        guard let categoryID else { return [] }
+        var count: [String: Int] = [:]
+        for t in store.data.txns where t.categoryID == categoryID { for tag in t.tags { count[tag, default: 0] += 1 } }
+        return count.sorted { $0.value == $1.value ? $0.key < $1.key : $0.value > $1.value }.prefix(4).map(\.key)
+    }
 
     var body: some View {
         let all = Array(Set(store.data.txns.flatMap(\.tags) + tags)).sorted()
@@ -241,6 +250,21 @@ struct TagsSheet: View {
                             .textInputAutocapitalization(.never)
                             .onSubmit(add)
                         Button(String(localized: "Добавить"), action: add).disabled(text.trimmingCharacters(in: .whitespaces).isEmpty)
+                    }
+                }
+                if !frequent.isEmpty {
+                    Section(String(localized: "Часто с этой категорией")) {
+                        ForEach(frequent, id: \.self) { t in
+                            Button {
+                                if tags.contains(t) { tags.removeAll { $0 == t } } else { tags.append(t) }
+                            } label: {
+                                HStack {
+                                    Text("#\(t)").foregroundStyle(Palette.ink)
+                                    Spacer()
+                                    if tags.contains(t) { Image(systemName: "checkmark").foregroundStyle(Palette.accent) }
+                                }
+                            }
+                        }
                     }
                 }
                 if !all.isEmpty {
