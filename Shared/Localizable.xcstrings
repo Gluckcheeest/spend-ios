@@ -2121,6 +2121,46 @@
         }
       }
     },
+    "+%@ с прошлого раза": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "+%@ since last time"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "+%@ desde la última vez"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "+%@ depuis la dernière fois"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Өткен жолдан +%@"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "+%@ față de data trecută"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "+%@ з минулого разу"
+          }
+        }
+      }
+    },
     "/ мес": {
       "localizations": {
         "en": {
@@ -3477,6 +3517,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "«%@»"
+          }
+        }
+      }
+    },
+    "«%@» в прошлый раз стоил %@, сейчас %@. Проверьте, нет ли опечатки.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“%@” cost %@ last time, now %@. Check for a typo."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«%@» costó %@ la última vez, ahora %@. Comprueba si hay un error."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "« %@ » coûtait %@ la dernière fois, maintenant %@. Vérifiez la saisie."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«%@» өткен жолы %@ тұрған, қазір %@. Қате жоқ па, тексеріңіз."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "„%@” a costat %@ data trecută, acum %@. Verificați dacă nu e o greșeală."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«%@» минулого разу коштував %@, зараз %@. Перевірте, чи немає помилки."
           }
         }
       }
@@ -7637,6 +7717,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "На місяць"
+          }
+        }
+      }
+    },
+    "В прошлый раз — %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last time — %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La última vez: %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La dernière fois — %@"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Өткен жолы — %@"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Data trecută — %@"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Минулого разу — %@"
           }
         }
       }
@@ -14121,6 +14241,46 @@
         }
       }
     },
+    "Добавить в платежи": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add to payments"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Añadir a pagos"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajouter aux paiements"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Төлемдерге қосу"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adaugă la plăți"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Додати до платежів"
+          }
+        }
+      }
+    },
     "Добавить гарантию": {
       "localizations": {
         "en": {
@@ -14157,6 +14317,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "Додати гарантію"
+          }
+        }
+      }
+    },
+    "Добавить как есть": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add as is"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Añadir tal cual"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajouter tel quel"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сол күйінде қосу"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adaugă așa"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Додати як є"
           }
         }
       }
@@ -14517,6 +14717,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "Додано %lld %@."
+          }
+        }
+      }
+    },
+    "Добавлено в платежи": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Added to payments"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Añadido a pagos"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajouté aux paiements"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Төлемдерге қосылды"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adăugat la plăți"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Додано до платежів"
           }
         }
       }
@@ -22481,6 +22721,46 @@
         }
       }
     },
+    "Категории объединены": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Categories merged"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Categorías fusionadas"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Catégories fusionnées"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Санаттар біріктірілді"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Categorii unite"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Категорії об'єднано"
+          }
+        }
+      }
+    },
     "Категория": {
       "localizations": {
         "en": {
@@ -23877,6 +24157,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "Збирайте на мрію"
+          }
+        }
+      }
+    },
+    "Копить на это": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Save up for this"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ahorrar para esto"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Épargner pour ça"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Осыған жинау"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Economisește pentru asta"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Збирати на це"
           }
         }
       }
@@ -26077,6 +26397,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "Меблі"
+          }
+        }
+      }
+    },
+    "Медиана ваших прошлых походов: один необычно дорогой или дешёвый поход её не сдвигает.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The median of your past trips: one unusually expensive or cheap trip doesn't shift it."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La mediana de tus compras anteriores: una compra inusualmente cara o barata no la mueve."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La médiane de vos courses passées : une course exceptionnellement chère ou bon marché ne la déplace pas."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Өткен саудаларыңыздың медианасы: бір ерекше қымбат не арзан сауда оны өзгертпейді."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mediana cumpărăturilor anterioare: o cumpărătură neobișnuit de scumpă sau ieftină nu o schimbă."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Медіана ваших минулих походів: один незвично дорогий чи дешевий похід її не зсуває."
           }
         }
       }
@@ -28797,6 +29157,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "Нагадати за 2 дні до оплати"
+          }
+        }
+      }
+    },
+    "Напомнить о долге": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remind about the debt"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recordar la deuda"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rappeler la dette"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Қарызды еске салу"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Amintește de datorie"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Нагадати про борг"
           }
         }
       }
@@ -33121,6 +33521,46 @@
         }
       }
     },
+    "Объединить с другой…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Merge into another…"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fusionar con otra…"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fusionner avec une autre…"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Басқасымен біріктіру…"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unește cu alta…"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Об'єднати з іншою…"
+          }
+        }
+      }
+    },
     "Объектив": {
       "localizations": {
         "en": {
@@ -33197,6 +33637,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "Зазвичай на місяць"
+          }
+        }
+      }
+    },
+    "Обычный поход — %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Typical trip — %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compra habitual — %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Course habituelle — %@"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Әдеттегі сауда — %@"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cumpărătură obișnuită — %@"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Звичайний похід — %@"
           }
         }
       }
@@ -35037,6 +35517,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "Відкладайте по %@ на місяць."
+          }
+        }
+      }
+    },
+    "Откроется «Поделиться» с готовым текстом — отправьте его в любом мессенджере.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Share opens with a ready message — send it in any messenger."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se abrirá Compartir con un texto listo: envíalo por cualquier mensajería."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le partage s'ouvre avec un texte prêt — envoyez-le par n'importe quelle messagerie."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Дайын мәтінмен «Бөлісу» ашылады — кез келген мессенджерде жіберіңіз."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se deschide Partajare cu textul pregătit — trimiteți-l în orice mesager."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Відкриється «Поділитися» з готовим текстом — надішліть його в будь-якому месенджері."
           }
         }
       }
@@ -41201,6 +41721,46 @@
         }
       }
     },
+    "Похоже на регулярный платёж": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Looks like a recurring payment"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Parece un pago recurrente"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ressemble à un paiement régulier"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Тұрақты төлемге ұқсайды"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pare o plată recurentă"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Схоже на регулярний платіж"
+          }
+        }
+      }
+    },
     "Почему сумма в бюджете не совпадает с потраченным?": {
       "localizations": {
         "en": {
@@ -41477,6 +42037,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "За поточного темпу"
+          }
+        }
+      }
+    },
+    "Привет! Напоминаю про долг — %@. Спасибо!": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hi! A reminder about the debt — %@. Thanks!"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¡Hola! Te recuerdo la deuda: %@. ¡Gracias!"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bonjour ! Petit rappel pour la dette — %@. Merci !"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сәлем! Қарыз туралы еске саламын — %@. Рақмет!"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Salut! Îți amintesc de datorie — %@. Mulțumesc!"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Привіт! Нагадую про борг — %@. Дякую!"
           }
         }
       }
@@ -44557,6 +45157,86 @@
           "stringUnit": {
             "state": "translated",
             "value": "З ким ділите"
+          }
+        }
+      }
+    },
+    "С учётом встречных долгов": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Net of debts both ways"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Con las deudas mutuas"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compte tenu des dettes croisées"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Қарсы қарыздарды ескергенде"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cu datoriile reciproce"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "З урахуванням зустрічних боргів"
+          }
+        }
+      }
+    },
+    "С этим человеком есть долги в обе стороны. Здесь они вычтены друг из друга — видно, кто кому должен в итоге.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "There are debts both ways with this person. Here they are netted — you see who owes whom in the end."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hay deudas en ambos sentidos con esta persona. Aquí se compensan: se ve quién debe a quién al final."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il y a des dettes dans les deux sens avec cette personne. Elles sont compensées ici : on voit qui doit à qui au final."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Бұл адаммен екі жақты қарыз бар. Мұнда олар бір-бірінен шегерілген — соңында кім кімге қарыз екені көрінеді."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Există datorii în ambele sensuri cu această persoană. Aici sunt compensate — se vede cine cui datorează în final."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "З цією людиною є борги в обидва боки. Тут їх віднято один від одного — видно, хто кому винен у підсумку."
           }
         }
       }
@@ -49561,6 +50241,46 @@
         }
       }
     },
+    "Список по прошлым ценам — около %@ (известны %lld из %lld)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "List at past prices — about %@ (%lld of %lld known)"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lista a precios anteriores: unos %@ (%lld de %lld conocidos)"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Liste aux prix passés — environ %@ (%lld sur %lld connus)"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Тізім өткен бағамен — шамамен %@ (%lld/%lld белгілі)"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lista la prețurile anterioare — circa %@ (%lld din %lld cunoscute)"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Список за минулими цінами — близько %@ (відомо %lld із %lld)"
+          }
+        }
+      }
+    },
     "Список хотелок": {
       "localizations": {
         "en": {
@@ -50477,6 +51197,86 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ставка за годину"
+          }
+        }
+      }
+    },
+    "Станет: %@ из %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Will be: %@ of %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quedará: %@ de %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deviendra : %@ sur %@"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Болады: %@ / %@"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Va fi: %@ din %@"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Стане: %@ із %@"
+          }
+        }
+      }
+    },
+    "Станет: осталось %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Will be: %@ left"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quedará: %@ pendiente"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deviendra : %@ restant"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Болады: %@ қалды"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Va fi: rămân %@"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Стане: залишилось %@"
           }
         }
       }
@@ -53961,6 +54761,46 @@
         }
       }
     },
+    "Три месяца подряд около %lld-го числа. Следующий — %@.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Three months in a row around day %lld. Next — %@."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tres meses seguidos hacia el día %lld. Próximo: %@."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trois mois de suite vers le %lld. Prochain — %@."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Үш ай қатарынан шамамен %lld-күні. Келесісі — %@."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trei luni la rând în jurul zilei de %lld. Următoarea — %@."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Три місяці поспіль близько %lld-го числа. Наступний — %@."
+          }
+        }
+      }
+    },
     "Тёмная": {
       "localizations": {
         "en": {
@@ -57201,6 +58041,46 @@
         }
       }
     },
+    "Цена намного выше прошлой": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Price is much higher than last time"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El precio es mucho más alto que la última vez"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prix bien plus élevé que la dernière fois"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Баға өткеннен әлдеқайда жоғары"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Preț mult mai mare decât data trecută"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ціна значно вища за минулу"
+          }
+        }
+      }
+    },
     "Цена привычки в день, умноженная на число дней без неё. Это деньги, которые остались у вас.": {
       "localizations": {
         "en": {
@@ -58441,6 +59321,46 @@
         }
       }
     },
+    "Это не платёж": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not a payment"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No es un pago"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce n'est pas un paiement"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Бұл төлем емес"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nu e o plată"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Це не платіж"
+          }
+        }
+      }
+    },
     "Это не резервная копия Spend.": {
       "localizations": {
         "en": {
@@ -59121,6 +60041,86 @@
         }
       }
     },
+    "в итоге вы должны %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "you owe %@ net"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "debes %@ en total"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "vous devez %@ au final"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "соңында сіз %@ қарызсыз"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "datorați %@ în final"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "у підсумку ви винні %@"
+          }
+        }
+      }
+    },
+    "в итоге должен вам %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "owes you %@ net"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "te debe %@ en total"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "vous doit %@ au final"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "соңында сізге %@ қарыз"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "vă datorează %@ în final"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "у підсумку винен вам %@"
+          }
+        }
+      }
+    },
     "в среднем %@ / %@": {
       "localizations": {
         "en": {
@@ -59277,6 +60277,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "усі"
+          }
+        }
+      }
+    },
+    "вы в расчёте": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "you're even"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "estáis en paz"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "vous êtes quittes"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "есеп айырысылды"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "sunteți chit"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ви в розрахунку"
           }
         }
       }
@@ -62597,6 +63637,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "я винен"
+          }
+        }
+      }
+    },
+    "−%@ с прошлого раза": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "−%@ since last time"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "−%@ desde la última vez"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "−%@ depuis la dernière fois"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Өткен жолдан −%@"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "−%@ față de data trecută"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "−%@ з минулого разу"
           }
         }
       }

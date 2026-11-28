@@ -146,6 +146,15 @@ struct CategoryEditor: View {
                 Section(String(localized: "Иконка")) { SymbolGrid(symbol: $category.symbol, color: Color(hex: category.colorHex)) }
                 if !isNew {
                     Section {
+                        Menu {
+                            ForEach(d.categories.filter { $0.kind == category.kind && $0.id != category.id && $0.parentID != category.id }) { c in
+                                Button {
+                                    store.mergeCategory(category, into: c)
+                                    store.show(String(localized: "Категории объединены"), symbol: "arrow.triangle.merge")
+                                    dismiss()
+                                } label: { Label(c.name, systemImage: c.symbol) }
+                            }
+                        } label: { Label(String(localized: "Объединить с другой…"), systemImage: "arrow.triangle.merge") }
                         Button(String(localized: "Удалить категорию"), role: .destructive) { confirmDelete = true }
                     } footer: {
                         Text(String(localized: "Операции останутся — они перейдут в родительскую категорию или станут «без категории»."))

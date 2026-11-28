@@ -1,0 +1,88 @@
+import Foundation
+
+enum Stats {
+    /// Медиана: один выброс не сдвигает «обычное» значение.
+    static func median(_ values: [Double]) -> Double? {
+        guard !values.isEmpty else { return nil }
+        let s = values.sorted()
+        let m = s.count / 2
+        return s.count % 2 == 0 ? (s[m - 1] + s[m]) / 2 : s[m]
+    }
+}
+
+extension AppData {
+    /// Трата, которая повторяется каждый месяц почти в один день и почти на одну сумму.
+    struct RecurringGuess: Identifiable, Hashable {
+        var key: String
+        var title: String
+        var amount: Double
+        var currency: String
+        var categoryID: String?
+        var accountID: UUID?
+        var day: Int
+        var next: Date
+        var id: String { key }
+    }
+
+    static let dismissedGuessesKey = "dismissedRecurringGuesses"
+
+    static func dismissGuess(_ key: String) {
+        let ud = UserDefaults(suiteName: SharedStore.appGroup)
+        let list = (ud?.stringArray(forKey: dismissedGuessesKey) ?? []) + [key]
+        ud?.set(Array(Set(list)), forKey: dismissedGuessesKey)
+    }
+
+    var recurringGuesses: [RecurringGuess] {
+        let cal = Cal.current
+        guard let from = cal.date(byAdding: .day, value: -130, to: Date()) else { return [] }
+        let dismissed = Set(UserDefaults(suiteName: SharedStore.appGroup)?.stringArray(forKey: Self.dismissedGuessesKey) ?? [])
+        let known = recurring.map { $0.name.lowercased() }.filter { !$0.isEmpty }
+        var groups: [String: [Txn]] = [:]
+        for t in txns where t.kind == .expense && t.date >= from && t.source != .recurring && t.excluded != true {
+            let name = (t.merchant.isEmpty ? t.note : t.merchant).trimmingCharacters(in: .whitespaces)
+            guard name.count >= 2 else { continue }
+            groups[name.lowercased() + "|" + t.currency, default: []].append(t)
+        }
+        var out: [RecurringGuess] = []
+        for (key, list) in groups where list.count >= 3 && !dismissed.contains(key) {
+            let name = String(key.split(separator: "|").first ?? "")
+            if known.contains(where: { $0.contains(name) || name.contains($0) }) { continue }
+            let months = Set(list.map { cal.dateComponents([.year, .month], from: $0.date) })
+            guard months.count >= 3, months.count == list.count else { continue }
+            guard let med = Stats.median(list.map(\.amount)), med > 0,
+                  list.allSatisfy({ abs($0.amount - med) <= med * 0.1 }) else { continue }
+            let days = list.map { cal.component(.day, from: $0.date) }
+            guard let lo = days.min(), let hi = days.max(), hi - lo <= 4 else { continue }
+            guard let last = list.max(by: { $0.date < $1.date }) else { continue }
+            let title = last.merchant.isEmpty ? last.note : last.merchant
+            out.append(RecurringGuess(key: key, title: title, amount: last.amount, currency: last.currency,
+                                      categoryID: last.categoryID, accountID: last.accountID,
+                                      day: Int(Stats.median(days.map(Double.init)) ?? Double(lo)),
+                                      next: cal.date(byAdding: .month, value: 1, to: last.date) ?? Date()))
+        }
+        return out.sorted { $0.amount > $1.amount }
+    }
+
+    /// Итог с человеком, если открытые долги идут в обе стороны. net > 0 — должны мне.
+    struct DebtNet: Identifiable, Hashable {
+        var person: String
+        var currency: String
+        var net: Double
+        var id: String { person.lowercased() + "|" + currency }
+    }
+
+    var debtNets: [DebtNet] {
+        struct Acc { var person: String; var currency: String; var toMe = 0.0; var mine = 0.0 }
+        var m: [String: Acc] = [:]
+        for x in debts where !x.closed {
+            let p = x.person.trimmingCharacters(in: .whitespaces)
+            let k = p.lowercased() + "|" + x.currency
+            var a = m[k] ?? Acc(person: p, currency: x.currency)
+            if x.iOwe { a.mine += x.left } else { a.toMe += x.left }
+            m[k] = a
+        }
+        return m.values.filter { $0.toMe > 0.009 && $0.mine > 0.009 }
+            .map { DebtNet(person: $0.person, currency: $0.currency, net: $0.toMe - $0.mine) }
+            .sorted { $0.person < $1.person }
+    }
+}

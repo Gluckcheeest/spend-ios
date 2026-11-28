@@ -7,6 +7,7 @@ struct RecurringView: View {
     @Environment(SpendStore.self) private var store
     @State private var editing: RecurringEdit?
     @State private var filter = 0
+    @State private var guessTick = 0
 
     struct RecurringEdit: Identifiable {
         var item: RecurringPayment
@@ -40,6 +41,11 @@ struct RecurringView: View {
                 .card()
 
                 calendarStrip(d)
+
+                ForEach(d.recurringGuesses.prefix(2)) { g in
+                    RecurringGuessCard(guess: g) { guessTick += 1 }
+                }
+                .id(guessTick)
 
                 if d.recurring.contains(where: { $0.kind == .income }) {
                     Picker("", selection: $filter) {

@@ -540,6 +540,7 @@ struct DebtsView: View {
                     total(String(localized: "Мне должны"), t.owedToMe, Palette.income)
                     total(String(localized: "Я должен"), t.iOwe, Palette.coral)
                 }
+                if !d.debtNets.isEmpty { DebtNetCard(nets: d.debtNets) }
                 if d.debts.isEmpty {
                     emptyState("person.2.fill", String(localized: "Долги"), String(localized: "Записывайте, кто кому должен: сумма, срок и частичные возвраты. Spend напомнит в срок."))
                 }
@@ -692,7 +693,22 @@ struct DebtEditor: View {
                             dismiss()
                         }
                     } footer: {
-                        Text(String(localized: "Уже вернули \(Money.format(debt.repaid, debt.currency)) из \(Money.format(debt.amount, debt.currency))."))
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text(String(localized: "Уже вернули \(Money.format(debt.repaid, debt.currency)) из \(Money.format(debt.amount, debt.currency))."))
+                            if let r = repay, r > 0 {
+                                Text(String(localized: "Станет: осталось \(Money.format(max(0, debt.left - r), debt.currency))"))
+                                    .fontWeight(.semibold).foregroundStyle(Palette.accent)
+                            }
+                        }
+                    }
+                    if !debt.iOwe {
+                        Section {
+                            ShareLink(item: String(localized: "Привет! Напоминаю про долг — \(Money.format(debt.left, debt.currency)). Спасибо!")) {
+                                Label(String(localized: "Напомнить о долге"), systemImage: "square.and.arrow.up")
+                            }
+                        } footer: {
+                            Text(String(localized: "Откроется «Поделиться» с готовым текстом — отправьте его в любом мессенджере."))
+                        }
                     }
                 }
                 if let debt {
@@ -970,6 +986,7 @@ struct ShoppingView: View {
     @State private var manualName = ""
     @State private var merchant = ""
     @State private var past: [ShopTrip] = ShopTrip.all()
+    @State private var doubtful: CartItem?
 
     private var total: Double { items.reduce(0) { $0 + $1.price * Double($1.qty) } }
 
@@ -985,6 +1002,15 @@ struct ShoppingView: View {
                         ProgressView(value: min(total, limit ?? 0), total: max(limit ?? 1, 0.01)).tint(left < 0 ? Palette.coral : Palette.accent)
                         Text(left < 0 ? String(localized: "Больше лимита на \(Money.format(-left, d.base))") : String(localized: "До лимита \(Money.format(left, d.base))"))
                             .font(.subheadline.weight(.semibold)).foregroundStyle(left < 0 ? Palette.coral : Palette.accent)
+                    }
+                    if let typical = PriceBook.typical(past) {
+                        Text(String(localized: "Обычный поход — \(Money.format(typical, d.base))")).font(.caption).foregroundStyle(Palette.muted)
+                            .explained(String(localized: "Медиана ваших прошлых походов: один необычно дорогой или дешёвый поход её не сдвигает."))
+                    }
+                    let est = PriceBook.estimate(d.settings.shoppingList, in: past)
+                    if est.known > 0 && items.isEmpty {
+                        Text(String(localized: "Список по прошлым ценам — около \(Money.format(est.sum, d.base)) (известны \(est.known) из \(d.settings.shoppingList.count))"))
+                            .font(.caption).foregroundStyle(Palette.muted)
                     }
                     HStack {
                         AmountField(placeholder: String(localized: "Лимит на поход"), value: $limit, currency: d.base)
@@ -1006,18 +1032,34 @@ struct ShoppingView: View {
                     AmountField(placeholder: String(localized: "Цена"), value: $manualPrice, currency: d.base).frame(width: 110)
                     Button {
                         guard let p = manualPrice, p > 0 else { return }
-                        withAnimation(.snappy) { items.insert(CartItem(name: manualName.isEmpty ? String(localized: "Товар") : manualName, price: p), at: 0) }
+                        let item = CartItem(name: manualName.isEmpty ? String(localized: "Товар") : manualName, price: p)
                         manualName = ""; manualPrice = nil
+                        if let last = PriceBook.last(item.name, in: past), p > last * 5 { doubtful = item }
+                        else { withAnimation(.snappy) { items.insert(item, at: 0) } }
                     } label: { Image(systemName: "plus.circle.fill").font(.title2).foregroundStyle(Palette.accent) }
                     .accessibilityLabel(String(localized: "Добавить"))
                 }
                 .card(padding: 14, radius: 20)
+                if manualPrice == nil, let last = PriceBook.last(manualName, in: past) {
+                    Button { manualPrice = last } label: {
+                        Label(String(localized: "В прошлый раз — \(Money.format(last, d.base))"), systemImage: "clock.arrow.circlepath")
+                            .font(.caption.weight(.semibold)).foregroundStyle(Palette.accent)
+                    }
+                    .buttonStyle(.plain).padding(.horizontal, 6)
+                }
 
                 if !items.isEmpty {
                     VStack(spacing: 12) {
                         ForEach($items) { $it in
                             HStack(spacing: 10) {
-                                TextField(String(localized: "Товар"), text: $it.name).font(.subheadline)
+                                VStack(alignment: .leading, spacing: 2) {
+                                    TextField(String(localized: "Товар"), text: $it.name).font(.subheadline)
+                                    if let last = PriceBook.last(it.name, in: past), abs(it.price - last) >= 0.01 {
+                                        Text(it.price > last ? String(localized: "+\(Money.format(it.price - last, d.base)) с прошлого раза")
+                                             : String(localized: "−\(Money.format(last - it.price, d.base)) с прошлого раза"))
+                                            .font(.caption2).foregroundStyle(it.price > last ? Palette.coral : Palette.income)
+                                    }
+                                }
                                 Stepper("× \(it.qty)", value: $it.qty, in: 1...99).fixedSize().font(.caption)
                                 Text(Money.format(it.price * Double(it.qty), d.base)).font(.system(.subheadline, design: .rounded).weight(.semibold)).frame(minWidth: 70, alignment: .trailing)
                                 Button { withAnimation { items.removeAll { $0.id == it.id } } } label: { Image(systemName: "minus.circle.fill").foregroundStyle(Palette.coral) }
@@ -1062,6 +1104,17 @@ struct ShoppingView: View {
         }
         .navigationTitle(String(localized: "Поход в магазин"))
         .navigationBarTitleDisplayMode(.inline)
+        .alert(String(localized: "Цена намного выше прошлой"), isPresented: Binding(get: { doubtful != nil }, set: { if !$0 { doubtful = nil } })) {
+            Button(String(localized: "Добавить как есть")) {
+                if let it = doubtful { withAnimation(.snappy) { items.insert(it, at: 0) } }
+                doubtful = nil
+            }
+            Button(String(localized: "Отмена"), role: .cancel) { doubtful = nil }
+        } message: {
+            if let it = doubtful, let last = PriceBook.last(it.name, in: past) {
+                Text(String(localized: "«\(it.name)» в прошлый раз стоил \(Money.format(last, store.data.base)), сейчас \(Money.format(it.price, store.data.base)). Проверьте, нет ли опечатки."))
+            }
+        }
         .fullScreenCover(isPresented: $scanning) {
             PriceScanner { name, price in
                 withAnimation(.snappy) { items.insert(CartItem(name: name, price: price), at: 0) }
@@ -1082,6 +1135,10 @@ struct ShoppingView: View {
             if DebugFlags.args.contains("-shop-sample"), items.isEmpty {
                 items = [CartItem(name: "Lapte 1,5%", price: 6.49, qty: 2), CartItem(name: "Paine", price: 3.20), CartItem(name: "Brânză", price: 18.90), CartItem(name: "Mere", price: 8.90)]
                 limit = 50; merchant = "Lidl"
+                let day = 86_400.0
+                past = [ShopTrip(date: Date().addingTimeInterval(-7 * day), merchant: "Lidl", items: [CartItem(name: "Lapte 1,5%", price: 6.19), CartItem(name: "Paine", price: 3.20), CartItem(name: "Mere", price: 9.40), CartItem(name: "Cafea", price: 21.50)]),
+                        ShopTrip(date: Date().addingTimeInterval(-14 * day), merchant: "Lidl", items: [CartItem(name: "Brânză", price: 17.90), CartItem(name: "Paine", price: 3.10), CartItem(name: "Oua", price: 12.80)]),
+                        ShopTrip(date: Date().addingTimeInterval(-21 * day), merchant: "Lidl", items: [CartItem(name: "Lapte 1,5%", price: 5.99), CartItem(name: "Mere", price: 8.50), CartItem(name: "Ulei", price: 14.20)])]
             }
             #endif
         }

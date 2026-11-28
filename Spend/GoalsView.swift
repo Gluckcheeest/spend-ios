@@ -227,7 +227,11 @@ struct GoalDetailView: View {
         .sheet(item: Binding(get: { adding.map { ContributionMode(deposit: $0) } }, set: { adding = $0?.deposit })) { mode in
             AmountPromptSheet(title: mode.deposit ? String(localized: "Пополнить «\(g.name)»") : String(localized: "Снять с «\(g.name)»"),
                               subtitle: mode.deposit ? String(localized: "Сколько отложили сейчас?") : String(localized: "Сколько забираете из накоплений?"),
-                              value: nil, currency: g.currency) { v in
+                              value: nil, currency: g.currency,
+                              preview: { v in
+                                  let after = mode.deposit ? g.saved + v : max(0, g.saved - v)
+                                  return String(localized: "Станет: \(Money.format(after, g.currency)) из \(Money.format(g.target, g.currency))")
+                              }) { v in
                 guard let v, v > 0 else { return }
                 contribute(g, mode.deposit ? v : -min(v, g.saved))
             }

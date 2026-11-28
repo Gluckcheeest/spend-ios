@@ -181,9 +181,17 @@ enum DemoData {
             t.latitude = s.3; t.longitude = s.4
             d.txns.append(t)
         }
+        for m in 1...3 {
+            var c = cal.dateComponents([.year, .month], from: cal.date(byAdding: .month, value: -m, to: Date()) ?? Date())
+            c.day = 5
+            if let day = cal.date(from: c) {
+                d.txns.append(Txn(kind: .expense, amount: 29.9, currency: "EUR", accountID: d.defaultAccount?.id, categoryID: "health", merchant: "FitClub", date: day))
+            }
+        }
         d.debts = [
             Debt(person: "Andrei", iOwe: false, amount: 120, currency: "EUR", note: String(localized: "Билеты на концерт"), date: Date(), due: cal.date(byAdding: .day, value: 5, to: Date()), repaid: 40),
             Debt(person: "Maria", iOwe: true, amount: 300, currency: "RON", note: String(localized: "Ужин"), date: Date()),
+            Debt(person: "Andrei", iOwe: true, amount: 30, currency: "EUR", note: String(localized: "Такси"), date: Date()),
         ]
 
         d.templates = [

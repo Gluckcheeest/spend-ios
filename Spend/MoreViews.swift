@@ -618,6 +618,15 @@ struct WishEditor: View {
                             }
                             .bold()
                         }
+                        if !wish.bought, !d.goals.contains(where: { $0.name == wish.name }) {
+                            Button {
+                                store.change { dd in
+                                    dd.goals.append(Goal(name: wish.name, symbol: "gift.fill", target: wish.price, currency: wish.currency, deadline: wish.targetDate))
+                                }
+                                store.show(String(localized: "Цель создана"), symbol: "target")
+                                dismiss()
+                            } label: { Label(String(localized: "Копить на это"), systemImage: "target") }
+                        }
                         Button(wish.bought ? String(localized: "Вернуть в хотелки") : String(localized: "Куплено!")) {
                             store.change { dd in if let i = dd.wishes.firstIndex(where: { $0.id == wish.id }) { dd.wishes[i].bought.toggle() } }
                             dismiss()

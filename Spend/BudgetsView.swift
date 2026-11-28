@@ -458,6 +458,7 @@ struct AmountPromptSheet: View {
     @State var value: Double?
     var currency: String
     var allowRemove = false
+    var preview: ((Double) -> String)? = nil
     var onSave: (Double?) -> Void
     @FocusState private var focused: Bool
 
@@ -470,6 +471,10 @@ struct AmountPromptSheet: View {
                     .focused($focused)
                     .padding(18)
                     .background(RoundedRectangle(cornerRadius: 22, style: .continuous).fill(Palette.card))
+                if let preview, let v = value, v > 0 {
+                    Text(preview(v)).font(.subheadline.weight(.semibold)).foregroundStyle(Palette.accent)
+                        .monospacedDigit().contentTransition(.numericText())
+                }
                 Spacer()
                 PrimaryButton(title: String(localized: "Сохранить")) {
                     onSave(value.flatMap { $0 > 0 ? $0 : nil })
