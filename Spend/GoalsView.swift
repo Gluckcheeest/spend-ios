@@ -185,6 +185,7 @@ struct GoalDetailView: View {
                         infoTile(String(localized: "При текущем темпе"), DayFormat.chip(eta))
                     }
                 }
+                GoalPaceLine(goal: g)
 
                 HStack(spacing: 12) {
                     PrimaryButton(title: String(localized: "Пополнить"), tint: tint) { adding = true }

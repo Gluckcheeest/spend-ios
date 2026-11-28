@@ -190,3 +190,23 @@ extension AppData {
         return out.sorted { ($0.now - $0.usual) > ($1.now - $1.usual) }
     }
 }
+
+extension AppData {
+    /// Убирает из названия продавца технические хвосты выписки: номера, маски карт, даты, служебные приставки.
+    static func cleanMerchant(_ raw: String) -> String {
+        let original = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+        var s = original
+        let patterns = [
+            #"(?i)^(pos|pay|sq|sumup|paypal|izettle|purchase|card payment)\s*\*?\s+"#,
+            #"\d{4}-\d{2}-\d{2}"#, #"\d{2}[./]\d{2}[./]\d{2,4}"#, #"\d{1,2}:\d{2}(:\d{2})?"#,
+            #"[*#]+\s*\d+"#, #"\b\d{4,}\b"#,
+            #"(?i)\b(created|changed|ref|id|trx|auth)\s*[:#]?\s*$"#
+        ]
+        for p in patterns { s = s.replacingOccurrences(of: p, with: " ", options: .regularExpression) }
+        s = s.replacingOccurrences(of: #"\s{2,}"#, with: " ", options: .regularExpression)
+            .trimmingCharacters(in: CharacterSet(charactersIn: " *#-,.;:/|"))
+        guard s.count >= 2 else { return original }
+        if s.count > 4, s == s.uppercased(), s != s.lowercased() { s = s.capitalized }
+        return s
+    }
+}

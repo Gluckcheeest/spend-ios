@@ -357,6 +357,7 @@ struct TripDetailView: View {
                         if let b = trip.budget, b > 0 { ProgressView(value: min(spent, b), total: b).tint(spent > b ? Palette.coral : Palette.accent) }
                     }
                     .card()
+                    if trip.end < Cal.current.startOfDay(for: Date()) { TripSummaryCard(trip: trip) }
                     if !pins.isEmpty {
                         Map {
                             ForEach(pins) { t in
@@ -1015,6 +1016,12 @@ struct ShoppingView: View {
                     if let typical = PriceBook.typical(past) {
                         Text(String(localized: "Обычный поход — \(Money.format(typical, d.base))")).font(.caption).foregroundStyle(Palette.muted)
                             .explained(String(localized: "Медиана ваших прошлых походов: один необычно дорогой или дешёвый поход её не сдвигает."))
+                    }
+                    if let infl = PriceBook.inflation(past) {
+                        Text(infl.pct >= 0 ? String(localized: "Ваша корзина подорожала на \(infl.pct)% (товаров: \(infl.count))")
+                             : String(localized: "Ваша корзина подешевела на \(-infl.pct)% (товаров: \(infl.count))"))
+                            .font(.caption).foregroundStyle(infl.pct > 0 ? Palette.coral : Palette.income)
+                            .explained(String(localized: "Сравниваются первая и последняя цена товаров, которые вы покупали хотя бы дважды. Это ваша личная инфляция, а не официальная."))
                     }
                     let est = PriceBook.estimate(d.settings.shoppingList, in: past)
                     if est.known > 0 && items.isEmpty {

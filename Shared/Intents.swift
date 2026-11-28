@@ -223,7 +223,7 @@ struct WalletImportIntent: AppIntent {
             return .result(dialog: IntentDialog(stringLiteral: String(localized: "Spend: не удалось прочитать сумму «\(amount)».")))
         }
         let text: String = SharedStore.mutate { data in
-            let m = (merchant ?? "").trimmingCharacters(in: .whitespaces)
+            let m = AppData.cleanMerchant(merchant ?? "")
             if let r = data.rule(for: m), r.ignore { return String(localized: "Spend: \(m) в списке игнорируемых.") }
             let cardName = (card ?? "").lowercased()
             let acc = data.accounts.first { !$0.walletCardName.isEmpty && cardName.contains($0.walletCardName.lowercased()) }
@@ -266,7 +266,7 @@ struct BankMessageIntent: AppIntent {
         let text: String = SharedStore.mutate { data in
             if let r = data.rule(for: p.merchant), r.ignore { return String(localized: "Spend: \(p.merchant) в списке игнорируемых.") }
             let acc = p.card.flatMap { c in data.accounts.first { $0.walletCardName.contains(c) || $0.name.contains(c) } } ?? data.defaultAccount
-            var t = Txn(kind: p.kind, amount: p.amount, currency: p.currency ?? acc?.currency ?? data.base, accountID: acc?.id, merchant: p.merchant, source: .bank)
+            var t = Txn(kind: p.kind, amount: p.amount, currency: p.currency ?? acc?.currency ?? data.base, accountID: acc?.id, merchant: AppData.cleanMerchant(p.merchant), source: .bank)
             if data.rule(for: p.merchant) == nil { t.categoryID = data.matchCategory(p.merchant, kind: p.kind)?.id }
             data.add(t)
             let sign = p.kind == .income ? "+" : "−"

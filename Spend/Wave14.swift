@@ -497,3 +497,157 @@ struct LooksSection: View {
         .listRowBackground(Palette.card)
     }
 }
+
+// MARK: - Волна 18
+
+extension PriceBook {
+    /// Личная инфляция: первая и последняя цена товаров, купленных хотя бы дважды.
+    static func inflation(_ trips: [ShopTrip]) -> (pct: Int, count: Int)? {
+        var seen: [String: (new: Double, old: Double, n: Int)] = [:]
+        for t in trips {
+            var inTrip = Set<String>()
+            for it in t.items {
+                let k = norm(it.name)
+                guard k.count >= 2, it.price > 0, !inTrip.contains(k) else { continue }
+                inTrip.insert(k)
+                if var e = seen[k] { e.old = it.price; e.n += 1; seen[k] = e } else { seen[k] = (it.price, it.price, 1) }
+            }
+        }
+        let changes = seen.values.filter { $0.n >= 2 && $0.old > 0 }.map { $0.new / $0.old - 1 }
+        guard !changes.isEmpty else { return nil }
+        let pct = Int((changes.reduce(0, +) / Double(changes.count) * 100).rounded())
+        return pct == 0 ? nil : (pct, changes.count)
+    }
+}
+
+struct GoalPaceLine: View {
+    @Environment(SpendStore.self) private var store
+    let goal: Goal
+
+    var body: some View {
+        if let dl = goal.deadline, !goal.isReached, goal.target > 0, dl.timeIntervalSince(goal.createdAt) > 86_400 {
+            let total = dl.timeIntervalSince(goal.createdAt)
+            let elapsed = min(max(0, Date().timeIntervalSince(goal.createdAt)), total)
+            let diff = goal.saved - goal.target * elapsed / total
+            HStack(spacing: 8) {
+                Image(systemName: diff >= 0 ? "checkmark.circle.fill" : "arrow.up.circle.fill")
+                    .foregroundStyle(diff >= 0 ? Palette.income : Palette.amber)
+                Text(diff >= 0 ? String(localized: "В графике: на \(Money.format(diff, goal.currency)) впереди плана")
+                     : String(localized: "Отстаёте от плана на \(Money.format(-diff, goal.currency)) — пополните, чтобы вернуться"))
+                    .font(.subheadline).foregroundStyle(Palette.ink).monospacedDigit().moneyPrivacy(store.hide)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .explained(String(localized: "План — равномерное накопление от дня создания цели до срока. Сравнивается с тем, что уже отложено."))
+        }
+    }
+}
+
+struct TripSummaryCard: View {
+    @Environment(SpendStore.self) private var store
+    let trip: Trip
+
+    private func dayCount(_ t: Trip) -> Int {
+        max(1, (Cal.current.dateComponents([.day], from: Cal.current.startOfDay(for: t.start), to: Cal.current.startOfDay(for: t.end)).day ?? 0) + 1)
+    }
+
+    var body: some View {
+        let d = store.data
+        let spent = d.spent(on: trip)
+        let days = dayCount(trip)
+        let perDay = spent / Double(days)
+        let top = Dictionary(grouping: d.txns(of: trip).filter { $0.kind == .expense }) { d.topCategory($0.categoryID)?.name ?? "" }
+            .mapValues { $0.reduce(0) { $0 + d.convert($1.amount, from: $1.currency, to: trip.currency) } }
+            .filter { !$0.key.isEmpty }.max { $0.value < $1.value }
+        let prev = d.trips.filter { $0.id != trip.id && $0.end < trip.start }.max { $0.end < $1.end }
+        let prevPerDay = prev.map { d.convert(d.spent(on: $0), from: $0.currency, to: trip.currency) / Double(dayCount($0)) }
+        let share = [
+            "\(trip.emoji) \(trip.name)",
+            String(localized: "Дней: \(days)"),
+            String(localized: "Всего: \(Money.format(spent, trip.currency))"),
+            String(localized: "В день: \(Money.format(perDay, trip.currency))")
+        ].joined(separator: "\n")
+        VStack(alignment: .leading, spacing: 8) {
+            Text(String(localized: "Итог поездки")).font(.headline)
+            Text(String(localized: "Дней: \(days)")).font(.subheadline).foregroundStyle(Palette.muted)
+            Text(String(localized: "В день: \(Money.format(perDay, trip.currency))")).font(.subheadline).foregroundStyle(Palette.muted).moneyPrivacy(store.hide)
+            if let top {
+                Text(String(localized: "Больше всего — \(top.key): \(Money.format(top.value, trip.currency))"))
+                    .font(.subheadline).foregroundStyle(Palette.muted).moneyPrivacy(store.hide)
+            }
+            if let b = trip.budget, b > 0 {
+                Text(spent <= b ? String(localized: "Уложились в бюджет: осталось \(Money.format(b - spent, trip.currency))")
+                     : String(localized: "Бюджет превышен на \(Money.format(spent - b, trip.currency))"))
+                    .font(.subheadline.weight(.semibold)).foregroundStyle(spent <= b ? Palette.income : Palette.coral).moneyPrivacy(store.hide)
+            }
+            if let prev, let p = prevPerDay, p > 0, perDay > 0 {
+                let pct = Int(((perDay / p - 1) * 100).rounded())
+                if pct != 0 {
+                    Text(pct < 0 ? String(localized: "В день на \(-pct)% дешевле, чем «\(prev.name)»")
+                         : String(localized: "В день на \(pct)% дороже, чем «\(prev.name)»"))
+                        .font(.subheadline).foregroundStyle(Palette.muted)
+                }
+            }
+            ShareLink(item: share) {
+                Label(String(localized: "Поделиться итогом"), systemImage: "square.and.arrow.up").font(.subheadline.weight(.semibold))
+            }
+            .padding(.top, 4)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .card()
+    }
+}
+
+struct MilestoneLine: View {
+    @Environment(SpendStore.self) private var store
+    let value: Double
+    let currency: String
+
+    var body: some View {
+        if value >= 100 {
+            let step = pow(10, floor(log10(value))) / 2
+            let next = (floor(value / step) + 1) * step
+            let prev = next - step
+            VStack(alignment: .leading, spacing: 4) {
+                ProgressView(value: value - prev, total: step).tint(Palette.accent)
+                Text(String(localized: "До \(Money.short(next, currency)) осталось \(Money.format(next - value, currency))"))
+                    .font(.caption).foregroundStyle(Palette.muted).monospacedDigit().moneyPrivacy(store.hide)
+            }
+            .padding(.top, 4)
+        }
+    }
+}
+
+struct TimeZoneTripPrompt: ViewModifier {
+    @Environment(SpendStore.self) private var store
+    @Environment(\.scenePhase) private var scenePhase
+    @AppStorage("lastTimeZone") private var last = ""
+    @State private var ask = false
+    @State private var city = ""
+
+    func body(content: Content) -> some View {
+        content
+            .onChange(of: scenePhase, initial: true) { _, phase in
+                guard phase == .active else { return }
+                let id = TimeZone.current.identifier
+                if last.isEmpty { last = id; return }
+                guard last != id else { return }
+                last = id
+                guard store.data.activeTrip == nil else { return }
+                city = (id.split(separator: "/").last.map(String.init) ?? id).replacingOccurrences(of: "_", with: " ")
+                ask = true
+            }
+            .alert(String(localized: "Вы в другом часовом поясе"), isPresented: $ask) {
+                Button(String(localized: "Начать поездку")) {
+                    let name = city
+                    store.change { d in
+                        d.trips.append(Trip(name: name, start: Date(), end: Cal.current.date(byAdding: .day, value: 7, to: Date()) ?? Date(), currency: d.base))
+                    }
+                    store.show(String(localized: "Поездка начата. Срок и бюджет — в разделе «Поездки»"), symbol: "airplane")
+                }
+                Button(String(localized: "Не сейчас"), role: .cancel) {}
+            } message: {
+                Text(String(localized: "Похоже, вы в поездке: \(city). Начать её, чтобы траты собирались отдельно?"))
+            }
+    }
+}

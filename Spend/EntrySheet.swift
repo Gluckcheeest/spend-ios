@@ -244,12 +244,22 @@ struct EntrySheet: View {
             .modifier(Shake(animatableData: CGFloat(errorTick)))
             if kind == .expense, !isEditing, value > 0, let b = d.budget {
                 let left = b - d.spent(in: d.budgetSpan) - d.convert(value, from: currency, to: d.base)
-                Text(left >= 0 ? String(localized: "В бюджете останется \(Money.format(left, d.base))")
-                     : String(localized: "Превысит бюджет на \(Money.format(-left, d.base))"))
-                    .font(.subheadline.weight(.semibold)).monospacedDigit()
-                    .foregroundStyle(left >= 0 ? Palette.muted : Palette.coral)
-                    .contentTransition(.numericText())
-                    .animation(.snappy(duration: 0.2), value: expr)
+                HStack(spacing: 8) {
+                    ZStack {
+                        Circle().stroke(Palette.ink.opacity(0.12), lineWidth: 3)
+                        Circle().trim(from: 0, to: max(0, min(1, left / b)))
+                            .stroke(left >= 0 ? Palette.accent : Palette.coral, style: StrokeStyle(lineWidth: 3, lineCap: .round))
+                            .rotationEffect(.degrees(-90))
+                    }
+                    .frame(width: 18, height: 18)
+                    .accessibilityHidden(true)
+                    Text(left >= 0 ? String(localized: "В бюджете останется \(Money.format(left, d.base))")
+                         : String(localized: "Превысит бюджет на \(Money.format(-left, d.base))"))
+                        .font(.subheadline.weight(.semibold)).monospacedDigit()
+                        .foregroundStyle(left >= 0 ? Palette.muted : Palette.coral)
+                        .contentTransition(.numericText())
+                }
+                .animation(.snappy(duration: 0.2), value: expr)
             }
             if kind == .transfer, let to = d.account(toAccountID), to.currency != currency, value > 0 {
                 let received = toAmount ?? d.convert(value, from: currency, to: to.currency)

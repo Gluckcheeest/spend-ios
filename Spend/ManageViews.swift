@@ -34,6 +34,7 @@ struct AccountsView: View {
                     BigAmount(value: d.netWorth, currency: d.base, size: 44)
                         .moneyPrivacy(store.hide)
                     Text(String(localized: "Сумма всех счетов в \(d.base) по текущему курсу")).font(.caption).foregroundStyle(Palette.faint)
+                    MilestoneLine(value: d.netWorth, currency: d.base)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .card()

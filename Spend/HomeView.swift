@@ -45,6 +45,7 @@ struct HomeView: View {
         }
         .defaultScrollAnchor(DebugFlags.anchor)
         .scrollIndicators(.hidden)
+        .modifier(TimeZoneTripPrompt())
         .safeAreaInset(edge: .bottom, spacing: 0) {
             // Одно текущее дело; скрытое не возвращается до следующего дня.
             let stamp = (d.currentMatter?.key ?? "") + "|" + String(Cal.current.ordinality(of: .day, in: .era, for: Date()) ?? 0)

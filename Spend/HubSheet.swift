@@ -210,6 +210,7 @@ struct HubSheet: View {
     @Namespace private var zoom
     @State private var query = ""
     @AppStorage("pinnedPages") private var pinnedRaw = ""
+    @AppStorage("hiddenPages") private var hiddenRaw = ""
     @FocusState private var searching: Bool
 
     var body: some View {
@@ -309,6 +310,14 @@ struct HubSheet: View {
             listSection(String(localized: "Вместе"), [.family, .yearRecap])
             listSection(String(localized: "Автоматизация"), [.autoImport, .bankImport, .siri, .rules])
             listSection(String(localized: "Ещё"), [.history, .settings, .help])
+            if !hiddenRaw.isEmpty {
+                Button { withAnimation(.snappy) { hiddenRaw = "" } } label: {
+                    Label(String(localized: "Показать скрытые разделы: \(hiddenRaw.split(separator: ",").count)"), systemImage: "eye")
+                        .font(.subheadline.weight(.semibold)).foregroundStyle(Palette.accent)
+                        .frame(maxWidth: .infinity).frame(minHeight: 44)
+                }
+                .buttonStyle(.plain)
+            }
             Text("Spend \(Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "")")
                 .font(.caption).foregroundStyle(Palette.faint).padding(.top, 8)
         }
@@ -422,7 +431,8 @@ struct HubSheet: View {
     @ViewBuilder
     private func listSection(_ title: String, _ all: [HubPage], keepPinned: Bool = false) -> some View {
         let pinnedSet = Set(pinnedRaw.split(separator: ",").map(String.init))
-        let pages = keepPinned ? all : all.filter { !pinnedSet.contains($0.rawValue) }
+        let hiddenSet = Set(hiddenRaw.split(separator: ",").map(String.init))
+        let pages = (keepPinned ? all : all.filter { !pinnedSet.contains($0.rawValue) }).filter { !hiddenSet.contains($0.rawValue) }
         if !pages.isEmpty {
         VStack(alignment: .leading, spacing: 8) {
             Text(title).font(.footnote.weight(.semibold)).foregroundStyle(Palette.muted).padding(.leading, 6).padding(.top, 8)
@@ -449,6 +459,11 @@ struct HubSheet: View {
                         Button { togglePin(p) } label: {
                             Label(pinnedSet.contains(p.rawValue) ? String(localized: "Открепить") : String(localized: "Закрепить наверху"),
                                   systemImage: pinnedSet.contains(p.rawValue) ? "pin.slash" : "pin")
+                        }
+                        if p != .settings {
+                            Button {
+                                withAnimation(.snappy) { hiddenRaw = (hiddenRaw.split(separator: ",").map(String.init) + [p.rawValue]).joined(separator: ",") }
+                            } label: { Label(String(localized: "Скрыть раздел"), systemImage: "eye.slash") }
                         }
                     }
                     if i < pages.count - 1 { Divider().padding(.leading, 62).opacity(0.4) }
