@@ -214,4 +214,27 @@ final class TransferTests: XCTestCase {
         XCTAssertEqual(restored.settings.userName, "Тест")
         XCTAssertEqual(restored.txns.count, 1)
     }
+
+    func testCleanMerchantStripsTails() {
+        XCTAssertEqual(AppData.cleanMerchant("MEGA IMAGE 0123"), "Mega Image")
+        XCTAssertEqual(AppData.cleanMerchant("POS Lidl *4417"), "Lidl")
+        XCTAssertEqual(AppData.cleanMerchant("Glovo 2026-08-31 12:22:40"), "Glovo")
+        XCTAssertEqual(AppData.cleanMerchant("Lidl"), "Lidl")
+        XCTAssertEqual(AppData.cleanMerchant("7"), "7")
+    }
+
+    func testMedianIgnoresOutlier() {
+        XCTAssertEqual(Stats.median([30, 40, 5454]), 40)
+        XCTAssertEqual(Stats.median([10, 20]), 15)
+        XCTAssertNil(Stats.median([]))
+    }
+
+    func testDebtNetting() {
+        var d = AppData()
+        d.debts = [Debt(person: "Ana", iOwe: false, amount: 80, currency: "EUR", note: "", date: Date()),
+                   Debt(person: "ana", iOwe: true, amount: 30, currency: "EUR", note: "", date: Date()),
+                   Debt(person: "Bob", iOwe: true, amount: 10, currency: "EUR", note: "", date: Date())]
+        XCTAssertEqual(d.debtNets.count, 1)
+        XCTAssertEqual(d.debtNets.first?.net ?? 0, 50, accuracy: 0.001)
+    }
 }
