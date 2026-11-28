@@ -460,7 +460,7 @@ struct AnalyticsView: View {
                                     GeometryReader { g in
                                         Capsule().fill(Palette.ink.opacity(0.06))
                                             .overlay(alignment: .leading) {
-                                                Capsule().fill(Color(hex: c.category.colorHex)).frame(width: g.size.width * (total > 0 && !off ? c.sum / total : 0))
+                                                Capsule().fill(Color(hex: c.category.colorHex)).frame(width: g.size.width * (total > 0 && !off ? c.sum / total : 0)).growIn()
                                             }
                                     }
                                     .frame(height: 5)

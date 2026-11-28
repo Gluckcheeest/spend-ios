@@ -524,7 +524,7 @@ struct FamilyHomeCard: View {
                         Text("\(Int((p.value / total * 100).rounded()))%").font(.caption).foregroundStyle(Palette.muted).frame(width: 40, alignment: .trailing)
                     }
                     GeometryReader { g in
-                        Capsule().fill(Palette.violet).frame(width: g.size.width * p.value / total)
+                        Capsule().fill(Palette.violet).frame(width: g.size.width * p.value / total).growIn()
                     }
                     .frame(height: 5)
                 }

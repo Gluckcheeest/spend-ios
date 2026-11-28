@@ -428,7 +428,7 @@ struct HomeView: View {
             if d.settings.heroStyle != .number {
                 ZStack {
                     HeroGlow(style: d.settings.glowStyle, tint: tint, pulse: over && !showBalance)
-                    HeroVisual(style: d.settings.heroStyle, progress: budget.map { spent / $0 } ?? monthProgress, tint: tint, tint2: over ? nil : Palette.accent2)
+                    HeroVisual(style: d.settings.heroStyle, progress: budget.map { spent / $0 } ?? monthProgress, tint: tint, tint2: over ? nil : Palette.accent3)
                         .frame(width: 236, height: 236)
                     VStack(spacing: 4) {
                         Text(showBalance ? String(localized: "доступный баланс") : budget == nil ? String(localized: "Потрачено за \(monthName)") : over ? String(localized: "Перерасход") : String(localized: "Осталось"))
@@ -458,7 +458,7 @@ struct HomeView: View {
                         GeometryReader { g in
                             ZStack(alignment: .leading) {
                                 Capsule().fill(Palette.ink.opacity(0.08))
-                                Capsule().fill(tint).frame(width: g.size.width * min(1, spent / b))
+                                Capsule().fill(tint).frame(width: g.size.width * min(1, spent / b)).growIn()
                             }
                         }
                         .frame(height: 8)
@@ -800,7 +800,7 @@ struct HomeView: View {
                 GeometryReader { g in
                     ZStack(alignment: .leading) {
                         Capsule().fill(Palette.ink.opacity(0.1))
-                        Capsule().fill(value < 0 ? Palette.coral : Palette.accent).frame(width: g.size.width * min(1, spent / b))
+                        Capsule().fill(value < 0 ? Palette.coral : Palette.accent).frame(width: g.size.width * min(1, spent / b)).growIn()
                     }
                 }
                 .frame(height: 6)

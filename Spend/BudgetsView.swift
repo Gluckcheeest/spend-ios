@@ -62,7 +62,7 @@ struct BudgetsView: View {
                 let span = d.budgetSpan
                 let expected = min(1, max(0, Date().timeIntervalSince(span.start) / span.duration))
                 ZStack {
-                    ProgressRing(progress: min(progress, 1), lineWidth: 20, tint: tint, tint2: progress > 0.85 ? nil : Palette.accent2)
+                    ProgressRing(progress: min(progress, 1), lineWidth: 20, tint: tint, tint2: progress > 0.85 ? nil : Palette.accent3)
                     // Метка «где должны быть сегодня».
                     Circle()
                         .trim(from: max(0, expected - 0.003), to: min(1, expected + 0.003))
@@ -195,7 +195,7 @@ struct BudgetsView: View {
         let b = d.settings.monthlyBudget
         return VStack(spacing: 12) {
             ZStack {
-                ProgressRing(progress: b.map { min(spent / max($0, 0.01), 1) } ?? 0, lineWidth: 18, tint: (b ?? .infinity) < spent ? Palette.coral : Palette.accent, tint2: (b ?? .infinity) < spent ? nil : Palette.accent2)
+                ProgressRing(progress: b.map { min(spent / max($0, 0.01), 1) } ?? 0, lineWidth: 18, tint: (b ?? .infinity) < spent ? Palette.coral : Palette.accent, tint2: (b ?? .infinity) < spent ? nil : Palette.accent3)
                 VStack(spacing: 4) {
                     Text(String(localized: "Потрачено")).font(.subheadline).foregroundStyle(Palette.muted)
                     Text(Money.format(spent, d.base)).font(.system(size: 30, weight: .bold, design: .rounded)).moneyPrivacy(store.hide)
@@ -281,7 +281,7 @@ struct BudgetsView: View {
                         GeometryReader { g in
                             Capsule().fill(Palette.ink.opacity(0.07))
                                 .overlay(alignment: .leading) {
-                                    Capsule().fill(r.tint).frame(width: g.size.width * min(r.spent / max(r.limit, 0.01), 1))
+                                    Capsule().fill(r.tint).frame(width: g.size.width * min(r.spent / max(r.limit, 0.01), 1)).growIn()
                                 }
                         }
                         .frame(height: 8)
@@ -326,7 +326,7 @@ struct BudgetsView: View {
                 GeometryReader { g in
                     Capsule().fill(Palette.ink.opacity(0.07))
                         .overlay(alignment: .leading) {
-                            Capsule().fill(p > 1 ? Palette.coral : Palette.amber).frame(width: g.size.width * min(p, 1))
+                            Capsule().fill(p > 1 ? Palette.coral : Palette.amber).frame(width: g.size.width * min(p, 1)).growIn()
                         }
                 }
                 .frame(height: 8)

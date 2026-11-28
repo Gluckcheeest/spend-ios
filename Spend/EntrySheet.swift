@@ -568,7 +568,7 @@ struct EntrySheet: View {
                     Image(systemName: "folder.badge.plus").font(.system(size: 20, weight: .semibold))
                     Text(String(localized: "Категория")).font(.caption2.weight(.semibold))
                 }
-                .foregroundStyle(Palette.blue)
+                .foregroundStyle(Palette.accent)
                 .frame(maxWidth: .infinity).frame(height: 64)
                 .background(RoundedRectangle(cornerRadius: 20, style: .continuous).strokeBorder(style: StrokeStyle(lineWidth: 1.5, dash: [5])).foregroundStyle(Palette.faint))
             }

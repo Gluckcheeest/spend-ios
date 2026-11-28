@@ -42,6 +42,11 @@ enum Palette {
         let hex = accentHex
         return Color(UIColor { $0.userInterfaceStyle == .light ? shift(hex, hue: -0.075, sat: 1.2, bri: 0.82) : shift(hex, hue: -0.075, sat: 1.08, bri: 1) })
     }
+    /// Третий тон (сдвиг к золоту): начало дуги кольца — тёплый, но не тревожный.
+    static var accent3: Color {
+        let hex = accentHex
+        return Color(UIColor { $0.userInterfaceStyle == .light ? shift(hex, hue: 0.045, sat: 1.15, bri: 0.9) : shift(hex, hue: 0.05, sat: 0.95, bri: 1) })
+    }
     static func shift(_ hex: UInt32, hue: CGFloat, sat: CGFloat, bri: CGFloat) -> UIColor {
         var h: CGFloat = 0, s: CGFloat = 0, b: CGFloat = 0, a: CGFloat = 0
         UIColor(Color(hex: hex)).getHue(&h, saturation: &s, brightness: &b, alpha: &a)

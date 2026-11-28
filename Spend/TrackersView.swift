@@ -108,7 +108,7 @@ struct TrackersView: View {
             }
             GeometryReader { g in
                 Capsule().fill(Palette.ink.opacity(0.07))
-                    .overlay(alignment: .leading) { Capsule().fill(tint).frame(width: g.size.width * progress) }
+                    .overlay(alignment: .leading) { Capsule().fill(tint).frame(width: g.size.width * progress).growIn() }
             }
             .frame(height: 6)
             MedalStrip(days: days, tint: tint, size: 30)
