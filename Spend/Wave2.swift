@@ -94,6 +94,24 @@ struct SplitSheet: View {
                 } header: { Text(String(localized: "С кем делите")) } footer: {
                     Text(String(localized: "Доля каждого запишется в «Долги» как причитающаяся вам."))
                 }
+                if people.contains(where: { $0.amount > 0 }) {
+                    Section(String(localized: "Что получится")) {
+                        ForEach(people.filter { $0.amount > 0 }) { p in
+                            HStack {
+                                Text(String(localized: "\(p.name) будет должен вам"))
+                                Spacer()
+                                Text(Money.format(p.amount, currency)).monospacedDigit().foregroundStyle(Palette.income)
+                            }
+                            .font(.subheadline)
+                        }
+                        HStack {
+                            Text(String(localized: "Ваша трата")).fontWeight(.semibold)
+                            Spacer()
+                            Text(Money.format(mine, currency)).monospacedDigit().fontWeight(.semibold)
+                        }
+                        .font(.subheadline)
+                    }
+                }
             }
             .navigationTitle(String(localized: "Разделить счёт"))
             .navigationBarTitleDisplayMode(.inline)

@@ -642,8 +642,16 @@ struct HomeView: View {
                 Text(Money.short(d.subscriptionsMonthly, d.base) + String(localized: "/мес"))
                     .font(.system(size: 26, weight: .bold, design: .rounded)).lineLimit(1).minimumScaleFactor(0.6)
                     .moneyPrivacy(store.hide)
-                Text(String(localized: "Ближайший: \(first.name)")).font(.subheadline.weight(.semibold)).lineLimit(2).minimumScaleFactor(0.85)
-                Text(DayFormat.chip(first.nextDate) + " · " + Money.format(first.amount, first.currency))
+                ForEach(Array(next.prefix(3).enumerated()), id: \.offset) { i, r in
+                    HStack(spacing: 6) {
+                        Text(r.name).font(i == 0 ? .subheadline.weight(.semibold) : .caption).lineLimit(1)
+                            .foregroundStyle(i == 0 ? Palette.ink : Palette.muted)
+                        Spacer(minLength: 2)
+                        Text(Countdown.text(r.nextDate)).font(.caption2.weight(.semibold)).monospacedDigit()
+                            .foregroundStyle(i == 0 ? Palette.violet : Palette.faint).lineLimit(1)
+                    }
+                }
+                Text(Money.format(first.amount, first.currency))
                     .font(.caption).foregroundStyle(Palette.muted).moneyPrivacy(store.hide)
             } else {
                 Text(String(localized: "Нет")).font(.system(size: 26, weight: .bold, design: .rounded))

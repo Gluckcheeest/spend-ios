@@ -703,3 +703,120 @@ extension SpendStore {
         show(String(localized: "Будет повторяться каждый месяц"), symbol: "arrow.triangle.2.circlepath")
     }
 }
+
+// MARK: - Волна 20
+
+struct PriceChangeCard: View {
+    @Environment(SpendStore.self) private var store
+    let change: AppData.PriceChange
+    var onDone: () -> Void
+
+    var body: some View {
+        let up = change.new > change.old
+        VStack(alignment: .leading, spacing: 10) {
+            Label(up ? String(localized: "Платёж подорожал") : String(localized: "Платёж подешевел"), systemImage: up ? "arrow.up.right.circle" : "arrow.down.right.circle")
+                .font(.caption.weight(.semibold)).foregroundStyle(up ? Palette.coral : Palette.income)
+            Text(change.name).font(.headline).lineLimit(1)
+            Text(String(localized: "Было \(Money.format(change.old, change.currency)), последнее списание — \(Money.format(change.new, change.currency))"))
+                .font(.subheadline).foregroundStyle(Palette.muted).monospacedDigit().moneyPrivacy(store.hide)
+            if up {
+                Text(String(localized: "За год это на \(Money.format((change.new - change.old) * 12, change.currency)) больше"))
+                    .font(.caption).foregroundStyle(Palette.muted).moneyPrivacy(store.hide)
+            }
+            HStack(spacing: 10) {
+                Button {
+                    store.change { d in if let i = d.recurring.firstIndex(where: { $0.id == change.id }) { d.recurring[i].amount = change.new } }
+                    store.show(String(localized: "Сумма платежа обновлена"), symbol: "arrow.triangle.2.circlepath")
+                    withAnimation(.snappy) { onDone() }
+                } label: { Text(String(localized: "Обновить сумму")).font(.subheadline.weight(.semibold)) }
+                    .buttonStyle(.borderedProminent).tint(Palette.accent).foregroundStyle(.black)
+                Button {
+                    AppData.keepPrice(change)
+                    withAnimation(.snappy) { onDone() }
+                } label: { Text(String(localized: "Оставить как было")).font(.subheadline.weight(.semibold)) }
+                    .buttonStyle(.bordered).tint(Palette.muted)
+            }
+        }
+        .card()
+    }
+}
+
+/// Живой мини-экран на карточке знакомства: фраза печатается сама, кольцо заполняется.
+struct OnboardingDemo: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    let index: Int
+    let color: Color
+    let active: Bool
+    @State private var typed = 0
+    @State private var fill = 0.0
+
+    private var phrase: String { String(localized: "кофе 4,50") }
+
+    var body: some View {
+        ZStack {
+            Circle().fill(color.opacity(0.12)).frame(width: 190, height: 190)
+            switch index {
+            case 0:
+                VStack(spacing: 10) {
+                    HStack(spacing: 2) {
+                        Text(String(phrase.prefix(typed))).font(.system(.title3, design: .rounded).weight(.semibold)).foregroundStyle(Palette.ink)
+                        Rectangle().fill(color).frame(width: 2, height: 22).opacity(typed < phrase.count ? 1 : 0)
+                    }
+                    .frame(minWidth: 150, minHeight: 44)
+                    .padding(.horizontal, 14)
+                    .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(Palette.card))
+                    HStack(spacing: 6) {
+                        demoChip("cup.and.saucer.fill", String(localized: "Кофе"))
+                        demoChip("eurosign", "4,50")
+                    }
+                    .opacity(typed >= phrase.count ? 1 : 0)
+                    .scaleEffect(typed >= phrase.count ? 1 : 0.8)
+                    .animation(.spring(duration: 0.35), value: typed)
+                }
+            case 1:
+                ZStack {
+                    Circle().stroke(Palette.ink.opacity(0.1), lineWidth: 14).frame(width: 120, height: 120)
+                    Circle().trim(from: 0, to: fill).stroke(color, style: StrokeStyle(lineWidth: 14, lineCap: .round))
+                        .rotationEffect(.degrees(-90)).frame(width: 120, height: 120)
+                    Text("\(Int((fill * 100).rounded()))%").font(.system(.title2, design: .rounded).weight(.bold)).monospacedDigit()
+                        .contentTransition(.numericText())
+                }
+            default:
+                Circle().fill(color.opacity(0.2)).frame(width: 128, height: 128)
+                Image(systemName: "lock.shield.fill").font(.system(size: 54, weight: .semibold)).foregroundStyle(color)
+                    .symbolEffect(.breathe, options: .repeat(.continuous))
+            }
+        }
+        .accessibilityHidden(true)
+        .task(id: active) {
+            guard active else { return }
+            if reduceMotion { typed = phrase.count; fill = 0.68; return }
+            typed = 0; fill = 0
+            if index == 0 {
+                for i in 1...phrase.count {
+                    try? await Task.sleep(nanoseconds: 110_000_000)
+                    if Task.isCancelled { return }
+                    typed = i
+                }
+            } else if index == 1 {
+                try? await Task.sleep(nanoseconds: 200_000_000)
+                withAnimation(.easeOut(duration: 1.1)) { fill = 0.68 }
+            }
+        }
+    }
+
+    private func demoChip(_ symbol: String, _ text: String) -> some View {
+        Label(text, systemImage: symbol).font(.caption.weight(.semibold)).foregroundStyle(Palette.ink)
+            .padding(.horizontal, 10).padding(.vertical, 6)
+            .background(Capsule().fill(color.opacity(0.25)))
+    }
+}
+
+enum Countdown {
+    static func text(_ date: Date) -> String {
+        let n = Cal.current.dateComponents([.day], from: Cal.current.startOfDay(for: Date()), to: Cal.current.startOfDay(for: date)).day ?? 0
+        if n <= 0 { return String(localized: "сегодня") }
+        if n == 1 { return String(localized: "завтра") }
+        return String(localized: "через \(n) дн.")
+    }
+}

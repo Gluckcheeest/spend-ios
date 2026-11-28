@@ -46,6 +46,10 @@ struct RecurringView: View {
                     UnconfirmedPaymentCard(payment: r)
                 }
 
+                ForEach(d.priceChanges.prefix(2)) { c in
+                    PriceChangeCard(change: c) { guessTick += 1 }
+                }
+
                 ForEach(d.recurringGuesses.prefix(2)) { g in
                     RecurringGuessCard(guess: g) { guessTick += 1 }
                 }

@@ -643,6 +643,8 @@ struct EntrySheet: View {
         if splitMine, !split.isEmpty, !isEditing, othersPart > 0, othersPart < value {
             t.amount = value - othersPart
         }
+        let twin = isEditing ? nil : d.txns.first { $0.id != t.id && $0.kind == t.kind && $0.currency == t.currency
+            && abs($0.amount - t.amount) < 0.005 && Cal.current.isDate($0.date, inSameDayAs: t.date) && $0.merchant == t.merchant }
         store.save(t, isNew: !isEditing)
         if splitMine, !split.isEmpty, !isEditing, othersPart > 0, othersPart < value {
             var rest = Txn(kind: .expense, amount: othersPart, currency: currency, accountID: accountID,
@@ -668,7 +670,13 @@ struct EntrySheet: View {
         }
         withAnimation(.spring(duration: 0.35)) { saved = true }
         let name = d.category(cat)?.name ?? kind.title
-        store.show(isEditing ? String(localized: "Сохранено") : String(localized: "Записано · \(name) · \(Money.format(value, currency))"))
+        if twin != nil {
+            let id = t.id
+            store.show(String(localized: "Похоже на дубль: такая операция сегодня уже есть"), symbol: "doc.on.doc.fill", tint: 0xFBBF24,
+                       actionTitle: String(localized: "Убрать")) { if let x = store.data.txns.first(where: { $0.id == id }) { store.delete(x) } }
+        } else {
+            store.show(isEditing ? String(localized: "Сохранено") : String(localized: "Записано · \(name) · \(Money.format(value, currency))"))
+        }
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.55) { dismiss() }
     }
 

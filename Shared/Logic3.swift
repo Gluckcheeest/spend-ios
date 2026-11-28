@@ -210,3 +210,38 @@ extension AppData {
         return s
     }
 }
+
+extension AppData {
+    /// Регулярный платёж, по которому последнее списание отличается от записанной суммы.
+    struct PriceChange: Identifiable, Hashable {
+        var id: UUID
+        var name: String
+        var old: Double
+        var new: Double
+        var currency: String
+        var stamp: String { "\(id.uuidString)|\(new)" }
+    }
+
+    static let keptPricesKey = "keptRecurringPrices"
+
+    var priceChanges: [PriceChange] {
+        let kept = Set(UserDefaults(suiteName: SharedStore.appGroup)?.stringArray(forKey: Self.keptPricesKey) ?? [])
+        guard let from = Cal.current.date(byAdding: .day, value: -45, to: Date()) else { return [] }
+        return recurring.compactMap { r -> PriceChange? in
+            let key = r.name.lowercased().trimmingCharacters(in: .whitespaces)
+            guard r.isActive, r.kind == .expense, key.count >= 3, r.amount > 0 else { return nil }
+            let last = txns.filter { $0.kind == .expense && $0.currency == r.currency && $0.date >= from
+                && ($0.merchant.lowercased().contains(key) || $0.note.lowercased().contains(key)) }
+                .max { $0.date < $1.date }
+            guard let last, abs(last.amount - r.amount) > max(0.01, r.amount * 0.02),
+                  last.amount > r.amount * 0.5, last.amount < r.amount * 2 else { return nil }
+            let c = PriceChange(id: r.id, name: r.name, old: r.amount, new: last.amount, currency: r.currency)
+            return kept.contains(c.stamp) ? nil : c
+        }
+    }
+
+    static func keepPrice(_ c: PriceChange) {
+        let ud = UserDefaults(suiteName: SharedStore.appGroup)
+        ud?.set(Array(Set((ud?.stringArray(forKey: keptPricesKey) ?? []) + [c.stamp])), forKey: keptPricesKey)
+    }
+}

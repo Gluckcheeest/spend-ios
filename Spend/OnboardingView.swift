@@ -40,7 +40,7 @@ struct OnboardingView: View {
             VStack(spacing: 0) {
                 TabView(selection: $page) {
                     ForEach(slides.indices, id: \.self) { i in
-                        slide(slides[i]).tag(i)
+                        slide(slides[i], index: i).tag(i)
                     }
                     setup.tag(slides.count)
                 }
@@ -76,18 +76,10 @@ struct OnboardingView: View {
         .haptic(.selection, trigger: page)
     }
 
-    private func slide(_ s: Slide) -> some View {
+    private func slide(_ s: Slide, index: Int) -> some View {
         VStack(spacing: 22) {
             Spacer()
-            ZStack {
-                Circle().fill(Color(hex: s.color).opacity(0.12)).frame(width: 190, height: 190)
-                Circle().fill(Color(hex: s.color).opacity(0.2)).frame(width: 128, height: 128)
-                Image(systemName: s.symbol)
-                    .font(.system(size: 54, weight: .semibold))
-                    .foregroundStyle(Color(hex: s.color))
-                    .symbolEffect(.bounce, value: page)
-                    .symbolEffect(.breathe, options: .repeat(.continuous))
-            }
+            OnboardingDemo(index: index, color: Color(hex: s.color), active: page == index)
             Text(s.title)
                 .font(.system(size: 38, weight: .bold, design: .rounded))
                 .multilineTextAlignment(.center)
