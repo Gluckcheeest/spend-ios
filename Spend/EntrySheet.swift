@@ -80,14 +80,14 @@ struct EntrySheet: View {
                 if store.settings.quickAdd {
                     Button { save() } label: {
                         Text(isEditing ? String(localized: "Сохранить") : String(localized: "Записать"))
-                            .font(.headline).foregroundStyle(.black)
+                            .font(.headline).foregroundStyle(Palette.onControl)
                             .frame(maxWidth: .infinity).frame(height: 60)
-                            .background(Capsule().fill(tint.opacity(canSave ? 1 : 0.35)))
+                            .background(Capsule().fill(Palette.control.opacity(canSave ? 1 : 0.35)))
                     }
                     .disabled(!canSave)
                 } else {
                     SwipeToConfirm(title: isEditing ? String(localized: "Сдвиньте, чтобы сохранить") : String(localized: "Сдвиньте, чтобы записать"),
-                                   tint: tint, enabled: canSave) { save() }
+                                   tint: Palette.control, enabled: canSave) { save() }
                         .id(canSave)
                 }
                 if !isEditing && !store.settings.entryBottom.isEmpty { bottomBar }
@@ -568,7 +568,7 @@ struct EntrySheet: View {
                     Image(systemName: "folder.badge.plus").font(.system(size: 20, weight: .semibold))
                     Text(String(localized: "Категория")).font(.caption2.weight(.semibold))
                 }
-                .foregroundStyle(Palette.accent)
+                .foregroundStyle(Palette.control)
                 .frame(maxWidth: .infinity).frame(height: 64)
                 .background(RoundedRectangle(cornerRadius: 20, style: .continuous).strokeBorder(style: StrokeStyle(lineWidth: 1.5, dash: [5])).foregroundStyle(Palette.faint))
             }

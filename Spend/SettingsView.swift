@@ -412,7 +412,7 @@ struct AppIconPicker: View {
                                 .frame(width: 56, height: 56)
                                 .clipShape(RoundedRectangle(cornerRadius: 13, style: .continuous))
                                 .overlay(RoundedRectangle(cornerRadius: 15, style: .continuous)
-                                    .strokeBorder(current == icon.0 ? Palette.accent : .clear, lineWidth: 2.5).padding(-4))
+                                    .strokeBorder(current == icon.0 ? Palette.control : .clear, lineWidth: 2.5).padding(-4))
                             Text(icon.2).font(.caption2).foregroundStyle(current == icon.0 ? Palette.ink : Palette.muted)
                         }
                     }

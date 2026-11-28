@@ -80,12 +80,12 @@ struct CapitalInsightsCard: View {
                 Label(String(localized: "Сколько это будет стоить потом"), systemImage: "hourglass")
                     .font(.footnote.weight(.semibold)).frame(maxWidth: .infinity, alignment: .leading)
             }
-            .buttonStyle(.plain).foregroundStyle(Palette.accent)
+            .buttonStyle(.plain).foregroundStyle(Palette.control)
             Button { goalDraft = goal > 0 ? goal : nil; askGoal = true } label: {
                 Label(goal > 0 ? String(localized: "Цель по капиталу: \(Money.short(goal, d.base))") : String(localized: "Поставить цель по капиталу"), systemImage: "flag")
                     .font(.footnote.weight(.semibold)).frame(maxWidth: .infinity, alignment: .leading)
             }
-            .buttonStyle(.plain).foregroundStyle(Palette.accent)
+            .buttonStyle(.plain).foregroundStyle(Palette.control)
         }
         .card()
         .alert(String(localized: "Цель по капиталу"), isPresented: $askGoal) {

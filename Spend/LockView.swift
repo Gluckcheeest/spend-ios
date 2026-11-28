@@ -12,14 +12,14 @@ struct LockView: View {
             VStack(spacing: 18) {
                 Image(systemName: "faceid")
                     .font(.system(size: 56, weight: .regular))
-                    .foregroundStyle(Palette.accent)
+                    .foregroundStyle(Palette.control)
                 Text(String(localized: "Spend заблокирован")).font(.system(.title3, design: .rounded).weight(.bold))
                 Text(String(localized: "Ваши траты видны только вам")).font(.subheadline).foregroundStyle(Palette.muted)
                 Button(String(localized: "Разблокировать")) { authenticate() }
                     .font(.system(.headline, design: .rounded))
                     .padding(.horizontal, 26).padding(.vertical, 14)
-                    .background(Capsule().fill(Palette.accent.opacity(0.18)))
-                    .foregroundStyle(Palette.accent)
+                    .background(Capsule().fill(Palette.ink.opacity(0.1)))
+                    .foregroundStyle(Palette.control)
                     .padding(.top, 8)
             }
         }

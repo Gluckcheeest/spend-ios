@@ -121,7 +121,7 @@ struct MerchantsView: View {
                                 Text(m.name).font(.subheadline).lineLimit(1)
                                 Spacer()
                                 Button(String(localized: "Отметить")) { pinFor = PinTarget(title: m.name) }
-                                    .font(.subheadline.weight(.semibold)).foregroundStyle(Palette.accent)
+                                    .font(.subheadline.weight(.semibold)).foregroundStyle(Palette.control)
                             }
                         }
                     }
@@ -250,7 +250,7 @@ struct TripsView: View {
                         }
                 }
                 Button { adding = true } label: { Label(String(localized: "Новая поездка"), systemImage: "plus") }
-                    .buttonStyle(.bordered).tint(Palette.accent).padding(.top, 6)
+                    .buttonStyle(.bordered).tint(Palette.control).padding(.top, 6)
             }
             .padding(.horizontal, 16).padding(.bottom, 30)
         }
@@ -280,7 +280,7 @@ struct TripsView: View {
                     Text(countries.sorted().map(Countries.flag).joined(separator: " ")).lineLimit(1)
                     Spacer()
                     Text(String(localized: "\(countries.count) стран · \("\(max(1, Int((Double(countries.count) / 195 * 100).rounded())))%") мира"))
-                        .font(.caption.weight(.semibold)).foregroundStyle(Palette.accent)
+                        .font(.caption.weight(.semibold)).foregroundStyle(Palette.control)
                 }
             }
             HStack(spacing: 10) {
@@ -322,8 +322,8 @@ struct TripsView: View {
                     HStack(spacing: 6) {
                         Text(trip.name).font(.headline).foregroundStyle(Palette.ink)
                         if trip.isActive {
-                            Text(String(localized: "идёт")).font(.caption2.weight(.bold)).foregroundStyle(.black)
-                                .padding(.horizontal, 7).padding(.vertical, 2).background(Capsule().fill(Palette.accent))
+                            Text(String(localized: "идёт")).font(.caption2.weight(.bold)).foregroundStyle(Palette.onControl)
+                                .padding(.horizontal, 7).padding(.vertical, 2).background(Capsule().fill(Palette.control))
                         }
                     }
                     Text("\(DayFormat.dayMonth(trip.start)) – \(DayFormat.dayMonth(trip.end))").font(.caption).foregroundStyle(Palette.muted)
@@ -575,7 +575,7 @@ struct DebtsView: View {
                     if showClosed { ForEach(closed) { debt in Button { editing = debt } label: { row(debt, d).opacity(0.5) }.buttonStyle(.plain) } }
                 }
                 Button { adding = true } label: { Label(String(localized: "Новый долг"), systemImage: "plus") }
-                    .buttonStyle(.bordered).tint(Palette.accent).frame(maxWidth: .infinity).padding(.top, 6)
+                    .buttonStyle(.bordered).tint(Palette.control).frame(maxWidth: .infinity).padding(.top, 6)
             }
             .padding(.horizontal, 16).padding(.bottom, 30)
         }
@@ -734,7 +734,7 @@ struct DebtEditor: View {
                             Text(String(localized: "Уже вернули \(Money.format(debt.repaid, debt.currency)) из \(Money.format(debt.amount, debt.currency))."))
                             if let r = repay, r > 0 {
                                 Text(String(localized: "Станет: осталось \(Money.format(max(0, debt.left - r), debt.currency))"))
-                                    .fontWeight(.semibold).foregroundStyle(Palette.accent)
+                                    .fontWeight(.semibold).foregroundStyle(Palette.control)
                             }
                         }
                     }
@@ -820,8 +820,8 @@ struct BankImportView: View {
                 if let url = URL(string: "shortcuts://create-automation") {
                     Link(destination: url) {
                         Label(String(localized: "Открыть «Команды»"), systemImage: "square.2.layers.3d.fill")
-                            .font(.headline).foregroundStyle(.black).frame(maxWidth: .infinity).frame(height: 54)
-                            .background(Capsule().fill(Palette.accent))
+                            .font(.headline).foregroundStyle(Palette.onControl).frame(maxWidth: .infinity).frame(height: 54)
+                            .background(Capsule().fill(Palette.control))
                     }
                 }
                 VStack(alignment: .leading, spacing: 10) {
@@ -850,7 +850,7 @@ struct BankImportView: View {
                                 store.show(String(localized: "Записано"))
                                 sample = ""
                             }
-                            .buttonStyle(.borderedProminent).tint(Palette.accent).foregroundStyle(.black)
+                            .buttonStyle(.borderedProminent).tint(Palette.control).foregroundStyle(Palette.onControl)
                         } else {
                             Text(String(localized: "Сумму не нашёл. Проверьте, что в тексте есть сумма и валюта, например «12,50 EUR».")).font(.caption).foregroundStyle(Palette.amber)
                         }
@@ -871,7 +871,7 @@ struct BankImportView: View {
 
     private func step(_ n: Int, _ text: String) -> some View {
         HStack(alignment: .top, spacing: 12) {
-            Text("\(n)").font(.subheadline.weight(.bold)).foregroundStyle(.black).frame(width: 26, height: 26).background(Circle().fill(Palette.accent))
+            Text("\(n)").font(.subheadline.weight(.bold)).foregroundStyle(Palette.onControl).frame(width: 26, height: 26).background(Circle().fill(Palette.control))
             Text(text).font(.subheadline)
         }
     }
@@ -901,8 +901,8 @@ struct YearRecapView: View {
             .tabViewStyle(.page(indexDisplayMode: .always))
             ShareLink(item: snapshot(r, d), preview: SharePreview(String(localized: "Мой \(String(year)) в Spend"), image: snapshot(r, d))) {
                 Label(String(localized: "Поделиться итогами"), systemImage: "square.and.arrow.up")
-                    .font(.headline).foregroundStyle(.black).frame(maxWidth: .infinity).frame(height: 54)
-                    .background(Capsule().fill(Palette.accent))
+                    .font(.headline).foregroundStyle(Palette.onControl).frame(maxWidth: .infinity).frame(height: 54)
+                    .background(Capsule().fill(Palette.control))
             }
             .padding(.horizontal, 16).padding(.bottom, 12)
         }
@@ -1069,8 +1069,8 @@ struct ShoppingView: View {
                 if DataScannerViewController.isSupported {
                     Button { scanning = true } label: {
                         Label(String(localized: "Сканировать ценник"), systemImage: "barcode.viewfinder")
-                            .font(.headline).foregroundStyle(.black).frame(maxWidth: .infinity).frame(height: 54)
-                            .background(Capsule().fill(Palette.accent))
+                            .font(.headline).foregroundStyle(Palette.onControl).frame(maxWidth: .infinity).frame(height: 54)
+                            .background(Capsule().fill(Palette.control))
                     }
                 }
                 HStack(spacing: 8) {
@@ -1084,7 +1084,7 @@ struct ShoppingView: View {
                         if p == 0 { noPrice.insert(item.id) }
                         if let last = PriceBook.last(item.name, in: past), p > last * 5 { doubtful = item }
                         else { withAnimation(.snappy) { items.insert(item, at: 0) } }
-                    } label: { Image(systemName: "plus.circle.fill").font(.title2).foregroundStyle(Palette.accent) }
+                    } label: { Image(systemName: "plus.circle.fill").font(.title2).foregroundStyle(Palette.control) }
                     .accessibilityLabel(String(localized: "Добавить"))
                 }
                 .card(padding: 14, radius: 20)
@@ -1110,7 +1110,7 @@ struct ShoppingView: View {
                 if manualPrice == nil, let last = PriceBook.last(manualName, in: past) {
                     Button { manualPrice = last } label: {
                         Label(String(localized: "В прошлый раз — \(Money.format(last, d.base))"), systemImage: "clock.arrow.circlepath")
-                            .font(.caption.weight(.semibold)).foregroundStyle(Palette.accent)
+                            .font(.caption.weight(.semibold)).foregroundStyle(Palette.control)
                     }
                     .buttonStyle(.plain).padding(.horizontal, 6)
                 }
@@ -1161,7 +1161,7 @@ struct ShoppingView: View {
                     Text(String(localized: "Прошлые походы")).font(.headline).padding(.top, 6)
                     ForEach(past.prefix(6)) { p in
                         HStack(spacing: 12) {
-                            Image(systemName: "cart.fill").foregroundStyle(Palette.accent)
+                            Image(systemName: "cart.fill").foregroundStyle(Palette.control)
                                 .frame(width: 38, height: 38).background(IconPlate(tint: Palette.accent))
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(p.merchant.isEmpty ? DayFormat.chip(p.date) : "\(p.merchant) · \(DayFormat.chip(p.date))").font(.subheadline.weight(.semibold))
@@ -1173,7 +1173,7 @@ struct ShoppingView: View {
                                 Button(String(localized: "Повторить")) {
                                     withAnimation { items = p.items.map { CartItem(name: $0.name, price: $0.price, qty: $0.qty) }; merchant = p.merchant }
                                 }
-                                .font(.caption.weight(.bold)).foregroundStyle(Palette.accent)
+                                .font(.caption.weight(.bold)).foregroundStyle(Palette.control)
                             }
                         }
                         .card(padding: 12, radius: 18)
@@ -1396,7 +1396,7 @@ struct FamilyView: View {
         HStack(spacing: 10) {
             if d.family.isOwner {
                 Button { invite() } label: { Label(String(localized: "Пригласить"), systemImage: "person.badge.plus") }
-                    .buttonStyle(.bordered).tint(Palette.accent)
+                    .buttonStyle(.bordered).tint(Palette.control)
             }
             Button { Task { await store.refreshFamily() } } label: { Label(String(localized: "Обновить"), systemImage: "arrow.clockwise") }
                 .buttonStyle(.bordered)

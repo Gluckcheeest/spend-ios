@@ -318,7 +318,7 @@ struct HomeView: View {
     private func quickAction(_ title: String, _ symbol: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             VStack(spacing: 6) {
-                Image(systemName: symbol).font(.system(size: 18, weight: .semibold)).foregroundStyle(Palette.accent)
+                Image(systemName: symbol).font(.system(size: 18, weight: .semibold)).foregroundStyle(Palette.control)
                     .frame(width: 44, height: 44).background(IconPlate(tint: Palette.accent))
                 Text(title).font(.caption2.weight(.semibold)).foregroundStyle(Palette.ink).lineLimit(1)
             }
@@ -474,8 +474,8 @@ struct HomeView: View {
                     Label(String(localized: "Задать бюджет на месяц"), systemImage: "plus.circle.fill")
                         .font(.system(.subheadline, design: .rounded).weight(.semibold))
                         .padding(.horizontal, 16).padding(.vertical, 10)
-                        .background(Capsule().fill(Palette.accent.opacity(0.15)))
-                        .foregroundStyle(Palette.accent)
+                        .background(Capsule().fill(Palette.ink.opacity(0.1)))
+                        .foregroundStyle(Palette.control)
                 }
                 .buttonStyle(PressStyle())
             } else {

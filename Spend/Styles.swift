@@ -168,9 +168,9 @@ struct AppearanceView: View {
                                     }
                                     .frame(width: 86, height: 86)
                                     .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(Palette.bg))
-                                    .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(s.heroStyle == h ? Palette.accent : .clear, lineWidth: 2))
+                                    .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(s.heroStyle == h ? Palette.control : .clear, lineWidth: 2))
                                     .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
-                                    Text(h.title).font(.caption).foregroundStyle(s.heroStyle == h ? Palette.accent : Palette.muted)
+                                    Text(h.title).font(.caption).foregroundStyle(s.heroStyle == h ? Palette.control : Palette.muted)
                                 }
                             }
                             .buttonStyle(.plain)
@@ -260,8 +260,8 @@ struct AppearanceView: View {
                             }
                             Spacer()
                             Text([String(localized: "Мягкие"), String(localized: "Залитые"), String(localized: "Стекло"), String(localized: "Контур"), String(localized: "Яркие")][i])
-                                .font(.subheadline).foregroundStyle(s.iconStyle == i ? Palette.accent : Palette.muted)
-                            if s.iconStyle == i { Image(systemName: "checkmark").foregroundStyle(Palette.accent) }
+                                .font(.subheadline).foregroundStyle(s.iconStyle == i ? Palette.control : Palette.muted)
+                            if s.iconStyle == i { Image(systemName: "checkmark").foregroundStyle(Palette.control) }
                         }
                     }
                     .buttonStyle(.plain)

@@ -116,7 +116,7 @@ struct RecurringView: View {
                         VStack(spacing: 6) {
                             Text(day.formatted(.dateTime.weekday(.abbreviated))).font(.caption2).foregroundStyle(Palette.muted)
                             Text("\(cal.component(.day, from: day))").font(.system(.headline, design: .rounded))
-                                .foregroundStyle(i == 0 ? Palette.accent : Palette.ink)
+                                .foregroundStyle(i == 0 ? Palette.control : Palette.ink)
                             HStack(spacing: 2) {
                                 ForEach(items.prefix(3), id: \.id) { r in Circle().fill(Color(hex: r.colorHex)).frame(width: 6, height: 6) }
                             }

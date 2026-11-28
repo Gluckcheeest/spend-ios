@@ -159,7 +159,7 @@ struct AccountPickerSheet: View {
                                 Text(Money.format(d.balance(of: a), a.currency)).font(.footnote).foregroundStyle(Palette.muted)
                             }
                             Spacer()
-                            if selection == a.id { Image(systemName: "checkmark").foregroundStyle(Palette.accent) }
+                            if selection == a.id { Image(systemName: "checkmark").foregroundStyle(Palette.control) }
                         }
                     }
                 }
@@ -261,7 +261,7 @@ struct TagsSheet: View {
                                 HStack {
                                     Text("#\(t)").foregroundStyle(Palette.ink)
                                     Spacer()
-                                    if tags.contains(t) { Image(systemName: "checkmark").foregroundStyle(Palette.accent) }
+                                    if tags.contains(t) { Image(systemName: "checkmark").foregroundStyle(Palette.control) }
                                 }
                             }
                         }
@@ -276,7 +276,7 @@ struct TagsSheet: View {
                                 HStack {
                                     Text("#\(t)").foregroundStyle(Palette.ink)
                                     Spacer()
-                                    if tags.contains(t) { Image(systemName: "checkmark").foregroundStyle(Palette.accent) }
+                                    if tags.contains(t) { Image(systemName: "checkmark").foregroundStyle(Palette.control) }
                                 }
                             }
                         }

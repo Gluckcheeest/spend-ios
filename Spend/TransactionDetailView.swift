@@ -117,7 +117,7 @@ struct TransactionDetailView: View {
                                 .lineLimit(1)
                             Image(systemName: "chevron.right").font(.caption2.weight(.bold))
                         }
-                        .font(.caption.weight(.semibold)).foregroundStyle(Palette.accent)
+                        .font(.caption.weight(.semibold)).foregroundStyle(Palette.control)
                     }
                     .buttonStyle(.plain)
                 } else if !t.merchant.isEmpty, t.categoryID != nil {

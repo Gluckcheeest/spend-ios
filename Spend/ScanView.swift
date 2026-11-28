@@ -145,9 +145,9 @@ struct ScanView: View {
         VStack(spacing: 16) {
             ZStack {
                 RoundedRectangle(cornerRadius: 30, style: .continuous)
-                    .strokeBorder(Palette.accent.opacity(0.6), style: StrokeStyle(lineWidth: 2, dash: [10, 8]))
+                    .strokeBorder(Palette.ink.opacity(0.35), style: StrokeStyle(lineWidth: 2, dash: [10, 8]))
                 VStack(spacing: 12) {
-                    Image(systemName: "doc.viewfinder").font(.system(size: 54, weight: .light)).foregroundStyle(Palette.accent)
+                    Image(systemName: "doc.viewfinder").font(.system(size: 54, weight: .light)).foregroundStyle(Palette.control)
                     Text(String(localized: "Сфотографируйте чек целиком")).font(.headline)
                     Text(String(localized: "Spend найдёт итоговую сумму, магазин и дату. Распознавание идёт на телефоне — фото никуда не отправляется."))
                         .font(.subheadline).foregroundStyle(Palette.muted).multilineTextAlignment(.center).padding(.horizontal, 20)
@@ -162,7 +162,7 @@ struct ScanView: View {
         let currency = r.currency ?? d.defaultAccount?.currency ?? d.base
         return VStack(alignment: .leading, spacing: 14) {
             HStack {
-                Image(systemName: "checkmark.seal.fill").foregroundStyle(Palette.accent)
+                Image(systemName: "checkmark.seal.fill").foregroundStyle(Palette.control)
                 Text(String(localized: "Нашёл в чеке")).font(.headline)
             }
             if !r.items.isEmpty {
@@ -215,7 +215,7 @@ struct ScanView: View {
                 } label: {
                     HStack(spacing: 12) {
                         Image(systemName: on ? "checkmark.circle.fill" : "circle").font(.title3)
-                            .foregroundStyle(on ? Palette.accent : Palette.faint)
+                            .foregroundStyle(on ? Palette.control : Palette.faint)
                         VStack(alignment: .leading, spacing: 2) {
                             Text(it.name).font(.subheadline.weight(.semibold)).foregroundStyle(Palette.ink).lineLimit(1)
                             Text(cat?.name ?? String(localized: "Без категории")).font(.caption).foregroundStyle(Color(hex: cat?.colorHex ?? 0x94A3B8))

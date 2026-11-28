@@ -123,7 +123,7 @@ struct TransactionsView: View {
                     Button(String(localized: "Сбросить фильтры")) {
                         kindFilter = nil; categoryFilter = nil; accountFilter = nil; tagFilter = nil
                     }
-                    .font(.caption.weight(.semibold)).foregroundStyle(Palette.accent)
+                    .font(.caption.weight(.semibold)).foregroundStyle(Palette.control)
                 }
             }
             Spacer()

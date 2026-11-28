@@ -232,11 +232,11 @@ struct ProView: View {
                     if !pro.isPro { plans }
                     if pro.activeProductID == ProStore.monthlyID {
                         Button(String(localized: "Управлять подпиской")) { manage = true }
-                            .font(.subheadline.weight(.semibold)).foregroundStyle(Palette.accent)
+                            .font(.subheadline.weight(.semibold)).foregroundStyle(Palette.control)
                     }
 
                     if let m = pro.message {
-                        Text(m).font(.subheadline.weight(.semibold)).foregroundStyle(Palette.accent).multilineTextAlignment(.center)
+                        Text(m).font(.subheadline.weight(.semibold)).foregroundStyle(Palette.control).multilineTextAlignment(.center)
                     }
                     HStack(spacing: 18) {
                         Button(String(localized: "Восстановить покупки")) { Task { await pro.restore() } }

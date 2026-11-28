@@ -68,7 +68,7 @@ struct GoalsView: View {
                         CategoryIcon(symbol: item.1, color: Color(hex: item.2), size: 38)
                         Text(item.0).foregroundStyle(Palette.ink)
                         Spacer()
-                        Image(systemName: "plus.circle.fill").foregroundStyle(Palette.accent)
+                        Image(systemName: "plus.circle.fill").foregroundStyle(Palette.control)
                     }
                 }
                 .buttonStyle(.plain)

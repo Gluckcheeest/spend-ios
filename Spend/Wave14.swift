@@ -34,7 +34,7 @@ struct RecurringGuessCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             Label(String(localized: "Похоже на регулярный платёж"), systemImage: "sparkle.magnifyingglass")
-                .font(.caption.weight(.semibold)).foregroundStyle(Palette.accent)
+                .font(.caption.weight(.semibold)).foregroundStyle(Palette.control)
             HStack(alignment: .firstTextBaseline) {
                 Text(guess.title).font(.headline).lineLimit(1)
                 Spacer()
@@ -51,7 +51,7 @@ struct RecurringGuessCard: View {
                     store.show(String(localized: "Добавлено в платежи"), symbol: "arrow.triangle.2.circlepath")
                     withAnimation(.snappy) { onDone() }
                 } label: { Text(String(localized: "Добавить в платежи")).font(.subheadline.weight(.semibold)) }
-                    .buttonStyle(.borderedProminent).tint(Palette.accent).foregroundStyle(.black)
+                    .buttonStyle(.borderedProminent).tint(Palette.control).foregroundStyle(Palette.onControl)
                 Button {
                     AppData.dismissGuess(guess.key)
                     withAnimation(.snappy) { onDone() }
@@ -211,7 +211,7 @@ struct UnconfirmedPaymentCard: View {
                 update({ $0.unconfirmed = nil }, record: true)
                 store.show(String(localized: "Платёж записан"))
             } label: { Text(String(localized: "Оплачено — записать")).font(.subheadline.weight(.semibold)).frame(maxWidth: .infinity) }
-                .buttonStyle(.borderedProminent).tint(Palette.accent).foregroundStyle(.black)
+                .buttonStyle(.borderedProminent).tint(Palette.control).foregroundStyle(Palette.onControl)
             AdaptiveRow {
                 Button { update({ $0.unconfirmed = nil }) } label: {
                     Text(String(localized: "В этот раз не было")).font(.subheadline.weight(.semibold)).frame(maxWidth: .infinity)
@@ -300,7 +300,7 @@ struct TagProjectCard: View {
                 if let dl = plan.deadline, spent < b {
                     let days = max(1, Cal.current.dateComponents([.day], from: Cal.current.startOfDay(for: Date()), to: Cal.current.startOfDay(for: dl)).day ?? 1)
                     Text(String(localized: "Можно в день: \(Money.format((b - spent) / Double(days), d.base))"))
-                        .font(.caption.weight(.semibold)).foregroundStyle(Palette.accent).moneyPrivacy(store.hide)
+                        .font(.caption.weight(.semibold)).foregroundStyle(Palette.control).moneyPrivacy(store.hide)
                 }
             }
         }
@@ -332,7 +332,7 @@ struct TrackerExtras: View {
                         let ids = slips.map(\.id)
                         withAnimation(.snappy) { update { $0.excused = ($0.excused ?? []) + ids } }
                     } label: { Text(String(localized: "Исключение")).font(.subheadline.weight(.semibold)).frame(maxWidth: .infinity) }
-                        .buttonStyle(.bordered).tint(Palette.accent)
+                        .buttonStyle(.bordered).tint(Palette.control)
                     Button {
                         let days = tracker.days()
                         let ids = slips.map(\.id)
@@ -437,7 +437,7 @@ struct AnomalyCards: View {
                             store.updateSettings { $0.categoryLimits[a.categoryID] = a.usual.rounded() }
                             store.show(String(localized: "Лимит поставлен"), symbol: "chart.pie.fill")
                         } label: { Text(String(localized: "Поставить лимит \(Money.short(a.usual.rounded(), d.base))")).font(.caption.weight(.bold)) }
-                            .buttonStyle(.bordered).tint(Palette.accent)
+                            .buttonStyle(.bordered).tint(Palette.control)
                     }
                     Button {
                         AppData.markOnce(a.categoryID)
@@ -738,7 +738,7 @@ struct PriceChangeCard: View {
                     store.show(String(localized: "Сумма платежа обновлена"), symbol: "arrow.triangle.2.circlepath")
                     withAnimation(.snappy) { onDone() }
                 } label: { Text(String(localized: "Обновить сумму")).font(.subheadline.weight(.semibold)) }
-                    .buttonStyle(.borderedProminent).tint(Palette.accent).foregroundStyle(.black)
+                    .buttonStyle(.borderedProminent).tint(Palette.control).foregroundStyle(Palette.onControl)
                 Button {
                     AppData.keepPrice(change)
                     withAnimation(.snappy) { onDone() }

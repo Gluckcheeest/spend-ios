@@ -323,7 +323,7 @@ struct HubSheet: View {
             if !hiddenRaw.isEmpty {
                 Button { withAnimation(.snappy) { hiddenRaw = "" } } label: {
                     Label(String(localized: "Показать скрытые разделы: \(hiddenRaw.split(separator: ",").count)"), systemImage: "eye")
-                        .font(.subheadline.weight(.semibold)).foregroundStyle(Palette.accent)
+                        .font(.subheadline.weight(.semibold)).foregroundStyle(Palette.control)
                         .frame(maxWidth: .infinity).frame(minHeight: 44)
                 }
                 .buttonStyle(.plain)

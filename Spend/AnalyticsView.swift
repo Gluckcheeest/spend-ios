@@ -390,7 +390,7 @@ struct AnalyticsView: View {
                 Spacer()
                 if !excluded.isEmpty {
                     Button(String(localized: "Показать все")) { withAnimation(.snappy) { excluded = [] } }
-                        .font(.caption.weight(.semibold)).foregroundStyle(Palette.accent)
+                        .font(.caption.weight(.semibold)).foregroundStyle(Palette.control)
                 }
             }
             if cats.isEmpty {
@@ -690,7 +690,7 @@ struct AnalyticsView: View {
                         Text(String(localized: "Где тратите больше всего")).font(.headline)
                         Spacer()
                         NavigationLink(value: HubPage.merchants) {
-                            Text(String(localized: "Все")).font(.subheadline.weight(.semibold)).foregroundStyle(Palette.accent)
+                            Text(String(localized: "Все")).font(.subheadline.weight(.semibold)).foregroundStyle(Palette.control)
                         }
                     }
                     ForEach(top) { m in

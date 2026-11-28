@@ -535,7 +535,7 @@ struct HelpView: View {
             }
         }
         .scrollContentBackground(.hidden)
-        .tint(Palette.accent)
+        .tint(Palette.control)
         .navigationTitle(String(localized: "Справочник"))
         .navigationBarTitleDisplayMode(.inline)
     }
@@ -572,7 +572,7 @@ struct DeeplinksView: View {
                         Button {
                             UIPasteboard.general.string = l.0
                             store.show(String(localized: "Скопировано"), symbol: "doc.on.doc.fill")
-                        } label: { Image(systemName: "doc.on.doc").foregroundStyle(Palette.accent) }
+                        } label: { Image(systemName: "doc.on.doc").foregroundStyle(Palette.control) }
                         .buttonStyle(.plain)
                         .accessibilityLabel(String(localized: "Копировать"))
                     }
@@ -610,7 +610,7 @@ struct DeeplinksView: View {
 
     private func step(_ n: String, _ text: String) -> some View {
         HStack(alignment: .top, spacing: 12) {
-            Text(n).font(.caption.weight(.bold)).foregroundStyle(.black).frame(width: 22, height: 22).background(Circle().fill(Palette.accent))
+            Text(n).font(.caption.weight(.bold)).foregroundStyle(Palette.onControl).frame(width: 22, height: 22).background(Circle().fill(Palette.control))
             Text(text).font(.subheadline)
         }
     }

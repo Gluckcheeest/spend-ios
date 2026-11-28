@@ -88,7 +88,7 @@ struct BudgetsView: View {
                      : String(localized: "Вы в графике — белая метка показывает, где стоило бы быть сегодня."))
                     .font(.caption).foregroundStyle(Palette.muted).multilineTextAlignment(.center)
                 Button(String(localized: "Изменить бюджет")) { editingMonthly = true }
-                    .font(.subheadline.weight(.semibold)).foregroundStyle(Palette.accent)
+                    .font(.subheadline.weight(.semibold)).foregroundStyle(Palette.control)
                 periodSettings(d)
             } else {
                 EmptyState(symbol: "chart.pie.fill", title: String(localized: "Бюджет на месяц"),
@@ -140,7 +140,7 @@ struct BudgetsView: View {
                 .font(.caption2).foregroundStyle(Palette.faint).frame(maxWidth: .infinity, alignment: .leading)
         }
         .font(.subheadline)
-        .tint(Palette.accent)
+        .tint(Palette.control)
         .padding(14)
         .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(Palette.ink.opacity(0.04)))
     }
@@ -224,7 +224,7 @@ struct BudgetsView: View {
                 Text(String(localized: "Лимиты по категориям")).font(.headline)
                 Spacer()
                 Button { editing = LimitEdit(categoryID: nil, amount: nil) } label: {
-                    Image(systemName: "plus").font(.headline).foregroundStyle(Palette.accent)
+                    Image(systemName: "plus").font(.headline).foregroundStyle(Palette.control)
                         .frame(width: 34, height: 34).background(IconPlate(tint: Palette.accent))
                 }
             }
@@ -233,7 +233,7 @@ struct BudgetsView: View {
                     Button { confirmPlan = true } label: {
                         Label(String(localized: "Авто-план"), systemImage: "sparkles").font(.subheadline.weight(.semibold))
                     }
-                    .foregroundStyle(Palette.accent)
+                    .foregroundStyle(Palette.control)
                     Spacer()
                     if !items.isEmpty {
                         let total = d.limitsTotal
@@ -315,7 +315,7 @@ struct BudgetsView: View {
                 Text(String(localized: "Бюджет на выходные")).font(.headline)
                 Spacer()
                 Button(d.settings.weekendBudget == nil ? String(localized: "Задать") : String(localized: "Изменить")) { editingWeekend = true }
-                    .font(.subheadline.weight(.semibold)).foregroundStyle(Palette.accent)
+                    .font(.subheadline.weight(.semibold)).foregroundStyle(Palette.control)
             }
             if let b = d.settings.weekendBudget, b > 0 {
                 let p = spent / b
@@ -473,7 +473,7 @@ struct AmountPromptSheet: View {
                     .padding(18)
                     .background(RoundedRectangle(cornerRadius: 22, style: .continuous).fill(Palette.card))
                 if let preview, let v = value, v > 0 {
-                    Text(preview(v)).font(.subheadline.weight(.semibold)).foregroundStyle(Palette.accent)
+                    Text(preview(v)).font(.subheadline.weight(.semibold)).foregroundStyle(Palette.control)
                         .monospacedDigit().contentTransition(.numericText())
                 }
                 Spacer()

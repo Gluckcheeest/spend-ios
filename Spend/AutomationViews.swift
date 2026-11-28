@@ -100,15 +100,15 @@ struct AutoImportView: View {
         let open = step == i
         return HStack(alignment: .top, spacing: 14) {
             ZStack {
-                Circle().fill(open ? Palette.accent : Palette.ink.opacity(0.08))
-                Text("\(i + 1)").font(.system(.subheadline, design: .rounded).weight(.bold)).foregroundStyle(open ? .black : Palette.ink)
+                Circle().fill(open ? Palette.control : Palette.ink.opacity(0.08))
+                Text("\(i + 1)").font(.system(.subheadline, design: .rounded).weight(.bold)).foregroundStyle(open ? Palette.onControl : Palette.ink)
             }
             .frame(width: 32, height: 32)
             VStack(alignment: .leading, spacing: 4) {
                 HStack {
                     Text(s.1).font(.body.weight(.semibold)).foregroundStyle(Palette.ink)
                     Spacer()
-                    Image(systemName: s.0).foregroundStyle(open ? Palette.accent : Palette.faint)
+                    Image(systemName: s.0).foregroundStyle(open ? Palette.control : Palette.faint)
                 }
                 if open {
                     Text(s.2).font(.subheadline).foregroundStyle(Palette.muted).fixedSize(horizontal: false, vertical: true)
@@ -130,14 +130,14 @@ struct AutoImportView: View {
                     Text(a.name)
                     Spacer()
                     Text(a.walletCardName.isEmpty ? String(localized: "не связана") : "«\(a.walletCardName)»")
-                        .font(.caption).foregroundStyle(a.walletCardName.isEmpty ? Palette.faint : Palette.accent)
+                        .font(.caption).foregroundStyle(a.walletCardName.isEmpty ? Palette.faint : Palette.control)
                 }
             }
             NavigationLink(value: HubPage.accounts) {
-                Label(String(localized: "Настроить счета"), systemImage: "building.columns").font(.subheadline.weight(.semibold)).foregroundStyle(Palette.accent)
+                Label(String(localized: "Настроить счета"), systemImage: "building.columns").font(.subheadline.weight(.semibold)).foregroundStyle(Palette.control)
             }
             NavigationLink(value: HubPage.rules) {
-                Label(String(localized: "Правила категорий (\(d.rules.count))"), systemImage: "wand.and.stars").font(.subheadline.weight(.semibold)).foregroundStyle(Palette.accent)
+                Label(String(localized: "Правила категорий (\(d.rules.count))"), systemImage: "wand.and.stars").font(.subheadline.weight(.semibold)).foregroundStyle(Palette.control)
             }
         }
         .card()
@@ -152,7 +152,7 @@ struct AutoImportView: View {
             Text(String(localized: "Метка на карте: добавьте перед Spend действие «Получить текущую геопозицию» (точность — до ста метров) и передайте широту и долготу в поля «Широта» и «Долгота».")) 
                 .font(.caption).foregroundStyle(Palette.muted)
         }
-        .tint(Palette.accent)
+        .tint(Palette.control)
         .card()
     }
 

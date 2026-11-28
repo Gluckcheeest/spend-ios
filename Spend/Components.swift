@@ -392,7 +392,7 @@ struct TxnRow: View {
 
 struct SwipeToConfirm: View {
     var title: String
-    var tint: Color = Palette.accent
+    var tint: Color = Palette.control
     var enabled: Bool = true
     var onConfirm: () -> Void
 
@@ -424,8 +424,8 @@ struct SwipeToConfirm: View {
                 Circle()
                     .fill(enabled ? tint : Palette.ink.opacity(0.2))
                     .frame(width: knob, height: knob)
-                    .overlay(Image(systemName: done ? "checkmark" : "arrow.right").font(.system(size: 22, weight: .bold)).foregroundStyle(.black))
-                    .shadow(color: tint.opacity(enabled ? 0.5 : 0), radius: 12)
+                    .overlay(Image(systemName: done ? "checkmark" : "arrow.right").font(.system(size: 22, weight: .bold)).foregroundStyle(Palette.onControl))
+                    .shadow(color: .black.opacity(enabled ? 0.25 : 0), radius: 8, y: 3)
                     .padding(4)
                     .offset(x: offset)
                     .gesture(
@@ -466,7 +466,7 @@ struct ToastView: View {
             if let title = toast.actionTitle, let action = toast.action {
                 Button(title, action: action)
                     .font(.system(.subheadline, design: .rounded).weight(.bold))
-                    .foregroundStyle(Palette.accent)
+                    .foregroundStyle(Palette.control)
                     .padding(.leading, 6)
             }
         }

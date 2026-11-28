@@ -52,7 +52,7 @@ struct RootView: View {
     @State private var tab: AppTab = .home
 
     var body: some View {
-        content.tint(Palette.accent)
+        content.tint(Palette.control)
             .grayscale(store.settings.monochrome ? 1 : 0)
     }
 
@@ -83,6 +83,8 @@ struct RootView: View {
                 .environment(\.iconStyle, store.settings.iconStyle)
                 .environment(\.squareIcons, store.settings.squareIcons)
                 .fontDesign(Prefs.fontDesign)
+                .tint(Palette.control)
+                .toggleStyle(SwitchToggleStyle(tint: Palette.accent))
                 .modifier(DebugTypeSize())
                 .grayscale(store.settings.monochrome ? 1 : 0)
         }

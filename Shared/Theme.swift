@@ -22,6 +22,9 @@ enum Palette {
     static let ink = dyn(0xFAF7F2, 0x14110E)
     /// Текст и значки поверх заливки цветом `ink` (основные кнопки, активные чипы).
     static let onInk = dyn(0x14110E, 0xFFFFFF)
+    /// Цвет кнопок, ссылок и значков управления: нейтральный, как текст. Акцент — только для света, кольца и данных.
+    static let control = ink
+    static let onControl = onInk
     static let stroke = ink.opacity(0.07)
     static let muted = dyn(0x9A948C, 0x736D65)
     static let faint = dyn(0x5E5952, 0xA9A299)

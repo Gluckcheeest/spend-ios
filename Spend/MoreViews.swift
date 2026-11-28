@@ -188,9 +188,9 @@ struct ReminderSettingsView: View {
                             } label: {
                                 Text(symbols[w - 1])
                                     .font(.subheadline.weight(.bold))
-                                    .foregroundStyle(on ? .black : Palette.ink)
+                                    .foregroundStyle(on ? Palette.onControl : Palette.ink)
                                     .frame(maxWidth: .infinity).frame(height: 40)
-                                    .background(Circle().fill(on ? Palette.accent : Palette.ink.opacity(0.08)))
+                                    .background(Circle().fill(on ? Palette.control : Palette.ink.opacity(0.08)))
                             }
                             .buttonStyle(.plain)
                         }
@@ -558,7 +558,7 @@ struct WishEditor: View {
                             } else if let img = WishImages.image(image) {
                                 Image(uiImage: img).resizable().scaledToFit().padding(12)
                             } else {
-                                Label(String(localized: "Добавить фото"), systemImage: "photo.badge.plus").foregroundStyle(Palette.accent)
+                                Label(String(localized: "Добавить фото"), systemImage: "photo.badge.plus").foregroundStyle(Palette.control)
                             }
                         }
                         .frame(height: 180)
@@ -850,7 +850,7 @@ struct PrivacyView: View {
                     ("hand.raised.fill", String(localized: "Без рекламы и трекинга"), String(localized: "Никакой аналитики, рекламных идентификаторов и продажи данных.")),
                 ], id: \.1) { item in
                     HStack(alignment: .top, spacing: 14) {
-                        Image(systemName: item.0).font(.title3).foregroundStyle(Palette.accent).frame(width: 32)
+                        Image(systemName: item.0).font(.title3).foregroundStyle(Palette.control).frame(width: 32)
                         VStack(alignment: .leading, spacing: 4) {
                             Text(item.1).font(.headline)
                             Text(item.2).font(.subheadline).foregroundStyle(Palette.muted)

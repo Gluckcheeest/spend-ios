@@ -232,7 +232,7 @@ struct CustomBudgetsSection: View {
                 Text(String(localized: "Свои бюджеты")).font(.headline)
                 Spacer()
                 Button { editing = CustomBudget(name: "", amount: 0) } label: { Image(systemName: "plus.circle.fill").font(.title3) }
-                    .foregroundStyle(Palette.accent)
+                    .foregroundStyle(Palette.control)
             }
             if d.settings.customBudgets.isEmpty {
                 Text(String(localized: "Например, «Ребёнок» из нескольких категорий или «Кафе с карты»."))
@@ -306,7 +306,7 @@ struct CustomBudgetEditor: View {
                                 CategoryIcon(symbol: c.symbol, color: Color(hex: c.colorHex), size: 30)
                                 Text(c.name).foregroundStyle(Palette.ink)
                                 Spacer()
-                                if budget.categoryIDs.contains(c.id) { Image(systemName: "checkmark").foregroundStyle(Palette.accent) }
+                                if budget.categoryIDs.contains(c.id) { Image(systemName: "checkmark").foregroundStyle(Palette.control) }
                             }
                         }
                     }
@@ -402,7 +402,7 @@ struct MetricsEditor: View {
                     HStack {
                         Label(m.title, systemImage: m.symbol)
                         Spacer()
-                        Button { on.append(m.rawValue); save() } label: { Image(systemName: "plus.circle.fill").foregroundStyle(Palette.accent) }.buttonStyle(.plain)
+                        Button { on.append(m.rawValue); save() } label: { Image(systemName: "plus.circle.fill").foregroundStyle(Palette.control) }.buttonStyle(.plain)
                     }
                 }
             } header: { Text(String(localized: "Можно добавить")) }
@@ -470,7 +470,7 @@ struct ShoppingListCard: View {
             ForEach(list, id: \.self) { item in
                 HStack {
                     Button { if done.contains(item) { done.remove(item) } else { done.insert(item) } } label: {
-                        Image(systemName: done.contains(item) ? "checkmark.circle.fill" : "circle").foregroundStyle(done.contains(item) ? Palette.accent : Palette.muted)
+                        Image(systemName: done.contains(item) ? "checkmark.circle.fill" : "circle").foregroundStyle(done.contains(item) ? Palette.control : Palette.muted)
                     }
                     .buttonStyle(.plain)
                     Text(item).strikethrough(done.contains(item)).foregroundStyle(done.contains(item) ? Palette.muted : Palette.ink)
@@ -489,7 +489,7 @@ struct ShoppingListCard: View {
                     store.updateSettings { $0.shoppingList.removeAll { d.contains($0) } }
                     done = []
                 }
-                .font(.caption.weight(.semibold)).foregroundStyle(Palette.accent)
+                .font(.caption.weight(.semibold)).foregroundStyle(Palette.control)
             }
         }
         .card()

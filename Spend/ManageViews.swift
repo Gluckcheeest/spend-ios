@@ -76,8 +76,8 @@ struct AccountsView: View {
                     Label(String(localized: "Добавить счёт"), systemImage: "plus")
                         .font(.headline)
                         .frame(maxWidth: .infinity).frame(height: 54)
-                        .background(RoundedRectangle(cornerRadius: 20, style: .continuous).strokeBorder(Palette.accent.opacity(0.5), style: StrokeStyle(lineWidth: 1.5, dash: [6, 5])))
-                        .foregroundStyle(Palette.accent)
+                        .background(RoundedRectangle(cornerRadius: 20, style: .continuous).strokeBorder(Palette.ink.opacity(0.3), style: StrokeStyle(lineWidth: 1.5, dash: [6, 5])))
+                        .foregroundStyle(Palette.control)
                 }
                 .buttonStyle(PressStyle())
             }
@@ -207,7 +207,7 @@ struct CategoriesView: View {
                 Button {
                     editing = CategoryEdit(category: SpendCategory(id: UUID().uuidString, name: "", symbol: "star.fill", colorHex: Palette.swatches.randomElement() ?? 0x34D399, kind: kind, order: d.topCategories(kind).count), isNew: true)
                 } label: {
-                    Label(String(localized: "Новая категория"), systemImage: "plus.circle.fill").foregroundStyle(Palette.accent)
+                    Label(String(localized: "Новая категория"), systemImage: "plus.circle.fill").foregroundStyle(Palette.control)
                 }
                 let missing = DefaultData.categories.filter { c in !d.categories.contains { $0.id == c.id } && (c.parentID == nil || d.categories.contains { $0.id == c.parentID }) }
                 if !missing.isEmpty {
@@ -316,7 +316,7 @@ struct HistoryView: View {
                                 Spacer()
                                 if e.action == .deleted, let t = e.txn, !d.txns.contains(where: { $0.id == t.id }) {
                                     Button(String(localized: "Вернуть")) { store.restore(t) }
-                                        .font(.caption.weight(.bold)).buttonStyle(.bordered).tint(Palette.accent)
+                                        .font(.caption.weight(.bold)).buttonStyle(.bordered).tint(Palette.control)
                                 }
                                 if let a = e.amount, let c = e.currency {
                                     Text(Money.format(a, c)).font(.subheadline.weight(.semibold))
@@ -382,7 +382,7 @@ struct TemplatesView: View {
                         store.save(txn, isNew: true)
                         store.show(String(localized: "Записано: \(t.name)"))
                     } label: {
-                        Image(systemName: "plus.circle.fill").font(.title2).foregroundStyle(Palette.accent)
+                        Image(systemName: "plus.circle.fill").font(.title2).foregroundStyle(Palette.control)
                     }
                     .buttonStyle(.borderless)
                 }
@@ -516,7 +516,7 @@ struct CurrencyView: View {
                         Button {
                             withAnimation(.snappy) { swap(&from, &to) }
                         } label: {
-                            Image(systemName: "arrow.left.arrow.right").font(.headline).foregroundStyle(Palette.accent)
+                            Image(systemName: "arrow.left.arrow.right").font(.headline).foregroundStyle(Palette.control)
                                 .frame(width: 40, height: 40).background(IconPlate(tint: Palette.accent))
                         }
                         .buttonStyle(.plain)

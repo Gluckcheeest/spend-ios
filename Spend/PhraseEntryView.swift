@@ -96,9 +96,9 @@ struct PhraseEntryView: View {
                     } label: {
                         Image(systemName: voice.isRecording ? "stop.fill" : "mic.fill")
                             .font(.system(size: 18, weight: .bold))
-                            .foregroundStyle(voice.isRecording ? .white : .black)
+                            .foregroundStyle(voice.isRecording ? .white : Palette.onControl)
                             .frame(width: 46, height: 46)
-                            .background(Circle().fill(voice.isRecording ? Palette.coral : Palette.accent))
+                            .background(Circle().fill(voice.isRecording ? Palette.coral : Palette.control))
                             .scaleEffect(1 + voice.level * 0.25)
                             .animation(.easeOut(duration: 0.1), value: voice.level)
                     }
