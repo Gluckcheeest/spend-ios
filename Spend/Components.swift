@@ -61,7 +61,7 @@ struct CategoryIcon: View {
             default:
                 // Тёплая нейтральная плитка с лёгким оттенком категории: цвет узнаётся, но не кричит.
                 shape.fill(Palette.cardHi.mix(with: color, by: 0.2))
-                shape.strokeBorder(Palette.ink.opacity(0.06), lineWidth: 1)
+                shape.stroke(Palette.ink.opacity(0.06), lineWidth: 1)
                 Image(systemName: symbol).font(.system(size: size * 0.42, weight: .semibold))
                     .symbolRenderingMode(.hierarchical).foregroundStyle(color.mix(with: Palette.ink, by: 0.12))
             }
