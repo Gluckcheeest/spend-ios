@@ -34121,42 +34121,42 @@
         }
       }
     },
-    "Ожидался %@. Записи о нём нет.": {
+    "Ожидался %@ — записи о нём нет": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Expected %@. There is no record of it."
+            "value": "Expected %@ — no record of it"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Se esperaba el %@. No hay registro."
+            "value": "Se esperaba el %@: no hay registro"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Attendu le %@. Aucune trace."
+            "value": "Attendu le %@ — aucune trace"
           }
         },
         "kk": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ күтілген. Ол туралы жазба жоқ."
+            "value": "%@ күтілген — ол туралы жазба жоқ"
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Era așteptată %@. Nu există înregistrare."
+            "value": "Era așteptată %@ — nu există înregistrare"
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Очікувався %@. Запису про нього немає."
+            "value": "Очікувався %@ — запису про нього немає"
           }
         }
       }

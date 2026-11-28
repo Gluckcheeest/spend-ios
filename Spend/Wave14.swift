@@ -204,7 +204,7 @@ struct UnconfirmedPaymentCard: View {
                 Text(Money.format(payment.amount, payment.currency)).font(.system(.headline, design: .rounded)).monospacedDigit().moneyPrivacy(store.hide)
             }
             if let day = payment.unconfirmed {
-                Text(String(localized: "Ожидался \(DayFormat.chip(day)). Записи о нём нет."))
+                Text(String(localized: "Ожидался \(DayFormat.chip(day)) — записи о нём нет"))
                     .font(.subheadline).foregroundStyle(Palette.muted)
             }
             Button {
