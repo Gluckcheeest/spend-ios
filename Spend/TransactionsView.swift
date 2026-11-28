@@ -273,7 +273,7 @@ struct TransactionsView: View {
                                 Spacer(minLength: 0)
                                 if sum > 0 {
                                     Text(Money.short(sum, d.base))
-                                        .font(.system(size: 9, weight: .bold, design: .rounded)).monospacedDigit()
+                                        .font(.caption2.weight(.bold)).monospacedDigit().dynamicTypeSize(...DynamicTypeSize.large)
                                         .foregroundStyle(Palette.ink.opacity(0.85)).lineLimit(1).minimumScaleFactor(0.6)
                                         .moneyPrivacy(store.hide)
                                 }

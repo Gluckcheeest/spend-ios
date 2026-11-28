@@ -11,6 +11,7 @@ struct SpendWidgetBundle: WidgetBundle {
         WaysWidget()
         LockScreenWidget()
         WeekendLockWidget()
+        PaymentsWidget()
         AddControl()
         VoiceControl()
         ScanControl()
@@ -642,6 +643,113 @@ struct TrialLiveActivity: Widget {
             } minimal: {
                 Image(systemName: "hourglass").foregroundStyle(Palette.amber)
             }
+        }
+    }
+}
+
+
+// MARK: - Ближайшие платежи и текущее дело
+
+struct PaymentsEntry: TimelineEntry {
+    struct Item: Hashable {
+        var name: String
+        var amount: Double
+        var currency: String
+        var date: Date
+    }
+    let date: Date
+    var items: [Item]
+    var matter: String?
+    var matterSymbol: String = "exclamationmark.circle.fill"
+    var hidden: Bool
+
+    static func current() -> PaymentsEntry {
+        let d = SharedStore.load()
+        let end = Cal.current.date(byAdding: .day, value: 30, to: Date()) ?? Date()
+        let items = d.upcomingPayments(until: end).prefix(3).map { Item(name: $0.name, amount: $0.amount, currency: $0.currency, date: $0.nextDate) }
+        let m = d.currentMatter
+        return PaymentsEntry(date: Date(), items: Array(items), matter: d.settings.hideAmounts ? nil : m?.text(base: d.base),
+                             matterSymbol: m?.symbol ?? "exclamationmark.circle.fill", hidden: d.settings.hideAmounts)
+    }
+
+    static var sample: PaymentsEntry {
+        PaymentsEntry(date: Date(), items: [Item(name: "Netflix", amount: 13.99, currency: "EUR", date: Date().addingTimeInterval(86_400)),
+                                           Item(name: "Spotify", amount: 9.99, currency: "EUR", date: Date().addingTimeInterval(86_400 * 4))],
+                      matter: nil, hidden: false)
+    }
+}
+
+struct PaymentsProvider: TimelineProvider {
+    func placeholder(in context: Context) -> PaymentsEntry { .sample }
+    func getSnapshot(in context: Context, completion: @escaping (PaymentsEntry) -> Void) {
+        completion(context.isPreview ? .sample : .current())
+    }
+    func getTimeline(in context: Context, completion: @escaping (Timeline<PaymentsEntry>) -> Void) {
+        let midnight = Cal.current.startOfDay(for: Date().addingTimeInterval(86_400))
+        completion(Timeline(entries: [.current()], policy: .after(midnight)))
+    }
+}
+
+struct PaymentsWidget: Widget {
+    var body: some WidgetConfiguration {
+        StaticConfiguration(kind: "SpendPayments", provider: PaymentsProvider()) { e in
+            PaymentsWidgetView(entry: e)
+        }
+        .configurationDisplayName(String(localized: "Платежи"))
+        .description(String(localized: "Три ближайших платежа и то, что требует внимания сегодня."))
+        .supportedFamilies([.systemSmall, .systemMedium, .accessoryRectangular, .accessoryInline])
+    }
+}
+
+struct PaymentsWidgetView: View {
+    @Environment(\.widgetFamily) private var family
+    let entry: PaymentsEntry
+
+    private func money(_ i: PaymentsEntry.Item) -> String { entry.hidden ? "•••" : Money.format(i.amount, i.currency) }
+    private var line: String {
+        if let m = entry.matter { return m }
+        guard let f = entry.items.first else { return String(localized: "Платежей на месяц нет") }
+        return "\(f.name) · \(AppData.countdown(f.date))"
+    }
+
+    var body: some View {
+        switch family {
+        case .accessoryInline:
+            Label(line, systemImage: entry.matter == nil ? "arrow.triangle.2.circlepath" : entry.matterSymbol)
+                .containerBackground(for: .widget) { Color.clear }
+        case .accessoryRectangular:
+            VStack(alignment: .leading, spacing: 2) {
+                Label(String(localized: "Платежи"), systemImage: "arrow.triangle.2.circlepath").font(.caption2).widgetAccentable()
+                Text(line).font(.caption.weight(.semibold)).lineLimit(2).minimumScaleFactor(0.8)
+                if entry.matter == nil, let f = entry.items.first { Text(money(f)).font(.caption2) }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .containerBackground(for: .widget) { Color.clear }
+        default:
+            VStack(alignment: .leading, spacing: 6) {
+                Label(String(localized: "Платежи"), systemImage: "arrow.triangle.2.circlepath")
+                    .font(.caption.weight(.semibold)).foregroundStyle(Palette.violet).widgetAccentable()
+                if entry.items.isEmpty {
+                    Text(String(localized: "Платежей на месяц нет")).font(.footnote).foregroundStyle(Palette.muted)
+                }
+                ForEach(entry.items, id: \.self) { i in
+                    HStack(spacing: 6) {
+                        Text(i.name).font(.footnote.weight(.semibold)).lineLimit(1).foregroundStyle(Palette.ink)
+                        Spacer(minLength: 2)
+                        if family == .systemMedium {
+                            Text(money(i)).font(.footnote).monospacedDigit().foregroundStyle(Palette.muted)
+                        }
+                        Text(AppData.countdown(i.date)).font(.caption2.weight(.semibold)).monospacedDigit().foregroundStyle(Palette.violet).lineLimit(1)
+                    }
+                }
+                Spacer(minLength: 0)
+                if let m = entry.matter {
+                    Label(m, systemImage: entry.matterSymbol).font(.caption2.weight(.semibold)).foregroundStyle(Palette.amber).lineLimit(2).minimumScaleFactor(0.8)
+                }
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+            .environment(\.colorScheme, .dark)
+            .containerBackground(for: .widget) { Palette.bg.environment(\.colorScheme, .dark) }
         }
     }
 }

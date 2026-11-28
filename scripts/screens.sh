@@ -116,6 +116,16 @@ full() {
   shot 76-tag-project -demo -route hub:tags -open друзья
   shot 77-trip-summary -demo -route hub:trips -open 1
   shot 78-tracker-detail -demo -route hub:trackers -open 1
+  shot 79-light-recurring -demo -light -route hub:recurring
+  shot 80-light-debts -demo -light -route hub:debts
+  shot 81-light-tag -demo -light -route hub:tags -open друзья
+  shot 82-light-trip -demo -light -route hub:trips -open 1
+  shot 83-large-home -demo -large
+  shot 84-large-recurring -demo -large -route hub:recurring
+  shot 85-large-shopping -demo -large -route hub:shopping -shop-sample
+  shot 86-large-debts -demo -large -route hub:debts
+  shot 87-large-entry -demo -large -route entry-amount
+  shot 88-large-score -demo -large -route hub:score
 }
 
 short() {

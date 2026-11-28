@@ -256,3 +256,35 @@ extension AppData {
         }
     }
 }
+
+extension AppData {
+    /// «сегодня», «завтра», «через N дн.» — для виджетов и карточек.
+    static func countdown(_ date: Date) -> String {
+        let n = Cal.current.dateComponents([.day], from: Cal.current.startOfDay(for: Date()), to: Cal.current.startOfDay(for: date)).day ?? 0
+        if n <= 0 { return String(localized: "сегодня") }
+        if n == 1 { return String(localized: "завтра") }
+        return String(localized: "через \(n) дн.")
+    }
+}
+
+extension AppData.Matter {
+    var symbol: String {
+        switch self {
+        case .overBudget: return "exclamationmark.circle.fill"
+        case .payment: return "arrow.triangle.2.circlepath"
+        case .overdueDebt: return "clock.badge.exclamationmark"
+        }
+    }
+
+    func text(base: String) -> String {
+        switch self {
+        case .overBudget(let over):
+            return String(localized: "Бюджет превышен на \(Money.format(over, base))")
+        case .payment(let name, let amount, let currency, let today):
+            return today ? String(localized: "Сегодня спишется \(name) · \(Money.format(amount, currency))")
+                         : String(localized: "Завтра спишется \(name) · \(Money.format(amount, currency))")
+        case .overdueDebt(let person, let amount, let currency):
+            return String(localized: "Просрочен долг: \(person) · \(Money.format(amount, currency))")
+        }
+    }
+}

@@ -40161,6 +40161,46 @@
         }
       }
     },
+    "Платежей на месяц нет": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No payments this month"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No hay pagos este mes"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucun paiement ce mois-ci"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Бұл айда төлем жоқ"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nicio plată luna aceasta"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Платежів на місяць немає"
+          }
+        }
+      }
+    },
     "Платежи": {
       "localizations": {
         "en": {
@@ -58237,6 +58277,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "Тренд витрат"
+          }
+        }
+      }
+    },
+    "Три ближайших платежа и то, что требует внимания сегодня.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The three nearest payments and what needs attention today."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Los tres próximos pagos y lo que requiere atención hoy."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les trois prochains paiements et ce qui demande votre attention aujourd'hui."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ең жақын үш төлем және бүгін назар аударуды қажет ететін нәрсе."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Următoarele trei plăți și ce necesită atenție azi."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Три найближчі платежі й те, що потребує уваги сьогодні."
           }
         }
       }

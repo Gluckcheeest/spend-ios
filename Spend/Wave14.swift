@@ -42,7 +42,7 @@ struct RecurringGuessCard: View {
             }
             Text(String(localized: "Три месяца подряд около \(guess.day)-го числа. Следующий: \(DayFormat.chip(guess.next))"))
                 .font(.subheadline).foregroundStyle(Palette.muted)
-            HStack(spacing: 10) {
+            AdaptiveRow {
                 Button {
                     store.change { d in
                         d.recurring.append(RecurringPayment(name: guess.title, amount: guess.amount, currency: guess.currency,
@@ -212,7 +212,7 @@ struct UnconfirmedPaymentCard: View {
                 store.show(String(localized: "Платёж записан"))
             } label: { Text(String(localized: "Оплачено — записать")).font(.subheadline.weight(.semibold)).frame(maxWidth: .infinity) }
                 .buttonStyle(.borderedProminent).tint(Palette.accent).foregroundStyle(.black)
-            HStack(spacing: 10) {
+            AdaptiveRow {
                 Button { update({ $0.unconfirmed = nil }) } label: {
                     Text(String(localized: "В этот раз не было")).font(.subheadline.weight(.semibold)).frame(maxWidth: .infinity)
                 }
@@ -327,7 +327,7 @@ struct TrackerExtras: View {
                     .font(.caption.weight(.semibold)).foregroundStyle(Palette.amber)
                 Text(String(localized: "После старта есть похожая трата: \(d.title(of: s)) · \(Money.format(s.amount, s.currency)) · \(DayFormat.chip(s.date))"))
                     .font(.subheadline).foregroundStyle(Palette.ink).moneyPrivacy(store.hide)
-                HStack(spacing: 10) {
+                AdaptiveRow {
                     Button {
                         let ids = slips.map(\.id)
                         withAnimation(.snappy) { update { $0.excused = ($0.excused ?? []) + ids } }
@@ -431,7 +431,7 @@ struct AnomalyCards: View {
                             .font(.caption).foregroundStyle(Palette.muted).monospacedDigit().moneyPrivacy(store.hide)
                     }
                 }
-                HStack(spacing: 10) {
+                AdaptiveRow {
                     if d.settings.categoryLimits[a.categoryID] == nil {
                         Button {
                             store.updateSettings { $0.categoryLimits[a.categoryID] = a.usual.rounded() }
@@ -723,7 +723,7 @@ struct PriceChangeCard: View {
                 Text(String(localized: "За год это на \(Money.format((change.new - change.old) * 12, change.currency)) больше"))
                     .font(.caption).foregroundStyle(Palette.muted).moneyPrivacy(store.hide)
             }
-            HStack(spacing: 10) {
+            AdaptiveRow {
                 Button {
                     store.change { d in if let i = d.recurring.firstIndex(where: { $0.id == change.id }) { d.recurring[i].amount = change.new } }
                     store.show(String(localized: "Сумма платежа обновлена"), symbol: "arrow.triangle.2.circlepath")
@@ -818,5 +818,27 @@ enum Countdown {
         if n <= 0 { return String(localized: "сегодня") }
         if n == 1 { return String(localized: "завтра") }
         return String(localized: "через \(n) дн.")
+    }
+}
+
+
+// MARK: - Крупный шрифт
+
+/// Кнопки в ряд, а если при крупном шрифте не помещаются — столбиком.
+struct AdaptiveRow<Content: View>: View {
+    @ViewBuilder var content: () -> Content
+
+    var body: some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 10) { content() }
+            VStack(alignment: .leading, spacing: 8) { content() }
+        }
+    }
+}
+
+/// Отладочный флаг -large: весь интерфейс с крупным шрифтом для снимков.
+struct DebugTypeSize: ViewModifier {
+    func body(content: Content) -> some View {
+        if DebugFlags.args.contains("-large") { content.dynamicTypeSize(.accessibility1) } else { content }
     }
 }
