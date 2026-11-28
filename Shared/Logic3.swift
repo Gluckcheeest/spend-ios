@@ -93,3 +93,42 @@ extension AppData {
             .sorted { $0.person < $1.person }
     }
 }
+
+extension AppData {
+    /// Одно текущее дело для капсулы на главной. Нет дела — нет капсулы.
+    enum Matter: Hashable {
+        case overBudget(Double)
+        case payment(name: String, amount: Double, currency: String, today: Bool)
+        case overdueDebt(person: String, amount: Double, currency: String)
+
+        var key: String {
+            switch self {
+            case .overBudget: return "budget"
+            case .payment(let n, _, _, let t): return "pay|\(n)|\(t)"
+            case .overdueDebt(let p, _, _): return "debt|\(p)"
+            }
+        }
+    }
+
+    var currentMatter: Matter? {
+        if let b = budget {
+            let over = spent(in: budgetSpan) - b
+            if over > 0.5 { return .overBudget(over) }
+        }
+        let cal = Cal.current
+        let today = cal.startOfDay(for: Date())
+        let tomorrow = cal.date(byAdding: .day, value: 1, to: today) ?? today
+        let soon = recurring.filter { $0.isActive && $0.kind == .expense }.sorted { $0.nextDate < $1.nextDate }
+            .first { r in
+                let day = cal.startOfDay(for: r.nextDate)
+                return day >= today && day <= tomorrow
+            }
+        if let r = soon {
+            return .payment(name: r.name, amount: r.amount, currency: r.currency, today: cal.isDateInToday(r.nextDate))
+        }
+        if let x = debts.first(where: { !$0.closed && ($0.due ?? .distantFuture) < today }) {
+            return .overdueDebt(person: x.person, amount: x.left, currency: x.currency)
+        }
+        return nil
+    }
+}

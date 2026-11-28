@@ -389,6 +389,27 @@ struct HubSheet: View {
         .buttonStyle(PressStyle())
     }
 
+    /// Главное о разделе прямо в строке списка.
+    private func status(_ p: HubPage) -> String? {
+        let d = store.data
+        switch p {
+        case .debts:
+            let open = d.debts.filter { !$0.closed }
+            let late = open.filter { ($0.due ?? .distantFuture) < Date() }.count
+            return late > 0 ? String(localized: "просрочено: \(late)") : (open.isEmpty ? nil : "\(open.count)")
+        case .wishlist:
+            let n = d.wishes.filter { !$0.bought }.count
+            return n > 0 ? "\(n)" : nil
+        case .shopping:
+            let n = d.settings.shoppingList.count
+            return n > 0 ? String(localized: "в списке: \(n)") : nil
+        case .warranties: return d.warranties.isEmpty ? nil : "\(d.warranties.count)"
+        case .templates: return d.templates.isEmpty ? nil : "\(d.templates.count)"
+        case .trips: return d.trips.isEmpty ? nil : "\(d.trips.count)"
+        default: return nil
+        }
+    }
+
     private func listSection(_ title: String, _ pages: [HubPage]) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(title).font(.footnote.weight(.semibold)).foregroundStyle(Palette.muted).padding(.leading, 6).padding(.top, 8)
@@ -401,6 +422,9 @@ struct HubSheet: View {
                                 .frame(width: 34, height: 34).background(Circle().fill(p.color.opacity(0.15)))
                             Text(p.title).font(.system(.body, design: .rounded)).foregroundStyle(Palette.ink)
                             Spacer()
+                            if let s = status(p) {
+                                Text(s).font(.footnote).monospacedDigit().foregroundStyle(p == .debts && s.contains(":") ? Palette.coral : Palette.muted)
+                            }
                             Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(Palette.faint)
                         }
                         .padding(.horizontal, 14).padding(.vertical, 10)

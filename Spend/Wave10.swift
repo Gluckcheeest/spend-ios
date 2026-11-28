@@ -226,6 +226,7 @@ struct ScoreView: View {
                 Text(s.next).font(.subheadline).foregroundStyle(Palette.muted).multilineTextAlignment(.center)
                 VStack(spacing: 0) {
                     ForEach(s.areas) { a in
+                        NavigationLink(value: a.id == "budget" ? HubPage.budgets : a.id == "reserve" ? HubPage.accounts : HubPage.goals) {
                         HStack(alignment: .top, spacing: 12) {
                             Image(systemName: a.symbol).font(.system(size: 15, weight: .semibold)).foregroundStyle(a.progress == nil ? Palette.muted : tint)
                                 .frame(width: 34, height: 34).background(Circle().fill((a.progress == nil ? Palette.muted : tint).opacity(0.15)))
@@ -241,8 +242,12 @@ struct ScoreView: View {
                                 }
                                 if let h = a.hint { Text(h).font(.caption).foregroundStyle(Palette.muted) }
                             }
+                            Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(Palette.faint).padding(.top, 8)
                         }
                         .padding(.vertical, 14)
+                        .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
                         if a.id != s.areas.last?.id { Divider().opacity(0.3) }
                     }
                 }

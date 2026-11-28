@@ -106,3 +106,71 @@ extension SpendStore {
         }
     }
 }
+
+// MARK: - Капсула текущего дела на главной
+
+struct HomeCapsule: View {
+    @Environment(SpendStore.self) private var store
+    let matter: AppData.Matter
+    var open: (HubPage) -> Void
+    var dismiss: () -> Void
+
+    private var page: HubPage {
+        switch matter {
+        case .overBudget: return .budgets
+        case .payment: return .recurring
+        case .overdueDebt: return .debts
+        }
+    }
+    private var symbol: String {
+        switch matter {
+        case .overBudget: return "exclamationmark.circle.fill"
+        case .payment: return "arrow.triangle.2.circlepath"
+        case .overdueDebt: return "clock.badge.exclamationmark"
+        }
+    }
+    private var tint: Color {
+        switch matter {
+        case .overBudget: return Palette.coral
+        case .payment: return Palette.accent
+        case .overdueDebt: return Palette.amber
+        }
+    }
+    private var text: String {
+        switch matter {
+        case .overBudget(let over):
+            return String(localized: "Бюджет превышен на \(Money.format(over, store.data.base))")
+        case .payment(let name, let amount, let currency, let today):
+            return today ? String(localized: "Сегодня спишется \(name) · \(Money.format(amount, currency))")
+                         : String(localized: "Завтра спишется \(name) · \(Money.format(amount, currency))")
+        case .overdueDebt(let person, let amount, let currency):
+            return String(localized: "Просрочен долг: \(person) · \(Money.format(amount, currency))")
+        }
+    }
+
+    var body: some View {
+        HStack(spacing: 10) {
+            Button { open(page) } label: {
+                HStack(spacing: 10) {
+                    Image(systemName: symbol).font(.subheadline.weight(.semibold)).foregroundStyle(tint)
+                    Text(text).font(.subheadline.weight(.semibold)).foregroundStyle(Palette.ink)
+                        .lineLimit(1).minimumScaleFactor(0.8).monospacedDigit().moneyPrivacy(store.hide)
+                    Spacer(minLength: 4)
+                    Image(systemName: "chevron.right").font(.caption.weight(.semibold)).foregroundStyle(Palette.faint)
+                }
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            Button(action: dismiss) {
+                Image(systemName: "xmark").font(.caption.weight(.bold)).foregroundStyle(Palette.muted)
+                    .frame(width: 44, height: 44).contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(String(localized: "Скрыть до завтра"))
+        }
+        .padding(.leading, 16).padding(.trailing, 2)
+        .frame(minHeight: 48)
+        .glass(Capsule())
+        .padding(.horizontal, 16).padding(.bottom, 6)
+    }
+}

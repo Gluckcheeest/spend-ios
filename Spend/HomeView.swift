@@ -9,6 +9,7 @@ struct HomeView: View {
     @State private var scrolled = false
     @State private var hideTrigger = false
     @State private var overview = false
+    @AppStorage("capsuleDismissed") private var capsuleDismissed = ""
 
     var body: some View {
         let d = store.data
@@ -44,6 +45,14 @@ struct HomeView: View {
         }
         .defaultScrollAnchor(DebugFlags.anchor)
         .scrollIndicators(.hidden)
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            // Одно текущее дело; скрытое не возвращается до следующего дня.
+            let stamp = (d.currentMatter?.key ?? "") + "|" + String(Cal.current.ordinality(of: .day, in: .era, for: Date()) ?? 0)
+            if let m = d.currentMatter, capsuleDismissed != stamp {
+                HomeCapsule(matter: m, open: { route = .hub($0) }, dismiss: { withAnimation(.snappy) { capsuleDismissed = stamp } })
+                    .transition(.move(edge: .bottom).combined(with: .opacity))
+            }
+        }
         .onScrollGeometryChange(for: Bool.self) { geo in
             geo.contentOffset.y + geo.contentInsets.top > 300
         } action: { _, new in
