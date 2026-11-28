@@ -245,3 +245,14 @@ extension AppData {
         ud?.set(Array(Set((ud?.stringArray(forKey: keptPricesKey) ?? []) + [c.stamp])), forKey: keptPricesKey)
     }
 }
+
+extension AppData {
+    /// Та же оплата уже пришла другим путём (Apple Pay и сообщение банка срабатывают на одну покупку).
+    func hasImportTwin(amount: Double, source: TxSource, window: TimeInterval = 180) -> Bool {
+        let now = Date()
+        return txns.contains { t in
+            t.kind == .expense && abs(t.amount - amount) < 0.005 && abs(t.date.timeIntervalSince(now)) < window
+                && (t.source == .applePay || t.source == .bank) && t.source != source
+        }
+    }
+}

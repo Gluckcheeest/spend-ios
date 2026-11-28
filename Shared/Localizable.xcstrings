@@ -3561,6 +3561,46 @@
         }
       }
     },
+    "Spend: эта оплата уже записана.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spend: this payment is already recorded."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spend: este pago ya está registrado."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spend : ce paiement est déjà enregistré."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spend: бұл төлем жазылған."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spend: această plată este deja înregistrată."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spend: цю оплату вже записано."
+          }
+        }
+      }
+    },
     "iCloud — только ваш": {
       "localizations": {
         "en": {

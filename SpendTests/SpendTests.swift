@@ -237,4 +237,42 @@ final class TransferTests: XCTestCase {
         XCTAssertEqual(d.debtNets.count, 1)
         XCTAssertEqual(d.debtNets.first?.net ?? 0, 50, accuracy: 0.001)
     }
+
+    func testRecurringGuessNeedsThreeSteadyMonths() {
+        var d = AppData()
+        let cal = Calendar.current
+        for m in 1...3 {
+            var c = cal.dateComponents([.year, .month], from: cal.date(byAdding: .month, value: -m, to: Date())!)
+            c.day = 7
+            d.txns.append(Txn(kind: .expense, amount: 9.99, currency: "EUR", merchant: "TestStream", date: cal.date(from: c)!))
+        }
+        d.txns.append(Txn(kind: .expense, amount: 30, currency: "EUR", merchant: "Shop", date: Date()))
+        let g = d.recurringGuesses.filter { $0.title == "TestStream" }
+        XCTAssertEqual(g.count, 1)
+        XCTAssertEqual(g.first?.day, 7)
+        XCTAssertTrue((g.first?.next ?? .distantPast) >= cal.startOfDay(for: Date()))
+        XCTAssertTrue(d.recurringGuesses.filter { $0.title == "Shop" }.isEmpty)
+    }
+
+    func testPriceChangeDetected() {
+        var d = AppData()
+        d.recurring = [RecurringPayment(name: "Stream", amount: 10, currency: "EUR", nextDate: Date().addingTimeInterval(86_400 * 10))]
+        XCTAssertTrue(d.priceChanges.isEmpty)
+        d.txns.append(Txn(kind: .expense, amount: 12, currency: "EUR", merchant: "STREAM.COM", date: Date()))
+        XCTAssertEqual(d.priceChanges.first?.new ?? 0, 12, accuracy: 0.001)
+    }
+
+    func testImportTwin() {
+        var d = AppData()
+        d.txns.append(Txn(kind: .expense, amount: 5.5, currency: "EUR", merchant: "Cafe", date: Date(), source: .applePay))
+        XCTAssertTrue(d.hasImportTwin(amount: 5.5, source: .bank))
+        XCTAssertFalse(d.hasImportTwin(amount: 5.5, source: .applePay))
+        XCTAssertFalse(d.hasImportTwin(amount: 7, source: .bank))
+    }
+
+    func testSmartQuery() {
+        if case .over(let n) = SmartQuery.parse(">50") { XCTAssertEqual(n, 50) } else { XCTFail() }
+        if case .under(let n) = SmartQuery.parse("<10,5") { XCTAssertEqual(n, 10.5) } else { XCTFail() }
+        if case .text = SmartQuery.parse("lidl") {} else { XCTFail() }
+    }
 }

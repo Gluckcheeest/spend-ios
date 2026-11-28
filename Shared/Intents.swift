@@ -225,6 +225,7 @@ struct WalletImportIntent: AppIntent {
         let text: String = SharedStore.mutate { data in
             let m = AppData.cleanMerchant(merchant ?? "")
             if let r = data.rule(for: m), r.ignore { return String(localized: "Spend: \(m) в списке игнорируемых.") }
+            if data.hasImportTwin(amount: value, source: .applePay) { return String(localized: "Spend: эта оплата уже записана.") }
             let cardName = (card ?? "").lowercased()
             let acc = data.accounts.first { !$0.walletCardName.isEmpty && cardName.contains($0.walletCardName.lowercased()) }
                 ?? data.accounts.first { !cardName.isEmpty && cardName.contains($0.name.lowercased()) }
@@ -265,6 +266,7 @@ struct BankMessageIntent: AppIntent {
         }
         let text: String = SharedStore.mutate { data in
             if let r = data.rule(for: p.merchant), r.ignore { return String(localized: "Spend: \(p.merchant) в списке игнорируемых.") }
+            if p.kind == .expense, data.hasImportTwin(amount: p.amount, source: .bank) { return String(localized: "Spend: эта оплата уже записана.") }
             let acc = p.card.flatMap { c in data.accounts.first { $0.walletCardName.contains(c) || $0.name.contains(c) } } ?? data.defaultAccount
             var t = Txn(kind: p.kind, amount: p.amount, currency: p.currency ?? acc?.currency ?? data.base, accountID: acc?.id, merchant: AppData.cleanMerchant(p.merchant), source: .bank)
             if data.rule(for: p.merchant) == nil { t.categoryID = data.matchCategory(p.merchant, kind: p.kind)?.id }

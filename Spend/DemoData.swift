@@ -192,6 +192,17 @@ enum DemoData {
                 d.txns.append(Txn(kind: .expense, amount: 29.9, currency: "EUR", accountID: d.defaultAccount?.id, categoryID: "health", merchant: "FitClub", date: day))
             }
         }
+        if let lis = d.trips.first(where: { $0.name == "Lisboa" }) {
+            for (i, item) in [("Pastelaria", 18.5, "cafe"), ("Hotel Alfama", 240.0, "travel"), ("Metro", 12.0, "transport")].enumerated() {
+                var t = Txn(kind: .expense, amount: item.1, currency: "EUR", accountID: d.defaultAccount?.id, categoryID: item.2, merchant: item.0,
+                            date: cal.date(byAdding: .day, value: i, to: lis.start) ?? lis.start)
+                t.tripID = lis.id
+                d.txns.append(t)
+            }
+        }
+        d.txns.append(Txn(kind: .expense, amount: 15.99, currency: "EUR", accountID: d.defaultAccount?.id, categoryID: "bills.subs", merchant: "Netflix",
+                          date: cal.date(byAdding: .day, value: -2, to: now) ?? now))
+        d.tagPlans["друзья"] = TagPlan(budget: 400, deadline: cal.date(byAdding: .month, value: 2, to: now))
         d.debts = [
             Debt(person: "Andrei", iOwe: false, amount: 120, currency: "EUR", note: String(localized: "Билеты на концерт"), date: Date(), due: cal.date(byAdding: .day, value: 5, to: Date()), repaid: 40),
             Debt(person: "Maria", iOwe: true, amount: 300, currency: "RON", note: String(localized: "Ужин"), date: Date()),

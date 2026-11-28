@@ -15,6 +15,7 @@ extension AppData {
 struct TagsView: View {
     @Environment(SpendStore.self) private var store
     @AppStorage("tagsGrid") private var grid = true
+    @State private var debugOpen = DebugFlags.value("-open") != nil
 
     var body: some View {
         let d = store.data
@@ -70,6 +71,7 @@ struct TagsView: View {
             }
         }
         .navigationTitle(String(localized: "Теги"))
+        .navigationDestination(isPresented: $debugOpen) { TagDetailView(tag: DebugFlags.value("-open") ?? "") }
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .primaryAction) {

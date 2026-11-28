@@ -5,6 +5,7 @@ import SwiftUI
 struct TrackersView: View {
     @Environment(SpendStore.self) private var store
     @State private var editing: TrackerEdit?
+    @State private var debugOpen = DebugFlags.value("-open") != nil
 
     struct TrackerEdit: Identifiable {
         var tracker: AbstainTracker
@@ -40,6 +41,9 @@ struct TrackersView: View {
         .navigationTitle(String(localized: "Отказ от привычки"))
         .navigationBarTitleDisplayMode(.inline)
         .navigationDestination(for: TrackerRoute.self) { r in TrackerDetailView(id: r.id) }
+        .navigationDestination(isPresented: $debugOpen) {
+            if let t = store.data.trackers.first { TrackerDetailView(id: t.id) }
+        }
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) { Button { editing = newTracker(d) } label: { Image(systemName: "plus") } }
         }
