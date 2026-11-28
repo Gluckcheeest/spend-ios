@@ -2224,7 +2224,7 @@
         "kk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Тағы %@ жинасаңыз, баллға +%lld"
+            "value": "Тағы %2$@ жинасаңыз, баллға +%1$lld"
           }
         },
         "ro": {
