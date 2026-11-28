@@ -5,18 +5,22 @@ import SwiftUI
 /// Контент лежит на сплошной поверхности: стекло оставлено слою управления.
 struct CardStyle: ViewModifier {
     var padding: CGFloat = 18
-    var radius: CGFloat = 26
+    var radius: CGFloat = 28
+    @Environment(\.colorScheme) private var scheme
     func body(content: Content) -> some View {
         let shape = RoundedRectangle(cornerRadius: radius, style: .continuous)
+        // Кромка светлее сверху: карточка читается как приподнятая плоскость, без тени и стекла.
+        let rim = LinearGradient(colors: [Palette.ink.opacity(scheme == .dark ? 0.12 : 0.06), Palette.ink.opacity(0.03)], startPoint: .top, endPoint: .bottom)
         content
             .padding(padding)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(shape.fill(Palette.card).overlay(shape.strokeBorder(Palette.stroke)))
+            .background(shape.fill(Palette.card).overlay(shape.strokeBorder(rim, lineWidth: 1))
+                .shadow(color: .black.opacity(scheme == .dark ? 0 : 0.05), radius: 14, y: 6))
     }
 }
 
 extension View {
-    func card(padding: CGFloat = 18, radius: CGFloat = 26) -> some View { modifier(CardStyle(padding: padding, radius: radius)) }
+    func card(padding: CGFloat = 18, radius: CGFloat = 28) -> some View { modifier(CardStyle(padding: padding, radius: radius)) }
 
     /// Скрывает суммы размытием (долгое нажатие на главной).
     func moneyPrivacy(_ hidden: Bool) -> some View {
@@ -34,7 +38,7 @@ struct CategoryIcon: View {
     @Environment(\.iconStyle) private var style
     @Environment(\.squareIcons) private var square
 
-    private var shape: AnyShape { square ? AnyShape(RoundedRectangle(cornerRadius: size * 0.28, style: .continuous)) : AnyShape(Circle()) }
+    private var shape: AnyShape { square ? AnyShape(RoundedRectangle(cornerRadius: size * 0.3, style: .continuous)) : AnyShape(Circle()) }
 
     var body: some View {
         ZStack {
@@ -55,9 +59,11 @@ struct CategoryIcon: View {
                     .shadow(color: color.opacity(0.5), radius: size * 0.15)
                 Image(systemName: symbol).font(.system(size: size * 0.44, weight: .bold)).foregroundStyle(.white)
             default:
-                shape.fill(color.opacity(0.16))
+                // Тёплая нейтральная плитка с лёгким оттенком категории: цвет узнаётся, но не кричит.
+                shape.fill(Palette.cardHi.mix(with: color, by: 0.2))
+                shape.strokeBorder(Palette.ink.opacity(0.06), lineWidth: 1)
                 Image(systemName: symbol).font(.system(size: size * 0.42, weight: .semibold))
-                    .symbolRenderingMode(.hierarchical).foregroundStyle(color)
+                    .symbolRenderingMode(.hierarchical).foregroundStyle(color.mix(with: Palette.ink, by: 0.12))
             }
         }
         .frame(width: size, height: size)
@@ -110,30 +116,30 @@ struct GlassButton: View {
     }
 }
 
-/// Лёгкое сжатие при нажатии.
+/// Нажатие: кнопка упруго проседает и возвращается с лёгким отскоком.
 struct PressStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .scaleEffect(configuration.isPressed ? 0.97 : 1)
-            .opacity(configuration.isPressed ? 0.8 : 1)
-            .animation(.snappy(duration: 0.2), value: configuration.isPressed)
+            .scaleEffect(configuration.isPressed ? 0.955 : 1)
+            .opacity(configuration.isPressed ? 0.86 : 1)
+            .animation(configuration.isPressed ? .snappy(duration: 0.12) : .spring(duration: 0.42, bounce: 0.45), value: configuration.isPressed)
     }
 }
 
+/// Основная кнопка: по умолчанию монохромная (цвет текста на фоне), цвет — только там, где он что-то значит.
 struct PrimaryButton: View {
     var title: String
-    var tint: Color = Palette.accent
+    var tint: Color? = nil
     var action: () -> Void
 
     var body: some View {
         Button(action: action) {
             Text(title)
                 .font(.system(.headline, design: .rounded))
-                .foregroundStyle(.black)
+                .foregroundStyle(tint == nil ? Palette.onInk : Color.black)
                 .frame(maxWidth: .infinity)
                 .frame(height: 56)
-                .background(Capsule().fill(tint))
-                .shadow(color: tint.opacity(0.4), radius: 16, y: 6)
+                .background(Capsule().fill(tint ?? Palette.ink))
         }
         .buttonStyle(PressStyle())
     }
@@ -146,40 +152,64 @@ struct BigAmount: View {
     var currency: String
     var size: CGFloat = 52
     var color: Color = Palette.ink
+    /// Цифры «докручиваются» до нового значения; при первом показе крупная сумма набегает с нуля.
+    var roll = true
     /// Крупная сумма растёт вместе с системным размером текста.
     @ScaledMetric(relativeTo: .largeTitle) private var scale: CGFloat = 1
+    @State private var appeared = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        let rolling = roll && !reduceMotion
+        let countUp = rolling && size >= 36
+        RollingAmount(value: countUp && !appeared ? 0 : value, currency: currency, size: size * min(scale, 1.35), color: color)
+            .animation(rolling ? .spring(duration: 0.55, bounce: 0) : nil, value: value)
+            .onAppear {
+                guard !appeared else { return }
+                if countUp { withAnimation(.easeOut(duration: 0.9).delay(0.12)) { appeared = true } } else { appeared = true }
+            }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(Money.format(value, currency))
+    }
+}
+
+/// Сумма, которая умеет плавно пересчитываться: SwiftUI подставляет промежуточные значения.
+private struct RollingAmount: View, Animatable {
+    var value: Double
+    var currency: String
+    var size: CGFloat
+    var color: Color
+
+    var animatableData: Double {
+        get { value }
+        set { value = newValue }
+    }
 
     var body: some View {
         let p = Money.parts(value)
         let first = Money.symbolFirst(currency)
-        let size = self.size * min(scale, 1.35)
         HStack(alignment: .firstTextBaseline, spacing: 2) {
             if first {
                 Text(Money.symbol(currency))
                     .font(.system(size: size * 0.6, weight: .bold, design: Prefs.fontDesign))
-                    .foregroundStyle(color.opacity(0.45))
+                    .foregroundStyle(color.opacity(0.42))
             }
             Text(p.whole)
                 .font(.system(size: size, weight: .bold, design: Prefs.fontDesign))
                 .monospacedDigit()
                 .foregroundStyle(color)
-                .contentTransition(.numericText(value: value))
             Text(p.cents)
                 .font(.system(size: size * 0.5, weight: .bold, design: Prefs.fontDesign))
                 .monospacedDigit()
-                .foregroundStyle(color.opacity(0.45))
-                .contentTransition(.numericText(value: value))
+                .foregroundStyle(color.opacity(0.42))
             if !first {
                 Text(" " + Money.symbol(currency))
                     .font(.system(size: size * 0.5, weight: .bold, design: Prefs.fontDesign))
-                    .foregroundStyle(color.opacity(0.45))
+                    .foregroundStyle(color.opacity(0.42))
             }
         }
         .lineLimit(1)
         .minimumScaleFactor(0.5)
-        .animation(.snappy(duration: 0.35), value: value)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Money.format(value, currency))
     }
 }
 
@@ -189,9 +219,17 @@ struct ProgressRing: View {
     var progress: Double
     var lineWidth: CGFloat = 16
     var tint: Color = Palette.accent
+    /// Второй тон в начале дуги; без него — тот же цвет, но прозрачнее.
+    var tint2: Color? = nil
     var track: Color = Palette.ink.opacity(0.07)
     @State private var drawn = false
+    /// Блик, который один раз пробегает по дуге: после отрисовки и после каждой записанной траты.
+    @State private var sheen: CGFloat = 0
+    @State private var sheenOn = false
+    @State private var kick = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    private var big: Bool { lineWidth >= 14 }
 
     var body: some View {
         let p = drawn ? max(0.001, min(progress, 1)) : 0.001
@@ -199,17 +237,46 @@ struct ProgressRing: View {
             Circle().stroke(track, lineWidth: lineWidth)
             Circle()
                 .trim(from: 0, to: p)
-                .stroke(AngularGradient(colors: [tint.opacity(0.6), tint], center: .center, startAngle: .degrees(0), endAngle: .degrees(360 * max(0.01, p))),
+                .stroke(AngularGradient(colors: [tint2 ?? tint.opacity(0.6), tint], center: .center, startAngle: .degrees(0), endAngle: .degrees(360 * max(0.01, p))),
                         style: StrokeStyle(lineWidth: lineWidth, lineCap: .round))
                 .rotationEffect(.degrees(-90))
                 // Свечение только у большого кольца — фирменная деталь главной.
-                .shadow(color: tint.opacity(lineWidth >= 14 ? 0.5 : 0), radius: 12)
+                .shadow(color: tint.opacity(big ? 0.45 : 0), radius: kick ? 22 : 12)
+            if big {
+                Circle()
+                    .trim(from: max(0, sheen - 0.09), to: max(0.001, sheen))
+                    .stroke(Color.white.opacity(sheenOn ? 0.6 : 0), style: StrokeStyle(lineWidth: lineWidth * 0.42, lineCap: .round))
+                    .rotationEffect(.degrees(-90))
+                    .blur(radius: 2.5)
+                    .blendMode(.plusLighter)
+                    .allowsHitTesting(false)
+            }
         }
+        .scaleEffect(kick ? 1.035 : 1)
         .animation(.spring(duration: 0.9), value: progress)
         .onAppear {
             guard !drawn else { return }
-            if reduceMotion { drawn = true } else { withAnimation(.spring(duration: 1.0).delay(0.1)) { drawn = true } }
+            if reduceMotion { drawn = true } else {
+                withAnimation(.spring(duration: 1.0).delay(0.1)) { drawn = true }
+                runSheen(after: 0.95)
+            }
         }
+        .onReceive(NotificationCenter.default.publisher(for: Pulse.notification)) { _ in
+            guard big, !reduceMotion else { return }
+            withAnimation(.spring(duration: 0.22)) { kick = true }
+            withAnimation(.spring(duration: 0.7, bounce: 0.5).delay(0.22)) { kick = false }
+            runSheen(after: 0.3)
+        }
+    }
+
+    private func runSheen(after delay: Double) {
+        guard big else { return }
+        let end = CGFloat(max(0.05, min(progress, 1)))
+        sheen = 0
+        sheenOn = false
+        withAnimation(.easeIn(duration: 0.15).delay(delay)) { sheenOn = true }
+        withAnimation(.easeInOut(duration: 0.85).delay(delay)) { sheen = end }
+        withAnimation(.easeOut(duration: 0.35).delay(delay + 0.75)) { sheenOn = false }
     }
 }
 
@@ -226,8 +293,10 @@ struct EmptyState: View {
     var body: some View {
         VStack(spacing: 14) {
             ZStack {
-                Circle().fill(tint.opacity(0.08)).frame(width: 120, height: 120)
-                Circle().fill(tint.opacity(0.14)).frame(width: 84, height: 84)
+                Circle().fill(RadialGradient(colors: [tint.opacity(0.22), .clear], center: .center, startRadius: 6, endRadius: 78)).frame(width: 156, height: 156)
+                    .phaseAnimator([0.75, 1.0]) { v, o in v.opacity(o).scaleEffect(0.92 + o * 0.08) } animation: { _ in .easeInOut(duration: 2.4) }
+                RoundedRectangle(cornerRadius: 26, style: .continuous).fill(Palette.cardHi.mix(with: tint, by: 0.2)).frame(width: 84, height: 84)
+                    .overlay(RoundedRectangle(cornerRadius: 26, style: .continuous).strokeBorder(Palette.ink.opacity(0.08)))
                 Image(systemName: symbol).font(.system(size: 34, weight: .semibold)).foregroundStyle(tint).bounceOnAppear()
             }
             .padding(.bottom, 6)
@@ -238,8 +307,8 @@ struct EmptyState: View {
                     Text(button)
                         .font(.system(.subheadline, design: .rounded).weight(.semibold))
                         .padding(.horizontal, 22).padding(.vertical, 12)
-                        .background(Capsule().fill(tint.opacity(0.18)))
-                        .foregroundStyle(tint)
+                        .background(Capsule().fill(Palette.ink))
+                        .foregroundStyle(Palette.onInk)
                 }
                 .buttonStyle(PressStyle())
                 .padding(.top, 4)
@@ -265,8 +334,10 @@ struct Chip: View {
         }
         .padding(.horizontal, 14)
         .frame(height: 38)
-        .foregroundStyle(active ? Color.black : Palette.ink.opacity(0.85))
-        .background(Capsule().fill(active ? tint : Palette.ink.opacity(0.08)))
+        // Активный чип — монохромный: цвет остаётся за значками категорий и цифрами.
+        .foregroundStyle(active ? Palette.onInk : Palette.ink.opacity(0.85))
+        .background(Capsule().fill(active ? Palette.ink : Palette.ink.opacity(0.08)))
+        .animation(.spring(duration: 0.3, bounce: 0.3), value: active)
     }
 }
 

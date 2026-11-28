@@ -582,7 +582,7 @@ struct AppSettings: Codable, Hashable {
     var shakeToAdd = false
     /// 0 — по времени суток, 1 — только имя, 2 — без приветствия.
     var greetingStyle = 0
-    var accentHex: UInt32 = 0x34D399
+    var accentHex: UInt32 = Palette.defaultAccent
     /// Переводы на счета вне капитала считаются расходом.
     var transfersAsExpense = false
     var showIncomeOnHome = false
@@ -596,9 +596,9 @@ struct AppSettings: Codable, Hashable {
     var fontStyle = 0
     /// Значки категорий: 0 — мягкий, 1 — залитый, 2 — стекло, 3 — контур, 4 — яркий.
     var iconStyle = 0
-    var squareIcons = false
+    var squareIcons = true
     /// Фон главной: 0 — точки, 1 — без фона, 2 — свечение, 3 — аврора, 4 — сетка.
-    var homeBackground = 0
+    var homeBackground = 1
     /// Полоса показателей на главной: какие и в каком порядке.
     var metrics: [String] = ["avgDay", "count", "quiet", "topCat", "savedRate"]
     /// Чипы над клавиатурой в нужном порядке.
@@ -647,6 +647,8 @@ struct AppSettings: Codable, Hashable {
     /// Импорт Apple Pay: продавец в заметке, карта как тег.
     var walletMerchantNote = false
     var walletCardTag = false
+    /// Версия оформления: при обновлении один раз включаем новый облик.
+    var designVersion = 2
 
     init() {}
 
@@ -694,6 +696,7 @@ struct AppSettings: Codable, Hashable {
         shakeToAdd = v(.shakeToAdd, false)
         greetingStyle = v(.greetingStyle, 0)
         accentHex = v(.accentHex, 0x34D399)
+        designVersion = v(.designVersion, 1)
         transfersAsExpense = v(.transfersAsExpense, false)
         showIncomeOnHome = v(.showIncomeOnHome, false)
         budgetExcluded = v(.budgetExcluded, [])

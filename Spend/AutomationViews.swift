@@ -162,7 +162,7 @@ struct AutoImportView: View {
             ForEach([TxSource.applePay, .widget, .siri, .text, .scan, .importCSV, .recurring], id: \.self) { s in
                 HStack(spacing: 12) {
                     Image(systemName: s.symbol).font(.system(size: 14, weight: .semibold)).foregroundStyle(Palette.amber)
-                        .frame(width: 32, height: 32).background(Circle().fill(Palette.amber.opacity(0.14)))
+                        .frame(width: 32, height: 32).background(IconPlate(tint: Palette.amber))
                     Text(s.title)
                     Spacer()
                     let n = store.data.txns.filter { $0.source == s }.count
@@ -202,7 +202,7 @@ struct SiriView: View {
                     ForEach(items.indices, id: \.self) { i in
                         HStack(alignment: .top, spacing: 14) {
                             Image(systemName: items[i].0).font(.system(size: 15, weight: .semibold)).foregroundStyle(Color(hex: 0xE879F9))
-                                .frame(width: 34, height: 34).background(Circle().fill(Color(hex: 0xE879F9).opacity(0.14)))
+                                .frame(width: 34, height: 34).background(IconPlate(tint: Color(hex: 0xE879F9)))
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(items[i].1).font(.body.weight(.semibold))
                                 Text(items[i].2).font(.subheadline).foregroundStyle(Palette.muted)

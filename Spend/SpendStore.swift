@@ -22,6 +22,16 @@ final class SpendStore {
 
     init() {
         data = SharedStore.load()
+        // Новый облик включается один раз; то, что человек выбрал сам, не трогаем.
+        if data.settings.designVersion < 2 {
+            data = SharedStore.mutate { d in
+                if d.settings.accentHex == 0x34D399 { d.settings.accentHex = Palette.defaultAccent }
+                if d.settings.homeBackground == 0 { d.settings.homeBackground = 1 }
+                d.settings.squareIcons = true
+                d.settings.designVersion = 2
+                return d
+            }
+        }
         Palette.setAccent(data.settings.accentHex)
         Palette.setPureBlack(data.settings.pureBlack)
         Prefs.sync(data.settings)
@@ -96,6 +106,7 @@ final class SpendStore {
         } else if isNew {
             Haptic.success()
         }
+        if isNew { Pulse.fire() }
         if data.family.enabled, let saved = data.txns.first(where: { $0.id == t.id }) {
             let author = data.family.myName, title = data.title(of: saved)
             Task { @MainActor in

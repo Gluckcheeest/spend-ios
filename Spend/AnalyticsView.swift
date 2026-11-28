@@ -73,25 +73,26 @@ struct AnalyticsView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 periodBar
-                trio(d)
-                chartCard(d)
-                if period == .month { cumulativeCard(d) }
-                donutCard(d)
-                AnomalyCards()
-                if let c = selectedCategory { CategoryYearCard(categoryID: c) }
-                HabitFactsCard()
-                insightsGrid(d)
-                extremesCard(d)
-                flowCard(d)
-                if period == .month && isCurrent { forecastCard(d) }
-                scoreCard(d)
-                topMerchants(d)
+                trio(d).entrance(0)
+                chartCard(d).entrance(1)
+                if period == .month { cumulativeCard(d).entrance(2) }
+                donutCard(d).entrance(3)
+                AnomalyCards().edgeSoftening()
+                if let c = selectedCategory { CategoryYearCard(categoryID: c).edgeSoftening() }
+                HabitFactsCard().edgeSoftening()
+                insightsGrid(d).edgeSoftening()
+                extremesCard(d).edgeSoftening()
+                flowCard(d).edgeSoftening()
+                if period == .month && isCurrent { forecastCard(d).edgeSoftening() }
+                scoreCard(d).edgeSoftening()
+                topMerchants(d).edgeSoftening()
             }
             .padding(.horizontal, 16).padding(.bottom, 30)
             .animation(.snappy, value: period)
             .animation(.snappy, value: anchor)
         }
         .defaultScrollAnchor(DebugFlags.anchor)
+        .backdrop()
         .navigationTitle(String(localized: "Аналитика"))
         .navigationBarTitleDisplayMode(.inline)
         .haptic(.selection, trigger: anchor)
@@ -803,7 +804,7 @@ extension AnalyticsView {
 
     private func recordRow(_ symbol: String, _ tint: Color, _ title: String, _ sub: String, _ value: String) -> some View {
         HStack(spacing: 12) {
-            Image(systemName: symbol).foregroundStyle(tint).frame(width: 34, height: 34).background(Circle().fill(tint.opacity(0.15)))
+            Image(systemName: symbol).foregroundStyle(tint).frame(width: 34, height: 34).background(IconPlate(tint: tint))
             VStack(alignment: .leading, spacing: 2) {
                 Text(title).font(.subheadline.weight(.semibold))
                 Text(sub).font(.caption).foregroundStyle(Palette.muted)

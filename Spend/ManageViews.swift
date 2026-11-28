@@ -517,7 +517,7 @@ struct CurrencyView: View {
                             withAnimation(.snappy) { swap(&from, &to) }
                         } label: {
                             Image(systemName: "arrow.left.arrow.right").font(.headline).foregroundStyle(Palette.accent)
-                                .frame(width: 40, height: 40).background(Circle().fill(Palette.accent.opacity(0.15)))
+                                .frame(width: 40, height: 40).background(IconPlate(tint: Palette.accent))
                         }
                         .buttonStyle(.plain)
                         Menu { picker($to) } label: { currencyChip(to) }

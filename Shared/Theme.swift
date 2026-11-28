@@ -1,7 +1,7 @@
 import SwiftUI
 import UIKit
 
-/// Цвета Spend: чёрный фон, мятный акцент, коралл для перерасхода.
+/// Цвета Spend: тёплый графит, абрикосовый акцент, коралл для перерасхода.
 enum Palette {
     /// Цвет, который сам меняется в светлой и тёмной теме.
     static func dyn(_ dark: UInt32, _ light: UInt32) -> Color {
@@ -15,26 +15,48 @@ enum Palette {
         pureBlack = on
         UserDefaults(suiteName: SharedStore.appGroup)?.set(on, forKey: "pureBlack")
     }
-    static var bg: Color { pureBlack ? dyn(0x050507, 0xF4F4F6) : dyn(0x17171C, 0xF4F4F6) }
-    static let card = dyn(0x141418, 0xFFFFFF)
-    static let cardHi = dyn(0x1D1D23, 0xEDEDF1)
-    static let ink = dyn(0xFFFFFF, 0x0B0B0F)
+    // Тёплый графит: у чёрного и у серых чуть заметный коричневый подтон, у светлой темы — бумага.
+    static var bg: Color { pureBlack ? dyn(0x080706, 0xF5F2EC) : dyn(0x161412, 0xF5F2EC) }
+    static let card = dyn(0x151311, 0xFFFFFF)
+    static let cardHi = dyn(0x221F1B, 0xECE8E1)
+    static let ink = dyn(0xFAF7F2, 0x14110E)
+    /// Текст и значки поверх заливки цветом `ink` (основные кнопки, активные чипы).
+    static let onInk = dyn(0x14110E, 0xFFFFFF)
     static let stroke = ink.opacity(0.07)
-    static let muted = dyn(0x8E8E98, 0x6B6B75)
-    static let faint = dyn(0x55555E, 0xA1A1AA)
+    static let muted = dyn(0x9A948C, 0x736D65)
+    static let faint = dyn(0x5E5952, 0xA9A299)
+    /// Акцент по умолчанию — «абрикос».
+    static let defaultAccent: UInt32 = 0xFFB27A
     /// Акцент выбирается в настройках; хранится в общей папке, чтобы виджеты красились так же.
     static var accentHex: UInt32 = {
         let v = UserDefaults(suiteName: SharedStore.appGroup)?.integer(forKey: "accentHex") ?? 0
-        return v > 0 ? UInt32(v) : 0x34D399
+        return v > 0 ? UInt32(v) : defaultAccent
     }()
-    static var accent: Color { Color(hex: accentHex) }
-    static let accents: [UInt32] = [0x34D399, 0x60A5FA, 0xA78BFA, 0xF472B6, 0xFB923C, 0xFBBF24, 0x22D3EE, 0xF5F5F5]
+    /// В светлой теме акцент темнее, чтобы текст и линии читались на бумаге.
+    static var accent: Color {
+        let hex = accentHex
+        return Color(UIColor { $0.userInterfaceStyle == .light ? shift(hex, hue: 0, sat: 1.18, bri: 0.80) : UIColor(Color(hex: hex)) })
+    }
+    /// Второй тон акцента (сдвиг к розовому): градиент кольца и живой свет.
+    static var accent2: Color {
+        let hex = accentHex
+        return Color(UIColor { $0.userInterfaceStyle == .light ? shift(hex, hue: -0.075, sat: 1.2, bri: 0.82) : shift(hex, hue: -0.075, sat: 1.08, bri: 1) })
+    }
+    static func shift(_ hex: UInt32, hue: CGFloat, sat: CGFloat, bri: CGFloat) -> UIColor {
+        var h: CGFloat = 0, s: CGFloat = 0, b: CGFloat = 0, a: CGFloat = 0
+        UIColor(Color(hex: hex)).getHue(&h, saturation: &s, brightness: &b, alpha: &a)
+        var nh = h + hue
+        if nh < 0 { nh += 1 }
+        if nh > 1 { nh -= 1 }
+        return UIColor(hue: nh, saturation: min(1, s * sat), brightness: min(1, b * bri), alpha: 1)
+    }
+    static let accents: [UInt32] = [0xFFB27A, 0x34D399, 0x60A5FA, 0xA78BFA, 0xF472B6, 0xFBBF24, 0x22D3EE, 0xF5F5F5]
     static func setAccent(_ hex: UInt32) {
         accentHex = hex
         UserDefaults(suiteName: SharedStore.appGroup)?.set(Int(hex), forKey: "accentHex")
     }
     static let coral = Color(hex: 0xFF6B5E)
-    static let income = Color(hex: 0x34D399)
+    static let income = dyn(0x5AD6A0, 0x1F9D6B)
     static let blue = Color(hex: 0x60A5FA)
     static let violet = Color(hex: 0xA78BFA)
     static let amber = Color(hex: 0xFBBF24)

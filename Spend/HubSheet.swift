@@ -227,7 +227,7 @@ struct HubSheet: View {
                 .padding(.bottom, 24)
             }
             .scrollDismissesKeyboard(.interactively)
-            .background(Color.clear)
+            .backdrop()
             .toolbar(.hidden, for: .navigationBar)
             .navigationDestination(for: HubPage.self) { page in
                 page.destination
@@ -315,11 +315,11 @@ struct HubSheet: View {
                         Button(String(localized: "Отмена"), role: .cancel) {}
                     }
             }
-            listSection(String(localized: "Деньги"), [.transactions, .tags, .shopping, .trips, .debts, .merchants, .wishlist, .currency, .templates].filter { !embedded || $0 != .transactions })
-            listSection(String(localized: "Учёт"), [.forecast, .score, .calendar, .assets, .work, .business, .warranties].filter { !embedded || $0 != .forecast })
-            listSection(String(localized: "Вместе"), [.family, .yearRecap])
-            listSection(String(localized: "Автоматизация"), [.autoImport, .bankImport, .siri, .rules])
-            listSection(String(localized: "Ещё"), [.history, .settings, .help])
+            listSection(String(localized: "Деньги"), [.transactions, .tags, .shopping, .trips, .debts, .merchants, .wishlist, .currency, .templates].filter { !embedded || $0 != .transactions }).edgeSoftening()
+            listSection(String(localized: "Учёт"), [.forecast, .score, .calendar, .assets, .work, .business, .warranties].filter { !embedded || $0 != .forecast }).edgeSoftening()
+            listSection(String(localized: "Вместе"), [.family, .yearRecap]).edgeSoftening()
+            listSection(String(localized: "Автоматизация"), [.autoImport, .bankImport, .siri, .rules]).edgeSoftening()
+            listSection(String(localized: "Ещё"), [.history, .settings, .help]).edgeSoftening()
             if !hiddenRaw.isEmpty {
                 Button { withAnimation(.snappy) { hiddenRaw = "" } } label: {
                     Label(String(localized: "Показать скрытые разделы: \(hiddenRaw.split(separator: ",").count)"), systemImage: "eye")
@@ -365,7 +365,7 @@ struct HubSheet: View {
                     .font(.system(size: 22, weight: .semibold))
                     .foregroundStyle(tint)
                     .frame(width: 58, height: 58)
-                    .background(Circle().fill(tint.opacity(0.16)))
+                    .background(IconPlate(tint: tint))
                 Text(title).font(.caption.weight(.semibold)).foregroundStyle(Palette.ink.opacity(0.8)).lineLimit(1).minimumScaleFactor(0.65)
             }
             .frame(maxWidth: .infinity)
@@ -380,7 +380,7 @@ struct HubSheet: View {
                     .font(.system(size: 20, weight: .semibold))
                     .foregroundStyle(tint)
                     .frame(width: 46, height: 46)
-                    .background(Circle().fill(tint.opacity(0.16)))
+                    .background(IconPlate(tint: tint))
                 VStack(alignment: .leading, spacing: 2) {
                     Text(title).font(.system(.headline, design: .rounded)).foregroundStyle(Palette.ink)
                     Text(subtitle).font(.caption).foregroundStyle(Palette.muted).lineLimit(1)
@@ -401,7 +401,7 @@ struct HubSheet: View {
                     .font(.system(size: 20, weight: .semibold))
                     .foregroundStyle(tint ?? page.color)
                     .frame(width: 48, height: 48)
-                    .background(Circle().fill((tint ?? page.color).opacity(0.14)))
+                    .background(IconPlate(tint: (tint ?? page.color)))
                 Text(title ?? page.title).font(.caption2.weight(.semibold)).foregroundStyle(Palette.ink.opacity(0.8)).lineLimit(1).minimumScaleFactor(0.8)
             }
             .frame(maxWidth: .infinity)
@@ -459,7 +459,7 @@ struct HubSheet: View {
                     Button { path.append(p) } label: {
                         HStack(spacing: 14) {
                             Image(systemName: p.symbol).font(.system(size: 15, weight: .semibold)).foregroundStyle(p.color)
-                                .frame(width: 34, height: 34).background(Circle().fill(p.color.opacity(0.15)))
+                                .frame(width: 34, height: 34).background(IconPlate(tint: p.color))
                             Text(p.title).font(.system(.body, design: .rounded)).foregroundStyle(Palette.ink)
                             Spacer()
                             if let s = status(p) {

@@ -26,17 +26,39 @@ enum Tilt {
     }
 }
 
-// MARK: - Живой фон
+// MARK: - Живой свет
 
-/// Медленно переливающийся неоновый градиент под всем приложением; чуть сдвигается от наклона телефона.
+/// Всплеск света после записи траты. Фон читает время в своём таймере, кольцо слушает уведомление.
+enum Pulse {
+    nonisolated(unsafe) static var at = Date.distantPast
+    static let notification = Notification.Name("spendPulse")
+
+    static func fire() {
+        at = Date()
+        NotificationCenter.default.post(name: notification, object: nil)
+    }
+
+    /// 1 сразу после записи, 0 через полторы секунды.
+    static func level(_ now: Date) -> Double {
+        let t = now.timeIntervalSince(at)
+        guard t >= 0, t < 1.5 else { return 0 }
+        let x = t / 1.5
+        return (1 - x) * (1 - x)
+    }
+}
+
+/// Тёплый свет за главным показателем: медленно дышит, чуть сдвигается от наклона телефона,
+/// вспыхивает после записи траты. Цвет говорит о бюджете: в норме — акцент, при перерасходе — коралл.
 struct LivingBackground: View {
+    var tint: Color = Palette.accent
+    var tint2: Color = Palette.accent2
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.scenePhase) private var phase
 
     var body: some View {
         let paused = reduceMotion || phase != .active || ProcessInfo.processInfo.isLowPowerModeEnabled
         TimelineView(.animation(minimumInterval: 1.0 / 24, paused: paused)) { tl in
-            mesh(tl.date.timeIntervalSinceReferenceDate)
+            mesh(tl.date.timeIntervalSinceReferenceDate, flash: Pulse.level(tl.date))
         }
         .ignoresSafeArea()
         .onAppear { if !reduceMotion { Tilt.start() } }
@@ -45,40 +67,66 @@ struct LivingBackground: View {
         .accessibilityHidden(true)
     }
 
-    private func mesh(_ t: Double) -> some View {
+    private func mesh(_ t: Double, flash: Double) -> some View {
         let tx = Float(Tilt.x) * 0.07, ty = Float(Tilt.y) * 0.07
-        func w(_ a: Double, _ s: Double) -> Float { Float(sin(t * s + a)) * 0.09 }
+        func w(_ a: Double, _ s: Double) -> Float { Float(sin(t * s + a)) * 0.08 }
+        // Дыхание: яркость плавно ходит на несколько процентов.
+        let breath = 0.5 + 0.5 * sin(t * 0.45)
+        let k = 1 + 0.10 * breath + 0.55 * flash
         let bg = Palette.bg
-        let cyan = Color(hex: 0x22D3EE)
-        let a = bg.mix(with: Palette.accent, by: 0.42)
-        let v = bg.mix(with: Palette.violet, by: 0.40)
-        let c = bg.mix(with: cyan, by: 0.26)
-        let v2 = bg.mix(with: Palette.violet, by: 0.16)
-        let a2 = bg.mix(with: Palette.accent, by: 0.14)
+        func m(_ c: Color, _ by: Double) -> Color { bg.mix(with: c, by: min(0.9, by * k)) }
+        let core = m(tint, 0.50)
+        let warm = m(tint, 0.26)
+        let rose = m(tint2, 0.36)
+        let rose2 = m(tint2, 0.15)
+        let edge = m(tint, 0.10)
+        let f = Float(flash) * 0.05
         let points: [SIMD2<Float>] = [
             SIMD2(0, 0), SIMD2(0.5 + w(0.5, 0.13), 0), SIMD2(1, 0),
-            SIMD2(0, 0.30 + w(0, 0.21)), SIMD2(0.5 + w(1, 0.17) + tx, 0.28 + w(2, 0.23) + ty), SIMD2(1, 0.33 + w(3, 0.19)),
-            SIMD2(0, 0.62 + w(4, 0.15)), SIMD2(0.5 + w(5, 0.20) - tx, 0.66 + w(6, 0.18) - ty), SIMD2(1, 0.60 + w(7, 0.22)),
+            SIMD2(0, 0.26 + w(0, 0.21)), SIMD2(0.56 + w(1, 0.17) + tx, 0.30 + w(2, 0.23) + ty + f), SIMD2(1, 0.30 + w(3, 0.19)),
+            SIMD2(0, 0.58 + w(4, 0.15) + f), SIMD2(0.42 + w(5, 0.20) - tx, 0.62 + w(6, 0.18) - ty + f), SIMD2(1, 0.56 + w(7, 0.22) + f),
             SIMD2(0, 1), SIMD2(0.5 + w(8, 0.11), 1), SIMD2(1, 1),
         ]
         return MeshGradient(width: 3, height: 4, points: points, colors: [
-            a, bg, v,
-            bg, v2, c,
-            c, bg, a2,
-            bg, v2, bg,
+            edge, warm, rose2,
+            rose2, core, warm,
+            rose, rose2, edge,
+            bg, bg, bg,
         ])
     }
 }
 
-/// Живое свечение только за кольцом на главной: сверху яркое, к середине экрана гаснет в сплошной фон.
+/// Свет только в верхней части главной: к середине экрана гаснет в сплошной фон.
 struct HomeAura: View {
+    var over = false
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
 
     var body: some View {
         if !Prefs.solid && !reduceTransparency {
-            LivingBackground()
-                .mask(LinearGradient(stops: [.init(color: .black, location: 0), .init(color: .black.opacity(0.5), location: 0.3), .init(color: .clear, location: 0.62)],
+            LivingBackground(tint: over ? Palette.coral : Palette.accent, tint2: over ? Palette.amber : Palette.accent2)
+                .mask(LinearGradient(stops: [.init(color: .black, location: 0), .init(color: .black.opacity(0.6), location: 0.32), .init(color: .clear, location: 0.66)],
                                      startPoint: .top, endPoint: .bottom).ignoresSafeArea())
+                .animation(.easeInOut(duration: 0.8), value: over)
+        }
+    }
+}
+
+/// Тот же свет, но неподвижный и тихий — шапка листов и внутренних экранов.
+struct SheetGlow: View {
+    var tint: Color = Palette.accent
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+
+    var body: some View {
+        if !Prefs.solid && !reduceTransparency {
+            ZStack {
+                EllipticalGradient(colors: [tint.opacity(0.22), tint.opacity(0.05), .clear], center: .init(x: 0.6, y: 0), startRadiusFraction: 0, endRadiusFraction: 0.75)
+                EllipticalGradient(colors: [Palette.accent2.opacity(0.12), .clear], center: .init(x: 0.1, y: 0.05), startRadiusFraction: 0, endRadiusFraction: 0.55)
+            }
+            .frame(height: 420)
+            .frame(maxHeight: .infinity, alignment: .top)
+            .ignoresSafeArea()
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
         }
     }
 }
@@ -117,13 +165,28 @@ private struct Entrance: ViewModifier {
     func body(content: Content) -> some View {
         content
             .opacity(shown ? 1 : 0)
-            .offset(y: shown ? 0 : 14)
+            .offset(y: shown ? 0 : 18)
+            .scaleEffect(shown ? 1 : 0.97, anchor: .top)
+            .blur(radius: shown ? 0 : 6)
+            .edgeSoftening(!reduceMotion)
             .onAppear {
                 guard !shown else { return }
                 if reduceMotion { shown = true } else {
-                    withAnimation(.spring(duration: 0.45).delay(Double(min(index, 6)) * 0.05)) { shown = true }
+                    withAnimation(.spring(duration: 0.55, bounce: 0.18).delay(Double(min(index, 7)) * 0.055)) { shown = true }
                 }
             }
+    }
+}
+
+extension View {
+    /// Блок у края прокрутки чуть уменьшается и гаснет: лента «уходит вглубь», а не обрезается.
+    @ViewBuilder
+    func edgeSoftening(_ on: Bool = true) -> some View {
+        if on {
+            scrollTransition(.interactive.threshold(.visible(0.12))) { c, phase in
+                c.scaleEffect(phase.isIdentity ? 1 : 0.965).opacity(phase.isIdentity ? 1 : 0.55)
+            }
+        } else { self }
     }
 }
 

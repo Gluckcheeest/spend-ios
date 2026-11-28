@@ -20,7 +20,7 @@ struct OnboardingView: View {
     private let slides: [Slide] = [
         Slide(symbol: "bolt.fill", title: String(localized: "Записывай\nза секунду"),
               text: String(localized: "Калькулятор, голос, скан чека или Apple Pay — трата появится сама."),
-              color: 0x34D399, chips: [String(localized: "☕️ Кофе 4,50"), String(localized: "🚕 Такси 25"), String(localized: "🛒 Продукты 82")]),
+              color: 0xFFB27A, chips: [String(localized: "☕️ Кофе 4,50"), String(localized: "🚕 Такси 25"), String(localized: "🛒 Продукты 82")]),
         Slide(symbol: "chart.pie.fill", title: String(localized: "Видно, сколько\nможно тратить"),
               text: String(localized: "Бюджет на месяц, остаток на день, прогноз и понятная аналитика."),
               color: 0x60A5FA, chips: [String(localized: "Осталось 12 € в день"), String(localized: "−18% к обычному"), String(localized: "Тихих дней: 9")]),
@@ -30,7 +30,7 @@ struct OnboardingView: View {
     ]
 
     var body: some View {
-        let tint = Color(hex: page < slides.count ? slides[page].color : 0x34D399)
+        let tint = Color(hex: page < slides.count ? slides[page].color : 0xFFB27A)
         ZStack {
             Palette.bg.ignoresSafeArea()
             RadialGradient(colors: [tint.opacity(0.45), .clear], center: .top, startRadius: 10, endRadius: 520)
@@ -56,7 +56,7 @@ struct OnboardingView: View {
                 .animation(.spring(duration: 0.4), value: page)
                 .padding(.bottom, 22)
 
-                PrimaryButton(title: page < slides.count ? String(localized: "Дальше") : String(localized: "Начать"), tint: tint) {
+                PrimaryButton(title: page < slides.count ? String(localized: "Дальше") : String(localized: "Начать")) {
                     if page < slides.count {
                         withAnimation { page += 1 }
                     } else {

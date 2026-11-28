@@ -8,6 +8,7 @@ struct HeroVisual: View {
     var style: HeroStyle
     var progress: Double
     var tint: Color
+    var tint2: Color? = nil
 
     private var p: Double { max(0, min(progress, 1)) }
 
@@ -18,7 +19,7 @@ struct HeroVisual: View {
         case .orbit: orbit
         case .dial: dial
         case .particles: ParticleRing(progress: p, tint: tint)
-        default: ProgressRing(progress: progress, lineWidth: 18, tint: tint)
+        default: ProgressRing(progress: progress, lineWidth: 18, tint: tint, tint2: tint2)
         }
     }
 

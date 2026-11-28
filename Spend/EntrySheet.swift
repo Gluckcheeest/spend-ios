@@ -66,9 +66,8 @@ struct EntrySheet: View {
         let d = store.data
         ZStack {
             Palette.bg.ignoresSafeArea()
-            LinearGradient(colors: [tint.opacity(0.18), .clear], startPoint: .top, endPoint: .center)
-                .ignoresSafeArea()
-                .animation(.easeInOut, value: kind)
+            SheetGlow(tint: tint)
+                .animation(.easeInOut(duration: 0.5), value: kind)
 
             VStack(spacing: 14) {
                 topBar
@@ -840,9 +839,9 @@ enum Calc {
 struct KeyStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .scaleEffect(configuration.isPressed ? 0.92 : 1)
-            .brightness(configuration.isPressed ? 0.12 : 0)
-            .animation(.spring(duration: 0.18), value: configuration.isPressed)
+            .scaleEffect(configuration.isPressed ? 0.9 : 1)
+            .brightness(configuration.isPressed ? 0.14 : 0)
+            .animation(configuration.isPressed ? .snappy(duration: 0.08) : .spring(duration: 0.38, bounce: 0.5), value: configuration.isPressed)
     }
 }
 

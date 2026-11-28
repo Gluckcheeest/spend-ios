@@ -463,7 +463,8 @@ struct LooksSection: View {
         var hero: HeroStyle
     }
     private var looks: [Look] {
-        [Look(id: "neon", title: String(localized: "Неон"), accent: 0x34D399, hero: .ring),
+        [Look(id: "dawn", title: String(localized: "Рассвет"), accent: Palette.defaultAccent, hero: .ring),
+         Look(id: "neon", title: String(localized: "Неон"), accent: 0x34D399, hero: .ring),
          Look(id: "graphite", title: String(localized: "Графит"), accent: 0x94A3B8, hero: .number),
          Look(id: "sunset", title: String(localized: "Закат"), accent: 0xFB923C, hero: .aura),
          Look(id: "ocean", title: String(localized: "Океан"), accent: 0x38BDF8, hero: .orbit)]

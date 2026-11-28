@@ -218,7 +218,7 @@ struct ProView: View {
                         ForEach(features.indices, id: \.self) { i in
                             HStack(alignment: .top, spacing: 14) {
                                 Image(systemName: features[i].0).font(.system(size: 17, weight: .semibold)).foregroundStyle(Palette.amber)
-                                    .frame(width: 34, height: 34).background(Circle().fill(Palette.amber.opacity(0.14)))
+                                    .frame(width: 34, height: 34).background(IconPlate(tint: Palette.amber))
                                 VStack(alignment: .leading, spacing: 2) {
                                     Text(features[i].1).font(.headline)
                                     Text(features[i].2).font(.subheadline).foregroundStyle(Palette.muted)

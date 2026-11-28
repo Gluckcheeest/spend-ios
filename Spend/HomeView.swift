@@ -81,7 +81,7 @@ struct HomeView: View {
         .haptic(.impact(weight: .medium), trigger: hideTrigger)
         .background(
             ZStack {
-                HomeAura()
+                HomeAura(over: d.isOverBudget && d.settings.heroValue == 0)
                 HomeBackground(style: d.settings.homeBackground)
                 BackgroundGradient(style: d.settings.bgGradient)
             }
@@ -295,7 +295,7 @@ struct HomeView: View {
                             Button { overview = true } label: {
                                 HStack(spacing: 8) {
                                     Image(systemName: b.0).font(.system(size: 13, weight: .bold)).foregroundStyle(iconTint(b.3))
-                                        .frame(width: 28, height: 28).background(Circle().fill(iconTint(b.3).opacity(0.16)))
+                                        .frame(width: 28, height: 28).background(IconPlate(tint: iconTint(b.3)))
                                     VStack(alignment: .leading, spacing: 0) {
                                         Text(b.2).font(.system(.subheadline, design: .rounded).weight(.bold)).moneyPrivacy(store.hide)
                                         Text(b.1).font(.caption2).foregroundStyle(Palette.muted).lineLimit(1)
@@ -319,7 +319,7 @@ struct HomeView: View {
         Button(action: action) {
             VStack(spacing: 6) {
                 Image(systemName: symbol).font(.system(size: 18, weight: .semibold)).foregroundStyle(Palette.accent)
-                    .frame(width: 44, height: 44).background(Circle().fill(Palette.accent.opacity(0.15)))
+                    .frame(width: 44, height: 44).background(IconPlate(tint: Palette.accent))
                 Text(title).font(.caption2.weight(.semibold)).foregroundStyle(Palette.ink).lineLimit(1)
             }
             .frame(maxWidth: .infinity)
@@ -428,7 +428,7 @@ struct HomeView: View {
             if d.settings.heroStyle != .number {
                 ZStack {
                     HeroGlow(style: d.settings.glowStyle, tint: tint, pulse: over && !showBalance)
-                    HeroVisual(style: d.settings.heroStyle, progress: budget.map { spent / $0 } ?? monthProgress, tint: tint)
+                    HeroVisual(style: d.settings.heroStyle, progress: budget.map { spent / $0 } ?? monthProgress, tint: tint, tint2: over ? nil : Palette.accent2)
                         .frame(width: 236, height: 236)
                     VStack(spacing: 4) {
                         Text(showBalance ? String(localized: "доступный баланс") : budget == nil ? String(localized: "Потрачено за \(monthName)") : over ? String(localized: "Перерасход") : String(localized: "Осталось"))

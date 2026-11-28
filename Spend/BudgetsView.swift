@@ -29,6 +29,7 @@ struct BudgetsView: View {
             .padding(.horizontal, 16).padding(.bottom, 30)
         }
         .defaultScrollAnchor(DebugFlags.anchor)
+        .backdrop()
         .navigationTitle(String(localized: "Бюджеты"))
         .navigationBarTitleDisplayMode(.inline)
         .sheet(item: $editing) { e in LimitEditor(edit: e).environment(store).presentationDetents([.medium]) }
@@ -61,7 +62,7 @@ struct BudgetsView: View {
                 let span = d.budgetSpan
                 let expected = min(1, max(0, Date().timeIntervalSince(span.start) / span.duration))
                 ZStack {
-                    ProgressRing(progress: min(progress, 1), lineWidth: 20, tint: tint)
+                    ProgressRing(progress: min(progress, 1), lineWidth: 20, tint: tint, tint2: progress > 0.85 ? nil : Palette.accent2)
                     // Метка «где должны быть сегодня».
                     Circle()
                         .trim(from: max(0, expected - 0.003), to: min(1, expected + 0.003))
@@ -194,7 +195,7 @@ struct BudgetsView: View {
         let b = d.settings.monthlyBudget
         return VStack(spacing: 12) {
             ZStack {
-                ProgressRing(progress: b.map { min(spent / max($0, 0.01), 1) } ?? 0, lineWidth: 18, tint: (b ?? .infinity) < spent ? Palette.coral : Palette.accent)
+                ProgressRing(progress: b.map { min(spent / max($0, 0.01), 1) } ?? 0, lineWidth: 18, tint: (b ?? .infinity) < spent ? Palette.coral : Palette.accent, tint2: (b ?? .infinity) < spent ? nil : Palette.accent2)
                 VStack(spacing: 4) {
                     Text(String(localized: "Потрачено")).font(.subheadline).foregroundStyle(Palette.muted)
                     Text(Money.format(spent, d.base)).font(.system(size: 30, weight: .bold, design: .rounded)).moneyPrivacy(store.hide)
@@ -224,7 +225,7 @@ struct BudgetsView: View {
                 Spacer()
                 Button { editing = LimitEdit(categoryID: nil, amount: nil) } label: {
                     Image(systemName: "plus").font(.headline).foregroundStyle(Palette.accent)
-                        .frame(width: 34, height: 34).background(Circle().fill(Palette.accent.opacity(0.15)))
+                        .frame(width: 34, height: 34).background(IconPlate(tint: Palette.accent))
                 }
             }
             if let b = d.settings.monthlyBudget, b > 0 {

@@ -72,6 +72,7 @@ struct TransactionsView: View {
             .animation(.snappy(duration: 0.3), value: list.map(\.id))
         }
         .defaultScrollAnchor(DebugFlags.anchor)
+        .backdrop()
         .scrollDismissesKeyboard(.interactively)
         .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .automatic), prompt: String(localized: "Сумма, магазин, категория, тег"))
         .searchSuggestions {
@@ -194,6 +195,7 @@ struct TransactionsView: View {
                     }
                 }
                 .card(padding: 16, radius: 24)
+                .edgeSoftening()
             }
         }
     }

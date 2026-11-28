@@ -232,7 +232,7 @@ struct ScoreView: View {
                         NavigationLink(value: a.id == "budget" ? HubPage.budgets : a.id == "reserve" ? HubPage.accounts : HubPage.goals) {
                         HStack(alignment: .top, spacing: 12) {
                             Image(systemName: a.symbol).font(.system(size: 15, weight: .semibold)).foregroundStyle(a.progress == nil ? Palette.muted : tint)
-                                .frame(width: 34, height: 34).background(Circle().fill((a.progress == nil ? Palette.muted : tint).opacity(0.15)))
+                                .frame(width: 34, height: 34).background(IconPlate(tint: (a.progress == nil ? Palette.muted : tint)))
                             VStack(alignment: .leading, spacing: 5) {
                                 HStack {
                                     Text(a.title).font(.headline)
