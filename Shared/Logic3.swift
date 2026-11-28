@@ -55,10 +55,17 @@ extension AppData {
             guard let lo = days.min(), let hi = days.max(), hi - lo <= 4 else { continue }
             guard let last = list.max(by: { $0.date < $1.date }) else { continue }
             let title = last.merchant.isEmpty ? last.note : last.merchant
+            var next = cal.date(byAdding: .month, value: 1, to: last.date) ?? Date()
+            let today = cal.startOfDay(for: Date())
+            var guardCount = 0
+            while next < today && guardCount < 24 {
+                next = cal.date(byAdding: .month, value: 1, to: next) ?? today
+                guardCount += 1
+            }
             out.append(RecurringGuess(key: key, title: title, amount: last.amount, currency: last.currency,
                                       categoryID: last.categoryID, accountID: last.accountID,
                                       day: Int(Stats.median(days.map(Double.init)) ?? Double(lo)),
-                                      next: cal.date(byAdding: .month, value: 1, to: last.date) ?? Date()))
+                                      next: next))
         }
         return out.sorted { $0.amount > $1.amount }
     }

@@ -54761,42 +54761,42 @@
         }
       }
     },
-    "Три месяца подряд около %lld-го числа. Следующий — %@.": {
+    "Три месяца подряд около %lld-го числа. Следующий: %@": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Three months in a row around day %lld. Next — %@."
+            "value": "Three months in a row around day %lld. Next: %@"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tres meses seguidos hacia el día %lld. Próximo: %@."
+            "value": "Tres meses seguidos hacia el día %lld. Próximo: %@"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Trois mois de suite vers le %lld. Prochain — %@."
+            "value": "Trois mois de suite vers le %lld. Prochain : %@"
           }
         },
         "kk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Үш ай қатарынан шамамен %lld-күні. Келесісі — %@."
+            "value": "Үш ай қатарынан шамамен %lld-күні. Келесісі: %@"
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Trei luni la rând în jurul zilei de %lld. Următoarea — %@."
+            "value": "Trei luni la rând în jurul zilei de %lld. Următoarea: %@"
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Три місяці поспіль близько %lld-го числа. Наступний — %@."
+            "value": "Три місяці поспіль близько %lld-го числа. Наступний: %@"
           }
         }
       }

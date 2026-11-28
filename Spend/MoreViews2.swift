@@ -1055,9 +1055,11 @@ struct ShoppingView: View {
                                 VStack(alignment: .leading, spacing: 2) {
                                     TextField(String(localized: "Товар"), text: $it.name).font(.subheadline)
                                     if let last = PriceBook.last(it.name, in: past), abs(it.price - last) >= 0.01 {
-                                        Text(it.price > last ? String(localized: "+\(Money.format(it.price - last, d.base)) с прошлого раза")
-                                             : String(localized: "−\(Money.format(last - it.price, d.base)) с прошлого раза"))
-                                            .font(.caption2).foregroundStyle(it.price > last ? Palette.coral : Palette.income)
+                                        Text((it.price > last ? "▲ " : "▼ ") + Money.format(abs(it.price - last), d.base))
+                                            .font(.caption2).monospacedDigit().lineLimit(1)
+                                            .foregroundStyle(it.price > last ? Palette.coral : Palette.income)
+                                            .accessibilityLabel(it.price > last ? String(localized: "+\(Money.format(it.price - last, d.base)) с прошлого раза")
+                                                                : String(localized: "−\(Money.format(last - it.price, d.base)) с прошлого раза"))
                                     }
                                 }
                                 Stepper("× \(it.qty)", value: $it.qty, in: 1...99).fixedSize().font(.caption)

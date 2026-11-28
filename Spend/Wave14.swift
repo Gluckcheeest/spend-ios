@@ -40,7 +40,7 @@ struct RecurringGuessCard: View {
                 Spacer()
                 Text(Money.format(guess.amount, guess.currency)).font(.system(.headline, design: .rounded)).monospacedDigit().moneyPrivacy(store.hide)
             }
-            Text(String(localized: "Три месяца подряд около \(guess.day)-го числа. Следующий — \(DayFormat.chip(guess.next))."))
+            Text(String(localized: "Три месяца подряд около \(guess.day)-го числа. Следующий: \(DayFormat.chip(guess.next))"))
                 .font(.subheadline).foregroundStyle(Palette.muted)
             HStack(spacing: 10) {
                 Button {
