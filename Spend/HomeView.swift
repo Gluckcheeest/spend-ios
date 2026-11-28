@@ -67,8 +67,9 @@ struct HomeView: View {
         // Контент не просвечивает под часами и островом.
         .overlay(alignment: .top) {
             GeometryReader { g in
-                LinearGradient(stops: [.init(color: Palette.bg, location: 0), .init(color: Palette.bg.opacity(0.92), location: 0.7), .init(color: Palette.bg.opacity(0), location: 1)],
-                               startPoint: .top, endPoint: .bottom)
+                Rectangle().fill(.ultraThinMaterial)
+                    .mask(LinearGradient(stops: [.init(color: .black, location: 0), .init(color: .black, location: 0.55), .init(color: .clear, location: 1)],
+                                         startPoint: .top, endPoint: .bottom))
                     .frame(height: g.safeAreaInsets.top + (collapsed && d.settings.compactHero ? 44 : 14))
                     .offset(y: -g.safeAreaInsets.top)
                     .opacity(scrolled ? 1 : 0)

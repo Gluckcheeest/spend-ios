@@ -60,7 +60,7 @@ struct EntrySheet: View {
         return true
     }
 
-    var body: some View { entryBody.environment(\.colorScheme, .dark) }
+    var body: some View { entryBody }
 
     @ViewBuilder private var entryBody: some View {
         let d = store.data
@@ -132,11 +132,11 @@ struct EntrySheet: View {
                                 Text(c.name).font(.caption.weight(.semibold)).lineLimit(1)
                             }
                             .padding(.horizontal, 10).frame(height: 30)
-                            .background(Capsule().fill(on ? Color(hex: c.colorHex).opacity(0.3) : Color.white.opacity(0.07)))
+                            .background(Capsule().fill(on ? Color(hex: c.colorHex).opacity(0.3) : Palette.ink.opacity(0.07)))
                             .overlay(Capsule().strokeBorder(on ? Color(hex: c.colorHex) : .clear, lineWidth: 1))
                         }
                         .buttonStyle(.plain)
-                        .foregroundStyle(.white)
+                        .foregroundStyle(Palette.ink)
                     }
                 }
             }
@@ -190,7 +190,7 @@ struct EntrySheet: View {
             Spacer()
             Text(isEditing ? String(localized: "Изменить") : kind.title)
                 .font(.system(.headline, design: .rounded))
-                .foregroundStyle(.white.opacity(0.8))
+                .foregroundStyle(Palette.ink.opacity(0.8))
             Spacer()
             Menu {
                 if value > 0 {

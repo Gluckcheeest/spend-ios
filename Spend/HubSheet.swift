@@ -293,7 +293,7 @@ struct HubSheet: View {
                     }
                 }
                 .padding(14)
-                .background(RoundedRectangle(cornerRadius: 28, style: .continuous).fill(Palette.ink.opacity(0.06)))
+                .background(RoundedRectangle(cornerRadius: 28, style: .continuous).fill(Palette.card))
                 VStack(spacing: 12) {
                     wideTile(String(localized: "Цели"), subtitle: d.goals.isEmpty ? String(localized: "Начать") : String(localized: "\(d.goals.count) \(plural(d.goals.count, String(localized: "цель"), String(localized: "цели"), String(localized: "целей")))"), "target", Palette.coral) { path.append(HubPage.goals) }
                     wideTile(String(localized: "Отказ"), subtitle: d.trackers.first.map { String(localized: "\($0.days()) дн. без") } ?? String(localized: "Начать"), "leaf.fill", Color(hex: 0x4ADE80)) { path.append(HubPage.trackers) }
@@ -389,7 +389,7 @@ struct HubSheet: View {
             }
             .padding(14)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background(RoundedRectangle(cornerRadius: 28, style: .continuous).fill(Palette.ink.opacity(0.06)))
+            .background(RoundedRectangle(cornerRadius: 28, style: .continuous).fill(Palette.card))
         }
         .buttonStyle(PressStyle())
     }
@@ -495,7 +495,7 @@ struct HubSheet: View {
                     if i < pages.count - 1 { Divider().padding(.leading, 62).opacity(0.4) }
                 }
             }
-            .background(RoundedRectangle(cornerRadius: 24, style: .continuous).fill(Palette.ink.opacity(0.06)))
+            .background(RoundedRectangle(cornerRadius: 24, style: .continuous).fill(Palette.card))
         }
         }
     }

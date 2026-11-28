@@ -406,16 +406,16 @@ struct SwipeToConfirm: View {
             let maxX = geo.size.width - knob - 8
             ZStack(alignment: .leading) {
                 Capsule().fill(Palette.ink.opacity(0.07))
-                Capsule().fill(tint.opacity(0.25)).frame(width: offset + knob + 8)
+                Capsule().fill(Palette.ink.opacity(0.12)).frame(width: offset + knob + 8)
                 HStack {
                     Spacer()
                     Text(done ? String(localized: "Готово") : title)
                         .font(.system(.headline, design: .rounded))
                         .lineLimit(1).minimumScaleFactor(0.5)
-                        .foregroundStyle(.white.opacity(enabled ? 0.85 : 0.35))
+                        .foregroundStyle(Palette.ink.opacity(enabled ? 0.85 : 0.35))
                     Image(systemName: "chevron.right.2")
                         .font(.system(size: 14, weight: .bold))
-                        .foregroundStyle(.white.opacity(enabled ? (shimmer ? 0.9 : 0.3) : 0.15))
+                        .foregroundStyle(Palette.ink.opacity(enabled ? (shimmer ? 0.9 : 0.3) : 0.15))
                     Spacer()
                 }
                 .padding(.leading, knob + 8)
