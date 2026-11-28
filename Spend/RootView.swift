@@ -83,6 +83,7 @@ struct RootView: View {
                 .environment(\.iconStyle, store.settings.iconStyle)
                 .environment(\.squareIcons, store.settings.squareIcons)
                 .fontDesign(Prefs.fontDesign)
+                .modifier(DebugTypeSize())
                 .grayscale(store.settings.monochrome ? 1 : 0)
         }
         .onOpenURL(perform: handle)

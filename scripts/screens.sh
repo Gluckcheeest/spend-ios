@@ -31,6 +31,7 @@ xcrun simctl ui "$UDID" appearance dark || true
 mkdir -p shots
 shot() {
   local name=$1; shift
+  if [ -n "${ONLY:-}" ] && ! echo "$name" | grep -Eq "$ONLY"; then return 0; fi
   xcrun simctl terminate "$UDID" com.gluckcheeest.spend 2>/dev/null || true
   xcrun simctl launch "$UDID" com.gluckcheeest.spend -AppleLanguages "($L)" -AppleLocale "$LOC" "$@" >/dev/null
   sleep "${WAIT:-5}"

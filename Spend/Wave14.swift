@@ -154,7 +154,7 @@ struct HomeCapsule: View {
                 HStack(spacing: 10) {
                     Image(systemName: symbol).font(.subheadline.weight(.semibold)).foregroundStyle(tint)
                     Text(text).font(.subheadline.weight(.semibold)).foregroundStyle(Palette.ink)
-                        .lineLimit(1).minimumScaleFactor(0.8).monospacedDigit().moneyPrivacy(store.hide)
+                        .lineLimit(2).minimumScaleFactor(0.8).multilineTextAlignment(.leading).monospacedDigit().moneyPrivacy(store.hide)
                     Spacer(minLength: 4)
                     Image(systemName: "chevron.right").font(.caption.weight(.semibold)).foregroundStyle(Palette.faint)
                 }

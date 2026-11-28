@@ -7,6 +7,9 @@ on:
       langs:
         description: "all — все 6 языков, main — только ru и en"
         default: main
+      only:
+        description: "Регулярное выражение по именам кадров (пусто — все), например large|79"
+        default: ""
 
 permissions:
   contents: write
@@ -36,6 +39,7 @@ jobs:
       - name: Take screenshots
         env:
           LANGS: ${{ inputs.langs }}
+          ONLY: ${{ inputs.only }}
         run: ./scripts/screens.sh
       - name: Publish to ci-screens branch
         run: |
