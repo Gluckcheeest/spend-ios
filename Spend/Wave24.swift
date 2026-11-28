@@ -20,6 +20,9 @@ struct CapitalInsightsCard: View {
     @Environment(SpendStore.self) private var store
     @AppStorage("capitalRange") private var months = 6
     @State private var showMirror = false
+    @AppStorage("capitalGoal") private var goal = 0.0
+    @State private var askGoal = false
+    @State private var goalDraft: Double?
 
     var body: some View {
         let d = store.data
@@ -78,8 +81,18 @@ struct CapitalInsightsCard: View {
                     .font(.footnote.weight(.semibold)).frame(maxWidth: .infinity, alignment: .leading)
             }
             .buttonStyle(.plain).foregroundStyle(Palette.accent)
+            Button { goalDraft = goal > 0 ? goal : nil; askGoal = true } label: {
+                Label(goal > 0 ? String(localized: "Цель по капиталу: \(Money.short(goal, d.base))") : String(localized: "Поставить цель по капиталу"), systemImage: "flag")
+                    .font(.footnote.weight(.semibold)).frame(maxWidth: .infinity, alignment: .leading)
+            }
+            .buttonStyle(.plain).foregroundStyle(Palette.accent)
         }
         .card()
+        .alert(String(localized: "Цель по капиталу"), isPresented: $askGoal) {
+            TextField(String(localized: "Сумма"), value: $goalDraft, format: .number).keyboardType(.decimalPad)
+            Button(String(localized: "Готово")) { goal = max(0, goalDraft ?? 0) }
+            Button(String(localized: "Отмена"), role: .cancel) {}
+        } message: { Text(String(localized: "Пустое поле убирает цель.")) }
         .sheet(isPresented: $showMirror) { InflationMirror(amount: max(0, now), currency: d.base).presentationDetents([.medium, .large]) }
     }
 }
@@ -299,5 +312,64 @@ struct ScoreHowCard: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .card()
+    }
+}
+
+// MARK: - Фонарик в сканере ценников
+
+import AVFoundation
+
+struct TorchButton: View {
+    @State private var on = false
+
+    var body: some View {
+        if let device = AVCaptureDevice.default(for: .video), device.hasTorch {
+            GlassButton(symbol: on ? "flashlight.on.fill" : "flashlight.off.fill", size: 48) {
+                guard (try? device.lockForConfiguration()) != nil else { return }
+                device.torchMode = on ? .off : .on
+                device.unlockForConfiguration()
+                on.toggle()
+            }
+            .accessibilityLabel(String(localized: "Фонарик"))
+        }
+    }
+}
+
+// MARK: - Поездка ещё раз
+
+extension SpendStore {
+    func planAgain(_ trip: Trip) {
+        let days = max(0, Cal.current.dateComponents([.day], from: trip.start, to: trip.end).day ?? 0)
+        let start = Cal.current.startOfDay(for: Date().addingTimeInterval(30 * 86_400))
+        var copy = trip
+        copy.id = UUID()
+        copy.start = start
+        copy.end = Cal.current.date(byAdding: .day, value: days, to: start) ?? start
+        change { $0.trips.append(copy) }
+        show(String(localized: "Поездка добавлена через месяц — поправьте даты"), symbol: "airplane", tint: 0x60A5FA)
+    }
+}
+
+// MARK: - Долг одной фразой
+
+enum DebtPhrase {
+    struct Result { var person: String; var iOwe: Bool; var amount: Double? }
+
+    private static let mine = ["я должен", "я должна", "я винен", "я винна", "i owe", "debo", "je dois", "datorez", "мен қарыз"]
+    private static let stop: Set<String> = ["я", "мне", "мені", "должен", "должна", "винен", "винна", "i", "owe", "owes", "me", "debo", "debe", "je", "dois", "doit", "datorez", "datorează", "îmi", "мен", "маған", "қарыз", "to", "à", "lui"]
+
+    /// Разбирает «Андрей должен мне 50» или «я должен Маше 300». Возвращает nil, пока в фразе нет ни имени, ни суммы.
+    static func parse(_ text: String) -> Result? {
+        let low = text.lowercased()
+        let words = text.split(whereSeparator: { $0 == " " || $0 == "," }).map(String.init)
+        var amount: Double?
+        var names: [String] = []
+        for w in words {
+            if let v = Double(w.replacingOccurrences(of: ",", with: ".")) { amount = amount ?? v; continue }
+            if stop.contains(w.lowercased()) || w.count < 2 { continue }
+            if w.first?.isLetter == true, Currencies.all.contains(w.uppercased()) == false { names.append(w) }
+        }
+        guard amount != nil || !names.isEmpty else { return nil }
+        return Result(person: names.prefix(2).joined(separator: " "), iOwe: mine.contains { low.contains($0) }, amount: amount)
     }
 }

@@ -211,6 +211,9 @@ struct HubSheet: View {
     @State private var query = ""
     @AppStorage("pinnedPages") private var pinnedRaw = ""
     @AppStorage("hiddenPages") private var hiddenRaw = ""
+    @AppStorage("pinnedTitle") private var pinnedTitle = ""
+    @State private var renamingPinned = false
+    @State private var pinnedDraft = ""
     @FocusState private var searching: Bool
 
     var body: some View {
@@ -304,7 +307,14 @@ struct HubSheet: View {
                 squareTile(.accounts)
             }
             let pinned = pinnedRaw.split(separator: ",").compactMap { HubPage(rawValue: String($0)) }
-            if !pinned.isEmpty { listSection(String(localized: "Закреплённые"), pinned, keepPinned: true) }
+            if !pinned.isEmpty {
+                listSection(pinnedTitle.isEmpty ? String(localized: "Закреплённые") : pinnedTitle, pinned, keepPinned: true)
+                    .alert(String(localized: "Название раздела"), isPresented: $renamingPinned) {
+                        TextField(String(localized: "Закреплённые"), text: $pinnedDraft)
+                        Button(String(localized: "Готово")) { pinnedTitle = pinnedDraft.trimmingCharacters(in: .whitespaces) }
+                        Button(String(localized: "Отмена"), role: .cancel) {}
+                    }
+            }
             listSection(String(localized: "Деньги"), [.transactions, .tags, .shopping, .trips, .debts, .merchants, .wishlist, .currency, .templates].filter { !embedded || $0 != .transactions })
             listSection(String(localized: "Учёт"), [.forecast, .score, .calendar, .assets, .work, .business, .warranties].filter { !embedded || $0 != .forecast })
             listSection(String(localized: "Вместе"), [.family, .yearRecap])
@@ -422,6 +432,13 @@ struct HubSheet: View {
         }
     }
 
+    private func movePinned(_ p: HubPage, by step: Int) {
+        var list = pinnedRaw.split(separator: ",").map(String.init)
+        guard let i = list.firstIndex(of: p.rawValue), list.indices.contains(i + step) else { return }
+        list.swapAt(i, i + step)
+        withAnimation(.snappy) { pinnedRaw = list.joined(separator: ",") }
+    }
+
     private func togglePin(_ p: HubPage) {
         var list = pinnedRaw.split(separator: ",").map(String.init)
         if let i = list.firstIndex(of: p.rawValue) { list.remove(at: i) } else { list.insert(p.rawValue, at: 0) }
@@ -464,6 +481,15 @@ struct HubSheet: View {
                             Button {
                                 withAnimation(.snappy) { hiddenRaw = (hiddenRaw.split(separator: ",").map(String.init) + [p.rawValue]).joined(separator: ",") }
                             } label: { Label(String(localized: "Скрыть раздел"), systemImage: "eye.slash") }
+                        }
+                        if keepPinned {
+                            if i > 0 {
+                                Button { movePinned(p, by: -1) } label: { Label(String(localized: "Выше"), systemImage: "arrow.up") }
+                            }
+                            if i < pages.count - 1 {
+                                Button { movePinned(p, by: 1) } label: { Label(String(localized: "Ниже"), systemImage: "arrow.down") }
+                            }
+                            Button { pinnedDraft = pinnedTitle; renamingPinned = true } label: { Label(String(localized: "Переименовать раздел"), systemImage: "pencil") }
                         }
                     }
                     if i < pages.count - 1 { Divider().padding(.leading, 62).opacity(0.4) }

@@ -816,7 +816,7 @@ struct WorkShift: Codable, Identifiable, Hashable {
 }
 
 enum AssetKind: String, Codable, CaseIterable, Identifiable, Hashable {
-    case deposit, stocks, crypto, property, other
+    case deposit, stocks, crypto, property, vehicle, pension, other
     var id: String { rawValue }
     var title: String {
         switch self {
@@ -824,6 +824,8 @@ enum AssetKind: String, Codable, CaseIterable, Identifiable, Hashable {
         case .stocks: return String(localized: "Акции и фонды")
         case .crypto: return String(localized: "Крипта")
         case .property: return String(localized: "Недвижимость")
+        case .vehicle: return String(localized: "Транспорт")
+        case .pension: return String(localized: "Пенсионные накопления")
         case .other: return String(localized: "Другое")
         }
     }
@@ -833,6 +835,8 @@ enum AssetKind: String, Codable, CaseIterable, Identifiable, Hashable {
         case .stocks: return "chart.line.uptrend.xyaxis"
         case .crypto: return "bitcoinsign.circle.fill"
         case .property: return "house.fill"
+        case .vehicle: return "car.fill"
+        case .pension: return "figure.walk.circle.fill"
         case .other: return "shippingbox.fill"
         }
     }

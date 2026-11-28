@@ -602,9 +602,17 @@ struct MilestoneLine: View {
     @Environment(SpendStore.self) private var store
     let value: Double
     let currency: String
+    @AppStorage("capitalGoal") private var goal = 0.0
 
     var body: some View {
-        if value >= 100 {
+        if goal > value, value >= 0 {
+            VStack(alignment: .leading, spacing: 4) {
+                ProgressView(value: value, total: goal).tint(Palette.accent)
+                Text(String(localized: "До цели \(Money.short(goal, currency)) осталось \(Money.format(goal - value, currency))"))
+                    .font(.caption).foregroundStyle(Palette.muted).monospacedDigit().moneyPrivacy(store.hide)
+            }
+            .padding(.top, 4)
+        } else if value >= 100 {
             let step = pow(10, floor(log10(value))) / 2
             let next = (floor(value / step) + 1) * step
             let prev = next - step

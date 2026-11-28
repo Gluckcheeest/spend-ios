@@ -270,6 +270,14 @@ final class TransferTests: XCTestCase {
         XCTAssertFalse(d.hasImportTwin(amount: 7, source: .bank))
     }
 
+    func testDebtPhrase() {
+        let a = DebtPhrase.parse("Андрей должен мне 50")
+        XCTAssertEqual(a?.person, "Андрей"); XCTAssertEqual(a?.amount, 50); XCTAssertEqual(a?.iOwe, false)
+        let b = DebtPhrase.parse("я должен Маше 300")
+        XCTAssertEqual(b?.person, "Маше"); XCTAssertEqual(b?.iOwe, true)
+        XCTAssertNil(DebtPhrase.parse(""))
+    }
+
     func testSmartQuery() {
         if case .over(let n) = SmartQuery.parse(">50") { XCTAssertEqual(n, 50) } else { XCTFail() }
         if case .under(let n) = SmartQuery.parse("<10,5") { XCTAssertEqual(n, 10.5) } else { XCTFail() }

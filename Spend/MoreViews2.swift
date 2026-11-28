@@ -243,6 +243,11 @@ struct TripsView: View {
                 }
                 ForEach(sorted) { trip in
                     NavigationLink { TripDetailView(tripID: trip.id) } label: { tripCard(trip, d) }.buttonStyle(.plain)
+                        .contextMenu {
+                            if !trip.isActive, trip.end < Date() {
+                                Button { store.planAgain(trip) } label: { Label(String(localized: "Запланировать снова"), systemImage: "arrow.clockwise") }
+                            }
+                        }
                 }
                 Button { adding = true } label: { Label(String(localized: "Новая поездка"), systemImage: "plus") }
                     .buttonStyle(.bordered).tint(Palette.accent).padding(.top, 6)
@@ -625,6 +630,7 @@ struct DebtEditor: View {
     var presetCurrency: String? = nil
     var presetNote: String = ""
     @State private var person = ""
+    @State private var phrase = ""
     @State private var iOwe = false
     @State private var amount: Double?
     @State private var currency = "EUR"
@@ -664,6 +670,15 @@ struct DebtEditor: View {
                         Text(String(localized: "Я должен")).tag(true)
                     }
                     .pickerStyle(.segmented)
+                    if debt == nil {
+                        TextField(String(localized: "Одной фразой: «Андрей должен мне 50»"), text: $phrase)
+                            .onChange(of: phrase) { _, text in
+                                guard let p = DebtPhrase.parse(text) else { return }
+                                iOwe = p.iOwe
+                                if !p.person.isEmpty { person = p.person }
+                                if let a = p.amount { amount = a }
+                            }
+                    }
                     TextField(String(localized: "Кто"), text: $person)
                     HStack {
                         AmountField(placeholder: String(localized: "Сумма"), value: $amount, currency: currency)
@@ -1191,6 +1206,7 @@ struct ShoppingView: View {
             .overlay(alignment: .topTrailing) {
                 GlassButton(symbol: "xmark", size: 48) { scanning = false }.padding(20)
             }
+            .overlay(alignment: .topLeading) { TorchButton().padding(20) }
             .overlay(alignment: .bottom) {
                 Text(String(localized: "В корзине \(items.count) · \(Money.format(total, store.data.base))"))
                     .font(.headline).padding(.horizontal, 20).padding(.vertical, 12)
