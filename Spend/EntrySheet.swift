@@ -100,6 +100,10 @@ struct EntrySheet: View {
                 SuccessBurst(tint: tint).transition(.opacity)
             }
         }
+        .onChange(of: categoryID) { _, new in
+            guard !isEditing, let extra = store.data.category(new)?.defaultTags else { return }
+            for t in extra where !tags.contains(t) { tags.append(t) }
+        }
         .sheet(item: $sheet) { s in
             subSheet(s)
                 .environment(store)

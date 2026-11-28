@@ -558,7 +558,12 @@ struct DebtsView: View {
                 if d.debts.isEmpty {
                     emptyState("person.2.fill", String(localized: "Долги"), String(localized: "Записывайте, кто кому должен: сумма, срок и частичные возвраты. Spend напомнит в срок."))
                 }
-                ForEach(open) { debt in Button { editing = debt } label: { row(debt, d) }.buttonStyle(.plain) }
+                ForEach(open) { debt in
+                    Button { editing = debt } label: { row(debt, d) }.buttonStyle(.plain)
+                        .contextMenu {
+                            Button { store.settleAll(person: debt.person) } label: { Label(String(localized: "Закрыть все долги: \(debt.person)"), systemImage: "checkmark.circle") }
+                        }
+                }
                 if !closed.isEmpty {
                     Button(showClosed ? String(localized: "Скрыть закрытые") : String(localized: "Закрытые · \(closed.count)")) { withAnimation { showClosed.toggle() } }
                         .font(.subheadline.weight(.semibold)).foregroundStyle(Palette.muted).padding(.top, 6)
@@ -593,7 +598,10 @@ struct DebtsView: View {
                 Text(debt.person).font(.subheadline.weight(.semibold)).foregroundStyle(Palette.ink)
                 Text([debt.iOwe ? String(localized: "я должен") : String(localized: "должен мне"),
                       debt.note.isEmpty ? nil : debt.note,
-                      debt.due.map { String(localized: "до \(DayFormat.chip($0))") }].compactMap { $0 }.joined(separator: " · "))
+                      debt.due.map { due in
+                          let late = Cal.current.dateComponents([.day], from: Cal.current.startOfDay(for: due), to: Cal.current.startOfDay(for: Date())).day ?? 0
+                          return late > 0 && !debt.closed ? String(localized: "просрочено: \(late) дн.") : String(localized: "до \(DayFormat.chip(due))")
+                      }].compactMap { $0 }.joined(separator: " · "))
                     .font(.caption).foregroundStyle(debt.due.map { $0 < Date() && !debt.closed } == true ? Palette.coral : Palette.muted).lineLimit(2)
             }
             Spacer()
@@ -1001,6 +1009,8 @@ struct ShoppingView: View {
     @State private var manualName = ""
     @State private var merchant = ""
     @State private var past: [ShopTrip] = ShopTrip.all()
+    /// Товары, добавленные без цены: цену можно вписать прямо в строке.
+    @State private var noPrice: Set<UUID> = []
     @State private var doubtful: CartItem?
 
     private var total: Double { items.reduce(0) { $0 + $1.price * Double($1.qty) } }
@@ -1052,15 +1062,36 @@ struct ShoppingView: View {
                     TextField(String(localized: "Товар"), text: $manualName)
                     AmountField(placeholder: String(localized: "Цена"), value: $manualPrice, currency: d.base).frame(width: 110)
                     Button {
-                        guard let p = manualPrice, p > 0 else { return }
+                        let p = manualPrice ?? 0
+                        guard p > 0 || !manualName.trimmingCharacters(in: .whitespaces).isEmpty else { return }
                         let item = CartItem(name: manualName.isEmpty ? String(localized: "Товар") : manualName, price: p)
                         manualName = ""; manualPrice = nil
+                        if p == 0 { noPrice.insert(item.id) }
                         if let last = PriceBook.last(item.name, in: past), p > last * 5 { doubtful = item }
                         else { withAnimation(.snappy) { items.insert(item, at: 0) } }
                     } label: { Image(systemName: "plus.circle.fill").font(.title2).foregroundStyle(Palette.accent) }
                     .accessibilityLabel(String(localized: "Добавить"))
                 }
                 .card(padding: 14, radius: 20)
+                if manualName.isEmpty {
+                    let counts = Dictionary(grouping: past.flatMap(\.items), by: \.name).mapValues(\.count)
+                    let frequent = counts.filter { $0.value >= 2 && !items.map(\.name).contains($0.key) }.sorted { $0.value > $1.value }.prefix(6).map(\.key)
+                    if !frequent.isEmpty {
+                        ScrollView(.horizontal) {
+                            HStack(spacing: 8) {
+                                ForEach(frequent, id: \.self) { n in
+                                    Button {
+                                        let item = CartItem(name: n, price: PriceBook.last(n, in: past) ?? 0)
+                                        if item.price == 0 { noPrice.insert(item.id) }
+                                        withAnimation(.snappy) { items.insert(item, at: 0) }
+                                    } label: { Chip(title: n, symbol: "plus") }
+                                    .buttonStyle(.plain)
+                                }
+                            }
+                        }
+                        .scrollIndicators(.hidden)
+                    }
+                }
                 if manualPrice == nil, let last = PriceBook.last(manualName, in: past) {
                     Button { manualPrice = last } label: {
                         Label(String(localized: "В прошлый раз — \(Money.format(last, d.base))"), systemImage: "clock.arrow.circlepath")
@@ -1089,7 +1120,11 @@ struct ShoppingView: View {
                                 HStack(spacing: 10) {
                                 Stepper("× \(it.qty)", value: $it.qty, in: 1...99).fixedSize().font(.caption)
                                 if big { Spacer(minLength: 4) }
+                                if noPrice.contains(it.id) {
+                                    AmountField(placeholder: String(localized: "Цена"), value: Binding(get: { it.price == 0 ? nil : it.price }, set: { it.price = $0 ?? 0 }), currency: d.base).frame(width: 96)
+                                } else {
                                 Text(Money.format(it.price * Double(it.qty), d.base)).font(.system(.subheadline, design: .rounded).weight(.semibold)).lineLimit(1).minimumScaleFactor(0.7).frame(minWidth: 70, alignment: .trailing)
+                                }
                                 Button { withAnimation { items.removeAll { $0.id == it.id } } } label: { Image(systemName: "minus.circle.fill").foregroundStyle(Palette.coral) }
                                     .accessibilityLabel(String(localized: "Удалить"))
                                 }
@@ -1097,6 +1132,10 @@ struct ShoppingView: View {
                         }
                     }
                     .card()
+                    if items.contains(where: { $0.price == 0 }) {
+                        Label(String(localized: "Без цены: \(items.filter { $0.price == 0 }.count)"), systemImage: "questionmark.circle")
+                            .font(.caption.weight(.semibold)).foregroundStyle(Palette.amber).padding(.horizontal, 6)
+                    }
                     PrimaryButton(title: String(localized: "Записать покупку · \(Money.format(total, d.base))")) { finish() }
                 } else {
                     Text(String(localized: "Наведите камеру на ценник и нажмите на цену — товар попадёт в корзину. Сумма видна до кассы."))

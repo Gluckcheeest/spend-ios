@@ -78,6 +78,8 @@ struct AnalyticsView: View {
                 if period == .month { cumulativeCard(d) }
                 donutCard(d)
                 AnomalyCards()
+                if let c = selectedCategory { CategoryYearCard(categoryID: c) }
+                HabitFactsCard()
                 insightsGrid(d)
                 extremesCard(d)
                 flowCard(d)

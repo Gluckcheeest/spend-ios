@@ -38,6 +38,7 @@ struct AccountsView: View {
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .card()
+                CapitalInsightsCard()
                 MonthChangeCard()
 
                 ForEach(groups) { g in
@@ -536,6 +537,8 @@ struct CurrencyView: View {
                 Picker(String(localized: "Основная валюта"), selection: Binding(get: { d.base }, set: { v in store.updateSettings { $0.baseCurrency = v } })) {
                     ForEach(Currencies.all, id: \.self) { c in Text("\(Currencies.flag(c)) \(c) · \(Currencies.name(c))").tag(c) }
                 }
+                Text(String(localized: "Смена основной валюты ничего не пересчитывает в записях: каждая операция хранит свою валюту, меняются только итоги."))
+                    .font(.caption).foregroundStyle(Palette.muted)
                 HStack {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(String(localized: "Курсы обновлены"))

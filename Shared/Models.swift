@@ -127,6 +127,8 @@ struct SpendCategory: Codable, Identifiable, Hashable {
     var parentID: String? = nil
     var kind: TxKind = .expense
     var order: Int = 0
+    /// Теги, которые сами добавляются к новым операциям категории.
+    var defaultTags: [String]? = nil
 }
 
 // MARK: - Операция
@@ -352,6 +354,8 @@ struct AbstainTracker: Codable, Identifiable, Hashable {
     var excused: [UUID]? = nil
     /// Сколько сбережённого уже отложено в цель.
     var movedToGoal: Double? = nil
+    /// Сколько хочется сберечь отказом (необязательно).
+    var goal: Double? = nil
 
     static let milestones = [7, 14, 30, 60, 90, 180, 365]
 

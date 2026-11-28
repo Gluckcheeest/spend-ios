@@ -264,6 +264,7 @@ struct ScoreView: View {
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .card()
+                ScoreHowCard()
             }
             .padding(.horizontal, 16).padding(.bottom, 30)
         }

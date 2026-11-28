@@ -144,6 +144,7 @@ struct CategoryEditor: View {
                 }
                 Section(String(localized: "Цвет")) { SwatchRow(hex: $category.colorHex) }
                 Section(String(localized: "Иконка")) { SymbolGrid(symbol: $category.symbol, color: Color(hex: category.colorHex)) }
+                DefaultTagsSection(tags: $category.defaultTags)
                 if !isNew {
                     Section {
                         Menu {
