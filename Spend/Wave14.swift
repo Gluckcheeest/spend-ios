@@ -226,3 +226,274 @@ struct UnconfirmedPaymentCard: View {
         .card()
     }
 }
+
+// MARK: - Волна 17
+
+extension SpendStore {
+    func addWarranty(for t: Txn) {
+        let title = data.title(of: t)
+        guard !data.warranties.contains(where: { $0.name == title && Cal.current.isDate($0.purchased, inSameDayAs: t.date) }) else {
+            show(String(localized: "Гарантия уже добавлена"), symbol: "checkmark.seal")
+            return
+        }
+        change { d in
+            d.warranties.insert(Warranty(name: title, store: t.merchant, purchased: t.date, price: t.amount, currency: t.currency), at: 0)
+        }
+        show(String(localized: "Гарантия на 2 года добавлена"), symbol: "checkmark.seal")
+    }
+}
+
+extension AppData {
+    private func niceStep(_ x: Double) -> Double {
+        guard x > 1 else { return 1 }
+        let p = pow(10, floor(log10(x)))
+        return max(1, (x / p).rounded() * p)
+    }
+
+    /// Один выполнимый шаг и сколько он даст баллу.
+    var scoreBoost: String? {
+        let n = scoreDetail.areas.filter { $0.progress != nil }.count
+        guard n > 0 else { return nil }
+        let months: [DateInterval] = (1...3).map { Period.month.interval(containing: Period.month.shift(Date(), by: -$0)) }
+        let usual = months.reduce(0) { $0 + spent(in: $1) } / 3
+        if usual > 0, max(0, netWorth) / usual < 3 {
+            let delta = niceStep(usual * 0.3)
+            let pts = Int((delta / (3 * usual) / Double(n) * 100).rounded())
+            if pts >= 1 { return String(localized: "+\(pts) к баллу, если отложите ещё \(Money.format(delta, base))") }
+        }
+        let open = goals.filter { $0.target > 0 }
+        if let g = open.filter({ !$0.isReached }).min(by: { ($0.target - $0.saved) < ($1.target - $1.saved) }) {
+            let delta = min(g.target - g.saved, niceStep(g.target * 0.1))
+            let pts = Int((delta / g.target / Double(open.count) / Double(n) * 100).rounded())
+            if pts >= 1 { return String(localized: "+\(pts) к баллу, если пополните «\(g.name)» на \(Money.format(delta, g.currency))") }
+        }
+        return nil
+    }
+}
+
+struct TagProjectCard: View {
+    @Environment(SpendStore.self) private var store
+    let tag: String
+
+    var body: some View {
+        let d = store.data
+        let plan = d.tagPlans[tag] ?? TagPlan()
+        let spent = d.txns.filter { $0.tags.contains(tag) && $0.kind == .expense }.reduce(0) { $0 + d.baseAmount($1) }
+        VStack(alignment: .leading, spacing: 10) {
+            Text(String(localized: "Проект")).font(.subheadline.weight(.semibold))
+                .explained(String(localized: "Дайте тегу бюджет и срок — получится маленький проект: ремонт, свадьба, отпуск. Считаются все расходы с этим тегом."))
+            AmountField(placeholder: String(localized: "Бюджет проекта"),
+                        value: Binding(get: { plan.budget }, set: { v in store.change { $0.tagPlans[tag, default: TagPlan()].budget = v } }),
+                        currency: d.base)
+            Toggle(String(localized: "Срок"), isOn: Binding(get: { plan.deadline != nil }, set: { on in
+                store.change { $0.tagPlans[tag, default: TagPlan()].deadline = on ? (Cal.current.date(byAdding: .month, value: 3, to: Date()) ?? Date()) : nil }
+            }))
+            if let dl = plan.deadline {
+                DatePicker(String(localized: "Закончить до"), selection: Binding(get: { dl }, set: { v in store.change { $0.tagPlans[tag, default: TagPlan()].deadline = v } }),
+                           displayedComponents: .date)
+            }
+            if let b = plan.budget, b > 0 {
+                ProgressView(value: min(spent, b), total: b).tint(spent > b ? Palette.coral : Palette.accent)
+                Text(spent > b ? String(localized: "Потрачено \(Money.format(spent, d.base)) — на \(Money.format(spent - b, d.base)) больше бюджета")
+                     : String(localized: "Потрачено \(Money.format(spent, d.base)), осталось \(Money.format(b - spent, d.base))"))
+                    .font(.caption).foregroundStyle(spent > b ? Palette.coral : Palette.muted).monospacedDigit().moneyPrivacy(store.hide)
+                if let dl = plan.deadline, spent < b {
+                    let days = max(1, Cal.current.dateComponents([.day], from: Cal.current.startOfDay(for: Date()), to: Cal.current.startOfDay(for: dl)).day ?? 1)
+                    Text(String(localized: "Можно в день: \(Money.format((b - spent) / Double(days), d.base))"))
+                        .font(.caption.weight(.semibold)).foregroundStyle(Palette.accent).moneyPrivacy(store.hide)
+                }
+            }
+        }
+        .card()
+    }
+}
+
+struct TrackerExtras: View {
+    @Environment(SpendStore.self) private var store
+    let tracker: AbstainTracker
+
+    private func update(_ f: @escaping (inout AbstainTracker) -> Void) {
+        store.change { d in if let i = d.trackers.firstIndex(where: { $0.id == tracker.id }) { f(&d.trackers[i]) } }
+    }
+
+    var body: some View {
+        let d = store.data
+        let excused = Set(tracker.excused ?? [])
+        let slips = d.trackerMatches(tracker, from: tracker.startDate).filter { !excused.contains($0.id) }.sorted { $0.date > $1.date }
+        let free = tracker.saved() - (tracker.movedToGoal ?? 0)
+        if let s = slips.first {
+            VStack(alignment: .leading, spacing: 10) {
+                Label(String(localized: "Срыв или исключение?"), systemImage: "questionmark.circle")
+                    .font(.caption.weight(.semibold)).foregroundStyle(Palette.amber)
+                Text(String(localized: "После старта есть похожая трата: \(d.title(of: s)) · \(Money.format(s.amount, s.currency)) · \(DayFormat.chip(s.date))"))
+                    .font(.subheadline).foregroundStyle(Palette.ink).moneyPrivacy(store.hide)
+                HStack(spacing: 10) {
+                    Button {
+                        let ids = slips.map(\.id)
+                        withAnimation(.snappy) { update { $0.excused = ($0.excused ?? []) + ids } }
+                    } label: { Text(String(localized: "Исключение")).font(.subheadline.weight(.semibold)).frame(maxWidth: .infinity) }
+                        .buttonStyle(.bordered).tint(Palette.accent)
+                    Button {
+                        let days = tracker.days()
+                        let ids = slips.map(\.id)
+                        withAnimation(.snappy) {
+                            update { $0.bestStreak = max($0.bestStreak, days); $0.startDate = Date(); $0.movedToGoal = nil; $0.excused = ($0.excused ?? []) + ids }
+                        }
+                    } label: { Text(String(localized: "Срыв — начать заново")).font(.subheadline.weight(.semibold)).frame(maxWidth: .infinity) }
+                        .buttonStyle(.bordered).tint(Palette.muted)
+                }
+                Text(String(localized: "Лучшая серия сохранится в любом случае.")).font(.caption).foregroundStyle(Palette.muted)
+            }
+            .card()
+        }
+        if free >= 1, !d.goals.isEmpty {
+            Menu {
+                ForEach(d.goals.filter { !$0.isReached }) { g in
+                    Button {
+                        let amount = (d.convert(free, from: tracker.currency, to: g.currency) * 100).rounded() / 100
+                        store.change { dd in
+                            if let i = dd.goals.firstIndex(where: { $0.id == g.id }) { dd.goals[i].contributions.append(GoalContribution(amount: amount)) }
+                            if let j = dd.trackers.firstIndex(where: { $0.id == tracker.id }) { dd.trackers[j].movedToGoal = (dd.trackers[j].movedToGoal ?? 0) + free }
+                        }
+                        store.show(String(localized: "Отложено в цель"), symbol: "target")
+                    } label: { Label(g.name, systemImage: g.symbol) }
+                }
+            } label: {
+                Label(String(localized: "Отложить сбережённое в цель · \(Money.format(free, tracker.currency))"), systemImage: "target")
+                    .font(.subheadline.weight(.semibold)).frame(maxWidth: .infinity).frame(minHeight: 48)
+                    .background(Capsule().fill(Palette.ink.opacity(0.08)))
+            }
+        }
+    }
+}
+
+struct TrackerCostHint: View {
+    @Environment(SpendStore.self) private var store
+    @Binding var tracker: AbstainTracker
+
+    var body: some View {
+        let d = store.data
+        let from = Cal.current.date(byAdding: .day, value: -90, to: tracker.startDate) ?? tracker.startDate
+        let past = d.trackerMatches(tracker, from: from).filter { $0.date < tracker.startDate }
+        let perDay = past.reduce(0) { $0 + d.convert($1.amount, from: $1.currency, to: tracker.currency) } / 90
+        if perDay >= 0.01, abs(perDay - tracker.dailyCost) > 0.01 {
+            Button {
+                tracker.dailyCost = (perDay * 100).rounded() / 100
+            } label: {
+                Label(String(localized: "По вашим тратам за 90 дней — \(Money.format(perDay, tracker.currency)) в день"), systemImage: "clock.arrow.circlepath")
+                    .font(.subheadline)
+            }
+        }
+    }
+}
+
+struct MonthChangeCard: View {
+    @Environment(SpendStore.self) private var store
+
+    var body: some View {
+        let d = store.data
+        let inc = d.earned(in: d.thisMonth), out = d.spent(in: d.thisMonth)
+        if inc > 0 || out > 0 {
+            VStack(alignment: .leading, spacing: 8) {
+                Text(String(localized: "Что изменило сумму в этом месяце")).font(.subheadline.weight(.semibold))
+                    .explained(String(localized: "Доходы и расходы этого месяца в вашей валюте. Переводы между счетами сумму не меняют. Изменение курса валют здесь не показано."))
+                line(String(localized: "Доходы"), "+" + Money.format(inc, d.base), Palette.income)
+                line(String(localized: "Расходы"), "−" + Money.format(out, d.base), Palette.ink)
+                Divider().opacity(0.3)
+                line(String(localized: "Итог"), (inc - out >= 0 ? "+" : "−") + Money.format(abs(inc - out), d.base), inc - out >= 0 ? Palette.income : Palette.coral)
+            }
+            .card()
+        }
+    }
+
+    private func line(_ title: String, _ value: String, _ color: Color) -> some View {
+        HStack {
+            Text(title).font(.subheadline).foregroundStyle(Palette.muted)
+            Spacer()
+            Text(value).font(.system(.subheadline, design: .rounded).weight(.semibold)).monospacedDigit().foregroundStyle(color).moneyPrivacy(store.hide)
+        }
+    }
+}
+
+struct AnomalyCards: View {
+    @Environment(SpendStore.self) private var store
+    @State private var tick = 0
+
+    var body: some View {
+        let d = store.data
+        ForEach(d.anomalies.prefix(2)) { a in
+            VStack(alignment: .leading, spacing: 10) {
+                HStack(spacing: 10) {
+                    CategoryIcon(symbol: a.symbol, color: Color(hex: a.colorHex), size: 36)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(String(localized: "\(a.name): больше обычного")).font(.subheadline.weight(.semibold))
+                        Text(String(localized: "Сейчас \(Money.format(a.now, d.base)), обычно \(Money.format(a.usual, d.base)) за месяц"))
+                            .font(.caption).foregroundStyle(Palette.muted).monospacedDigit().moneyPrivacy(store.hide)
+                    }
+                }
+                HStack(spacing: 10) {
+                    if d.settings.categoryLimits[a.categoryID] == nil {
+                        Button {
+                            store.updateSettings { $0.categoryLimits[a.categoryID] = a.usual.rounded() }
+                            store.show(String(localized: "Лимит поставлен"), symbol: "chart.pie.fill")
+                        } label: { Text(String(localized: "Поставить лимит \(Money.short(a.usual.rounded(), d.base))")).font(.caption.weight(.bold)) }
+                            .buttonStyle(.bordered).tint(Palette.accent)
+                    }
+                    Button {
+                        AppData.markOnce(a.categoryID)
+                        withAnimation(.snappy) { tick += 1 }
+                    } label: { Text(String(localized: "Это разовое")).font(.caption.weight(.bold)) }
+                        .buttonStyle(.bordered).tint(Palette.muted)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .card()
+        }
+        .id(tick)
+    }
+}
+
+struct LooksSection: View {
+    @Environment(SpendStore.self) private var store
+
+    private struct Look: Identifiable {
+        var id: String
+        var title: String
+        var accent: UInt32
+        var hero: HeroStyle
+    }
+    private var looks: [Look] {
+        [Look(id: "neon", title: String(localized: "Неон"), accent: 0x34D399, hero: .ring),
+         Look(id: "graphite", title: String(localized: "Графит"), accent: 0x94A3B8, hero: .number),
+         Look(id: "sunset", title: String(localized: "Закат"), accent: 0xFB923C, hero: .aura),
+         Look(id: "ocean", title: String(localized: "Океан"), accent: 0x38BDF8, hero: .orbit)]
+    }
+
+    var body: some View {
+        let s = store.settings
+        Section {
+            HStack(spacing: 10) {
+                ForEach(looks) { l in
+                    let on = s.accentHex == l.accent && s.heroStyle == l.hero
+                    Button {
+                        store.updateSettings { $0.accentHex = l.accent; $0.heroStyle = l.hero }
+                    } label: {
+                        VStack(spacing: 6) {
+                            Circle().fill(Color(hex: l.accent)).frame(width: 34, height: 34)
+                                .overlay(Circle().strokeBorder(Palette.ink.opacity(on ? 0.9 : 0), lineWidth: 2).padding(-4))
+                            Text(l.title).font(.caption.weight(on ? .bold : .regular)).foregroundStyle(on ? Palette.ink : Palette.muted)
+                        }
+                        .frame(maxWidth: .infinity).padding(.vertical, 6)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityAddTraits(on ? .isSelected : [])
+                }
+            }
+        } header: {
+            Text(String(localized: "Готовые облики"))
+        } footer: {
+            Text(String(localized: "Облик меняет акцентный цвет и вид главного показателя разом. Ниже всё можно настроить по отдельности."))
+        }
+        .listRowBackground(Palette.card)
+    }
+}

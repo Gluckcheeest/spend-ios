@@ -1041,6 +1041,46 @@
         }
       }
     },
+    "%@: больше обычного": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@: more than usual"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@: más de lo habitual"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ : plus que d'habitude"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@: әдеттегіден көп"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@: mai mult ca de obicei"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@: більше звичайного"
+          }
+        }
+      }
+    },
     "%@: спишется %@. Отменить можно сегодня.": {
       "localizations": {
         "en": {
@@ -2157,6 +2197,86 @@
           "stringUnit": {
             "state": "translated",
             "value": "+%@ з минулого разу"
+          }
+        }
+      }
+    },
+    "+%lld к баллу, если отложите ещё %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "+%lld to your score if you set aside another %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "+%lld a tu puntuación si apartas otros %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "+%lld à votre score si vous mettez encore %@ de côté"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Тағы %@ жинасаңыз, баллға +%lld"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "+%lld la scor dacă mai puneți deoparte %@"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "+%lld до бала, якщо відкладете ще %@"
+          }
+        }
+      }
+    },
+    "+%lld к баллу, если пополните «%@» на %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "+%1$lld to your score if you add %3$@ to “%2$@”"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "+%1$lld a tu puntuación si añades %3$@ a «%2$@»"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "+%1$lld à votre score si vous ajoutez %3$@ à « %2$@ »"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«%2$@» мақсатына %3$@ қоссаңыз, баллға +%1$lld"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "+%1$lld la scor dacă adăugați %3$@ la „%2$@”"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "+%lld до бала, якщо поповните «%@» на %@"
           }
         }
       }
@@ -7001,6 +7121,46 @@
         }
       }
     },
+    "Бюджет проекта": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Project budget"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Presupuesto del proyecto"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Budget du projet"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Жоба бюджеті"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bugetul proiectului"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Бюджет проєкту"
+          }
+        }
+      }
+    },
     "Бюджеты": {
       "localizations": {
         "en": {
@@ -8957,6 +9117,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ветеринар"
+          }
+        }
+      }
+    },
+    "Взять из цели": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Take from a goal"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tomar de un objetivo"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prendre d'un objectif"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Мақсаттан алу"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ia dintr-un obiectiv"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Взяти з цілі"
           }
         }
       }
@@ -12481,6 +12681,86 @@
         }
       }
     },
+    "Гарантия на 2 года добавлена": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "2-year warranty added"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Garantía de 2 años añadida"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Garantie de 2 ans ajoutée"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "2 жылдық кепілдік қосылды"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Garanție de 2 ani adăugată"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Гарантію на 2 роки додано"
+          }
+        }
+      }
+    },
+    "Гарантия уже добавлена": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Warranty already added"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La garantía ya está añadida"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Garantie déjà ajoutée"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Кепілдік қосылған"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Garanția e deja adăugată"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Гарантію вже додано"
+          }
+        }
+      }
+    },
     "Где": {
       "localizations": {
         "en": {
@@ -13121,6 +13401,46 @@
         }
       }
     },
+    "Готовые облики": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ready-made looks"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estilos listos"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Styles prêts"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Дайын көріністер"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stiluri gata făcute"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Готові вигляди"
+          }
+        }
+      }
+    },
     "Градиент фона": {
       "localizations": {
         "en": {
@@ -13157,6 +13477,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "Градієнт фону"
+          }
+        }
+      }
+    },
+    "Графит": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Graphite"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Grafito"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Graphite"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Графит"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Grafit"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Графіт"
           }
         }
       }
@@ -13237,6 +13597,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "Група, наприклад Бізнес"
+          }
+        }
+      }
+    },
+    "Дайте тегу бюджет и срок — получится маленький проект: ремонт, свадьба, отпуск. Считаются все расходы с этим тегом.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Give the tag a budget and a deadline and it becomes a small project: renovation, wedding, vacation. All expenses with this tag count."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dale a la etiqueta un presupuesto y un plazo y será un pequeño proyecto: reforma, boda, vacaciones. Cuentan todos los gastos con esta etiqueta."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Donnez au tag un budget et une échéance : il devient un petit projet — travaux, mariage, vacances. Toutes les dépenses avec ce tag comptent."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Тегке бюджет пен мерзім беріңіз — шағын жоба болады: жөндеу, той, демалыс. Осы тегі бар барлық шығыс есептеледі."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dați etichetei un buget și un termen și devine un mic proiect: renovare, nuntă, vacanță. Se numără toate cheltuielile cu această etichetă."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Дайте тегу бюджет і термін — вийде маленький проєкт: ремонт, весілля, відпустка. Рахуються всі витрати з цим тегом."
           }
         }
       }
@@ -14437,6 +14837,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "Додати гарантію"
+          }
+        }
+      }
+    },
+    "Добавить и применить к прошлым": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add and apply to past ones"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Añadir y aplicar a las anteriores"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajouter et appliquer aux anciennes"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Қосу және өткендерге қолдану"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adaugă și aplică celor anterioare"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Додати й застосувати до минулих"
           }
         }
       }
@@ -16281,6 +16721,46 @@
         }
       }
     },
+    "Доходы и расходы этого месяца в вашей валюте. Переводы между счетами сумму не меняют. Изменение курса валют здесь не показано.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This month's income and expenses in your currency. Transfers between accounts don't change the total. Exchange-rate changes are not shown here."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ingresos y gastos de este mes en tu moneda. Las transferencias entre cuentas no cambian el total. Los cambios del tipo de cambio no se muestran aquí."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Revenus et dépenses du mois dans votre devise. Les virements entre comptes ne changent pas le total. Les variations de change ne sont pas affichées ici."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Осы айдағы кіріс пен шығыс өз валютаңызда. Шоттар арасындағы аударымдар соманы өзгертпейді. Бағам өзгерісі мұнда көрсетілмеген."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Veniturile și cheltuielile lunii în moneda dvs. Transferurile între conturi nu schimbă totalul. Variațiile de curs nu sunt afișate aici."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Доходи й витрати цього місяця у вашій валюті. Перекази між рахунками суму не змінюють. Зміну курсу валют тут не показано."
+          }
+        }
+      }
+    },
     "Доходы на главной": {
       "localizations": {
         "en": {
@@ -17837,6 +18317,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "Захід"
+          }
+        }
+      }
+    },
+    "Закончить до": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Finish by"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Terminar antes del"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Terminer avant le"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Аяқтау мерзімі"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Termină până la"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Завершити до"
           }
         }
       }
@@ -21081,6 +21601,46 @@
         }
       }
     },
+    "Исключение": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Exception"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Excepción"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Exception"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ерекше жағдай"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Excepție"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Виняток"
+          }
+        }
+      }
+    },
     "Исключить": {
       "localizations": {
         "en": {
@@ -21357,6 +21917,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "Історія ціни"
+          }
+        }
+      }
+    },
+    "Итог": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Net"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Total"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Total"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Қорытынды"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Total"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Підсумок"
           }
         }
       }
@@ -25881,6 +26481,46 @@
         }
       }
     },
+    "Лимит поставлен": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Limit set"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Límite fijado"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Limite fixée"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Лимит қойылды"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Limită setată"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ліміт встановлено"
+          }
+        }
+      }
+    },
     "Лимиты больше бюджета на %@": {
       "localizations": {
         "en": {
@@ -26277,6 +26917,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "Найкраща серія"
+          }
+        }
+      }
+    },
+    "Лучшая серия сохранится в любом случае.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your best streak is kept either way."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu mejor racha se conserva en cualquier caso."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Votre meilleure série est conservée dans tous les cas."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ең үздік серия кез келген жағдайда сақталады."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cea mai bună serie se păstrează oricum."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Найкраща серія збережеться в будь-якому разі."
           }
         }
       }
@@ -27157,6 +27837,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "Можна на день"
+          }
+        }
+      }
+    },
+    "Можно в день: %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Per day: %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Por día: %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Par jour : %@"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Күніне: %@"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pe zi: %@"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Можна на день: %@"
           }
         }
       }
@@ -31561,6 +32281,46 @@
         }
       }
     },
+    "Неон": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Neon"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Neón"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Néon"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Неон"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Neon"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Неон"
+          }
+        }
+      }
+    },
     "Нет": {
       "localizations": {
         "en": {
@@ -33241,6 +34001,46 @@
         }
       }
     },
+    "Облик меняет акцентный цвет и вид главного показателя разом. Ниже всё можно настроить по отдельности.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A look changes the accent colour and the main indicator at once. Everything can be tuned separately below."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un estilo cambia el color de acento y el indicador principal a la vez. Abajo se puede ajustar todo por separado."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un style change la couleur d'accent et l'indicateur principal d'un coup. Tout se règle séparément ci-dessous."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Көрініс акцент түсі мен басты көрсеткішті бірден өзгертеді. Төменде бәрін бөлек баптауға болады."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un stil schimbă culoarea de accent și indicatorul principal deodată. Mai jos totul se poate regla separat."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вигляд змінює акцентний колір і головний показник одразу. Нижче все можна налаштувати окремо."
+          }
+        }
+      }
+    },
     "Обновить": {
       "localizations": {
         "en": {
@@ -34157,6 +34957,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "Очікувався %@ — запису про нього немає"
+          }
+        }
+      }
+    },
+    "Океан": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ocean"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Océano"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Océan"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Мұхит"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ocean"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Океан"
           }
         }
       }
@@ -36521,6 +37361,46 @@
         }
       }
     },
+    "Отложено в цель": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Moved to the goal"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apartado al objetivo"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mis dans l'objectif"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Мақсатқа салынды"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pus în obiectiv"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Відкладено в ціль"
+          }
+        }
+      }
+    },
     "Отложено на цели": {
       "localizations": {
         "en": {
@@ -36557,6 +37437,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "Відкладено на цілі"
+          }
+        }
+      }
+    },
+    "Отложить сбережённое в цель · %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Move savings to a goal · %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apartar lo ahorrado a un objetivo · %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mettre l'économie dans un objectif · %@"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Үнемделгенді мақсатқа салу · %@"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pune economia într-un obiectiv · %@"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Відкласти заощаджене в ціль · %@"
           }
         }
       }
@@ -38561,6 +39481,46 @@
         }
       }
     },
+    "По вашим тратам за 90 дней — %@ в день": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "From your spending over 90 days — %@ a day"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Según tus gastos de 90 días: %@ al día"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "D'après vos dépenses sur 90 jours — %@ par jour"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "90 күндік шығысыңыз бойынша — күніне %@"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "După cheltuielile pe 90 de zile — %@ pe zi"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "За вашими витратами за 90 днів — %@ на день"
+          }
+        }
+      }
+    },
     "По времени суток": {
       "localizations": {
         "en": {
@@ -39117,6 +40077,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "Регулярний платіж"
+          }
+        }
+      }
+    },
+    "Под правило попадают уже записанные операции: %lld": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Already recorded transactions matching the rule: %lld"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Operaciones ya registradas que cumplen la regla: %lld"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opérations déjà enregistrées concernées : %lld"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ережеге сай жазылған операциялар: %lld"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Operațiuni deja înregistrate care se potrivesc: %lld"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Під правило потрапляють уже записані операції: %lld"
           }
         }
       }
@@ -41641,6 +42641,46 @@
         }
       }
     },
+    "После старта есть похожая трата: %@ · %@ · %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "There's a similar expense after the start: %@ · %@ · %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hay un gasto parecido tras el inicio: %@ · %@ · %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Une dépense similaire après le début : %@ · %@ · %@"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Басталғаннан кейін ұқсас шығыс бар: %@ · %@ · %@"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "După start există o cheltuială similară: %@ · %@ · %@"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Після старту є схожа витрата: %@ · %@ · %@"
+          }
+        }
+      }
+    },
     "Последние 4 цифры": {
       "localizations": {
         "en": {
@@ -41757,6 +42797,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "Переглянути на прикладі"
+          }
+        }
+      }
+    },
+    "Поставить лимит %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Set a limit of %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fijar un límite de %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fixer une limite de %@"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ лимит қою"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Setează limita %@"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Встановити ліміт %@"
           }
         }
       }
@@ -41997,6 +43077,86 @@
           "stringUnit": {
             "state": "translated",
             "value": "Витрачено %@"
+          }
+        }
+      }
+    },
+    "Потрачено %@ — на %@ больше бюджета": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spent %@ — %@ over budget"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gastado %@: %@ por encima del presupuesto"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dépensé %@ — %@ au-dessus du budget"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ жұмсалды — бюджеттен %@ артық"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cheltuit %@ — cu %@ peste buget"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Витрачено %@ — на %@ більше бюджету"
+          }
+        }
+      }
+    },
+    "Потрачено %@, осталось %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spent %@, %@ left"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gastado %@, quedan %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dépensé %@, reste %@"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ жұмсалды, %@ қалды"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cheltuit %@, rămân %@"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Витрачено %@, залишилось %@"
           }
         }
       }
@@ -42357,6 +43517,86 @@
           "stringUnit": {
             "state": "translated",
             "value": "Правила категорій (%lld)"
+          }
+        }
+      }
+    },
+    "Правило «%@» → %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rule “%@” → %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Regla «%@» → %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Règle « %@ » → %@"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«%@» ережесі → %@"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Regula „%@” → %@"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Правило «%@» → %@"
+          }
+        }
+      }
+    },
+    "Правило «%@»: не записывать": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rule “%@”: don't record"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Regla «%@»: no registrar"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Règle « %@ » : ne pas enregistrer"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«%@» ережесі: жазбау"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Regula „%@”: nu înregistra"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Правило «%@»: не записувати"
           }
         }
       }
@@ -43437,6 +44677,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "Продукти"
+          }
+        }
+      }
+    },
+    "Проект": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Project"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Proyecto"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Projet"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Жоба"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Proiect"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Проєкт"
           }
         }
       }
@@ -47477,6 +48757,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "Сьогодні: %@. За місяць: %@."
+          }
+        }
+      }
+    },
+    "Сейчас %@, обычно %@ за месяц": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Now %@, usually %@ a month"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ahora %@, normalmente %@ al mes"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Actuellement %@, d'habitude %@ par mois"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Қазір %@, әдетте айына %@"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Acum %@, de obicei %@ pe lună"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Зараз %@, зазвичай %@ за місяць"
           }
         }
       }
@@ -51677,6 +52997,86 @@
           "stringUnit": {
             "state": "translated",
             "value": "Термін повернення боргу"
+          }
+        }
+      }
+    },
+    "Срыв или исключение?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A slip or an exception?"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Recaída o excepción?"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rechute ou exception ?"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Бұзу ма, әлде ерекше жағдай ма?"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recădere sau excepție?"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Зрив чи виняток?"
+          }
+        }
+      }
+    },
+    "Срыв — начать заново": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Slip — start over"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recaída: empezar de nuevo"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rechute — recommencer"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Бұзылды — қайта бастау"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recădere — de la capăt"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Зрив — почати заново"
           }
         }
       }
@@ -59201,6 +60601,46 @@
         }
       }
     },
+    "Что изменило сумму в этом месяце": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What changed the total this month"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Qué cambió el total este mes"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce qui a changé le total ce mois-ci"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Осы айда соманы не өзгертті"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce a schimbat totalul luna aceasta"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Що змінило суму цього місяця"
+          }
+        }
+      }
+    },
     "Что купили": {
       "localizations": {
         "en": {
@@ -60117,6 +61557,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "Це підписка"
+          }
+        }
+      }
+    },
+    "Это разовое": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "It's a one-off"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Es puntual"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "C'est ponctuel"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Бұл бір реттік"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "E o singură dată"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Це разове"
           }
         }
       }

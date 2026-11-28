@@ -348,6 +348,10 @@ struct AbstainTracker: Codable, Identifiable, Hashable {
     var bestStreak: Int = 0
     /// Значки, которые пользователь уже видел (чтобы праздновать один раз).
     var celebrated: [Int] = []
+    /// Траты после старта, отмеченные как исключение, а не срыв.
+    var excused: [UUID]? = nil
+    /// Сколько сбережённого уже отложено в цель.
+    var movedToGoal: Double? = nil
 
     static let milestones = [7, 14, 30, 60, 90, 180, 365]
 
@@ -892,6 +896,7 @@ struct AppData: Codable {
     var business = BusinessInfo()
     /// Второй и следующие бизнесы.
     var moreBusinesses: [BusinessInfo] = []
+    var tagPlans: [String: TagPlan] = [:]
 
     init() {}
 
@@ -921,6 +926,7 @@ struct AppData: Codable {
         assets = (try? c.decodeIfPresent([Asset].self, forKey: .assets)) ?? []
         business = (try? c.decodeIfPresent(BusinessInfo.self, forKey: .business)) ?? BusinessInfo()
         moreBusinesses = (try? c.decodeIfPresent([BusinessInfo].self, forKey: .moreBusinesses)) ?? []
+        tagPlans = (try? c.decodeIfPresent([String: TagPlan].self, forKey: .tagPlans)) ?? [:]
     }
 }
 

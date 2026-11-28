@@ -451,6 +451,15 @@ struct TripEditor: View {
                 Section {
                     HStack {
                         AmountField(placeholder: String(localized: "Бюджет (необязательно)"), value: $budget, currency: currency)
+                        if store.data.goals.contains(where: { $0.saved > 0 }) {
+                            Menu {
+                                ForEach(store.data.goals.filter { $0.saved > 0 }) { g in
+                                    Button { budget = (store.data.convert(g.saved, from: g.currency, to: currency) * 100).rounded() / 100 } label: {
+                                        Label(g.name + " · " + Money.format(g.saved, g.currency), systemImage: g.symbol)
+                                    }
+                                }
+                            } label: { Label(String(localized: "Взять из цели"), systemImage: "target").font(.subheadline) }
+                        }
                         Picker("", selection: $currency) {
                             ForEach(Array(Set([d.base, currency, "EUR", "USD", "RON", "GBP"] + d.accounts.map(\.currency))).sorted(), id: \.self) { Text($0).tag($0) }
                         }

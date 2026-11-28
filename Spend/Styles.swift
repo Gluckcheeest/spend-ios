@@ -149,6 +149,7 @@ struct AppearanceView: View {
     var body: some View {
         let s = store.settings
         List {
+            LooksSection()
             Section {
                 ScrollView(.horizontal) {
                     HStack(spacing: 12) {

@@ -243,6 +243,9 @@ private struct TxnMenu: ViewModifier {
             .contextMenu {
                 Button { editing = txn } label: { Label(String(localized: "Изменить"), systemImage: "pencil") }
                 Button { store.duplicate(txn) } label: { Label(String(localized: "Повторить сегодня"), systemImage: "plus.square.on.square") }
+                if txn.kind == .expense {
+                    Button { store.addWarranty(for: txn) } label: { Label(String(localized: "Добавить гарантию"), systemImage: "checkmark.seal") }
+                }
                 Button(role: .destructive) { store.delete(txn) } label: { Label(String(localized: "Удалить"), systemImage: "trash") }
             }
             .sheet(item: $editing) { t in

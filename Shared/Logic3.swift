@@ -132,3 +132,61 @@ extension AppData {
         return nil
     }
 }
+
+/// Тег как маленький проект: бюджет и срок.
+struct TagPlan: Codable, Hashable {
+    var budget: Double? = nil
+    var deadline: Date? = nil
+}
+
+extension AppData {
+    /// Траты, похожие на привычку из трекера: по названию места, заметке или категории.
+    func trackerMatches(_ t: AbstainTracker, from: Date) -> [Txn] {
+        let key = t.name.lowercased().trimmingCharacters(in: .whitespaces)
+        guard key.count >= 3 else { return [] }
+        return txns.filter { x in
+            guard x.kind == .expense, x.date >= from else { return false }
+            if x.merchant.lowercased().contains(key) || x.note.lowercased().contains(key) { return true }
+            let cat = category(x.categoryID)?.name.lowercased() ?? ""
+            return cat.count >= 3 && (cat.contains(key) || key.contains(cat))
+        }
+    }
+
+    /// Категория, где в этом месяце потрачено заметно больше обычного.
+    struct Anomaly: Identifiable, Hashable {
+        var categoryID: String
+        var name: String
+        var symbol: String
+        var colorHex: UInt32
+        var usual: Double
+        var now: Double
+        var id: String { categoryID }
+    }
+
+    static let onceKey = "anomalyOnce"
+    static func anomalyStamp(_ id: String) -> String {
+        let c = Cal.current.dateComponents([.year, .month], from: Date())
+        return "\(id)|\(c.year ?? 0)-\(c.month ?? 0)"
+    }
+    static func markOnce(_ id: String) {
+        let ud = UserDefaults(suiteName: SharedStore.appGroup)
+        ud?.set(Array(Set((ud?.stringArray(forKey: onceKey) ?? []) + [anomalyStamp(id)])), forKey: onceKey)
+    }
+
+    var anomalies: [Anomaly] {
+        let months: [DateInterval] = (1...3).map { Period.month.interval(containing: Period.month.shift(Date(), by: -$0)) }
+        let once = Set(UserDefaults(suiteName: SharedStore.appGroup)?.stringArray(forKey: Self.onceKey) ?? [])
+        let total = spent(in: thisMonth)
+        guard total > 0 else { return [] }
+        var out: [Anomaly] = []
+        for c in categories where c.parentID == nil && c.kind == .expense && !once.contains(Self.anomalyStamp(c.id)) {
+            let past = months.map { limitSpent(c.id, in: $0) }
+            guard past.filter({ $0 > 0 }).count >= 2, let usual = Stats.median(past), usual > 0 else { continue }
+            let now = limitSpent(c.id, in: thisMonth)
+            if now > usual * 1.5 && now >= total * 0.05 {
+                out.append(Anomaly(categoryID: c.id, name: c.name, symbol: c.symbol, colorHex: c.colorHex, usual: usual, now: now))
+            }
+        }
+        return out.sorted { ($0.now - $0.usual) > ($1.now - $1.usual) }
+    }
+}

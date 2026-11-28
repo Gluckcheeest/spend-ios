@@ -11,6 +11,7 @@ struct TransactionDetailView: View {
     @State private var commentText = ""
     @State private var confirmDelete = false
     @State private var pinning = false
+    @State private var showRules = false
 
     var body: some View {
         let d = store.data
@@ -107,7 +108,19 @@ struct TransactionDetailView: View {
                 }
                 .font(.subheadline.weight(.semibold))
 
-                if !t.merchant.isEmpty, t.categoryID != nil {
+                if !t.merchant.isEmpty, let r = d.rule(for: t.merchant) {
+                    Button { showRules = true } label: {
+                        HStack(spacing: 6) {
+                            Image(systemName: "wand.and.stars")
+                            Text(r.ignore ? String(localized: "Правило «\(r.contains)»: не записывать")
+                                 : String(localized: "Правило «\(r.contains)» → \(d.category(r.categoryID)?.name ?? String(localized: "Без категории"))"))
+                                .lineLimit(1)
+                            Image(systemName: "chevron.right").font(.caption2.weight(.bold))
+                        }
+                        .font(.caption.weight(.semibold)).foregroundStyle(Palette.accent)
+                    }
+                    .buttonStyle(.plain)
+                } else if !t.merchant.isEmpty, t.categoryID != nil {
                     Text(String(localized: "Следующие покупки в «\(t.merchant)» получат ту же категорию."))
                         .font(.caption).foregroundStyle(Palette.muted).multilineTextAlignment(.center)
                 }
@@ -120,6 +133,9 @@ struct TransactionDetailView: View {
                 Menu {
                     Button { store.duplicate(t) } label: { Label(String(localized: "Повторить сегодня"), systemImage: "plus.square.on.square") }
                     Button { saveTemplate(t, d) } label: { Label(String(localized: "Сохранить как шаблон"), systemImage: "bookmark") }
+                    if t.kind == .expense {
+                        Button { store.addWarranty(for: t) } label: { Label(String(localized: "Добавить гарантию"), systemImage: "checkmark.seal") }
+                    }
                     Button {
                         var x = t; x.excluded = t.excluded == true ? nil : true
                         store.save(x, isNew: false)
@@ -160,6 +176,7 @@ struct TransactionDetailView: View {
             }
             Button(String(localized: "Отмена"), role: .cancel) {}
         }
+        .sheet(isPresented: $showRules) { NavigationStack { RulesView() }.environment(store).presentationBackground(Palette.bg) }
         .sheet(isPresented: $pinning) {
             MapPinSheet(title: d.title(of: t), initial: t.latitude.flatMap { la in t.longitude.map { CLLocationCoordinate2D(latitude: la, longitude: $0) } }) { c in
                 var x = t; x.latitude = c.latitude; x.longitude = c.longitude

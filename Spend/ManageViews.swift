@@ -37,6 +37,7 @@ struct AccountsView: View {
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .card()
+                MonthChangeCard()
 
                 ForEach(groups) { g in
                     let list = g.list
@@ -449,6 +450,23 @@ struct RulesView: View {
                         Text(String(localized: "Категория")).foregroundStyle(Palette.ink)
                         Spacer()
                         Text(d.category(newCategory)?.name ?? String(localized: "Выбрать")).foregroundStyle(Palette.muted)
+                    }
+                }
+                let probe = newText.trimmingCharacters(in: .whitespaces).lowercased()
+                if probe.count >= 2 {
+                    let hits = d.txns.filter { $0.merchant.lowercased().contains(probe) }.count
+                    Text(String(localized: "Под правило попадают уже записанные операции: \(hits)"))
+                        .font(.caption).foregroundStyle(Palette.muted)
+                    if hits > 0, newCategory != nil {
+                        Button(String(localized: "Добавить и применить к прошлым")) {
+                            let cat = newCategory
+                            store.change { dd in
+                                dd.rules.insert(MerchantRule(contains: probe, categoryID: cat), at: 0)
+                                for i in dd.txns.indices where dd.txns[i].kind == .expense && dd.txns[i].merchant.lowercased().contains(probe) { dd.txns[i].categoryID = cat }
+                            }
+                            newText = ""; newCategory = nil
+                            store.show(String(localized: "Правило добавлено"), symbol: "wand.and.stars")
+                        }
                     }
                 }
                 Button(String(localized: "Добавить правило")) {

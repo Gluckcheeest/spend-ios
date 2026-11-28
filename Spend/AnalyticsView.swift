@@ -77,6 +77,7 @@ struct AnalyticsView: View {
                 chartCard(d)
                 if period == .month { cumulativeCard(d) }
                 donutCard(d)
+                AnomalyCards()
                 insightsGrid(d)
                 extremesCard(d)
                 flowCard(d)

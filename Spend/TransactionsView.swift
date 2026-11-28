@@ -265,14 +265,11 @@ struct TransactionsView: View {
                                     .font(.system(.subheadline, design: .rounded).weight(cal.isDateInToday(day) ? .bold : .medium))
                                     .foregroundStyle(cal.isDateInToday(day) ? Palette.accent : Palette.ink)
                                 Spacer(minLength: 0)
-                                HStack(spacing: -4) {
-                                    ForEach(items.prefix(2)) { t in
-                                        Image(systemName: d.symbol(of: t)).font(.system(size: 7, weight: .bold))
-                                            .foregroundStyle(Color(hex: d.color(of: t)))
-                                            .frame(width: 14, height: 14)
-                                            .background(Circle().fill(Palette.bg))
-                                    }
-                                    if items.count > 2 { Text("+\(items.count - 2)").font(.system(size: 8, weight: .bold)).foregroundStyle(Palette.muted).padding(.leading, 6) }
+                                if sum > 0 {
+                                    Text(Money.short(sum, d.base))
+                                        .font(.system(size: 9, weight: .bold, design: .rounded)).monospacedDigit()
+                                        .foregroundStyle(Palette.ink.opacity(0.85)).lineLimit(1).minimumScaleFactor(0.6)
+                                        .moneyPrivacy(store.hide)
                                 }
                             }
                             .padding(6)

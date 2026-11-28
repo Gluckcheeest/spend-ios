@@ -195,6 +195,7 @@ struct TrackerDetailView: View {
                     tile(String(localized: "Лучшая серия"), String(localized: "\(max(t.bestStreak, days)) дн."), .white)
                     tile(String(localized: "За год будет"), Money.short(t.dailyCost * 365, t.currency), Palette.ink)
                 }
+                TrackerExtras(tracker: t)
 
                 VStack(alignment: .leading, spacing: 14) {
                     Text(String(localized: "Награды")).font(.headline)
@@ -451,6 +452,7 @@ struct TrackerEditor: View {
                 Section {
                     AmountField(placeholder: String(localized: "Сколько уходило в день"), value: $tracker.dailyCost.optional, currency: tracker.currency)
                     CurrencyMenu(code: $tracker.currency)
+                    TrackerCostHint(tracker: $tracker)
                 } footer: {
                     Text(String(localized: "Например, пачка сигарет в день или средний чек доставки, делённый на 7, если заказывали раз в неделю."))
                 }

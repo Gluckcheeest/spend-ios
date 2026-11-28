@@ -102,6 +102,7 @@ struct TagDetailView: View {
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .card()
+                TagProjectCard(tag: tag)
                 VStack(alignment: .leading, spacing: 8) {
                     Text(String(localized: "Цвет тега")).font(.subheadline.weight(.semibold))
                     SwatchRow(hex: Binding(get: { color }, set: { v in store.updateSettings { $0.tagColors[tag] = v } }))

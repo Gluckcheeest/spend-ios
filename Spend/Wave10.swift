@@ -224,6 +224,9 @@ struct ScoreView: View {
                 .frame(width: 230, height: 230)
                 Text(s.title).font(.title2.weight(.bold))
                 Text(s.next).font(.subheadline).foregroundStyle(Palette.muted).multilineTextAlignment(.center)
+                if let boost = store.data.scoreBoost {
+                    Text(boost).font(.subheadline.weight(.semibold)).foregroundStyle(tint).multilineTextAlignment(.center).monospacedDigit()
+                }
                 VStack(spacing: 0) {
                     ForEach(s.areas) { a in
                         NavigationLink(value: a.id == "budget" ? HubPage.budgets : a.id == "reserve" ? HubPage.accounts : HubPage.goals) {
