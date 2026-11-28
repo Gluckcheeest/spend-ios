@@ -59,7 +59,7 @@ struct HomeView: View {
             GeometryReader { g in
                 LinearGradient(stops: [.init(color: Palette.bg, location: 0), .init(color: Palette.bg.opacity(0.92), location: 0.7), .init(color: Palette.bg.opacity(0), location: 1)],
                                startPoint: .top, endPoint: .bottom)
-                    .frame(height: g.safeAreaInsets.top + 14)
+                    .frame(height: g.safeAreaInsets.top + (collapsed && d.settings.compactHero ? 44 : 14))
                     .offset(y: -g.safeAreaInsets.top)
                     .opacity(scrolled ? 1 : 0)
             }
