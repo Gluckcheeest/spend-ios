@@ -592,7 +592,7 @@ struct AppSettings: Codable, Hashable {
     /// Чипы над клавиатурой в нужном порядке.
     var entryChipOrder: [String] = []
     /// Кнопки внизу экрана ввода.
-    var entryBottom: [String] = ["scan", "voice", "templates"]
+    var entryBottom: [String] = ["scan", "voice", "phrase", "templates"]
     /// Главная: 0 — все общие траты, 1 — оплатил я, 2 — моя доля.
     var familyHomeMode = 0
     var tagColors: [String: UInt32] = [:]
@@ -693,7 +693,9 @@ struct AppSettings: Codable, Hashable {
         homeBackground = v(.homeBackground, 0)
         metrics = v(.metrics, ["avgDay", "count", "quiet", "topCat", "savedRate"])
         entryChipOrder = v(.entryChipOrder, [])
-        entryBottom = v(.entryBottom, ["scan", "voice", "templates"])
+        entryBottom = v(.entryBottom, ["scan", "voice", "phrase", "templates"])
+        // Прежний набор по умолчанию: добавляем «Фразой», чтобы её не приходилось искать.
+        if entryBottom == ["scan", "voice", "templates"] { entryBottom = ["scan", "voice", "phrase", "templates"] }
         familyHomeMode = v(.familyHomeMode, 0)
         tagColors = v(.tagColors, [:])
         customBudgets = v(.customBudgets, [])

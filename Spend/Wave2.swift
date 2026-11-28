@@ -229,7 +229,7 @@ struct EntrySettingsView: View {
             .listRowBackground(Palette.card)
             Section {
                 Button(String(localized: "Сбросить по умолчанию")) {
-                    store.updateSettings { st in st.entryChipOrder = []; st.entryHidden = []; st.entryBottom = ["scan", "voice", "templates"]; st.quickAdd = false; st.squareKeys = false }
+                    store.updateSettings { st in st.entryChipOrder = []; st.entryHidden = []; st.entryBottom = ["scan", "voice", "phrase", "templates"]; st.quickAdd = false; st.squareKeys = false }
                     order = EntryChips.all
                 }
             }
