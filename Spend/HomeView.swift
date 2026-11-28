@@ -535,7 +535,7 @@ struct HomeView: View {
         VStack(alignment: .leading, spacing: 8) {
             Label(title, systemImage: symbol)
                 .font(.footnote.weight(.semibold))
-                .lineLimit(1).minimumScaleFactor(0.7)
+                .lineLimit(1).minimumScaleFactor(0.55)
                 .foregroundStyle(tint)
             Text(value)
                 .font(.system(.title3, design: .rounded).weight(.bold))

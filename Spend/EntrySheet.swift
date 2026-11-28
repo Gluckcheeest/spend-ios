@@ -256,6 +256,7 @@ struct EntrySheet: View {
                     Text(left >= 0 ? String(localized: "В бюджете останется \(Money.format(left, d.base))")
                          : String(localized: "Превысит бюджет на \(Money.format(-left, d.base))"))
                         .font(.subheadline.weight(.semibold)).monospacedDigit()
+                        .lineLimit(1).minimumScaleFactor(0.6)
                         .foregroundStyle(left >= 0 ? Palette.muted : Palette.coral)
                         .contentTransition(.numericText())
                 }

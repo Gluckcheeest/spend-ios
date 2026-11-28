@@ -594,7 +594,7 @@ struct DebtsView: View {
                 Text([debt.iOwe ? String(localized: "я должен") : String(localized: "должен мне"),
                       debt.note.isEmpty ? nil : debt.note,
                       debt.due.map { String(localized: "до \(DayFormat.chip($0))") }].compactMap { $0 }.joined(separator: " · "))
-                    .font(.caption).foregroundStyle(debt.due.map { $0 < Date() && !debt.closed } == true ? Palette.coral : Palette.muted).lineLimit(1)
+                    .font(.caption).foregroundStyle(debt.due.map { $0 < Date() && !debt.closed } == true ? Palette.coral : Palette.muted).lineLimit(2)
             }
             Spacer()
             VStack(alignment: .trailing, spacing: 2) {
@@ -992,6 +992,7 @@ struct CartItem: Identifiable, Hashable, Codable {
 
 struct ShoppingView: View {
     @Environment(SpendStore.self) private var store
+    @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.dismiss) private var dismiss
     @State private var items: [CartItem] = []
     @State private var limit: Double?
@@ -1071,7 +1072,10 @@ struct ShoppingView: View {
                 if !items.isEmpty {
                     VStack(spacing: 12) {
                         ForEach($items) { $it in
-                            HStack(spacing: 10) {
+                            // На крупном шрифте название уходит на свою строку: иначе его обрезает, а цена переносится.
+                            let big = typeSize.isAccessibilitySize
+                            let row = big ? AnyLayout(VStackLayout(alignment: .leading, spacing: 6)) : AnyLayout(HStackLayout(spacing: 10))
+                            row {
                                 VStack(alignment: .leading, spacing: 2) {
                                     TextField(String(localized: "Товар"), text: $it.name).font(.subheadline)
                                     if let last = PriceBook.last(it.name, in: past), abs(it.price - last) >= 0.01 {
@@ -1082,10 +1086,13 @@ struct ShoppingView: View {
                                                                 : String(localized: "−\(Money.format(last - it.price, d.base)) с прошлого раза"))
                                     }
                                 }
+                                HStack(spacing: 10) {
                                 Stepper("× \(it.qty)", value: $it.qty, in: 1...99).fixedSize().font(.caption)
-                                Text(Money.format(it.price * Double(it.qty), d.base)).font(.system(.subheadline, design: .rounded).weight(.semibold)).frame(minWidth: 70, alignment: .trailing)
+                                if big { Spacer(minLength: 4) }
+                                Text(Money.format(it.price * Double(it.qty), d.base)).font(.system(.subheadline, design: .rounded).weight(.semibold)).lineLimit(1).minimumScaleFactor(0.7).frame(minWidth: 70, alignment: .trailing)
                                 Button { withAnimation { items.removeAll { $0.id == it.id } } } label: { Image(systemName: "minus.circle.fill").foregroundStyle(Palette.coral) }
                                     .accessibilityLabel(String(localized: "Удалить"))
+                                }
                             }
                         }
                     }

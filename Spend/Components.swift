@@ -340,7 +340,7 @@ struct SwipeToConfirm: View {
                     Spacer()
                     Text(done ? String(localized: "Готово") : title)
                         .font(.system(.headline, design: .rounded))
-                        .lineLimit(1).minimumScaleFactor(0.7)
+                        .lineLimit(1).minimumScaleFactor(0.5)
                         .foregroundStyle(.white.opacity(enabled ? 0.85 : 0.35))
                     Image(systemName: "chevron.right.2")
                         .font(.system(size: 14, weight: .bold))

@@ -199,7 +199,7 @@ struct UnconfirmedPaymentCard: View {
             Label(String(localized: "Прошёл ли платёж?"), systemImage: "questionmark.circle")
                 .font(.caption.weight(.semibold)).foregroundStyle(Palette.amber)
             HStack(alignment: .firstTextBaseline) {
-                Text(payment.name).font(.headline).lineLimit(1)
+                Text(payment.name).font(.headline).lineLimit(2)
                 Spacer()
                 Text(Money.format(payment.amount, payment.currency)).font(.system(.headline, design: .rounded)).monospacedDigit().moneyPrivacy(store.hide)
             }
