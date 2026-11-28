@@ -37,6 +37,8 @@ struct SplitSheet: View {
     let currency: String
     @Binding var shares: [SplitShare]
     @Binding var onlyMine: Bool
+    /// Кто оплатил счёт: nil — я сам.
+    @Binding var payer: String?
     @State private var people: [SplitShare] = []
     @State private var newName = ""
     @State private var equal = true
@@ -57,13 +59,21 @@ struct SplitSheet: View {
                         Label(String(localized: "Введите сумму перед разделением"), systemImage: "exclamationmark.circle").foregroundStyle(Palette.coral)
                     }
                     Toggle(String(localized: "Поровну"), isOn: $equal).onChange(of: equal) { _, _ in rebalance() }
+                    if !people.isEmpty {
+                        Picker(String(localized: "Кто платил"), selection: $payer) {
+                            Text(String(localized: "Я")).tag(String?.none)
+                            ForEach(people.map(\.name).uniqued(), id: \.self) { n in Text(n).tag(String?.some(n)) }
+                        }
+                    }
+                    if payer == nil {
                     Picker(String(localized: "Записать"), selection: $onlyMine) {
                         Text(String(localized: "Весь счёт · \(Money.format(total, currency))")).tag(false)
                         Text(String(localized: "Твоя доля · \(Money.format(mine, currency))")).tag(true)
                     }
                     .pickerStyle(.segmented)
+                    }
                 } footer: {
-                    Text(onlyMine ? String(localized: "В статистику попадёт только ваша доля; баланс счёта уменьшится на весь счёт.") : String(localized: "В статистику попадёт весь счёт."))
+                    Text(payer != nil ? String(localized: "Запишется только ваша доля, без списания со счёта: деньги уйдут, когда вернёте долг.") : onlyMine ? String(localized: "В статистику попадёт только ваша доля; баланс счёта уменьшится на весь счёт.") : String(localized: "В статистику попадёт весь счёт."))
                 }
                 Section {
                     ForEach($people) { $p in
@@ -80,7 +90,7 @@ struct SplitSheet: View {
                             }
                         }
                     }
-                    .onDelete { people.remove(atOffsets: $0); rebalance() }
+                    .onDelete { people.remove(atOffsets: $0); if let p = payer, !people.contains(where: { $0.name == p }) { payer = nil }; rebalance() }
                     HStack {
                         TextField(String(localized: "Имя, например Миша"), text: $newName).onSubmit(add)
                         Button(action: add) { Image(systemName: "plus.circle.fill").font(.title2) }.disabled(newName.trimmingCharacters(in: .whitespaces).isEmpty)
@@ -92,11 +102,19 @@ struct SplitSheet: View {
                         .scrollIndicators(.hidden)
                     }
                 } header: { Text(String(localized: "С кем делите")) } footer: {
-                    Text(String(localized: "Доля каждого запишется в «Долги» как причитающаяся вам."))
+                    Text(payer != nil ? String(localized: "В «Долги» попадёт только ваша доля — тому, кто платил.") : String(localized: "Доля каждого запишется в «Долги» как причитающаяся вам."))
                 }
                 if people.contains(where: { $0.amount > 0 }) {
                     Section(String(localized: "Что получится")) {
-                        ForEach(people.filter { $0.amount > 0 }) { p in
+                        if let payer {
+                            HStack {
+                                Text(String(localized: "Вы будете должны: \(payer)"))
+                                Spacer()
+                                Text(Money.format(mine, currency)).monospacedDigit().foregroundStyle(Palette.coral)
+                            }
+                            .font(.subheadline)
+                        }
+                        ForEach(payer == nil ? people.filter { $0.amount > 0 } : []) { p in
                             HStack {
                                 Text(String(localized: "\(p.name) будет должен вам"))
                                 Spacer()
@@ -117,7 +135,10 @@ struct SplitSheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button(String(localized: "Отмена")) { dismiss() } }
-                ToolbarItem(placement: .confirmationAction) { Button(String(localized: "Готово")) { shares = people; dismiss() }.bold() }
+                ToolbarItem(placement: .confirmationAction) { Button(String(localized: "Готово")) {
+                    if let p = payer, !people.contains(where: { $0.name == p }) { payer = nil }
+                    shares = people; dismiss()
+                }.bold() }
             }
             .onAppear { people = shares }
         }

@@ -33,6 +33,7 @@ struct EntrySheet: View {
     @State private var excluded = false
     @State private var split: [SplitShare] = []
     @State private var splitMine = false
+    @State private var splitPayer: String?
     @State private var keyTick = 0
     @State private var errorTick = 0
     @State private var saved = false
@@ -599,7 +600,7 @@ struct EntrySheet: View {
             DateSheet(date: $date)
                 .presentationDetents([.large])
         case .split:
-            SplitSheet(total: value, currency: currency, shares: $split, onlyMine: $splitMine)
+            SplitSheet(total: value, currency: currency, shares: $split, onlyMine: $splitMine, payer: $splitPayer)
                 .presentationDetents([.large])
         case .debt:
             DebtEditor(debt: nil, presetAmount: value > 0 ? value : nil, presetCurrency: currency, presetNote: note)
@@ -641,6 +642,13 @@ struct EntrySheet: View {
         if !isEditing { t.source = config.source }
         // «Твоя доля»: в статистику идёт только своя часть, остальное — отдельной операцией вне статистики.
         let othersPart = split.filter { $0.amount > 0 }.reduce(0) { $0 + $1.amount }
+        // «Платил не я»: записываем только свою долю и не трогаем счёт — деньги уйдут при возврате долга.
+        let paidByOther = !isEditing && kind == .expense && !split.isEmpty && othersPart > 0 && othersPart < value ? splitPayer : nil
+        let splitMine = self.splitMine && paidByOther == nil
+        if paidByOther != nil {
+            t.amount = value - othersPart
+            t.accountID = nil
+        }
         if splitMine, !split.isEmpty, !isEditing, othersPart > 0, othersPart < value {
             t.amount = value - othersPart
         }
@@ -664,6 +672,10 @@ struct EntrySheet: View {
         if !split.isEmpty, !isEditing {
             let title = t.merchant.isEmpty ? (d.category(cat)?.name ?? "") : t.merchant
             store.change { data in
+                if let p = paidByOther {
+                    data.debts.append(Debt(person: p, iOwe: true, amount: value - othersPart, currency: currency, note: title, date: Date()))
+                    return
+                }
                 for s in split where !s.name.trimmingCharacters(in: .whitespaces).isEmpty && s.amount > 0 {
                     data.debts.append(Debt(person: s.name, iOwe: false, amount: s.amount, currency: currency, note: title, date: Date()))
                 }

@@ -7481,6 +7481,46 @@
         }
       }
     },
+    "В «Долги» попадёт только ваша доля — тому, кто платил.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Only your share goes to Debts — owed to the person who paid."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En Deudas solo entrará tu parte: se la debes a quien pagó."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seule votre part ira dans Dettes — due à la personne qui a payé."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«Қарыздарға» тек сіздің үлесіңіз түседі — төлеген адамға."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "În Datorii ajunge doar partea ta — datorată celui care a plătit."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "У «Борги» потрапить лише ваша частка — тому, хто платив."
+          }
+        }
+      }
+    },
     "В «Командах» добавьте действие «Открыть URL» с этой ссылкой. Для траты в категории добавьте ?category=cafe.": {
       "localizations": {
         "en": {
@@ -12077,6 +12117,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "Учора"
+          }
+        }
+      }
+    },
+    "Вы будете должны: %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You will owe: %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deberás a: %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vous devrez à : %@"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сіз қарыз боласыз: %@"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vei datora: %@"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ви будете винні: %@"
           }
         }
       }
@@ -20761,6 +20841,46 @@
         }
       }
     },
+    "Запишется только ваша доля, без списания со счёта: деньги уйдут, когда вернёте долг.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Only your share is recorded and no account is charged: the money leaves when you repay the debt."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Solo se registra tu parte, sin cargo en la cuenta: el dinero saldrá cuando devuelvas la deuda."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seule votre part est enregistrée, sans débit du compte : l'argent partira quand vous rembourserez la dette."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Тек сіздің үлесіңіз жазылады, шоттан ақша алынбайды: ақша қарызды қайтарғанда кетеді."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se înregistrează doar partea ta, fără debitarea contului: banii pleacă atunci când returnezi datoria."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Запишеться лише ваша частка, без списання з рахунку: гроші підуть, коли повернете борг."
+          }
+        }
+      }
+    },
     "Запишите покупку и срок гарантии — Spend покажет, сколько осталось, и напомнит заранее.": {
       "localizations": {
         "en": {
@@ -26437,6 +26557,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "Хто"
+          }
+        }
+      }
+    },
+    "Кто платил": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Who paid"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quién pagó"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Qui a payé"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Кім төледі"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cine a plătit"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Хто платив"
           }
         }
       }
