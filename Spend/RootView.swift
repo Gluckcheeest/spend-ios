@@ -174,6 +174,7 @@ struct RootView: View {
             NavigationStack { TransactionDetailView(id: id) }
                 .presentationDetents([.medium, .large])
                 .presentationCornerRadius(36)
+                .presentationBackground(Palette.bg)
         case .scan:
             ScanView { result in
                 route = .entry(result)
@@ -182,6 +183,7 @@ struct RootView: View {
             PhraseEntryView(startVoice: r == .voice)
                 .presentationDetents([.medium, .large])
                 .presentationCornerRadius(36)
+                .presentationBackground(Palette.bg)
         }
     }
 
