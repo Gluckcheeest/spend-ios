@@ -15,6 +15,9 @@ final class SpendStore {
         var text: String
         var symbol: String
         var tint: UInt32 = 0x34D399
+        var actionTitle: String?
+        var action: (() -> Void)?
+        static func == (a: Toast, b: Toast) -> Bool { a.id == b.id }
     }
 
     init() {
@@ -62,10 +65,14 @@ final class SpendStore {
         }
     }
 
-    func show(_ text: String, symbol: String = "checkmark.circle.fill", tint: UInt32 = 0x34D399) {
-        withAnimation(.spring(duration: 0.4)) { toast = Toast(text: text, symbol: symbol, tint: tint) }
+    func show(_ text: String, symbol: String = "checkmark.circle.fill", tint: UInt32 = 0x34D399,
+              actionTitle: String? = nil, action: (() -> Void)? = nil) {
+        withAnimation(.spring(duration: 0.4)) {
+            toast = Toast(text: text, symbol: symbol, tint: tint, actionTitle: actionTitle, action: action)
+        }
         let id = toast?.id
-        DispatchQueue.main.asyncAfter(deadline: .now() + 2.2) { [weak self] in
+        // С кнопкой «Вернуть» тост висит дольше, чтобы успеть нажать.
+        DispatchQueue.main.asyncAfter(deadline: .now() + (action == nil ? 2.2 : 5)) { [weak self] in
             guard let self, self.toast?.id == id else { return }
             withAnimation(.easeOut(duration: 0.3)) { self.toast = nil }
         }
@@ -106,7 +113,20 @@ final class SpendStore {
     func delete(_ t: Txn) {
         change { $0.deleteTxn(t.id) }
         if t.shared == true { Task { @MainActor in await FamilySync.shared.remove(t.id) } }
-        show(String(localized: "Удалено"), symbol: "trash.fill", tint: 0xFF6B5E)
+        show(String(localized: "Удалено"), symbol: "trash.fill", tint: 0xFF6B5E, actionTitle: String(localized: "Вернуть")) { [weak self] in
+            self?.restore(t)
+        }
+    }
+
+    /// Возврат только что удалённой операции.
+    func restore(_ t: Txn) {
+        guard !data.txns.contains(where: { $0.id == t.id }) else { return }
+        withAnimation(.snappy(duration: 0.3)) { change { $0.add(t) } }
+        if t.shared == true {
+            let author = data.family.myName, title = data.title(of: t)
+            Task { @MainActor in await FamilySync.shared.push(t, author: author, title: title) }
+        }
+        show(String(localized: "Возвращено"), symbol: "arrow.uturn.backward.circle.fill")
     }
 
     func duplicate(_ t: Txn) {

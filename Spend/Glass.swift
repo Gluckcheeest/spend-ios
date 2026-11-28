@@ -153,3 +153,104 @@ extension AppData {
         return spent(in: budgetSpan) > b
     }
 }
+
+// MARK: - Объяснения
+
+/// Маленькая «i» рядом с показателем: по нажатию объясняет, как он считается.
+struct InfoDot: View {
+    var text: String
+    @State private var shown = false
+
+    var body: some View {
+        Button { shown = true } label: {
+            Image(systemName: "info.circle")
+                .font(.footnote.weight(.semibold))
+                .foregroundStyle(Palette.muted)
+                .frame(width: 30, height: 30)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(String(localized: "Как это считается"))
+        .popover(isPresented: $shown) {
+            Text(text)
+                .font(.subheadline)
+                .foregroundStyle(Palette.ink)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(16)
+                .frame(width: 280, alignment: .leading)
+                .presentationCompactAdaptation(.popover)
+        }
+    }
+}
+
+extension View {
+    /// Подпись с «i» справа, в одну строку.
+    func explained(_ text: String) -> some View {
+        HStack(spacing: 0) { self; InfoDot(text: text) }
+    }
+
+    /// То же, но подпись остаётся по центру: «i» висит сбоку.
+    func explainedCentered(_ text: String?) -> some View {
+        overlay(alignment: .trailing) { if let text { InfoDot(text: text).offset(x: 30) } }
+    }
+
+    /// График один раз «вырастает»: столбцы снизу вверх, линии слева направо.
+    func reveal(_ edge: Edge = .bottom) -> some View { modifier(Reveal(edge: edge)) }
+
+    @ViewBuilder
+    func zoomSource(_ id: some Hashable, in ns: Namespace.ID?) -> some View {
+        if let ns { matchedTransitionSource(id: id, in: ns) } else { self }
+    }
+}
+
+private struct Reveal: ViewModifier {
+    var edge: Edge
+    @State private var shown = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    func body(content: Content) -> some View {
+        content
+            .mask(Rectangle()
+                .scaleEffect(x: edge == .leading ? (shown ? 1 : 0) : 1, y: edge == .bottom ? (shown ? 1 : 0) : 1,
+                             anchor: edge == .leading ? .leading : .bottom)
+                .padding(-8))
+            .onAppear {
+                guard !shown else { return }
+                if reduceMotion { shown = true } else { withAnimation(.spring(duration: 0.7).delay(0.15)) { shown = true } }
+            }
+    }
+}
+
+private struct ZoomNSKey: EnvironmentKey { static let defaultValue: Namespace.ID? = nil }
+extension EnvironmentValues {
+    /// Пространство имён стека: строка операции «раскрывается» в свою карточку.
+    var zoomNS: Namespace.ID? {
+        get { self[ZoomNSKey.self] }
+        set { self[ZoomNSKey.self] = newValue }
+    }
+}
+
+// MARK: - Меню операции
+
+/// Долгое нажатие на операцию в любом списке: изменить, повторить, удалить (с возвратом).
+private struct TxnMenu: ViewModifier {
+    @Environment(SpendStore.self) private var store
+    var txn: Txn
+    @State private var editing: Txn?
+
+    func body(content: Content) -> some View {
+        content
+            .contextMenu {
+                Button { editing = txn } label: { Label(String(localized: "Изменить"), systemImage: "pencil") }
+                Button { store.duplicate(txn) } label: { Label(String(localized: "Повторить сегодня"), systemImage: "plus.square.on.square") }
+                Button(role: .destructive) { store.delete(txn) } label: { Label(String(localized: "Удалить"), systemImage: "trash") }
+            }
+            .sheet(item: $editing) { t in
+                EntrySheet(config: EntryConfig(existing: t)).environment(store)
+            }
+    }
+}
+
+extension View {
+    func txnMenu(_ t: Txn) -> some View { modifier(TxnMenu(txn: t)) }
+}

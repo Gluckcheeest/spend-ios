@@ -148,7 +148,7 @@ struct BudgetsView: View {
         VStack(spacing: 4) {
             Text(value).font(.system(.headline, design: .rounded)).foregroundStyle(tint).lineLimit(1).minimumScaleFactor(0.6)
                 .moneyPrivacy(store.hide)
-            Text(title).font(.caption2).foregroundStyle(Palette.muted)
+            Text(title).font(.caption2).foregroundStyle(Palette.muted).lineLimit(1).minimumScaleFactor(0.7)
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, 12)

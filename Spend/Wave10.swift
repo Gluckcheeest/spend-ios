@@ -339,6 +339,7 @@ struct ForecastView: View {
             .chartXScale(domain: 1...count)
             .chartYAxis(.hidden)
             .frame(height: 180)
+            .reveal(.leading)
             .moneyPrivacy(store.hide)
             .card()
             categories(d, interval: d.thisMonth, prev: { d.previousInterval($0) })
@@ -380,6 +381,7 @@ struct ForecastView: View {
             .chartXAxis { AxisMarks(values: .stride(by: .month)) { _ in AxisValueLabel(format: .dateTime.month(.narrow)) } }
             .chartYAxis(.hidden)
             .frame(height: 170)
+            .reveal()
             .moneyPrivacy(store.hide)
             .card()
             if usual > 0 {

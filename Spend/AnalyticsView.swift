@@ -366,6 +366,7 @@ struct AnalyticsView: View {
                     }
                 }
                 .frame(height: 200)
+                .reveal()
             }
         }
         .card()
@@ -508,6 +509,7 @@ struct AnalyticsView: View {
                 }
             }
             .frame(height: 170)
+            .reveal(.leading)
         }
         .card()
     }
@@ -666,6 +668,7 @@ struct AnalyticsView: View {
             .frame(width: 70, height: 70)
             VStack(alignment: .leading, spacing: 4) {
                 Text(String(localized: "Финансовое здоровье: \(s.title.lowercased())")).font(.headline)
+                    .fixedSize(horizontal: false, vertical: true)
                 Text(s.tip).font(.subheadline).foregroundStyle(Palette.muted)
             }
         }
@@ -749,7 +752,7 @@ struct CategoryTxnsView: View {
                 ForEach(DayGroup.make(list)) { g in
                     VStack(alignment: .leading, spacing: 12) {
                         Text(DayFormat.label(g.day)).font(.subheadline.weight(.semibold))
-                        ForEach(g.items) { t in NavigationLink(value: t.id) { TxnRow(txn: t) }.buttonStyle(.plain) }
+                        ForEach(g.items) { t in NavigationLink(value: t.id) { TxnRow(txn: t) }.buttonStyle(.plain).txnMenu(t) }
                     }
                     .card()
                 }

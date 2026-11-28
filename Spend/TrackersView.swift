@@ -25,6 +25,7 @@ struct TrackersView: View {
                     let total = d.trackers.reduce(0) { $0 + d.convert($1.saved(), from: $1.currency, to: d.base) }
                     VStack(alignment: .leading, spacing: 4) {
                         Text(String(localized: "Сэкономлено без привычек")).font(.subheadline).foregroundStyle(Palette.muted)
+                            .explained(String(localized: "Цена привычки в день, умноженная на число дней без неё. Это деньги, которые остались у вас."))
                         BigAmount(value: total, currency: d.base, size: 38, color: Color(hex: 0x4ADE80)).moneyPrivacy(store.hide)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)

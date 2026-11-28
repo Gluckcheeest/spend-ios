@@ -1,4 +1,5 @@
 import SwiftUI
+import TipKit
 
 /// Все операции: список, плитки или календарь.
 struct TransactionsView: View {
@@ -56,6 +57,7 @@ struct TransactionsView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 header(d, list)
+                if !list.isEmpty { TipView(RowActionsTip()).tipBackground(Palette.card) }
                 switch mode {
                 case .list: listView(d, list)
                 case .grid: gridView(d, list)
@@ -75,7 +77,7 @@ struct TransactionsView: View {
                 ForEach(names, id: \.self) { n in Label(n, systemImage: "magnifyingglass").searchCompletion(n) }
             }
         }
-        .navigationTitle(String(localized: "Транзакции"))
+        .navigationTitle(String(localized: "Операции"))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItemGroup(placement: .topBarTrailing) {
@@ -298,7 +300,7 @@ struct TransactionsView: View {
                 if items.isEmpty {
                     Text(String(localized: "Тихий день — ни одной траты 🌿")).font(.subheadline).foregroundStyle(Palette.muted)
                 }
-                ForEach(items) { t in NavigationLink(value: t.id) { TxnRow(txn: t) }.buttonStyle(.plain) }
+                ForEach(items) { t in NavigationLink(value: t.id) { TxnRow(txn: t) }.buttonStyle(.plain).txnMenu(t) }
             }
             .card()
         } else {

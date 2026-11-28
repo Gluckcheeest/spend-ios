@@ -86,6 +86,7 @@ struct OnboardingView: View {
                     .font(.system(size: 54, weight: .semibold))
                     .foregroundStyle(Color(hex: s.color))
                     .symbolEffect(.bounce, value: page)
+                    .symbolEffect(.breathe, options: .repeat(.continuous))
             }
             Text(s.title)
                 .font(.system(size: 38, weight: .bold, design: .rounded))
@@ -96,12 +97,13 @@ struct OnboardingView: View {
                 .multilineTextAlignment(.center)
                 .padding(.horizontal, 32)
             VStack(spacing: 10) {
-                ForEach(s.chips, id: \.self) { c in
+                ForEach(Array(s.chips.enumerated()), id: \.element) { i, c in
                     Text(c)
                         .font(.system(.subheadline, design: .rounded).weight(.semibold))
                         .padding(.horizontal, 16).padding(.vertical, 10)
                         .background(.ultraThinMaterial, in: Capsule())
                         .overlay(Capsule().strokeBorder(Palette.ink.opacity(0.1)))
+                        .entrance(i + 2)
                 }
             }
             .padding(.top, 6)

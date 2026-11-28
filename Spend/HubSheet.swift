@@ -10,7 +10,7 @@ enum HubPage: String, Hashable, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .transactions: return String(localized: "Транзакции")
+        case .transactions: return String(localized: "Операции")
         case .analytics: return String(localized: "Аналитика")
         case .budgets: return String(localized: "Бюджеты")
         case .recurring: return String(localized: "Платежи")
@@ -180,6 +180,7 @@ enum HubPage: String, Hashable, CaseIterable, Identifiable {
 /// Стек вкладки: те же переходы, что и в «Разделах».
 struct TabStack<Content: View>: View {
     @Environment(SpendStore.self) private var store
+    @Namespace private var zoom
     @ViewBuilder var content: Content
 
     var body: some View {
@@ -190,8 +191,10 @@ struct TabStack<Content: View>: View {
                 }
                 .navigationDestination(for: UUID.self) { id in
                     TransactionDetailView(id: id).environment(store)
+                        .navigationTransition(.zoom(sourceID: id, in: zoom))
                 }
         }
+        .environment(\.zoomNS, zoom)
     }
 }
 
@@ -229,8 +232,10 @@ struct HubSheet: View {
             }
             .navigationDestination(for: UUID.self) { id in
                 TransactionDetailView(id: id).environment(store)
+                    .navigationTransition(.zoom(sourceID: id, in: zoom))
             }
         }
+        .environment(\.zoomNS, zoom)
         .onAppear {
             if let p = initial, path.isEmpty { path.append(p) }
         }
@@ -268,8 +273,14 @@ struct HubSheet: View {
                     HStack(spacing: 12) {
                         roundTile(String(localized: "Бюджеты"), "chart.pie.fill", Color(hex: 0x4ADE80)) { path.append(HubPage.budgets) }
                             .matchedTransitionSource(id: HubPage.budgets, in: zoom)
-                        roundTile(String(localized: "Аналитика"), "chart.bar.fill", Color(hex: 0xFB923C)) { path.append(HubPage.analytics) }
-                            .matchedTransitionSource(id: HubPage.analytics, in: zoom)
+                        if embedded {
+                            // Аналитика уже есть во вкладках — здесь её место занимает прогноз.
+                            roundTile(HubPage.forecast.title, HubPage.forecast.symbol, Color(hex: 0xFB923C)) { path.append(HubPage.forecast) }
+                                .matchedTransitionSource(id: HubPage.forecast, in: zoom)
+                        } else {
+                            roundTile(String(localized: "Аналитика"), "chart.bar.fill", Color(hex: 0xFB923C)) { path.append(HubPage.analytics) }
+                                .matchedTransitionSource(id: HubPage.analytics, in: zoom)
+                        }
                     }
                     HStack(spacing: 12) {
                         roundTile(String(localized: "Скан чека"), "doc.viewfinder", Color(hex: 0x22D3EE)) { onRoute(.scan) }
@@ -290,8 +301,8 @@ struct HubSheet: View {
                 squareTile(.categories)
                 squareTile(.accounts)
             }
-            listSection(String(localized: "Деньги"), [.transactions, .tags, .shopping, .trips, .debts, .merchants, .wishlist, .currency, .templates])
-            listSection(String(localized: "Учёт"), [.forecast, .score, .calendar, .assets, .work, .business, .warranties])
+            listSection(String(localized: "Деньги"), [.transactions, .tags, .shopping, .trips, .debts, .merchants, .wishlist, .currency, .templates].filter { !embedded || $0 != .transactions })
+            listSection(String(localized: "Учёт"), [.forecast, .score, .calendar, .assets, .work, .business, .warranties].filter { !embedded || $0 != .forecast })
             listSection(String(localized: "Вместе"), [.family, .yearRecap])
             listSection(String(localized: "Автоматизация"), [.autoImport, .bankImport, .siri, .rules])
             listSection(String(localized: "Ещё"), [.history, .settings, .help])
@@ -431,7 +442,7 @@ struct HubSheet: View {
                 Text(String(localized: "Операции · \(found.count)")).font(.footnote.weight(.semibold)).foregroundStyle(Palette.muted).padding(.top, 6)
                 VStack(spacing: 12) {
                     ForEach(Array(found)) { t in
-                        NavigationLink(value: t.id) { TxnRow(txn: t, showDate: true) }.buttonStyle(.plain)
+                        NavigationLink(value: t.id) { TxnRow(txn: t, showDate: true) }.buttonStyle(.plain).txnMenu(t)
                     }
                 }
                 .card()

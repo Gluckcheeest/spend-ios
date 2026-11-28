@@ -8,9 +8,9 @@ struct HideAmountsTip: Tip {
     var image: Image? { Image(systemName: "eye.slash.fill") }
 }
 
-struct QuickWaysTip: Tip {
-    var title: Text { Text(String(localized: "Ещё способы записи")) }
-    var message: Text? { Text(String(localized: "Удерживайте «+»: доход, перевод, скан чека или голос.")) }
+struct RowActionsTip: Tip {
+    var title: Text { Text(String(localized: "Быстрые действия")) }
+    var message: Text? { Text(String(localized: "Удерживайте операцию: изменить, повторить сегодня или удалить. Удалённое можно сразу вернуть.")) }
     var image: Image? { Image(systemName: "hand.tap.fill") }
 }
 

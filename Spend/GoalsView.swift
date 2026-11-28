@@ -25,6 +25,7 @@ struct GoalsView: View {
                 } else {
                     VStack(alignment: .leading, spacing: 4) {
                         Text(String(localized: "Отложено на цели")).font(.subheadline).foregroundStyle(Palette.muted)
+                            .explained(String(localized: "Сколько уже отложено на все цели вместе, в основной валюте. Под каждой целью — сколько откладывать в месяц, чтобы успеть к сроку."))
                         BigAmount(value: total, currency: d.base, size: 38).moneyPrivacy(store.hide)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)

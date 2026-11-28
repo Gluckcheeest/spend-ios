@@ -24,6 +24,7 @@ struct RecurringView: View {
             VStack(alignment: .leading, spacing: 16) {
                 VStack(alignment: .leading, spacing: 6) {
                     Text(String(localized: "Регулярные траты")).font(.subheadline).foregroundStyle(Palette.muted)
+                        .explained(String(localized: "Все повторяющиеся платежи приведены к одному месяцу, чтобы их можно было сравнить с доходом. Значок молнии — платёж запишется сам в день списания."))
                     HStack(alignment: .firstTextBaseline, spacing: 6) {
                         Text(Money.format(monthly, d.base)).font(.system(size: 38, weight: .bold, design: .rounded)).moneyPrivacy(store.hide)
                         Text(String(localized: "/ мес")).foregroundStyle(Palette.muted)

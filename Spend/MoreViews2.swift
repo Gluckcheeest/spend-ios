@@ -203,7 +203,7 @@ struct MerchantDetailView: View {
                 ForEach(DayGroup.make(list)) { g in
                     VStack(alignment: .leading, spacing: 12) {
                         Text(DayFormat.label(g.day)).font(.subheadline.weight(.semibold))
-                        ForEach(g.items) { t in NavigationLink(value: t.id) { TxnRow(txn: t) }.buttonStyle(.plain) }
+                        ForEach(g.items) { t in NavigationLink(value: t.id) { TxnRow(txn: t) }.buttonStyle(.plain).txnMenu(t) }
                     }
                     .card()
                 }
@@ -388,7 +388,7 @@ struct TripDetailView: View {
                     ForEach(DayGroup.make(list)) { g in
                         VStack(alignment: .leading, spacing: 12) {
                             Text(DayFormat.label(g.day)).font(.subheadline.weight(.semibold))
-                            ForEach(g.items) { t in NavigationLink(value: t.id) { TxnRow(txn: t) }.buttonStyle(.plain) }
+                            ForEach(g.items) { t in NavigationLink(value: t.id) { TxnRow(txn: t) }.buttonStyle(.plain).txnMenu(t) }
                         }
                         .card()
                     }

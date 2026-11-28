@@ -20,7 +20,7 @@ extension View {
 
     /// Скрывает суммы размытием (долгое нажатие на главной).
     func moneyPrivacy(_ hidden: Bool) -> some View {
-        self.blur(radius: hidden ? 9 : 0).animation(.easeInOut(duration: 0.25), value: hidden)
+        self.contentTransition(.numericText()).blur(radius: hidden ? 9 : 0).animation(.easeInOut(duration: 0.25), value: hidden)
     }
 }
 
@@ -56,7 +56,8 @@ struct CategoryIcon: View {
                 Image(systemName: symbol).font(.system(size: size * 0.44, weight: .bold)).foregroundStyle(.white)
             default:
                 shape.fill(color.opacity(0.16))
-                Image(systemName: symbol).font(.system(size: size * 0.42, weight: .semibold)).foregroundStyle(color)
+                Image(systemName: symbol).font(.system(size: size * 0.42, weight: .semibold))
+                    .symbolRenderingMode(.hierarchical).foregroundStyle(color)
             }
         }
         .frame(width: size, height: size)
@@ -78,7 +79,22 @@ struct GlassButton: View {
     var symbol: String
     var size: CGFloat = 44
     var tint: Color = Palette.ink
+    /// Что услышит VoiceOver; для типовых значков подставляется само.
+    var label: String? = nil
     var action: () -> Void
+
+    private var spoken: String {
+        if let label { return label }
+        switch symbol {
+        case "xmark": return String(localized: "Закрыть")
+        case "plus": return String(localized: "Добавить")
+        case "chevron.left": return String(localized: "Назад")
+        case "gearshape.fill": return String(localized: "Настройки")
+        case "eye", "eye.fill", "eye.slash", "eye.slash.fill": return String(localized: "Скрыть суммы")
+        case "ellipsis": return String(localized: "Ещё")
+        default: return symbol
+        }
+    }
 
     var body: some View {
         Button(action: action) {
@@ -90,6 +106,7 @@ struct GlassButton: View {
                 .glass(Circle())
         }
         .buttonStyle(PressStyle())
+        .accessibilityLabel(spoken)
     }
 }
 
@@ -259,6 +276,7 @@ struct TxnRow: View {
     @Environment(SpendStore.self) private var store
     var txn: Txn
     var showDate = false
+    @Environment(\.zoomNS) private var zoomNS
 
     var body: some View {
         let d = store.data
@@ -283,6 +301,8 @@ struct TxnRow: View {
             }
         }
         .contentShape(Rectangle())
+        .zoomSource(txn.id, in: zoomNS)
+        .accessibilityElement(children: .combine)
     }
 
     private func subtitle(_ d: AppData) -> String {
@@ -372,6 +392,12 @@ struct ToastView: View {
         HStack(spacing: 10) {
             Image(systemName: toast.symbol).foregroundStyle(Color(hex: toast.tint)).bounceOnAppear()
             Text(toast.text).font(.system(.subheadline, design: .rounded).weight(.semibold))
+            if let title = toast.actionTitle, let action = toast.action {
+                Button(title, action: action)
+                    .font(.system(.subheadline, design: .rounded).weight(.bold))
+                    .foregroundStyle(Palette.accent)
+                    .padding(.leading, 6)
+            }
         }
         .padding(.horizontal, 18)
         .padding(.vertical, 12)

@@ -559,6 +559,7 @@ struct AssetEditor: View {
                         }
                         .chartYAxis(.hidden)
                         .frame(height: 140)
+                        .reveal(.leading)
                         ForEach(h.reversed(), id: \.date) { p in
                             LabeledContent(DayFormat.chip(p.date), value: Money.format(p.value, a.currency))
                         }

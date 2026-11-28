@@ -4801,6 +4801,46 @@
         }
       }
     },
+    "Балл от 0 до 100 показывает, насколько устойчивы ваши финансы. Нажмите на карточку — увидите, из чего он складывается и что его поднимет.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A score from 0 to 100 shows how stable your finances are. Tap the card to see what it is made of and what would raise it."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Una puntuación de 0 a 100 muestra lo estables que son tus finanzas. Toca la tarjeta para ver de qué se compone y qué la subiría."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un score de 0 à 100 indique la solidité de vos finances. Touchez la carte pour voir sa composition et ce qui le ferait monter."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "0-ден 100-ге дейінгі балл қаржыңыздың қаншалықты тұрақты екенін көрсетеді. Картаны түртіңіз — неден құралатынын және оны не көтеретінін көресіз."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un scor de la 0 la 100 arată cât de stabile sunt finanțele tale. Atinge cardul ca să vezi din ce este format și ce l-ar crește."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Бал від 0 до 100 показує, наскільки стійкі ваші фінанси. Торкніться картки — побачите, з чого він складається і що його підніме."
+          }
+        }
+      }
+    },
     "Банк мог списать комиссию или дать свой курс — укажите точную сумму зачисления.": {
       "localizations": {
         "en": {
@@ -6357,6 +6397,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "Швидке додавання записує кнопкою, без свайпу."
+          }
+        }
+      }
+    },
+    "Быстрые действия": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quick actions"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Acciones rápidas"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Actions rapides"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Жылдам әрекеттер"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Acțiuni rapide"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Швидкі дії"
           }
         }
       }
@@ -8321,6 +8401,46 @@
         }
       }
     },
+    "Вернуть": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Undo"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deshacer"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Annuler"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Қайтару"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anulează"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Повернути"
+          }
+        }
+      }
+    },
     "Вернуть в хотелки": {
       "localizations": {
         "en": {
@@ -9121,6 +9241,46 @@
         }
       }
     },
+    "Возвращено": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restored"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restaurado"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restauré"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Қайтарылды"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restaurat"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Повернуто"
+          }
+        }
+      }
+    },
     "Возобновить": {
       "localizations": {
         "en": {
@@ -9841,6 +10001,46 @@
         }
       }
     },
+    "Все повторяющиеся платежи приведены к одному месяцу, чтобы их можно было сравнить с доходом. Значок молнии — платёж запишется сам в день списания.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All recurring payments are converted to one month so you can compare them with your income. The bolt icon means the payment is recorded automatically on its due date."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Todos los pagos recurrentes se convierten a un mes para compararlos con tus ingresos. El icono del rayo indica que el pago se registra solo el día del cargo."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tous les paiements récurrents sont ramenés à un mois pour les comparer à vos revenus. L’icône éclair signifie que le paiement s’enregistre tout seul le jour du prélèvement."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Барлық қайталанатын төлемдер табыспен салыстыру үшін бір айға келтірілген. Найзағай белгісі — төлем есептен шығарылған күні өзі жазылады."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toate plățile recurente sunt aduse la o lună, ca să le poți compara cu venitul. Pictograma fulger înseamnă că plata se înregistrează singură în ziua debitării."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Усі регулярні платежі приведено до одного місяця, щоб порівняти їх із доходом. Значок блискавки — платіж запишеться сам у день списання."
+          }
+        }
+      }
+    },
     "Все подкатегории": {
       "localizations": {
         "en": {
@@ -9877,6 +10077,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "Усі підкатегорії"
+          }
+        }
+      }
+    },
+    "Все подписки и регулярные платежи, приведённые к сумме за месяц, и ближайшее списание.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All subscriptions and recurring payments as a monthly total, plus the next charge."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Todas las suscripciones y pagos recurrentes como total mensual, y el próximo cargo."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tous les abonnements et paiements récurrents en total mensuel, et le prochain prélèvement."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Барлық жазылымдар мен тұрақты төлемдердің айлық сомасы және ең жақын төлем."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toate abonamentele și plățile recurente ca total lunar și următoarea debitare."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Усі підписки й регулярні платежі сумою за місяць і найближче списання."
           }
         }
       }
@@ -21597,6 +21837,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "Як приховати суми?"
+          }
+        }
+      }
+    },
+    "Как это считается": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "How this is calculated"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cómo se calcula"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mode de calcul"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Бұл қалай есептеледі"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cum se calculează"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Як це рахується"
           }
         }
       }
@@ -47281,6 +47561,46 @@
         }
       }
     },
+    "Сколько уже отложено на все цели вместе, в основной валюте. Под каждой целью — сколько откладывать в месяц, чтобы успеть к сроку.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "How much is already saved across all goals, in your main currency. Under each goal: how much to set aside per month to make the deadline."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cuánto llevas ahorrado entre todas las metas, en tu moneda principal. Bajo cada meta: cuánto apartar al mes para llegar a tiempo."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Montant déjà épargné pour tous les objectifs, dans votre devise principale. Sous chaque objectif : combien mettre de côté par mois pour tenir le délai."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Барлық мақсаттарға жиналған сома, негізгі валютада. Әр мақсаттың астында — мерзімге үлгеру үшін айына қанша жинау керек."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cât ai pus deoparte pentru toate obiectivele, în moneda principală. Sub fiecare obiectiv: cât să economisești lunar ca să ajungi la termen."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Скільки вже відкладено на всі цілі разом, в основній валюті. Під кожною ціллю — скільки відкладати на місяць, щоб встигнути до терміну."
+          }
+        }
+      }
+    },
     "Сколько уходило в день": {
       "localizations": {
         "en": {
@@ -54881,6 +55201,46 @@
         }
       }
     },
+    "Удерживайте операцию: изменить, повторить сегодня или удалить. Удалённое можно сразу вернуть.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Touch and hold a transaction to edit it, repeat it today or delete it. A deleted one can be restored right away."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mantén pulsado un movimiento para editarlo, repetirlo hoy o eliminarlo. Lo eliminado se puede recuperar al momento."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Maintenez une opération pour la modifier, la répéter aujourd’hui ou la supprimer. Une suppression peut être annulée aussitôt."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Операцияны басып тұрыңыз: өзгерту, бүгін қайталау немесе жою. Жойылғанды бірден қайтаруға болады."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ține apăsat pe o tranzacție ca s-o modifici, s-o repeți azi sau s-o ștergi. Ce ai șters poate fi restaurat imediat."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Утримуйте операцію: змінити, повторити сьогодні або видалити. Видалене можна одразу повернути."
+          }
+        }
+      }
+    },
     "Уже вернули %@ из %@.": {
       "localizations": {
         "en": {
@@ -56841,6 +57201,46 @@
         }
       }
     },
+    "Цена привычки в день, умноженная на число дней без неё. Это деньги, которые остались у вас.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The daily cost of the habit multiplied by the days without it. This is money that stayed with you."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El coste diario del hábito multiplicado por los días sin él. Es dinero que se quedó contigo."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le coût quotidien de l’habitude multiplié par le nombre de jours sans elle. C’est de l’argent resté chez vous."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Әдеттің күндік құны онсыз өткен күндер санына көбейтілген. Бұл — өзіңізде қалған ақша."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Costul zilnic al obiceiului înmulțit cu zilele fără el. Sunt bani care au rămas la tine."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ціна звички на день, помножена на кількість днів без неї. Це гроші, що залишилися у вас."
+          }
+        }
+      }
+    },
     "Циферблат": {
       "localizations": {
         "en": {
@@ -57077,6 +57477,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "Чипи над клавіатурою"
+          }
+        }
+      }
+    },
+    "Число в кольце — бюджет на период минус расходы с его начала. Переводы между своими счетами не считаются. Без бюджета здесь траты за месяц.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The number in the ring is your budget for the period minus spending since it started. Transfers between your own accounts are not counted. Without a budget it shows this month’s spending."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El número del anillo es tu presupuesto del periodo menos lo gastado desde su inicio. Las transferencias entre tus cuentas no cuentan. Sin presupuesto, muestra el gasto del mes."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le nombre dans l’anneau est votre budget de la période moins les dépenses depuis son début. Les virements entre vos comptes ne comptent pas. Sans budget, il affiche les dépenses du mois."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сақинадағы сан — кезең бюджетінен оның басынан бергі шығындарды алып тастағандағы қалдық. Өз шоттарыңыз арасындағы аударымдар есептелмейді. Бюджет болмаса, мұнда айдағы шығындар көрсетіледі."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Numărul din inel este bugetul perioadei minus cheltuielile de la începutul ei. Transferurile între conturile tale nu se iau în calcul. Fără buget, aici apar cheltuielile lunii."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Число в кільці — бюджет на період мінус витрати з його початку. Перекази між своїми рахунками не враховуються. Без бюджету тут витрати за місяць."
           }
         }
       }

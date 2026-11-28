@@ -6,6 +6,7 @@ struct HomeView: View {
     @Environment(\.colorScheme) private var colorScheme
     @Binding var route: Route?
     @State private var collapsed = false
+    @State private var scrolled = false
     @State private var hideTrigger = false
     @State private var overview = false
 
@@ -47,6 +48,22 @@ struct HomeView: View {
             geo.contentOffset.y + geo.contentInsets.top > 300
         } action: { _, new in
             withAnimation(.spring(duration: 0.35)) { collapsed = new }
+        }
+        .onScrollGeometryChange(for: Bool.self) { geo in
+            geo.contentOffset.y + geo.contentInsets.top > 12
+        } action: { _, new in
+            withAnimation(.easeOut(duration: 0.2)) { scrolled = new }
+        }
+        // Контент не просвечивает под часами и островом.
+        .overlay(alignment: .top) {
+            GeometryReader { g in
+                LinearGradient(stops: [.init(color: Palette.bg, location: 0), .init(color: Palette.bg.opacity(0.92), location: 0.7), .init(color: Palette.bg.opacity(0), location: 1)],
+                               startPoint: .top, endPoint: .bottom)
+                    .frame(height: g.safeAreaInsets.top + 14)
+                    .offset(y: -g.safeAreaInsets.top)
+                    .opacity(scrolled ? 1 : 0)
+            }
+            .allowsHitTesting(false)
         }
         .overlay(alignment: .top) {
             if collapsed && d.settings.compactHero { stickyBar(d).transition(.move(edge: .top).combined(with: .opacity)) }
@@ -406,6 +423,7 @@ struct HomeView: View {
                     VStack(spacing: 4) {
                         Text(showBalance ? String(localized: "доступный баланс") : budget == nil ? String(localized: "Потрачено за \(monthName)") : over ? String(localized: "Перерасход") : String(localized: "Осталось"))
                             .font(.subheadline.weight(.medium)).foregroundStyle(Palette.muted)
+                            .explainedCentered(showBalance ? nil : String(localized: "Число в кольце — бюджет на период минус расходы с его начала. Переводы между своими счетами не считаются. Без бюджета здесь траты за месяц."))
                         BigAmount(value: showBalance ? balance : budget == nil ? spent : abs(left), currency: d.base, size: 40, color: !showBalance && over ? Palette.coral : Palette.ink)
                             .moneyPrivacy(store.hide)
                             .padding(.horizontal, 30)
@@ -572,6 +590,7 @@ struct HomeView: View {
                 }
             }
             .frame(height: 110)
+            .reveal()
             .moneyPrivacy(store.hide)
         }
         .card()
@@ -585,6 +604,8 @@ struct HomeView: View {
         let tint = s.value >= 60 ? Palette.accent : s.value >= 40 ? Palette.amber : Palette.coral
         return VStack(alignment: .leading, spacing: 10) {
             Label(String(localized: "Ваш балл"), systemImage: "heart.fill").font(.footnote.weight(.semibold)).foregroundStyle(Palette.coral)
+                .explained(String(localized: "Балл от 0 до 100 показывает, насколько устойчивы ваши финансы. Нажмите на карточку — увидите, из чего он складывается и что его поднимет."))
+                .frame(height: 16)
             HStack(spacing: 10) {
                 ZStack {
                     DotRing(progress: Double(s.value) / 100, tint: tint, count: 20)
@@ -605,11 +626,13 @@ struct HomeView: View {
         let next = d.upcomingPayments(until: Cal.current.date(byAdding: .day, value: 30, to: Date()) ?? Date())
         return VStack(alignment: .leading, spacing: 10) {
             Label(String(localized: "Платежи"), systemImage: "arrow.triangle.2.circlepath").font(.footnote.weight(.semibold)).foregroundStyle(Palette.violet)
+                .explained(String(localized: "Все подписки и регулярные платежи, приведённые к сумме за месяц, и ближайшее списание."))
+                .frame(height: 16)
             if let first = next.first {
                 Text(Money.short(d.subscriptionsMonthly, d.base) + String(localized: "/мес"))
                     .font(.system(size: 26, weight: .bold, design: .rounded)).lineLimit(1).minimumScaleFactor(0.6)
                     .moneyPrivacy(store.hide)
-                Text(String(localized: "Ближайший: \(first.name)")).font(.subheadline.weight(.semibold)).lineLimit(1)
+                Text(String(localized: "Ближайший: \(first.name)")).font(.subheadline.weight(.semibold)).lineLimit(2).minimumScaleFactor(0.85)
                 Text(DayFormat.chip(first.nextDate) + " · " + Money.format(first.amount, first.currency))
                     .font(.caption).foregroundStyle(Palette.muted).moneyPrivacy(store.hide)
             } else {
@@ -658,6 +681,8 @@ struct HomeView: View {
                     }
                     .buttonStyle(PressStyle())
                     .foregroundStyle(Palette.ink)
+                    .txnMenu(t)
+                    .transition(.asymmetric(insertion: .move(edge: .top).combined(with: .opacity), removal: .opacity))
                 }
             }
         }
@@ -770,8 +795,7 @@ struct HomeView: View {
         }
         .padding(.horizontal, 14)
         .frame(height: 58)
-        .background(.ultraThinMaterial, in: Capsule())
-        .overlay(Capsule().strokeBorder(Palette.ink.opacity(0.1)))
+        .glass(Capsule())
         .padding(.horizontal, 16)
         .onTapGesture { route = .hub(.analytics) }
     }
