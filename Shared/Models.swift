@@ -299,6 +299,8 @@ struct RecurringPayment: Codable, Identifiable, Hashable {
     var paidCount: Int? = nil
     /// Пробный период подписки: до какого дня бесплатно.
     var trialEnds: Date? = nil
+    /// День платежа без автозаписи, который прошёл и ещё не подтверждён.
+    var unconfirmed: Date? = nil
     var isInstallment: Bool { (installments ?? 0) > 0 }
     var paymentsLeft: Int? { installments.map { max(0, $0 - (paidCount ?? 0)) } }
 }
@@ -451,6 +453,8 @@ struct HistoryEvent: Codable, Identifiable, Hashable {
     var symbol: String
     var colorHex: UInt32
     var date = Date()
+    /// Удалённая операция целиком — чтобы вернуть её из журнала в любой момент.
+    var txn: Txn? = nil
 }
 
 // MARK: - Настройки

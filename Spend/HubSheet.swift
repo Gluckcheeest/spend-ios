@@ -209,6 +209,7 @@ struct HubSheet: View {
     @State private var path = NavigationPath()
     @Namespace private var zoom
     @State private var query = ""
+    @AppStorage("pinnedPages") private var pinnedRaw = ""
     @FocusState private var searching: Bool
 
     var body: some View {
@@ -301,6 +302,8 @@ struct HubSheet: View {
                 squareTile(.categories)
                 squareTile(.accounts)
             }
+            let pinned = pinnedRaw.split(separator: ",").compactMap { HubPage(rawValue: String($0)) }
+            if !pinned.isEmpty { listSection(String(localized: "Закреплённые"), pinned, keepPinned: true) }
             listSection(String(localized: "Деньги"), [.transactions, .tags, .shopping, .trips, .debts, .merchants, .wishlist, .currency, .templates].filter { !embedded || $0 != .transactions })
             listSection(String(localized: "Учёт"), [.forecast, .score, .calendar, .assets, .work, .business, .warranties].filter { !embedded || $0 != .forecast })
             listSection(String(localized: "Вместе"), [.family, .yearRecap])
@@ -410,7 +413,17 @@ struct HubSheet: View {
         }
     }
 
-    private func listSection(_ title: String, _ pages: [HubPage]) -> some View {
+    private func togglePin(_ p: HubPage) {
+        var list = pinnedRaw.split(separator: ",").map(String.init)
+        if let i = list.firstIndex(of: p.rawValue) { list.remove(at: i) } else { list.insert(p.rawValue, at: 0) }
+        withAnimation(.snappy) { pinnedRaw = list.joined(separator: ",") }
+    }
+
+    @ViewBuilder
+    private func listSection(_ title: String, _ all: [HubPage], keepPinned: Bool = false) -> some View {
+        let pinnedSet = Set(pinnedRaw.split(separator: ",").map(String.init))
+        let pages = keepPinned ? all : all.filter { !pinnedSet.contains($0.rawValue) }
+        if !pages.isEmpty {
         VStack(alignment: .leading, spacing: 8) {
             Text(title).font(.footnote.weight(.semibold)).foregroundStyle(Palette.muted).padding(.leading, 6).padding(.top, 8)
             VStack(spacing: 0) {
@@ -432,10 +445,17 @@ struct HubSheet: View {
                     }
                     .buttonStyle(.plain)
                     .matchedTransitionSource(id: p, in: zoom)
+                    .contextMenu {
+                        Button { togglePin(p) } label: {
+                            Label(pinnedSet.contains(p.rawValue) ? String(localized: "Открепить") : String(localized: "Закрепить наверху"),
+                                  systemImage: pinnedSet.contains(p.rawValue) ? "pin.slash" : "pin")
+                        }
+                    }
                     if i < pages.count - 1 { Divider().padding(.leading, 62).opacity(0.4) }
                 }
             }
             .background(RoundedRectangle(cornerRadius: 24, style: .continuous).fill(Palette.ink.opacity(0.06)))
+        }
         }
     }
 

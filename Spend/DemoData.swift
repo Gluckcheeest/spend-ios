@@ -136,6 +136,10 @@ enum DemoData {
             RecurringPayment(name: String(localized: "Спортзал"), amount: 39, currency: "EUR", categoryID: "health.sport", accountID: card,
                              nextDate: cal.date(byAdding: .day, value: 1, to: now) ?? now, colorHex: 0xA78BFA),
         ]
+        if let i = d.recurring.firstIndex(where: { $0.categoryID == "bills.phone" }) {
+            d.recurring[i].autoRecord = false
+            d.recurring[i].unconfirmed = cal.date(byAdding: .day, value: -2, to: now)
+        }
 
         var cushion = Goal(name: String(localized: "Подушка безопасности"), symbol: "shield.fill", colorHex: 0x34D399, target: 6000, currency: "EUR")
         cushion.contributions = (0..<5).map { i in GoalContribution(amount: 600, date: cal.date(byAdding: .month, value: -i, to: now) ?? now) }

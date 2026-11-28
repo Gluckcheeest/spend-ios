@@ -145,6 +145,7 @@ extension AppData {
         guard let i = txns.firstIndex(where: { $0.id == id }) else { return }
         let t = txns.remove(at: i)
         log(.deleted, type: String(localized: "Транзакция"), title: title(of: t), amount: t.amount, currency: t.currency, symbol: symbol(of: t), color: color(of: t))
+        if !history.isEmpty { history[0].txn = t }
     }
 
     mutating func learnRule(merchant: String, categoryID: String) {
@@ -182,6 +183,8 @@ extension AppData {
                     add(Txn(kind: r.kind, amount: r.amount, currency: r.currency, accountID: r.accountID ?? defaultAccount?.id,
                             categoryID: r.categoryID, note: r.name, date: r.nextDate, source: .recurring))
                     count += 1
+                } else {
+                    recurring[i].unconfirmed = r.nextDate
                 }
                 recurring[i].nextDate = r.interval.next(after: r.nextDate)
                 if r.isInstallment {

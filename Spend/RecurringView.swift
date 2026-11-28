@@ -42,6 +42,10 @@ struct RecurringView: View {
 
                 calendarStrip(d)
 
+                ForEach(d.recurring.filter { $0.unconfirmed != nil && $0.isActive }) { r in
+                    UnconfirmedPaymentCard(payment: r)
+                }
+
                 ForEach(d.recurringGuesses.prefix(2)) { g in
                     RecurringGuessCard(guess: g) { guessTick += 1 }
                 }

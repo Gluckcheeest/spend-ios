@@ -174,3 +174,55 @@ struct HomeCapsule: View {
         .padding(.horizontal, 16).padding(.bottom, 6)
     }
 }
+
+// MARK: - Платёж без автозаписи: прошёл ли он
+
+struct UnconfirmedPaymentCard: View {
+    @Environment(SpendStore.self) private var store
+    let payment: RecurringPayment
+
+    private func update(_ f: @escaping (inout RecurringPayment) -> Void, record: Bool = false) {
+        let r = payment
+        withAnimation(.snappy) {
+            store.change { d in
+                if record {
+                    d.add(Txn(kind: r.kind, amount: r.amount, currency: r.currency, accountID: r.accountID ?? d.defaultAccount?.id,
+                              categoryID: r.categoryID, note: r.name, date: r.unconfirmed ?? Date(), source: .recurring))
+                }
+                if let i = d.recurring.firstIndex(where: { $0.id == r.id }) { f(&d.recurring[i]) }
+            }
+        }
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Label(String(localized: "Прошёл ли платёж?"), systemImage: "questionmark.circle")
+                .font(.caption.weight(.semibold)).foregroundStyle(Palette.amber)
+            HStack(alignment: .firstTextBaseline) {
+                Text(payment.name).font(.headline).lineLimit(1)
+                Spacer()
+                Text(Money.format(payment.amount, payment.currency)).font(.system(.headline, design: .rounded)).monospacedDigit().moneyPrivacy(store.hide)
+            }
+            if let day = payment.unconfirmed {
+                Text(String(localized: "Ожидался \(DayFormat.chip(day)). Записи о нём нет."))
+                    .font(.subheadline).foregroundStyle(Palette.muted)
+            }
+            Button {
+                update({ $0.unconfirmed = nil }, record: true)
+                store.show(String(localized: "Платёж записан"))
+            } label: { Text(String(localized: "Оплачено — записать")).font(.subheadline.weight(.semibold)).frame(maxWidth: .infinity) }
+                .buttonStyle(.borderedProminent).tint(Palette.accent).foregroundStyle(.black)
+            HStack(spacing: 10) {
+                Button { update({ $0.unconfirmed = nil }) } label: {
+                    Text(String(localized: "В этот раз не было")).font(.subheadline.weight(.semibold)).frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.bordered).tint(Palette.muted)
+                Button { update({ $0.unconfirmed = nil; $0.isActive = false }) } label: {
+                    Text(String(localized: "Отменил совсем")).font(.subheadline.weight(.semibold)).frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.bordered).tint(Palette.coral)
+            }
+        }
+        .card()
+    }
+}
