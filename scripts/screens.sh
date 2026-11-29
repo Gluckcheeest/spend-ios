@@ -40,17 +40,6 @@ shot() {
 }
 
 full() {
-  shot v1-home-A -demo
-  shot v1-home-B -demo -v home=B
-  shot v1-home-C -demo -v home=C
-  shot v2-entry-A -demo -route entry-amount
-  shot v2-entry-B -demo -route entry-amount -v entry=B
-  shot v3-list-A -demo -tab transactions
-  shot v3-list-B -demo -tab transactions -v list=B
-  shot v4-stats-A -demo -tab analytics
-  shot v4-stats-B -demo -tab analytics -v stats=B
-  shot v5-empty-A -empty -route hub:goals
-  shot v5-empty-B -empty -route hub:goals -v empty=B
   shot v6-win -demo -win
   shot v7-form-account -demo -route hub:accounts -form account
   shot v7-form-goal -demo -route hub:goals -form goal
@@ -158,8 +147,7 @@ short() {
 }
 
 L=ru LOC=ru_RU full
-L=en LOC=en_US full
-L=ro LOC=ro_RO short
+[ "${LANGS:-main}" != "ru" ] && { L=en LOC=en_US full; L=ro LOC=ro_RO short; }
 [ "${LANGS:-main}" = "all" ] && for pair in es:es_ES fr:fr_FR kk:kk_KZ uk:uk_UA; do
   L=${pair%%:*} LOC=${pair##*:} short
 done
