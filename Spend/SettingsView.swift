@@ -52,10 +52,10 @@ struct SettingsView: View {
                     row("eurosign.circle.fill", Palette.accent, String(localized: "Основная валюта"), value: "\(Currencies.flag(s.baseCurrency)) \(s.baseCurrency)")
                 }
                 NavigationLink(value: HubPage.budgets) {
-                    row("chart.pie.fill", Color(hex: 0x4ADE80), String(localized: "Бюджет на месяц"), value: d.budget.map { Money.format($0, d.base) } ?? String(localized: "не задан"))
+                    row("chart.pie.fill", Palette.lime, String(localized: "Бюджет на месяц"), value: d.budget.map { Money.format($0, d.base) } ?? String(localized: "не задан"))
                 }
-                NavigationLink(value: HubPage.categories) { row("folder.fill", Color(hex: 0x38BDF8), String(localized: "Категории")) }
-                NavigationLink(value: HubPage.accounts) { row("building.columns.fill", Color(hex: 0x60A5FA), String(localized: "Счета")) }
+                NavigationLink(value: HubPage.categories) { row("folder.fill", Palette.sky, String(localized: "Категории")) }
+                NavigationLink(value: HubPage.accounts) { row("building.columns.fill", Palette.blue, String(localized: "Счета")) }
             } header: { Text(String(localized: "Основное")) }
             .listRowBackground(Palette.card)
 
@@ -119,11 +119,11 @@ struct SettingsView: View {
                 }
                 .disabled(!CloudSync.available && !s.iCloudSync)
                 Toggle(isOn: Binding(get: { s.autoBackup }, set: { v in store.updateSettings { $0.autoBackup = v }; if v { AutoBackup.runIfNeeded(store, force: true) } })) {
-                    row("icloud.fill", Color(hex: 0x38BDF8), String(localized: "Автокопия в iCloud Drive"))
+                    row("icloud.fill", Palette.sky, String(localized: "Автокопия в iCloud Drive"))
                 }
                 if s.autoBackup {
                     Button { AutoBackup.runIfNeeded(store, force: true) } label: {
-                        row("arrow.clockwise.icloud.fill", Color(hex: 0x38BDF8), String(localized: "Сохранить копию сейчас"),
+                        row("arrow.clockwise.icloud.fill", Palette.sky, String(localized: "Сохранить копию сейчас"),
                             value: s.lastBackup.map { DayFormat.chip($0) } ?? String(localized: "ещё не было"))
                     }
                 }
@@ -137,7 +137,7 @@ struct SettingsView: View {
             .listRowBackground(Palette.card)
 
             Section {
-                NavigationLink(value: HubPage.siri) { row("waveform", Color(hex: 0xE879F9), String(localized: "Siri и Команды")) }
+                NavigationLink(value: HubPage.siri) { row("waveform", Palette.magenta, String(localized: "Siri и Команды")) }
                 NavigationLink(value: HubPage.autoImport) { row("apple.logo", .white, String(localized: "Apple Pay автоимпорт")) }
                 NavigationLink(value: HubPage.history) { row("clock.arrow.circlepath", Palette.violet, String(localized: "История изменений")) }
             }
@@ -151,7 +151,7 @@ struct SettingsView: View {
             .listRowBackground(Palette.card)
 
             Section {
-                VStack(spacing: 6) {
+                VStack(spacing: DS.s6) {
                     Text("Spend \(Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "1.0")")
                         .font(.footnote.weight(.semibold)).foregroundStyle(Palette.muted)
                     Text(String(localized: "Сделано с заботой о ваших деньгах")).font(.caption).foregroundStyle(Palette.faint)
@@ -189,28 +189,28 @@ struct SettingsView: View {
     }
 
     private var proBanner: some View {
-        HStack(spacing: 14) {
-            Image(systemName: "crown.fill").font(.system(size: 22, weight: .bold)).foregroundStyle(.black)
+        HStack(spacing: DS.s14) {
+            Image(systemName: "crown.fill").font(.system(.title2, weight: .bold)).foregroundStyle(.black)
                 .frame(width: 50, height: 50).background(Circle().fill(Palette.amber))
-            VStack(alignment: .leading, spacing: 2) {
+            VStack(alignment: .leading, spacing: DS.s2) {
                 Text("Spend Pro").font(.system(.headline, design: .rounded)).foregroundStyle(Palette.ink)
                 Text(String(localized: "Без лимитов, семейный доступ, все виджеты")).font(.caption).foregroundStyle(Palette.muted)
             }
             Spacer()
             Image(systemName: "chevron.right").foregroundStyle(Palette.muted)
         }
-        .padding(16)
+        .padding(DS.s16)
         .background(
-            RoundedRectangle(cornerRadius: 24, style: .continuous)
+            RoundedRectangle(cornerRadius: DS.r2XL, style: .continuous)
                 .fill(LinearGradient(colors: [Palette.amber.opacity(0.25), Palette.coral.opacity(0.12)], startPoint: .topLeading, endPoint: .bottomTrailing))
         )
-        .overlay(RoundedRectangle(cornerRadius: 24, style: .continuous).strokeBorder(Palette.amber.opacity(0.3)))
+        .overlay(RoundedRectangle(cornerRadius: DS.r2XL, style: .continuous).strokeBorder(Palette.amber.opacity(0.3)))
     }
 
     private func row(_ symbol: String, _ tint: Color, _ title: String, value: String? = nil) -> some View {
-        HStack(spacing: 12) {
-            Image(systemName: symbol).font(.system(size: 14, weight: .semibold)).foregroundStyle(tint == .white ? .black : .white)
-                .frame(width: 30, height: 30).background(RoundedRectangle(cornerRadius: 8, style: .continuous).fill(tint))
+        HStack(spacing: DS.s12) {
+            Image(systemName: symbol).font(.system(.subheadline, weight: .semibold)).foregroundStyle(tint == .white ? .black : .white)
+                .frame(width: 30, height: 30).background(RoundedRectangle(cornerRadius: DS.rS, style: .continuous).fill(tint))
             Text(title).foregroundStyle(Palette.ink)
             if let value {
                 Spacer()
@@ -397,9 +397,9 @@ struct AppIconPicker: View {
     ]
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: DS.s10) {
             Text(String(localized: "Иконка приложения"))
-            HStack(spacing: 14) {
+            HStack(spacing: DS.s14) {
                 ForEach(icons.indices, id: \.self) { i in
                     let icon = icons[i]
                     Button {
@@ -407,11 +407,11 @@ struct AppIconPicker: View {
                             DispatchQueue.main.async { current = UIApplication.shared.alternateIconName }
                         }
                     } label: {
-                        VStack(spacing: 6) {
+                        VStack(spacing: DS.s6) {
                             Image("IconPreview-\(icon.1)").resizable()
                                 .frame(width: 56, height: 56)
-                                .clipShape(RoundedRectangle(cornerRadius: 13, style: .continuous))
-                                .overlay(RoundedRectangle(cornerRadius: 15, style: .continuous)
+                                .clipShape(RoundedRectangle(cornerRadius: DS.rM, style: .continuous))
+                                .overlay(RoundedRectangle(cornerRadius: DS.rL, style: .continuous)
                                     .strokeBorder(current == icon.0 ? Palette.control : .clear, lineWidth: 2.5).padding(-4))
                             Text(icon.2).font(.caption2).foregroundStyle(current == icon.0 ? Palette.ink : Palette.muted)
                         }
@@ -420,7 +420,7 @@ struct AppIconPicker: View {
                 }
             }
         }
-        .padding(.vertical, 6)
+        .padding(.vertical, DS.s6)
     }
 }
 
@@ -446,7 +446,7 @@ struct ImportPreview: View {
                 Section(String(localized: "Первые строки")) {
                     ForEach(pending.txns.prefix(25)) { t in
                         HStack {
-                            VStack(alignment: .leading, spacing: 2) {
+                            VStack(alignment: .leading, spacing: DS.s2) {
                                 Text(d.title(of: t)).lineLimit(1)
                                 Text(DayFormat.chip(t.date) + " · " + (d.category(t.categoryID)?.name ?? String(localized: "Без категории"))).font(.caption).foregroundStyle(Palette.muted)
                             }

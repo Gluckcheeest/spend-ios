@@ -73,9 +73,9 @@ struct HomeEditorView: View {
         List {
             Section {
                 ForEach(cards) { c in
-                    HStack(spacing: 12) {
-                        Image(systemName: c.symbol).font(.system(size: 14, weight: .semibold)).foregroundStyle(Palette.ink)
-                            .frame(width: 30, height: 30).background(RoundedRectangle(cornerRadius: 8, style: .continuous).fill(Palette.violet))
+                    HStack(spacing: DS.s12) {
+                        Image(systemName: c.symbol).font(.system(.subheadline, weight: .semibold)).foregroundStyle(Palette.ink)
+                            .frame(width: 30, height: 30).background(RoundedRectangle(cornerRadius: DS.rS, style: .continuous).fill(Palette.violet))
                         Text(c.title)
                         Spacer()
                         Toggle("", isOn: Binding(get: { !hidden.contains(c.rawValue) }, set: { on in
@@ -177,7 +177,7 @@ struct ReminderSettingsView: View {
             .listRowBackground(Palette.card)
             if s.dailyReminder {
                 Section {
-                    HStack(spacing: 6) {
+                    HStack(spacing: DS.s6) {
                         ForEach(order, id: \.self) { w in
                             let on = s.reminderDays.contains(w)
                             Button {
@@ -257,9 +257,9 @@ struct GeneralSettingsView: View {
                     Text(String(localized: "Как в системе")).tag(1)
                     Text(String(localized: "Светлая")).tag(2)
                 }
-                VStack(alignment: .leading, spacing: 10) {
+                VStack(alignment: .leading, spacing: DS.s10) {
                     Text(String(localized: "Цвет акцента"))
-                    HStack(spacing: 10) {
+                    HStack(spacing: DS.s10) {
                         ForEach(Palette.accents, id: \.self) { h in
                             Button {
                                 Palette.setAccent(h)
@@ -273,7 +273,7 @@ struct GeneralSettingsView: View {
                         }
                     }
                 }
-                .padding(.vertical, 4)
+                .padding(.vertical, DS.s4)
                 Toggle(String(localized: "Доходы на главной"), isOn: Binding(get: { s.showIncomeOnHome }, set: { v in store.updateSettings { $0.showIncomeOnHome = v } }))
                 Toggle(String(localized: "Переводы вне капитала — расход"), isOn: Binding(get: { s.transfersAsExpense }, set: { v in store.updateSettings { $0.transfersAsExpense = v } }))
                 Toggle(String(localized: "Корректировка как доход/расход"), isOn: Binding(get: { s.adjustmentAsFlow }, set: { v in store.updateSettings { $0.adjustmentAsFlow = v } }))
@@ -439,19 +439,19 @@ struct WishlistView: View {
         }
         let open = sorted(visible.filter { !$0.bought }, d), bought = visible.filter(\.bought)
         ScrollView {
-            VStack(alignment: .leading, spacing: 14) {
+            VStack(alignment: .leading, spacing: DS.s14) {
                 if d.wishes.isEmpty {
-                    VStack(spacing: 10) {
-                        Image(systemName: "gift.fill").font(.system(size: 40)).foregroundStyle(Palette.coral)
+                    VStack(spacing: DS.s10) {
+                        Image(systemName: "gift.fill").font(.system(size: DS.fixed(40))).foregroundStyle(Palette.coral)
                         Text(String(localized: "Список хотелок")).font(.title3.weight(.bold))
                         Text(String(localized: "Добавьте то, что хочется купить: фото, цену и ссылку. Spend покажет, сколько часов работы это стоит, и вырежет фон с фото."))
                             .font(.subheadline).foregroundStyle(Palette.muted).multilineTextAlignment(.center)
                     }
-                    .frame(maxWidth: .infinity).padding(.vertical, 40)
+                    .frame(maxWidth: .infinity).padding(.vertical, DS.s40)
                 }
                 if !collections.isEmpty {
                     ScrollView(.horizontal) {
-                        HStack(spacing: 8) {
+                        HStack(spacing: DS.s8) {
                             Button { collection = nil } label: { Chip(title: String(localized: "Все"), active: collection == nil) }.buttonStyle(.plain)
                             ForEach(collections, id: \.self) { c in
                                 Button { collection = collection == c ? nil : c } label: { Chip(title: c, symbol: "folder.fill", active: collection == c, tint: Palette.coral) }.buttonStyle(.plain)
@@ -468,18 +468,18 @@ struct WishlistView: View {
                         Text(Money.short(total, d.base)).font(.system(.headline, design: .rounded)).moneyPrivacy(store.hide)
                     }
                     .card()
-                    LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)], spacing: 12) {
+                    LazyVGrid(columns: [GridItem(.flexible(), spacing: DS.s12), GridItem(.flexible(), spacing: DS.s12)], spacing: DS.s12) {
                         ForEach(open) { w in Button { editing = w } label: { WishCard(wish: w) }.buttonStyle(.plain) }
                     }
                 }
                 if !bought.isEmpty {
-                    Text(String(localized: "Куплено")).font(.headline).padding(.top, 6)
-                    LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)], spacing: 12) {
+                    Text(String(localized: "Куплено")).font(.headline).padding(.top, DS.s6)
+                    LazyVGrid(columns: [GridItem(.flexible(), spacing: DS.s12), GridItem(.flexible(), spacing: DS.s12)], spacing: DS.s12) {
                         ForEach(bought) { w in Button { editing = w } label: { WishCard(wish: w).opacity(0.55) }.buttonStyle(.plain) }
                     }
                 }
             }
-            .padding(.horizontal, 16).padding(.bottom, 30)
+            .padding(.horizontal, DS.s16).padding(.bottom, DS.s32)
         }
         .navigationTitle(String(localized: "Хотелки"))
         .navigationBarTitleDisplayMode(.inline)
@@ -503,15 +503,15 @@ struct WishCard: View {
 
     var body: some View {
         let d = store.data
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: DS.s8) {
             ZStack {
-                RoundedRectangle(cornerRadius: 18, style: .continuous)
+                RoundedRectangle(cornerRadius: DS.rXL, style: .continuous)
                     .fill(RadialGradient(colors: [Palette.coral.opacity(0.35), Palette.card], center: .center, startRadius: 4, endRadius: 90))
                 if let img = WishImages.image(wish.image) {
-                    Image(uiImage: img).resizable().scaledToFit().padding(10)
+                    Image(uiImage: img).resizable().scaledToFit().padding(DS.s10)
                         .shadow(color: .black.opacity(0.4), radius: 10, y: 6)
                 } else {
-                    Image(systemName: "gift.fill").font(.system(size: 34)).foregroundStyle(Palette.coral)
+                    Image(systemName: "gift.fill").font(.system(.largeTitle)).foregroundStyle(Palette.coral)
                 }
             }
             .frame(height: 130)
@@ -521,8 +521,8 @@ struct WishCard: View {
                 Text(h).font(.caption.weight(.semibold)).foregroundStyle(Palette.amber)
             }
         }
-        .padding(10)
-        .background(RoundedRectangle(cornerRadius: 22, style: .continuous).fill(Palette.card))
+        .padding(DS.s10)
+        .background(RoundedRectangle(cornerRadius: DS.r2XL, style: .continuous).fill(Palette.card))
     }
 }
 
@@ -552,11 +552,11 @@ struct WishEditor: View {
                 Section {
                     PhotosPicker(selection: $pick, matching: .images) {
                         ZStack {
-                            RoundedRectangle(cornerRadius: 18, style: .continuous).fill(Palette.ink.opacity(0.05))
+                            RoundedRectangle(cornerRadius: DS.rXL, style: .continuous).fill(Palette.ink.opacity(0.05))
                             if working {
                                 ProgressView(String(localized: "Вырезаю фон…"))
                             } else if let img = WishImages.image(image) {
-                                Image(uiImage: img).resizable().scaledToFit().padding(12)
+                                Image(uiImage: img).resizable().scaledToFit().padding(DS.s12)
                             } else {
                                 Label(String(localized: "Добавить фото"), systemImage: "photo.badge.plus").foregroundStyle(Palette.control)
                             }
@@ -742,9 +742,9 @@ extension View {
 /// Заготовка строки, пока фраза разбирается.
 struct SkeletonRow: View {
     var body: some View {
-        HStack(spacing: 12) {
+        HStack(spacing: DS.s12) {
             Circle().fill(Palette.ink.opacity(0.08)).frame(width: 40, height: 40)
-            VStack(alignment: .leading, spacing: 6) {
+            VStack(alignment: .leading, spacing: DS.s6) {
                 Capsule().fill(Palette.ink.opacity(0.08)).frame(width: 120, height: 12)
                 Capsule().fill(Palette.ink.opacity(0.06)).frame(width: 70, height: 10)
             }
@@ -841,7 +841,7 @@ struct LimitGate<Content: View>: View {
 struct PrivacyView: View {
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 14) {
+            VStack(alignment: .leading, spacing: DS.s14) {
                 ForEach([
                     ("lock.shield.fill", String(localized: "Данные на вашем устройстве"), String(localized: "Траты, счета и настройки хранятся на iPhone. У Spend нет своих серверов и нет аккаунта.")),
                     ("icloud.fill", String(localized: "iCloud — только ваш"), String(localized: "Копии, синхронизация и семья работают через ваш iCloud. Мы их не видим.")),
@@ -849,9 +849,9 @@ struct PrivacyView: View {
                     ("network", String(localized: "Что уходит в интернет"), String(localized: "Только запрос курсов валют (без ваших данных) и картинка товара по ссылке из хотелки.")),
                     ("hand.raised.fill", String(localized: "Без рекламы и трекинга"), String(localized: "Никакой аналитики, рекламных идентификаторов и продажи данных.")),
                 ], id: \.1) { item in
-                    HStack(alignment: .top, spacing: 14) {
+                    HStack(alignment: .top, spacing: DS.s14) {
                         Image(systemName: item.0).font(.title3).foregroundStyle(Palette.control).frame(width: 32)
-                        VStack(alignment: .leading, spacing: 4) {
+                        VStack(alignment: .leading, spacing: DS.s4) {
                             Text(item.1).font(.headline)
                             Text(item.2).font(.subheadline).foregroundStyle(Palette.muted)
                         }
@@ -859,7 +859,7 @@ struct PrivacyView: View {
                     .card(padding: 16, radius: 22)
                 }
             }
-            .padding(16)
+            .padding(DS.s16)
         }
         .navigationTitle(String(localized: "Конфиденциальность"))
         .navigationBarTitleDisplayMode(.inline)

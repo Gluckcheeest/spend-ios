@@ -16,18 +16,18 @@ struct TrackersView: View {
     var body: some View {
         let d = store.data
         ScrollView {
-            VStack(alignment: .leading, spacing: 16) {
+            VStack(alignment: .leading, spacing: DS.s16) {
                 if d.trackers.isEmpty {
                     EmptyState(symbol: "leaf.fill", title: String(localized: "Откажитесь от лишнего"),
                                subtitle: String(localized: "Сигареты, доставка, кофе навынос. Считаем дни без привычки и деньги, которые остались у вас."),
-                               tint: Color(hex: 0x4ADE80), button: String(localized: "Начать отсчёт")) { editing = newTracker(d) }
+                               tint: Palette.lime, button: String(localized: "Начать отсчёт")) { editing = newTracker(d) }
                     presets(d)
                 } else {
                     let total = d.trackers.reduce(0) { $0 + d.convert($1.saved(), from: $1.currency, to: d.base) }
-                    VStack(alignment: .leading, spacing: 4) {
+                    VStack(alignment: .leading, spacing: DS.s4) {
                         Text(String(localized: "Сэкономлено без привычек")).font(.subheadline).foregroundStyle(Palette.muted)
                             .explained(String(localized: "Цена привычки в день, умноженная на число дней без неё. Это деньги, которые остались у вас."))
-                        BigAmount(value: total, currency: d.base, size: 38, color: Color(hex: 0x4ADE80)).moneyPrivacy(store.hide)
+                        BigAmount(value: total, currency: d.base, size: 38, color: Palette.lime).moneyPrivacy(store.hide)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .card()
@@ -36,7 +36,7 @@ struct TrackersView: View {
                     }
                 }
             }
-            .padding(.horizontal, 16).padding(.bottom, 30)
+            .padding(.horizontal, DS.s16).padding(.bottom, DS.s32)
         }
         .navigationTitle(String(localized: "Отказ от привычки"))
         .navigationBarTitleDisplayMode(.inline)
@@ -59,18 +59,18 @@ struct TrackersView: View {
             (String(localized: "Курение"), "smoke.fill"), (String(localized: "Алкоголь"), "wineglass.fill"), (String(localized: "Доставка еды"), "takeoutbag.and.cup.and.straw.fill"),
             (String(localized: "Кофе навынос"), "cup.and.saucer.fill"), (String(localized: "Импульсные покупки"), "bag.fill"), (String(localized: "Такси"), "car.fill"),
         ]
-        return VStack(alignment: .leading, spacing: 10) {
+        return VStack(alignment: .leading, spacing: DS.s10) {
             Text(String(localized: "Популярное")).font(.headline)
-            LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 10) {
+            LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: DS.s10) {
                 ForEach(list.indices, id: \.self) { i in
                     Button { editing = newTracker(d, name: list[i].0, symbol: list[i].1) } label: {
-                        HStack(spacing: 10) {
-                            Image(systemName: list[i].1).foregroundStyle(Color(hex: 0x4ADE80))
+                        HStack(spacing: DS.s10) {
+                            Image(systemName: list[i].1).foregroundStyle(Palette.lime)
                             Text(list[i].0).font(.subheadline).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.8)
                             Spacer(minLength: 0)
                         }
-                        .padding(12)
-                        .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(Palette.ink.opacity(0.06)))
+                        .padding(DS.s12)
+                        .background(RoundedRectangle(cornerRadius: DS.rL, style: .continuous).fill(Palette.ink.opacity(0.06)))
                     }
                     .buttonStyle(PressStyle())
                 }
@@ -85,16 +85,16 @@ struct TrackersView: View {
         let next = t.nextMilestone()
         let prev = AbstainTracker.milestones.last { $0 <= days } ?? 0
         let progress = next.map { Double(days - prev) / Double($0 - prev) } ?? 1
-        return VStack(alignment: .leading, spacing: 14) {
-            HStack(spacing: 12) {
+        return VStack(alignment: .leading, spacing: DS.s14) {
+            HStack(spacing: DS.s12) {
                 CategoryIcon(symbol: t.symbol, color: tint, size: 44)
-                VStack(alignment: .leading, spacing: 2) {
+                VStack(alignment: .leading, spacing: DS.s2) {
                     Text(t.name).font(.system(.headline, design: .rounded)).foregroundStyle(Palette.ink)
                     Text(t.pausedAt != nil ? String(localized: "На паузе") : String(localized: "с \(DayFormat.dayMonth(t.startDate))")).font(.caption).foregroundStyle(Palette.muted)
                 }
                 Spacer()
                 VStack(alignment: .trailing, spacing: 0) {
-                    Text("\(days)").font(.system(size: 34, weight: .bold, design: .rounded)).foregroundStyle(tint)
+                    Text("\(days)").font(.system(.largeTitle, design: .rounded, weight: .bold)).foregroundStyle(tint)
                     Text(plural(days, String(localized: "день"), String(localized: "дня"), String(localized: "дней"))).font(.caption).foregroundStyle(Palette.muted)
                 }
             }
@@ -113,9 +113,9 @@ struct TrackersView: View {
             .frame(height: 6)
             MedalStrip(days: days, tint: tint, size: 30)
         }
-        .padding(18)
-        .background(RoundedRectangle(cornerRadius: 26, style: .continuous).fill(tint.opacity(0.08)))
-        .overlay(RoundedRectangle(cornerRadius: 26, style: .continuous).strokeBorder(tint.opacity(0.18)))
+        .padding(DS.s20)
+        .background(RoundedRectangle(cornerRadius: DS.rCard, style: .continuous).fill(tint.opacity(0.08)))
+        .overlay(RoundedRectangle(cornerRadius: DS.rCard, style: .continuous).strokeBorder(tint.opacity(0.18)))
     }
 }
 
@@ -142,7 +142,7 @@ struct Medal: View {
     var tint: Color
     var size: CGFloat = 36
     var body: some View {
-        VStack(spacing: 4) {
+        VStack(spacing: DS.s4) {
             ZStack {
                 Circle()
                     .fill(earned ? AnyShapeStyle(LinearGradient(colors: [tint, tint.opacity(0.55)], startPoint: .topLeading, endPoint: .bottomTrailing)) : AnyShapeStyle(Palette.ink.opacity(0.06)))
@@ -153,7 +153,7 @@ struct Medal: View {
             }
             .frame(width: size, height: size)
             .shadow(color: earned ? tint.opacity(0.5) : .clear, radius: 6)
-            Text(AbstainTracker.short(for: milestone)).font(.system(size: 9, weight: .semibold)).foregroundStyle(earned ? Palette.ink : Palette.faint)
+            Text(AbstainTracker.short(for: milestone)).font(.system(size: DS.fixed(9), weight: .semibold)).foregroundStyle(earned ? Palette.ink : Palette.faint)
         }
     }
 }
@@ -184,17 +184,17 @@ struct TrackerDetailView: View {
         let days = t.days()
         let image = shareImage(t)
         return ScrollView {
-            VStack(spacing: 18) {
-                VStack(spacing: 6) {
+            VStack(spacing: DS.s20) {
+                VStack(spacing: DS.s6) {
                     CategoryIcon(symbol: t.symbol, color: tint, size: 64)
                     Text(String(localized: "Без «\(t.name.lowercased())»")).font(.headline).foregroundStyle(Palette.muted)
-                    Text("\(days)").font(.system(size: 96, weight: .heavy, design: .rounded)).foregroundStyle(tint)
+                    Text("\(days)").font(.system(size: DS.fixed(96), weight: .heavy, design: .rounded)).foregroundStyle(tint)
                         .contentTransition(.numericText())
                     Text(plural(days, String(localized: "день"), String(localized: "дня"), String(localized: "дней"))).font(.title3.weight(.semibold))
                 }
-                .padding(.top, 10)
+                .padding(.top, DS.s10)
 
-                HStack(spacing: 10) {
+                HStack(spacing: DS.s10) {
                     tile(String(localized: "Сэкономлено"), Money.format(t.saved(), t.currency), tint)
                     tile(String(localized: "Лучшая серия"), String(localized: "\(max(t.bestStreak, days)) дн."), .white)
                     tile(String(localized: "За год будет"), Money.short(t.dailyCost * 365, t.currency), Palette.ink)
@@ -202,12 +202,12 @@ struct TrackerDetailView: View {
                 TrackerGoalLine(tracker: t)
                 TrackerExtras(tracker: t)
 
-                VStack(alignment: .leading, spacing: 14) {
+                VStack(alignment: .leading, spacing: DS.s14) {
                     Text(String(localized: "Награды")).font(.headline)
-                    LazyVGrid(columns: Array(repeating: GridItem(.flexible()), count: 4), spacing: 16) {
+                    LazyVGrid(columns: Array(repeating: GridItem(.flexible()), count: 4), spacing: DS.s16) {
                         ForEach(AbstainTracker.milestones, id: \.self) { m in
                             Button { if days >= m { reward = m } } label: {
-                                VStack(spacing: 4) {
+                                VStack(spacing: DS.s4) {
                                     Medal(milestone: m, earned: days >= m, tint: tint, size: 54)
                                     Text(AbstainTracker.title(for: m)).font(.caption2).foregroundStyle(Palette.muted)
                                 }
@@ -224,13 +224,13 @@ struct TrackerDetailView: View {
                         .moneyPrivacy(store.hide)
                 }
 
-                VStack(spacing: 10) {
+                VStack(spacing: DS.s10) {
                     ShareLink(item: image, preview: SharePreview(String(localized: "\(days) \(plural(days, String(localized: "день"), String(localized: "дня"), String(localized: "дней"))) без «\(t.name)»"), image: image)) {
                         Label(String(localized: "Поделиться успехом"), systemImage: "square.and.arrow.up")
                             .font(.headline).frame(maxWidth: .infinity).frame(height: 54)
                             .background(Capsule().fill(tint)).foregroundStyle(.black)
                     }
-                    HStack(spacing: 10) {
+                    HStack(spacing: DS.s10) {
                         Button { togglePause(t) } label: {
                             Label(t.pausedAt == nil ? String(localized: "Пауза") : String(localized: "Продолжить"), systemImage: t.pausedAt == nil ? "pause.fill" : "play.fill")
                                 .frame(maxWidth: .infinity).frame(height: 50)
@@ -247,7 +247,7 @@ struct TrackerDetailView: View {
                     .foregroundStyle(Palette.ink)
                 }
             }
-            .padding(.horizontal, 16).padding(.bottom, 30)
+            .padding(.horizontal, DS.s16).padding(.bottom, DS.s32)
         }
         .background(RadialGradient(colors: [tint.opacity(0.22), .clear], center: .top, startRadius: 0, endRadius: 380).ignoresSafeArea())
         .toolbar { ToolbarItem(placement: .topBarTrailing) { Button { editing = true } label: { Image(systemName: "pencil") } } }
@@ -266,12 +266,12 @@ struct TrackerDetailView: View {
     }
 
     private func tile(_ title: String, _ value: String, _ tint: Color) -> some View {
-        VStack(spacing: 4) {
+        VStack(spacing: DS.s4) {
             Text(value).font(.system(.headline, design: .rounded)).foregroundStyle(tint).lineLimit(1).minimumScaleFactor(0.6).moneyPrivacy(store.hide)
             Text(title).font(.caption2).foregroundStyle(Palette.muted)
         }
-        .frame(maxWidth: .infinity).padding(.vertical, 14)
-        .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(Palette.card))
+        .frame(maxWidth: .infinity).padding(.vertical, DS.s14)
+        .background(RoundedRectangle(cornerRadius: DS.rL, style: .continuous).fill(Palette.card))
     }
 
     /// Новая медаль празднуется один раз.
@@ -335,16 +335,16 @@ struct ShareCard: View {
         ZStack {
             Palette.bg
             RadialGradient(colors: [tint.opacity(0.45), .clear], center: .top, startRadius: 0, endRadius: 360)
-            VStack(spacing: 14) {
-                Image(systemName: tracker.symbol).font(.system(size: 34, weight: .bold)).foregroundStyle(tint)
-                Text("\(days)").font(.system(size: 110, weight: .heavy, design: .rounded)).foregroundStyle(Palette.ink)
+            VStack(spacing: DS.s14) {
+                Image(systemName: tracker.symbol).font(.system(.largeTitle, weight: .bold)).foregroundStyle(tint)
+                Text("\(days)").font(.system(size: DS.fixed(110), weight: .heavy, design: .rounded)).foregroundStyle(Palette.ink)
                 Text(String(localized: "\(plural(days, String(localized: "день"), String(localized: "дня"), String(localized: "дней"))) без «\(tracker.name.lowercased())»"))
                     .font(.system(.title3, design: .rounded).weight(.semibold)).foregroundStyle(.white.opacity(0.85))
-                MedalStrip(days: days, tint: tint, size: 28).padding(.horizontal, 20)
+                MedalStrip(days: days, tint: tint, size: 28).padding(.horizontal, DS.s20)
                 Spacer().frame(height: 10)
                 Text("Spend").font(.system(.headline, design: .rounded).weight(.bold)).foregroundStyle(tint)
             }
-            .padding(24)
+            .padding(DS.s24)
         }
     }
 }
@@ -366,19 +366,19 @@ struct CelebrationView: View {
             RadialGradient(colors: [tint.opacity(0.5), .clear], center: .center, startRadius: 0, endRadius: 420).ignoresSafeArea()
                 .opacity(appear ? 1 : 0)
             Confetti(colors: [tint, Palette.coral, Palette.amber, Palette.blue, .white]).ignoresSafeArea().allowsHitTesting(false)
-            VStack(spacing: 22) {
+            VStack(spacing: DS.s24) {
                 Spacer()
                 ZStack {
                     Circle().fill(LinearGradient(colors: [tint, tint.opacity(0.5)], startPoint: .topLeading, endPoint: .bottomTrailing))
                     Circle().strokeBorder(Palette.ink.opacity(0.4), lineWidth: 3)
-                    Image(systemName: symbol).font(.system(size: 64, weight: .bold)).foregroundStyle(.black.opacity(0.75))
+                    Image(systemName: symbol).font(.system(size: DS.fixed(64), weight: .bold)).foregroundStyle(.black.opacity(0.75))
                 }
                 .frame(width: 170, height: 170)
                 .shadow(color: tint.opacity(0.7), radius: 30)
                 .scaleEffect(appear ? 1 : 0.3)
                 .rotationEffect(.degrees(appear ? 0 : -30))
-                Text(title).font(.system(size: 36, weight: .bold, design: .rounded)).multilineTextAlignment(.center)
-                Text(subtitle).font(.body).foregroundStyle(.white.opacity(0.75)).multilineTextAlignment(.center).padding(.horizontal, 30)
+                Text(title).font(.system(.largeTitle, design: .rounded, weight: .bold)).multilineTextAlignment(.center)
+                Text(subtitle).font(.body).foregroundStyle(.white.opacity(0.75)).multilineTextAlignment(.center).padding(.horizontal, DS.s32)
                 Spacer()
                 ShareLink(item: shareText) {
                     Label(String(localized: "Поделиться"), systemImage: "square.and.arrow.up")
@@ -387,7 +387,7 @@ struct CelebrationView: View {
                 }
                 PrimaryButton(title: String(localized: "Спасибо!"), tint: tint) { dismiss() }
             }
-            .padding(24)
+            .padding(DS.s24)
             .opacity(appear ? 1 : 0)
         }
         .onAppear { withAnimation(.spring(duration: 0.8, bounce: 0.4)) { appear = true } }

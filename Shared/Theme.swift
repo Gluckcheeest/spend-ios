@@ -15,19 +15,19 @@ enum Palette {
         pureBlack = on
         UserDefaults(suiteName: SharedStore.appGroup)?.set(on, forKey: "pureBlack")
     }
-    // Тёплый графит: у чёрного и у серых чуть заметный коричневый подтон, у светлой темы — бумага.
-    static var bg: Color { pureBlack ? dyn(0x080706, 0xF5F2EC) : dyn(0x161412, 0xF5F2EC) }
-    static let card = dyn(0x151311, 0xFFFFFF)
-    static let cardHi = dyn(0x221F1B, 0xECE8E1)
-    static let ink = dyn(0xFAF7F2, 0x14110E)
+    // Тёплый графит: базовые цвета — в Colors.xcassets (светлая, тёмная тема, повышенный контраст).
+    static var bg: Color { pureBlack ? Color("Background") : Color("BackgroundSoft") }
+    static let card = Color("Surface")
+    static let cardHi = Color("SurfaceRaised")
+    static let ink = Color("TextPrimary")
     /// Текст и значки поверх заливки цветом `ink` (основные кнопки, активные чипы).
-    static let onInk = dyn(0x14110E, 0xFFFFFF)
+    static let onInk = Color("TextOnPrimary")
     /// Цвет кнопок, ссылок и значков управления: нейтральный, как текст. Акцент — только для света, кольца и данных.
     static let control = ink
     static let onControl = onInk
     static let stroke = ink.opacity(0.07)
-    static let muted = dyn(0x9A948C, 0x736D65)
-    static let faint = dyn(0x5E5952, 0xA9A299)
+    static let muted = Color("TextSecondary")
+    static let faint = Color("TextTertiary")
     /// Акцент по умолчанию — «абрикос».
     static let defaultAccent: UInt32 = 0xFFB27A
     /// Акцент выбирается в настройках; хранится в общей папке, чтобы виджеты красились так же.
@@ -63,8 +63,14 @@ enum Palette {
         accentHex = hex
         UserDefaults(suiteName: SharedStore.appGroup)?.set(Int(hex), forKey: "accentHex")
     }
-    static let coral = Color(hex: 0xFF6B5E)
-    static let income = dyn(0x5AD6A0, 0x1F9D6B)
+    static let coral = Color("Expense")
+    static let income = Color("Income")
+    static let cyan = Color(hex: 0x22D3EE)
+    static let orange = Color(hex: 0xFB923C)
+    static let lime = Color(hex: 0x4ADE80)
+    static let sky = Color(hex: 0x38BDF8)
+    static let magenta = Color(hex: 0xE879F9)
+    static let slate = Color(hex: 0x94A3B8)
     static let blue = Color(hex: 0x60A5FA)
     static let violet = Color(hex: 0xA78BFA)
     static let amber = Color(hex: 0xFBBF24)

@@ -71,7 +71,7 @@ struct AnalyticsView: View {
     var body: some View {
         let d = data
         ScrollView {
-            VStack(alignment: .leading, spacing: 16) {
+            VStack(alignment: .leading, spacing: DS.s16) {
                 periodBar
                 trio(d).entrance(0)
                 chartCard(d).entrance(1)
@@ -87,7 +87,7 @@ struct AnalyticsView: View {
                 scoreCard(d).edgeSoftening()
                 topMerchants(d).edgeSoftening()
             }
-            .padding(.horizontal, 16).padding(.bottom, 30)
+            .padding(.horizontal, DS.s16).padding(.bottom, DS.s32)
             .animation(.snappy, value: period)
             .animation(.snappy, value: anchor)
         }
@@ -116,9 +116,9 @@ struct AnalyticsView: View {
     // MARK: Период
 
     private var periodBar: some View {
-        VStack(spacing: 12) {
+        VStack(spacing: DS.s12) {
             ScrollView(.horizontal) {
-                HStack(spacing: 8) {
+                HStack(spacing: DS.s8) {
                     ForEach(Period.allCases) { p in
                         Button {
                             withAnimation(.snappy) {
@@ -146,7 +146,7 @@ struct AnalyticsView: View {
                 }
             }
             .scrollIndicators(.hidden)
-            HStack(spacing: 8) {
+            HStack(spacing: DS.s8) {
                 Menu {
                     Button { accountFilter = nil } label: { if accountFilter == nil { Label(String(localized: "Все счета"), systemImage: "checkmark") } else { Text(String(localized: "Все счета")) } }
                     ForEach(store.data.accounts) { a in
@@ -213,7 +213,7 @@ struct AnalyticsView: View {
         let spent = d.spent(in: interval), earned = d.earned(in: interval)
         let pSpent = d.spent(in: previous), pEarned = d.earned(in: previous)
         let saved = earned - spent, pSaved = pEarned - pSpent
-        return HStack(spacing: 10) {
+        return HStack(spacing: DS.s10) {
             trioCell(String(localized: "Расходы"), spent, pSpent, Palette.coral, d.base, kind == .expense, lowerIsBetter: true) { kind = .expense }
             trioCell(String(localized: "Доходы"), earned, pEarned, Palette.income, d.base, kind == .income, lowerIsBetter: false) { kind = .income }
             trioCell(String(localized: "Накоплено"), saved, pSaved, Palette.blue, d.base, false, lowerIsBetter: false, footnote: earned > 0 ? String(localized: "\(Int((saved / earned * 100).rounded()))% дохода") : nil)
@@ -225,8 +225,8 @@ struct AnalyticsView: View {
         let delta = prev != 0 ? (value - prev) / abs(prev) : nil
         let good = delta.map { lowerIsBetter ? $0 <= 0 : $0 >= 0 } ?? true
         return Button { action?() } label: {
-            VStack(alignment: .leading, spacing: 6) {
-                HStack(spacing: 5) {
+            VStack(alignment: .leading, spacing: DS.s6) {
+                HStack(spacing: DS.s6) {
                     Circle().fill(tint).frame(width: 7, height: 7)
                     Text(title).font(.caption.weight(.semibold)).foregroundStyle(Palette.muted)
                         .lineLimit(1).minimumScaleFactor(0.7)
@@ -247,9 +247,9 @@ struct AnalyticsView: View {
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(14)
-            .background(RoundedRectangle(cornerRadius: 22, style: .continuous).fill(Palette.card))
-            .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous).strokeBorder(active ? tint.opacity(0.7) : .clear, lineWidth: 1.5))
+            .padding(DS.s14)
+            .background(RoundedRectangle(cornerRadius: DS.r2XL, style: .continuous).fill(Palette.card))
+            .overlay(RoundedRectangle(cornerRadius: DS.r2XL, style: .continuous).strokeBorder(active ? tint.opacity(0.7) : .clear, lineWidth: 1.5))
         }
         .buttonStyle(PressStyle())
         .disabled(action == nil)
@@ -307,7 +307,7 @@ struct AnalyticsView: View {
         let colors = groups.map { g in Color(hex: pts.first { $0.group == g }?.color ?? 0x6B7280) }
         let total = pts.reduce(0) { $0 + $1.sum }
         let buckets = max(1, Set(pts.map(\.bucket)).count)
-        return VStack(alignment: .leading, spacing: 12) {
+        return VStack(alignment: .leading, spacing: DS.s12) {
             HStack(alignment: .firstTextBaseline) {
                 Text(kind == .expense ? String(localized: "Расходы") : String(localized: "Доходы")).font(.headline)
                 Button { withAnimation(.snappy) { lineChart.toggle() } } label: {
@@ -351,7 +351,7 @@ struct AnalyticsView: View {
                     }
                 }
                 .chartForegroundStyleScale(domain: groups, range: colors)
-                .chartLegend(position: .bottom, alignment: .leading, spacing: 10)
+                .chartLegend(position: .bottom, alignment: .leading, spacing: DS.s10)
                 .chartYAxis {
                     AxisMarks(position: .leading) { v in
                         AxisGridLine().foregroundStyle(Palette.ink.opacity(0.06))
@@ -384,7 +384,7 @@ struct AnalyticsView: View {
         let total = shown.reduce(0) { $0 + $1.sum }
         let prev = Dictionary(uniqueKeysWithValues: d.byCategory(kind, in: previous).map { ($0.category.id, $0.sum) })
         let selected = shown.first { $0.category.id == selectedCategory }
-        return VStack(alignment: .leading, spacing: 14) {
+        return VStack(alignment: .leading, spacing: DS.s14) {
             HStack {
                 Text(String(localized: "По категориям")).font(.headline)
                 Spacer()
@@ -409,7 +409,7 @@ struct AnalyticsView: View {
                         for c in shown { acc += c.sum; if v <= acc { withAnimation(.snappy) { selectedCategory = selectedCategory == c.category.id ? nil : c.category.id }; break } }
                     }))
                     .frame(height: 220)
-                    VStack(spacing: 2) {
+                    VStack(spacing: DS.s2) {
                         Text(selected?.category.name ?? (excluded.isEmpty ? String(localized: "Всего") : String(localized: "Без скрытых"))).font(.caption).foregroundStyle(Palette.muted)
                         Text(Money.format(selected?.sum ?? total, d.base))
                             .font(.system(.title2, design: .rounded).weight(.bold))
@@ -420,10 +420,10 @@ struct AnalyticsView: View {
                         }
                     }
                 }
-                VStack(spacing: 12) {
+                VStack(spacing: DS.s12) {
                     ForEach(cats) { c in
                         let off = excluded.contains(c.category.id)
-                        HStack(spacing: 10) {
+                        HStack(spacing: DS.s10) {
                             Button {
                                 withAnimation(.snappy) {
                                     if off { excluded.remove(c.category.id) } else { excluded.insert(c.category.id) }
@@ -440,8 +440,8 @@ struct AnalyticsView: View {
                             NavigationLink {
                                 CategoryTxnsView(categoryID: c.category.id, interval: interval, kind: kind)
                             } label: {
-                                VStack(spacing: 6) {
-                                    HStack(spacing: 12) {
+                                VStack(spacing: DS.s6) {
+                                    HStack(spacing: DS.s12) {
                                         CategoryIcon(symbol: c.category.symbol, color: Color(hex: c.category.colorHex), size: 36)
                                         Text(c.category.name).foregroundStyle(Palette.ink)
                                         Spacer()
@@ -464,7 +464,7 @@ struct AnalyticsView: View {
                                             }
                                     }
                                     .frame(height: 5)
-                                    .padding(.leading, 48)
+                                    .padding(.leading, DS.s48)
                                 }
                             }
                             .buttonStyle(.plain)
@@ -487,7 +487,7 @@ struct AnalyticsView: View {
         let lastNow = now.last?.value ?? 0
         let samePrev = prev.first { $0.day == now.last?.day }?.value ?? 0
         let diff = samePrev > 0 ? (lastNow - samePrev) / samePrev : nil
-        return VStack(alignment: .leading, spacing: 10) {
+        return VStack(alignment: .leading, spacing: DS.s10) {
             HStack(alignment: .firstTextBaseline) {
                 Text(String(localized: "Этот месяц против прошлого")).font(.headline)
                 Spacer()
@@ -522,10 +522,10 @@ struct AnalyticsView: View {
 
     private func insightsGrid(_ d: AppData) -> some View {
         let s = d.periodInsights(interval)
-        let cols = [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)]
-        return VStack(alignment: .leading, spacing: 10) {
+        let cols = [GridItem(.flexible(), spacing: DS.s10), GridItem(.flexible(), spacing: DS.s10)]
+        return VStack(alignment: .leading, spacing: DS.s10) {
             Label(String(localized: "Инсайты"), systemImage: "sparkles").font(.headline).foregroundStyle(Palette.ink)
-            LazyVGrid(columns: cols, spacing: 10) {
+            LazyVGrid(columns: cols, spacing: DS.s10) {
                 if let t = s.trend {
                     insight(String(localized: "Тренд трат"), String(localized: "к прошлому периоду"), "\(t > 0 ? "+" : "−")\(Int(abs(t * 100).rounded()))%", t > 0 ? Palette.coral : Palette.income)
                 }
@@ -543,9 +543,9 @@ struct AnalyticsView: View {
                 }
             }
             ForEach(s.unusual) { u in
-                HStack(spacing: 12) {
+                HStack(spacing: DS.s12) {
                     CategoryIcon(symbol: u.category.symbol, color: Color(hex: u.category.colorHex), size: 38)
-                    VStack(alignment: .leading, spacing: 2) {
+                    VStack(alignment: .leading, spacing: DS.s2) {
                         Text(String(localized: "Необычно много: \(u.category.name)")).font(.subheadline.weight(.semibold))
                         Text(String(localized: "\(Money.short(u.sum, d.base)) при обычных \(Money.short(u.usual, d.base))")).font(.caption).foregroundStyle(Palette.muted)
                             .moneyPrivacy(store.hide)
@@ -554,14 +554,14 @@ struct AnalyticsView: View {
                     Text("×\(String(format: "%.1f", u.ratio).replacingOccurrences(of: ".", with: AppLocale.decimalSeparator))")
                         .font(.system(.headline, design: .rounded)).foregroundStyle(Palette.coral)
                 }
-                .padding(14)
-                .background(RoundedRectangle(cornerRadius: 20, style: .continuous).fill(Palette.coral.opacity(0.1)))
+                .padding(DS.s14)
+                .background(RoundedRectangle(cornerRadius: DS.rXL, style: .continuous).fill(Palette.coral.opacity(0.1)))
             }
         }
     }
 
     private func insight(_ title: String, _ sub: String, _ value: String, _ tint: Color, glow: Color? = nil) -> some View {
-        VStack(alignment: .leading, spacing: 6) {
+        VStack(alignment: .leading, spacing: DS.s6) {
             Text(title).font(.subheadline.weight(.semibold)).foregroundStyle(Palette.ink).lineLimit(2)
             Text(sub).font(.caption).foregroundStyle(Palette.muted).lineLimit(1)
             Spacer(minLength: 6)
@@ -571,14 +571,14 @@ struct AnalyticsView: View {
                     .lineLimit(1).minimumScaleFactor(0.6).moneyPrivacy(store.hide)
             }
         }
-        .padding(14)
+        .padding(DS.s14)
         .frame(maxWidth: .infinity, minHeight: 118, alignment: .topLeading)
         .background(
-            RoundedRectangle(cornerRadius: 22, style: .continuous).fill(Palette.card)
+            RoundedRectangle(cornerRadius: DS.r2XL, style: .continuous).fill(Palette.card)
                 .overlay(alignment: .bottom) {
                     if let glow { Ellipse().fill(glow.opacity(0.35)).frame(height: 40).blur(radius: 24).offset(y: 18) }
                 }
-                .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+                .clipShape(RoundedRectangle(cornerRadius: DS.r2XL, style: .continuous))
         )
     }
 
@@ -588,16 +588,16 @@ struct AnalyticsView: View {
         let f = d.forecast
         let budget = d.budget
         let over = budget.map { f.total > $0 } ?? false
-        return VStack(alignment: .leading, spacing: 12) {
+        return VStack(alignment: .leading, spacing: DS.s12) {
             HStack {
                 Image(systemName: "sparkles").foregroundStyle(Palette.violet)
                 Text(String(localized: "Прогноз на конец месяца")).font(.headline)
             }
             Text(Money.format(f.total, d.base))
-                .font(.system(size: 34, weight: .bold, design: .rounded))
+                .font(.system(.largeTitle, design: .rounded, weight: .bold))
                 .foregroundStyle(over ? Palette.coral : Palette.ink)
                 .moneyPrivacy(store.hide)
-            VStack(alignment: .leading, spacing: 6) {
+            VStack(alignment: .leading, spacing: DS.s6) {
                 if let u = f.usual {
                     let diff = f.total - u
                     line(String(localized: "Обычно в месяц"), Money.format(u, d.base))
@@ -627,18 +627,18 @@ struct AnalyticsView: View {
         let total = months.reduce(0) { $0 + $1.1 }
         let mx = max(1, months.map(\.1).max() ?? 1)
         let runway = usual > 0 ? d.netWorth / usual : 0
-        return VStack(alignment: .leading, spacing: 8) {
+        return VStack(alignment: .leading, spacing: DS.s8) {
             Divider().opacity(0.3)
             HStack {
                 Text(String(localized: "Следующие 12 месяцев")).font(.subheadline.weight(.semibold))
                 Spacer()
                 Text("≈ " + Money.short(total, d.base)).font(.subheadline.weight(.bold)).moneyPrivacy(store.hide)
             }
-            HStack(alignment: .bottom, spacing: 5) {
+            HStack(alignment: .bottom, spacing: DS.s6) {
                 ForEach(months, id: \.0) { m in
-                    VStack(spacing: 3) {
+                    VStack(spacing: DS.s4) {
                         Capsule().fill(Palette.violet.opacity(0.8)).frame(height: max(4, CGFloat(m.1 / mx) * 56))
-                        Text(m.0.formatted(.dateTime.month(.narrow))).font(.system(size: 9)).foregroundStyle(Palette.muted)
+                        Text(m.0.formatted(.dateTime.month(.narrow))).font(.system(size: DS.fixed(9))).foregroundStyle(Palette.muted)
                     }
                     .frame(maxWidth: .infinity)
                 }
@@ -664,13 +664,13 @@ struct AnalyticsView: View {
     private func scoreCard(_ d: AppData) -> some View {
         let s = d.score
         let tint = s.value >= 7 ? Palette.income : s.value >= 4 ? Palette.amber : Palette.coral
-        return HStack(spacing: 16) {
+        return HStack(spacing: DS.s16) {
             ZStack {
                 ProgressRing(progress: Double(s.value) / 10, lineWidth: 8, tint: tint)
                 Text("\(s.value)").font(.system(.title, design: .rounded).weight(.bold))
             }
             .frame(width: 70, height: 70)
-            VStack(alignment: .leading, spacing: 4) {
+            VStack(alignment: .leading, spacing: DS.s4) {
                 Text(String(localized: "Финансовое здоровье: \(s.title.lowercased())")).font(.headline)
                     .fixedSize(horizontal: false, vertical: true)
                 Text(s.tip).font(.subheadline).foregroundStyle(Palette.muted)
@@ -685,7 +685,7 @@ struct AnalyticsView: View {
         let top = Array(d.merchants(in: interval).prefix(5))
         return Group {
             if !top.isEmpty {
-                VStack(alignment: .leading, spacing: 12) {
+                VStack(alignment: .leading, spacing: DS.s12) {
                     HStack {
                         Text(String(localized: "Где тратите больше всего")).font(.headline)
                         Spacer()
@@ -717,7 +717,7 @@ struct AnalyticsView: View {
     private func flowCard(_ d: AppData) -> some View {
         let f = d.moneyFlow(in: interval)
         if f.totalIn > 0 || f.totalOut > 0 {
-            VStack(alignment: .leading, spacing: 10) {
+            VStack(alignment: .leading, spacing: DS.s10) {
                 Text(String(localized: "Потоки денег")).font(.headline)
                 Text(f.saved >= 0
                      ? String(localized: "Из \(Money.short(f.totalIn, d.base)) дохода сбережено \(Money.short(f.saved, d.base)).")
@@ -743,25 +743,25 @@ struct CategoryTxnsView: View {
             .sorted { $0.date > $1.date }
         let total = list.reduce(0) { $0 + d.baseAmount($1) }
         ScrollView {
-            VStack(alignment: .leading, spacing: 14) {
+            VStack(alignment: .leading, spacing: DS.s14) {
                 if let c = d.category(categoryID) {
-                    HStack(spacing: 14) {
+                    HStack(spacing: DS.s14) {
                         CategoryIcon(symbol: c.symbol, color: Color(hex: c.colorHex), size: 56)
-                        VStack(alignment: .leading, spacing: 2) {
+                        VStack(alignment: .leading, spacing: DS.s2) {
                             Text(c.name).font(.title3.weight(.bold))
                             Text("\(list.count) · \(Money.format(total, d.base))").font(.subheadline).foregroundStyle(Palette.muted).moneyPrivacy(store.hide)
                         }
                     }
                 }
                 ForEach(DayGroup.make(list)) { g in
-                    VStack(alignment: .leading, spacing: 12) {
+                    VStack(alignment: .leading, spacing: DS.s12) {
                         Text(DayFormat.label(g.day)).font(.subheadline.weight(.semibold))
                         ForEach(g.items) { t in NavigationLink(value: t.id) { TxnRow(txn: t) }.buttonStyle(.plain).txnMenu(t) }
                     }
                     .card()
                 }
             }
-            .padding(.horizontal, 16).padding(.bottom, 30)
+            .padding(.horizontal, DS.s16).padding(.bottom, DS.s32)
         }
         .navigationTitle(d.category(categoryID)?.name ?? "")
         .navigationBarTitleDisplayMode(.inline)
@@ -784,7 +784,7 @@ extension AnalyticsView {
         let quiet = max(0, totalDays - daily.filter { $0.value > 0 }.count)
         return Group {
             if kind == .expense, topDay != nil {
-                VStack(alignment: .leading, spacing: 10) {
+                VStack(alignment: .leading, spacing: DS.s10) {
                     Label(String(localized: "Рекорды"), systemImage: "trophy.fill").font(.headline)
                     if let t = topDay {
                         recordRow("flame.fill", Palette.coral, String(localized: "Самый дорогой день"), DayFormat.chip(t.key), Money.short(t.value, d.base))
@@ -803,9 +803,9 @@ extension AnalyticsView {
     }
 
     private func recordRow(_ symbol: String, _ tint: Color, _ title: String, _ sub: String, _ value: String) -> some View {
-        HStack(spacing: 12) {
+        HStack(spacing: DS.s12) {
             Image(systemName: symbol).foregroundStyle(tint).frame(width: 34, height: 34).background(IconPlate(tint: tint))
-            VStack(alignment: .leading, spacing: 2) {
+            VStack(alignment: .leading, spacing: DS.s2) {
                 Text(title).font(.subheadline.weight(.semibold))
                 Text(sub).font(.caption).foregroundStyle(Palette.muted)
             }

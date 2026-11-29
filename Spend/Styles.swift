@@ -31,8 +31,8 @@ struct HeroVisual: View {
             Circle().trim(from: 0, to: max(0.001, p))
                 .stroke(tint, style: StrokeStyle(lineWidth: 26, lineCap: .butt))
                 .rotationEffect(.degrees(-90))
-            Circle().stroke(Palette.ink.opacity(0.12), lineWidth: 1).padding(22)
-            Circle().stroke(Palette.ink.opacity(0.08), lineWidth: 1).padding(34)
+            Circle().stroke(Palette.ink.opacity(0.12), lineWidth: 1).padding(DS.s24)
+            Circle().stroke(Palette.ink.opacity(0.08), lineWidth: 1).padding(DS.s32)
             ForEach(0..<60, id: \.self) { i in
                 Capsule().fill(Palette.ink.opacity(i % 5 == 0 ? 0.35 : 0.12))
                     .frame(width: 1.5, height: i % 5 == 0 ? 8 : 4)
@@ -69,7 +69,7 @@ struct HeroVisual: View {
                 Circle().trim(from: 0, to: max(0.001, p))
                     .stroke(tint.opacity(0.7), style: StrokeStyle(lineWidth: 2, lineCap: .round))
                     .rotationEffect(.degrees(-90))
-                Circle().stroke(Palette.ink.opacity(0.06), lineWidth: 1).padding(28)
+                Circle().stroke(Palette.ink.opacity(0.06), lineWidth: 1).padding(DS.s32)
                 Circle().fill(tint)
                     .frame(width: 18, height: 18)
                     .shadow(color: tint, radius: 10)
@@ -153,13 +153,13 @@ struct AppearanceView: View {
             LooksSection()
             Section {
                 ScrollView(.horizontal) {
-                    HStack(spacing: 12) {
+                    HStack(spacing: DS.s12) {
                         ForEach(HeroStyle.allCases) { h in
                             Button { store.updateSettings { $0.heroStyle = h } } label: {
-                                VStack(spacing: 8) {
+                                VStack(spacing: DS.s8) {
                                     ZStack {
                                         if h == .number {
-                                            Text("492").font(.system(size: 26, weight: .bold, design: Prefs.fontDesign)).foregroundStyle(Palette.ink)
+                                            Text("492").font(.system(.title, design: Prefs.fontDesign, weight: .bold)).foregroundStyle(Palette.ink)
                                         } else {
                                             HeroVisual(style: h, progress: 0.68, tint: Palette.accent).frame(width: 74, height: 74)
                                                 .scaleEffect(h == .lens || h == .dial ? 0.36 : 0.9)
@@ -167,16 +167,16 @@ struct AppearanceView: View {
                                         }
                                     }
                                     .frame(width: 86, height: 86)
-                                    .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(Palette.bg))
-                                    .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(s.heroStyle == h ? Palette.control : .clear, lineWidth: 2))
-                                    .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+                                    .background(RoundedRectangle(cornerRadius: DS.rXL, style: .continuous).fill(Palette.bg))
+                                    .overlay(RoundedRectangle(cornerRadius: DS.rXL, style: .continuous).strokeBorder(s.heroStyle == h ? Palette.control : .clear, lineWidth: 2))
+                                    .clipShape(RoundedRectangle(cornerRadius: DS.rXL, style: .continuous))
                                     Text(h.title).font(.caption).foregroundStyle(s.heroStyle == h ? Palette.control : Palette.muted)
                                 }
                             }
                             .buttonStyle(.plain)
                         }
                     }
-                    .padding(.vertical, 6)
+                    .padding(.vertical, DS.s6)
                 }
                 .scrollIndicators(.hidden)
                 Picker(String(localized: "Что показывать"), selection: Binding(get: { s.heroValue }, set: { v in store.updateSettings { $0.heroValue = v } })) {
@@ -246,7 +246,7 @@ struct AppearanceView: View {
                     Text(String(localized: "С засечками")).tag(2)
                     Text(String(localized: "Моноширинный")).tag(3)
                 }
-                Text("1 234,56 €").font(.system(size: 34, weight: .bold, design: Prefs.fontDesign)).frame(maxWidth: .infinity)
+                Text("1 234,56 €").font(.system(.largeTitle, design: Prefs.fontDesign, weight: .bold)).frame(maxWidth: .infinity)
             }
             .listRowBackground(Palette.card)
 
@@ -254,7 +254,7 @@ struct AppearanceView: View {
                 let samples: [(String, UInt32)] = [("cart.fill", 0x4ADE80), ("cup.and.saucer.fill", 0xFB923C), ("car.fill", 0x60A5FA), ("house.fill", 0xA78BFA), ("heart.fill", 0xFB7185)]
                 ForEach(0..<5, id: \.self) { i in
                     Button { store.updateSettings { $0.iconStyle = i } } label: {
-                        HStack(spacing: 10) {
+                        HStack(spacing: DS.s10) {
                             ForEach(samples, id: \.0) { sm in
                                 CategoryIcon(symbol: sm.0, color: Color(hex: sm.1), size: 34).environment(\.iconStyle, i)
                             }

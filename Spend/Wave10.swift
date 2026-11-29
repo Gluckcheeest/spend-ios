@@ -213,11 +213,11 @@ struct ScoreView: View {
         let s = store.data.scoreDetail
         let tint = s.value >= 60 ? Palette.accent : s.value >= 40 ? Palette.amber : Palette.coral
         ScrollView {
-            VStack(spacing: 16) {
+            VStack(spacing: DS.s16) {
                 ZStack {
                     DotRing(progress: Double(s.value) / 100, tint: tint)
-                    VStack(spacing: 2) {
-                        Text("\(s.value)").font(.system(size: 64, weight: .bold, design: .rounded))
+                    VStack(spacing: DS.s2) {
+                        Text("\(s.value)").font(.system(size: DS.fixed(64), weight: .bold, design: .rounded))
                         Text(String(localized: "из 100")).font(.subheadline).foregroundStyle(Palette.muted)
                     }
                 }
@@ -230,10 +230,10 @@ struct ScoreView: View {
                 VStack(spacing: 0) {
                     ForEach(s.areas) { a in
                         NavigationLink(value: a.id == "budget" ? HubPage.budgets : a.id == "reserve" ? HubPage.accounts : HubPage.goals) {
-                        HStack(alignment: .top, spacing: 12) {
-                            Image(systemName: a.symbol).font(.system(size: 15, weight: .semibold)).foregroundStyle(a.progress == nil ? Palette.muted : tint)
+                        HStack(alignment: .top, spacing: DS.s12) {
+                            Image(systemName: a.symbol).font(.system(.subheadline, weight: .semibold)).foregroundStyle(a.progress == nil ? Palette.muted : tint)
                                 .frame(width: 34, height: 34).background(IconPlate(tint: (a.progress == nil ? Palette.muted : tint)))
-                            VStack(alignment: .leading, spacing: 5) {
+                            VStack(alignment: .leading, spacing: DS.s6) {
                                 HStack {
                                     Text(a.title).font(.headline)
                                     Spacer()
@@ -245,9 +245,9 @@ struct ScoreView: View {
                                 }
                                 if let h = a.hint { Text(h).font(.caption).foregroundStyle(Palette.muted) }
                             }
-                            Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(Palette.faint).padding(.top, 8)
+                            Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(Palette.faint).padding(.top, DS.s8)
                         }
-                        .padding(.vertical, 14)
+                        .padding(.vertical, DS.s14)
                         .contentShape(Rectangle())
                         }
                         .buttonStyle(.plain)
@@ -255,7 +255,7 @@ struct ScoreView: View {
                     }
                 }
                 .card()
-                VStack(alignment: .leading, spacing: 8) {
+                VStack(alignment: .leading, spacing: DS.s8) {
                     Label(String(localized: "Когда обновляется балл"), systemImage: "clock.arrow.circlepath").font(.headline)
                     Text(String(localized: "Сбережения и бюджет берутся из трёх последних завершённых месяцев. Завершённые месяцы не меняются, поэтому они считаются один раз, когда начинается новый месяц. Сегодняшние расходы на них не влияют."))
                         .font(.subheadline).foregroundStyle(Palette.muted)
@@ -266,7 +266,7 @@ struct ScoreView: View {
                 .card()
                 ScoreHowCard()
             }
-            .padding(.horizontal, 16).padding(.bottom, 30)
+            .padding(.horizontal, DS.s16).padding(.bottom, DS.s32)
         }
         .navigationTitle(String(localized: "Ваш балл"))
         .navigationBarTitleDisplayMode(.inline)
@@ -282,7 +282,7 @@ struct ForecastView: View {
     var body: some View {
         let d = store.data
         ScrollView {
-            VStack(spacing: 16) {
+            VStack(spacing: DS.s16) {
                 Picker("", selection: $mode) {
                     Text(String(localized: "Месяц")).tag(0)
                     Text(String(localized: "Год")).tag(1)
@@ -297,22 +297,22 @@ struct ForecastView: View {
                 Text(String(localized: "Прогноз добавляет предстоящие платежи к вашему темпу за последние 7 дней. Категории показывают только уже потраченное. «Обычно» — среднее за 3 прошлых периода."))
                     .font(.caption).foregroundStyle(Palette.faint).frame(maxWidth: .infinity, alignment: .leading)
             }
-            .padding(.horizontal, 16).padding(.bottom, 30)
+            .padding(.horizontal, DS.s16).padding(.bottom, DS.s32)
         }
         .navigationTitle(String(localized: "Прогноз"))
         .navigationBarTitleDisplayMode(.inline)
     }
 
     private func headline(_ title: String, _ total: Double, _ usual: Double?, _ d: AppData) -> some View {
-        VStack(spacing: 8) {
+        VStack(spacing: DS.s8) {
             Text(title).font(.subheadline).foregroundStyle(Palette.muted)
-            Text(Money.format(total, d.base)).font(.system(size: 44, weight: .bold, design: .rounded)).moneyPrivacy(store.hide)
+            Text(Money.format(total, d.base)).font(.system(size: DS.fixed(44), weight: .bold, design: .rounded)).moneyPrivacy(store.hide)
             if let u = usual, u > 0 {
                 let diff = total - u
                 Text(diff > 0 ? String(localized: "На \(Money.format(diff, d.base)) больше обычного") : String(localized: "На \(Money.format(-diff, d.base)) меньше обычного"))
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(diff > 0 ? Palette.coral : Palette.income)
-                    .padding(.horizontal, 12).padding(.vertical, 6)
+                    .padding(.horizontal, DS.s12).padding(.vertical, DS.s6)
                     .background(Capsule().fill((diff > 0 ? Palette.coral : Palette.income).opacity(0.14)))
                     .moneyPrivacy(store.hide)
             }
@@ -327,7 +327,7 @@ struct ForecastView: View {
         let lastDay = pts.last?.day ?? 1
         let lastVal = pts.last?.value ?? 0
         let endDay = DayFormat.chip(Cal.current.date(byAdding: .day, value: count - Cal.current.component(.day, from: Date()), to: Date()) ?? Date())
-        return VStack(spacing: 16) {
+        return VStack(spacing: DS.s16) {
             headline(String(localized: "Итог на \(endDay)"), f.total, f.usual, d)
             Chart {
                 ForEach(pts) { p in
@@ -364,7 +364,7 @@ struct ForecastView: View {
         let total = spentSoFar + max(0, d.forecast.total - d.spent(in: d.thisMonth)) + usualMonth * monthsLeft
         let lastYear = cal.dateInterval(of: .year, for: cal.date(byAdding: .year, value: -1, to: Date()) ?? Date())
         let prevTotal = lastYear.map { d.spent(in: $0) } ?? 0
-        return VStack(spacing: 16) {
+        return VStack(spacing: DS.s16) {
             headline(String(localized: "Итог года"), total, prevTotal > 0 ? prevTotal : nil, d)
             categories(d, interval: year, prev: { d.previousInterval($0) })
         }
@@ -382,7 +382,7 @@ struct ForecastView: View {
             return (iv.start, variable + planned)
         }
         let total = months.reduce(0) { $0 + $1.1 }
-        return VStack(spacing: 16) {
+        return VStack(spacing: DS.s16) {
             headline(String(localized: "Следующие 12 месяцев"), total, nil, d)
             Chart(months, id: \.0) { m in
                 BarMark(x: .value("m", m.0, unit: .month), y: .value("s", m.1)).foregroundStyle(Palette.violet.gradient).cornerRadius(5)
@@ -421,16 +421,16 @@ struct ForecastView: View {
                 Spacer()
                 Text(String(localized: "Потрачено")).font(.caption).foregroundStyle(Palette.muted)
             }
-            .padding(.bottom, 8)
+            .padding(.bottom, DS.s8)
             if rows.isEmpty {
                 Text(String(localized: "Трат пока нет.")).font(.subheadline).foregroundStyle(Palette.muted)
             }
             ForEach(rows.prefix(15), id: \.0.id) { r in
                 let pct = r.2 > 0 ? Int(((r.1 / r.2) - 1) * 100) : nil
                 let mx = max(r.3.max() ?? 1, 0.01)
-                HStack(spacing: 10) {
+                HStack(spacing: DS.s10) {
                     CategoryIcon(symbol: r.0.symbol, color: Color(hex: r.0.colorHex), size: 32)
-                    VStack(alignment: .leading, spacing: 2) {
+                    VStack(alignment: .leading, spacing: DS.s2) {
                         Text(r.0.name).font(.subheadline.weight(.semibold)).lineLimit(1)
                         if let pct {
                             let p = (pct > 0 ? "+" : "") + "\(pct)%"
@@ -439,20 +439,20 @@ struct ForecastView: View {
                         }
                     }
                     Spacer()
-                    HStack(alignment: .bottom, spacing: 2) {
+                    HStack(alignment: .bottom, spacing: DS.s2) {
                         ForEach(Array(r.3.enumerated()), id: \.offset) { i, v in
                             RoundedRectangle(cornerRadius: 1.5).fill(i == r.3.count - 1 ? Palette.coral : Palette.ink.opacity(0.3))
                                 .frame(width: 5, height: max(2, 22 * v / mx))
                         }
                     }
                     .frame(height: 22)
-                    VStack(alignment: .trailing, spacing: 2) {
+                    VStack(alignment: .trailing, spacing: DS.s2) {
                         Text(Money.format(r.1, d.base)).font(.subheadline.weight(.semibold))
                         if r.2 > 0 { Text(String(localized: "обычно \(Money.short(r.2, d.base))")).font(.caption2).foregroundStyle(Palette.muted) }
                     }
                     .moneyPrivacy(store.hide)
                 }
-                .padding(.vertical, 8)
+                .padding(.vertical, DS.s8)
             }
         }
         .card()
@@ -472,13 +472,13 @@ struct BudgetOverviewSheet: View {
         let share = inc > 0 ? out / inc : 0
         let saved = inc - out
         NavigationStack {
-            VStack(spacing: 18) {
+            VStack(spacing: DS.s20) {
                 ZStack {
                     ProgressRing(progress: min(share, 1), lineWidth: 14, tint: share > 1 ? Palette.coral : Palette.accent)
-                    Image(systemName: "chart.pie.fill").font(.system(size: 34)).foregroundStyle(share > 1 ? Palette.coral : Palette.accent)
+                    Image(systemName: "chart.pie.fill").font(.system(.largeTitle)).foregroundStyle(share > 1 ? Palette.coral : Palette.accent)
                 }
                 .frame(width: 110, height: 110)
-                Text("\(Int((share * 100).rounded()))%").font(.system(size: 44, weight: .bold, design: .rounded))
+                Text("\(Int((share * 100).rounded()))%").font(.system(size: DS.fixed(44), weight: .bold, design: .rounded))
                 Text(String(localized: "Сколько дохода вы потратили за этот период.")).font(.subheadline).foregroundStyle(Palette.muted).multilineTextAlignment(.center)
                 VStack(spacing: 0) {
                     row(String(localized: "Доход"), Money.format(inc, d.base), Palette.income)
@@ -490,7 +490,7 @@ struct BudgetOverviewSheet: View {
                 .card(padding: 14, radius: 20)
                 Spacer()
             }
-            .padding(20)
+            .padding(DS.s20)
             .navigationTitle(String(localized: "Обзор бюджета"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button(String(localized: "Закрыть")) { dismiss() } } }
@@ -503,7 +503,7 @@ struct BudgetOverviewSheet: View {
             Spacer()
             Text(v).font(.subheadline.weight(.semibold)).foregroundStyle(c).moneyPrivacy(store.hide)
         }
-        .padding(.vertical, 12)
+        .padding(.vertical, DS.s12)
     }
 }
 
@@ -527,7 +527,7 @@ struct HelpView: View {
         List {
             ForEach(items, id: \.0) { q in
                 DisclosureGroup {
-                    Text(q.1).font(.subheadline).foregroundStyle(Palette.muted).padding(.vertical, 4)
+                    Text(q.1).font(.subheadline).foregroundStyle(Palette.muted).padding(.vertical, DS.s4)
                 } label: {
                     Text(q.0).font(.subheadline.weight(.semibold))
                 }
@@ -564,7 +564,7 @@ struct DeeplinksView: View {
             Section {
                 ForEach(links, id: \.0) { l in
                     HStack {
-                        VStack(alignment: .leading, spacing: 2) {
+                        VStack(alignment: .leading, spacing: DS.s2) {
                             Text(l.1).font(.subheadline.weight(.semibold))
                             Text(l.0).font(.caption.monospaced()).foregroundStyle(Palette.muted)
                         }
@@ -609,7 +609,7 @@ struct DeeplinksView: View {
     }
 
     private func step(_ n: String, _ text: String) -> some View {
-        HStack(alignment: .top, spacing: 12) {
+        HStack(alignment: .top, spacing: DS.s12) {
             Text(n).font(.caption.weight(.bold)).foregroundStyle(Palette.onControl).frame(width: 22, height: 22).background(Circle().fill(Palette.control))
             Text(text).font(.subheadline)
         }
@@ -656,7 +656,7 @@ struct TrendsHomeCard: View {
         let mx = max(months.map(\.1).max() ?? 1, 0.01)
         let prev = months.dropLast().last?.1 ?? 0
         let now = months.last?.1 ?? 0
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: DS.s10) {
             Label(String(localized: "Тенденции"), systemImage: "chart.line.uptrend.xyaxis").font(.footnote.weight(.semibold)).foregroundStyle(Palette.violet)
             Text(String(localized: "Этот месяц")).font(.caption).foregroundStyle(Palette.muted)
             Text(Money.format(now, d.base)).font(.system(.title3, design: .rounded).weight(.bold)).moneyPrivacy(store.hide)
@@ -666,12 +666,12 @@ struct TrendsHomeCard: View {
                 Text(String(localized: "\(p) к прошлому месяцу"))
                     .font(.caption.weight(.semibold)).foregroundStyle(diff > 0 ? Palette.coral : Palette.income)
             }
-            HStack(alignment: .bottom, spacing: 6) {
+            HStack(alignment: .bottom, spacing: DS.s6) {
                 ForEach(months, id: \.0) { m in
-                    VStack(spacing: 4) {
+                    VStack(spacing: DS.s4) {
                         Capsule().fill(m.0 == months.last?.0 ? Palette.coral : Palette.ink.opacity(0.25))
                             .frame(width: 6, height: max(4, 46 * m.1 / mx))
-                        Text(m.0.formatted(.dateTime.month(.narrow))).font(.system(size: 9)).foregroundStyle(Palette.muted)
+                        Text(m.0.formatted(.dateTime.month(.narrow))).font(.system(size: DS.fixed(9))).foregroundStyle(Palette.muted)
                     }
                     .frame(maxWidth: .infinity)
                 }
@@ -696,23 +696,23 @@ struct CategoryBudgetsHomeCard: View {
             return (c, d.limitSpent(id, in: span), lim)
         }
         .sorted { $0.1 / $0.2 > $1.1 / $1.2 }
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: DS.s12) {
             HStack {
                 Label(String(localized: "Бюджеты категорий"), systemImage: "chart.pie.fill").font(.headline)
                 Spacer()
                 Image(systemName: "chevron.right").font(.caption.weight(.semibold)).foregroundStyle(Palette.faint)
             }
             if rows.isEmpty {
-                VStack(spacing: 8) {
+                VStack(spacing: DS.s8) {
                     Image(systemName: "chart.pie").font(.title).foregroundStyle(Palette.muted)
                     Text(String(localized: "Установите бюджеты для своих категорий, чтобы отслеживать расходы"))
                         .font(.subheadline).foregroundStyle(Palette.muted).multilineTextAlignment(.center)
                 }
-                .frame(maxWidth: .infinity).padding(.vertical, 10)
+                .frame(maxWidth: .infinity).padding(.vertical, DS.s10)
             }
             ForEach(rows.prefix(4), id: \.0.id) { r in
-                VStack(spacing: 6) {
-                    HStack(spacing: 10) {
+                VStack(spacing: DS.s6) {
+                    HStack(spacing: DS.s10) {
                         CategoryIcon(symbol: r.0.symbol, color: Color(hex: r.0.colorHex), size: 28)
                         Text(r.0.name).font(.subheadline).lineLimit(1)
                         Spacer()
@@ -829,8 +829,8 @@ struct MapPinSheet: View {
             .ignoresSafeArea(edges: .bottom)
             .overlay(alignment: .bottom) {
                 Text(pin == nil ? String(localized: "Нажмите на карту, чтобы поставить метку") : String(localized: "Можно нажать в другом месте, чтобы передвинуть"))
-                    .font(.footnote.weight(.semibold)).padding(.horizontal, 14).padding(.vertical, 10)
-                    .background(.ultraThinMaterial, in: Capsule()).padding(.bottom, 30)
+                    .font(.footnote.weight(.semibold)).padding(.horizontal, DS.s14).padding(.vertical, DS.s10)
+                    .background(.ultraThinMaterial, in: Capsule()).padding(.bottom, DS.s32)
             }
             .navigationTitle(title)
             .navigationBarTitleDisplayMode(.inline)
@@ -868,7 +868,7 @@ struct AccountsGoalsView: View {
                 Text(String(localized: "Цели")).tag(1)
             }
             .pickerStyle(.segmented)
-            .padding(.horizontal, 16).padding(.vertical, 8)
+            .padding(.horizontal, DS.s16).padding(.vertical, DS.s8)
             if tab == 0 { AccountsView() } else { GoalsView() }
         }
     }

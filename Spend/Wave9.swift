@@ -31,25 +31,25 @@ struct TagsView: View {
             if stats.isEmpty {
                 EmptyState(symbol: "tag.fill", title: String(localized: "Тегов пока нет"),
                            subtitle: String(localized: "Добавляйте теги на экране ввода — например #отпуск или #ремонт. Здесь появится, сколько ушло на каждый."))
-                    .padding(.top, 40)
+                    .padding(.top, DS.s40)
             } else if grid {
-                LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)], spacing: 12) {
+                LazyVGrid(columns: [GridItem(.flexible(), spacing: DS.s12), GridItem(.flexible(), spacing: DS.s12)], spacing: DS.s12) {
                     ForEach(stats, id: \.0) { s in
                         NavigationLink { TagDetailView(tag: s.0) } label: {
-                            VStack(alignment: .leading, spacing: 8) {
+                            VStack(alignment: .leading, spacing: DS.s8) {
                                 Circle().fill(Color(hex: d.tagColor(s.0))).frame(width: 14, height: 14)
                                 Text("#\(s.0)").font(.headline).foregroundStyle(Palette.ink).lineLimit(1)
                                 Text(Money.short(s.2, d.base)).font(.system(.title3, design: .rounded).weight(.bold)).foregroundStyle(Palette.ink).moneyPrivacy(store.hide)
                                 Text(String(localized: "\(s.1) операций за год")).font(.caption).foregroundStyle(Palette.muted)
                             }
                             .frame(maxWidth: .infinity, alignment: .leading)
-                            .padding(16)
-                            .background(RoundedRectangle(cornerRadius: 22, style: .continuous).fill(Color(hex: d.tagColor(s.0)).opacity(0.12)))
+                            .padding(DS.s16)
+                            .background(RoundedRectangle(cornerRadius: DS.r2XL, style: .continuous).fill(Color(hex: d.tagColor(s.0)).opacity(0.12)))
                         }
                         .buttonStyle(PressStyle())
                     }
                 }
-                .padding(16)
+                .padding(DS.s16)
             } else {
                 VStack(spacing: 0) {
                     ForEach(stats, id: \.0) { s in
@@ -61,13 +61,13 @@ struct TagsView: View {
                                 Text("\(s.1)").foregroundStyle(Palette.muted)
                                 Text(Money.short(s.2, d.base)).font(.subheadline.weight(.semibold)).foregroundStyle(Palette.ink).moneyPrivacy(store.hide)
                             }
-                            .padding(.vertical, 13)
+                            .padding(.vertical, DS.s14)
                         }
                         Divider().opacity(0.3)
                     }
                 }
                 .card()
-                .padding(16)
+                .padding(DS.s16)
             }
         }
         .navigationTitle(String(localized: "Теги"))
@@ -95,8 +95,8 @@ struct TagDetailView: View {
         let total = lastYear.reduce(0) { $0 + d.baseAmount($1) }
         let color = d.tagColor(tag)
         ScrollView {
-            VStack(alignment: .leading, spacing: 14) {
-                VStack(alignment: .leading, spacing: 6) {
+            VStack(alignment: .leading, spacing: DS.s14) {
+                VStack(alignment: .leading, spacing: DS.s6) {
                     Text(String(localized: "За последний год")).font(.subheadline).foregroundStyle(Palette.muted)
                     BigAmount(value: total, currency: d.base, size: 40).moneyPrivacy(store.hide)
                     Text(String(localized: "\(lastYear.count) операций · в среднем \(Money.short(lastYear.isEmpty ? 0 : total / Double(lastYear.count), d.base))"))
@@ -105,7 +105,7 @@ struct TagDetailView: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .card()
                 TagProjectCard(tag: tag)
-                VStack(alignment: .leading, spacing: 8) {
+                VStack(alignment: .leading, spacing: DS.s8) {
                     Text(String(localized: "Цвет тега")).font(.subheadline.weight(.semibold))
                     SwatchRow(hex: Binding(get: { color }, set: { v in store.updateSettings { $0.tagColors[tag] = v } }))
                 }
@@ -117,7 +117,7 @@ struct TagDetailView: View {
                 }
                 .card(padding: 10)
             }
-            .padding(.horizontal, 16).padding(.bottom, 30)
+            .padding(.horizontal, DS.s16).padding(.bottom, DS.s32)
         }
         .navigationTitle("#\(tag)")
         .navigationBarTitleDisplayMode(.inline)
@@ -144,18 +144,18 @@ struct AccountDetailView: View {
             let shown = period == 0 ? Array(list.prefix(20)) : list
             let bal = d.balance(of: a)
             ScrollView {
-                VStack(alignment: .leading, spacing: 14) {
+                VStack(alignment: .leading, spacing: DS.s14) {
                     ZStack(alignment: .bottomLeading) {
-                        RoundedRectangle(cornerRadius: 24, style: .continuous)
+                        RoundedRectangle(cornerRadius: DS.r2XL, style: .continuous)
                             .fill(LinearGradient(colors: [Color(hex: a.colorHex), Color(hex: a.colorHex).opacity(0.45)], startPoint: .topLeading, endPoint: .bottomTrailing))
-                        VStack(alignment: .leading, spacing: 6) {
+                        VStack(alignment: .leading, spacing: DS.s6) {
                             HStack {
                                 Text(a.name).font(.headline)
                                 Spacer()
-                                Text(CardSystem.label(a.cardSystem)).font(.system(size: 14, weight: .heavy))
+                                Text(CardSystem.label(a.cardSystem)).font(.system(.subheadline, weight: .heavy))
                             }
                             Spacer()
-                            Text(Money.format(bal, a.currency)).font(.system(size: 32, weight: .bold, design: Prefs.fontDesign)).moneyPrivacy(store.hide)
+                            Text(Money.format(bal, a.currency)).font(.system(.largeTitle, design: Prefs.fontDesign, weight: .bold)).moneyPrivacy(store.hide)
                             HStack {
                                 if a.currency != d.base { Text("≈ " + Money.short(d.convert(bal, from: a.currency, to: d.base), d.base)).moneyPrivacy(store.hide) }
                                 Spacer()
@@ -164,11 +164,11 @@ struct AccountDetailView: View {
                             .font(.subheadline)
                         }
                         .foregroundStyle(.white)
-                        .padding(18)
+                        .padding(DS.s20)
                     }
                     .frame(height: 190)
                     if let note = a.note, !note.isEmpty {
-                        Text(note).font(.subheadline).foregroundStyle(Palette.muted).padding(.horizontal, 4)
+                        Text(note).font(.subheadline).foregroundStyle(Palette.muted).padding(.horizontal, DS.s4)
                     }
                     Picker("", selection: $period) {
                         Text(String(localized: "Недавние")).tag(0)
@@ -186,14 +186,14 @@ struct AccountDetailView: View {
                         Label(Money.short(outSum, d.base), systemImage: "arrow.up.right").foregroundStyle(Palette.coral)
                     }
                     .font(.subheadline.weight(.semibold)).moneyPrivacy(store.hide)
-                    .padding(.horizontal, 4)
+                    .padding(.horizontal, DS.s4)
                     VStack(spacing: 0) {
                         if shown.isEmpty { Text(String(localized: "Нет операций за период")).foregroundStyle(Palette.muted).padding() }
                         ForEach(shown) { t in Button { detail = t } label: { TxnRow(txn: t) }.buttonStyle(.plain) }
                     }
                     .card(padding: 10)
                 }
-                .padding(.horizontal, 16).padding(.bottom, 30)
+                .padding(.horizontal, DS.s16).padding(.bottom, DS.s32)
             }
             .navigationTitle(a.name)
             .navigationBarTitleDisplayMode(.inline)
@@ -227,7 +227,7 @@ struct CustomBudgetsSection: View {
 
     var body: some View {
         let d = store.data
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: DS.s12) {
             HStack {
                 Text(String(localized: "Свои бюджеты")).font(.headline)
                 Spacer()
@@ -242,13 +242,13 @@ struct CustomBudgetsSection: View {
                 let spent = d.spent(on: b)
                 let p = b.amount > 0 ? spent / b.amount : 0
                 Button { editing = b } label: {
-                    HStack(spacing: 12) {
+                    HStack(spacing: DS.s12) {
                         ZStack {
                             ProgressRing(progress: p, lineWidth: 5, tint: p > 1 ? Palette.coral : Color(hex: b.colorHex))
-                            Image(systemName: b.symbol).font(.system(size: 14, weight: .semibold)).foregroundStyle(Color(hex: b.colorHex))
+                            Image(systemName: b.symbol).font(.system(.subheadline, weight: .semibold)).foregroundStyle(Color(hex: b.colorHex))
                         }
                         .frame(width: 44, height: 44)
-                        VStack(alignment: .leading, spacing: 2) {
+                        VStack(alignment: .leading, spacing: DS.s2) {
                             Text(b.name).font(.subheadline.weight(.semibold)).foregroundStyle(Palette.ink)
                             Text(String(localized: "\(Money.short(spent, d.base)) из \(Money.short(b.amount, d.base))")).font(.caption).foregroundStyle(Palette.muted).moneyPrivacy(store.hide)
                         }
@@ -465,7 +465,7 @@ struct ShoppingListCard: View {
 
     var body: some View {
         let list = store.settings.shoppingList
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: DS.s10) {
             Label(String(localized: "Что купить"), systemImage: "checklist").font(.headline)
             ForEach(list, id: \.self) { item in
                 HStack {
@@ -514,7 +514,7 @@ struct FamilyHomeCard: View {
         let total = byPerson.values.reduce(0, +)
         if d.family.enabled && total > 0 {
             let fair = total / Double(max(1, byPerson.count))
-            VStack(alignment: .leading, spacing: 10) {
+            VStack(alignment: .leading, spacing: DS.s10) {
                 Label(String(localized: "Кто что платит"), systemImage: "person.2.fill").font(.headline)
                 ForEach(byPerson.sorted { $0.value > $1.value }, id: \.key) { p in
                     HStack {

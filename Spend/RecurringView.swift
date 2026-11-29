@@ -22,12 +22,12 @@ struct RecurringView: View {
         let paused = d.recurring.filter { !$0.isActive && pass($0) }
         let monthly = d.subscriptionsMonthly
         ScrollView {
-            VStack(alignment: .leading, spacing: 16) {
-                VStack(alignment: .leading, spacing: 6) {
+            VStack(alignment: .leading, spacing: DS.s16) {
+                VStack(alignment: .leading, spacing: DS.s6) {
                     Text(String(localized: "Регулярные траты")).font(.subheadline).foregroundStyle(Palette.muted)
                         .explained(String(localized: "Все повторяющиеся платежи приведены к одному месяцу, чтобы их можно было сравнить с доходом. Значок молнии — платёж запишется сам в день списания."))
-                    HStack(alignment: .firstTextBaseline, spacing: 6) {
-                        Text(Money.format(monthly, d.base)).font(.system(size: 38, weight: .bold, design: .rounded)).moneyPrivacy(store.hide)
+                    HStack(alignment: .firstTextBaseline, spacing: DS.s6) {
+                        Text(Money.format(monthly, d.base)).font(.system(size: DS.fixed(38), weight: .bold, design: .rounded)).moneyPrivacy(store.hide)
                         Text(String(localized: "/ мес")).foregroundStyle(Palette.muted)
                     }
                     Text(String(localized: "≈ \(Money.format(monthly * 12, d.base)) в год")).font(.subheadline).foregroundStyle(Palette.muted).moneyPrivacy(store.hide)
@@ -70,20 +70,20 @@ struct RecurringView: View {
                                button: String(localized: "Добавить платёж")) { editing = newItem(d) }
                 }
                 if !active.isEmpty {
-                    VStack(alignment: .leading, spacing: 14) {
+                    VStack(alignment: .leading, spacing: DS.s14) {
                         ForEach(active) { r in row(d, r) }
                     }
                     .card()
                 }
                 if !paused.isEmpty {
-                    Text(String(localized: "На паузе")).font(.subheadline.weight(.semibold)).foregroundStyle(Palette.muted).padding(.leading, 4)
-                    VStack(alignment: .leading, spacing: 14) {
+                    Text(String(localized: "На паузе")).font(.subheadline.weight(.semibold)).foregroundStyle(Palette.muted).padding(.leading, DS.s4)
+                    VStack(alignment: .leading, spacing: DS.s14) {
                         ForEach(paused) { r in row(d, r).opacity(0.5) }
                     }
                     .card()
                 }
             }
-            .padding(.horizontal, 16).padding(.bottom, 30)
+            .padding(.horizontal, DS.s16).padding(.bottom, DS.s32)
         }
         .navigationTitle(String(localized: "Платежи"))
         .navigationBarTitleDisplayMode(.inline)
@@ -106,24 +106,24 @@ struct RecurringView: View {
         let today = cal.startOfDay(for: Date())
         let end = cal.date(byAdding: .day, value: 14, to: today) ?? today
         let upcoming = d.upcomingPayments(until: end)
-        return VStack(alignment: .leading, spacing: 10) {
+        return VStack(alignment: .leading, spacing: DS.s10) {
             Text(String(localized: "Ближайшие две недели")).font(.headline)
             ScrollView(.horizontal) {
-                HStack(spacing: 8) {
+                HStack(spacing: DS.s8) {
                     ForEach(0..<14, id: \.self) { i in
                         let day = cal.date(byAdding: .day, value: i, to: today) ?? today
                         let items = upcoming.filter { cal.isDate($0.nextDate, inSameDayAs: day) }
-                        VStack(spacing: 6) {
+                        VStack(spacing: DS.s6) {
                             Text(day.formatted(.dateTime.weekday(.abbreviated))).font(.caption2).foregroundStyle(Palette.muted)
                             Text("\(cal.component(.day, from: day))").font(.system(.headline, design: .rounded))
                                 .foregroundStyle(i == 0 ? Palette.control : Palette.ink)
-                            HStack(spacing: 2) {
+                            HStack(spacing: DS.s2) {
                                 ForEach(items.prefix(3), id: \.id) { r in Circle().fill(Color(hex: r.colorHex)).frame(width: 6, height: 6) }
                             }
                             .frame(height: 6)
                         }
-                        .frame(width: 44).padding(.vertical, 10)
-                        .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(items.isEmpty ? Palette.ink.opacity(0.04) : Palette.ink.opacity(0.1)))
+                        .frame(width: 44).padding(.vertical, DS.s10)
+                        .background(RoundedRectangle(cornerRadius: DS.rL, style: .continuous).fill(items.isEmpty ? Palette.ink.opacity(0.04) : Palette.ink.opacity(0.1)))
                     }
                 }
             }
@@ -146,10 +146,10 @@ struct RecurringView: View {
         let c = d.category(r.categoryID)
         let days = Cal.current.dateComponents([.day], from: Cal.current.startOfDay(for: Date()), to: Cal.current.startOfDay(for: r.nextDate)).day ?? 0
         return Button { editing = RecurringEdit(item: r, isNew: false) } label: {
-            HStack(spacing: 12) {
+            HStack(spacing: DS.s12) {
                 CategoryIcon(symbol: c?.symbol ?? "arrow.triangle.2.circlepath", color: Color(hex: r.colorHex), size: 42)
-                VStack(alignment: .leading, spacing: 2) {
-                    HStack(spacing: 6) {
+                VStack(alignment: .leading, spacing: DS.s2) {
+                    HStack(spacing: DS.s6) {
                         Text(r.name).foregroundStyle(Palette.ink)
                         if r.autoRecord { Image(systemName: "bolt.fill").font(.caption2).foregroundStyle(Palette.amber) }
                     }
@@ -157,7 +157,7 @@ struct RecurringView: View {
                         .font(.caption).foregroundStyle(days <= 2 && r.isActive ? Palette.amber : Palette.muted)
                 }
                 Spacer()
-                VStack(alignment: .trailing, spacing: 2) {
+                VStack(alignment: .trailing, spacing: DS.s2) {
                     Text(Money.signed(r.amount, r.currency, kind: r.kind)).font(.system(.body, design: .rounded).weight(.semibold))
                         .foregroundStyle(r.kind == .income ? Palette.income : Palette.ink)
                         .moneyPrivacy(store.hide)

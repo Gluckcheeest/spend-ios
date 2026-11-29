@@ -38,9 +38,9 @@ struct SankeyView: View {
                         ctx.fill(ribbon(x0: midX + nodeW / 2, a0: cursor, a1: cursor + th, x1: w - nodeW, b0: b.y0, b1: b.y0 + b.h), with: .color(Color(hex: n.colorHex).opacity(0.38)))
                         cursor += th
                     }
-                    for (n, b) in zip(left, lb) { ctx.fill(Path(roundedRect: CGRect(x: 0, y: b.y0, width: nodeW, height: max(2, b.h)), cornerRadius: 3), with: .color(Color(hex: n.colorHex))) }
-                    for (n, b) in zip(right, rb) { ctx.fill(Path(roundedRect: CGRect(x: w - nodeW, y: b.y0, width: nodeW, height: max(2, b.h)), cornerRadius: 3), with: .color(Color(hex: n.colorHex))) }
-                    ctx.fill(Path(roundedRect: CGRect(x: midX - nodeW / 2, y: midY, width: nodeW, height: midH), cornerRadius: 3), with: .color(.white.opacity(0.85)))
+                    for (n, b) in zip(left, lb) { ctx.fill(Path(roundedRect: CGRect(x: 0, y: b.y0, width: nodeW, height: max(2, b.h)), cornerRadius: DS.rXS), with: .color(Color(hex: n.colorHex))) }
+                    for (n, b) in zip(right, rb) { ctx.fill(Path(roundedRect: CGRect(x: w - nodeW, y: b.y0, width: nodeW, height: max(2, b.h)), cornerRadius: DS.rXS), with: .color(Color(hex: n.colorHex))) }
+                    ctx.fill(Path(roundedRect: CGRect(x: midX - nodeW / 2, y: midY, width: nodeW, height: midH), cornerRadius: DS.rXS), with: .color(.white.opacity(0.85)))
                 }
                 ForEach(Array(zip(left, lb).enumerated()), id: \.offset) { _, p in
                     label(p.0, alignment: .leading).frame(width: midX - 24, alignment: .leading)
@@ -98,7 +98,7 @@ struct MerchantsView: View {
         let all = d.merchants()
         let list = query.isEmpty ? all : all.filter { $0.name.localizedCaseInsensitiveContains(query) }
         ScrollView {
-            VStack(spacing: 12) {
+            VStack(spacing: DS.s12) {
                 let placed: [(String, Double, Double, UInt32)] = Dictionary(grouping: d.txns.filter { !$0.merchant.isEmpty && $0.latitude != nil && $0.longitude != nil }, by: \.merchant)
                     .compactMap { k, v in v.last.map { (k, $0.latitude ?? 0, $0.longitude ?? 0, d.category($0.categoryID)?.colorHex ?? 0x60A5FA) } }
                 if !placed.isEmpty && query.isEmpty {
@@ -109,12 +109,12 @@ struct MerchantsView: View {
                     }
                     .mapStyle(.standard(pointsOfInterest: .excludingAll))
                     .frame(height: 200)
-                    .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+                    .clipShape(RoundedRectangle(cornerRadius: DS.r2XL, style: .continuous))
                 }
                 let placedNames = Set(placed.map(\.0))
                 let unplaced = all.filter { !placedNames.contains($0.name) }.prefix(8)
                 if !unplaced.isEmpty && query.isEmpty {
-                    VStack(alignment: .leading, spacing: 10) {
+                    VStack(alignment: .leading, spacing: DS.s10) {
                         Text(String(localized: "Ещё не на карте")).font(.headline)
                         ForEach(Array(unplaced)) { m in
                             HStack {
@@ -132,18 +132,18 @@ struct MerchantsView: View {
                 }
                 ForEach(list) { m in
                     NavigationLink { MerchantDetailView(name: m.name) } label: {
-                        HStack(spacing: 12) {
+                        HStack(spacing: DS.s12) {
                             if let c = d.category(m.categoryID) {
                                 CategoryIcon(symbol: c.symbol, color: Color(hex: c.colorHex), size: 42)
                             } else {
                                 CategoryIcon(symbol: "storefront.fill", color: Palette.blue, size: 42)
                             }
-                            VStack(alignment: .leading, spacing: 2) {
+                            VStack(alignment: .leading, spacing: DS.s2) {
                                 Text(m.name).font(.subheadline.weight(.semibold)).foregroundStyle(Palette.ink)
                                 Text(String(localized: "\(m.count) раз · в среднем \(Money.short(m.average, d.base))")).font(.caption).foregroundStyle(Palette.muted)
                             }
                             Spacer()
-                            VStack(alignment: .trailing, spacing: 2) {
+                            VStack(alignment: .trailing, spacing: DS.s2) {
                                 Text(Money.format(m.total, d.base)).font(.system(.subheadline, design: .rounded).weight(.semibold)).foregroundStyle(Palette.ink).moneyPrivacy(store.hide)
                                 Text(DayFormat.chip(m.last)).font(.caption2).foregroundStyle(Palette.faint)
                             }
@@ -153,7 +153,7 @@ struct MerchantsView: View {
                     .buttonStyle(.plain)
                 }
             }
-            .padding(.horizontal, 16).padding(.bottom, 30)
+            .padding(.horizontal, DS.s16).padding(.bottom, DS.s32)
         }
         .searchable(text: $query, prompt: String(localized: "Найти магазин"))
         .sheet(item: $pinFor) { p in
@@ -183,8 +183,8 @@ struct MerchantDetailView: View {
         let month = exp.filter { $0.date >= monthAgo }.reduce(0) { $0 + d.baseAmount($1) }
         let pins = list.filter { $0.latitude != nil }
         ScrollView {
-            VStack(alignment: .leading, spacing: 14) {
-                HStack(spacing: 10) {
+            VStack(alignment: .leading, spacing: DS.s14) {
+                HStack(spacing: DS.s10) {
                     stat(String(localized: "Всего"), Money.short(total, d.base))
                     stat(String(localized: "За 30 дней"), Money.short(month, d.base))
                     stat(String(localized: "Средний чек"), Money.short(exp.isEmpty ? 0 : total / Double(exp.count), d.base))
@@ -198,24 +198,24 @@ struct MerchantDetailView: View {
                     }
                     .mapStyle(.standard(pointsOfInterest: .excludingAll))
                     .frame(height: 180)
-                    .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+                    .clipShape(RoundedRectangle(cornerRadius: DS.r2XL, style: .continuous))
                 }
                 ForEach(DayGroup.make(list)) { g in
-                    VStack(alignment: .leading, spacing: 12) {
+                    VStack(alignment: .leading, spacing: DS.s12) {
                         Text(DayFormat.label(g.day)).font(.subheadline.weight(.semibold))
                         ForEach(g.items) { t in NavigationLink(value: t.id) { TxnRow(txn: t) }.buttonStyle(.plain).txnMenu(t) }
                     }
                     .card()
                 }
             }
-            .padding(.horizontal, 16).padding(.bottom, 30)
+            .padding(.horizontal, DS.s16).padding(.bottom, DS.s32)
         }
         .navigationTitle(name)
         .navigationBarTitleDisplayMode(.inline)
     }
 
     private func stat(_ t: String, _ v: String) -> some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: .leading, spacing: DS.s4) {
             Text(t).font(.caption).foregroundStyle(Palette.muted)
             Text(v).font(.system(.headline, design: .rounded)).lineLimit(1).minimumScaleFactor(0.6).moneyPrivacy(store.hide)
         }
@@ -236,7 +236,7 @@ struct TripsView: View {
         let d = store.data
         let sorted = d.trips.sorted { $0.start > $1.start }
         ScrollView {
-            VStack(spacing: 12) {
+            VStack(spacing: DS.s12) {
                 if !d.trips.isEmpty { travelYear(d) }
                 if d.trips.isEmpty {
                     emptyState("airplane", String(localized: "Поездки"), String(localized: "Создайте поездку с датами и бюджетом — пока она идёт, все траты попадут в неё сами, а на карте будет видно, где вы платили."))
@@ -250,9 +250,9 @@ struct TripsView: View {
                         }
                 }
                 Button { adding = true } label: { Label(String(localized: "Новая поездка"), systemImage: "plus") }
-                    .buttonStyle(.bordered).tint(Palette.control).padding(.top, 6)
+                    .buttonStyle(.bordered).tint(Palette.control).padding(.top, DS.s6)
             }
-            .padding(.horizontal, 16).padding(.bottom, 30)
+            .padding(.horizontal, DS.s16).padding(.bottom, DS.s32)
         }
         .navigationTitle(String(localized: "Поездки"))
         .navigationDestination(isPresented: $debugOpen) {
@@ -272,18 +272,18 @@ struct TripsView: View {
         let spent = txns.filter { $0.kind == .expense }.reduce(0) { $0 + d.baseAmount($1) }
         let days = trips.reduce(0) { $0 + max(1, (cal.dateComponents([.day], from: cal.startOfDay(for: $1.start), to: cal.startOfDay(for: $1.end)).day ?? 0) + 1) }
         let pins = d.txns.filter { $0.tripID != nil && $0.latitude != nil && $0.longitude != nil }
-        return VStack(alignment: .leading, spacing: 12) {
+        return VStack(alignment: .leading, spacing: DS.s12) {
             Text(String(localized: "Год путешествий · \(String(year))")).font(.headline)
             let countries = Set(d.trips.compactMap(\.country))
             if !countries.isEmpty {
-                HStack(spacing: 6) {
+                HStack(spacing: DS.s6) {
                     Text(countries.sorted().map(Countries.flag).joined(separator: " ")).lineLimit(1)
                     Spacer()
                     Text(String(localized: "\(countries.count) стран · \("\(max(1, Int((Double(countries.count) / 195 * 100).rounded())))%") мира"))
                         .font(.caption.weight(.semibold)).foregroundStyle(Palette.control)
                 }
             }
-            HStack(spacing: 10) {
+            HStack(spacing: DS.s10) {
                 yearCell("\(trips.count)", String(localized: "поездок"))
                 yearCell("\(days)", String(localized: "дней в пути"))
                 yearCell(Money.short(spent, d.base), String(localized: "потрачено"))
@@ -297,33 +297,33 @@ struct TripsView: View {
                 }
                 .mapStyle(.standard(elevation: .flat, pointsOfInterest: .excludingAll))
                 .frame(height: 200)
-                .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+                .clipShape(RoundedRectangle(cornerRadius: DS.rXL, style: .continuous))
             }
         }
         .card()
     }
 
     private func yearCell(_ value: String, _ title: String) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
+        VStack(alignment: .leading, spacing: DS.s2) {
             Text(value).font(.system(.title3, design: .rounded).weight(.bold)).lineLimit(1).minimumScaleFactor(0.6).moneyPrivacy(store.hide)
             Text(title).font(.caption2).foregroundStyle(Palette.muted)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(12)
-        .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(Palette.ink.opacity(0.05)))
+        .padding(DS.s12)
+        .background(RoundedRectangle(cornerRadius: DS.rL, style: .continuous).fill(Palette.ink.opacity(0.05)))
     }
 
     private func tripCard(_ trip: Trip, _ d: AppData) -> some View {
         let spent = d.spent(on: trip)
-        return VStack(alignment: .leading, spacing: 10) {
-            HStack(spacing: 12) {
-                Text(trip.country.map(Countries.flag) ?? trip.emoji).font(.system(size: 34))
-                VStack(alignment: .leading, spacing: 2) {
-                    HStack(spacing: 6) {
+        return VStack(alignment: .leading, spacing: DS.s10) {
+            HStack(spacing: DS.s12) {
+                Text(trip.country.map(Countries.flag) ?? trip.emoji).font(.system(.largeTitle))
+                VStack(alignment: .leading, spacing: DS.s2) {
+                    HStack(spacing: DS.s6) {
                         Text(trip.name).font(.headline).foregroundStyle(Palette.ink)
                         if trip.isActive {
                             Text(String(localized: "идёт")).font(.caption2.weight(.bold)).foregroundStyle(Palette.onControl)
-                                .padding(.horizontal, 7).padding(.vertical, 2).background(Capsule().fill(Palette.control))
+                                .padding(.horizontal, DS.s8).padding(.vertical, DS.s2).background(Capsule().fill(Palette.control))
                         }
                     }
                     Text("\(DayFormat.dayMonth(trip.start)) – \(DayFormat.dayMonth(trip.end))").font(.caption).foregroundStyle(Palette.muted)
@@ -357,11 +357,11 @@ struct TripDetailView: View {
             let spent = d.spent(on: trip)
             let days = max(1, (Cal.current.dateComponents([.day], from: Cal.current.startOfDay(for: trip.start), to: Cal.current.startOfDay(for: min(Date(), trip.end))).day ?? 0) + 1)
             ScrollView {
-                VStack(alignment: .leading, spacing: 14) {
-                    VStack(alignment: .leading, spacing: 6) {
+                VStack(alignment: .leading, spacing: DS.s14) {
+                    VStack(alignment: .leading, spacing: DS.s6) {
                         Text(trip.emoji + " " + trip.name).font(.title2.weight(.bold))
                         Text("\(DayFormat.dayMonth(trip.start)) – \(DayFormat.dayMonth(trip.end))").foregroundStyle(Palette.muted)
-                        Text(Money.format(spent, trip.currency)).font(.system(size: 40, weight: .bold, design: .rounded)).moneyPrivacy(store.hide)
+                        Text(Money.format(spent, trip.currency)).font(.system(size: DS.fixed(40), weight: .bold, design: .rounded)).moneyPrivacy(store.hide)
                         Text(String(localized: "≈ \(Money.short(spent / Double(days), trip.currency)) в день")).font(.subheadline).foregroundStyle(Palette.muted).moneyPrivacy(store.hide)
                         if let b = trip.budget, b > 0 { ProgressView(value: min(spent, b), total: b).tint(spent > b ? Palette.coral : Palette.accent) }
                     }
@@ -377,15 +377,15 @@ struct TripDetailView: View {
                         }
                         .mapStyle(.standard(pointsOfInterest: .excludingAll))
                         .frame(height: 240)
-                        .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
+                        .clipShape(RoundedRectangle(cornerRadius: DS.r2XL, style: .continuous))
                     } else {
                         Label(String(localized: "Включите «Сохранять место трат» в настройках поездки, и траты появятся на карте."), systemImage: "map")
                             .font(.caption).foregroundStyle(Palette.muted).card(padding: 14, radius: 20)
                     }
                     if !byCat.isEmpty {
-                        VStack(spacing: 10) {
+                        VStack(spacing: DS.s10) {
                             ForEach(Array(byCat.enumerated()), id: \.offset) { _, row in
-                                HStack(spacing: 12) {
+                                HStack(spacing: DS.s12) {
                                     CategoryIcon(symbol: row.0?.symbol ?? "questionmark", color: Color(hex: row.0?.colorHex ?? 0x94A3B8), size: 34)
                                     Text(row.0?.name ?? String(localized: "Без категории"))
                                     Spacer()
@@ -396,14 +396,14 @@ struct TripDetailView: View {
                         .card()
                     }
                     ForEach(DayGroup.make(list)) { g in
-                        VStack(alignment: .leading, spacing: 12) {
+                        VStack(alignment: .leading, spacing: DS.s12) {
                             Text(DayFormat.label(g.day)).font(.subheadline.weight(.semibold))
                             ForEach(g.items) { t in NavigationLink(value: t.id) { TxnRow(txn: t) }.buttonStyle(.plain).txnMenu(t) }
                         }
                         .card()
                     }
                 }
-                .padding(.horizontal, 16).padding(.bottom, 30)
+                .padding(.horizontal, DS.s16).padding(.bottom, DS.s32)
             }
             .navigationTitle(trip.name)
             .navigationBarTitleDisplayMode(.inline)
@@ -439,7 +439,7 @@ struct TripEditor: View {
             SpendForm {
                 Section {
                     ScrollView(.horizontal) {
-                        HStack(spacing: 8) {
+                        HStack(spacing: DS.s8) {
                             ForEach(emojis, id: \.self) { e in
                                 Button { emoji = e } label: {
                                     Text(e).font(.title2).frame(width: 46, height: 46)
@@ -554,8 +554,8 @@ struct DebtsView: View {
         let open = d.debts.filter { !$0.closed }.sorted { ($0.due ?? .distantFuture) < ($1.due ?? .distantFuture) }
         let closed = d.debts.filter(\.closed)
         ScrollView {
-            VStack(alignment: .leading, spacing: 12) {
-                HStack(spacing: 10) {
+            VStack(alignment: .leading, spacing: DS.s12) {
+                HStack(spacing: DS.s10) {
                     total(String(localized: "Мне должны"), t.owedToMe, Palette.income)
                     total(String(localized: "Я должен"), t.iOwe, Palette.coral)
                 }
@@ -571,13 +571,13 @@ struct DebtsView: View {
                 }
                 if !closed.isEmpty {
                     Button(showClosed ? String(localized: "Скрыть закрытые") : String(localized: "Закрытые · \(closed.count)")) { withAnimation { showClosed.toggle() } }
-                        .font(.subheadline.weight(.semibold)).foregroundStyle(Palette.muted).padding(.top, 6)
+                        .font(.subheadline.weight(.semibold)).foregroundStyle(Palette.muted).padding(.top, DS.s6)
                     if showClosed { ForEach(closed) { debt in Button { editing = debt } label: { row(debt, d).opacity(0.5) }.buttonStyle(.plain) } }
                 }
                 Button { adding = true } label: { Label(String(localized: "Новый долг"), systemImage: "plus") }
-                    .buttonStyle(.bordered).tint(Palette.control).frame(maxWidth: .infinity).padding(.top, 6)
+                    .buttonStyle(.bordered).tint(Palette.control).frame(maxWidth: .infinity).padding(.top, DS.s6)
             }
-            .padding(.horizontal, 16).padding(.bottom, 30)
+            .padding(.horizontal, DS.s16).padding(.bottom, DS.s32)
         }
         .navigationTitle(String(localized: "Долги"))
         .navigationBarTitleDisplayMode(.inline)
@@ -586,7 +586,7 @@ struct DebtsView: View {
     }
 
     private func total(_ title: String, _ v: Double, _ c: Color) -> some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: .leading, spacing: DS.s4) {
             Text(title).font(.caption.weight(.semibold)).foregroundStyle(c)
             Text(Money.format(v, store.data.base)).font(.system(.title3, design: .rounded).weight(.bold)).lineLimit(1).minimumScaleFactor(0.6).moneyPrivacy(store.hide)
         }
@@ -595,11 +595,11 @@ struct DebtsView: View {
     }
 
     private func row(_ debt: Debt, _ d: AppData) -> some View {
-        HStack(spacing: 12) {
+        HStack(spacing: DS.s12) {
             Text(String(debt.person.prefix(1)).uppercased())
                 .font(.headline).foregroundStyle(.black).frame(width: 42, height: 42)
                 .background(Circle().fill(debt.iOwe ? Palette.coral : Palette.income))
-            VStack(alignment: .leading, spacing: 2) {
+            VStack(alignment: .leading, spacing: DS.s2) {
                 Text(debt.person).font(.subheadline.weight(.semibold)).foregroundStyle(Palette.ink)
                 Text([debt.iOwe ? String(localized: "я должен") : String(localized: "должен мне"),
                       debt.note.isEmpty ? nil : debt.note,
@@ -610,7 +610,7 @@ struct DebtsView: View {
                     .font(.caption).foregroundStyle(debt.due.map { $0 < Date() && !debt.closed } == true ? Palette.coral : Palette.muted).lineLimit(2)
             }
             Spacer()
-            VStack(alignment: .trailing, spacing: 2) {
+            VStack(alignment: .trailing, spacing: DS.s2) {
                 Text(Money.format(debt.left, debt.currency)).font(.system(.subheadline, design: .rounded).weight(.semibold))
                     .foregroundStyle(debt.iOwe ? Palette.coral : Palette.income).moneyPrivacy(store.hide)
                 if debt.repaid > 0 && !debt.closed {
@@ -730,7 +730,7 @@ struct DebtEditor: View {
                             dismiss()
                         }
                     } footer: {
-                        VStack(alignment: .leading, spacing: 4) {
+                        VStack(alignment: .leading, spacing: DS.s4) {
                             Text(String(localized: "Уже вернули \(Money.format(debt.repaid, debt.currency)) из \(Money.format(debt.amount, debt.currency))."))
                             if let r = repay, r > 0 {
                                 Text(String(localized: "Станет: осталось \(Money.format(max(0, debt.left - r), debt.currency))"))
@@ -804,13 +804,13 @@ struct BankImportView: View {
         let d = store.data
         let parsed = BankParser.parse(sample)
         ScrollView {
-            VStack(alignment: .leading, spacing: 14) {
-                VStack(alignment: .leading, spacing: 8) {
+            VStack(alignment: .leading, spacing: DS.s14) {
+                VStack(alignment: .leading, spacing: DS.s8) {
                     Text(String(localized: "Траты из SMS банка")).font(.title3.weight(.bold))
                     Text(String(localized: "iOS не даёт приложениям читать чужие уведомления. Но «Команды» умеют передавать текст SMS от банка в Spend — он сам найдёт сумму, валюту и магазин."))
                         .font(.subheadline).foregroundStyle(Palette.muted)
                 }
-                VStack(alignment: .leading, spacing: 14) {
+                VStack(alignment: .leading, spacing: DS.s14) {
                     step(1, String(localized: "Откройте «Команды» → «Автоматизация» → «+» → «Сообщение»."))
                     step(2, String(localized: "В «Отправитель» выберите номер или имя банка, в «Сообщение содержит» — например «EUR» или «покупка». Выберите «Запускать сразу»."))
                     step(3, String(localized: "Добавьте действие «Записать SMS банка» из Spend и передайте в него «Сообщение»."))
@@ -824,18 +824,18 @@ struct BankImportView: View {
                             .background(Capsule().fill(Palette.control))
                     }
                 }
-                VStack(alignment: .leading, spacing: 10) {
+                VStack(alignment: .leading, spacing: DS.s10) {
                     Text(String(localized: "Проверить на своём сообщении")).font(.headline)
                     TextField(String(localized: "Вставьте текст SMS банка"), text: $sample, axis: .vertical)
                         .lineLimit(2...5)
-                        .padding(12)
-                        .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Palette.ink.opacity(0.06)))
+                        .padding(DS.s12)
+                        .background(RoundedRectangle(cornerRadius: DS.rL, style: .continuous).fill(Palette.ink.opacity(0.06)))
                     if !sample.isEmpty {
                         if let p = parsed {
-                            HStack(spacing: 12) {
+                            HStack(spacing: DS.s12) {
                                 Image(systemName: p.kind == .income ? "arrow.down.circle.fill" : "arrow.up.circle.fill")
                                     .font(.title2).foregroundStyle(p.kind == .income ? Palette.income : Palette.coral)
-                                VStack(alignment: .leading, spacing: 2) {
+                                VStack(alignment: .leading, spacing: DS.s2) {
                                     Text(p.merchant.isEmpty ? String(localized: "Без продавца") : p.merchant).font(.subheadline.weight(.semibold))
                                     Text([p.kind == .income ? String(localized: "Доход") : String(localized: "Расход"), p.card.map { "•• \($0)" }].compactMap { $0 }.joined(separator: " · "))
                                         .font(.caption).foregroundStyle(Palette.muted)
@@ -860,7 +860,7 @@ struct BankImportView: View {
                 Text(String(localized: "Коды подтверждения и сообщения о балансе Spend пропускает. Текст никуда не отправляется."))
                     .font(.caption).foregroundStyle(Palette.faint)
             }
-            .padding(.horizontal, 16).padding(.bottom, 30)
+            .padding(.horizontal, DS.s16).padding(.bottom, DS.s32)
         }
         .navigationTitle(String(localized: "SMS банка"))
         .navigationBarTitleDisplayMode(.inline)
@@ -870,7 +870,7 @@ struct BankImportView: View {
     }
 
     private func step(_ n: Int, _ text: String) -> some View {
-        HStack(alignment: .top, spacing: 12) {
+        HStack(alignment: .top, spacing: DS.s12) {
             Text("\(n)").font(.subheadline.weight(.bold)).foregroundStyle(Palette.onControl).frame(width: 26, height: 26).background(Circle().fill(Palette.control))
             Text(text).font(.subheadline)
         }
@@ -888,14 +888,14 @@ struct YearRecapView: View {
         let d = store.data
         let r = d.yearRecap(year)
         let years = Array(Set(d.txns.map { Cal.current.component(.year, from: $0.date) } + [year])).sorted()
-        VStack(spacing: 14) {
+        VStack(spacing: DS.s14) {
             if years.count > 1 {
                 Picker("", selection: $year) { ForEach(years, id: \.self) { Text(String($0)).tag($0) } }
-                    .pickerStyle(.segmented).padding(.horizontal, 16)
+                    .pickerStyle(.segmented).padding(.horizontal, DS.s16)
             }
             TabView(selection: $page) {
                 ForEach(Array(cards(r, d).enumerated()), id: \.offset) { i, c in
-                    c.padding(.horizontal, 16).tag(i)
+                    c.padding(.horizontal, DS.s16).tag(i)
                 }
             }
             .tabViewStyle(.page(indexDisplayMode: .always))
@@ -904,7 +904,7 @@ struct YearRecapView: View {
                     .font(.headline).foregroundStyle(Palette.onControl).frame(maxWidth: .infinity).frame(height: 54)
                     .background(Capsule().fill(Palette.control))
             }
-            .padding(.horizontal, 16).padding(.bottom, 12)
+            .padding(.horizontal, DS.s16).padding(.bottom, DS.s12)
         }
         .navigationTitle(String(localized: "Итоги года"))
         .navigationBarTitleDisplayMode(.inline)
@@ -944,21 +944,21 @@ struct YearRecapView: View {
 
     private func card(colors: [UInt32], top: String, big: String, sub: String, foot: String?, symbol: String? = nil) -> some View {
         ZStack(alignment: .topLeading) {
-            RoundedRectangle(cornerRadius: 34, style: .continuous)
+            RoundedRectangle(cornerRadius: DS.rSheet, style: .continuous)
                 .fill(LinearGradient(colors: colors.map { Color(hex: $0) }, startPoint: .topLeading, endPoint: .bottomTrailing))
             if let symbol {
-                Image(systemName: symbol).font(.system(size: 160)).foregroundStyle(.white.opacity(0.12))
-                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing).padding(20)
+                Image(systemName: symbol).font(.system(size: DS.fixed(160))).foregroundStyle(.white.opacity(0.12))
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing).padding(DS.s20)
             }
-            VStack(alignment: .leading, spacing: 10) {
+            VStack(alignment: .leading, spacing: DS.s10) {
                 Text(top).font(.title3.weight(.semibold)).opacity(0.85)
                 Spacer()
-                Text(big).font(.system(size: 52, weight: .heavy, design: .rounded)).lineLimit(2).minimumScaleFactor(0.4).moneyPrivacy(store.hide)
+                Text(big).font(.system(size: DS.fixed(52), weight: .heavy, design: .rounded)).lineLimit(2).minimumScaleFactor(0.4).moneyPrivacy(store.hide)
                 Text(sub).font(.title3.weight(.semibold)).moneyPrivacy(store.hide)
                 if let foot { Text(foot).font(.subheadline).opacity(0.85) }
             }
             .foregroundStyle(Palette.ink)
-            .padding(28)
+            .padding(DS.s32)
         }
         .frame(maxHeight: 520)
     }
@@ -966,16 +966,16 @@ struct YearRecapView: View {
     /// Картинка-итог для «Поделиться»: суммы не скрываются только если пользователь сам их не прячет.
     @MainActor
     private func snapshot(_ r: YearRecap, _ d: AppData) -> Image {
-        let v = VStack(alignment: .leading, spacing: 14) {
+        let v = VStack(alignment: .leading, spacing: DS.s14) {
             Text("Spend · \(String(r.year))").font(.title2.weight(.heavy))
-            Text(Money.short(r.spent, d.base)).font(.system(size: 64, weight: .heavy, design: .rounded))
+            Text(Money.short(r.spent, d.base)).font(.system(size: DS.fixed(64), weight: .heavy, design: .rounded))
             Text(String(localized: "потрачено за \(r.days) дн. · \(r.count) операций")).font(.title3.weight(.semibold))
             if let c = r.topCategory { Text(String(localized: "Больше всего ушло на") + ": " + c.0.name).font(.title3) }
             if let m = r.topMerchant { Text(String(localized: "Любимое место") + ": " + m.name).font(.title3) }
             Text(String(localized: "\(r.noSpendDays) дней без трат · \(r.coffeeCount) × кофе")).font(.title3)
         }
         .foregroundStyle(Palette.ink)
-        .padding(40)
+        .padding(DS.s40)
         .frame(width: 500, alignment: .leading)
         .background(LinearGradient(colors: [Color(hex: 0x8B5CF6), Color(hex: 0x3B82F6)], startPoint: .topLeading, endPoint: .bottomTrailing))
         let renderer = ImageRenderer(content: v)
@@ -1034,10 +1034,10 @@ struct ShoppingView: View {
         let d = store.data
         let left = limit.map { $0 - total }
         ScrollView {
-            VStack(alignment: .leading, spacing: 14) {
-                VStack(alignment: .leading, spacing: 6) {
+            VStack(alignment: .leading, spacing: DS.s14) {
+                VStack(alignment: .leading, spacing: DS.s6) {
                     Text(String(localized: "В корзине")).font(.subheadline).foregroundStyle(Palette.muted)
-                    Text(Money.format(total, d.base)).font(.system(size: 46, weight: .bold, design: .rounded)).contentTransition(.numericText())
+                    Text(Money.format(total, d.base)).font(.system(size: DS.fixed(46), weight: .bold, design: .rounded)).contentTransition(.numericText())
                     if let left {
                         ProgressView(value: min(total, limit ?? 0), total: max(limit ?? 1, 0.01)).tint(left < 0 ? Palette.coral : Palette.accent)
                         Text(left < 0 ? String(localized: "Больше лимита на \(Money.format(-left, d.base))") : String(localized: "До лимита \(Money.format(left, d.base))"))
@@ -1073,7 +1073,7 @@ struct ShoppingView: View {
                             .background(Capsule().fill(Palette.control))
                     }
                 }
-                HStack(spacing: 8) {
+                HStack(spacing: DS.s8) {
                     TextField(String(localized: "Товар"), text: $manualName)
                     AmountField(placeholder: String(localized: "Цена"), value: $manualPrice, currency: d.base).frame(width: 110)
                     Button {
@@ -1093,7 +1093,7 @@ struct ShoppingView: View {
                     let frequent = counts.filter { $0.value >= 2 && !items.map(\.name).contains($0.key) }.sorted { $0.value > $1.value }.prefix(6).map(\.key)
                     if !frequent.isEmpty {
                         ScrollView(.horizontal) {
-                            HStack(spacing: 8) {
+                            HStack(spacing: DS.s8) {
                                 ForEach(frequent, id: \.self) { n in
                                     Button {
                                         let item = CartItem(name: n, price: PriceBook.last(n, in: past) ?? 0)
@@ -1112,17 +1112,17 @@ struct ShoppingView: View {
                         Label(String(localized: "В прошлый раз — \(Money.format(last, d.base))"), systemImage: "clock.arrow.circlepath")
                             .font(.caption.weight(.semibold)).foregroundStyle(Palette.control)
                     }
-                    .buttonStyle(.plain).padding(.horizontal, 6)
+                    .buttonStyle(.plain).padding(.horizontal, DS.s6)
                 }
 
                 if !items.isEmpty {
-                    VStack(spacing: 12) {
+                    VStack(spacing: DS.s12) {
                         ForEach($items) { $it in
                             // На крупном шрифте название уходит на свою строку: иначе его обрезает, а цена переносится.
                             let big = typeSize.isAccessibilitySize
-                            let row = big ? AnyLayout(VStackLayout(alignment: .leading, spacing: 6)) : AnyLayout(HStackLayout(spacing: 10))
+                            let row = big ? AnyLayout(VStackLayout(alignment: .leading, spacing: DS.s6)) : AnyLayout(HStackLayout(spacing: DS.s10))
                             row {
-                                VStack(alignment: .leading, spacing: 2) {
+                                VStack(alignment: .leading, spacing: DS.s2) {
                                     TextField(String(localized: "Товар"), text: $it.name).font(.subheadline)
                                     if let last = PriceBook.last(it.name, in: past), abs(it.price - last) >= 0.01 {
                                         Text((it.price > last ? "▲ " : "▼ ") + Money.format(abs(it.price - last), d.base))
@@ -1132,7 +1132,7 @@ struct ShoppingView: View {
                                                                 : String(localized: "−\(Money.format(last - it.price, d.base)) с прошлого раза"))
                                     }
                                 }
-                                HStack(spacing: 10) {
+                                HStack(spacing: DS.s10) {
                                 Stepper("× \(it.qty)", value: $it.qty, in: 1...99).fixedSize().font(.caption)
                                 if big { Spacer(minLength: 4) }
                                 if noPrice.contains(it.id) {
@@ -1149,26 +1149,26 @@ struct ShoppingView: View {
                     .card()
                     if items.contains(where: { $0.price == 0 }) {
                         Label(String(localized: "Без цены: \(items.filter { $0.price == 0 }.count)"), systemImage: "questionmark.circle")
-                            .font(.caption.weight(.semibold)).foregroundStyle(Palette.amber).padding(.horizontal, 6)
+                            .font(.caption.weight(.semibold)).foregroundStyle(Palette.amber).padding(.horizontal, DS.s6)
                     }
                     PrimaryButton(title: String(localized: "Записать покупку · \(Money.format(total, d.base))")) { finish() }
                 } else {
                     Text(String(localized: "Наведите камеру на ценник и нажмите на цену — товар попадёт в корзину. Сумма видна до кассы."))
-                        .font(.subheadline).foregroundStyle(Palette.muted).padding(.horizontal, 4)
+                        .font(.subheadline).foregroundStyle(Palette.muted).padding(.horizontal, DS.s4)
                 }
                 ShoppingListCard()
                 if !past.isEmpty {
-                    Text(String(localized: "Прошлые походы")).font(.headline).padding(.top, 6)
+                    Text(String(localized: "Прошлые походы")).font(.headline).padding(.top, DS.s6)
                     ForEach(past.prefix(6)) { p in
-                        HStack(spacing: 12) {
+                        HStack(spacing: DS.s12) {
                             Image(systemName: "cart.fill").foregroundStyle(Palette.control)
                                 .frame(width: 38, height: 38).background(IconPlate(tint: Palette.muted))
-                            VStack(alignment: .leading, spacing: 2) {
+                            VStack(alignment: .leading, spacing: DS.s2) {
                                 Text(p.merchant.isEmpty ? DayFormat.chip(p.date) : "\(p.merchant) · \(DayFormat.chip(p.date))").font(.subheadline.weight(.semibold))
                                 Text(p.items.map(\.name).joined(separator: ", ")).font(.caption).foregroundStyle(Palette.muted).lineLimit(1)
                             }
                             Spacer()
-                            VStack(alignment: .trailing, spacing: 4) {
+                            VStack(alignment: .trailing, spacing: DS.s4) {
                                 Text(Money.format(p.total, d.base)).font(.subheadline.weight(.semibold)).moneyPrivacy(store.hide)
                                 Button(String(localized: "Повторить")) {
                                     withAnimation { items = p.items.map { CartItem(name: $0.name, price: $0.price, qty: $0.qty) }; merchant = p.merchant }
@@ -1180,7 +1180,7 @@ struct ShoppingView: View {
                     }
                 }
             }
-            .padding(.horizontal, 16).padding(.bottom, 30)
+            .padding(.horizontal, DS.s16).padding(.bottom, DS.s32)
         }
         .onChange(of: items) { _, list in
             LiveShopping.update(total: total, count: list.reduce(0) { $0 + $1.qty }, limit: limit, merchant: merchant, currency: store.data.base)
@@ -1204,13 +1204,13 @@ struct ShoppingView: View {
             }
             .ignoresSafeArea()
             .overlay(alignment: .topTrailing) {
-                GlassButton(symbol: "xmark", size: 48) { scanning = false }.padding(20)
+                GlassButton(symbol: "xmark", size: 48) { scanning = false }.padding(DS.s20)
             }
-            .overlay(alignment: .topLeading) { TorchButton().padding(20) }
+            .overlay(alignment: .topLeading) { TorchButton().padding(DS.s20) }
             .overlay(alignment: .bottom) {
                 Text(String(localized: "В корзине \(items.count) · \(Money.format(total, store.data.base))"))
-                    .font(.headline).padding(.horizontal, 20).padding(.vertical, 12)
-                    .background(Capsule().fill(.ultraThinMaterial)).padding(.bottom, 40)
+                    .font(.headline).padding(.horizontal, DS.s20).padding(.vertical, DS.s12)
+                    .background(Capsule().fill(.ultraThinMaterial)).padding(.bottom, DS.s40)
             }
         }
         .onAppear {
@@ -1300,16 +1300,16 @@ struct FamilyView: View {
     var body: some View {
         let d = store.data
         ScrollView {
-            VStack(alignment: .leading, spacing: 14) {
+            VStack(alignment: .leading, spacing: DS.s14) {
                 if !d.family.enabled {
-                    VStack(alignment: .leading, spacing: 10) {
-                        Image(systemName: "person.2.fill").font(.system(size: 36)).foregroundStyle(Palette.violet)
+                    VStack(alignment: .leading, spacing: DS.s10) {
+                        Image(systemName: "person.2.fill").font(.system(.largeTitle)).foregroundStyle(Palette.violet)
                         Text(String(localized: "Общие траты семьи")).font(.title3.weight(.bold))
                         Text(String(localized: "Создайте семью и пригласите близких по ссылке. Траты, отмеченные «В семью», видны всем участникам — через ваш iCloud, без серверов Spend. Остальное остаётся личным."))
                             .font(.subheadline).foregroundStyle(Palette.muted)
                     }
                     .card()
-                    VStack(spacing: 12) {
+                    VStack(spacing: DS.s12) {
                         TextField(String(localized: "Название, например «Дом»"), text: $name)
                         Divider()
                         TextField(String(localized: "Как вас подписывать"), text: $myName)
@@ -1324,7 +1324,7 @@ struct FamilyView: View {
                 }
                 if let error { Text(error).font(.caption).foregroundStyle(Palette.coral) }
             }
-            .padding(.horizontal, 16).padding(.bottom, 30)
+            .padding(.horizontal, DS.s16).padding(.bottom, DS.s32)
         }
         .navigationTitle(String(localized: "Семья"))
         .navigationBarTitleDisplayMode(.inline)
@@ -1351,15 +1351,15 @@ struct FamilyView: View {
             return m
         }()
         let total = byPerson.values.reduce(0, +)
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: DS.s10) {
             HStack {
                 Text(d.family.name).font(.title3.weight(.bold))
                 Spacer()
                 Text(String(localized: "Мест: \(max(1, byPerson.count)) из 6")).font(.caption.weight(.semibold)).foregroundStyle(Palette.violet)
-                    .padding(.horizontal, 8).padding(.vertical, 4).background(Capsule().fill(Palette.violet.opacity(0.15)))
+                    .padding(.horizontal, DS.s8).padding(.vertical, DS.s4).background(Capsule().fill(Palette.violet.opacity(0.15)))
             }
             Text(String(localized: "Общие траты в этом месяце")).font(.caption).foregroundStyle(Palette.muted)
-            Text(Money.format(total, d.base)).font(.system(size: 38, weight: .bold, design: .rounded)).moneyPrivacy(store.hide)
+            Text(Money.format(total, d.base)).font(.system(size: DS.fixed(38), weight: .bold, design: .rounded)).moneyPrivacy(store.hide)
             ForEach(byPerson.sorted { $0.value > $1.value }, id: \.key) { p in
                 HStack {
                     Text(String(p.key.prefix(1)).uppercased()).font(.subheadline.weight(.bold)).foregroundStyle(.black)
@@ -1375,7 +1375,7 @@ struct FamilyView: View {
         if byPerson.count > 1, total > 0 {
             let fair = total / Double(byPerson.count)
             let balances = byPerson.map { ($0.key, $0.value - fair) }
-            VStack(alignment: .leading, spacing: 10) {
+            VStack(alignment: .leading, spacing: DS.s10) {
                 Label(String(localized: "Поровну"), systemImage: "equal.circle.fill").font(.headline)
                 Text(String(localized: "Справедливая доля каждого — \(Money.format(fair, d.base))")).font(.caption).foregroundStyle(Palette.muted).moneyPrivacy(store.hide)
                 ForEach(FairShare.settle(balances), id: \.self) { s in
@@ -1393,7 +1393,7 @@ struct FamilyView: View {
             }
             .card()
         }
-        HStack(spacing: 10) {
+        HStack(spacing: DS.s10) {
             if d.family.isOwner {
                 Button { invite() } label: { Label(String(localized: "Пригласить"), systemImage: "person.badge.plus") }
                     .buttonStyle(.bordered).tint(Palette.control)
@@ -1407,11 +1407,11 @@ struct FamilyView: View {
             (mine.map { ($0.id, me, d.title(of: $0), $0.amount, $0.currency, $0.date) } + others.map { ($0.id, $0.author, $0.title, $0.amount, $0.currency, $0.date) })
             .sorted { $0.date > $1.date }
         if !feed.isEmpty {
-            VStack(alignment: .leading, spacing: 12) {
+            VStack(alignment: .leading, spacing: DS.s12) {
                 Text(String(localized: "Лента семьи")).font(.headline)
                 ForEach(feed.prefix(40), id: \.id) { f in
                     HStack {
-                        VStack(alignment: .leading, spacing: 2) {
+                        VStack(alignment: .leading, spacing: DS.s2) {
                             Text(f.title).font(.subheadline.weight(.semibold))
                             Text("\(f.who) · \(DayFormat.chip(f.date))").font(.caption).foregroundStyle(Palette.muted)
                         }
@@ -1431,7 +1431,7 @@ struct FamilyView: View {
                 store.change { $0.family = FamilyState(); $0.familyFeed = [] }
             }
         }
-        .padding(.top, 8)
+        .padding(.top, DS.s8)
     }
 
     private func create() {
@@ -1465,12 +1465,12 @@ struct FamilyView: View {
 
 @ViewBuilder
 func emptyState(_ symbol: String, _ title: String, _ text: String) -> some View {
-    VStack(spacing: 10) {
-        Image(systemName: symbol).font(.system(size: 38)).foregroundStyle(Palette.violet).bounceOnAppear()
+    VStack(spacing: DS.s10) {
+        Image(systemName: symbol).font(.system(size: DS.fixed(38))).foregroundStyle(Palette.violet).bounceOnAppear()
         Text(title).font(.title3.weight(.bold))
         Text(text).font(.subheadline).foregroundStyle(Palette.muted).multilineTextAlignment(.center)
     }
-    .frame(maxWidth: .infinity).padding(.vertical, 30)
+    .frame(maxWidth: .infinity).padding(.vertical, DS.s32)
 }
 
 /// Кто кому сколько перевести, чтобы траты разделились поровну.

@@ -28,13 +28,13 @@ struct TransactionDetailView: View {
     private func content(_ d: AppData, _ t: Txn) -> some View {
         let tint = Color(hex: d.color(of: t))
         return ScrollView {
-            VStack(spacing: 18) {
-                VStack(spacing: 10) {
+            VStack(spacing: DS.s20) {
+                VStack(spacing: DS.s10) {
                     CategoryIcon(symbol: d.symbol(of: t), color: tint, size: 84, badge: t.source.isAutomatic ? t.source.symbol : nil)
                     Text(t.kind == .transfer ? String(localized: "Перевод") : (d.category(t.categoryID)?.name ?? String(localized: "Без категории")))
                         .font(.headline).foregroundStyle(Palette.muted)
                     Text(Money.signed(t.amount, t.currency, kind: t.kind))
-                        .font(.system(size: 44, weight: .bold, design: .rounded))
+                        .font(.system(size: DS.fixed(44), weight: .bold, design: .rounded))
                         .foregroundStyle(t.kind == .income ? Palette.income : Palette.ink)
                         .lineLimit(1).minimumScaleFactor(0.5)
                         .moneyPrivacy(store.hide)
@@ -45,18 +45,18 @@ struct TransactionDetailView: View {
                     Text(DayFormat.full(t.date)).font(.subheadline).foregroundStyle(Palette.muted)
                     if t.kind == .expense, let h = d.workHours(t.amount, t.currency) {
                         Label(h, systemImage: "clock.fill").font(.caption.weight(.semibold)).foregroundStyle(Palette.amber)
-                            .padding(.horizontal, 10).padding(.vertical, 5)
+                            .padding(.horizontal, DS.s10).padding(.vertical, DS.s6)
                             .background(Capsule().fill(Palette.amber.opacity(0.12)))
                     }
                 }
-                .padding(.top, 12)
+                .padding(.top, DS.s12)
                 .frame(maxWidth: .infinity)
                 .background(RadialGradient(colors: [tint.opacity(0.25), .clear], center: .top, startRadius: 0, endRadius: 260))
 
                 if let img = ReceiptPhotos.image(t.photo) {
                     Image(uiImage: img).resizable().scaledToFill()
                         .frame(maxWidth: .infinity).frame(height: 200).clipped()
-                        .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+                        .clipShape(RoundedRectangle(cornerRadius: DS.rXL, style: .continuous))
                         .padding(.horizontal)
                 }
                 VStack(spacing: 0) {
@@ -67,13 +67,13 @@ struct TransactionDetailView: View {
                     if !t.note.isEmpty { row("text.alignleft", String(localized: "Заметка"), t.note) }
                     if let c = t.comment, !c.isEmpty { row("text.bubble.fill", String(localized: "Комментарий"), c) }
                     if !t.tags.isEmpty {
-                        HStack(spacing: 14) {
+                        HStack(spacing: DS.s14) {
                             Image(systemName: "tag.fill").foregroundStyle(Palette.muted).frame(width: 24)
                             ScrollView(.horizontal) {
                                 HStack {
                                     ForEach(t.tags, id: \.self) { tag in
                                         Text("● \(tag)").font(.subheadline.weight(.medium))
-                                            .padding(.horizontal, 12).padding(.vertical, 6)
+                                            .padding(.horizontal, DS.s12).padding(.vertical, DS.s6)
                                             .background(Capsule().fill(Palette.blue.opacity(0.2)))
                                             .foregroundStyle(Palette.blue)
                                     }
@@ -81,7 +81,7 @@ struct TransactionDetailView: View {
                             }
                             .scrollIndicators(.hidden)
                         }
-                        .padding(.vertical, 12)
+                        .padding(.vertical, DS.s12)
                         Divider().opacity(0.3)
                     }
                     row("building.columns.fill", t.kind == .transfer ? String(localized: "Откуда") : String(localized: "Счёт"), d.account(t.accountID)?.name ?? "—")
@@ -95,10 +95,10 @@ struct TransactionDetailView: View {
                     }
                     row("plus.circle.fill", String(localized: "Добавлено"), DayFormat.full(t.createdAt), last: true)
                 }
-                .padding(.horizontal, 16)
-                .background(RoundedRectangle(cornerRadius: 24, style: .continuous).fill(Palette.card))
+                .padding(.horizontal, DS.s16)
+                .background(RoundedRectangle(cornerRadius: DS.r2XL, style: .continuous).fill(Palette.card))
 
-                HStack(spacing: 8) {
+                HStack(spacing: DS.s8) {
                     Image(systemName: t.source.symbol).foregroundStyle(Palette.amber)
                     Text(t.source.title).foregroundStyle(Palette.amber)
                     if t.source.isAutomatic {
@@ -110,7 +110,7 @@ struct TransactionDetailView: View {
 
                 if !t.merchant.isEmpty, let r = d.rule(for: t.merchant) {
                     Button { showRules = true } label: {
-                        HStack(spacing: 6) {
+                        HStack(spacing: DS.s6) {
                             Image(systemName: "wand.and.stars")
                             Text(r.ignore ? String(localized: "Правило «\(r.contains)»: не записывать")
                                  : String(localized: "Правило «\(r.contains)» → \(d.category(r.categoryID)?.name ?? String(localized: "Без категории"))"))
@@ -125,8 +125,8 @@ struct TransactionDetailView: View {
                         .font(.caption).foregroundStyle(Palette.muted).multilineTextAlignment(.center)
                 }
             }
-            .padding(.horizontal, 16)
-            .padding(.bottom, 30)
+            .padding(.horizontal, DS.s16)
+            .padding(.bottom, DS.s32)
         }
         .toolbar {
             ToolbarItemGroup(placement: .topBarTrailing) {
@@ -190,13 +190,13 @@ struct TransactionDetailView: View {
 
     private func row(_ symbol: String, _ title: String, _ value: String, last: Bool = false) -> some View {
         VStack(spacing: 0) {
-            HStack(spacing: 14) {
+            HStack(spacing: DS.s14) {
                 Image(systemName: symbol).foregroundStyle(Palette.muted).frame(width: 24)
                 Text(title).foregroundStyle(Palette.muted)
                 Spacer()
                 Text(value).multilineTextAlignment(.trailing).lineLimit(3)
             }
-            .padding(.vertical, 14)
+            .padding(.vertical, DS.s14)
             if !last { Divider().opacity(0.3) }
         }
     }

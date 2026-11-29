@@ -70,7 +70,7 @@ struct RootView: View {
         .overlay(alignment: .top) {
             if let t = store.toast {
                 ToastView(toast: t)
-                    .padding(.top, 6)
+                    .padding(.top, DS.s6)
                     .transition(.move(edge: .top).combined(with: .opacity))
                     .zIndex(20)
             }
@@ -167,16 +167,16 @@ struct RootView: View {
             // Экран ввода следует теме приложения.
             EntrySheet(config: c)
                 .presentationDetents([.large])
-                .presentationCornerRadius(36)
+                .presentationCornerRadius(DS.rSheet)
         case .hub(let page):
             HubSheet(initial: page) { r in route = r }
                 .presentationDetents(page == nil ? [.medium, .large] : [.large])
-                .presentationCornerRadius(36)
+                .presentationCornerRadius(DS.rSheet)
                 .presentationBackground(Palette.bg)
         case .detail(let id):
             NavigationStack { TransactionDetailView(id: id) }
                 .presentationDetents([.medium, .large])
-                .presentationCornerRadius(36)
+                .presentationCornerRadius(DS.rSheet)
                 .presentationBackground(Palette.bg)
         case .scan:
             ScanView { result in
@@ -185,7 +185,7 @@ struct RootView: View {
         case .phrase, .voice:
             PhraseEntryView(startVoice: r == .voice)
                 .presentationDetents([.medium, .large])
-                .presentationCornerRadius(36)
+                .presentationCornerRadius(DS.rSheet)
                 .presentationBackground(Palette.bg)
         }
     }

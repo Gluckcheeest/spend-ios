@@ -22,6 +22,7 @@ struct SpendApp: App {
                 .preferredColorScheme(store.settings.themeByTime ? ((7..<20).contains(Cal.current.component(.hour, from: Date())) ? .light : .dark) : store.settings.theme == 1 ? nil : store.settings.theme == 2 ? .light : .dark)
                 .tint(Palette.control)
                 .toggleStyle(NeutralToggleStyle())
+                .dynamicTypeSize(...DynamicTypeSize.accessibility3)
                 .modifier(DebugTypeSize())
                 .onReceive(NotificationCenter.default.publisher(for: .familyJoined)) { n in
                     store.change { d in

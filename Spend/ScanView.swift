@@ -36,18 +36,18 @@ struct ScanView: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(spacing: 18) {
+                VStack(spacing: DS.s20) {
                     if let image {
                         Image(uiImage: image)
                             .resizable().scaledToFill()
                             .frame(height: result == nil ? 360 : 180)
                             .frame(maxWidth: .infinity)
-                            .clipShape(RoundedRectangle(cornerRadius: 26, style: .continuous))
+                            .clipShape(RoundedRectangle(cornerRadius: DS.rCard, style: .continuous))
                             .overlay {
                                 if working {
                                     ZStack {
-                                        RoundedRectangle(cornerRadius: 26, style: .continuous).fill(.black.opacity(0.45))
-                                        VStack(spacing: 10) {
+                                        RoundedRectangle(cornerRadius: DS.rCard, style: .continuous).fill(.black.opacity(0.45))
+                                        VStack(spacing: DS.s10) {
                                             ProgressView().tint(.white)
                                             Text(String(localized: "Читаю чек…")).font(.subheadline.weight(.semibold))
                                         }
@@ -64,11 +64,11 @@ struct ScanView: View {
                     if failed {
                         Label(String(localized: "Не удалось найти сумму. Попробуйте снять ровнее и ближе или введите вручную."), systemImage: "exclamationmark.triangle.fill")
                             .font(.subheadline).foregroundStyle(Palette.amber)
-                            .padding(14).frame(maxWidth: .infinity, alignment: .leading)
-                            .background(RoundedRectangle(cornerRadius: 18).fill(Palette.amber.opacity(0.12)))
+                            .padding(DS.s14).frame(maxWidth: .infinity, alignment: .leading)
+                            .background(RoundedRectangle(cornerRadius: DS.rXL).fill(Palette.amber.opacity(0.12)))
                     }
 
-                    VStack(spacing: 10) {
+                    VStack(spacing: DS.s10) {
                         if cameraAvailable {
                             PrimaryButton(title: image == nil ? String(localized: "Сфотографировать чек") : String(localized: "Переснять")) { showCamera = true }
                         }
@@ -84,11 +84,11 @@ struct ScanView: View {
                         }
                         if failed || result != nil {
                             Button(String(localized: "Ввести вручную")) { finish(nil) }
-                                .font(.subheadline.weight(.semibold)).foregroundStyle(Palette.muted).padding(.top, 4)
+                                .font(.subheadline.weight(.semibold)).foregroundStyle(Palette.muted).padding(.top, DS.s4)
                         }
                     }
                 }
-                .padding(20)
+                .padding(DS.s20)
             }
             .background(Palette.bg)
             .navigationTitle(String(localized: "Скан чека"))
@@ -142,15 +142,15 @@ struct ScanView: View {
     }
 
     private var intro: some View {
-        VStack(spacing: 16) {
+        VStack(spacing: DS.s16) {
             ZStack {
-                RoundedRectangle(cornerRadius: 30, style: .continuous)
+                RoundedRectangle(cornerRadius: DS.rCard, style: .continuous)
                     .strokeBorder(Palette.ink.opacity(0.35), style: StrokeStyle(lineWidth: 2, dash: [10, 8]))
-                VStack(spacing: 12) {
-                    Image(systemName: "doc.viewfinder").font(.system(size: 54, weight: .light)).foregroundStyle(Palette.control)
+                VStack(spacing: DS.s12) {
+                    Image(systemName: "doc.viewfinder").font(.system(size: DS.fixed(54), weight: .light)).foregroundStyle(Palette.control)
                     Text(String(localized: "Сфотографируйте чек целиком")).font(.headline)
                     Text(String(localized: "Spend найдёт итоговую сумму, магазин и дату. Распознавание идёт на телефоне — фото никуда не отправляется."))
-                        .font(.subheadline).foregroundStyle(Palette.muted).multilineTextAlignment(.center).padding(.horizontal, 20)
+                        .font(.subheadline).foregroundStyle(Palette.muted).multilineTextAlignment(.center).padding(.horizontal, DS.s20)
                 }
             }
             .frame(height: 320)
@@ -160,7 +160,7 @@ struct ScanView: View {
     private func resultCard(_ r: ReceiptParser.Result) -> some View {
         let d = store.data
         let currency = r.currency ?? d.defaultAccount?.currency ?? d.base
-        return VStack(alignment: .leading, spacing: 14) {
+        return VStack(alignment: .leading, spacing: DS.s14) {
             HStack {
                 Image(systemName: "checkmark.seal.fill").foregroundStyle(Palette.control)
                 Text(String(localized: "Нашёл в чеке")).font(.headline)
@@ -175,8 +175,8 @@ struct ScanView: View {
             if byItems && !r.items.isEmpty {
                 itemsList(r, currency: currency)
             } else {
-            Text(Money.format(r.total ?? 0, currency)).font(.system(size: 40, weight: .bold, design: .rounded))
-            VStack(alignment: .leading, spacing: 6) {
+            Text(Money.format(r.total ?? 0, currency)).font(.system(size: DS.fixed(40), weight: .bold, design: .rounded))
+            VStack(alignment: .leading, spacing: DS.s6) {
                 if let m = r.merchant { Label(m, systemImage: "storefront").font(.subheadline) }
                 if let date = r.date { Label(DayFormat.dayMonth(date), systemImage: "calendar").font(.subheadline) }
             }
@@ -184,7 +184,7 @@ struct ScanView: View {
             if r.candidates.count > 1 {
                 Text(String(localized: "Не та сумма? Выберите:")).font(.caption).foregroundStyle(Palette.muted)
                 ScrollView(.horizontal) {
-                    HStack(spacing: 8) {
+                    HStack(spacing: DS.s8) {
                         ForEach(r.candidates, id: \.self) { v in
                             Button { result?.total = v } label: {
                                 Chip(title: Money.format(v, currency), active: r.total == v)
@@ -205,7 +205,7 @@ struct ScanView: View {
         let d = store.data
         let chosen = r.items.filter { picked.contains($0.id) }
         let sum = chosen.reduce(0) { $0 + $1.amount }
-        return VStack(alignment: .leading, spacing: 10) {
+        return VStack(alignment: .leading, spacing: DS.s10) {
             ForEach(r.items) { it in
                 let on = picked.contains(it.id)
                 let cat = d.rule(for: it.name).flatMap { d.category($0.categoryID) } ?? d.matchCategory(it.name)
@@ -213,10 +213,10 @@ struct ScanView: View {
                 Button {
                     if on { picked.remove(it.id) } else { picked.insert(it.id) }
                 } label: {
-                    HStack(spacing: 12) {
+                    HStack(spacing: DS.s12) {
                         Image(systemName: on ? "checkmark.circle.fill" : "circle").font(.title3)
                             .foregroundStyle(on ? Palette.control : Palette.faint)
-                        VStack(alignment: .leading, spacing: 2) {
+                        VStack(alignment: .leading, spacing: DS.s2) {
                             Text(it.name).font(.subheadline.weight(.semibold)).foregroundStyle(Palette.ink).lineLimit(1)
                             Text(cat?.name ?? String(localized: "Без категории")).font(.caption).foregroundStyle(Color(hex: cat?.colorHex ?? 0x94A3B8))
                         }

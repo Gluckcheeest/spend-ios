@@ -120,9 +120,9 @@ struct GlassButton: View {
 struct PressStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .scaleEffect(configuration.isPressed ? 0.955 : 1)
+            .scaleEffect(configuration.isPressed ? 0.97 : 1)
             .opacity(configuration.isPressed ? 0.86 : 1)
-            .animation(configuration.isPressed ? .snappy(duration: 0.12) : .spring(duration: 0.42, bounce: 0.45), value: configuration.isPressed)
+            .animation(configuration.isPressed ? DS.Motion.press : DS.Motion.release, value: configuration.isPressed)
     }
 }
 
@@ -188,7 +188,7 @@ private struct RollingAmount: View, Animatable {
     var body: some View {
         let p = Money.parts(value)
         let first = Money.symbolFirst(currency)
-        HStack(alignment: .firstTextBaseline, spacing: 2) {
+        HStack(alignment: .firstTextBaseline, spacing: DS.s2) {
             if first {
                 Text(Money.symbol(currency))
                     .font(.system(size: size * 0.6, weight: .bold, design: Prefs.fontDesign))
@@ -291,30 +291,30 @@ struct EmptyState: View {
     var action: (() -> Void)? = nil
 
     var body: some View {
-        VStack(spacing: 14) {
+        VStack(spacing: DS.s14) {
             ZStack {
                 Circle().fill(RadialGradient(colors: [tint.opacity(0.22), .clear], center: .center, startRadius: 6, endRadius: 78)).frame(width: 156, height: 156)
                     .phaseAnimator([0.75, 1.0]) { v, o in v.opacity(o).scaleEffect(0.92 + o * 0.08) } animation: { _ in .easeInOut(duration: 2.4) }
-                RoundedRectangle(cornerRadius: 26, style: .continuous).fill(Palette.cardHi.mix(with: tint, by: 0.2)).frame(width: 84, height: 84)
-                    .overlay(RoundedRectangle(cornerRadius: 26, style: .continuous).strokeBorder(Palette.ink.opacity(0.08)))
-                Image(systemName: symbol).font(.system(size: 34, weight: .semibold)).foregroundStyle(tint).bounceOnAppear()
+                RoundedRectangle(cornerRadius: DS.rCard, style: .continuous).fill(Palette.cardHi.mix(with: tint, by: 0.2)).frame(width: 84, height: 84)
+                    .overlay(RoundedRectangle(cornerRadius: DS.rCard, style: .continuous).strokeBorder(Palette.ink.opacity(0.08)))
+                Image(systemName: symbol).font(.system(.largeTitle, weight: .semibold)).foregroundStyle(tint).bounceOnAppear()
             }
-            .padding(.bottom, 6)
+            .padding(.bottom, DS.s6)
             Text(title).font(.system(.title3, design: .rounded).weight(.bold))
             Text(subtitle).font(.subheadline).foregroundStyle(Palette.muted).multilineTextAlignment(.center)
             if let button, let action {
                 Button(action: action) {
                     Text(button)
                         .font(.system(.subheadline, design: .rounded).weight(.semibold))
-                        .padding(.horizontal, 22).padding(.vertical, 12)
+                        .padding(.horizontal, DS.s24).padding(.vertical, DS.s12)
                         .background(Capsule().fill(Palette.ink))
                         .foregroundStyle(Palette.onInk)
                 }
                 .buttonStyle(PressStyle())
-                .padding(.top, 4)
+                .padding(.top, DS.s4)
             }
         }
-        .padding(32)
+        .padding(DS.s32)
         .frame(maxWidth: .infinity)
     }
 }
@@ -328,11 +328,11 @@ struct Chip: View {
     var tint: Color = Palette.accent
 
     var body: some View {
-        HStack(spacing: 6) {
-            if let symbol { Image(systemName: symbol).font(.system(size: 13, weight: .semibold)) }
+        HStack(spacing: DS.s6) {
+            if let symbol { Image(systemName: symbol).font(.system(.footnote, weight: .semibold)) }
             Text(title).font(.system(.subheadline, design: .rounded).weight(.medium)).lineLimit(1)
         }
-        .padding(.horizontal, 14)
+        .padding(.horizontal, DS.s14)
         .frame(height: 38)
         // Активный чип — монохромный: цвет остаётся за значками категорий и цифрами.
         .foregroundStyle(active ? Palette.onInk : Palette.ink.opacity(0.85))
@@ -351,15 +351,15 @@ struct TxnRow: View {
 
     var body: some View {
         let d = store.data
-        HStack(spacing: 14) {
+        HStack(spacing: DS.s14) {
             CategoryIcon(symbol: d.symbol(of: txn), color: Color(hex: d.color(of: txn)), size: 46,
                          badge: txn.source.isAutomatic ? txn.source.symbol : nil)
-            VStack(alignment: .leading, spacing: 3) {
+            VStack(alignment: .leading, spacing: DS.s4) {
                 Text(d.title(of: txn)).font(.system(.body, design: .rounded).weight(.semibold)).lineLimit(1)
                 Text(subtitle(d)).font(.footnote).foregroundStyle(Palette.muted).lineLimit(1)
             }
             Spacer(minLength: 8)
-            VStack(alignment: .trailing, spacing: 3) {
+            VStack(alignment: .trailing, spacing: DS.s4) {
                 Text(Money.signed(txn.amount, txn.currency, kind: txn.kind))
                     .font(.system(.body, design: .rounded).weight(.semibold))
                     .foregroundStyle(txn.kind == .income ? Palette.income : Palette.ink)
@@ -414,19 +414,19 @@ struct SwipeToConfirm: View {
                         .lineLimit(1).minimumScaleFactor(0.5)
                         .foregroundStyle(Palette.ink.opacity(enabled ? 0.85 : 0.35))
                     Image(systemName: "chevron.right.2")
-                        .font(.system(size: 14, weight: .bold))
+                        .font(.system(.subheadline, weight: .bold))
                         .foregroundStyle(Palette.ink.opacity(enabled ? (shimmer ? 0.9 : 0.3) : 0.15))
                     Spacer()
                 }
                 .padding(.leading, knob + 8)
-                .padding(.trailing, 12)
+                .padding(.trailing, DS.s12)
                 .opacity(1 - Double(offset / max(maxX, 1)) * 0.8)
                 Circle()
                     .fill(enabled ? tint : Palette.ink.opacity(0.2))
                     .frame(width: knob, height: knob)
-                    .overlay(Image(systemName: done ? "checkmark" : "arrow.right").font(.system(size: 22, weight: .bold)).foregroundStyle(Palette.onControl))
+                    .overlay(Image(systemName: done ? "checkmark" : "arrow.right").font(.system(.title2, weight: .bold)).foregroundStyle(Palette.onControl))
                     .shadow(color: .black.opacity(enabled ? 0.25 : 0), radius: 8, y: 3)
-                    .padding(4)
+                    .padding(DS.s4)
                     .offset(x: offset)
                     .gesture(
                         DragGesture()
@@ -460,18 +460,18 @@ struct ToastView: View {
     var toast: SpendStore.Toast
 
     var body: some View {
-        HStack(spacing: 10) {
+        HStack(spacing: DS.s10) {
             Image(systemName: toast.symbol).foregroundStyle(Color(hex: toast.tint)).bounceOnAppear()
             Text(toast.text).font(.system(.subheadline, design: .rounded).weight(.semibold))
             if let title = toast.actionTitle, let action = toast.action {
                 Button(title, action: action)
                     .font(.system(.subheadline, design: .rounded).weight(.bold))
                     .foregroundStyle(Palette.control)
-                    .padding(.leading, 6)
+                    .padding(.leading, DS.s6)
             }
         }
-        .padding(.horizontal, 18)
-        .padding(.vertical, 12)
+        .padding(.horizontal, DS.s20)
+        .padding(.vertical, DS.s12)
         .glass(Capsule())
     }
 }
@@ -490,7 +490,7 @@ struct SectionTitle: View {
             if let trailing {
                 if let action {
                     Button(action: action) {
-                        HStack(spacing: 4) {
+                        HStack(spacing: DS.s4) {
                             Text(trailing)
                             Image(systemName: "chevron.right").font(.caption.weight(.bold))
                         }

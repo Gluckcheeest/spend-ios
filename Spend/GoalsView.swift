@@ -16,28 +16,28 @@ struct GoalsView: View {
         let d = store.data
         let total = d.goals.reduce(0) { $0 + d.convert($1.saved, from: $1.currency, to: d.base) }
         ScrollView {
-            VStack(alignment: .leading, spacing: 16) {
+            VStack(alignment: .leading, spacing: DS.s16) {
                 if d.goals.isEmpty {
                     EmptyState(symbol: "target", title: String(localized: "Копите на мечту"),
                                subtitle: String(localized: "Отпуск, подушка безопасности, новый телефон. Spend посчитает, сколько откладывать в месяц, чтобы успеть."),
                                tint: Palette.coral, button: String(localized: "Создать цель")) { editing = newGoal(d) }
                     ideas(d)
                 } else {
-                    VStack(alignment: .leading, spacing: 4) {
+                    VStack(alignment: .leading, spacing: DS.s4) {
                         Text(String(localized: "Отложено на цели")).font(.subheadline).foregroundStyle(Palette.muted)
                             .explained(String(localized: "Сколько уже отложено на все цели вместе, в основной валюте. Под каждой целью — сколько откладывать в месяц, чтобы успеть к сроку."))
                         BigAmount(value: total, currency: d.base, size: 38).moneyPrivacy(store.hide)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .card()
-                    LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)], spacing: 12) {
+                    LazyVGrid(columns: [GridItem(.flexible(), spacing: DS.s12), GridItem(.flexible(), spacing: DS.s12)], spacing: DS.s12) {
                         ForEach(d.goals.sorted { ($0.isReached ? 1 : 0, $0.createdAt) < ($1.isReached ? 1 : 0, $1.createdAt) }) { g in
                             NavigationLink(value: GoalRoute(id: g.id)) { tile(d, g) }.buttonStyle(PressStyle())
                         }
                     }
                 }
             }
-            .padding(.horizontal, 16).padding(.bottom, 30)
+            .padding(.horizontal, DS.s16).padding(.bottom, DS.s32)
         }
         .navigationTitle(String(localized: "Цели"))
         .navigationBarTitleDisplayMode(.inline)
@@ -59,12 +59,12 @@ struct GoalsView: View {
             (String(localized: "Новый телефон"), "iphone", 0xA78BFA),
             (String(localized: "Подарки на праздники"), "gift.fill", 0xFF6B5E),
         ]
-        return VStack(alignment: .leading, spacing: 10) {
+        return VStack(alignment: .leading, spacing: DS.s10) {
             Text(String(localized: "Идеи")).font(.headline)
             ForEach(list.indices, id: \.self) { i in
                 let item = list[i]
                 Button { editing = newGoal(d, name: item.0, symbol: item.1, color: item.2) } label: {
-                    HStack(spacing: 12) {
+                    HStack(spacing: DS.s12) {
                         CategoryIcon(symbol: item.1, color: Color(hex: item.2), size: 38)
                         Text(item.0).foregroundStyle(Palette.ink)
                         Spacer()
@@ -79,13 +79,13 @@ struct GoalsView: View {
 
     private func tile(_ d: AppData, _ g: Goal) -> some View {
         let tint = Color(hex: g.colorHex)
-        return VStack(alignment: .leading, spacing: 12) {
+        return VStack(alignment: .leading, spacing: DS.s12) {
             ZStack {
                 ProgressRing(progress: g.progress, lineWidth: 9, tint: tint)
-                Image(systemName: g.isReached ? "checkmark" : g.symbol).font(.system(size: 22, weight: .bold)).foregroundStyle(tint)
+                Image(systemName: g.isReached ? "checkmark" : g.symbol).font(.system(.title2, weight: .bold)).foregroundStyle(tint)
             }
             .frame(width: 64, height: 64)
-            VStack(alignment: .leading, spacing: 3) {
+            VStack(alignment: .leading, spacing: DS.s4) {
                 Text(g.name).font(.system(.headline, design: .rounded)).foregroundStyle(Palette.ink).lineLimit(2)
                 Text(String(localized: "\(Money.short(g.saved, g.currency)) из \(Money.short(g.target, g.currency))"))
                     .font(.caption).foregroundStyle(Palette.muted).moneyPrivacy(store.hide)
@@ -100,9 +100,9 @@ struct GoalsView: View {
             }
         }
         .frame(maxWidth: .infinity, minHeight: 170, alignment: .topLeading)
-        .padding(16)
-        .background(RoundedRectangle(cornerRadius: 26, style: .continuous).fill(tint.opacity(0.1)))
-        .overlay(RoundedRectangle(cornerRadius: 26, style: .continuous).strokeBorder(tint.opacity(0.18)))
+        .padding(DS.s16)
+        .background(RoundedRectangle(cornerRadius: DS.rCard, style: .continuous).fill(tint.opacity(0.1)))
+        .overlay(RoundedRectangle(cornerRadius: DS.rCard, style: .continuous).strokeBorder(tint.opacity(0.18)))
     }
 }
 
@@ -153,19 +153,19 @@ struct GoalDetailView: View {
     private func content(_ d: AppData, _ g: Goal) -> some View {
         let tint = Color(hex: g.colorHex)
         return ScrollView {
-            VStack(spacing: 18) {
+            VStack(spacing: DS.s20) {
                 ZStack {
                     ProgressRing(progress: g.progress, lineWidth: 22, tint: tint)
-                    VStack(spacing: 4) {
-                        Image(systemName: g.symbol).font(.system(size: 26, weight: .bold)).foregroundStyle(tint)
-                        Text("\(Int((g.progress * 100).rounded()))%").font(.system(size: 40, weight: .bold, design: .rounded))
+                    VStack(spacing: DS.s4) {
+                        Image(systemName: g.symbol).font(.system(.title, weight: .bold)).foregroundStyle(tint)
+                        Text("\(Int((g.progress * 100).rounded()))%").font(.system(size: DS.fixed(40), weight: .bold, design: .rounded))
                             .contentTransition(.numericText())
                         Text(String(localized: "\(Money.format(g.saved, g.currency)) из \(Money.format(g.target, g.currency))"))
                             .font(.caption).foregroundStyle(Palette.muted).moneyPrivacy(store.hide)
                     }
                 }
                 .frame(width: 230, height: 230)
-                .padding(.top, 10)
+                .padding(.top, DS.s10)
                 .animation(.spring(duration: 0.6), value: g.saved)
 
                 Text(g.name).font(.system(.title2, design: .rounded).weight(.bold))
@@ -174,7 +174,7 @@ struct GoalDetailView: View {
                         .font(.subheadline.weight(.semibold)).foregroundStyle(Palette.amber)
                 }
 
-                HStack(spacing: 10) {
+                HStack(spacing: DS.s10) {
                     infoTile(String(localized: "Осталось"), Money.format(max(0, g.target - g.saved), g.currency))
                     if let m = GoalMath.perMonth(g) {
                         infoTile(String(localized: "В месяц"), Money.format(m, g.currency))
@@ -187,7 +187,7 @@ struct GoalDetailView: View {
                 }
                 GoalPaceLine(goal: g)
 
-                HStack(spacing: 12) {
+                HStack(spacing: DS.s12) {
                     PrimaryButton(title: String(localized: "Пополнить"), tint: tint) { adding = true }
                     Button { adding = false } label: {
                         Image(systemName: "minus").font(.headline).foregroundStyle(Palette.ink)
@@ -199,7 +199,7 @@ struct GoalDetailView: View {
                 }
 
                 if !g.contributions.isEmpty {
-                    VStack(alignment: .leading, spacing: 12) {
+                    VStack(alignment: .leading, spacing: DS.s12) {
                         Text(String(localized: "История")).font(.headline)
                         ForEach(g.contributions.sorted { $0.date > $1.date }) { c in
                             HStack {
@@ -218,7 +218,7 @@ struct GoalDetailView: View {
                     .card()
                 }
             }
-            .padding(.horizontal, 16).padding(.bottom, 30)
+            .padding(.horizontal, DS.s16).padding(.bottom, DS.s32)
         }
         .background(RadialGradient(colors: [tint.opacity(0.22), .clear], center: .top, startRadius: 0, endRadius: 380).ignoresSafeArea())
         .toolbar {
@@ -246,12 +246,12 @@ struct GoalDetailView: View {
     }
 
     private func infoTile(_ title: String, _ value: String) -> some View {
-        VStack(spacing: 4) {
+        VStack(spacing: DS.s4) {
             Text(value).font(.system(.headline, design: .rounded)).lineLimit(1).minimumScaleFactor(0.6).moneyPrivacy(store.hide)
             Text(title).font(.caption2).foregroundStyle(Palette.muted).lineLimit(1)
         }
-        .frame(maxWidth: .infinity).padding(.vertical, 12)
-        .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(Palette.card))
+        .frame(maxWidth: .infinity).padding(.vertical, DS.s12)
+        .background(RoundedRectangle(cornerRadius: DS.rL, style: .continuous).fill(Palette.card))
     }
 
     private func contribute(_ g: Goal, _ amount: Double) {

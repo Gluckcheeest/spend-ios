@@ -47,32 +47,47 @@ enum Pulse {
     }
 }
 
-/// Тёплый свет за главным показателем: медленно дышит, чуть сдвигается от наклона телефона,
-/// вспыхивает после записи траты. Цвет говорит о бюджете: в норме — акцент, при перерасходе — коралл.
+/// Тёплый свет за главным показателем: оживает при открытии и после записи траты, чуть сдвигается от наклона телефона. Цвет говорит о бюджете: в норме — акцент, при перерасходе — коралл.
 struct LivingBackground: View {
     var tint: Color = Palette.accent
     var tint2: Color = Palette.accent2
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.scenePhase) private var phase
+    /// Свет двигается только по событию (открытие экрана, запись траты) и затем замирает: без бесконечной пульсации.
+    @State private var awakeUntil = Date.distantPast
+    @State private var stamp = Date()
 
     var body: some View {
-        let paused = reduceMotion || phase != .active || ProcessInfo.processInfo.isLowPowerModeEnabled
+        let awake = stamp < awakeUntil
+        let paused = !awake || reduceMotion || phase != .active || ProcessInfo.processInfo.isLowPowerModeEnabled
         TimelineView(.animation(minimumInterval: 1.0 / 24, paused: paused)) { tl in
             mesh(tl.date.timeIntervalSinceReferenceDate, flash: Pulse.level(tl.date))
         }
         .ignoresSafeArea()
-        .onAppear { if !reduceMotion { Tilt.start() } }
+        .task(id: awakeUntil) {
+            guard awakeUntil > Date() else { return }
+            if !reduceMotion { Tilt.start() }
+            try? await Task.sleep(for: .seconds(max(0, awakeUntil.timeIntervalSinceNow)))
+            Tilt.stop()
+            stamp = Date()
+        }
+        .onAppear { wake(3) }
         .onDisappear { Tilt.stop() }
-        .onChange(of: phase) { _, p in if p == .active { if !reduceMotion { Tilt.start() } } else { Tilt.stop() } }
+        .onChange(of: phase) { _, p in if p == .active { wake(3) } else { Tilt.stop() } }
+        .onReceive(NotificationCenter.default.publisher(for: Pulse.notification)) { _ in wake(2.5) }
         .accessibilityHidden(true)
+    }
+
+    private func wake(_ seconds: Double) {
+        guard !reduceMotion else { return }
+        stamp = Date()
+        awakeUntil = Date().addingTimeInterval(seconds)
     }
 
     private func mesh(_ t: Double, flash: Double) -> some View {
         let tx = Float(Tilt.x) * 0.07, ty = Float(Tilt.y) * 0.07
         func w(_ a: Double, _ s: Double) -> Float { Float(sin(t * s + a)) * 0.08 }
-        // Дыхание: яркость плавно ходит на несколько процентов.
-        let breath = 0.5 + 0.5 * sin(t * 0.45)
-        let k = 1 + 0.10 * breath + 0.55 * flash
+        let k = 1 + 0.55 * flash
         let bg = Palette.bg
         func m(_ c: Color, _ by: Double) -> Color { bg.mix(with: c, by: min(0.9, by * k)) }
         let core = m(tint, 0.50)
@@ -172,7 +187,7 @@ private struct Entrance: ViewModifier {
             .onAppear {
                 guard !shown else { return }
                 if reduceMotion { shown = true } else {
-                    withAnimation(.spring(duration: 0.55, bounce: 0.18).delay(Double(min(index, 7)) * 0.055)) { shown = true }
+                    withAnimation(DS.Motion.stagger(index)) { shown = true }
                 }
             }
     }
@@ -239,7 +254,7 @@ struct InfoDot: View {
                 .font(.subheadline)
                 .foregroundStyle(Palette.ink)
                 .fixedSize(horizontal: false, vertical: true)
-                .padding(16)
+                .padding(DS.s16)
                 .frame(width: 280, alignment: .leading)
                 .presentationCompactAdaptation(.popover)
         }

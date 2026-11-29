@@ -12,19 +12,19 @@ struct WarrantiesView: View {
         let list = store.data.warranties.sorted { $0.expires < $1.expires }
         let active = list.filter { $0.daysLeft >= 0 }, expired = list.filter { $0.daysLeft < 0 }
         ScrollView {
-            VStack(alignment: .leading, spacing: 12) {
+            VStack(alignment: .leading, spacing: DS.s12) {
                 if list.isEmpty {
                     EmptyState(symbol: "checkmark.shield.fill", title: String(localized: "Гарантии под рукой"),
                                subtitle: String(localized: "Запишите покупку и срок гарантии — Spend покажет, сколько осталось, и напомнит заранее."),
-                               tint: Color(hex: 0x38BDF8), button: String(localized: "Добавить гарантию")) { adding = true }
+                               tint: Palette.sky, button: String(localized: "Добавить гарантию")) { adding = true }
                 }
                 ForEach(active) { w in Button { editing = w } label: { row(w) }.buttonStyle(.plain) }
                 if !expired.isEmpty {
-                    Text(String(localized: "Истекли")).font(.headline).padding(.top, 8)
+                    Text(String(localized: "Истекли")).font(.headline).padding(.top, DS.s8)
                     ForEach(expired) { w in Button { editing = w } label: { row(w).opacity(0.5) }.buttonStyle(.plain) }
                 }
             }
-            .padding(.horizontal, 16).padding(.bottom, 30)
+            .padding(.horizontal, DS.s16).padding(.bottom, DS.s32)
         }
         .navigationTitle(String(localized: "Гарантии"))
         .navigationBarTitleDisplayMode(.inline)
@@ -36,16 +36,16 @@ struct WarrantiesView: View {
     private func row(_ w: Warranty) -> some View {
         let total = max(1, Double(w.months) * 30.4)
         let left = Double(max(0, w.daysLeft))
-        let tint = w.daysLeft < 0 ? Palette.muted : w.daysLeft < 30 ? Palette.coral : w.daysLeft < 90 ? Palette.amber : Color(hex: 0x38BDF8)
-        return VStack(alignment: .leading, spacing: 10) {
-            HStack(spacing: 12) {
+        let tint = w.daysLeft < 0 ? Palette.muted : w.daysLeft < 30 ? Palette.coral : w.daysLeft < 90 ? Palette.amber : Palette.sky
+        return VStack(alignment: .leading, spacing: DS.s10) {
+            HStack(spacing: DS.s12) {
                 CategoryIcon(symbol: "checkmark.shield.fill", color: tint, size: 42)
-                VStack(alignment: .leading, spacing: 2) {
+                VStack(alignment: .leading, spacing: DS.s2) {
                     Text(w.name).font(.system(.body, design: .rounded).weight(.semibold))
                     Text([w.store, DayFormat.dayMonth(w.purchased)].filter { !$0.isEmpty }.joined(separator: " · ")).font(.caption).foregroundStyle(Palette.muted)
                 }
                 Spacer()
-                VStack(alignment: .trailing, spacing: 2) {
+                VStack(alignment: .trailing, spacing: DS.s2) {
                     Text(w.daysLeft < 0 ? String(localized: "истекла") : String(localized: "\(w.daysLeft) дн.")).font(.system(.headline, design: .rounded)).foregroundStyle(tint)
                     Text(String(localized: "до \(DayFormat.chip(w.expires))")).font(.caption2).foregroundStyle(Palette.muted)
                 }
@@ -128,17 +128,17 @@ struct WorkView: View {
         let unpaid = d.shifts.filter { !$0.paid }.reduce(0) { $0 + d.convert($1.earned, from: $1.currency, to: d.base) }
         let byMonth = Dictionary(grouping: d.shifts) { Cal.current.dateInterval(of: .month, for: $0.date)?.start ?? $0.date }
         ScrollView {
-            VStack(alignment: .leading, spacing: 14) {
+            VStack(alignment: .leading, spacing: DS.s14) {
                 if !jobs.isEmpty {
                     ScrollView(.horizontal) {
-                        HStack(spacing: 8) {
+                        HStack(spacing: DS.s8) {
                             Button { job = nil } label: { Chip(title: String(localized: "Все работы"), active: job == nil) }.buttonStyle(.plain)
                             ForEach(jobs, id: \.self) { j in Button { job = j } label: { Chip(title: j, symbol: "briefcase.fill", active: job == j, tint: Palette.amber) }.buttonStyle(.plain) }
                         }
                     }
                     .scrollIndicators(.hidden)
                 }
-                HStack(spacing: 10) {
+                HStack(spacing: DS.s10) {
                     stat(String(localized: "Часов в месяце"), String(format: "%.1f", hours).replacingOccurrences(of: ".0", with: ""), Palette.amber)
                     stat(String(localized: "Заработано"), Money.short(earned, d.base), Palette.income)
                     stat(String(localized: "Ждёт оплаты"), Money.short(unpaid, d.base), unpaid > 0 ? Palette.coral : Palette.ink)
@@ -149,13 +149,13 @@ struct WorkView: View {
                                tint: Palette.amber, button: String(localized: "Добавить смену")) { adding = true }
                 }
                 ForEach(byMonth.keys.sorted(by: >), id: \.self) { m in
-                    Text(DayFormat.month(m)).font(.headline).padding(.top, 6)
+                    Text(DayFormat.month(m)).font(.headline).padding(.top, DS.s6)
                     ForEach((byMonth[m] ?? []).sorted { $0.date > $1.date }) { s in
                         Button { editing = s } label: { row(s) }.buttonStyle(.plain)
                     }
                 }
             }
-            .padding(.horizontal, 16).padding(.bottom, 30)
+            .padding(.horizontal, DS.s16).padding(.bottom, DS.s32)
         }
         .navigationTitle(String(localized: "Работа и смены"))
         .navigationBarTitleDisplayMode(.inline)
@@ -165,19 +165,19 @@ struct WorkView: View {
     }
 
     private func row(_ s: WorkShift) -> some View {
-        HStack(spacing: 12) {
+        HStack(spacing: DS.s12) {
             VStack(spacing: 0) {
                 Text("\(Cal.current.component(.day, from: s.date))").font(.system(.headline, design: .rounded))
                 Text(s.date.formatted(.dateTime.weekday(.abbreviated))).font(.caption2).foregroundStyle(Palette.muted)
             }
             .frame(width: 42)
-            VStack(alignment: .leading, spacing: 2) {
+            VStack(alignment: .leading, spacing: DS.s2) {
                 Text(String(localized: "\(String(format: "%g", s.paidHours)) ч × \(Money.format(s.rate, s.currency))")).font(.subheadline.weight(.semibold))
                 let sub = [s.job ?? "", s.note, (s.breakMinutes ?? 0) > 0 ? String(localized: "перерыв \(Int(s.breakMinutes ?? 0)) мин") : ""].filter { !$0.isEmpty }.joined(separator: " · ")
                 if !sub.isEmpty { Text(sub).font(.caption).foregroundStyle(Palette.muted) }
             }
             Spacer()
-            VStack(alignment: .trailing, spacing: 2) {
+            VStack(alignment: .trailing, spacing: DS.s2) {
                 Text(Money.format(s.earned, s.currency)).font(.system(.body, design: .rounded).weight(.semibold)).moneyPrivacy(store.hide)
                 Text(s.paid ? String(localized: "оплачено") : String(localized: "ждёт оплаты")).font(.caption2).foregroundStyle(s.paid ? Palette.income : Palette.amber)
             }
@@ -186,13 +186,13 @@ struct WorkView: View {
     }
 
     private func stat(_ title: String, _ value: String, _ tint: Color) -> some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: .leading, spacing: DS.s4) {
             Text(value).font(.system(.title3, design: .rounded).weight(.bold)).foregroundStyle(tint).lineLimit(1).minimumScaleFactor(0.6).moneyPrivacy(store.hide)
             Text(title).font(.caption2).foregroundStyle(Palette.muted).lineLimit(2)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(14)
-        .background(RoundedRectangle(cornerRadius: 20, style: .continuous).fill(Palette.card))
+        .padding(DS.s14)
+        .background(RoundedRectangle(cornerRadius: DS.rXL, style: .continuous).fill(Palette.card))
     }
 }
 
@@ -323,7 +323,7 @@ struct BusinessView: View {
             }
             .listRowBackground(Palette.card)
             Section {
-                HStack(spacing: 10) {
+                HStack(spacing: DS.s10) {
                     cell(String(localized: "Доход"), income, Palette.income, d.base)
                     cell(String(localized: "Расходы"), expense, Palette.coral, d.base)
                     cell(String(localized: "Налог"), tax, Palette.amber, d.base)
@@ -340,13 +340,13 @@ struct BusinessView: View {
                     return d.items(in: i, kind: .income).filter { t in t.tags.contains { $0.lowercased() == b.tag.lowercased() } || b.clients.contains { c in !c.isEmpty && t.merchant.localizedCaseInsensitiveContains(c) } }.reduce(0) { $0 + d.baseAmount($1) }
                 }
                 let mx = max(1, months.max() ?? 1)
-                VStack(alignment: .leading, spacing: 8) {
+                VStack(alignment: .leading, spacing: DS.s8) {
                     Text(String(localized: "Доход по месяцам · \(String(year))")).font(.caption.weight(.semibold)).foregroundStyle(Palette.muted)
-                    HStack(alignment: .bottom, spacing: 6) {
+                    HStack(alignment: .bottom, spacing: DS.s6) {
                         ForEach(0..<12, id: \.self) { i in
-                            VStack(spacing: 4) {
+                            VStack(spacing: DS.s4) {
                                 Capsule().fill(months[i] > 0 ? Palette.income : Palette.ink.opacity(0.08)).frame(height: max(4, CGFloat(months[i] / mx) * 60))
-                                Text(cal.veryShortMonthSymbols[i]).font(.system(size: 9)).foregroundStyle(Palette.muted)
+                                Text(cal.veryShortMonthSymbols[i]).font(.system(size: DS.fixed(9))).foregroundStyle(Palette.muted)
                             }
                             .frame(maxWidth: .infinity)
                         }
@@ -354,7 +354,7 @@ struct BusinessView: View {
                     .frame(height: 78, alignment: .bottom)
                     Text(String(localized: "За год: \(Money.format(months.reduce(0, +), d.base))")).font(.caption).foregroundStyle(Palette.muted).moneyPrivacy(store.hide)
                 }
-                .padding(.vertical, 4)
+                .padding(.vertical, DS.s4)
             }
             .listRowBackground(Palette.card)
             Section {
@@ -434,13 +434,13 @@ struct BusinessView: View {
     }
 
     private func cell(_ title: String, _ v: Double, _ tint: Color, _ code: String) -> some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: .leading, spacing: DS.s4) {
             Text(Money.short(v, code)).font(.system(.headline, design: .rounded)).foregroundStyle(tint).lineLimit(1).minimumScaleFactor(0.6).moneyPrivacy(store.hide)
             Text(title).font(.caption2).foregroundStyle(Palette.muted)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(14)
-        .background(RoundedRectangle(cornerRadius: 20, style: .continuous).fill(Palette.card))
+        .padding(DS.s14)
+        .background(RoundedRectangle(cornerRadius: DS.rXL, style: .continuous).fill(Palette.card))
     }
 }
 
@@ -457,11 +457,11 @@ struct AssetsView: View {
         let yearly = d.assets.reduce(0) { $0 + d.convert($1.current * ($1.apy ?? 0) / 100, from: $1.currency, to: d.base) }
         let invested = d.assets.reduce(0) { $0 + d.convert($1.invested ?? $1.value, from: $1.currency, to: d.base) }
         ScrollView {
-            VStack(alignment: .leading, spacing: 14) {
-                VStack(alignment: .leading, spacing: 6) {
+            VStack(alignment: .leading, spacing: DS.s14) {
+                VStack(alignment: .leading, spacing: DS.s6) {
                     Text(String(localized: "Портфель")).font(.subheadline).foregroundStyle(Palette.muted)
                     BigAmount(value: total, currency: d.base, size: 40).moneyPrivacy(store.hide)
-                    HStack(spacing: 14) {
+                    HStack(spacing: DS.s14) {
                         if invested > 0, abs(total - invested) > 0.01 {
                             Label(Money.signed(abs(total - invested), d.base, kind: total >= invested ? .income : .expense), systemImage: total >= invested ? "arrow.up.right" : "arrow.down.right")
                                 .foregroundStyle(total >= invested ? Palette.income : Palette.coral)
@@ -484,12 +484,12 @@ struct AssetsView: View {
                 ForEach(AssetKind.allCases) { k in
                     let list = d.assets.filter { $0.kind == k }
                     if !list.isEmpty {
-                        Text(k.title).font(.subheadline.weight(.semibold)).foregroundStyle(Palette.muted).padding(.top, 4)
+                        Text(k.title).font(.subheadline.weight(.semibold)).foregroundStyle(Palette.muted).padding(.top, DS.s4)
                         ForEach(list) { a in Button { editing = a } label: { row(a, d) }.buttonStyle(.plain) }
                     }
                 }
             }
-            .padding(.horizontal, 16).padding(.bottom, 30)
+            .padding(.horizontal, DS.s16).padding(.bottom, DS.s32)
         }
         .navigationTitle(String(localized: "Активы"))
         .navigationBarTitleDisplayMode(.inline)
@@ -499,9 +499,9 @@ struct AssetsView: View {
     }
 
     private func row(_ a: Asset, _ d: AppData) -> some View {
-        HStack(spacing: 12) {
+        HStack(spacing: DS.s12) {
             CategoryIcon(symbol: a.kind.symbol, color: Palette.income, size: 42)
-            VStack(alignment: .leading, spacing: 2) {
+            VStack(alignment: .leading, spacing: DS.s2) {
                 Text(a.name).font(.system(.body, design: .rounded).weight(.semibold))
                 if let apy = a.apy, apy > 0 {
                     Text(String(localized: "\(String(format: "%g", apy) + "%") годовых · +\(Money.short(a.value * apy / 100 / 12, a.currency)) в мес")).font(.caption).foregroundStyle(Palette.muted)
@@ -511,7 +511,7 @@ struct AssetsView: View {
                 }
             }
             Spacer()
-            VStack(alignment: .trailing, spacing: 2) {
+            VStack(alignment: .trailing, spacing: DS.s2) {
                 Text(Money.format(a.current, a.currency)).font(.system(.body, design: .rounded).weight(.semibold)).moneyPrivacy(store.hide)
                 if a.current - a.value > 0.005 {
                     Text("+" + Money.format(a.current - a.value, a.currency)).font(.caption2).foregroundStyle(Palette.income).moneyPrivacy(store.hide)
@@ -636,7 +636,7 @@ struct PaymentsCalendarView: View {
         let symbols = Array(cal.veryShortWeekdaySymbols[(cal.firstWeekday - 1)...] + cal.veryShortWeekdaySymbols[..<(cal.firstWeekday - 1)])
         let planTotal = plan.values.flatMap { $0 }.filter { $0.kind == .expense }.reduce(0) { $0 + d.convert($1.amount, from: $1.currency, to: d.base) }
         ScrollView {
-            VStack(alignment: .leading, spacing: 16) {
+            VStack(alignment: .leading, spacing: DS.s16) {
                 Picker("", selection: $filter) {
                     Text(String(localized: "Все")).tag(0)
                     Text(String(localized: "Расходы")).tag(1)
@@ -651,9 +651,9 @@ struct PaymentsCalendarView: View {
                     Spacer()
                     GlassButton(symbol: "chevron.right", size: 38) { month = cal.date(byAdding: .month, value: 1, to: month) ?? month }
                 }
-                VStack(spacing: 8) {
+                VStack(spacing: DS.s8) {
                     HStack { ForEach(Array(symbols.enumerated()), id: \.offset) { _, s in Text(s).font(.caption2.weight(.semibold)).foregroundStyle(Palette.muted).frame(maxWidth: .infinity) } }
-                    LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 4), count: 7), spacing: 6) {
+                    LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: DS.s4), count: 7), spacing: DS.s6) {
                         ForEach(0..<offset, id: \.self) { _ in Color.clear.frame(height: 48) }
                         ForEach(1...days, id: \.self) { n in
                             let day = cal.date(byAdding: .day, value: n - 1, to: m.start) ?? m.start
@@ -661,17 +661,17 @@ struct PaymentsCalendarView: View {
                             let s = spent[day] ?? 0
                             let isSel = cal.isDate(day, inSameDayAs: selected)
                             Button { selected = day } label: {
-                                VStack(spacing: 3) {
+                                VStack(spacing: DS.s4) {
                                     Text("\(n)").font(.system(.subheadline, design: .rounded).weight(cal.isDateInToday(day) ? .heavy : .medium))
                                         .foregroundStyle(cal.isDateInToday(day) ? Palette.accent : Palette.ink)
-                                    HStack(spacing: 2) {
+                                    HStack(spacing: DS.s2) {
                                         ForEach(Array(p.prefix(3).enumerated()), id: \.offset) { _, r in Circle().fill(Color(hex: r.colorHex)).frame(width: 5, height: 5) }
                                         if p.isEmpty && s > 0 { Circle().fill(Palette.muted.opacity(0.6)).frame(width: 4, height: 4) }
                                     }
                                     .frame(height: 6)
                                 }
                                 .frame(maxWidth: .infinity).frame(height: 48)
-                                .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(isSel ? Palette.ink.opacity(0.12) : Palette.ink.opacity(0.03)))
+                                .background(RoundedRectangle(cornerRadius: DS.rM, style: .continuous).fill(isSel ? Palette.ink.opacity(0.12) : Palette.ink.opacity(0.03)))
                             }
                             .buttonStyle(.plain)
                         }
@@ -681,7 +681,7 @@ struct PaymentsCalendarView: View {
                 if planTotal > 0 {
                     Text(String(localized: "Запланировано на месяц: \(Money.format(planTotal, d.base))")).font(.subheadline).foregroundStyle(Palette.muted).moneyPrivacy(store.hide)
                 }
-                VStack(alignment: .leading, spacing: 10) {
+                VStack(alignment: .leading, spacing: DS.s10) {
                     Text(DayFormat.label(selected)).font(.headline)
                     let p = plan[selected] ?? []
                     let txns = d.txns.filter { cal.isDate($0.date, inSameDayAs: selected) }.sorted { $0.date > $1.date }
@@ -708,7 +708,7 @@ struct PaymentsCalendarView: View {
                 }
                 .card()
             }
-            .padding(.horizontal, 16).padding(.bottom, 30)
+            .padding(.horizontal, DS.s16).padding(.bottom, DS.s32)
         }
         .navigationTitle(String(localized: "Календарь платежей"))
         .navigationBarTitleDisplayMode(.inline)

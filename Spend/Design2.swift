@@ -52,7 +52,7 @@ private struct GrowIn: ViewModifier {
 /// Нейтральный переключатель: включён — заливка цветом текста, без акцентного цвета.
 struct NeutralToggleStyle: ToggleStyle {
     func makeBody(configuration: Configuration) -> some View {
-        HStack(spacing: 12) {
+        HStack(spacing: DS.s12) {
             configuration.label
             Spacer(minLength: 8)
             Capsule()
@@ -62,7 +62,7 @@ struct NeutralToggleStyle: ToggleStyle {
                     Circle()
                         .fill(configuration.isOn ? Palette.onInk : Color.white)
                         .shadow(color: .black.opacity(0.18), radius: 2, y: 1)
-                        .padding(2)
+                        .padding(DS.s2)
                 }
                 .animation(.spring(duration: 0.28, bounce: 0.25), value: configuration.isOn)
         }

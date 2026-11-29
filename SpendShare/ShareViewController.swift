@@ -123,28 +123,28 @@ struct ShareView: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(spacing: 16) {
+                VStack(spacing: DS.s16) {
                     if let img = model.image {
                         Image(uiImage: img).resizable().scaledToFill()
                             .frame(height: 160).frame(maxWidth: .infinity)
-                            .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+                            .clipShape(RoundedRectangle(cornerRadius: DS.r2XL, style: .continuous))
                     }
                     if model.loading {
-                        ProgressView(String(localized: "Читаю…")).padding(.top, 30)
+                        ProgressView(String(localized: "Читаю…")).padding(.top, DS.s32)
                     } else if model.failed {
-                        VStack(spacing: 10) {
-                            Image(systemName: "questionmark.circle").font(.system(size: 40)).foregroundStyle(Palette.amber)
+                        VStack(spacing: DS.s10) {
+                            Image(systemName: "questionmark.circle").font(.system(size: DS.fixed(40))).foregroundStyle(Palette.amber)
                             Text(String(localized: "Не нашёл сумму")).font(.headline)
                             Text(String(localized: "Откройте Spend и введите трату вручную.")).font(.subheadline).foregroundStyle(Palette.muted)
                         }
-                        .padding(.top, 20)
+                        .padding(.top, DS.s20)
                     } else {
                         ForEach($model.items) { $it in row($it) }
                     }
                     Label(String(localized: "Распознавание прошло на iPhone — ничего не отправлялось."), systemImage: "lock.fill")
                         .font(.caption).foregroundStyle(Palette.faint)
                 }
-                .padding(20)
+                .padding(DS.s20)
             }
             .background(Palette.bg)
             .navigationTitle(String(localized: "Записать в Spend"))
@@ -160,11 +160,11 @@ struct ShareView: View {
 
     private func row(_ it: Binding<ShareItem>) -> some View {
         let c = model.data.category(it.wrappedValue.categoryID)
-        return HStack(spacing: 12) {
+        return HStack(spacing: DS.s12) {
             Image(systemName: c?.symbol ?? "questionmark")
-                .font(.system(size: 18, weight: .semibold)).foregroundStyle(Color(hex: c?.colorHex ?? 0x6B7280))
+                .font(.system(size: DS.fixed(18), weight: .semibold)).foregroundStyle(Color(hex: c?.colorHex ?? 0x6B7280))
                 .frame(width: 44, height: 44).background(Circle().fill(Color(hex: c?.colorHex ?? 0x6B7280).opacity(0.18)))
-            VStack(alignment: .leading, spacing: 2) {
+            VStack(alignment: .leading, spacing: DS.s2) {
                 TextField(String(localized: "Название"), text: it.title).font(.body.weight(.semibold))
                 Menu {
                     ForEach(model.data.topCategories(.expense)) { cat in
@@ -182,7 +182,7 @@ struct ShareView: View {
                 .frame(width: 100)
             Text(Money.symbol(it.wrappedValue.currency)).foregroundStyle(Palette.muted)
         }
-        .padding(14)
-        .background(RoundedRectangle(cornerRadius: 20, style: .continuous).fill(Palette.card))
+        .padding(DS.s14)
+        .background(RoundedRectangle(cornerRadius: DS.rXL, style: .continuous).fill(Palette.card))
     }
 }

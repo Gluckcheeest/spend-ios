@@ -114,16 +114,16 @@ struct EdgeGlow: View {
     var body: some View {
         TimelineView(.animation(paused: !active)) { tl in
             let t = tl.date.timeIntervalSinceReferenceDate
-            RoundedRectangle(cornerRadius: 44, style: .continuous)
+            RoundedRectangle(cornerRadius: DS.rSheet, style: .continuous)
                 .strokeBorder(
-                    AngularGradient(colors: [Palette.accent, Color(hex: 0x22D3EE), Palette.violet, Color(hex: 0xE879F9), Palette.coral, Palette.amber, Palette.accent],
+                    AngularGradient(colors: [Palette.accent, Palette.cyan, Palette.violet, Palette.magenta, Palette.coral, Palette.amber, Palette.accent],
                                     center: .center, angle: .degrees(t * 90)),
                     lineWidth: 6 + level * 10
                 )
                 .blur(radius: 10 + level * 8)
                 .overlay(
-                    RoundedRectangle(cornerRadius: 44, style: .continuous)
-                        .strokeBorder(AngularGradient(colors: [Palette.accent, Color(hex: 0x22D3EE), Palette.violet, Color(hex: 0xE879F9), Palette.coral, Palette.accent],
+                    RoundedRectangle(cornerRadius: DS.rSheet, style: .continuous)
+                        .strokeBorder(AngularGradient(colors: [Palette.accent, Palette.cyan, Palette.violet, Palette.magenta, Palette.coral, Palette.accent],
                                                       center: .center, angle: .degrees(t * 90)), lineWidth: 2)
                 )
         }

@@ -12,7 +12,7 @@ struct CategoryPickerSheet: View {
     @State private var query = ""
     @State private var expanded = false
 
-    private let columns = Array(repeating: GridItem(.flexible(), spacing: 12), count: 4)
+    private let columns = Array(repeating: GridItem(.flexible(), spacing: DS.s12), count: 4)
 
     var body: some View {
         let d = store.data
@@ -20,39 +20,39 @@ struct CategoryPickerSheet: View {
             ScrollView {
                 if !query.isEmpty {
                     let found = d.categories.filter { $0.kind == kind && $0.name.localizedCaseInsensitiveContains(query) }
-                    LazyVGrid(columns: columns, spacing: 18) {
+                    LazyVGrid(columns: columns, spacing: DS.s20) {
                         ForEach(found) { c in
                             cell(c, title: c.name, selected: selection == c.id) { pick(c.id) }
                         }
                     }
-                    .padding(20)
+                    .padding(DS.s20)
                     if found.isEmpty {
-                        Text(String(localized: "Ничего не найдено")).foregroundStyle(Palette.muted).padding(.top, 40)
+                        Text(String(localized: "Ничего не найдено")).foregroundStyle(Palette.muted).padding(.top, DS.s40)
                     }
                 } else if expanded && parent == nil {
-                    VStack(alignment: .leading, spacing: 18) {
+                    VStack(alignment: .leading, spacing: DS.s20) {
                         ForEach(d.topCategories(kind)) { top in
-                            VStack(alignment: .leading, spacing: 10) {
+                            VStack(alignment: .leading, spacing: DS.s10) {
                                 Text(top.name).font(.subheadline.weight(.semibold)).foregroundStyle(Palette.muted)
-                                LazyVGrid(columns: columns, spacing: 14) {
+                                LazyVGrid(columns: columns, spacing: DS.s14) {
                                     cell(top, title: top.name, selected: selection == top.id) { pick(top.id) }
                                     ForEach(d.children(of: top.id)) { c in cell(c, title: c.name, selected: selection == c.id) { pick(c.id) } }
                                 }
                             }
                         }
                     }
-                    .padding(20)
+                    .padding(DS.s20)
                 } else if let p = parent {
-                    LazyVGrid(columns: columns, spacing: 18) {
+                    LazyVGrid(columns: columns, spacing: DS.s20) {
                         cell(p, title: String(localized: "Вся «\(p.name)»"), selected: selection == p.id) { pick(p.id) }
                         ForEach(d.children(of: p.id)) { c in
                             cell(c, title: c.name, selected: selection == c.id) { pick(c.id) }
                         }
                         addCell { editing = SpendCategory(id: UUID().uuidString, name: "", symbol: p.symbol, colorHex: p.colorHex, parentID: p.id, kind: kind, order: d.children(of: p.id).count) }
                     }
-                    .padding(20)
+                    .padding(DS.s20)
                 } else {
-                    LazyVGrid(columns: columns, spacing: 18) {
+                    LazyVGrid(columns: columns, spacing: DS.s20) {
                         ForEach(d.topCategories(kind)) { c in
                             let hasKids = !d.children(of: c.id).isEmpty
                             let selected = selection == c.id || d.category(selection)?.parentID == c.id
@@ -62,12 +62,12 @@ struct CategoryPickerSheet: View {
                         }
                         addCell { editing = SpendCategory(id: UUID().uuidString, name: "", symbol: "star.fill", colorHex: Palette.swatches.randomElement() ?? 0x34D399, kind: kind, order: d.topCategories(kind).count) }
                     }
-                    .padding(20)
+                    .padding(DS.s20)
                     if selection != nil {
                         Button(String(localized: "Без категории")) { pick(nil) }
                             .font(.subheadline.weight(.semibold))
                             .foregroundStyle(Palette.muted)
-                            .padding(.bottom, 20)
+                            .padding(.bottom, DS.s20)
                     }
                 }
             }
@@ -105,12 +105,12 @@ struct CategoryPickerSheet: View {
 
     private func cell(_ c: SpendCategory, title: String, selected: Bool, more: Bool = false, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            VStack(spacing: 8) {
+            VStack(spacing: DS.s8) {
                 CategoryIcon(symbol: c.symbol, color: Color(hex: c.colorHex), size: 58)
                     .overlay(Circle().strokeBorder(selected ? Color(hex: c.colorHex) : .clear, lineWidth: 2.5))
                     .overlay(alignment: .topTrailing) {
                         if more {
-                            Image(systemName: "ellipsis.circle.fill").font(.system(size: 15)).foregroundStyle(Palette.muted)
+                            Image(systemName: "ellipsis.circle.fill").font(.system(.subheadline)).foregroundStyle(Palette.muted)
                                 .background(Circle().fill(Palette.bg))
                         }
                     }
@@ -124,8 +124,8 @@ struct CategoryPickerSheet: View {
 
     private func addCell(_ action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            VStack(spacing: 8) {
-                Image(systemName: "plus").font(.system(size: 22, weight: .semibold)).foregroundStyle(Palette.muted)
+            VStack(spacing: DS.s8) {
+                Image(systemName: "plus").font(.system(.title2, weight: .semibold)).foregroundStyle(Palette.muted)
                     .frame(width: 58, height: 58)
                     .background(Circle().strokeBorder(style: StrokeStyle(lineWidth: 1.5, dash: [5])).foregroundStyle(Palette.faint))
                 Text(String(localized: "Новая")).font(.caption.weight(.medium)).foregroundStyle(Palette.muted).frame(height: 32, alignment: .top)
@@ -152,7 +152,7 @@ struct AccountPickerSheet: View {
                         selection = a.id
                         dismiss()
                     } label: {
-                        HStack(spacing: 14) {
+                        HStack(spacing: DS.s14) {
                             CategoryIcon(symbol: a.kind.symbol, color: Color(hex: a.colorHex), size: 40)
                             VStack(alignment: .leading) {
                                 Text(a.name).foregroundStyle(Palette.ink)
@@ -212,7 +212,7 @@ struct NoteSheet: View {
 
     private func chips(_ items: [String], pick: @escaping (String) -> Void) -> some View {
         ScrollView(.horizontal) {
-            HStack(spacing: 8) {
+            HStack(spacing: DS.s8) {
                 ForEach(items, id: \.self) { s in
                     Button { pick(s) } label: { Chip(title: s, symbol: "clock.arrow.circlepath") }.buttonStyle(.plain)
                 }
@@ -305,8 +305,8 @@ struct DateSheet: View {
 
     var body: some View {
         NavigationStack {
-            VStack(spacing: 16) {
-                HStack(spacing: 10) {
+            VStack(spacing: DS.s16) {
+                HStack(spacing: DS.s10) {
                     quick(String(localized: "Сегодня"), 0)
                     quick(String(localized: "Вчера"), -1)
                     quick(String(localized: "Позавчера"), -2)
@@ -315,10 +315,10 @@ struct DateSheet: View {
                     .datePickerStyle(.graphical)
                     .tint(Palette.accent)
                 DatePicker(String(localized: "Время"), selection: $date, displayedComponents: [.hourAndMinute])
-                    .padding(.horizontal, 4)
+                    .padding(.horizontal, DS.s4)
                 Spacer()
             }
-            .padding(20)
+            .padding(DS.s20)
             .navigationTitle(String(localized: "Дата"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button(String(localized: "Готово")) { dismiss() }.bold() } }

@@ -169,11 +169,11 @@ struct ProView: View {
             (String(localized: "Регулярные платежи"), d.recurring.count, .recurring), (String(localized: "Шаблоны"), d.templates.count, .templates),
             (String(localized: "Хотелки"), d.wishes.count, .wishes), (String(localized: "Трекеры"), d.trackers.count, .trackers),
         ]
-        return VStack(alignment: .leading, spacing: 12) {
+        return VStack(alignment: .leading, spacing: DS.s12) {
             Text(String(localized: "Бесплатная версия")).font(.headline)
             ForEach(rows, id: \.0) { r in
                 let lim = FreeLimits.limit(r.2)
-                VStack(alignment: .leading, spacing: 4) {
+                VStack(alignment: .leading, spacing: DS.s4) {
                     HStack {
                         Text(r.0).font(.subheadline)
                         Spacer()
@@ -191,35 +191,35 @@ struct ProView: View {
             Palette.bg.ignoresSafeArea()
             RadialGradient(colors: [Palette.amber.opacity(0.28), .clear], center: .top, startRadius: 0, endRadius: 420).ignoresSafeArea()
             ScrollView {
-                VStack(spacing: 22) {
+                VStack(spacing: DS.s24) {
                     HStack {
                         Spacer()
                         GlassButton(symbol: "xmark", size: 40) { dismiss() }
                     }
-                    Image(systemName: "crown.fill").font(.system(size: 54)).foregroundStyle(Palette.amber)
+                    Image(systemName: "crown.fill").font(.system(size: DS.fixed(54))).foregroundStyle(Palette.amber)
                         .shadow(color: Palette.amber.opacity(0.6), radius: 20)
-                    VStack(spacing: 6) {
-                        Text("Spend Pro").font(.system(size: 36, weight: .bold, design: .rounded))
+                    VStack(spacing: DS.s6) {
+                        Text("Spend Pro").font(.system(.largeTitle, design: .rounded, weight: .bold))
                         Text(pro.isPro ? String(localized: "У вас Pro. Спасибо, что поддерживаете Spend!") : String(localized: "Всё, чтобы деньги считались сами"))
                             .font(.body).foregroundStyle(Palette.muted).multilineTextAlignment(.center)
                         if let end = pro.trialEnds {
                             Label(String(localized: "Пробный период до \(DayFormat.dayMonth(end))"), systemImage: "gift.fill")
-                                .font(.subheadline.weight(.semibold)).foregroundStyle(Palette.amber).padding(.top, 4)
+                                .font(.subheadline.weight(.semibold)).foregroundStyle(Palette.amber).padding(.top, DS.s4)
                         }
                     }
                     if let reason {
                         Label(reason, systemImage: "lock.fill")
                             .font(.subheadline.weight(.semibold)).foregroundStyle(Palette.amber)
-                            .padding(12).frame(maxWidth: .infinity)
-                            .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(Palette.amber.opacity(0.12)))
+                            .padding(DS.s12).frame(maxWidth: .infinity)
+                            .background(RoundedRectangle(cornerRadius: DS.rL, style: .continuous).fill(Palette.amber.opacity(0.12)))
                     }
                     FeatureMarquee(items: capsules).padding(.horizontal, -20)
-                    VStack(alignment: .leading, spacing: 16) {
+                    VStack(alignment: .leading, spacing: DS.s16) {
                         ForEach(features.indices, id: \.self) { i in
-                            HStack(alignment: .top, spacing: 14) {
-                                Image(systemName: features[i].0).font(.system(size: 17, weight: .semibold)).foregroundStyle(Palette.amber)
+                            HStack(alignment: .top, spacing: DS.s14) {
+                                Image(systemName: features[i].0).font(.system(.body, weight: .semibold)).foregroundStyle(Palette.amber)
                                     .frame(width: 34, height: 34).background(IconPlate(tint: Palette.amber))
-                                VStack(alignment: .leading, spacing: 2) {
+                                VStack(alignment: .leading, spacing: DS.s2) {
                                     Text(features[i].1).font(.headline)
                                     Text(features[i].2).font(.subheadline).foregroundStyle(Palette.muted)
                                 }
@@ -238,13 +238,13 @@ struct ProView: View {
                     if let m = pro.message {
                         Text(m).font(.subheadline.weight(.semibold)).foregroundStyle(Palette.control).multilineTextAlignment(.center)
                     }
-                    HStack(spacing: 18) {
+                    HStack(spacing: DS.s20) {
                         Button(String(localized: "Восстановить покупки")) { Task { await pro.restore() } }
                         Link(String(localized: "Условия"), destination: URL(string: "https://www.apple.com/legal/internet-services/itunes/dev/stdeula/")!)
                     }
                     .font(.caption).foregroundStyle(Palette.muted)
                 }
-                .padding(20)
+                .padding(DS.s20)
             }
         }
         .task { await pro.load() }
@@ -260,7 +260,7 @@ struct ProView: View {
 
     @ViewBuilder private var plans: some View {
         if let days = trialDays, selected == ProStore.monthlyID { trialTimeline(days) }
-        VStack(spacing: 10) {
+        VStack(spacing: DS.s10) {
             plan(id: ProStore.monthlyID, title: String(localized: "Месяц"), price: price(ProStore.monthlyID, fallback: "3,99 €"),
                  note: trialDays.map { String(localized: "\($0) дней бесплатно, потом помесячно") } ?? String(localized: "Отмена в любой момент"),
                  badge: trialDays == nil ? nil : String(localized: "Пробный период"))
@@ -274,7 +274,7 @@ struct ProView: View {
                 if !v { TrialReminder.cancel() } else if let end = pro.trialEnds { TrialReminder.schedule(ends: end) }
             }))
             .font(.subheadline).tint(Palette.amber)
-            .padding(.horizontal, 4)
+            .padding(.horizontal, DS.s4)
         }
         let product = pro.products.first { $0.id == selected }
         PrimaryButton(title: product == nil ? (pro.loading ? String(localized: "Загрузка…") : String(localized: "Скоро в App Store"))
@@ -301,21 +301,21 @@ struct ProView: View {
             ("creditcard.fill", DayFormat.dayMonth(charge), String(localized: "Первое списание \(price(ProStore.monthlyID, fallback: "3,99 €")). Отмена — в любой момент до этого"), Palette.coral),
         ]
         return VStack(alignment: .leading, spacing: 0) {
-            Text(String(localized: "Как работает пробный период")).font(.headline).padding(.bottom, 14)
+            Text(String(localized: "Как работает пробный период")).font(.headline).padding(.bottom, DS.s14)
             ForEach(steps.indices, id: \.self) { i in
-                HStack(alignment: .top, spacing: 14) {
+                HStack(alignment: .top, spacing: DS.s14) {
                     VStack(spacing: 0) {
-                        Image(systemName: steps[i].0).font(.system(size: 14, weight: .bold)).foregroundStyle(.black)
+                        Image(systemName: steps[i].0).font(.system(.subheadline, weight: .bold)).foregroundStyle(.black)
                             .frame(width: 32, height: 32).background(Circle().fill(steps[i].3))
                         if i < steps.count - 1 {
                             Rectangle().fill(Palette.ink.opacity(0.12)).frame(width: 2, height: 26)
                         }
                     }
-                    VStack(alignment: .leading, spacing: 2) {
+                    VStack(alignment: .leading, spacing: DS.s2) {
                         Text(steps[i].1).font(.subheadline.weight(.semibold))
                         Text(steps[i].2).font(.caption).foregroundStyle(Palette.muted)
                     }
-                    .padding(.top, 4)
+                    .padding(.top, DS.s4)
                 }
             }
         }
@@ -330,13 +330,13 @@ struct ProView: View {
     private func plan(id: String, title: String, price: String, note: String, badge: String?) -> some View {
         let on = selected == id
         return Button { withAnimation(.snappy) { selected = id } } label: {
-            HStack(spacing: 14) {
+            HStack(spacing: DS.s14) {
                 Image(systemName: on ? "checkmark.circle.fill" : "circle").font(.title2).foregroundStyle(on ? Palette.amber : Palette.faint)
-                VStack(alignment: .leading, spacing: 2) {
-                    HStack(spacing: 8) {
+                VStack(alignment: .leading, spacing: DS.s2) {
+                    HStack(spacing: DS.s8) {
                         Text(title).font(.headline).foregroundStyle(Palette.ink)
                         if let badge {
-                            Text(badge).font(.caption2.weight(.bold)).padding(.horizontal, 8).padding(.vertical, 3)
+                            Text(badge).font(.caption2.weight(.bold)).padding(.horizontal, DS.s8).padding(.vertical, DS.s4)
                                 .background(Capsule().fill(Palette.amber)).foregroundStyle(.black)
                         }
                     }
@@ -345,9 +345,9 @@ struct ProView: View {
                 Spacer()
                 Text(price).font(.system(.headline, design: .rounded)).foregroundStyle(Palette.ink)
             }
-            .padding(16)
-            .background(RoundedRectangle(cornerRadius: 20, style: .continuous).fill(Palette.card))
-            .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).strokeBorder(on ? Palette.amber : Palette.ink.opacity(0.06), lineWidth: on ? 2 : 1))
+            .padding(DS.s16)
+            .background(RoundedRectangle(cornerRadius: DS.rXL, style: .continuous).fill(Palette.card))
+            .overlay(RoundedRectangle(cornerRadius: DS.rXL, style: .continuous).strokeBorder(on ? Palette.amber : Palette.ink.opacity(0.06), lineWidth: on ? 2 : 1))
         }
         .buttonStyle(PressStyle())
     }
@@ -361,7 +361,7 @@ struct FeatureMarquee: View {
 
     var body: some View {
         let half = items.count / 2
-        VStack(spacing: 10) {
+        VStack(spacing: DS.s10) {
             row(Array(items.prefix(half)), speed: 28)
             row(Array(items.suffix(items.count - half)), speed: -22)
         }
@@ -380,18 +380,18 @@ private struct MarqueeRow: View {
     @State private var width: CGFloat = 0
 
     private var strip: some View {
-        HStack(spacing: 8) {
+        HStack(spacing: DS.s8) {
             ForEach(list.indices, id: \.self) { i in
                 Label(list[i].1, systemImage: list[i].0)
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(Palette.ink)
-                    .padding(.horizontal, 14).padding(.vertical, 9)
+                    .padding(.horizontal, DS.s14).padding(.vertical, DS.s10)
                     .background(Capsule().fill(Palette.ink.opacity(0.07)))
                     .overlay(Capsule().strokeBorder(Palette.amber.opacity(0.25)))
                     .fixedSize()
             }
         }
-        .padding(.trailing, 8)
+        .padding(.trailing, DS.s8)
     }
 
     var body: some View {

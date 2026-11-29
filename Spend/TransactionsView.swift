@@ -58,7 +58,7 @@ struct TransactionsView: View {
         let d = store.data
         let list = filtered(d)
         ScrollView {
-            VStack(alignment: .leading, spacing: 16) {
+            VStack(alignment: .leading, spacing: DS.s16) {
                 header(d, list)
                 if !list.isEmpty { TipView(RowActionsTip()).tipBackground(Palette.card) }
                 switch mode {
@@ -67,8 +67,8 @@ struct TransactionsView: View {
                 case .calendar: calendarView(d, list)
                 }
             }
-            .padding(.horizontal, 16)
-            .padding(.bottom, 30)
+            .padding(.horizontal, DS.s16)
+            .padding(.bottom, DS.s32)
             .animation(.snappy(duration: 0.3), value: list.map(\.id))
         }
         .defaultScrollAnchor(DebugFlags.anchor)
@@ -108,9 +108,9 @@ struct TransactionsView: View {
         let spent = list.filter { $0.kind == .expense }.reduce(0) { $0 + d.baseAmount($1) }
         let got = list.filter { $0.kind == .income }.reduce(0) { $0 + d.baseAmount($1) }
         return HStack(alignment: .center) {
-            VStack(alignment: .leading, spacing: 4) {
-                Text(DayFormat.month(month)).font(.system(size: 30, weight: .bold, design: .rounded))
-                HStack(spacing: 4) {
+            VStack(alignment: .leading, spacing: DS.s4) {
+                Text(DayFormat.month(month)).font(.system(.title, design: .rounded, weight: .bold))
+                HStack(spacing: DS.s4) {
                     Text(Money.format(spent, d.base)).foregroundStyle(Palette.ink)
                     Text(String(localized: "потрачено ·")).foregroundStyle(Palette.muted)
                     Text(Money.format(got, d.base)).foregroundStyle(Palette.income)
@@ -127,12 +127,12 @@ struct TransactionsView: View {
                 }
             }
             Spacer()
-            HStack(spacing: 8) {
+            HStack(spacing: DS.s8) {
                 GlassButton(symbol: "chevron.left", size: 40) { withAnimation { month = Period.month.shift(month, by: -1); selectedDay = nil } }
                 GlassButton(symbol: "chevron.right", size: 40) { withAnimation { month = Period.month.shift(month, by: 1); selectedDay = nil } }
             }
         }
-        .padding(.top, 8)
+        .padding(.top, DS.s8)
     }
 
     private func filterMenu(_ d: AppData) -> some View {
@@ -177,7 +177,7 @@ struct TransactionsView: View {
             EmptyState(symbol: "tray", title: String(localized: "Нет операций"), subtitle: hasFilter || !query.isEmpty ? String(localized: "Попробуйте изменить фильтр.") : String(localized: "За этот месяц пока ничего не записано."))
         } else {
             ForEach(DayGroup.make(list)) { g in
-                VStack(alignment: .leading, spacing: 12) {
+                VStack(alignment: .leading, spacing: DS.s12) {
                     HStack {
                         Text(DayFormat.label(g.day)).font(.subheadline.weight(.semibold))
                         Spacer()
@@ -215,9 +215,9 @@ struct TransactionsView: View {
             EmptyState(symbol: "square.grid.2x2", title: String(localized: "Нет операций"), subtitle: String(localized: "За этот месяц пока ничего не записано."))
         } else {
             ForEach(DayGroup.make(list)) { g in
-                VStack(alignment: .leading, spacing: 10) {
+                VStack(alignment: .leading, spacing: DS.s10) {
                     Text(DayFormat.label(g.day)).font(.subheadline.weight(.semibold))
-                    LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 10), count: 3), spacing: 10) {
+                    LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: DS.s10), count: 3), spacing: DS.s10) {
                         ForEach(g.items) { t in
                             NavigationLink(value: t.id) { tile(d, t) }
                                 .buttonStyle(PressStyle())
@@ -231,7 +231,7 @@ struct TransactionsView: View {
 
     private func tile(_ d: AppData, _ t: Txn) -> some View {
         let c = Color(hex: d.color(of: t))
-        return VStack(spacing: 8) {
+        return VStack(spacing: DS.s8) {
             CategoryIcon(symbol: d.symbol(of: t), color: c, size: 46, badge: t.source.isAutomatic ? t.source.symbol : nil)
             Text(Money.signed(t.amount, t.currency, kind: t.kind))
                 .font(.system(.subheadline, design: .rounded).weight(.bold))
@@ -241,9 +241,9 @@ struct TransactionsView: View {
             Text(d.title(of: t)).font(.caption2).foregroundStyle(Palette.muted).lineLimit(1)
             if !t.tags.isEmpty { Circle().fill(Palette.blue).frame(width: 5, height: 5) }
         }
-        .padding(.vertical, 14).padding(.horizontal, 6)
+        .padding(.vertical, DS.s14).padding(.horizontal, DS.s6)
         .frame(maxWidth: .infinity, minHeight: 130)
-        .background(RoundedRectangle(cornerRadius: 22, style: .continuous).fill(c.opacity(0.13)))
+        .background(RoundedRectangle(cornerRadius: DS.r2XL, style: .continuous).fill(c.opacity(0.13)))
     }
 
     // MARK: Календарь
@@ -256,19 +256,19 @@ struct TransactionsView: View {
         let maxSum = sums.values.max() ?? 1
         let days = monthDays()
 
-        VStack(spacing: 8) {
+        VStack(spacing: DS.s8) {
             HStack {
                 ForEach([String(localized: "Пн"), String(localized: "Вт"), String(localized: "Ср"), String(localized: "Чт"), String(localized: "Пт"), String(localized: "Сб"), String(localized: "Вс")], id: \.self) { w in
                     Text(w).font(.caption.weight(.semibold)).foregroundStyle(Palette.muted).frame(maxWidth: .infinity)
                 }
             }
-            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 6), count: 7), spacing: 6) {
+            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: DS.s6), count: 7), spacing: DS.s6) {
                 ForEach(days.indices, id: \.self) { i in
                     if let day = days[i] {
                         let sum = sums[day] ?? 0
                         let items = daily[day] ?? []
                         Button { withAnimation(.snappy) { selectedDay = selectedDay == day ? nil : day } } label: {
-                            VStack(alignment: .leading, spacing: 4) {
+                            VStack(alignment: .leading, spacing: DS.s4) {
                                 Text("\(cal.component(.day, from: day))")
                                     .font(.system(.subheadline, design: .rounded).weight(cal.isDateInToday(day) ? .bold : .medium))
                                     .foregroundStyle(cal.isDateInToday(day) ? Palette.accent : Palette.ink)
@@ -280,13 +280,13 @@ struct TransactionsView: View {
                                         .moneyPrivacy(store.hide)
                                 }
                             }
-                            .padding(6)
+                            .padding(DS.s6)
                             .frame(maxWidth: .infinity, minHeight: 58, alignment: .topLeading)
                             .background(
-                                RoundedRectangle(cornerRadius: 14, style: .continuous)
+                                RoundedRectangle(cornerRadius: DS.rL, style: .continuous)
                                     .fill(sum > 0 ? Palette.coral.opacity(0.15 + 0.5 * sum / maxSum) : Palette.ink.opacity(0.05))
                             )
-                            .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(selectedDay == day ? Color.white : .clear, lineWidth: 1.5))
+                            .overlay(RoundedRectangle(cornerRadius: DS.rL, style: .continuous).strokeBorder(selectedDay == day ? Color.white : .clear, lineWidth: 1.5))
                         }
                         .buttonStyle(PressStyle())
                     } else {
@@ -300,7 +300,7 @@ struct TransactionsView: View {
 
         if let day = selectedDay {
             let items = list.filter { cal.isDate($0.date, inSameDayAs: day) }.sorted { $0.date > $1.date }
-            VStack(alignment: .leading, spacing: 12) {
+            VStack(alignment: .leading, spacing: DS.s12) {
                 Text(DayFormat.label(day)).font(.subheadline.weight(.semibold))
                 if items.isEmpty {
                     Text(String(localized: "Тихий день — ни одной траты 🌿")).font(.subheadline).foregroundStyle(Palette.muted)
@@ -328,7 +328,7 @@ struct TransactionsView: View {
     private func insightsStrip(_ d: AppData) -> some View {
         let s = d.insights(for: month)
         return ScrollView(.horizontal) {
-            HStack(spacing: 10) {
+            HStack(spacing: DS.s10) {
                 if let m = s.maxDay {
                     insight(String(localized: "Самый дорогой день"), Money.format(m.sum, d.base), DayFormat.chip(m.day), "flame.fill", Palette.amber)
                 }
@@ -343,26 +343,26 @@ struct TransactionsView: View {
     }
 
     private func insight(_ title: String, _ value: String, _ sub: String?, _ symbol: String, _ tint: Color) -> some View {
-        HStack(spacing: 12) {
-            Image(systemName: symbol).font(.system(size: 20, weight: .semibold)).foregroundStyle(tint)
-            VStack(alignment: .leading, spacing: 2) {
+        HStack(spacing: DS.s12) {
+            Image(systemName: symbol).font(.system(.title3, weight: .semibold)).foregroundStyle(tint)
+            VStack(alignment: .leading, spacing: DS.s2) {
                 Text(title).font(.caption).foregroundStyle(Palette.muted)
-                HStack(alignment: .firstTextBaseline, spacing: 6) {
+                HStack(alignment: .firstTextBaseline, spacing: DS.s6) {
                     Text(value).font(.system(.headline, design: .rounded)).moneyPrivacy(store.hide)
                     if let sub { Text(sub).font(.caption).foregroundStyle(Palette.muted) }
                 }
             }
         }
-        .padding(.horizontal, 16).padding(.vertical, 12)
-        .background(RoundedRectangle(cornerRadius: 20, style: .continuous).fill(Palette.card))
+        .padding(.horizontal, DS.s16).padding(.vertical, DS.s12)
+        .background(RoundedRectangle(cornerRadius: DS.rXL, style: .continuous).fill(Palette.card))
     }
 
     private func topCategories(_ d: AppData) -> some View {
         let top = d.byCategory(in: interval).prefix(5)
-        return VStack(alignment: .leading, spacing: 12) {
+        return VStack(alignment: .leading, spacing: DS.s12) {
             Text(String(localized: "ЛУЧШИЕ КАТЕГОРИИ")).font(.caption.weight(.bold)).foregroundStyle(Palette.muted)
             ForEach(Array(top)) { item in
-                HStack(spacing: 12) {
+                HStack(spacing: DS.s12) {
                     CategoryIcon(symbol: item.category.symbol, color: Color(hex: item.category.colorHex), size: 38)
                     Text(item.category.name)
                     Spacer()

@@ -69,7 +69,7 @@ struct EntrySheet: View {
             SheetGlow(tint: tint)
                 .animation(.easeInOut(duration: 0.5), value: kind)
 
-            VStack(spacing: 14) {
+            VStack(spacing: DS.s14) {
                 topBar
                 Spacer(minLength: 0)
                 amountDisplay(d)
@@ -92,8 +92,8 @@ struct EntrySheet: View {
                 }
                 if !isEditing && !store.settings.entryBottom.isEmpty { bottomBar }
             }
-            .padding(.horizontal, 18)
-            .padding(.bottom, 8)
+            .padding(.horizontal, DS.s20)
+            .padding(.bottom, DS.s8)
 
             if saved {
                 SuccessBurst(tint: tint).transition(.opacity)
@@ -120,18 +120,18 @@ struct EntrySheet: View {
         let recent = d.recentCategories(kind, limit: 8)
         if !recent.isEmpty {
             ScrollView(.horizontal) {
-                HStack(spacing: 6) {
+                HStack(spacing: DS.s6) {
                     ForEach(recent) { c in
                         let on = categoryID == c.id
                         Button {
                             withAnimation(.snappy) { categoryID = on ? nil : c.id }
                             keyTick += 1
                         } label: {
-                            HStack(spacing: 5) {
-                                Image(systemName: c.symbol).font(.system(size: 11, weight: .bold)).foregroundStyle(Color(hex: c.colorHex))
+                            HStack(spacing: DS.s6) {
+                                Image(systemName: c.symbol).font(.system(.caption2, weight: .bold)).foregroundStyle(Color(hex: c.colorHex))
                                 Text(c.name).font(.caption.weight(.semibold)).lineLimit(1)
                             }
-                            .padding(.horizontal, 10).frame(height: 30)
+                            .padding(.horizontal, DS.s10).frame(height: 30)
                             .background(Capsule().fill(on ? Color(hex: c.colorHex).opacity(0.3) : Palette.ink.opacity(0.07)))
                             .overlay(Capsule().strokeBorder(on ? Color(hex: c.colorHex) : .clear, lineWidth: 1))
                         }
@@ -206,40 +206,40 @@ struct EntrySheet: View {
                 Button { sheet = .date } label: { Label(String(localized: "Дата и время"), systemImage: "calendar") }
             } label: {
                 Image(systemName: "ellipsis")
-                    .font(.system(size: 17, weight: .bold))
+                    .font(.system(.body, weight: .bold))
                     .foregroundStyle(Palette.ink)
                     .frame(width: 44, height: 44)
                     .background(.ultraThinMaterial, in: Circle())
                     .overlay(Circle().strokeBorder(Palette.ink.opacity(0.1)))
             }
         }
-        .padding(.top, 14)
+        .padding(.top, DS.s14)
     }
 
     // MARK: Сумма
 
     private func amountDisplay(_ d: AppData) -> some View {
-        VStack(spacing: 6) {
+        VStack(spacing: DS.s6) {
             if Calc.hasOperator(expr) {
                 Text(Calc.pretty(expr))
                     .font(.system(.title3, design: .rounded).weight(.medium))
                     .foregroundStyle(Palette.muted)
                     .lineLimit(1).minimumScaleFactor(0.5)
             }
-            HStack(alignment: .firstTextBaseline, spacing: 6) {
+            HStack(alignment: .firstTextBaseline, spacing: DS.s6) {
                 if Money.symbolFirst(currency) {
                     Text(Money.symbol(currency))
-                        .font(.system(size: 30, weight: .bold, design: .rounded))
+                        .font(.system(.title, design: .rounded, weight: .bold))
                         .foregroundStyle(Palette.muted)
                 }
                 Text(Calc.hasOperator(expr) ? Calc.pretty(Calc.string(value)) : (expr.isEmpty ? "0" : Calc.pretty(expr)))
-                    .font(.system(size: 76, weight: .bold, design: .rounded))
+                    .font(.system(size: DS.fixed(76), weight: .bold, design: .rounded))
                     .foregroundStyle(expr.isEmpty ? Palette.faint : Palette.ink)
                     .contentTransition(.numericText())
                     .animation(.snappy(duration: 0.2), value: expr)
                 if !Money.symbolFirst(currency) {
                     Text(Money.symbol(currency))
-                        .font(.system(size: 30, weight: .bold, design: .rounded))
+                        .font(.system(.title, design: .rounded, weight: .bold))
                         .foregroundStyle(Palette.muted)
                 }
             }
@@ -248,7 +248,7 @@ struct EntrySheet: View {
             .modifier(Shake(animatableData: CGFloat(errorTick)))
             if kind == .expense, !isEditing, value > 0, let b = d.budget {
                 let left = b - d.spent(in: d.budgetSpan) - d.convert(value, from: currency, to: d.base)
-                HStack(spacing: 8) {
+                HStack(spacing: DS.s8) {
                     ZStack {
                         Circle().stroke(Palette.ink.opacity(0.12), lineWidth: 3)
                         Circle().trim(from: 0, to: max(0, min(1, left / b)))
@@ -279,12 +279,12 @@ struct EntrySheet: View {
                     toAmountText = Calc.string(received).replacingOccurrences(of: ".", with: AppLocale.decimalSeparator)
                     editingToAmount = true
                 } label: {
-                    HStack(spacing: 6) {
+                    HStack(spacing: DS.s6) {
                         Image(systemName: "arrow.right")
                         Text(Money.format(received, to.currency))
                         Text(toAmount == nil ? String(localized: "по курсу") : String(localized: "вручную"))
                             .font(.caption.weight(.semibold))
-                            .padding(.horizontal, 8).padding(.vertical, 3)
+                            .padding(.horizontal, DS.s8).padding(.vertical, DS.s4)
                             .background(Capsule().fill(Palette.ink.opacity(0.08)))
                         Image(systemName: "pencil").font(.caption)
                     }
@@ -324,9 +324,9 @@ struct EntrySheet: View {
             }
         } label: {
             let a = d.account(accountID)
-            HStack(spacing: 10) {
+            HStack(spacing: DS.s10) {
                 Image(systemName: a?.kind.symbol ?? "creditcard")
-                    .font(.system(size: 14, weight: .semibold))
+                    .font(.system(.subheadline, weight: .semibold))
                     .foregroundStyle(Color(hex: a?.colorHex ?? 0x94A3B8))
                     .frame(width: 30, height: 30)
                     .background(Circle().fill(Palette.ink.opacity(0.08)))
@@ -335,7 +335,7 @@ struct EntrySheet: View {
                     .foregroundStyle(Palette.ink)
                 Image(systemName: "chevron.down").font(.caption.weight(.bold)).foregroundStyle(Palette.muted)
             }
-            .padding(.leading, 6).padding(.trailing, 16)
+            .padding(.leading, DS.s6).padding(.trailing, DS.s16)
             .frame(height: 44)
             .background(Capsule().fill(Palette.ink.opacity(0.07)))
         }
@@ -345,7 +345,7 @@ struct EntrySheet: View {
 
     private func optionsStrip(_ d: AppData) -> some View {
         ScrollView(.horizontal) {
-            HStack(spacing: 8) {
+            HStack(spacing: DS.s8) {
                 Menu {
                     ForEach(TxKind.allCases) { k in
                         Button { withAnimation { setKind(k) } } label: { Label(k.title, systemImage: k.symbol) }
@@ -367,7 +367,7 @@ struct EntrySheet: View {
 
                 ForEach(EntryChips.ordered(store.settings), id: \.self) { id in optionChip(id, d) }
             }
-            .padding(.horizontal, 2)
+            .padding(.horizontal, DS.s2)
         }
         .scrollIndicators(.hidden)
         .buttonStyle(PressStyle())
@@ -410,7 +410,7 @@ struct EntrySheet: View {
                         Button(trip.emoji + " " + trip.name) { tripID = trip.id; tripTouched = true }
                     }
                 } label: {
-                    Chip(title: d.trip(current).map { $0.emoji + " " + $0.name } ?? String(localized: "Поездка"), symbol: "airplane", active: current != nil, tint: Color(hex: 0x38BDF8))
+                    Chip(title: d.trip(current).map { $0.emoji + " " + $0.name } ?? String(localized: "Поездка"), symbol: "airplane", active: current != nil, tint: Palette.sky)
                 }
             }
         case "date":
@@ -455,7 +455,7 @@ struct EntrySheet: View {
 
     /// Кнопки под клавиатурой: скан, голос, фраза, шаблоны.
     private var bottomBar: some View {
-        HStack(spacing: 22) {
+        HStack(spacing: DS.s24) {
             ForEach(store.settings.entryBottom, id: \.self) { id in
                 switch id {
                 case "templates":
@@ -477,12 +477,12 @@ struct EntrySheet: View {
             }
         }
         .buttonStyle(.plain)
-        .padding(.top, 2)
+        .padding(.top, DS.s2)
     }
 
     private func bottomIcon(_ symbol: String, _ title: String) -> some View {
-        VStack(spacing: 3) {
-            Image(systemName: symbol).font(.system(size: 17, weight: .semibold))
+        VStack(spacing: DS.s4) {
+            Image(systemName: symbol).font(.system(.body, weight: .semibold))
             Text(title).font(.caption2)
         }
         .foregroundStyle(Palette.muted)
@@ -524,8 +524,8 @@ struct EntrySheet: View {
     private func key(_ k: String, symbol: String? = nil, label: String? = nil, color: Color = Palette.ink) -> some View {
         Button { press(k) } label: {
             Group {
-                if let symbol { Image(systemName: symbol).font(.system(size: 24, weight: .semibold)) }
-                else { Text(label ?? k).font(.system(size: 30, weight: .medium, design: .rounded)).lineLimit(1).minimumScaleFactor(0.5) }
+                if let symbol { Image(systemName: symbol).font(.system(.title2, weight: .semibold)) }
+                else { Text(label ?? k).font(.system(.title, design: .rounded, weight: .medium)).lineLimit(1).minimumScaleFactor(0.5) }
             }
             .foregroundStyle(color)
             .frame(maxWidth: .infinity)
@@ -541,36 +541,36 @@ struct EntrySheet: View {
         if kind == .transfer {
             let to = d.account(toAccountID)
             Button { sheet = .toAccount } label: {
-                VStack(spacing: 4) {
-                    Image(systemName: to?.kind.symbol ?? "arrow.right.circle").font(.system(size: 20, weight: .semibold))
+                VStack(spacing: DS.s4) {
+                    Image(systemName: to?.kind.symbol ?? "arrow.right.circle").font(.system(.title3, weight: .semibold))
                     Text(to?.name ?? String(localized: "Куда")).font(.caption2.weight(.semibold)).lineLimit(1)
                 }
                 .foregroundStyle(to.map { Color(hex: $0.colorHex) } ?? Palette.blue)
                 .frame(maxWidth: .infinity).frame(height: 64)
-                .background(RoundedRectangle(cornerRadius: 20, style: .continuous).fill(Palette.ink.opacity(0.08)))
+                .background(RoundedRectangle(cornerRadius: DS.rXL, style: .continuous).fill(Palette.ink.opacity(0.08)))
             }
             .buttonStyle(KeyStyle())
         } else if let c = d.category(categoryID) {
             Button { sheet = .category } label: {
-                VStack(spacing: 4) {
-                    Image(systemName: c.symbol).font(.system(size: 20, weight: .semibold))
+                VStack(spacing: DS.s4) {
+                    Image(systemName: c.symbol).font(.system(.title3, weight: .semibold))
                     Text(c.name).font(.caption2.weight(.semibold)).lineLimit(1).minimumScaleFactor(0.7)
                 }
                 .foregroundStyle(Color(hex: c.colorHex))
-                .padding(.horizontal, 4)
+                .padding(.horizontal, DS.s4)
                 .frame(maxWidth: .infinity).frame(height: 64)
-                .background(RoundedRectangle(cornerRadius: 20, style: .continuous).fill(Color(hex: c.colorHex).opacity(0.16)))
+                .background(RoundedRectangle(cornerRadius: DS.rXL, style: .continuous).fill(Color(hex: c.colorHex).opacity(0.16)))
             }
             .buttonStyle(KeyStyle())
         } else {
             Button { sheet = .category } label: {
-                VStack(spacing: 4) {
-                    Image(systemName: "folder.badge.plus").font(.system(size: 20, weight: .semibold))
+                VStack(spacing: DS.s4) {
+                    Image(systemName: "folder.badge.plus").font(.system(.title3, weight: .semibold))
                     Text(String(localized: "Категория")).font(.caption2.weight(.semibold))
                 }
                 .foregroundStyle(Palette.control)
                 .frame(maxWidth: .infinity).frame(height: 64)
-                .background(RoundedRectangle(cornerRadius: 20, style: .continuous).strokeBorder(style: StrokeStyle(lineWidth: 1.5, dash: [5])).foregroundStyle(Palette.faint))
+                .background(RoundedRectangle(cornerRadius: DS.rXL, style: .continuous).strokeBorder(style: StrokeStyle(lineWidth: 1.5, dash: [5])).foregroundStyle(Palette.faint))
             }
             .buttonStyle(KeyStyle())
         }
@@ -864,7 +864,7 @@ struct SuccessBurst: View {
             Circle().stroke(tint.opacity(0.5), lineWidth: 3).frame(width: 160, height: 160).scaleEffect(ring).opacity(2 - ring)
             Circle().fill(tint).frame(width: 110, height: 110)
                 .shadow(color: tint.opacity(0.7), radius: 30)
-                .overlay(Image(systemName: "checkmark").font(.system(size: 48, weight: .bold)).foregroundStyle(.black))
+                .overlay(Image(systemName: "checkmark").font(.system(size: DS.fixed(48), weight: .bold)).foregroundStyle(.black))
                 .scaleEffect(scale)
         }
         .onAppear {

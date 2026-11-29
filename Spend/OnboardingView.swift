@@ -46,7 +46,7 @@ struct OnboardingView: View {
                 }
                 .tabViewStyle(.page(indexDisplayMode: .never))
 
-                HStack(spacing: 8) {
+                HStack(spacing: DS.s8) {
                     ForEach(0...slides.count, id: \.self) { i in
                         Capsule()
                             .fill(i == page ? tint : Palette.ink.opacity(0.2))
@@ -54,7 +54,7 @@ struct OnboardingView: View {
                     }
                 }
                 .animation(.spring(duration: 0.4), value: page)
-                .padding(.bottom, 22)
+                .padding(.bottom, DS.s24)
 
                 PrimaryButton(title: page < slides.count ? String(localized: "Дальше") : String(localized: "Начать")) {
                     if page < slides.count {
@@ -63,13 +63,13 @@ struct OnboardingView: View {
                         store.finishOnboarding(currency: currency, budget: budget, name: name.trimmingCharacters(in: .whitespaces))
                     }
                 }
-                .padding(.horizontal, 24)
-                .padding(.bottom, 12)
+                .padding(.horizontal, DS.s24)
+                .padding(.bottom, DS.s12)
                 #if DEBUG
                 // Тестовая сборка: сразу посмотреть приложение с примерными данными.
                 Button(String(localized: "Посмотреть на примере")) { store.change { $0 = DemoData.make() } }
                     .font(.subheadline.weight(.semibold)).foregroundStyle(Palette.muted)
-                    .padding(.bottom, 8)
+                    .padding(.bottom, DS.s8)
                 #endif
             }
         }
@@ -77,49 +77,49 @@ struct OnboardingView: View {
     }
 
     private func slide(_ s: Slide, index: Int) -> some View {
-        VStack(spacing: 22) {
+        VStack(spacing: DS.s24) {
             Spacer()
             OnboardingDemo(index: index, color: Color(hex: s.color), active: page == index)
             Text(s.title)
-                .font(.system(size: 38, weight: .bold, design: .rounded))
+                .font(.system(size: DS.fixed(38), weight: .bold, design: .rounded))
                 .multilineTextAlignment(.center)
             Text(s.text)
                 .font(.body)
                 .foregroundStyle(Palette.muted)
                 .multilineTextAlignment(.center)
-                .padding(.horizontal, 32)
-            VStack(spacing: 10) {
+                .padding(.horizontal, DS.s32)
+            VStack(spacing: DS.s10) {
                 ForEach(Array(s.chips.enumerated()), id: \.element) { i, c in
                     Text(c)
                         .font(.system(.subheadline, design: .rounded).weight(.semibold))
-                        .padding(.horizontal, 16).padding(.vertical, 10)
+                        .padding(.horizontal, DS.s16).padding(.vertical, DS.s10)
                         .background(.ultraThinMaterial, in: Capsule())
                         .overlay(Capsule().strokeBorder(Palette.ink.opacity(0.1)))
                         .entrance(i + 2)
                 }
             }
-            .padding(.top, 6)
+            .padding(.top, DS.s6)
             Spacer()
         }
     }
 
     private var setup: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 22) {
+            VStack(alignment: .leading, spacing: DS.s24) {
                 Text(String(localized: "Пара настроек"))
-                    .font(.system(size: 34, weight: .bold, design: .rounded))
-                    .padding(.top, 40)
+                    .font(.system(.largeTitle, design: .rounded, weight: .bold))
+                    .padding(.top, DS.s40)
                 Text(String(localized: "Всё можно поменять позже в настройках."))
                     .foregroundStyle(Palette.muted)
 
-                VStack(alignment: .leading, spacing: 8) {
+                VStack(alignment: .leading, spacing: DS.s8) {
                     Text(String(localized: "Как к вам обращаться")).font(.footnote.weight(.semibold)).foregroundStyle(Palette.muted)
                     TextField(String(localized: "Имя (необязательно)"), text: $name)
                         .textInputAutocapitalization(.words)
                         .card(padding: 16, radius: 18)
                 }
 
-                VStack(alignment: .leading, spacing: 8) {
+                VStack(alignment: .leading, spacing: DS.s8) {
                     Text(String(localized: "Основная валюта")).font(.footnote.weight(.semibold)).foregroundStyle(Palette.muted)
                     Menu {
                         ForEach(DefaultData.currencies, id: \.self) { c in
@@ -139,7 +139,7 @@ struct OnboardingView: View {
                     }
                 }
 
-                VStack(alignment: .leading, spacing: 8) {
+                VStack(alignment: .leading, spacing: DS.s8) {
                     Text(String(localized: "Бюджет на месяц")).font(.footnote.weight(.semibold)).foregroundStyle(Palette.muted)
                     AmountField(placeholder: String(localized: "Например, 1500"), value: $budget, currency: currency)
                         .font(.title3.weight(.semibold))
@@ -148,7 +148,7 @@ struct OnboardingView: View {
                         .font(.footnote).foregroundStyle(Palette.muted)
                 }
             }
-            .padding(.horizontal, 24)
+            .padding(.horizontal, DS.s24)
         }
         .scrollDismissesKeyboard(.interactively)
     }

@@ -9,18 +9,18 @@ struct LockView: View {
     var body: some View {
         ZStack {
             Palette.bg.ignoresSafeArea()
-            VStack(spacing: 18) {
+            VStack(spacing: DS.s20) {
                 Image(systemName: "faceid")
-                    .font(.system(size: 56, weight: .regular))
+                    .font(.system(size: DS.fixed(56), weight: .regular))
                     .foregroundStyle(Palette.control)
                 Text(String(localized: "Spend заблокирован")).font(.system(.title3, design: .rounded).weight(.bold))
                 Text(String(localized: "Ваши траты видны только вам")).font(.subheadline).foregroundStyle(Palette.muted)
                 Button(String(localized: "Разблокировать")) { authenticate() }
                     .font(.system(.headline, design: .rounded))
-                    .padding(.horizontal, 26).padding(.vertical, 14)
+                    .padding(.horizontal, DS.s24).padding(.vertical, DS.s14)
                     .background(Capsule().fill(Palette.ink.opacity(0.1)))
                     .foregroundStyle(Palette.control)
-                    .padding(.top, 8)
+                    .padding(.top, DS.s8)
             }
         }
         .onAppear { authenticate() }

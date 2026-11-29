@@ -61,14 +61,14 @@ struct CardFace: View {
     var body: some View {
         let c = Color(hex: account.colorHex)
         ZStack(alignment: .bottomLeading) {
-            RoundedRectangle(cornerRadius: 7, style: .continuous)
+            RoundedRectangle(cornerRadius: DS.rS, style: .continuous)
                 .fill(LinearGradient(colors: [c, c.opacity(0.55)], startPoint: .topLeading, endPoint: .bottomTrailing))
             VStack(alignment: .leading, spacing: 0) {
-                Text(CardSystem.label(account.cardSystem)).font(.system(size: 8, weight: .heavy)).foregroundStyle(.white.opacity(0.9))
+                Text(CardSystem.label(account.cardSystem)).font(.system(size: DS.fixed(8), weight: .heavy)).foregroundStyle(.white.opacity(0.9))
                 Spacer(minLength: 0)
-                Text("••" + (account.last4 ?? "")).font(.system(size: 9, weight: .semibold, design: .monospaced)).foregroundStyle(.white)
+                Text("••" + (account.last4 ?? "")).font(.system(size: DS.fixed(9), weight: .semibold, design: .monospaced)).foregroundStyle(.white)
             }
-            .padding(5)
+            .padding(DS.s6)
         }
         .frame(width: 46, height: 30)
     }

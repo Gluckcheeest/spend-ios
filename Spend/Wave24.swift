@@ -38,7 +38,7 @@ struct CapitalInsightsCard: View {
             .map { (name: $0.name, value: max(0, d.convert(d.balance(of: $0), from: $0.currency, to: d.base))) }
             .filter { $0.value > 0 }.sorted { $0.value > $1.value }
         let positive = shares.reduce(0) { $0 + $1.value }
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: DS.s12) {
             Picker("", selection: $months) {
                 Text(String(localized: "1 мес.")).tag(1)
                 Text(String(localized: "3 мес.")).tag(3)
@@ -65,7 +65,7 @@ struct CapitalInsightsCard: View {
                     .font(.footnote.weight(.semibold)).foregroundStyle(Palette.amber)
             }
             if positive > 0, shares.count > 1 {
-                VStack(alignment: .leading, spacing: 6) {
+                VStack(alignment: .leading, spacing: DS.s6) {
                     Text(String(localized: "Где лежат деньги")).font(.caption.weight(.semibold)).foregroundStyle(Palette.muted)
                     ForEach(shares.prefix(3), id: \.name) { s in
                         HStack {
@@ -110,13 +110,13 @@ struct InflationMirror: View {
         let lost = amount > 0 ? (1 - future / amount) * 100 : 0
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: 16) {
-                    VStack(alignment: .leading, spacing: 4) {
+                VStack(alignment: .leading, spacing: DS.s16) {
+                    VStack(alignment: .leading, spacing: DS.s4) {
                         Text(String(localized: "Сейчас у вас")).font(.caption.weight(.semibold)).foregroundStyle(Palette.muted)
                         Text(Money.format(amount, currency)).font(.system(.title, design: .rounded).weight(.bold)).monospacedDigit()
                     }
                     .frame(maxWidth: .infinity, alignment: .leading).card()
-                    VStack(alignment: .leading, spacing: 8) {
+                    VStack(alignment: .leading, spacing: DS.s8) {
                         Text(String(localized: "Через \(Int(months)) мес. на эти деньги можно будет купить как на"))
                             .font(.subheadline).foregroundStyle(Palette.muted)
                         Text(Money.format(future, currency)).font(.system(.largeTitle, design: .rounded).weight(.bold)).monospacedDigit()
@@ -133,7 +133,7 @@ struct InflationMirror: View {
                     Text(String(localized: "Ставку задаёте вы: приложение не получает официальные данные об инфляции. Расчёт показывает, сколько потеряют деньги, которые лежат без процентов."))
                         .font(.caption).foregroundStyle(Palette.faint)
                 }
-                .padding(16)
+                .padding(DS.s16)
             }
             .background(Palette.bg.ignoresSafeArea())
             .navigationTitle(String(localized: "Деньги во времени")).navigationBarTitleDisplayMode(.inline)
@@ -162,7 +162,7 @@ struct CategoryYearCard: View {
         let used = months.filter { $0.1 > 0 }.count
         let avg = used > 0 ? total / Double(used) : 0
         if total > 0 {
-            VStack(alignment: .leading, spacing: 10) {
+            VStack(alignment: .leading, spacing: DS.s10) {
                 Text(String(localized: "\(d.category(categoryID)?.name ?? "") за год")).font(.headline)
                 Chart {
                     ForEach(months, id: \.0) { m in
@@ -200,7 +200,7 @@ struct HabitFactsCard: View {
             let byDay = Dictionary(grouping: list) { Cal.current.component(.weekday, from: $0.date) }
             let top = byDay.max { $0.value.count < $1.value.count }
             let cats = Set(list.compactMap(\.categoryID)).count
-            VStack(alignment: .leading, spacing: 8) {
+            VStack(alignment: .leading, spacing: DS.s8) {
                 Text(String(localized: "Также заметно")).font(.headline)
                 if let top {
                     fact("calendar", String(localized: "Чаще всего вы тратите по дням: \(Cal.current.standaloneWeekdaySymbols[top.key - 1])"))
@@ -284,7 +284,7 @@ struct TrackerGoalLine: View {
     var body: some View {
         if let goal = tracker.goal, goal > 0 {
             let saved = tracker.saved()
-            VStack(alignment: .leading, spacing: 6) {
+            VStack(alignment: .leading, spacing: DS.s6) {
                 Text(String(localized: "Сбережено \(Money.format(saved, tracker.currency)) из \(Money.short(goal, tracker.currency))"))
                     .font(.subheadline.weight(.semibold)).monospacedDigit()
                 ProgressView(value: min(1, saved / goal)).tint(Color(hex: tracker.colorHex))
@@ -303,7 +303,7 @@ struct TrackerGoalLine: View {
 
 struct ScoreHowCard: View {
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: DS.s8) {
             Label(String(localized: "Как это работает"), systemImage: "questionmark.circle").font(.headline)
             Text(String(localized: "Балл складывается из четырёх областей с равным весом: сбережения, соблюдение бюджета, прогресс целей и резервный фонд. Область, которую вы ещё не настроили, считается нулём."))
                 .font(.subheadline).foregroundStyle(Palette.muted)

@@ -159,11 +159,11 @@ struct SummaryView: View {
     }
 
     private var small: some View {
-        VStack(alignment: .leading, spacing: 6) {
+        VStack(alignment: .leading, spacing: DS.s6) {
             HStack {
                 ZStack {
                     WidgetRing(progress: entry.budget == nil ? 0 : entry.progress, tint: ringTint(entry), width: 7)
-                    Image(systemName: "plus").font(.system(size: 13, weight: .bold)).foregroundStyle(Palette.accent)
+                    Image(systemName: "plus").font(.system(size: DS.fixed(13), weight: .bold)).foregroundStyle(Palette.accent)
                 }
                 .frame(width: 34, height: 34)
                 Spacer()
@@ -173,14 +173,14 @@ struct SummaryView: View {
             if let left = entry.left {
                 Text(left >= 0 ? String(localized: "Осталось") : String(localized: "Перерасход")).font(.caption).foregroundStyle(Palette.muted)
                 Text(entry.money(abs(left)))
-                    .font(.system(size: 24, weight: .bold, design: .rounded))
+                    .font(.system(size: DS.fixed(24), weight: .bold, design: .rounded))
                     .foregroundStyle(left >= 0 ? .white : Palette.coral)
                     .minimumScaleFactor(0.5).lineLimit(1)
                     .contentTransition(.numericText())
                 Text(entry.perDay.map { String(localized: "\(entry.short($0)) в день") } ?? "").font(.caption2.weight(.semibold)).foregroundStyle(Palette.accent)
             } else {
                 Text(String(localized: "Сегодня")).font(.caption).foregroundStyle(Palette.muted)
-                Text(entry.money(entry.today)).font(.system(size: 24, weight: .bold, design: .rounded)).minimumScaleFactor(0.5).lineLimit(1)
+                Text(entry.money(entry.today)).font(.system(size: DS.fixed(24), weight: .bold, design: .rounded)).minimumScaleFactor(0.5).lineLimit(1)
                 Text(String(localized: "месяц: \(entry.short(entry.month))")).font(.caption2.weight(.semibold)).foregroundStyle(Palette.muted)
             }
         }
@@ -188,14 +188,14 @@ struct SummaryView: View {
     }
 
     private var medium: some View {
-        HStack(spacing: 14) {
-            VStack(alignment: .leading, spacing: 4) {
+        HStack(spacing: DS.s14) {
+            VStack(alignment: .leading, spacing: DS.s4) {
                 Text(entry.budget == nil ? String(localized: "За месяц") : String(localized: "Осталось")).font(.caption).foregroundStyle(Palette.muted)
                 Text(entry.money(entry.left.map(abs) ?? entry.month))
-                    .font(.system(size: 26, weight: .bold, design: .rounded))
+                    .font(.system(size: DS.fixed(26), weight: .bold, design: .rounded))
                     .foregroundStyle((entry.left ?? 0) < 0 ? Palette.coral : .white)
                     .minimumScaleFactor(0.5).lineLimit(1)
-                HStack(spacing: 4) {
+                HStack(spacing: DS.s4) {
                     Text(String(localized: "Сегодня")).foregroundStyle(Palette.muted)
                     Text(entry.short(entry.today)).foregroundStyle(.white)
                 }
@@ -204,9 +204,9 @@ struct SummaryView: View {
                 WeekBars(values: entry.week)
                     .frame(height: 34)
             }
-            VStack(spacing: 8) {
+            VStack(spacing: DS.s8) {
                 ForEach(0..<2, id: \.self) { row in
-                    HStack(spacing: 8) {
+                    HStack(spacing: DS.s8) {
                         ForEach(0..<2, id: \.self) { col in
                             let i = row * 2 + col
                             if i < entry.quick.count { QuickButton(category: entry.quick[i]) }
@@ -223,9 +223,9 @@ struct WeekBars: View {
     var values: [Double]
     var body: some View {
         let m = max(values.max() ?? 1, 1)
-        HStack(alignment: .bottom, spacing: 4) {
+        HStack(alignment: .bottom, spacing: DS.s4) {
             ForEach(values.indices, id: \.self) { i in
-                RoundedRectangle(cornerRadius: 3)
+                RoundedRectangle(cornerRadius: DS.rXS)
                     .fill(i == values.count - 1 ? Palette.accent : Color.white.opacity(0.25))
                     .frame(height: max(3, CGFloat(values[i] / m) * 34))
             }
@@ -237,12 +237,12 @@ struct QuickButton: View {
     var category: QuickCategory
     var body: some View {
         Link(destination: addURL(category.id)) {
-            VStack(spacing: 3) {
-                Image(systemName: category.symbol).font(.system(size: 17, weight: .semibold)).foregroundStyle(Color(hex: category.color))
-                Text(category.name).font(.system(size: 9, weight: .semibold)).foregroundStyle(.white.opacity(0.8)).lineLimit(1).minimumScaleFactor(0.7)
+            VStack(spacing: DS.s4) {
+                Image(systemName: category.symbol).font(.system(size: DS.fixed(17), weight: .semibold)).foregroundStyle(Color(hex: category.color))
+                Text(category.name).font(.system(size: DS.fixed(9), weight: .semibold)).foregroundStyle(.white.opacity(0.8)).lineLimit(1).minimumScaleFactor(0.7)
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Color(hex: category.color).opacity(0.16)))
+            .background(RoundedRectangle(cornerRadius: DS.rL, style: .continuous).fill(Color(hex: category.color).opacity(0.16)))
         }
     }
 }
@@ -267,45 +267,45 @@ struct QuickAddView: View {
 
     var body: some View {
         if family == .systemMedium {
-            HStack(spacing: 8) {
+            HStack(spacing: DS.s8) {
                 Link(destination: addURL()) {
-                    VStack(spacing: 6) {
-                        Image(systemName: "plus").font(.system(size: 26, weight: .bold)).foregroundStyle(.black)
+                    VStack(spacing: DS.s6) {
+                        Image(systemName: "plus").font(.system(size: DS.fixed(26), weight: .bold)).foregroundStyle(.black)
                             .frame(width: 54, height: 54).background(Circle().fill(Palette.accent))
                         Text(String(localized: "Трата")).font(.caption.weight(.semibold))
-                        Text(String(localized: "сегодня \(entry.short(entry.today))")).font(.system(size: 9)).foregroundStyle(Palette.muted)
+                        Text(String(localized: "сегодня \(entry.short(entry.today))")).font(.system(size: DS.fixed(9))).foregroundStyle(Palette.muted)
                     }
                     .frame(width: 84)
                 }
                 if !entry.templates.isEmpty {
                     templateGrid
                 } else {
-                VStack(spacing: 8) {
-                    HStack(spacing: 8) {
+                VStack(spacing: DS.s8) {
+                    HStack(spacing: DS.s8) {
                         ForEach(entry.quick.prefix(2), id: \.self) { QuickButton(category: $0) }
                     }
-                    HStack(spacing: 8) {
+                    HStack(spacing: DS.s8) {
                         ForEach(entry.quick.dropFirst(2).prefix(2), id: \.self) { QuickButton(category: $0) }
                         Link(destination: URL(string: "spend://scan")!) {
-                            Image(systemName: "doc.viewfinder").font(.system(size: 17, weight: .semibold)).foregroundStyle(.white)
+                            Image(systemName: "doc.viewfinder").font(.system(size: DS.fixed(17), weight: .semibold)).foregroundStyle(.white)
                                 .frame(maxWidth: .infinity, maxHeight: .infinity)
-                                .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Color.white.opacity(0.1)))
+                                .background(RoundedRectangle(cornerRadius: DS.rL, style: .continuous).fill(Color.white.opacity(0.1)))
                         }
                     }
                 }
                 }
             }
         } else {
-            VStack(spacing: 8) {
-                HStack(spacing: 8) {
+            VStack(spacing: DS.s8) {
+                HStack(spacing: DS.s8) {
                     ForEach(entry.quick.prefix(2), id: \.self) { QuickButton(category: $0) }
                 }
-                HStack(spacing: 8) {
+                HStack(spacing: DS.s8) {
                     if entry.quick.count > 2 { QuickButton(category: entry.quick[2]) }
                     Link(destination: addURL()) {
-                        Image(systemName: "plus").font(.system(size: 22, weight: .bold)).foregroundStyle(.black)
+                        Image(systemName: "plus").font(.system(size: DS.fixed(22), weight: .bold)).foregroundStyle(.black)
                             .frame(maxWidth: .infinity, maxHeight: .infinity)
-                            .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Palette.accent))
+                            .background(RoundedRectangle(cornerRadius: DS.rL, style: .continuous).fill(Palette.accent))
                     }
                 }
             }
@@ -316,21 +316,21 @@ struct QuickAddView: View {
 extension QuickAddView {
     /// Шаблоны записываются сразу, без открытия приложения.
     var templateGrid: some View {
-        let cols = [GridItem(.flexible(), spacing: 8), GridItem(.flexible(), spacing: 8)]
-        return LazyVGrid(columns: cols, spacing: 8) {
+        let cols = [GridItem(.flexible(), spacing: DS.s8), GridItem(.flexible(), spacing: DS.s8)]
+        return LazyVGrid(columns: cols, spacing: DS.s8) {
             ForEach(entry.templates, id: \.self) { t in
                 Button(intent: LogTemplateIntent(templateID: t.id)) {
-                    HStack(spacing: 6) {
-                        Image(systemName: t.symbol).font(.system(size: 14, weight: .semibold)).foregroundStyle(Color(hex: t.color))
+                    HStack(spacing: DS.s6) {
+                        Image(systemName: t.symbol).font(.system(size: DS.fixed(14), weight: .semibold)).foregroundStyle(Color(hex: t.color))
                         VStack(alignment: .leading, spacing: 0) {
-                            Text(t.name).font(.system(size: 11, weight: .semibold)).lineLimit(1)
-                            Text(t.amount).font(.system(size: 10)).foregroundStyle(Palette.muted).lineLimit(1)
+                            Text(t.name).font(.system(size: DS.fixed(11), weight: .semibold)).lineLimit(1)
+                            Text(t.amount).font(.system(size: DS.fixed(10))).foregroundStyle(Palette.muted).lineLimit(1)
                         }
                         Spacer(minLength: 0)
                     }
-                    .padding(.horizontal, 8)
+                    .padding(.horizontal, DS.s8)
                     .frame(maxWidth: .infinity, minHeight: 50, maxHeight: .infinity)
-                    .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Color(hex: t.color).opacity(0.16)))
+                    .background(RoundedRectangle(cornerRadius: DS.rL, style: .continuous).fill(Color(hex: t.color).opacity(0.16)))
                 }
                 .buttonStyle(.plain)
             }
@@ -362,7 +362,7 @@ struct WaysView: View {
             ("mic.fill", String(localized: "Голос"), "spend://voice", Palette.violet),
             ("plus", String(localized: "Сумма"), "spend://add?source=widget", Palette.accent),
         ]
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: DS.s8) {
             if family == .systemMedium {
                 HStack {
                     Text(String(localized: "Сегодня")).font(.caption).foregroundStyle(Palette.muted)
@@ -371,16 +371,16 @@ struct WaysView: View {
                     if let p = entry.perDay { Text(String(localized: "можно \(entry.short(p)) / день")).font(.caption2.weight(.semibold)).foregroundStyle(Palette.accent) }
                 }
             }
-            HStack(spacing: 8) {
+            HStack(spacing: DS.s8) {
                 ForEach(ways.indices, id: \.self) { i in
                     Link(destination: URL(string: ways[i].2)!) {
-                        VStack(spacing: 6) {
+                        VStack(spacing: DS.s6) {
                             Image(systemName: ways[i].0)
                                 .font(.system(size: family == .systemSmall ? 17 : 22, weight: .bold))
                                 .foregroundStyle(i == 2 ? .black : ways[i].3)
                                 .frame(width: family == .systemSmall ? 38 : 50, height: family == .systemSmall ? 38 : 50)
                                 .background(Circle().fill(i == 2 ? ways[i].3 : ways[i].3.opacity(0.18)))
-                            Text(ways[i].1).font(.system(size: 10, weight: .semibold)).foregroundStyle(.white.opacity(0.85))
+                            Text(ways[i].1).font(.system(size: DS.fixed(10), weight: .semibold)).foregroundStyle(.white.opacity(0.85))
                         }
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
                     }
@@ -433,7 +433,7 @@ struct LockScreenView: View {
                 Text(String(localized: "Сегодня \(entry.short(entry.today))"))
             }
         default:
-            VStack(alignment: .leading, spacing: 2) {
+            VStack(alignment: .leading, spacing: DS.s2) {
                 Text(entry.budget == nil ? String(localized: "Spend · месяц") : String(localized: "Spend · осталось")).font(.caption2).widgetAccentable()
                 Text(entry.money(entry.left ?? entry.month)).font(.system(.headline, design: .rounded)).minimumScaleFactor(0.6)
                 if let p = entry.perDay {
@@ -481,7 +481,7 @@ struct WeekendLockView: View {
                 case .accessoryInline: Text(String(localized: "Задайте бюджет на выходные"))
                 case .accessoryCircular: ZStack { AccessoryWidgetBackground(); Image(systemName: "sun.max.fill").font(.title3) }
                 default:
-                    VStack(alignment: .leading, spacing: 2) {
+                    VStack(alignment: .leading, spacing: DS.s2) {
                         Label(String(localized: "Выходные"), systemImage: "sun.max.fill").font(.caption2).widgetAccentable()
                         Text(String(localized: "Задайте бюджет в Spend")).font(.caption)
                     }
@@ -498,7 +498,7 @@ struct WeekendLockView: View {
                 case .accessoryInline:
                     Text(isWeekend ? String(localized: "Выходные: \(entry.short(max(0, left ?? 0))) осталось") : String(localized: "До выходных \(daysTo) дн. · \(entry.short(entry.weekendBudget ?? 0))"))
                 default:
-                    VStack(alignment: .leading, spacing: 2) {
+                    VStack(alignment: .leading, spacing: DS.s2) {
                         Label(isWeekend ? String(localized: "Выходные · осталось") : String(localized: "Бюджет на выходные"), systemImage: "sun.max.fill")
                             .font(.caption2).widgetAccentable()
                         Text(entry.money(isWeekend ? max(0, left ?? 0) : (entry.weekendBudget ?? 0)))
@@ -558,22 +558,22 @@ struct ShoppingLiveActivity: Widget {
     var body: some WidgetConfiguration {
         ActivityConfiguration(for: ShoppingActivityAttributes.self) { ctx in
             let s = ctx.state
-            HStack(spacing: 14) {
+            HStack(spacing: DS.s14) {
                 Image(systemName: "cart.fill").font(.title2).foregroundStyle(Palette.accent)
-                VStack(alignment: .leading, spacing: 2) {
+                VStack(alignment: .leading, spacing: DS.s2) {
                     Text(ctx.attributes.merchant.isEmpty ? String(localized: "В корзине") : ctx.attributes.merchant).font(.caption).foregroundStyle(.secondary)
                     Text(Money.format(s.total, ctx.attributes.currency)).font(.system(.title, design: .rounded).weight(.bold))
                 }
                 Spacer()
                 if let l = s.limit, l > 0 {
-                    VStack(alignment: .trailing, spacing: 2) {
+                    VStack(alignment: .trailing, spacing: DS.s2) {
                         Text(l - s.total >= 0 ? String(localized: "До лимита") : String(localized: "Сверх лимита")).font(.caption2).foregroundStyle(.secondary)
                         Text(Money.format(abs(l - s.total), ctx.attributes.currency)).font(.headline)
                             .foregroundStyle(l - s.total >= 0 ? Palette.accent : Palette.coral)
                     }
                 }
             }
-            .padding(16)
+            .padding(DS.s16)
             .activityBackgroundTint(Color.black.opacity(0.85))
             .foregroundStyle(.white)
         } dynamicIsland: { ctx in
@@ -605,20 +605,20 @@ struct ShoppingLiveActivity: Widget {
 struct TrialLiveActivity: Widget {
     var body: some WidgetConfiguration {
         ActivityConfiguration(for: TrialActivityAttributes.self) { ctx in
-            HStack(spacing: 14) {
+            HStack(spacing: DS.s14) {
                 Image(systemName: "hourglass").font(.title2).foregroundStyle(Palette.amber)
-                VStack(alignment: .leading, spacing: 2) {
+                VStack(alignment: .leading, spacing: DS.s2) {
                     Text(ctx.attributes.name).font(.headline).lineLimit(1)
                     Text(String(localized: "Пробный период закончится")).font(.caption).foregroundStyle(.secondary)
                     Text(ctx.state.ends, style: .relative).font(.system(.title3, design: .rounded).weight(.bold)).foregroundStyle(Palette.amber)
                 }
                 Spacer()
-                VStack(alignment: .trailing, spacing: 2) {
+                VStack(alignment: .trailing, spacing: DS.s2) {
                     Text(String(localized: "Спишут")).font(.caption2).foregroundStyle(.secondary)
                     Text(Money.format(ctx.attributes.amount, ctx.attributes.currency)).font(.headline)
                 }
             }
-            .padding(16)
+            .padding(DS.s16)
             .activityBackgroundTint(Color.black.opacity(0.85))
             .foregroundStyle(.white)
         } dynamicIsland: { ctx in
@@ -718,7 +718,7 @@ struct PaymentsWidgetView: View {
             Label(line, systemImage: entry.matter == nil ? "arrow.triangle.2.circlepath" : entry.matterSymbol)
                 .containerBackground(for: .widget) { Color.clear }
         case .accessoryRectangular:
-            VStack(alignment: .leading, spacing: 2) {
+            VStack(alignment: .leading, spacing: DS.s2) {
                 Label(String(localized: "Платежи"), systemImage: "arrow.triangle.2.circlepath").font(.caption2).widgetAccentable()
                 Text(line).font(.caption.weight(.semibold)).lineLimit(2).minimumScaleFactor(0.8)
                 if entry.matter == nil, let f = entry.items.first { Text(money(f)).font(.caption2) }
@@ -726,14 +726,14 @@ struct PaymentsWidgetView: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .containerBackground(for: .widget) { Color.clear }
         default:
-            VStack(alignment: .leading, spacing: 6) {
+            VStack(alignment: .leading, spacing: DS.s6) {
                 Label(String(localized: "Платежи"), systemImage: "arrow.triangle.2.circlepath")
                     .font(.caption.weight(.semibold)).foregroundStyle(Palette.violet).widgetAccentable()
                 if entry.items.isEmpty {
                     Text(String(localized: "Платежей на месяц нет")).font(.footnote).foregroundStyle(Palette.muted)
                 }
                 ForEach(entry.items, id: \.self) { i in
-                    HStack(spacing: 6) {
+                    HStack(spacing: DS.s6) {
                         Text(i.name).font(.footnote.weight(.semibold)).lineLimit(1).foregroundStyle(Palette.ink)
                         Spacer(minLength: 2)
                         if family == .systemMedium {

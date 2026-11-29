@@ -28,8 +28,8 @@ struct AccountsView: View {
                 return list.isEmpty ? nil : AccountGroup(title: g.isEmpty ? String(localized: "Другие") : g, list: list)
             }
         ScrollView {
-            VStack(alignment: .leading, spacing: 16) {
-                VStack(alignment: .leading, spacing: 6) {
+            VStack(alignment: .leading, spacing: DS.s16) {
+                VStack(alignment: .leading, spacing: DS.s6) {
                     Text(String(localized: "Капитал")).font(.subheadline).foregroundStyle(Palette.muted)
                     BigAmount(value: d.netWorth, currency: d.base, size: 44)
                         .moneyPrivacy(store.hide)
@@ -43,7 +43,7 @@ struct AccountsView: View {
 
                 ForEach(groups) { g in
                     let list = g.list
-                    VStack(alignment: .leading, spacing: 12) {
+                    VStack(alignment: .leading, spacing: DS.s12) {
                         HStack {
                             Text(g.title).font(.subheadline.weight(.semibold)).foregroundStyle(Palette.muted)
                             Spacer()
@@ -76,12 +76,12 @@ struct AccountsView: View {
                     Label(String(localized: "Добавить счёт"), systemImage: "plus")
                         .font(.headline)
                         .frame(maxWidth: .infinity).frame(height: 54)
-                        .background(RoundedRectangle(cornerRadius: 20, style: .continuous).strokeBorder(Palette.ink.opacity(0.3), style: StrokeStyle(lineWidth: 1.5, dash: [6, 5])))
+                        .background(RoundedRectangle(cornerRadius: DS.rXL, style: .continuous).strokeBorder(Palette.ink.opacity(0.3), style: StrokeStyle(lineWidth: 1.5, dash: [6, 5])))
                         .foregroundStyle(Palette.control)
                 }
                 .buttonStyle(PressStyle())
             }
-            .padding(.horizontal, 16).padding(.bottom, 30)
+            .padding(.horizontal, DS.s16).padding(.bottom, DS.s32)
         }
         .navigationTitle(String(localized: "Счета"))
         .navigationBarTitleDisplayMode(.inline)
@@ -114,20 +114,20 @@ struct AccountsView: View {
     private func row(_ d: AppData, _ a: Account) -> some View {
         let bal = d.balance(of: a)
         let monthItems = d.items(in: d.thisMonth).filter { $0.accountID == a.id }
-        return HStack(spacing: 14) {
+        return HStack(spacing: DS.s14) {
             Group {
                 if (a.kind == .card || a.kind == .credit), a.cardSystem != nil || a.last4 != nil {
                     CardFace(account: a)
                 } else {
                     Image(systemName: a.kind.symbol)
-                        .font(.system(size: 18, weight: .semibold))
+                        .font(.system(.body, weight: .semibold))
                         .foregroundStyle(Color(hex: a.colorHex))
                 }
             }
             .frame(width: 46, height: 46)
-            .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Color(hex: a.colorHex).opacity(0.16)))
-            VStack(alignment: .leading, spacing: 3) {
-                HStack(spacing: 6) {
+            .background(RoundedRectangle(cornerRadius: DS.rL, style: .continuous).fill(Color(hex: a.colorHex).opacity(0.16)))
+            VStack(alignment: .leading, spacing: DS.s4) {
+                HStack(spacing: DS.s6) {
                     Text(a.name).font(.system(.body, design: .rounded).weight(.semibold))
                     if a.isDefault { Image(systemName: "star.fill").font(.caption2).foregroundStyle(Palette.amber) }
                     if d.pinnedAccountIDs.contains(a.id) { Image(systemName: "pin.fill").font(.caption2).foregroundStyle(Palette.muted) }
@@ -137,7 +137,7 @@ struct AccountsView: View {
                     .font(.caption).foregroundStyle(Palette.muted)
             }
             Spacer()
-            VStack(alignment: .trailing, spacing: 2) {
+            VStack(alignment: .trailing, spacing: DS.s2) {
                 Text(Money.format(bal, a.currency))
                     .font(.system(.body, design: .rounded).weight(.semibold))
                     .foregroundStyle(bal < 0 ? Palette.coral : Palette.ink)
@@ -231,7 +231,7 @@ struct CategoriesView: View {
     private func row(_ d: AppData, _ c: SpendCategory, month: DateInterval, isTop: Bool) -> some View {
         let spent = d.items(in: month, kind: kind).filter { isTop ? d.topCategory($0.categoryID)?.id == c.id : $0.categoryID == c.id }.reduce(0) { $0 + d.baseAmount($1) }
         return Button { editing = CategoryEdit(category: c, isNew: false) } label: {
-            HStack(spacing: 12) {
+            HStack(spacing: DS.s12) {
                 CategoryIcon(symbol: c.symbol, color: Color(hex: c.colorHex), size: isTop ? 40 : 32)
                     .padding(.leading, isTop ? 0 : 18)
                 Text(c.name).font(isTop ? .body.weight(.semibold) : .body).foregroundStyle(Palette.ink)
@@ -269,9 +269,9 @@ struct HistoryView: View {
             return d.history.filter { cal.isDate($0.date, inSameDayAs: day) }.count
         }
         let mx = max(1, counts.max() ?? 1)
-        return VStack(alignment: .leading, spacing: 8) {
+        return VStack(alignment: .leading, spacing: DS.s8) {
             Text(String(localized: "Активность за 30 дней")).font(.caption.weight(.semibold)).foregroundStyle(Palette.muted)
-            HStack(alignment: .bottom, spacing: 3) {
+            HStack(alignment: .bottom, spacing: DS.s4) {
                 ForEach(Array(counts.enumerated()), id: \.offset) { _, c in
                     Capsule().fill(c == 0 ? Palette.ink.opacity(0.08) : Palette.violet)
                         .frame(maxWidth: .infinity).frame(height: max(4, CGFloat(c) / CGFloat(mx) * 54))
@@ -289,9 +289,9 @@ struct HistoryView: View {
             .map { HistoryDay(day: $0.key, items: $0.value) }
             .sorted { $0.day > $1.day }
         ScrollView {
-            VStack(alignment: .leading, spacing: 14) {
+            VStack(alignment: .leading, spacing: DS.s14) {
                 ScrollView(.horizontal) {
-                    HStack(spacing: 8) {
+                    HStack(spacing: DS.s8) {
                         Button { filter = nil } label: { Chip(title: String(localized: "Все"), active: filter == nil) }
                         ForEach(HistoryEvent.Action.allCases, id: \.self) { a in
                             Button { filter = a } label: { Chip(title: a.title, active: filter == a) }
@@ -304,12 +304,12 @@ struct HistoryView: View {
                     EmptyState(symbol: "clock.arrow.circlepath", title: String(localized: "История пуста"), subtitle: String(localized: "Здесь появится каждое изменение: добавление, правка и удаление."))
                 }
                 ForEach(groups) { g in
-                    VStack(alignment: .leading, spacing: 12) {
+                    VStack(alignment: .leading, spacing: DS.s12) {
                         Text(DayFormat.label(g.day)).font(.subheadline.weight(.semibold))
                         ForEach(g.items) { e in
-                            HStack(spacing: 12) {
+                            HStack(spacing: DS.s12) {
                                 CategoryIcon(symbol: e.symbol, color: Color(hex: e.colorHex), size: 40)
-                                VStack(alignment: .leading, spacing: 2) {
+                                VStack(alignment: .leading, spacing: DS.s2) {
                                     Text(e.title).lineLimit(1)
                                     Text("\(e.action.title) · \(e.objectType) · \(DayFormat.time(e.date))").font(.caption).foregroundStyle(Palette.muted)
                                 }
@@ -330,7 +330,7 @@ struct HistoryView: View {
                     .card()
                 }
             }
-            .padding(.horizontal, 16).padding(.bottom, 30)
+            .padding(.horizontal, DS.s16).padding(.bottom, DS.s32)
         }
         .navigationTitle(String(localized: "История"))
         .navigationBarTitleDisplayMode(.inline)
@@ -368,10 +368,10 @@ struct TemplatesView: View {
                     .listRowBackground(Color.clear)
             }
             ForEach(d.templates) { t in
-                HStack(spacing: 12) {
+                HStack(spacing: DS.s12) {
                     let c = d.category(t.categoryID)
                     CategoryIcon(symbol: c?.symbol ?? t.kind.symbol, color: Color(hex: c?.colorHex ?? 0x8B5CF6), size: 40)
-                    VStack(alignment: .leading, spacing: 2) {
+                    VStack(alignment: .leading, spacing: DS.s2) {
                         Text(t.name)
                         Text(c?.name ?? t.kind.title).font(.caption).foregroundStyle(Palette.muted)
                     }
@@ -418,10 +418,10 @@ struct RulesView: View {
         List {
             Section {
                 ForEach(d.rules) { r in
-                    HStack(spacing: 12) {
+                    HStack(spacing: DS.s12) {
                         let c = d.category(r.categoryID)
                         CategoryIcon(symbol: r.ignore ? "nosign" : (c?.symbol ?? "questionmark"), color: r.ignore ? Palette.muted : Color(hex: c?.colorHex ?? 0x8E8E98), size: 36)
-                        VStack(alignment: .leading, spacing: 2) {
+                        VStack(alignment: .leading, spacing: DS.s2) {
                             Text("«\(r.contains)»").font(.body.weight(.medium))
                             Text(r.ignore ? String(localized: "Не записывать") : String(localized: "→ \(c?.name ?? String(localized: "Без категории"))")).font(.caption).foregroundStyle(Palette.muted)
                         }
@@ -506,12 +506,12 @@ struct CurrencyView: View {
         let favourites = Array((d.settings.favoriteCurrencies + d.accounts.map(\.currency) + d.txns.suffix(200).map(\.currency) + [d.base]).uniqued())
         List {
             Section {
-                VStack(alignment: .leading, spacing: 14) {
+                VStack(alignment: .leading, spacing: DS.s14) {
                     HStack {
                         AmountField(placeholder: String(localized: "Сумма"), value: $amount, currency: from)
-                            .font(.system(size: 28, weight: .bold, design: .rounded))
+                            .font(.system(.title, design: .rounded, weight: .bold))
                     }
-                    HStack(spacing: 10) {
+                    HStack(spacing: DS.s10) {
                         Menu { picker($from) } label: { currencyChip(from) }
                         Button {
                             withAnimation(.snappy) { swap(&from, &to) }
@@ -523,13 +523,13 @@ struct CurrencyView: View {
                         Menu { picker($to) } label: { currencyChip(to) }
                     }
                     Text(Money.format(d.convert(amount ?? 0, from: from, to: to), to))
-                        .font(.system(size: 34, weight: .bold, design: .rounded))
+                        .font(.system(.largeTitle, design: .rounded, weight: .bold))
                         .contentTransition(.numericText())
                         .animation(.snappy, value: to)
                     Text("1 \(from) = \(String(format: "%.4f", d.convert(1, from: from, to: to))) \(to)")
                         .font(.caption).foregroundStyle(Palette.muted)
                 }
-                .padding(.vertical, 6)
+                .padding(.vertical, DS.s6)
             } header: { Text(String(localized: "Конвертер")) }
             .listRowBackground(Palette.card)
 
@@ -540,7 +540,7 @@ struct CurrencyView: View {
                 Text(String(localized: "Смена основной валюты ничего не пересчитывает в записях: каждая операция хранит свою валюту, меняются только итоги."))
                     .font(.caption).foregroundStyle(Palette.muted)
                 HStack {
-                    VStack(alignment: .leading, spacing: 2) {
+                    VStack(alignment: .leading, spacing: DS.s2) {
                         Text(String(localized: "Курсы обновлены"))
                         Text(d.rates.updatedAt.map { DayFormat.relative($0) } ?? String(localized: "используются примерные курсы"))
                             .font(.caption).foregroundStyle(Palette.muted)
@@ -608,13 +608,13 @@ struct CurrencyView: View {
     }
 
     private func currencyChip(_ c: String) -> some View {
-        HStack(spacing: 6) {
+        HStack(spacing: DS.s6) {
             Text(Currencies.flag(c))
             Text(c).font(.headline)
             Image(systemName: "chevron.down").font(.caption.weight(.bold)).foregroundStyle(Palette.muted)
         }
         .foregroundStyle(Palette.ink)
-        .padding(.horizontal, 14).frame(height: 40)
+        .padding(.horizontal, DS.s14).frame(height: 40)
         .background(Capsule().fill(Palette.ink.opacity(0.08)))
     }
 

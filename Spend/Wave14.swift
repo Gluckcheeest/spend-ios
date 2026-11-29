@@ -32,7 +32,7 @@ struct RecurringGuessCard: View {
     var onDone: () -> Void
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: DS.s10) {
             Label(String(localized: "Похоже на регулярный платёж"), systemImage: "sparkle.magnifyingglass")
                 .font(.caption.weight(.semibold)).foregroundStyle(Palette.control)
             HStack(alignment: .firstTextBaseline) {
@@ -70,7 +70,7 @@ struct DebtNetCard: View {
     let nets: [AppData.DebtNet]
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: DS.s10) {
             Text(String(localized: "С учётом встречных долгов")).font(.caption.weight(.semibold)).foregroundStyle(Palette.muted)
                 .explained(String(localized: "С этим человеком есть долги в обе стороны. Здесь они вычтены друг из друга — видно, кто кому должен в итоге."))
             ForEach(nets) { n in
@@ -149,9 +149,9 @@ struct HomeCapsule: View {
     }
 
     var body: some View {
-        HStack(spacing: 10) {
+        HStack(spacing: DS.s10) {
             Button { open(page) } label: {
-                HStack(spacing: 10) {
+                HStack(spacing: DS.s10) {
                     Image(systemName: symbol).font(.subheadline.weight(.semibold)).foregroundStyle(tint)
                     Text(text).font(.subheadline.weight(.semibold)).foregroundStyle(Palette.ink)
                         .lineLimit(2).minimumScaleFactor(0.8).multilineTextAlignment(.leading).monospacedDigit().moneyPrivacy(store.hide)
@@ -168,10 +168,10 @@ struct HomeCapsule: View {
             .buttonStyle(.plain)
             .accessibilityLabel(String(localized: "Скрыть до завтра"))
         }
-        .padding(.leading, 16).padding(.trailing, 2)
+        .padding(.leading, DS.s16).padding(.trailing, DS.s2)
         .frame(minHeight: 48)
         .glass(Capsule())
-        .padding(.horizontal, 16).padding(.bottom, 6)
+        .padding(.horizontal, DS.s16).padding(.bottom, DS.s6)
     }
 }
 
@@ -195,7 +195,7 @@ struct UnconfirmedPaymentCard: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: DS.s10) {
             Label(String(localized: "Прошёл ли платёж?"), systemImage: "questionmark.circle")
                 .font(.caption.weight(.semibold)).foregroundStyle(Palette.amber)
             HStack(alignment: .firstTextBaseline) {
@@ -279,7 +279,7 @@ struct TagProjectCard: View {
         let d = store.data
         let plan = d.tagPlans[tag] ?? TagPlan()
         let spent = d.txns.filter { $0.tags.contains(tag) && $0.kind == .expense }.reduce(0) { $0 + d.baseAmount($1) }
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: DS.s10) {
             Text(String(localized: "Проект")).font(.subheadline.weight(.semibold))
                 .explained(String(localized: "Дайте тегу бюджет и срок — получится маленький проект: ремонт, свадьба, отпуск. Считаются все расходы с этим тегом."))
             AmountField(placeholder: String(localized: "Бюджет проекта"),
@@ -322,7 +322,7 @@ struct TrackerExtras: View {
         let slips = d.trackerMatches(tracker, from: tracker.startDate).filter { !excused.contains($0.id) }.sorted { $0.date > $1.date }
         let free = tracker.saved() - (tracker.movedToGoal ?? 0)
         if let s = slips.first {
-            VStack(alignment: .leading, spacing: 10) {
+            VStack(alignment: .leading, spacing: DS.s10) {
                 Label(String(localized: "Срыв или исключение?"), systemImage: "questionmark.circle")
                     .font(.caption.weight(.semibold)).foregroundStyle(Palette.amber)
                 Text(String(localized: "После старта есть похожая трата: \(d.title(of: s)) · \(Money.format(s.amount, s.currency)) · \(DayFormat.chip(s.date))"))
@@ -394,7 +394,7 @@ struct MonthChangeCard: View {
         let d = store.data
         let inc = d.earned(in: d.thisMonth), out = d.spent(in: d.thisMonth)
         if inc > 0 || out > 0 {
-            VStack(alignment: .leading, spacing: 8) {
+            VStack(alignment: .leading, spacing: DS.s8) {
                 Text(String(localized: "Что изменило сумму в этом месяце")).font(.subheadline.weight(.semibold))
                     .explained(String(localized: "Доходы и расходы этого месяца в вашей валюте. Переводы между счетами сумму не меняют. Изменение курса валют здесь не показано."))
                 line(String(localized: "Доходы"), "+" + Money.format(inc, d.base), Palette.income)
@@ -422,10 +422,10 @@ struct AnomalyCards: View {
     var body: some View {
         let d = store.data
         ForEach(d.anomalies.prefix(2)) { a in
-            VStack(alignment: .leading, spacing: 10) {
-                HStack(spacing: 10) {
+            VStack(alignment: .leading, spacing: DS.s10) {
+                HStack(spacing: DS.s10) {
                     CategoryIcon(symbol: a.symbol, color: Color(hex: a.colorHex), size: 36)
-                    VStack(alignment: .leading, spacing: 2) {
+                    VStack(alignment: .leading, spacing: DS.s2) {
                         Text(String(localized: "\(a.name): больше обычного")).font(.subheadline.weight(.semibold))
                         Text(String(localized: "Сейчас \(Money.format(a.now, d.base)), обычно \(Money.format(a.usual, d.base)) за месяц"))
                             .font(.caption).foregroundStyle(Palette.muted).monospacedDigit().moneyPrivacy(store.hide)
@@ -473,18 +473,18 @@ struct LooksSection: View {
     var body: some View {
         let s = store.settings
         Section {
-            HStack(spacing: 10) {
+            HStack(spacing: DS.s10) {
                 ForEach(looks) { l in
                     let on = s.accentHex == l.accent && s.heroStyle == l.hero
                     Button {
                         store.updateSettings { $0.accentHex = l.accent; $0.heroStyle = l.hero }
                     } label: {
-                        VStack(spacing: 6) {
+                        VStack(spacing: DS.s6) {
                             Circle().fill(Color(hex: l.accent)).frame(width: 34, height: 34)
                                 .overlay(Circle().strokeBorder(Palette.ink.opacity(on ? 0.9 : 0), lineWidth: 2).padding(-4))
                             Text(l.title).font(.caption.weight(on ? .bold : .regular)).foregroundStyle(on ? Palette.ink : Palette.muted)
                         }
-                        .frame(maxWidth: .infinity).padding(.vertical, 6)
+                        .frame(maxWidth: .infinity).padding(.vertical, DS.s6)
                     }
                     .buttonStyle(.plain)
                     .accessibilityAddTraits(on ? .isSelected : [])
@@ -530,7 +530,7 @@ struct GoalPaceLine: View {
             let total = dl.timeIntervalSince(goal.createdAt)
             let elapsed = min(max(0, Date().timeIntervalSince(goal.createdAt)), total)
             let diff = goal.saved - goal.target * elapsed / total
-            HStack(spacing: 8) {
+            HStack(spacing: DS.s8) {
                 Image(systemName: diff >= 0 ? "checkmark.circle.fill" : "arrow.up.circle.fill")
                     .foregroundStyle(diff >= 0 ? Palette.income : Palette.amber)
                 Text(diff >= 0 ? String(localized: "В графике: на \(Money.format(diff, goal.currency)) впереди плана")
@@ -568,7 +568,7 @@ struct TripSummaryCard: View {
             String(localized: "Всего: \(Money.format(spent, trip.currency))"),
             String(localized: "В день: \(Money.format(perDay, trip.currency))")
         ].joined(separator: "\n")
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: DS.s8) {
             Text(String(localized: "Итог поездки")).font(.headline)
             Text(String(localized: "Дней: \(days)")).font(.subheadline).foregroundStyle(Palette.muted)
             Text(String(localized: "В день: \(Money.format(perDay, trip.currency))")).font(.subheadline).foregroundStyle(Palette.muted).moneyPrivacy(store.hide)
@@ -592,7 +592,7 @@ struct TripSummaryCard: View {
             ShareLink(item: share) {
                 Label(String(localized: "Поделиться итогом"), systemImage: "square.and.arrow.up").font(.subheadline.weight(.semibold))
             }
-            .padding(.top, 4)
+            .padding(.top, DS.s4)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .card()
@@ -607,22 +607,22 @@ struct MilestoneLine: View {
 
     var body: some View {
         if goal > value, value >= 0 {
-            VStack(alignment: .leading, spacing: 4) {
+            VStack(alignment: .leading, spacing: DS.s4) {
                 ProgressView(value: value, total: goal).tint(Palette.accent)
                 Text(String(localized: "До цели \(Money.short(goal, currency)) осталось \(Money.format(goal - value, currency))"))
                     .font(.caption).foregroundStyle(Palette.muted).monospacedDigit().moneyPrivacy(store.hide)
             }
-            .padding(.top, 4)
+            .padding(.top, DS.s4)
         } else if value >= 100 {
             let step = pow(10, floor(log10(value))) / 2
             let next = (floor(value / step) + 1) * step
             let prev = next - step
-            VStack(alignment: .leading, spacing: 4) {
+            VStack(alignment: .leading, spacing: DS.s4) {
                 ProgressView(value: value - prev, total: step).tint(Palette.accent)
                 Text(String(localized: "До \(Money.short(next, currency)) осталось \(Money.format(next - value, currency))"))
                     .font(.caption).foregroundStyle(Palette.muted).monospacedDigit().moneyPrivacy(store.hide)
             }
-            .padding(.top, 4)
+            .padding(.top, DS.s4)
         }
     }
 }
@@ -722,7 +722,7 @@ struct PriceChangeCard: View {
 
     var body: some View {
         let up = change.new > change.old
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: DS.s10) {
             Label(up ? String(localized: "Платёж подорожал") : String(localized: "Платёж подешевел"), systemImage: up ? "arrow.up.right.circle" : "arrow.down.right.circle")
                 .font(.caption.weight(.semibold)).foregroundStyle(up ? Palette.coral : Palette.income)
             Text(change.name).font(.headline).lineLimit(1)
@@ -766,15 +766,15 @@ struct OnboardingDemo: View {
             Circle().fill(color.opacity(0.12)).frame(width: 190, height: 190)
             switch index {
             case 0:
-                VStack(spacing: 10) {
-                    HStack(spacing: 2) {
+                VStack(spacing: DS.s10) {
+                    HStack(spacing: DS.s2) {
                         Text(String(phrase.prefix(typed))).font(.system(.title3, design: .rounded).weight(.semibold)).foregroundStyle(Palette.ink)
                         Rectangle().fill(color).frame(width: 2, height: 22).opacity(typed < phrase.count ? 1 : 0)
                     }
                     .frame(minWidth: 150, minHeight: 44)
-                    .padding(.horizontal, 14)
-                    .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(Palette.card))
-                    HStack(spacing: 6) {
+                    .padding(.horizontal, DS.s14)
+                    .background(RoundedRectangle(cornerRadius: DS.rL, style: .continuous).fill(Palette.card))
+                    HStack(spacing: DS.s6) {
                         demoChip("cup.and.saucer.fill", String(localized: "Кофе"))
                         demoChip("eurosign", "4,50")
                     }
@@ -792,7 +792,7 @@ struct OnboardingDemo: View {
                 }
             default:
                 Circle().fill(color.opacity(0.2)).frame(width: 128, height: 128)
-                Image(systemName: "lock.shield.fill").font(.system(size: 54, weight: .semibold)).foregroundStyle(color)
+                Image(systemName: "lock.shield.fill").font(.system(size: DS.fixed(54), weight: .semibold)).foregroundStyle(color)
                     .symbolEffect(.breathe, options: .repeat(.continuous))
             }
         }
@@ -816,7 +816,7 @@ struct OnboardingDemo: View {
 
     private func demoChip(_ symbol: String, _ text: String) -> some View {
         Label(text, systemImage: symbol).font(.caption.weight(.semibold)).foregroundStyle(Palette.ink)
-            .padding(.horizontal, 10).padding(.vertical, 6)
+            .padding(.horizontal, DS.s10).padding(.vertical, DS.s6)
             .background(Capsule().fill(color.opacity(0.25)))
     }
 }
@@ -839,8 +839,8 @@ struct AdaptiveRow<Content: View>: View {
 
     var body: some View {
         ViewThatFits(in: .horizontal) {
-            HStack(spacing: 10) { content() }
-            VStack(alignment: .leading, spacing: 8) { content() }
+            HStack(spacing: DS.s10) { content() }
+            VStack(alignment: .leading, spacing: DS.s8) { content() }
         }
     }
 }

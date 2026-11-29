@@ -40,11 +40,11 @@ struct SymbolGrid: View {
     ]
 
     var body: some View {
-        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 10), count: 6), spacing: 10) {
+        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: DS.s10), count: 6), spacing: DS.s10) {
             ForEach(Self.symbols, id: \.self) { s in
                 Button { symbol = s } label: {
                     Image(systemName: s)
-                        .font(.system(size: 17, weight: .semibold))
+                        .font(.system(.body, weight: .semibold))
                         .foregroundStyle(symbol == s ? .black : color)
                         .frame(width: 44, height: 44)
                         .background(Circle().fill(symbol == s ? color : color.opacity(0.14)))
@@ -52,7 +52,7 @@ struct SymbolGrid: View {
                 .buttonStyle(.plain)
             }
         }
-        .padding(.vertical, 6)
+        .padding(.vertical, DS.s6)
         .haptic(.selection, trigger: symbol)
     }
 }
@@ -61,7 +61,7 @@ struct SymbolGrid: View {
 struct SwatchRow: View {
     @Binding var hex: UInt32
     var body: some View {
-        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 10), count: 8), spacing: 10) {
+        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: DS.s10), count: 8), spacing: DS.s10) {
             ForEach(Palette.swatches, id: \.self) { c in
                 Button { hex = c } label: {
                     Circle().fill(Color(hex: c))
@@ -71,7 +71,7 @@ struct SwatchRow: View {
                 .buttonStyle(.plain)
             }
         }
-        .padding(.vertical, 8)
+        .padding(.vertical, DS.s8)
         .haptic(.selection, trigger: hex)
     }
 }
@@ -82,7 +82,7 @@ struct EditorHeader: View {
     var color: Color
     var title: String
     var body: some View {
-        VStack(spacing: 10) {
+        VStack(spacing: DS.s10) {
             CategoryIcon(symbol: symbol, color: color, size: 76)
             Text(title.isEmpty ? String(localized: "Без названия") : title)
                 .font(.system(.title3, design: .rounded).weight(.bold))
@@ -90,7 +90,7 @@ struct EditorHeader: View {
         }
         .frame(maxWidth: .infinity)
         .listRowBackground(Color.clear)
-        .padding(.vertical, 6)
+        .padding(.vertical, DS.s6)
     }
 }
 

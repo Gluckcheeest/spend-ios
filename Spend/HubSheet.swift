@@ -95,18 +95,18 @@ enum HubPage: String, Hashable, CaseIterable, Identifiable {
     var color: Color {
         switch self {
         case .transactions: return Palette.blue
-        case .analytics: return Color(hex: 0xFB923C)
-        case .budgets: return Color(hex: 0x4ADE80)
+        case .analytics: return Palette.orange
+        case .budgets: return Palette.lime
         case .recurring: return Color(hex: 0x818CF8)
         case .goals: return Palette.coral
-        case .trackers: return Color(hex: 0x4ADE80)
-        case .accounts: return Color(hex: 0x60A5FA)
-        case .categories: return Color(hex: 0x38BDF8)
+        case .trackers: return Palette.lime
+        case .accounts: return Palette.blue
+        case .categories: return Palette.sky
         case .history: return Palette.violet
         case .templates: return Color(hex: 0x8B5CF6)
         case .rules: return Palette.amber
-        case .autoImport: return Color(hex: 0x22D3EE)
-        case .siri: return Color(hex: 0xE879F9)
+        case .autoImport: return Palette.cyan
+        case .siri: return Palette.magenta
         case .settings: return Palette.muted
         case .currency: return Palette.accent
         case .wishlist: return Color(hex: 0xF472B6)
@@ -114,14 +114,14 @@ enum HubPage: String, Hashable, CaseIterable, Identifiable {
         case .general: return Palette.blue
         case .homeEditor: return Palette.accent
         case .shopping: return Color(hex: 0x22C55E)
-        case .trips: return Color(hex: 0x38BDF8)
+        case .trips: return Palette.sky
         case .debts: return Palette.amber
         case .merchants: return Palette.blue
-        case .bankImport: return Color(hex: 0x4ADE80)
+        case .bankImport: return Palette.lime
         case .yearRecap: return Color(hex: 0xF472B6)
         case .family: return Palette.violet
         case .entrySettings: return Palette.accent
-        case .warranties: return Color(hex: 0x38BDF8)
+        case .warranties: return Palette.sky
         case .work: return Palette.amber
         case .business: return Color(hex: 0xA3A3A3)
         case .assets: return Palette.income
@@ -219,12 +219,12 @@ struct HubSheet: View {
     var body: some View {
         NavigationStack(path: $path) {
             ScrollView {
-                VStack(spacing: 14) {
+                VStack(spacing: DS.s14) {
                     searchBar
                     if query.isEmpty { tiles } else { results }
                 }
-                .padding(.horizontal, 16)
-                .padding(.bottom, 24)
+                .padding(.horizontal, DS.s16)
+                .padding(.bottom, DS.s24)
             }
             .scrollDismissesKeyboard(.interactively)
             .backdrop()
@@ -249,8 +249,8 @@ struct HubSheet: View {
     // MARK: Поиск
 
     private var searchBar: some View {
-        HStack(spacing: 10) {
-            HStack(spacing: 8) {
+        HStack(spacing: DS.s10) {
+            HStack(spacing: DS.s8) {
                 Image(systemName: "magnifyingglass").foregroundStyle(Palette.muted)
                 TextField(String(localized: "Поиск: разделы, траты, суммы"), text: $query)
                     .focused($searching)
@@ -259,7 +259,7 @@ struct HubSheet: View {
                     Button { query = "" } label: { Image(systemName: "xmark.circle.fill").foregroundStyle(Palette.muted) }
                 }
             }
-            .padding(.horizontal, 16)
+            .padding(.horizontal, DS.s16)
             .frame(height: 52)
             .background(Capsule().fill(Palette.ink.opacity(0.08)))
             if !embedded { GlassButton(symbol: "xmark", size: 48) { dismiss() } }
@@ -271,35 +271,35 @@ struct HubSheet: View {
 
     private var tiles: some View {
         let d = store.data
-        return VStack(spacing: 12) {
+        return VStack(spacing: DS.s12) {
             pinnedAccounts(d)
-            HStack(spacing: 12) {
-                VStack(spacing: 12) {
-                    HStack(spacing: 12) {
-                        roundTile(String(localized: "Бюджеты"), "chart.pie.fill", Color(hex: 0x4ADE80)) { path.append(HubPage.budgets) }
+            HStack(spacing: DS.s12) {
+                VStack(spacing: DS.s12) {
+                    HStack(spacing: DS.s12) {
+                        roundTile(String(localized: "Бюджеты"), "chart.pie.fill", Palette.lime) { path.append(HubPage.budgets) }
                             .matchedTransitionSource(id: HubPage.budgets, in: zoom)
                         if embedded {
                             // Аналитика уже есть во вкладках — здесь её место занимает прогноз.
-                            roundTile(HubPage.forecast.title, HubPage.forecast.symbol, Color(hex: 0xFB923C)) { path.append(HubPage.forecast) }
+                            roundTile(HubPage.forecast.title, HubPage.forecast.symbol, Palette.orange) { path.append(HubPage.forecast) }
                                 .matchedTransitionSource(id: HubPage.forecast, in: zoom)
                         } else {
-                            roundTile(String(localized: "Аналитика"), "chart.bar.fill", Color(hex: 0xFB923C)) { path.append(HubPage.analytics) }
+                            roundTile(String(localized: "Аналитика"), "chart.bar.fill", Palette.orange) { path.append(HubPage.analytics) }
                                 .matchedTransitionSource(id: HubPage.analytics, in: zoom)
                         }
                     }
-                    HStack(spacing: 12) {
-                        roundTile(String(localized: "Скан чека"), "doc.viewfinder", Color(hex: 0x22D3EE)) { onRoute(.scan) }
+                    HStack(spacing: DS.s12) {
+                        roundTile(String(localized: "Скан чека"), "doc.viewfinder", Palette.cyan) { onRoute(.scan) }
                         roundTile(String(localized: "Фразой"), "text.bubble.fill", Palette.violet) { onRoute(.phrase) }
                     }
                 }
-                .padding(14)
-                .background(RoundedRectangle(cornerRadius: 28, style: .continuous).fill(Palette.card))
-                VStack(spacing: 12) {
+                .padding(DS.s14)
+                .background(RoundedRectangle(cornerRadius: DS.rCard, style: .continuous).fill(Palette.card))
+                VStack(spacing: DS.s12) {
                     wideTile(String(localized: "Цели"), subtitle: d.goals.isEmpty ? String(localized: "Начать") : String(localized: "\(d.goals.count) \(plural(d.goals.count, String(localized: "цель"), String(localized: "цели"), String(localized: "целей")))"), "target", Palette.coral) { path.append(HubPage.goals) }
-                    wideTile(String(localized: "Отказ"), subtitle: d.trackers.first.map { String(localized: "\($0.days()) дн. без") } ?? String(localized: "Начать"), "leaf.fill", Color(hex: 0x4ADE80)) { path.append(HubPage.trackers) }
+                    wideTile(String(localized: "Отказ"), subtitle: d.trackers.first.map { String(localized: "\($0.days()) дн. без") } ?? String(localized: "Начать"), "leaf.fill", Palette.lime) { path.append(HubPage.trackers) }
                 }
             }
-            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 12), count: 4), spacing: 12) {
+            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: DS.s12), count: 4), spacing: DS.s12) {
                 squareTile(.autoImport, title: "Apple Pay", symbol: "apple.logo", tint: Palette.ink)
                     .popoverTip(UserDefaults(suiteName: SharedStore.appGroup)?.object(forKey: "lastWalletImport") == nil ? ApplePayTip() : nil)
                 squareTile(.recurring, title: String(localized: "Платежи"))
@@ -329,26 +329,26 @@ struct HubSheet: View {
                 .buttonStyle(.plain)
             }
             Text("Spend \(Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "")")
-                .font(.caption).foregroundStyle(Palette.faint).padding(.top, 8)
+                .font(.caption).foregroundStyle(Palette.faint).padding(.top, DS.s8)
         }
     }
 
     private func pinnedAccounts(_ d: AppData) -> some View {
         ScrollView(.horizontal) {
-            HStack(spacing: 10) {
+            HStack(spacing: DS.s10) {
                 ForEach(d.visibleAccounts) { a in
                     Button { path.append(HubPage.accounts) } label: {
-                        HStack(spacing: 10) {
-                            Image(systemName: a.kind.symbol).font(.system(size: 14, weight: .semibold))
+                        HStack(spacing: DS.s10) {
+                            Image(systemName: a.kind.symbol).font(.system(.subheadline, weight: .semibold))
                                 .foregroundStyle(Color(hex: a.colorHex))
                                 .frame(width: 34, height: 34)
-                                .background(RoundedRectangle(cornerRadius: 10).fill(Color(hex: a.colorHex).opacity(0.18)))
+                                .background(RoundedRectangle(cornerRadius: DS.rM).fill(Color(hex: a.colorHex).opacity(0.18)))
                             VStack(alignment: .leading, spacing: 1) {
                                 Text(a.name).font(.footnote.weight(.semibold)).foregroundStyle(Palette.ink)
                                 Text(Money.format(d.balance(of: a), a.currency)).font(.caption).foregroundStyle(Palette.muted).moneyPrivacy(store.hide)
                             }
                         }
-                        .padding(.leading, 8).padding(.trailing, 16).padding(.vertical, 8)
+                        .padding(.leading, DS.s8).padding(.trailing, DS.s16).padding(.vertical, DS.s8)
                         .background(Capsule().fill(Palette.ink.opacity(0.06)))
                     }
                     .buttonStyle(PressStyle())
@@ -360,9 +360,9 @@ struct HubSheet: View {
 
     private func roundTile(_ title: String, _ symbol: String, _ tint: Color, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            VStack(spacing: 8) {
+            VStack(spacing: DS.s8) {
                 Image(systemName: symbol)
-                    .font(.system(size: 22, weight: .semibold))
+                    .font(.system(.title2, weight: .semibold))
                     .foregroundStyle(tint)
                     .frame(width: 58, height: 58)
                     .background(IconPlate(tint: tint))
@@ -375,38 +375,38 @@ struct HubSheet: View {
 
     private func wideTile(_ title: String, subtitle: String, _ symbol: String, _ tint: Color, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            HStack(spacing: 12) {
+            HStack(spacing: DS.s12) {
                 Image(systemName: symbol)
-                    .font(.system(size: 20, weight: .semibold))
+                    .font(.system(.title3, weight: .semibold))
                     .foregroundStyle(tint)
                     .frame(width: 46, height: 46)
                     .background(IconPlate(tint: tint))
-                VStack(alignment: .leading, spacing: 2) {
+                VStack(alignment: .leading, spacing: DS.s2) {
                     Text(title).font(.system(.headline, design: .rounded)).foregroundStyle(Palette.ink)
                     Text(subtitle).font(.caption).foregroundStyle(Palette.muted).lineLimit(1)
                 }
                 Spacer(minLength: 0)
             }
-            .padding(14)
+            .padding(DS.s14)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background(RoundedRectangle(cornerRadius: 28, style: .continuous).fill(Palette.card))
+            .background(RoundedRectangle(cornerRadius: DS.rCard, style: .continuous).fill(Palette.card))
         }
         .buttonStyle(PressStyle())
     }
 
     private func squareTile(_ page: HubPage, title: String? = nil, symbol: String? = nil, tint: Color? = nil) -> some View {
         Button { path.append(page) } label: {
-            VStack(spacing: 8) {
+            VStack(spacing: DS.s8) {
                 Image(systemName: symbol ?? page.symbol)
-                    .font(.system(size: 20, weight: .semibold))
+                    .font(.system(.title3, weight: .semibold))
                     .foregroundStyle(tint ?? page.color)
                     .frame(width: 48, height: 48)
                     .background(IconPlate(tint: (tint ?? page.color)))
                 Text(title ?? page.title).font(.caption2.weight(.semibold)).foregroundStyle(Palette.ink.opacity(0.8)).lineLimit(1).minimumScaleFactor(0.8)
             }
             .frame(maxWidth: .infinity)
-            .padding(.vertical, 12)
-            .background(RoundedRectangle(cornerRadius: 24, style: .continuous).fill(Palette.card))
+            .padding(.vertical, DS.s12)
+            .background(RoundedRectangle(cornerRadius: DS.r2XL, style: .continuous).fill(Palette.card))
         }
         .buttonStyle(PressStyle())
     }
@@ -451,14 +451,14 @@ struct HubSheet: View {
         let hiddenSet = Set(hiddenRaw.split(separator: ",").map(String.init))
         let pages = (keepPinned ? all : all.filter { !pinnedSet.contains($0.rawValue) }).filter { !hiddenSet.contains($0.rawValue) }
         if !pages.isEmpty {
-        VStack(alignment: .leading, spacing: 8) {
-            Text(title).font(.footnote.weight(.semibold)).foregroundStyle(Palette.muted).padding(.leading, 6).padding(.top, 8)
+        VStack(alignment: .leading, spacing: DS.s8) {
+            Text(title).font(.footnote.weight(.semibold)).foregroundStyle(Palette.muted).padding(.leading, DS.s6).padding(.top, DS.s8)
             VStack(spacing: 0) {
                 ForEach(pages.indices, id: \.self) { i in
                     let p = pages[i]
                     Button { path.append(p) } label: {
-                        HStack(spacing: 14) {
-                            Image(systemName: p.symbol).font(.system(size: 15, weight: .semibold)).foregroundStyle(p.color)
+                        HStack(spacing: DS.s14) {
+                            Image(systemName: p.symbol).font(.system(.subheadline, weight: .semibold)).foregroundStyle(p.color)
                                 .frame(width: 34, height: 34).background(IconPlate(tint: p.color))
                             Text(p.title).font(.system(.body, design: .rounded)).foregroundStyle(Palette.ink)
                             Spacer()
@@ -467,7 +467,7 @@ struct HubSheet: View {
                             }
                             Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(Palette.faint)
                         }
-                        .padding(.horizontal, 14).padding(.vertical, 10)
+                        .padding(.horizontal, DS.s14).padding(.vertical, DS.s10)
                         .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
@@ -495,7 +495,7 @@ struct HubSheet: View {
                     if i < pages.count - 1 { Divider().padding(.leading, 62).opacity(0.4) }
                 }
             }
-            .background(RoundedRectangle(cornerRadius: 24, style: .continuous).fill(Palette.card))
+            .background(RoundedRectangle(cornerRadius: DS.r2XL, style: .continuous).fill(Palette.card))
         }
         }
     }
@@ -512,20 +512,20 @@ struct HubSheet: View {
                 || t.tags.contains { $0.contains(q) } || (d.category(t.categoryID)?.name.lowercased().contains(q) ?? false)
                 || (amount != nil && abs(t.amount - (amount ?? 0)) < 0.005)
         }.sorted { $0.date > $1.date }.prefix(50)
-        return VStack(alignment: .leading, spacing: 12) {
+        return VStack(alignment: .leading, spacing: DS.s12) {
             if !pages.isEmpty {
                 Text(String(localized: "Разделы")).font(.footnote.weight(.semibold)).foregroundStyle(Palette.muted)
                 ForEach(pages) { p in
                     Button { path.append(p) } label: {
                         Label(p.title, systemImage: p.symbol).foregroundStyle(Palette.ink)
                             .frame(maxWidth: .infinity, alignment: .leading)
-                            .padding(14).background(RoundedRectangle(cornerRadius: 18).fill(Palette.ink.opacity(0.06)))
+                            .padding(DS.s14).background(RoundedRectangle(cornerRadius: DS.rXL).fill(Palette.ink.opacity(0.06)))
                     }
                 }
             }
             if !found.isEmpty {
-                Text(String(localized: "Операции · \(found.count)")).font(.footnote.weight(.semibold)).foregroundStyle(Palette.muted).padding(.top, 6)
-                VStack(spacing: 12) {
+                Text(String(localized: "Операции · \(found.count)")).font(.footnote.weight(.semibold)).foregroundStyle(Palette.muted).padding(.top, DS.s6)
+                VStack(spacing: DS.s12) {
                     ForEach(Array(found)) { t in
                         NavigationLink(value: t.id) { TxnRow(txn: t, showDate: true) }.buttonStyle(.plain).txnMenu(t)
                     }

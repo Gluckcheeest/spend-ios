@@ -69,8 +69,8 @@ struct PhraseEntryView: View {
         let items = items(d)
         let usedAI = smart != nil && smartFor == text
         NavigationStack {
-            VStack(alignment: .leading, spacing: 16) {
-                HStack(alignment: .center, spacing: 12) {
+            VStack(alignment: .leading, spacing: DS.s16) {
+                HStack(alignment: .center, spacing: DS.s12) {
                     TextField("", text: $text, axis: .vertical)
                         .font(.system(.title3, design: .rounded))
                         .overlay(alignment: .leading) {
@@ -95,7 +95,7 @@ struct PhraseEntryView: View {
                         voice.toggle()
                     } label: {
                         Image(systemName: voice.isRecording ? "stop.fill" : "mic.fill")
-                            .font(.system(size: 18, weight: .bold))
+                            .font(.system(.body, weight: .bold))
                             .foregroundStyle(voice.isRecording ? .white : Palette.onControl)
                             .frame(width: 46, height: 46)
                             .background(Circle().fill(voice.isRecording ? Palette.coral : Palette.control))
@@ -105,15 +105,15 @@ struct PhraseEntryView: View {
                     .buttonStyle(PressStyle())
                     .accessibilityLabel(voice.isRecording ? String(localized: "Остановить запись") : String(localized: "Сказать голосом"))
                 }
-                .padding(.leading, 18).padding(.trailing, 8).padding(.vertical, 8)
-                .background(RoundedRectangle(cornerRadius: 26, style: .continuous).fill(Palette.card))
+                .padding(.leading, DS.s20).padding(.trailing, DS.s8).padding(.vertical, DS.s8)
+                .background(RoundedRectangle(cornerRadius: DS.rCard, style: .continuous).fill(Palette.card))
 
                 if let e = voice.error {
                     Label(e, systemImage: "mic.slash.fill").font(.caption).foregroundStyle(Palette.amber)
                 }
 
                 if items.isEmpty && thinking {
-                    VStack(spacing: 12) {
+                    VStack(spacing: DS.s12) {
                         ForEach(0..<2, id: \.self) { _ in SkeletonRow() }
                     }
                     .card(padding: 14, radius: 22)
@@ -122,7 +122,7 @@ struct PhraseEntryView: View {
                     Text(String(localized: "Напишите или нажмите 🎙 и скажите как другу. Несколько трат — через «и» или запятую. Голос распознаётся на iPhone."))
                         .font(.subheadline).foregroundStyle(Palette.muted)
                     ScrollView(.horizontal) {
-                        HStack(spacing: 8) {
+                        HStack(spacing: DS.s8) {
                             ForEach(examples, id: \.self) { e in
                                 Button { text = e } label: { Chip(title: e) }
                             }
@@ -134,13 +134,13 @@ struct PhraseEntryView: View {
                             .font(.caption).foregroundStyle(Palette.violet)
                     }
                 } else {
-                    VStack(spacing: 10) {
+                    VStack(spacing: DS.s10) {
                         ForEach(Array(items.enumerated()), id: \.offset) { idx, item in
                             let c = d.category(item.categoryID)
                             let cur = item.currency ?? d.defaultAccount?.currency ?? d.base
-                            HStack(spacing: 12) {
+                            HStack(spacing: DS.s12) {
                                 CategoryIcon(symbol: c?.symbol ?? "questionmark", color: Color(hex: c?.colorHex ?? 0x6B7280), size: 40)
-                                VStack(alignment: .leading, spacing: 2) {
+                                VStack(alignment: .leading, spacing: DS.s2) {
                                     Text(item.text.isEmpty ? String(localized: "Трата") : item.text.capitalizedFirst)
                                     Text(c?.name ?? String(localized: "Без категории")).font(.caption).foregroundStyle(Palette.muted)
                                 }
@@ -173,7 +173,7 @@ struct PhraseEntryView: View {
                             .frame(maxWidth: .infinity, alignment: .leading)
                         }
                         if thinking || usedAI {
-                            HStack(spacing: 6) {
+                            HStack(spacing: DS.s6) {
                                 if thinking { ProgressView().controlSize(.mini) } else { Image(systemName: "sparkles") }
                                 Text(thinking ? String(localized: "Уточняю…") : String(localized: "Разобрано Apple Intelligence на iPhone"))
                             }
@@ -188,7 +188,7 @@ struct PhraseEntryView: View {
                     .disabled(items.isEmpty)
                     .opacity(items.isEmpty ? 0.4 : 1)
             }
-            .padding(20)
+            .padding(DS.s20)
             .animation(.snappy, value: items)
             .background(Palette.bg)
             .navigationTitle(String(localized: "Запись фразой"))
