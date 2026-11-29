@@ -379,6 +379,7 @@ struct LimitEditor: View {
         let d = store.data
         NavigationStack {
             SpendForm {
+                EditorHeader(symbol: store.data.category(categoryID)?.symbol ?? "gauge.with.dots.needle.33percent", color: store.data.category(categoryID).map { Color(hex: $0.colorHex) } ?? Palette.accent, title: store.data.category(categoryID)?.name ?? "", amount: amount, currency: store.data.base)
                 Section {
                     Button { picking = true } label: {
                         HStack {

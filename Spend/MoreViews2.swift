@@ -437,6 +437,7 @@ struct TripEditor: View {
         let d = store.data
         NavigationStack {
             SpendForm {
+                EditorHeader(symbol: "airplane", color: Palette.sky, title: name, amount: budget, currency: currency)
                 Section {
                     ScrollView(.horizontal) {
                         HStack(spacing: DS.s8) {
@@ -664,6 +665,7 @@ struct DebtEditor: View {
         let d = store.data
         NavigationStack {
             SpendForm {
+                EditorHeader(symbol: iOwe ? "arrow.up.right" : "arrow.down.left", color: iOwe ? Palette.coral : Palette.income, title: person, amount: amount, currency: currency)
                 Section {
                     Picker("", selection: $iOwe) {
                         Text(String(localized: "Мне должны")).tag(false)

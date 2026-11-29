@@ -13,9 +13,14 @@ extension Binding where Value == Double {
 struct SpendForm<Content: View>: View {
     @ViewBuilder var content: Content
     var body: some View {
-        Form { content }
-            .scrollContentBackground(.hidden)
-            .background(Palette.bg)
+        Form {
+            content
+                .listRowBackground(Palette.card)
+                .listRowSeparatorTint(Palette.ink.opacity(0.08))
+        }
+        .scrollContentBackground(.hidden)
+        .listSectionSpacing(DS.s16)
+        .background(Palette.bg)
     }
 }
 
@@ -77,20 +82,93 @@ struct SwatchRow: View {
 }
 
 /// Шапка формы с большой иконкой.
+/// «Герой» формы: живое превью того, что создаётся. Значок, цвет, название и сумма меняются на глазах,
+/// а свет за плиткой берёт цвет объекта.
 struct EditorHeader: View {
     var symbol: String
     var color: Color
     var title: String
+    var amount: Double? = nil
+    var currency: String = ""
+    /// Счёт показывается картой, остальное — плиткой.
+    var card = false
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+
     var body: some View {
-        VStack(spacing: DS.s10) {
-            CategoryIcon(symbol: symbol, color: color, size: 76)
-            Text(title.isEmpty ? String(localized: "Без названия") : title)
-                .font(.system(.title3, design: .rounded).weight(.bold))
-                .foregroundStyle(title.isEmpty ? Palette.muted : Palette.ink)
+        VStack(spacing: DS.s12) {
+            ZStack {
+                if !reduceTransparency {
+                    Ellipse()
+                        .fill(RadialGradient(colors: [color.opacity(0.42), color.opacity(0.1), .clear], center: .center, startRadius: 4, endRadius: 120))
+                        .frame(width: 260, height: 180)
+                        .blur(radius: DS.s8)
+                }
+                if card { cardPreview } else { plate }
+            }
+            .frame(height: card ? 150 : 132)
+            .animation(DS.Motion.move, value: color)
+            if !card {
+                Text(title.isEmpty ? String(localized: "Без названия") : title)
+                    .font(.system(.title2, design: .rounded, weight: .bold))
+                    .foregroundStyle(title.isEmpty ? Palette.muted : Palette.ink)
+                    .lineLimit(2).multilineTextAlignment(.center)
+                if let amount, amount > 0 { amountText(amount).foregroundStyle(Palette.muted) }
+            }
         }
         .frame(maxWidth: .infinity)
         .listRowBackground(Color.clear)
-        .padding(.vertical, DS.s6)
+        .listRowInsets(EdgeInsets())
+        .padding(.bottom, DS.s4)
+        .accessibilityElement(children: .combine)
+    }
+
+    private func amountText(_ amount: Double) -> some View {
+        Text(Money.format(amount, currency))
+            .font(.system(.headline, design: .rounded)).monospacedDigit()
+            .contentTransition(.numericText(value: amount))
+            .animation(DS.Motion.snappy, value: amount)
+    }
+
+    private var plate: some View {
+        ZStack {
+            Squircle()
+                .fill(LinearGradient(colors: [color.mix(with: .white, by: 0.2), color.mix(with: .black, by: 0.14)], startPoint: .top, endPoint: .bottom))
+                .overlay(Squircle().stroke(Color.white.opacity(0.28), lineWidth: 1))
+                .shadow(color: color.opacity(0.5), radius: DS.s16, y: DS.s8)
+            Image(systemName: symbol)
+                .font(.system(size: DS.fixed(40), weight: .semibold))
+                .foregroundStyle(.white)
+                .contentTransition(.symbolEffect(.replace))
+                .symbolEffect(.bounce, value: symbol)
+        }
+        .frame(width: 92, height: 92)
+    }
+
+    private var cardPreview: some View {
+        VStack(alignment: .leading, spacing: DS.s4) {
+            Image(systemName: symbol).font(.title3.weight(.semibold))
+                .contentTransition(.symbolEffect(.replace))
+            Spacer(minLength: 0)
+            Text(title.isEmpty ? String(localized: "Без названия") : title)
+                .font(.subheadline.weight(.semibold)).opacity(0.85).lineLimit(1)
+            amountText(amount ?? 0).font(.system(.title3, design: .rounded, weight: .bold))
+        }
+        .foregroundStyle(.white)
+        .padding(DS.s16)
+        .frame(width: 220, height: 132, alignment: .leading)
+        .background(RoundedRectangle(cornerRadius: DS.r2XL, style: .continuous)
+            .fill(LinearGradient(colors: [color.mix(with: .white, by: 0.22), color.mix(with: .black, by: 0.2)], startPoint: .topLeading, endPoint: .bottomTrailing))
+            .overlay(RoundedRectangle(cornerRadius: DS.r2XL, style: .continuous).strokeBorder(Color.white.opacity(0.25)))
+            .shadow(color: color.opacity(0.5), radius: DS.s20, y: DS.s10))
+        .rotation3DEffect(.degrees(6), axis: (x: 1, y: -0.4, z: 0))
+    }
+}
+
+extension String {
+    /// Примеры в каталоге строк начинаются с эмодзи; в интерфейсе вместо них значки.
+    var noEmoji: String {
+        String(String.UnicodeScalarView(unicodeScalars.filter { !($0.properties.isEmojiPresentation || $0.value == 0xFE0F || $0.value == 0x200D || (0x2600...0x27BF).contains($0.value)) }))
+            .trimmingCharacters(in: .whitespaces)
     }
 }
 
@@ -209,7 +287,7 @@ struct AccountEditor: View {
         let d = store.data
         NavigationStack {
             SpendForm {
-                EditorHeader(symbol: account.kind.symbol, color: Color(hex: account.colorHex), title: account.name)
+                EditorHeader(symbol: account.kind.symbol, color: Color(hex: account.colorHex), title: account.name, amount: isNew ? account.initialBalance : balanceNow ?? 0, currency: account.currency, card: true)
                 Section {
                     TextField(String(localized: "Название"), text: $account.name)
                     Picker(String(localized: "Тип"), selection: $account.kind) {

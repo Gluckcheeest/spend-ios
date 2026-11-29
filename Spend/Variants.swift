@@ -2,12 +2,14 @@ import SwiftUI
 
 /// Варианты экранов на выбор (этап 2). После выбора лишние удаляются.
 enum Variant {
+    /// Выбранные варианты; «A» — прежний вид, оставлен для сравнения по ключу запуска.
+    static let defaults = ["home": "C", "entry": "B", "list": "B", "stats": "B", "empty": "B"]
     static func of(_ key: String) -> String {
         if let v = DebugFlags.value("-v"),
            let part = v.split(separator: ",").first(where: { $0.hasPrefix(key + "=") }) {
             return String(part.dropFirst(key.count + 1))
         }
-        return UserDefaults.standard.string(forKey: "variant." + key) ?? "A"
+        return UserDefaults.standard.string(forKey: "variant." + key) ?? defaults[key] ?? "A"
     }
 }
 

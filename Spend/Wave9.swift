@@ -276,6 +276,7 @@ struct CustomBudgetEditor: View {
         let isNew = !d.settings.customBudgets.contains { $0.id == budget.id }
         NavigationStack {
             SpendForm {
+                EditorHeader(symbol: "chart.pie.fill", color: Palette.accent, title: budget.name, amount: amount, currency: store.data.base)
                 Section {
                     TextField(String(localized: "Название, например Ребёнок"), text: $budget.name)
                     AmountField(placeholder: String(localized: "Сумма на период"), value: $amount, currency: d.base)

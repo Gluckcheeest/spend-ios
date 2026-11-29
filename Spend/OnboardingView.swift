@@ -20,13 +20,13 @@ struct OnboardingView: View {
     private let slides: [Slide] = [
         Slide(symbol: "bolt.fill", title: String(localized: "Записывай\nза секунду"),
               text: String(localized: "Калькулятор, голос, скан чека или Apple Pay — трата появится сама."),
-              color: 0xFFB27A, chips: [String(localized: "☕️ Кофе 4,50"), String(localized: "🚕 Такси 25"), String(localized: "🛒 Продукты 82")]),
+              color: 0xFFB27A, chips: [String(localized: "☕️ Кофе 4,50"), String(localized: "🚕 Такси 25"), String(localized: "🛒 Продукты 82")].map(\.noEmoji)),
         Slide(symbol: "chart.pie.fill", title: String(localized: "Видно, сколько\nможно тратить"),
               text: String(localized: "Бюджет на месяц, остаток на день, прогноз и понятная аналитика."),
-              color: 0x60A5FA, chips: [String(localized: "Осталось 12 € в день"), String(localized: "−18% к обычному"), String(localized: "Тихих дней: 9")]),
+              color: 0x60A5FA, chips: [String(localized: "Осталось 12 € в день"), String(localized: "−18% к обычному"), String(localized: "Тихих дней: 9")].map(\.noEmoji)),
         Slide(symbol: "lock.shield.fill", title: String(localized: "Всё остаётся\nна iPhone"),
               text: String(localized: "Без регистрации и банковских паролей. Данные — только у вас и в вашем iCloud."),
-              color: 0xA78BFA, chips: ["Face ID", String(localized: "Без аккаунта"), String(localized: "Экспорт в CSV")]),
+              color: 0xA78BFA, chips: ["Face ID", String(localized: "Без аккаунта"), String(localized: "Экспорт в CSV")].map(\.noEmoji)),
     ]
 
     var body: some View {

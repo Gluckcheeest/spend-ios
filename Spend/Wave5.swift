@@ -65,6 +65,7 @@ struct WarrantyEditor: View {
     var body: some View {
         NavigationStack {
             SpendForm {
+                EditorHeader(symbol: "checkmark.shield.fill", color: Palette.blue, title: w.name)
                 Section {
                     TextField(String(localized: "Что купили"), text: $w.name)
                     TextField(String(localized: "Магазин"), text: $w.store)
@@ -207,6 +208,7 @@ struct ShiftEditor: View {
     var body: some View {
         NavigationStack {
             SpendForm {
+                EditorHeader(symbol: "briefcase.fill", color: Palette.amber, title: Money.format(s.hours * (rate ?? 0), s.currency))
                 Section {
                     DatePicker(String(localized: "Дата"), selection: $s.date, displayedComponents: .date)
                     Stepper(value: $s.hours, in: 0.5...24, step: 0.5) {
@@ -532,6 +534,7 @@ struct AssetEditor: View {
     var body: some View {
         NavigationStack {
             SpendForm {
+                EditorHeader(symbol: "chart.line.uptrend.xyaxis", color: Palette.violet, title: a.name, amount: value, currency: a.currency)
                 Section {
                     TextField(String(localized: "Название"), text: $a.name)
                     Picker(String(localized: "Тип"), selection: $a.kind) { ForEach(AssetKind.allCases) { Label($0.title, systemImage: $0.symbol).tag($0) } }

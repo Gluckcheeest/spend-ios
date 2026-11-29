@@ -535,7 +535,7 @@ struct EntrySheet: View {
             }
             .foregroundStyle(color)
             .frame(maxWidth: .infinity)
-            .frame(height: 64)
+            .frame(height: 56)
             .background(RoundedRectangle(cornerRadius: store.settings.squareKeys ? 10 : 20, style: .continuous).fill(Palette.ink.opacity(0.08)))
         }
         .buttonStyle(KeyStyle())
@@ -552,7 +552,7 @@ struct EntrySheet: View {
                     Text(to?.name ?? String(localized: "Куда")).font(.caption2.weight(.semibold)).lineLimit(1)
                 }
                 .foregroundStyle(to.map { Color(hex: $0.colorHex) } ?? Palette.blue)
-                .frame(maxWidth: .infinity).frame(height: 64)
+                .frame(maxWidth: .infinity).frame(height: 56)
                 .background(RoundedRectangle(cornerRadius: DS.rXL, style: .continuous).fill(Palette.ink.opacity(0.08)))
             }
             .buttonStyle(KeyStyle())
@@ -564,7 +564,7 @@ struct EntrySheet: View {
                 }
                 .foregroundStyle(Color(hex: c.colorHex))
                 .padding(.horizontal, DS.s4)
-                .frame(maxWidth: .infinity).frame(height: 64)
+                .frame(maxWidth: .infinity).frame(height: 56)
                 .background(RoundedRectangle(cornerRadius: DS.rXL, style: .continuous).fill(Color(hex: c.colorHex).opacity(0.16)))
             }
             .buttonStyle(KeyStyle())
@@ -575,7 +575,7 @@ struct EntrySheet: View {
                     Text(String(localized: "Категория")).font(.caption2.weight(.semibold))
                 }
                 .foregroundStyle(Palette.control)
-                .frame(maxWidth: .infinity).frame(height: 64)
+                .frame(maxWidth: .infinity).frame(height: 56)
                 .background(RoundedRectangle(cornerRadius: DS.rXL, style: .continuous).strokeBorder(style: StrokeStyle(lineWidth: 1.5, dash: [5])).foregroundStyle(Palette.faint))
             }
             .buttonStyle(KeyStyle())

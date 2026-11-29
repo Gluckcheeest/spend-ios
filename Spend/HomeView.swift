@@ -27,7 +27,7 @@ struct HomeView: View {
                 Group {
                     switch Variant.of("home") {
                     case "B": HomeHeroEditorial()
-                    case "C": HomeHeroCompact()
+                    case "C" where d.settings.heroStyle == .ring: HomeHeroCompact()
                     default: hero(d)
                     }
                 }
@@ -874,10 +874,10 @@ private struct Example: Identifiable {
     var id: String { category }
 
     static let all = [
-        Example(title: String(localized: "☕️ Кофе"), category: "cafe.coffee", amount: 4.5),
-        Example(title: String(localized: "🛒 Продукты"), category: "food", amount: 35),
-        Example(title: String(localized: "🚕 Такси"), category: "transport.taxi", amount: 12),
-        Example(title: String(localized: "🍕 Обед"), category: "cafe", amount: 15),
+        Example(title: String(localized: "☕️ Кофе").noEmoji, category: "cafe.coffee", amount: 4.5),
+        Example(title: String(localized: "🛒 Продукты").noEmoji, category: "food", amount: 35),
+        Example(title: String(localized: "🚕 Такси").noEmoji, category: "transport.taxi", amount: 12),
+        Example(title: String(localized: "🍕 Обед").noEmoji, category: "cafe", amount: 15),
     ]
 }
 

@@ -306,7 +306,7 @@ struct GoalEditor: View {
     var body: some View {
         NavigationStack {
             SpendForm {
-                EditorHeader(symbol: goal.symbol, color: Color(hex: goal.colorHex), title: goal.name)
+                EditorHeader(symbol: goal.symbol, color: Color(hex: goal.colorHex), title: goal.name, amount: goal.target, currency: goal.currency)
                 Section {
                     TextField(String(localized: "Название"), text: $goal.name)
                     AmountField(placeholder: String(localized: "Сколько нужно"), value: $goal.target.optional, currency: goal.currency)

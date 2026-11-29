@@ -549,6 +549,7 @@ struct WishEditor: View {
         let collections = d.wishes.compactMap(\.collection).filter { !$0.isEmpty }.uniqued()
         NavigationStack {
             SpendForm {
+                EditorHeader(symbol: "gift.fill", color: Palette.magenta, title: name, amount: price, currency: currency.isEmpty ? store.data.base : currency)
                 Section {
                     PhotosPicker(selection: $pick, matching: .images) {
                         ZStack {
