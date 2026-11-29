@@ -97,7 +97,7 @@ struct PhraseEntryView: View {
                         Image(systemName: voice.isRecording ? "stop.fill" : "mic.fill")
                             .font(.system(.body, weight: .bold))
                             .foregroundStyle(voice.isRecording ? .white : Palette.onControl)
-                            .frame(width: 46, height: 46)
+                            .frame(width: DS.iconL, height: DS.iconL)
                             .background(Circle().fill(voice.isRecording ? Palette.coral : Palette.control))
                             .scaleEffect(1 + voice.level * 0.25)
                             .animation(.easeOut(duration: 0.1), value: voice.level)
@@ -139,7 +139,7 @@ struct PhraseEntryView: View {
                             let c = d.category(item.categoryID)
                             let cur = item.currency ?? d.defaultAccount?.currency ?? d.base
                             HStack(spacing: DS.s12) {
-                                CategoryIcon(symbol: c?.symbol ?? "questionmark", color: Color(hex: c?.colorHex ?? 0x6B7280), size: 40)
+                                CategoryIcon(symbol: c?.symbol ?? "questionmark", color: Color(hex: c?.colorHex ?? 0x6B7280), size: DS.iconML)
                                 VStack(alignment: .leading, spacing: DS.s2) {
                                     Text(item.text.isEmpty ? String(localized: "Трата") : item.text.capitalizedFirst)
                                     Text(c?.name ?? String(localized: "Без категории")).font(.caption).foregroundStyle(Palette.muted)
@@ -153,7 +153,7 @@ struct PhraseEntryView: View {
                                         Image(systemName: personal.contains(idx) ? "person.fill" : "person.2.fill")
                                             .font(.footnote.weight(.bold))
                                             .foregroundStyle(personal.contains(idx) ? Palette.muted : Palette.violet)
-                                            .frame(width: 32, height: 32).background(Circle().fill(Palette.ink.opacity(0.06)))
+                                            .frame(width: DS.iconS, height: DS.iconS).background(Circle().fill(Palette.ink.opacity(0.06)))
                                     }
                                     .buttonStyle(.plain)
                                     .accessibilityLabel(personal.contains(idx) ? String(localized: "Личная") : String(localized: "Общая с семьёй"))
@@ -273,7 +273,7 @@ private struct PhraseItemEditor: View {
                     AmountField(placeholder: "0", value: $amount, currency: item.currency ?? d.base)
                     Button { picking = true } label: {
                         HStack {
-                            CategoryIcon(symbol: c?.symbol ?? "questionmark", color: Color(hex: c?.colorHex ?? 0x6B7280), size: 30)
+                            CategoryIcon(symbol: c?.symbol ?? "questionmark", color: Color(hex: c?.colorHex ?? 0x6B7280), size: DS.iconS)
                             Text(c?.name ?? String(localized: "Без категории")).foregroundStyle(Palette.ink)
                             Spacer()
                             Image(systemName: "chevron.right").foregroundStyle(Palette.faint)

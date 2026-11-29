@@ -87,7 +87,7 @@ struct TrackersView: View {
         let progress = next.map { Double(days - prev) / Double($0 - prev) } ?? 1
         return VStack(alignment: .leading, spacing: DS.s14) {
             HStack(spacing: DS.s12) {
-                CategoryIcon(symbol: t.symbol, color: tint, size: 44)
+                CategoryIcon(symbol: t.symbol, color: tint, size: DS.iconL)
                 VStack(alignment: .leading, spacing: DS.s2) {
                     Text(t.name).font(.system(.headline, design: .rounded)).foregroundStyle(Palette.ink)
                     Text(t.pausedAt != nil ? String(localized: "На паузе") : String(localized: "с \(DayFormat.dayMonth(t.startDate))")).font(.caption).foregroundStyle(Palette.muted)
@@ -186,7 +186,7 @@ struct TrackerDetailView: View {
         return ScrollView {
             VStack(spacing: DS.s20) {
                 VStack(spacing: DS.s6) {
-                    CategoryIcon(symbol: t.symbol, color: tint, size: 64)
+                    CategoryIcon(symbol: t.symbol, color: tint, size: DS.iconXXL)
                     Text(String(localized: "Без «\(t.name.lowercased())»")).font(.headline).foregroundStyle(Palette.muted)
                     Text("\(days)").font(.system(size: DS.fixed(96), weight: .heavy, design: .rounded)).foregroundStyle(tint)
                         .contentTransition(.numericText())
@@ -227,18 +227,18 @@ struct TrackerDetailView: View {
                 VStack(spacing: DS.s10) {
                     ShareLink(item: image, preview: SharePreview(String(localized: "\(days) \(plural(days, String(localized: "день"), String(localized: "дня"), String(localized: "дней"))) без «\(t.name)»"), image: image)) {
                         Label(String(localized: "Поделиться успехом"), systemImage: "square.and.arrow.up")
-                            .font(.headline).frame(maxWidth: .infinity).frame(height: 54)
+                            .font(.headline).frame(maxWidth: .infinity).frame(height: DS.controlL)
                             .background(Capsule().fill(tint)).foregroundStyle(.black)
                     }
                     HStack(spacing: DS.s10) {
                         Button { togglePause(t) } label: {
                             Label(t.pausedAt == nil ? String(localized: "Пауза") : String(localized: "Продолжить"), systemImage: t.pausedAt == nil ? "pause.fill" : "play.fill")
-                                .frame(maxWidth: .infinity).frame(height: 50)
+                                .frame(maxWidth: .infinity).frame(height: DS.controlM)
                                 .background(Capsule().fill(Palette.ink.opacity(0.08)))
                         }
                         Button { confirmReset = true } label: {
                             Label(String(localized: "Сорвался"), systemImage: "arrow.counterclockwise")
-                                .frame(maxWidth: .infinity).frame(height: 50)
+                                .frame(maxWidth: .infinity).frame(height: DS.controlM)
                                 .background(Capsule().fill(Palette.coral.opacity(0.15)))
                                 .foregroundStyle(Palette.coral)
                         }
@@ -382,7 +382,7 @@ struct CelebrationView: View {
                 Spacer()
                 ShareLink(item: shareText) {
                     Label(String(localized: "Поделиться"), systemImage: "square.and.arrow.up")
-                        .font(.headline).frame(maxWidth: .infinity).frame(height: 56)
+                        .font(.headline).frame(maxWidth: .infinity).frame(height: DS.controlL)
                         .background(Capsule().fill(Palette.ink.opacity(0.1))).foregroundStyle(Palette.ink)
                 }
                 PrimaryButton(title: String(localized: "Спасибо!")) { dismiss() }

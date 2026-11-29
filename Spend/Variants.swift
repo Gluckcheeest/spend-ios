@@ -1,47 +1,8 @@
 import SwiftUI
 
-/// Варианты экранов на выбор (этап 2). После выбора лишние удаляются.
-enum Variant {
-    /// Выбранные варианты; «A» — прежний вид, оставлен для сравнения по ключу запуска.
-    static let defaults = ["home": "C", "entry": "B", "list": "B", "stats": "B", "empty": "B"]
-    static func of(_ key: String) -> String {
-        if let v = DebugFlags.value("-v"),
-           let part = v.split(separator: ",").first(where: { $0.hasPrefix(key + "=") }) {
-            return String(part.dropFirst(key.count + 1))
-        }
-        return UserDefaults.standard.string(forKey: "variant." + key) ?? defaults[key] ?? "A"
-    }
-}
+/// Выбранные на этапе 2 варианты экранов: компактная главная, категории плитками, свайп удаления, контур пустых экранов.
 
 // MARK: - Главная
-
-/// «Горизонт»: бюджет — одна линия во всю ширину с отметкой «где должны быть сегодня».
-struct HorizonBar: View {
-    var progress: Double
-    var expected: Double
-    var tint: Color
-
-    var body: some View {
-        GeometryReader { g in
-            let w = g.size.width
-            ZStack(alignment: .leading) {
-                Capsule().fill(Palette.ink.opacity(0.08))
-                Capsule()
-                    .fill(LinearGradient(colors: [Palette.accent3, tint], startPoint: .leading, endPoint: .trailing))
-                    .frame(width: max(DS.s10, w * min(1, max(0, progress))))
-                    .shadow(color: tint.opacity(0.5), radius: DS.s8)
-                    .growIn()
-                Capsule().fill(Palette.ink)
-                    .frame(width: 3, height: 22)
-                    .offset(x: w * min(1, max(0, expected)) - 1.5)
-            }
-            .frame(height: DS.s10)
-            .frame(maxHeight: .infinity)
-        }
-        .frame(height: 22)
-        .accessibilityHidden(true)
-    }
-}
 
 private struct HeroNumbers {
     var spent: Double, budget: Double?, left: Double, over: Bool, expected: Double, base: String
@@ -61,34 +22,7 @@ private struct HeroNumbers {
     }
 }
 
-/// Вариант B — «Редакционный»: крупная цифра слева, заголовок с засечками, бюджет линией-горизонтом.
-struct HomeHeroEditorial: View {
-    @Environment(SpendStore.self) private var store
-
-    var body: some View {
-        let n = HeroNumbers(store.data)
-        VStack(alignment: .leading, spacing: DS.s12) {
-            Text(n.title).font(.system(.title2, design: .serif)).foregroundStyle(Palette.muted)
-            BigAmount(value: n.budget == nil ? n.spent : abs(n.left), currency: n.base, size: 68, color: n.over ? Palette.coral : Palette.ink)
-                .moneyPrivacy(store.hide)
-            if let b = n.budget {
-                HorizonBar(progress: n.spent / b, expected: n.expected, tint: n.over ? Palette.coral : Palette.accent)
-                    .padding(.top, DS.s8)
-                HStack {
-                    Text(String(localized: "Потрачено \(Money.format(n.spent, n.base))"))
-                    Spacer()
-                    Text(String(localized: "из \(Money.short(b, n.base))"))
-                }
-                .font(.footnote).foregroundStyle(Palette.muted)
-                .moneyPrivacy(store.hide)
-            }
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.top, DS.s32).padding(.bottom, DS.s16)
-    }
-}
-
-/// Вариант C — «Плотный»: маленькое кольцо рядом с цифрой, список трат сразу под ним.
+/// Главная: маленькое кольцо рядом с цифрой, список трат сразу под ним.
 struct HomeHeroCompact: View {
     @Environment(SpendStore.self) private var store
 
@@ -135,7 +69,7 @@ struct CategoryPlates: View {
                         onPick()
                     } label: {
                         VStack(spacing: DS.s6) {
-                            CategoryIcon(symbol: c.symbol, color: Color(hex: c.colorHex), size: 48)
+                            CategoryIcon(symbol: c.symbol, color: Color(hex: c.colorHex), size: DS.iconL)
                                 .symbolEffect(.bounce, value: on)
                                 .overlay(Squircle().stroke(on ? Palette.ink : .clear, lineWidth: 2).padding(-3))
                                 .shadow(color: Color(hex: c.colorHex).opacity(on ? 0.45 : 0), radius: DS.s10)
@@ -169,7 +103,7 @@ struct SwipeDelete: ViewModifier {
             .background(alignment: .trailing) {
                 Image(systemName: "trash.fill")
                     .font(.subheadline.weight(.bold)).foregroundStyle(.white)
-                    .frame(width: 40, height: 40)
+                    .frame(width: DS.iconML, height: DS.iconML)
                     .background(Circle().fill(Palette.coral))
                     .scaleEffect(armed ? 1.15 : min(1, 0.5 + -x / 160))
                     .opacity(Double(min(1, -x / 50)))
@@ -218,7 +152,7 @@ struct GhostRows: View {
                         Squircle().fill(i == 0 ? Palette.cardHi.mix(with: tint, by: 0.25) : Palette.ink.opacity(0.07))
                         if i == 0 { Image(systemName: symbol).font(.headline).foregroundStyle(tint).bounceOnAppear() }
                     }
-                    .frame(width: 44, height: 44)
+                    .frame(width: DS.iconL, height: DS.iconL)
                     VStack(alignment: .leading, spacing: DS.s8) {
                         Capsule().fill(Palette.ink.opacity(0.12)).frame(width: CGFloat(130 - i * 24), height: DS.s10)
                         Capsule().fill(Palette.ink.opacity(0.07)).frame(width: CGFloat(80 - i * 10), height: DS.s8)
@@ -237,21 +171,47 @@ struct GhostRows: View {
 
 
 #if DEBUG
-#Preview("Главная — варианты") {
+private func previewStore() -> SpendStore {
     let store = SpendStore()
     store.change { $0 = DemoData.make() }
-    return ScrollView {
-        VStack(spacing: DS.s32) {
-            HomeHeroCompact()
-            HomeHeroEditorial()
-        }
-        .padding(DS.s16)
-    }
-    .background(Palette.bg)
-    .environment(store)
+    return store
+}
+
+#Preview("Главная — герой") {
+    HomeHeroCompact().padding(DS.s16).background(Palette.bg).environment(previewStore())
+}
+
+#Preview("Ввод — категории плитками") {
+    @Previewable @State var sel: String?
+    CategoryPlates(categories: previewStore().data.recentCategories(.expense, limit: 10), selection: $sel) {}
+        .padding(DS.s16).background(Palette.bg)
 }
 
 #Preview("Пустой экран — контур") {
     GhostRows(symbol: "target", tint: Palette.accent).padding(DS.s16).background(Palette.bg)
+}
+
+#Preview("Загрузка и ошибка") {
+    VStack(spacing: DS.s24) {
+        SkeletonRows()
+        ErrorNote(title: "Курсы не обновились", text: "Нет связи с сервисом курсов.") {}
+    }
+    .padding(DS.s16).background(Palette.bg)
+}
+
+#Preview("Формы — герой") {
+    VStack(spacing: DS.s24) {
+        EditorHeader(symbol: "target", color: Palette.coral, title: "Подушка", amount: 6000, currency: "EUR")
+        EditorHeader(symbol: "creditcard.fill", color: Palette.blue, title: "Карта", amount: 1240, currency: "EUR", card: true)
+    }
+    .padding(DS.s16).background(Palette.bg)
+}
+
+#Preview("Долги — весы") {
+    DebtScale(owedToMe: 80, iOwe: 120).padding(DS.s16).background(Palette.bg)
+}
+
+#Preview("Активы — доли") {
+    AssetMix(parts: [(.deposit, 5000), (.stocks, 3240), (.crypto, 860)]).padding(DS.s16).background(Palette.bg)
 }
 #endif

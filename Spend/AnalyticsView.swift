@@ -75,10 +75,9 @@ struct AnalyticsView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: DS.s16) {
                 periodBar
-                if Variant.of("stats") == "B", period == .month { cumulativeCard(d).entrance(0) }
+                if period == .month { cumulativeCard(d).entrance(0) }
                 trio(d).entrance(0)
                 chartCard(d).entrance(1)
-                if Variant.of("stats") != "B", period == .month { cumulativeCard(d).entrance(2) }
                 donutCard(d).entrance(3)
                 AnomalyCards().edgeSoftening()
                 if let c = selectedCategory { CategoryYearCard(categoryID: c).edgeSoftening() }
@@ -315,7 +314,7 @@ struct AnalyticsView: View {
                 Text(kind == .expense ? String(localized: "Расходы") : String(localized: "Доходы")).font(.headline)
                 Button { withAnimation(.snappy) { lineChart.toggle() } } label: {
                     Image(systemName: lineChart ? "chart.bar.fill" : "chart.xyaxis.line").font(.caption.weight(.bold))
-                        .foregroundStyle(Palette.muted).frame(width: 28, height: 28).background(Circle().fill(Palette.ink.opacity(0.06)))
+                        .foregroundStyle(Palette.muted).frame(width: DS.iconS, height: DS.iconS).background(Circle().fill(Palette.ink.opacity(0.06)))
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(lineChart ? String(localized: "Столбики") : String(localized: "Линии"))
@@ -374,7 +373,7 @@ struct AnalyticsView: View {
                         AxisMarks(values: .stride(by: .day, count: 7)) { _ in AxisValueLabel(format: .dateTime.day()) }
                     }
                 }
-                .frame(height: 200)
+                .frame(height: DS.chart)
                 .task(id: "\(buckets)-\(total)") {
                     // Столбцы вырастают по очереди, слева направо.
                     if reduceMotion { grownBars = .max; return }
@@ -457,7 +456,7 @@ struct AnalyticsView: View {
                             } label: {
                                 VStack(spacing: DS.s6) {
                                     HStack(spacing: DS.s12) {
-                                        CategoryIcon(symbol: c.category.symbol, color: Color(hex: c.category.colorHex), size: 36)
+                                        CategoryIcon(symbol: c.category.symbol, color: Color(hex: c.category.colorHex), size: DS.iconM)
                                         Text(c.category.name).foregroundStyle(Palette.ink)
                                         Spacer()
                                         if let p = prev[c.category.id], p > 0 {
@@ -559,7 +558,7 @@ struct AnalyticsView: View {
             }
             ForEach(s.unusual) { u in
                 HStack(spacing: DS.s12) {
-                    CategoryIcon(symbol: u.category.symbol, color: Color(hex: u.category.colorHex), size: 38)
+                    CategoryIcon(symbol: u.category.symbol, color: Color(hex: u.category.colorHex), size: DS.iconML)
                     VStack(alignment: .leading, spacing: DS.s2) {
                         Text(String(localized: "Необычно много: \(u.category.name)")).font(.subheadline.weight(.semibold))
                         Text(String(localized: "\(Money.short(u.sum, d.base)) при обычных \(Money.short(u.usual, d.base))")).font(.caption).foregroundStyle(Palette.muted)
@@ -761,7 +760,7 @@ struct CategoryTxnsView: View {
             VStack(alignment: .leading, spacing: DS.s14) {
                 if let c = d.category(categoryID) {
                     HStack(spacing: DS.s14) {
-                        CategoryIcon(symbol: c.symbol, color: Color(hex: c.colorHex), size: 56)
+                        CategoryIcon(symbol: c.symbol, color: Color(hex: c.colorHex), size: DS.iconXL)
                         VStack(alignment: .leading, spacing: DS.s2) {
                             Text(c.name).font(.title3.weight(.bold))
                             Text("\(list.count) · \(Money.format(total, d.base))").font(.subheadline).foregroundStyle(Palette.muted).moneyPrivacy(store.hide)
@@ -819,7 +818,7 @@ extension AnalyticsView {
 
     private func recordRow(_ symbol: String, _ tint: Color, _ title: String, _ sub: String, _ value: String) -> some View {
         HStack(spacing: DS.s12) {
-            Image(systemName: symbol).foregroundStyle(tint).frame(width: 34, height: 34).background(IconPlate(tint: tint))
+            Image(systemName: symbol).foregroundStyle(tint).frame(width: DS.iconM, height: DS.iconM).background(IconPlate(tint: tint))
             VStack(alignment: .leading, spacing: DS.s2) {
                 Text(title).font(.subheadline.weight(.semibold))
                 Text(sub).font(.caption).foregroundStyle(Palette.muted)

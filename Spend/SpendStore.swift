@@ -113,7 +113,11 @@ final class SpendStore {
         } else if isNew {
             Haptic.success()
         }
-        if isNew { Pulse.fire(t.id) }
+        if isNew {
+            Pulse.fire(t.id)
+            Flight.shared.launch(symbol: data.symbol(of: t), color: data.color(of: t),
+                                 amount: (t.kind == .income ? "+" : t.kind == .expense ? "−" : "") + Money.format(t.amount, t.currency))
+        }
         if data.family.enabled, let saved = data.txns.first(where: { $0.id == t.id }) {
             let author = data.family.myName, title = data.title(of: saved)
             Task { @MainActor in

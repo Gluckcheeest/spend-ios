@@ -76,7 +76,7 @@ struct AccountsView: View {
                 } label: {
                     Label(String(localized: "Добавить счёт"), systemImage: "plus")
                         .font(.headline)
-                        .frame(maxWidth: .infinity).frame(height: 54)
+                        .frame(maxWidth: .infinity).frame(height: DS.controlL)
                         .background(RoundedRectangle(cornerRadius: DS.rXL, style: .continuous).strokeBorder(Palette.ink.opacity(0.3), style: StrokeStyle(lineWidth: 1.5, dash: [6, 5])))
                         .foregroundStyle(Palette.control)
                 }
@@ -125,7 +125,7 @@ struct AccountsView: View {
                         .foregroundStyle(Color(hex: a.colorHex))
                 }
             }
-            .frame(width: 46, height: 46)
+            .frame(width: DS.iconL, height: DS.iconL)
             .background(RoundedRectangle(cornerRadius: DS.rL, style: .continuous).fill(Color(hex: a.colorHex).opacity(0.16)))
             VStack(alignment: .leading, spacing: DS.s4) {
                 HStack(spacing: DS.s6) {
@@ -322,7 +322,7 @@ struct HistoryView: View {
                         Text(DayFormat.label(g.day)).font(.subheadline.weight(.semibold))
                         ForEach(g.items) { e in
                             HStack(spacing: DS.s12) {
-                                CategoryIcon(symbol: e.symbol, color: Color(hex: e.colorHex), size: 40)
+                                CategoryIcon(symbol: e.symbol, color: Color(hex: e.colorHex), size: DS.iconML)
                                 VStack(alignment: .leading, spacing: DS.s2) {
                                     Text(e.title).lineLimit(1)
                                     Text("\(e.action.title) · \(e.objectType) · \(DayFormat.time(e.date))").font(.caption).foregroundStyle(Palette.muted)
@@ -384,7 +384,7 @@ struct TemplatesView: View {
             ForEach(d.templates) { t in
                 HStack(spacing: DS.s12) {
                     let c = d.category(t.categoryID)
-                    CategoryIcon(symbol: c?.symbol ?? t.kind.symbol, color: Color(hex: c?.colorHex ?? 0x8B5CF6), size: 40)
+                    CategoryIcon(symbol: c?.symbol ?? t.kind.symbol, color: Color(hex: c?.colorHex ?? 0x8B5CF6), size: DS.iconML)
                     VStack(alignment: .leading, spacing: DS.s2) {
                         Text(t.name)
                         Text(c?.name ?? t.kind.title).font(.caption).foregroundStyle(Palette.muted)
@@ -434,7 +434,7 @@ struct RulesView: View {
                 ForEach(d.rules) { r in
                     HStack(spacing: DS.s12) {
                         let c = d.category(r.categoryID)
-                        CategoryIcon(symbol: r.ignore ? "nosign" : (c?.symbol ?? "questionmark"), color: r.ignore ? Palette.muted : Color(hex: c?.colorHex ?? 0x8E8E98), size: 36)
+                        CategoryIcon(symbol: r.ignore ? "nosign" : (c?.symbol ?? "questionmark"), color: r.ignore ? Palette.muted : Color(hex: c?.colorHex ?? 0x8E8E98), size: DS.iconM)
                         VStack(alignment: .leading, spacing: DS.s2) {
                             Text("«\(r.contains)»").font(.body.weight(.medium))
                             Text(r.ignore ? String(localized: "Не записывать") : String(localized: "→ \(c?.name ?? String(localized: "Без категории"))")).font(.caption).foregroundStyle(Palette.muted)
@@ -531,7 +531,7 @@ struct CurrencyView: View {
                             withAnimation(.snappy) { swap(&from, &to) }
                         } label: {
                             Image(systemName: "arrow.left.arrow.right").font(.headline).foregroundStyle(Palette.control)
-                                .frame(width: 40, height: 40).background(IconPlate(tint: Palette.muted))
+                                .frame(width: DS.iconML, height: DS.iconML).background(IconPlate(tint: Palette.muted))
                         }
                         .buttonStyle(.plain)
                         Menu { picker($to) } label: { currencyChip(to) }

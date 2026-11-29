@@ -108,7 +108,7 @@ struct MerchantsView: View {
                         }
                     }
                     .mapStyle(.standard(pointsOfInterest: .excludingAll))
-                    .frame(height: 200)
+                    .frame(height: DS.chart)
                     .clipShape(RoundedRectangle(cornerRadius: DS.r2XL, style: .continuous))
                 }
                 let placedNames = Set(placed.map(\.0))
@@ -134,9 +134,9 @@ struct MerchantsView: View {
                     NavigationLink { MerchantDetailView(name: m.name) } label: {
                         HStack(spacing: DS.s12) {
                             if let c = d.category(m.categoryID) {
-                                CategoryIcon(symbol: c.symbol, color: Color(hex: c.colorHex), size: 42)
+                                CategoryIcon(symbol: c.symbol, color: Color(hex: c.colorHex), size: DS.iconML)
                             } else {
-                                CategoryIcon(symbol: "storefront.fill", color: Palette.blue, size: 42)
+                                CategoryIcon(symbol: "storefront.fill", color: Palette.blue, size: DS.iconML)
                             }
                             VStack(alignment: .leading, spacing: DS.s2) {
                                 Text(m.name).font(.subheadline.weight(.semibold)).foregroundStyle(Palette.ink)
@@ -296,7 +296,7 @@ struct TripsView: View {
                     }
                 }
                 .mapStyle(.standard(elevation: .flat, pointsOfInterest: .excludingAll))
-                .frame(height: 200)
+                .frame(height: DS.chart)
                 .clipShape(RoundedRectangle(cornerRadius: DS.rXL, style: .continuous))
             }
         }
@@ -386,7 +386,7 @@ struct TripDetailView: View {
                         VStack(spacing: DS.s10) {
                             ForEach(Array(byCat.enumerated()), id: \.offset) { _, row in
                                 HStack(spacing: DS.s12) {
-                                    CategoryIcon(symbol: row.0?.symbol ?? "questionmark", color: Color(hex: row.0?.colorHex ?? 0x94A3B8), size: 34)
+                                    CategoryIcon(symbol: row.0?.symbol ?? "questionmark", color: Color(hex: row.0?.colorHex ?? 0x94A3B8), size: DS.iconM)
                                     Text(row.0?.name ?? String(localized: "Без категории"))
                                     Spacer()
                                     Text(Money.format(row.1, trip.currency)).font(.subheadline.weight(.semibold)).moneyPrivacy(store.hide)
@@ -443,7 +443,7 @@ struct TripEditor: View {
                         HStack(spacing: DS.s8) {
                             ForEach(emojis, id: \.self) { e in
                                 Button { emoji = e } label: {
-                                    Text(e).font(.title2).frame(width: 46, height: 46)
+                                    Text(e).font(.title2).frame(width: DS.iconL, height: DS.iconL)
                                         .background(Circle().fill(emoji == e ? Palette.accent.opacity(0.3) : Palette.ink.opacity(0.06)))
                                 }
                                 .buttonStyle(.plain)
@@ -823,7 +823,7 @@ struct BankImportView: View {
                 if let url = URL(string: "shortcuts://create-automation") {
                     Link(destination: url) {
                         Label(String(localized: "Открыть «Команды»"), systemImage: "square.2.layers.3d.fill")
-                            .font(.headline).foregroundStyle(Palette.onControl).frame(maxWidth: .infinity).frame(height: 54)
+                            .font(.headline).foregroundStyle(Palette.onControl).frame(maxWidth: .infinity).frame(height: DS.controlL)
                             .background(Capsule().fill(Palette.control))
                     }
                 }
@@ -904,7 +904,7 @@ struct YearRecapView: View {
             .tabViewStyle(.page(indexDisplayMode: .always))
             ShareLink(item: snapshot(r, d), preview: SharePreview(String(localized: "Мой \(String(year)) в Spend"), image: snapshot(r, d))) {
                 Label(String(localized: "Поделиться итогами"), systemImage: "square.and.arrow.up")
-                    .font(.headline).foregroundStyle(Palette.onControl).frame(maxWidth: .infinity).frame(height: 54)
+                    .font(.headline).foregroundStyle(Palette.onControl).frame(maxWidth: .infinity).frame(height: DS.controlL)
                     .background(Capsule().fill(Palette.control))
             }
             .padding(.horizontal, DS.s16).padding(.bottom, DS.s12)
@@ -1072,7 +1072,7 @@ struct ShoppingView: View {
                 if DataScannerViewController.isSupported {
                     Button { scanning = true } label: {
                         Label(String(localized: "Сканировать ценник"), systemImage: "barcode.viewfinder")
-                            .font(.headline).foregroundStyle(Palette.onControl).frame(maxWidth: .infinity).frame(height: 54)
+                            .font(.headline).foregroundStyle(Palette.onControl).frame(maxWidth: .infinity).frame(height: DS.controlL)
                             .background(Capsule().fill(Palette.control))
                     }
                 }
@@ -1165,7 +1165,7 @@ struct ShoppingView: View {
                     ForEach(past.prefix(6)) { p in
                         HStack(spacing: DS.s12) {
                             Image(systemName: "cart.fill").foregroundStyle(Palette.control)
-                                .frame(width: 38, height: 38).background(IconPlate(tint: Palette.muted))
+                                .frame(width: DS.iconML, height: DS.iconML).background(IconPlate(tint: Palette.muted))
                             VStack(alignment: .leading, spacing: DS.s2) {
                                 Text(p.merchant.isEmpty ? DayFormat.chip(p.date) : "\(p.merchant) · \(DayFormat.chip(p.date))").font(.subheadline.weight(.semibold))
                                 Text(p.items.map(\.name).joined(separator: ", ")).font(.caption).foregroundStyle(Palette.muted).lineLimit(1)
@@ -1366,7 +1366,7 @@ struct FamilyView: View {
             ForEach(byPerson.sorted { $0.value > $1.value }, id: \.key) { p in
                 HStack {
                     Text(String(p.key.prefix(1)).uppercased()).font(.subheadline.weight(.bold)).foregroundStyle(.black)
-                        .frame(width: 30, height: 30).background(Circle().fill(Palette.violet))
+                        .frame(width: DS.iconS, height: DS.iconS).background(Circle().fill(Palette.violet))
                     Text(p.key)
                     Spacer()
                     Text(Money.format(p.value, d.base)).font(.subheadline.weight(.semibold)).moneyPrivacy(store.hide)

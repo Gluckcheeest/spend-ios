@@ -247,7 +247,7 @@ struct CustomBudgetsSection: View {
                             ProgressRing(progress: p, lineWidth: 5, tint: p > 1 ? Palette.coral : Color(hex: b.colorHex))
                             Image(systemName: b.symbol).font(.system(.subheadline, weight: .semibold)).foregroundStyle(Color(hex: b.colorHex))
                         }
-                        .frame(width: 44, height: 44)
+                        .frame(width: DS.iconL, height: DS.iconL)
                         VStack(alignment: .leading, spacing: DS.s2) {
                             Text(b.name).font(.subheadline.weight(.semibold)).foregroundStyle(Palette.ink)
                             Text(String(localized: "\(Money.short(spent, d.base)) из \(Money.short(b.amount, d.base))")).font(.caption).foregroundStyle(Palette.muted).moneyPrivacy(store.hide)
@@ -304,7 +304,7 @@ struct CustomBudgetEditor: View {
                             if budget.categoryIDs.contains(c.id) { budget.categoryIDs.removeAll { $0 == c.id } } else { budget.categoryIDs.append(c.id) }
                         } label: {
                             HStack {
-                                CategoryIcon(symbol: c.symbol, color: Color(hex: c.colorHex), size: 30)
+                                CategoryIcon(symbol: c.symbol, color: Color(hex: c.colorHex), size: DS.iconS)
                                 Text(c.name).foregroundStyle(Palette.ink)
                                 Spacer()
                                 if budget.categoryIDs.contains(c.id) { Image(systemName: "checkmark").foregroundStyle(Palette.control) }

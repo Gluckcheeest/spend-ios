@@ -282,3 +282,71 @@ struct ErrorNote: View {
         .card(padding: DS.s16)
     }
 }
+
+// MARK: - Сквозной перелёт траты
+
+/// Записанная трата летит «чипом» (значок и сумма) от места ввода к блоку «Недавние» на главной.
+@MainActor @Observable
+final class Flight {
+    static let shared = Flight()
+
+    struct Item: Equatable {
+        var id = UUID()
+        var symbol: String
+        var color: UInt32
+        var amount: String
+    }
+
+    /// Где на экране список «Недавние» (в глобальных координатах); nil, если главная не на экране.
+    var target: CGRect?
+    var item: Item?
+
+    func launch(symbol: String, color: UInt32, amount: String) {
+        guard target != nil else { return }
+        item = Item(symbol: symbol, color: color, amount: amount)
+    }
+}
+
+struct FlightLayer: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    private var flight = Flight.shared
+    @State private var phase = 0
+
+    var body: some View {
+        GeometryReader { g in
+            if let item = flight.item, let target = flight.target, !reduceMotion {
+                let origin = g.frame(in: .global).origin
+                let start = CGPoint(x: g.size.width / 2, y: g.size.height - 120)
+                let end = CGPoint(x: target.midX - origin.x, y: target.minY - origin.y + 70)
+                chip(item)
+                    .scaleEffect(phase == 0 ? 1.15 : phase == 1 ? 0.9 : 0.6)
+                    .opacity(phase == 2 ? 0 : 1)
+                    .position(phase == 0 ? start : end)
+                    .id(item.id)
+                    .task(id: item.id) {
+                        phase = 0
+                        // Ждём, пока лист ввода уедет вниз, потом летим к списку.
+                        try? await Task.sleep(for: .milliseconds(280))
+                        withAnimation(.spring(duration: 0.6, bounce: 0.18)) { phase = 1 }
+                        try? await Task.sleep(for: .milliseconds(560))
+                        withAnimation(.easeOut(duration: 0.25)) { phase = 2 }
+                        try? await Task.sleep(for: .milliseconds(260))
+                        if flight.item?.id == item.id { flight.item = nil }
+                    }
+            }
+        }
+        .ignoresSafeArea()
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+    }
+
+    private func chip(_ item: Flight.Item) -> some View {
+        HStack(spacing: DS.s8) {
+            CategoryIcon(symbol: item.symbol, color: Color(hex: item.color), size: DS.iconS)
+            Text(item.amount).font(.system(.headline, design: .rounded)).monospacedDigit()
+        }
+        .padding(.leading, DS.s6).padding(.trailing, DS.s14).padding(.vertical, DS.s6)
+        .background(Capsule().fill(Palette.card).shadow(color: .black.opacity(0.35), radius: DS.s12, y: DS.s6))
+        .overlay(Capsule().strokeBorder(Palette.ink.opacity(0.1)))
+    }
+}

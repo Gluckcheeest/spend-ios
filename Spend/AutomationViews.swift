@@ -70,7 +70,7 @@ struct AutoImportView: View {
     private func node(_ symbol: String, _ title: String, _ tint: Color) -> some View {
         VStack(spacing: DS.s8) {
             Image(systemName: symbol).font(.system(.title2, weight: .semibold)).foregroundStyle(tint == .white ? .black : tint)
-                .frame(width: 58, height: 58)
+                .frame(width: DS.iconXL, height: DS.iconXL)
                 .background(Circle().fill(tint == .white ? Color.white : tint.opacity(0.16)))
             Text(title).font(.caption.weight(.semibold))
         }
@@ -103,7 +103,7 @@ struct AutoImportView: View {
                 Circle().fill(open ? Palette.control : Palette.ink.opacity(0.08))
                 Text("\(i + 1)").font(.system(.subheadline, design: .rounded).weight(.bold)).foregroundStyle(open ? Palette.onControl : Palette.ink)
             }
-            .frame(width: 32, height: 32)
+            .frame(width: DS.iconS, height: DS.iconS)
             VStack(alignment: .leading, spacing: DS.s4) {
                 HStack {
                     Text(s.1).font(.body.weight(.semibold)).foregroundStyle(Palette.ink)
@@ -162,7 +162,7 @@ struct AutoImportView: View {
             ForEach([TxSource.applePay, .widget, .siri, .text, .scan, .importCSV, .recurring], id: \.self) { s in
                 HStack(spacing: DS.s12) {
                     Image(systemName: s.symbol).font(.system(.subheadline, weight: .semibold)).foregroundStyle(Palette.amber)
-                        .frame(width: 32, height: 32).background(IconPlate(tint: Palette.amber))
+                        .frame(width: DS.iconS, height: DS.iconS).background(IconPlate(tint: Palette.amber))
                     Text(s.title)
                     Spacer()
                     let n = store.data.txns.filter { $0.source == s }.count
@@ -202,7 +202,7 @@ struct SiriView: View {
                     ForEach(items.indices, id: \.self) { i in
                         HStack(alignment: .top, spacing: DS.s14) {
                             Image(systemName: items[i].0).font(.system(.subheadline, weight: .semibold)).foregroundStyle(Palette.magenta)
-                                .frame(width: 34, height: 34).background(IconPlate(tint: Palette.magenta))
+                                .frame(width: DS.iconM, height: DS.iconM).background(IconPlate(tint: Palette.magenta))
                             VStack(alignment: .leading, spacing: DS.s2) {
                                 Text(items[i].1).font(.body.weight(.semibold))
                                 Text(items[i].2).font(.subheadline).foregroundStyle(Palette.muted)

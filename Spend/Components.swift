@@ -45,24 +45,24 @@ struct CategoryIcon: View {
             switch style {
             case 1:
                 shape.fill(color)
-                Image(systemName: symbol).font(.system(size: size * 0.42, weight: .semibold)).foregroundStyle(.white)
+                SymbolView(symbol).font(.system(size: size * 0.42, weight: .semibold)).foregroundStyle(.white)
             case 2:
                 shape.fill(.ultraThinMaterial)
                 shape.fill(LinearGradient(colors: [color.opacity(0.45), color.opacity(0.1)], startPoint: .topLeading, endPoint: .bottomTrailing))
                 shape.stroke(Color.white.opacity(0.25), lineWidth: 1).padding(0.5)
-                Image(systemName: symbol).font(.system(size: size * 0.42, weight: .semibold)).foregroundStyle(.white)
+                SymbolView(symbol).font(.system(size: size * 0.42, weight: .semibold)).foregroundStyle(.white)
             case 3:
                 shape.stroke(color, lineWidth: max(1.5, size * 0.04)).padding(max(0.75, size * 0.02))
-                Image(systemName: symbol).font(.system(size: size * 0.4, weight: .regular)).foregroundStyle(color)
+                SymbolView(symbol).font(.system(size: size * 0.4, weight: .regular)).foregroundStyle(color)
             case 4:
                 shape.fill(LinearGradient(colors: [color, color.opacity(0.55)], startPoint: .top, endPoint: .bottom))
                     .shadow(color: color.opacity(0.5), radius: size * 0.15)
-                Image(systemName: symbol).font(.system(size: size * 0.44, weight: .bold)).foregroundStyle(.white)
+                SymbolView(symbol).font(.system(size: size * 0.44, weight: .bold)).foregroundStyle(.white)
             default:
                 // Тёплая нейтральная плитка с лёгким оттенком категории: цвет узнаётся, но не кричит.
                 shape.fill(Palette.cardHi.mix(with: color, by: 0.2))
                 shape.stroke(Palette.ink.opacity(0.06), lineWidth: 1)
-                Image(systemName: symbol).font(.system(size: size * 0.42, weight: .semibold))
+                SymbolView(symbol).font(.system(size: size * 0.42, weight: .semibold))
                     .symbolRenderingMode(.hierarchical).foregroundStyle(color.mix(with: Palette.ink, by: 0.12))
             }
         }
@@ -138,7 +138,7 @@ struct PrimaryButton: View {
                 .font(.system(.headline, design: .rounded))
                 .foregroundStyle(tint == nil ? Palette.onInk : Color.black)
                 .frame(maxWidth: .infinity)
-                .frame(height: 56)
+                .frame(height: DS.controlL)
                 .background(Capsule().fill(tint ?? Palette.ink))
         }
         .buttonStyle(PressStyle())
@@ -306,18 +306,7 @@ struct EmptyState: View {
 
     var body: some View {
         VStack(spacing: DS.s14) {
-            if Variant.of("empty") == "B" {
-                GhostRows(symbol: symbol, tint: tint).padding(.bottom, DS.s8)
-            } else {
-            ZStack {
-                Circle().fill(RadialGradient(colors: [tint.opacity(0.22), .clear], center: .center, startRadius: 6, endRadius: 78)).frame(width: 156, height: 156)
-                    .phaseAnimator([0.75, 1.0]) { v, o in v.opacity(o).scaleEffect(0.92 + o * 0.08) } animation: { _ in .easeInOut(duration: 2.4) }
-                RoundedRectangle(cornerRadius: DS.rCard, style: .continuous).fill(Palette.cardHi.mix(with: tint, by: 0.2)).frame(width: 84, height: 84)
-                    .overlay(RoundedRectangle(cornerRadius: DS.rCard, style: .continuous).strokeBorder(Palette.ink.opacity(0.08)))
-                Image(systemName: symbol).font(.system(.largeTitle, weight: .semibold)).foregroundStyle(tint).bounceOnAppear()
-            }
-            .padding(.bottom, DS.s6)
-            }
+            GhostRows(symbol: symbol, tint: tint).padding(.bottom, DS.s8)
             Text(title).font(.system(.title3, design: .rounded).weight(.bold))
             Text(subtitle).font(.subheadline).foregroundStyle(Palette.muted).multilineTextAlignment(.center)
             if let button, let action {

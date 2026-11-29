@@ -44,7 +44,7 @@ struct WarrantiesView: View {
                     Image(systemName: w.daysLeft < 0 ? "xmark.shield.fill" : "checkmark.shield.fill")
                         .font(.headline).foregroundStyle(tint)
                 }
-                .frame(width: 44, height: 44)
+                .frame(width: DS.iconL, height: DS.iconL)
                 VStack(alignment: .leading, spacing: DS.s2) {
                     Text(w.name).font(.system(.body, design: .rounded).weight(.semibold))
                     Text([w.store, DayFormat.dayMonth(w.purchased)].filter { !$0.isEmpty }.joined(separator: " · ")).font(.caption).foregroundStyle(Palette.muted)
@@ -381,7 +381,7 @@ struct BusinessView: View {
                     let sum = tagged.filter { $0.kind == .income && $0.merchant.localizedCaseInsensitiveContains(c) }.reduce(0) { $0 + d.baseAmount($1) }
                     HStack {
                         Text(String(c.prefix(1)).uppercased()).font(.subheadline.weight(.bold)).foregroundStyle(.black)
-                            .frame(width: 30, height: 30).background(Circle().fill(Palette.violet))
+                            .frame(width: DS.iconS, height: DS.iconS).background(Circle().fill(Palette.violet))
                         Text(c)
                         Spacer()
                         Text(Money.format(sum, d.base)).foregroundStyle(Palette.muted).moneyPrivacy(store.hide)
@@ -506,7 +506,7 @@ struct AssetsView: View {
 
     private func row(_ a: Asset, _ d: AppData) -> some View {
         HStack(spacing: DS.s12) {
-            CategoryIcon(symbol: a.kind.symbol, color: Palette.income, size: 42)
+            CategoryIcon(symbol: a.kind.symbol, color: Palette.income, size: DS.iconML)
             VStack(alignment: .leading, spacing: DS.s2) {
                 Text(a.name).font(.system(.body, design: .rounded).weight(.semibold))
                 if let apy = a.apy, apy > 0 {
@@ -661,7 +661,7 @@ struct PaymentsCalendarView: View {
                 VStack(spacing: DS.s8) {
                     HStack { ForEach(Array(symbols.enumerated()), id: \.offset) { _, s in Text(s).font(.caption2.weight(.semibold)).foregroundStyle(Palette.muted).frame(maxWidth: .infinity) } }
                     LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: DS.s4), count: 7), spacing: DS.s6) {
-                        ForEach(0..<offset, id: \.self) { _ in Color.clear.frame(height: 48) }
+                        ForEach(0..<offset, id: \.self) { _ in Color.clear.frame(height: DS.controlM) }
                         ForEach(1...days, id: \.self) { n in
                             let day = cal.date(byAdding: .day, value: n - 1, to: m.start) ?? m.start
                             let p = plan[day] ?? []
@@ -677,7 +677,7 @@ struct PaymentsCalendarView: View {
                                     }
                                     .frame(height: 6)
                                 }
-                                .frame(maxWidth: .infinity).frame(height: 48)
+                                .frame(maxWidth: .infinity).frame(height: DS.controlM)
                                 .background(RoundedRectangle(cornerRadius: DS.rM, style: .continuous).fill(isSel ? Palette.ink.opacity(0.12) : Palette.ink.opacity(0.03)))
                             }
                             .buttonStyle(.plain)

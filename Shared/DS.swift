@@ -28,6 +28,15 @@ enum DS {
     static let r2XL: CGFloat = 24, rCard: CGFloat = 28, rSheet: CGFloat = 36
     static func inner(_ outer: CGFloat, inset: CGFloat) -> CGFloat { max(rXS, outer - inset) }
 
+    // MARK: Размеры элементов
+    /// Значки и плитки под значок.
+    static let iconXS: CGFloat = 18, iconS: CGFloat = 30, iconM: CGFloat = 34, iconML: CGFloat = 40
+    static let iconL: CGFloat = 44, iconXL: CGFloat = 56, iconXXL: CGFloat = 64
+    /// Высота кнопок и полей (минимум касания — 44).
+    static let controlS: CGFloat = 40, controlM: CGFloat = 48, controlL: CGFloat = 56
+    /// Высота графиков.
+    static let chart: CGFloat = 200, chartS: CGFloat = 130
+
     // MARK: Шрифт вне текстовых стилей (крупные суммы, микроподписи): растёт с Dynamic Type, но не бесконечно.
     static func fixed(_ size: CGFloat) -> CGFloat {
         min(UIFontMetrics.default.scaledValue(for: size), size * 1.35)

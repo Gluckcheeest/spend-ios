@@ -76,11 +76,7 @@ struct EntrySheet: View {
                 accountPicker(d)
                 optionsStrip(d)
                 if kind != .transfer {
-                    if Variant.of("entry") == "B" {
-                        CategoryPlates(categories: d.recentCategories(kind, limit: 10), selection: $categoryID) {}
-                    } else {
-                        recentStrip(d)
-                    }
+                    CategoryPlates(categories: d.recentCategories(kind, limit: 10), selection: $categoryID) {}
                 }
                 keypad(d)
                 if store.settings.quickAdd {
@@ -117,38 +113,6 @@ struct EntrySheet: View {
         .haptic(.impact(weight: .light, intensity: 0.6), trigger: keyTick)
         .haptic(.error, trigger: errorTick)
         .onAppear(perform: setup)
-    }
-
-    // MARK: Недавние категории
-
-    @ViewBuilder
-    private func recentStrip(_ d: AppData) -> some View {
-        let recent = d.recentCategories(kind, limit: 8)
-        if !recent.isEmpty {
-            ScrollView(.horizontal) {
-                HStack(spacing: DS.s6) {
-                    ForEach(recent) { c in
-                        let on = categoryID == c.id
-                        Button {
-                            withAnimation(.snappy) { categoryID = on ? nil : c.id }
-                            keyTick += 1
-                        } label: {
-                            HStack(spacing: DS.s6) {
-                                Image(systemName: c.symbol).font(.system(.caption2, weight: .bold)).foregroundStyle(Color(hex: c.colorHex))
-                                Text(c.name).font(.caption.weight(.semibold)).lineLimit(1)
-                            }
-                            .padding(.horizontal, DS.s10).frame(height: 30)
-                            .background(Capsule().fill(on ? Color(hex: c.colorHex).opacity(0.3) : Palette.ink.opacity(0.07)))
-                            .overlay(Capsule().strokeBorder(on ? Color(hex: c.colorHex) : .clear, lineWidth: 1))
-                        }
-                        .buttonStyle(.plain)
-                        .foregroundStyle(Palette.ink)
-                    }
-                }
-            }
-            .scrollIndicators(.hidden)
-            .frame(height: 30)
-        }
     }
 
     // MARK: Начальные значения
@@ -214,7 +178,7 @@ struct EntrySheet: View {
                 Image(systemName: "ellipsis")
                     .font(.system(.body, weight: .bold))
                     .foregroundStyle(Palette.ink)
-                    .frame(width: 44, height: 44)
+                    .frame(width: DS.iconL, height: DS.iconL)
                     .background(.ultraThinMaterial, in: Circle())
                     .overlay(Circle().strokeBorder(Palette.ink.opacity(0.1)))
             }
@@ -240,7 +204,7 @@ struct EntrySheet: View {
                 }
                 Text(Calc.hasOperator(expr) ? Calc.pretty(Calc.string(value)) : (expr.isEmpty ? "0" : Calc.pretty(expr)))
                     .font(.system(size: DS.fixed(76), weight: .bold, design: .rounded))
-                    .foregroundStyle(expr.isEmpty ? Palette.faint : Variant.of("entry") == "B" && kind == .income ? Palette.income : Palette.ink)
+                    .foregroundStyle(expr.isEmpty ? Palette.faint : kind == .income ? Palette.income : Palette.ink)
                     .contentTransition(.numericText())
                     .animation(.snappy(duration: 0.2), value: expr)
                 if !Money.symbolFirst(currency) {
@@ -261,7 +225,7 @@ struct EntrySheet: View {
                             .stroke(left >= 0 ? Palette.accent : Palette.coral, style: StrokeStyle(lineWidth: 3, lineCap: .round))
                             .rotationEffect(.degrees(-90))
                     }
-                    .frame(width: 18, height: 18)
+                    .frame(width: DS.iconXS, height: DS.iconXS)
                     .accessibilityHidden(true)
                     Text(left >= 0 ? String(localized: "В бюджете останется \(Money.format(left, d.base))")
                          : String(localized: "Превысит бюджет на \(Money.format(-left, d.base))"))
@@ -334,7 +298,7 @@ struct EntrySheet: View {
                 Image(systemName: a?.kind.symbol ?? "creditcard")
                     .font(.system(.subheadline, weight: .semibold))
                     .foregroundStyle(Color(hex: a?.colorHex ?? 0x94A3B8))
-                    .frame(width: 30, height: 30)
+                    .frame(width: DS.iconS, height: DS.iconS)
                     .background(Circle().fill(Palette.ink.opacity(0.08)))
                 Text(kind == .transfer ? String(localized: "Откуда: \(a?.name ?? String(localized: "Счёт"))") : (a?.name ?? String(localized: "Без счёта")))
                     .font(.system(.subheadline, design: .rounded).weight(.semibold))
@@ -535,7 +499,7 @@ struct EntrySheet: View {
             }
             .foregroundStyle(color)
             .frame(maxWidth: .infinity)
-            .frame(height: 56)
+            .frame(height: DS.controlL)
             .background(RoundedRectangle(cornerRadius: store.settings.squareKeys ? 10 : 20, style: .continuous).fill(Palette.ink.opacity(0.08)))
         }
         .buttonStyle(KeyStyle())
@@ -552,19 +516,19 @@ struct EntrySheet: View {
                     Text(to?.name ?? String(localized: "Куда")).font(.caption2.weight(.semibold)).lineLimit(1)
                 }
                 .foregroundStyle(to.map { Color(hex: $0.colorHex) } ?? Palette.blue)
-                .frame(maxWidth: .infinity).frame(height: 56)
+                .frame(maxWidth: .infinity).frame(height: DS.controlL)
                 .background(RoundedRectangle(cornerRadius: DS.rXL, style: .continuous).fill(Palette.ink.opacity(0.08)))
             }
             .buttonStyle(KeyStyle())
         } else if let c = d.category(categoryID) {
             Button { sheet = .category } label: {
                 VStack(spacing: DS.s4) {
-                    Image(systemName: c.symbol).font(.system(.title3, weight: .semibold))
+                    SymbolView(c.symbol).font(.system(.title3, weight: .semibold))
                     Text(c.name).font(.caption2.weight(.semibold)).lineLimit(1).minimumScaleFactor(0.7)
                 }
                 .foregroundStyle(Color(hex: c.colorHex))
                 .padding(.horizontal, DS.s4)
-                .frame(maxWidth: .infinity).frame(height: 56)
+                .frame(maxWidth: .infinity).frame(height: DS.controlL)
                 .background(RoundedRectangle(cornerRadius: DS.rXL, style: .continuous).fill(Color(hex: c.colorHex).opacity(0.16)))
             }
             .buttonStyle(KeyStyle())
@@ -575,7 +539,7 @@ struct EntrySheet: View {
                     Text(String(localized: "Категория")).font(.caption2.weight(.semibold))
                 }
                 .foregroundStyle(Palette.control)
-                .frame(maxWidth: .infinity).frame(height: 56)
+                .frame(maxWidth: .infinity).frame(height: DS.controlL)
                 .background(RoundedRectangle(cornerRadius: DS.rXL, style: .continuous).strokeBorder(style: StrokeStyle(lineWidth: 1.5, dash: [5])).foregroundStyle(Palette.faint))
             }
             .buttonStyle(KeyStyle())

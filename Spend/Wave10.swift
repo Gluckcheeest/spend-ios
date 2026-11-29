@@ -232,7 +232,7 @@ struct ScoreView: View {
                         NavigationLink(value: a.id == "budget" ? HubPage.budgets : a.id == "reserve" ? HubPage.accounts : HubPage.goals) {
                         HStack(alignment: .top, spacing: DS.s12) {
                             Image(systemName: a.symbol).font(.system(.subheadline, weight: .semibold)).foregroundStyle(a.progress == nil ? Palette.muted : tint)
-                                .frame(width: 34, height: 34).background(IconPlate(tint: (a.progress == nil ? Palette.muted : tint)))
+                                .frame(width: DS.iconM, height: DS.iconM).background(IconPlate(tint: (a.progress == nil ? Palette.muted : tint)))
                             VStack(alignment: .leading, spacing: DS.s6) {
                                 HStack {
                                     Text(a.title).font(.headline)
@@ -429,7 +429,7 @@ struct ForecastView: View {
                 let pct = r.2 > 0 ? Int(((r.1 / r.2) - 1) * 100) : nil
                 let mx = max(r.3.max() ?? 1, 0.01)
                 HStack(spacing: DS.s10) {
-                    CategoryIcon(symbol: r.0.symbol, color: Color(hex: r.0.colorHex), size: 32)
+                    CategoryIcon(symbol: r.0.symbol, color: Color(hex: r.0.colorHex), size: DS.iconS)
                     VStack(alignment: .leading, spacing: DS.s2) {
                         Text(r.0.name).font(.subheadline.weight(.semibold)).lineLimit(1)
                         if let pct {
@@ -713,7 +713,7 @@ struct CategoryBudgetsHomeCard: View {
             ForEach(rows.prefix(4), id: \.0.id) { r in
                 VStack(spacing: DS.s6) {
                     HStack(spacing: DS.s10) {
-                        CategoryIcon(symbol: r.0.symbol, color: Color(hex: r.0.colorHex), size: 28)
+                        CategoryIcon(symbol: r.0.symbol, color: Color(hex: r.0.colorHex), size: DS.iconS)
                         Text(r.0.name).font(.subheadline).lineLimit(1)
                         Spacer()
                         Text("\(Money.short(r.1, d.base)) / \(Money.short(r.2, d.base))").font(.caption.weight(.semibold))

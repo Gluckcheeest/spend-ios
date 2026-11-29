@@ -71,7 +71,7 @@ struct HeroVisual: View {
                     .rotationEffect(.degrees(-90))
                 Circle().stroke(Palette.ink.opacity(0.06), lineWidth: 1).padding(DS.s32)
                 Circle().fill(tint)
-                    .frame(width: 18, height: 18)
+                    .frame(width: DS.iconXS, height: DS.iconXS)
                     .shadow(color: tint, radius: 10)
                     .offset(x: r * sin(p * 2 * .pi), y: -r * cos(p * 2 * .pi))
             }
@@ -256,7 +256,7 @@ struct AppearanceView: View {
                     Button { store.updateSettings { $0.iconStyle = i } } label: {
                         HStack(spacing: DS.s10) {
                             ForEach(samples, id: \.0) { sm in
-                                CategoryIcon(symbol: sm.0, color: Color(hex: sm.1), size: 34).environment(\.iconStyle, i)
+                                CategoryIcon(symbol: sm.0, color: Color(hex: sm.1), size: DS.iconM).environment(\.iconStyle, i)
                             }
                             Spacer()
                             Text([String(localized: "Мягкие"), String(localized: "Залитые"), String(localized: "Стекло"), String(localized: "Контур"), String(localized: "Яркие")][i])

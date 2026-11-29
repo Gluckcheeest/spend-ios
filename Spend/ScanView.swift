@@ -74,12 +74,12 @@ struct ScanView: View {
                         }
                         PhotosPicker(selection: $photoItem, matching: .images) {
                             Label(String(localized: "Выбрать из фото"), systemImage: "photo.on.rectangle")
-                                .font(.headline).frame(maxWidth: .infinity).frame(height: 54)
+                                .font(.headline).frame(maxWidth: .infinity).frame(height: DS.controlL)
                                 .background(Capsule().fill(Palette.ink.opacity(0.08))).foregroundStyle(Palette.ink)
                         }
                         Button { importingFile = true } label: {
                             Label(String(localized: "Файл или PDF"), systemImage: "doc.fill")
-                                .font(.headline).frame(maxWidth: .infinity).frame(height: 54)
+                                .font(.headline).frame(maxWidth: .infinity).frame(height: DS.controlL)
                                 .background(Capsule().fill(Palette.ink.opacity(0.08))).foregroundStyle(Palette.ink)
                         }
                         if failed || result != nil {

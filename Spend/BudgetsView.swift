@@ -225,7 +225,7 @@ struct BudgetsView: View {
                 Spacer()
                 Button { editing = LimitEdit(categoryID: nil, amount: nil) } label: {
                     Image(systemName: "plus").font(.headline).foregroundStyle(Palette.control)
-                        .frame(width: 34, height: 34).background(IconPlate(tint: Palette.muted))
+                        .frame(width: DS.iconM, height: DS.iconM).background(IconPlate(tint: Palette.muted))
                 }
             }
             if let b = d.settings.monthlyBudget, b > 0 {
@@ -266,7 +266,7 @@ struct BudgetsView: View {
                 Button { editing = LimitEdit(categoryID: r.category.id, amount: r.limit) } label: {
                     VStack(spacing: DS.s8) {
                         HStack(spacing: DS.s12) {
-                            CategoryIcon(symbol: r.category.symbol, color: Color(hex: r.category.colorHex), size: 38)
+                            CategoryIcon(symbol: r.category.symbol, color: Color(hex: r.category.colorHex), size: DS.iconML)
                             VStack(alignment: .leading, spacing: DS.s2) {
                                 Text(r.category.name).foregroundStyle(Palette.ink)
                                 Text(r.left >= 0 ? String(localized: "осталось \(Money.format(r.left, d.base))") : String(localized: "превышен на \(Money.format(-r.left, d.base))"))
@@ -384,7 +384,7 @@ struct LimitEditor: View {
                     Button { picking = true } label: {
                         HStack {
                             if let c = d.category(categoryID) {
-                                CategoryIcon(symbol: c.symbol, color: Color(hex: c.colorHex), size: 32)
+                                CategoryIcon(symbol: c.symbol, color: Color(hex: c.colorHex), size: DS.iconS)
                                 Text(c.name).foregroundStyle(Palette.ink)
                             } else {
                                 Text(String(localized: "Выберите категорию")).foregroundStyle(Palette.ink)
@@ -404,7 +404,7 @@ struct LimitEditor: View {
                     Section {
                         ForEach(d.children(of: top.id)) { c in
                             HStack {
-                                CategoryIcon(symbol: c.symbol, color: Color(hex: c.colorHex), size: 28)
+                                CategoryIcon(symbol: c.symbol, color: Color(hex: c.colorHex), size: DS.iconS)
                                 Text(c.name)
                                 Spacer()
                                 AmountField(placeholder: String(localized: "нет"), value: Binding(get: { subs[c.id] }, set: { subs[c.id] = $0 }), currency: d.base)
@@ -511,7 +511,7 @@ struct BudgetCategoriesView: View {
                         store.updateSettings { s in s.budgetExcluded.removeAll { $0 == c.id }; if !on { s.budgetExcluded.append(c.id) } }
                     })) {
                         HStack(spacing: DS.s12) {
-                            CategoryIcon(symbol: c.symbol, color: Color(hex: c.colorHex), size: 32)
+                            CategoryIcon(symbol: c.symbol, color: Color(hex: c.colorHex), size: DS.iconS)
                             Text(c.name)
                         }
                     }

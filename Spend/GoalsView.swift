@@ -66,7 +66,7 @@ struct GoalsView: View {
                 let item = list[i]
                 Button { editing = newGoal(d, name: item.0, symbol: item.1, color: item.2) } label: {
                     HStack(spacing: DS.s12) {
-                        CategoryIcon(symbol: item.1, color: Color(hex: item.2), size: 38)
+                        CategoryIcon(symbol: item.1, color: Color(hex: item.2), size: DS.iconML)
                         Text(item.0).foregroundStyle(Palette.ink)
                         Spacer()
                         Image(systemName: "plus.circle.fill").foregroundStyle(Palette.control)
@@ -85,7 +85,7 @@ struct GoalsView: View {
                 ProgressRing(progress: g.progress, lineWidth: 9, tint: tint)
                 Image(systemName: g.isReached ? "checkmark" : g.symbol).font(.system(.title2, weight: .bold)).foregroundStyle(tint)
             }
-            .frame(width: 64, height: 64)
+            .frame(width: DS.iconXXL, height: DS.iconXXL)
             VStack(alignment: .leading, spacing: DS.s4) {
                 Text(g.name).font(.system(.headline, design: .rounded)).foregroundStyle(Palette.ink).lineLimit(2)
                 Text(String(localized: "\(Money.short(g.saved, g.currency)) из \(Money.short(g.target, g.currency))"))
@@ -193,7 +193,7 @@ struct GoalDetailView: View {
                     PrimaryButton(title: String(localized: "Пополнить")) { adding = true }
                     Button { adding = false } label: {
                         Image(systemName: "minus").font(.headline).foregroundStyle(Palette.ink)
-                            .frame(width: 56, height: 56)
+                            .frame(width: DS.iconXL, height: DS.iconXL)
                             .background(Circle().fill(Palette.ink.opacity(0.08)))
                     }
                     .buttonStyle(PressStyle())

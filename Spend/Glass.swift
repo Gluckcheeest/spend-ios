@@ -254,7 +254,7 @@ struct InfoDot: View {
             Image(systemName: "info.circle")
                 .font(.footnote.weight(.semibold))
                 .foregroundStyle(Palette.muted)
-                .frame(width: 30, height: 30)
+                .frame(width: DS.iconS, height: DS.iconS)
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

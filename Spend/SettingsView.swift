@@ -210,7 +210,7 @@ struct SettingsView: View {
     private func row(_ symbol: String, _ tint: Color, _ title: String, value: String? = nil) -> some View {
         HStack(spacing: DS.s12) {
             Image(systemName: symbol).font(.system(.subheadline, weight: .semibold)).foregroundStyle(tint == .white ? .black : .white)
-                .frame(width: 30, height: 30).background(RoundedRectangle(cornerRadius: DS.rS, style: .continuous).fill(tint))
+                .frame(width: DS.iconS, height: DS.iconS).background(RoundedRectangle(cornerRadius: DS.rS, style: .continuous).fill(tint))
             Text(title).foregroundStyle(Palette.ink)
             if let value {
                 Spacer()
@@ -409,7 +409,7 @@ struct AppIconPicker: View {
                     } label: {
                         VStack(spacing: DS.s6) {
                             Image("IconPreview-\(icon.1)").resizable()
-                                .frame(width: 56, height: 56)
+                                .frame(width: DS.iconXL, height: DS.iconXL)
                                 .clipShape(RoundedRectangle(cornerRadius: DS.rM, style: .continuous))
                                 .overlay(RoundedRectangle(cornerRadius: DS.rL, style: .continuous)
                                     .strokeBorder(current == icon.0 ? Palette.control : .clear, lineWidth: 2.5).padding(-4))

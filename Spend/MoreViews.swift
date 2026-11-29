@@ -75,7 +75,7 @@ struct HomeEditorView: View {
                 ForEach(cards) { c in
                     HStack(spacing: DS.s12) {
                         Image(systemName: c.symbol).font(.system(.subheadline, weight: .semibold)).foregroundStyle(Palette.ink)
-                            .frame(width: 30, height: 30).background(RoundedRectangle(cornerRadius: DS.rS, style: .continuous).fill(Palette.violet))
+                            .frame(width: DS.iconS, height: DS.iconS).background(RoundedRectangle(cornerRadius: DS.rS, style: .continuous).fill(Palette.violet))
                         Text(c.title)
                         Spacer()
                         Toggle("", isOn: Binding(get: { !hidden.contains(c.rawValue) }, set: { on in
@@ -265,7 +265,7 @@ struct GeneralSettingsView: View {
                                 Palette.setAccent(h)
                                 store.updateSettings { $0.accentHex = h }
                             } label: {
-                                Circle().fill(Color(hex: h)).frame(width: 30, height: 30)
+                                Circle().fill(Color(hex: h)).frame(width: DS.iconS, height: DS.iconS)
                                     .overlay(Circle().strokeBorder(Palette.ink, lineWidth: s.accentHex == h ? 3 : 0).padding(-4))
                             }
                             .buttonStyle(.plain)
@@ -522,7 +522,7 @@ struct WishCard: View {
                         .symbolEffect(.bounce, value: wish.id)
                 }
             }
-            .frame(height: 130)
+            .frame(height: DS.chartS)
             Text(wish.name).font(.subheadline.weight(.semibold)).lineLimit(2)
             Text(Money.format(wish.price, wish.currency)).font(.system(.headline, design: .rounded)).monospacedDigit().moneyPrivacy(store.hide)
             if WishImages.image(wish.image) != nil, let h = d.workHours(wish.price, wish.currency) {
@@ -754,7 +754,7 @@ extension View {
 struct SkeletonRow: View {
     var body: some View {
         HStack(spacing: DS.s12) {
-            Circle().fill(Palette.ink.opacity(0.08)).frame(width: 40, height: 40)
+            Circle().fill(Palette.ink.opacity(0.08)).frame(width: DS.iconML, height: DS.iconML)
             VStack(alignment: .leading, spacing: DS.s6) {
                 Capsule().fill(Palette.ink.opacity(0.08)).frame(width: 120, height: 12)
                 Capsule().fill(Palette.ink.opacity(0.06)).frame(width: 70, height: 10)

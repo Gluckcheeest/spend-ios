@@ -218,7 +218,7 @@ struct ProView: View {
                         ForEach(features.indices, id: \.self) { i in
                             HStack(alignment: .top, spacing: DS.s14) {
                                 Image(systemName: features[i].0).font(.system(.body, weight: .semibold)).foregroundStyle(Palette.amber)
-                                    .frame(width: 34, height: 34).background(IconPlate(tint: Palette.amber))
+                                    .frame(width: DS.iconM, height: DS.iconM).background(IconPlate(tint: Palette.amber))
                                 VStack(alignment: .leading, spacing: DS.s2) {
                                     Text(features[i].1).font(.headline)
                                     Text(features[i].2).font(.subheadline).foregroundStyle(Palette.muted)
@@ -306,7 +306,7 @@ struct ProView: View {
                 HStack(alignment: .top, spacing: DS.s14) {
                     VStack(spacing: 0) {
                         Image(systemName: steps[i].0).font(.system(.subheadline, weight: .bold)).foregroundStyle(.black)
-                            .frame(width: 32, height: 32).background(Circle().fill(steps[i].3))
+                            .frame(width: DS.iconS, height: DS.iconS).background(Circle().fill(steps[i].3))
                         if i < steps.count - 1 {
                             Rectangle().fill(Palette.ink.opacity(0.12)).frame(width: 2, height: 26)
                         }

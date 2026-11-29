@@ -66,6 +66,7 @@ struct RootView: View {
                     .transition(.opacity)
             }
             if locked { LockView(locked: $locked).transition(.opacity).zIndex(10) }
+            FlightLayer().zIndex(15)
         }
         .overlay(alignment: .top) {
             if let t = store.toast {
@@ -225,6 +226,11 @@ struct RootView: View {
     /// Снимки экрана в CI: `-demo -route hub:analytics`.
     private func applyDebugFlags() {
         if DebugFlags.demo { store.change { $0 = DemoData.make() } }
+        if DebugFlags.args.contains("-emoji-cat") {
+            store.change { d in
+                if let i = d.categories.firstIndex(where: { $0.kind == .expense && $0.parentID == nil }) { d.categories[i].symbol = "🍕" }
+            }
+        }
         if DebugFlags.args.contains("-empty-sections") {
             store.change { d in
                 d = AppData(); d.settings.onboardingDone = true

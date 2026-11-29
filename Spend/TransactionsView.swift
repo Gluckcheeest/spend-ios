@@ -145,7 +145,7 @@ struct TransactionsView: View {
                 Picker(String(localized: "Категория"), selection: $categoryFilter) {
                     Text(String(localized: "Все")).tag(String?.none)
                     ForEach(d.categories.filter { $0.parentID == nil }.sorted { ($0.kind.rawValue, $0.order) < ($1.kind.rawValue, $1.order) }) { c in
-                        Label(c.name, systemImage: c.symbol).tag(String?.some(c.id))
+                        SymbolLabel(c.name, c.symbol).tag(String?.some(c.id))
                     }
                 }
             } label: { Label(String(localized: "Категории"), systemImage: "square.grid.2x2") }
@@ -176,7 +176,7 @@ struct TransactionsView: View {
         if list.isEmpty {
             EmptyState(symbol: "tray", title: String(localized: "Нет операций"), subtitle: hasFilter || !query.isEmpty ? String(localized: "Попробуйте изменить фильтр.") : String(localized: "За этот месяц пока ничего не записано."))
         } else {
-            let flat = Variant.of("list") == "B"
+            let flat = true
             ForEach(DayGroup.make(list)) { g in
                 VStack(alignment: .leading, spacing: flat ? DS.s16 : DS.s12) {
                     HStack(alignment: .firstTextBaseline) {
@@ -366,7 +366,7 @@ struct TransactionsView: View {
             Text(String(localized: "ЛУЧШИЕ КАТЕГОРИИ")).font(.caption.weight(.bold)).foregroundStyle(Palette.muted)
             ForEach(Array(top)) { item in
                 HStack(spacing: DS.s12) {
-                    CategoryIcon(symbol: item.category.symbol, color: Color(hex: item.category.colorHex), size: 38)
+                    CategoryIcon(symbol: item.category.symbol, color: Color(hex: item.category.colorHex), size: DS.iconML)
                     Text(item.category.name)
                     Spacer()
                     Text(Money.format(item.sum, d.base)).font(.system(.body, design: .rounded).weight(.semibold)).moneyPrivacy(store.hide)

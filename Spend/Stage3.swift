@@ -80,7 +80,7 @@ struct GoalPathCard: View {
                 }
                 .chartYAxis(.hidden)
                 .chartXAxis { AxisMarks(values: .automatic(desiredCount: 3)) { AxisValueLabel(format: .dateTime.month(.abbreviated)).foregroundStyle(Palette.muted) } }
-                .frame(height: 130)
+                .frame(height: DS.chartS)
                 .reveal()
             }
             .card()

@@ -55,7 +55,7 @@ struct TransactionDetailView: View {
 
                 if let img = ReceiptPhotos.image(t.photo) {
                     Image(uiImage: img).resizable().scaledToFill()
-                        .frame(maxWidth: .infinity).frame(height: 200).clipped()
+                        .frame(maxWidth: .infinity).frame(height: DS.chart).clipped()
                         .clipShape(RoundedRectangle(cornerRadius: DS.rXL, style: .continuous))
                         .padding(.horizontal)
                 }

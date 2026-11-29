@@ -147,7 +147,7 @@ struct RecurringView: View {
         let days = Cal.current.dateComponents([.day], from: Cal.current.startOfDay(for: Date()), to: Cal.current.startOfDay(for: r.nextDate)).day ?? 0
         return Button { editing = RecurringEdit(item: r, isNew: false) } label: {
             HStack(spacing: DS.s12) {
-                CategoryIcon(symbol: c?.symbol ?? "arrow.triangle.2.circlepath", color: Color(hex: r.colorHex), size: 42)
+                CategoryIcon(symbol: c?.symbol ?? "arrow.triangle.2.circlepath", color: Color(hex: r.colorHex), size: DS.iconML)
                 VStack(alignment: .leading, spacing: DS.s2) {
                     HStack(spacing: DS.s6) {
                         Text(r.name).foregroundStyle(Palette.ink)

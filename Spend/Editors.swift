@@ -16,10 +16,12 @@ struct SpendForm<Content: View>: View {
         Form {
             content
                 .listRowBackground(Palette.card)
-                .listRowSeparatorTint(Palette.ink.opacity(0.08))
+                // Каждое поле — своя плитка без линий: форма читается как экран приложения, а не как системные настройки.
+                .listRowSeparator(.hidden)
         }
         .scrollContentBackground(.hidden)
-        .listSectionSpacing(DS.s20)
+        .listRowSpacing(DS.s6)
+        .listSectionSpacing(DS.s24)
         // Строки выше и шрифт крупнее: форма читается как экран приложения, а не как системные настройки.
         .environment(\.defaultMinListRowHeight, 52)
         .font(.body.weight(.medium))
@@ -32,6 +34,9 @@ struct SpendForm<Content: View>: View {
 struct SymbolGrid: View {
     @Binding var symbol: String
     var color: Color
+    /// Разрешить свой эмодзи вместо значка (для категорий).
+    var allowEmoji = false
+    @State private var emoji = ""
 
     static let symbols = [
         "cart.fill", "basket.fill", "cup.and.saucer.fill", "fork.knife", "wineglass.fill", "birthday.cake.fill",
@@ -49,13 +54,33 @@ struct SymbolGrid: View {
     ]
 
     var body: some View {
+        VStack(alignment: .leading, spacing: DS.s10) {
+            if allowEmoji {
+                HStack(spacing: DS.s10) {
+                    Text(symbol.isEmojiIcon ? symbol : "🙂").font(.title2)
+                        .frame(width: DS.iconL, height: DS.iconL)
+                        .background(Circle().fill(symbol.isEmojiIcon ? color : color.opacity(0.14)))
+                    TextField(String(localized: "Свой эмодзи"), text: $emoji)
+                        .font(.body)
+                        .onChange(of: emoji) { _, v in
+                            // Берём последний введённый эмодзи; буквы и цифры игнорируем.
+                            if let last = v.last, String(last).isEmojiIcon { symbol = String(last) }
+                            if !emoji.isEmpty { emoji = "" }
+                        }
+                }
+            }
+            grid
+        }
+    }
+
+    private var grid: some View {
         LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: DS.s10), count: 6), spacing: DS.s10) {
             ForEach(Self.symbols, id: \.self) { s in
                 Button { symbol = s } label: {
                     Image(systemName: s)
                         .font(.system(.body, weight: .semibold))
                         .foregroundStyle(symbol == s ? .black : color)
-                        .frame(width: 44, height: 44)
+                        .frame(width: DS.iconL, height: DS.iconL)
                         .background(Circle().fill(symbol == s ? color : color.opacity(0.14)))
                 }
                 .buttonStyle(.plain)
@@ -74,7 +99,7 @@ struct SwatchRow: View {
             ForEach(Palette.swatches, id: \.self) { c in
                 Button { hex = c } label: {
                     Circle().fill(Color(hex: c))
-                        .frame(width: 30, height: 30)
+                        .frame(width: DS.iconS, height: DS.iconS)
                         .overlay(Circle().strokeBorder(Palette.ink, lineWidth: hex == c ? 2.5 : 0).padding(-4))
                 }
                 .buttonStyle(.plain)
@@ -139,7 +164,7 @@ struct EditorHeader: View {
                 .fill(LinearGradient(colors: [color.mix(with: .white, by: 0.2), color.mix(with: .black, by: 0.14)], startPoint: .top, endPoint: .bottom))
                 .overlay(Squircle().stroke(Color.white.opacity(0.28), lineWidth: 1))
                 .shadow(color: color.opacity(0.5), radius: DS.s16, y: DS.s8)
-            Image(systemName: symbol)
+            SymbolView(symbol)
                 .font(.system(size: DS.fixed(40), weight: .semibold))
                 .foregroundStyle(.white)
                 .contentTransition(.symbolEffect(.replace))
@@ -150,7 +175,7 @@ struct EditorHeader: View {
 
     private var cardPreview: some View {
         VStack(alignment: .leading, spacing: DS.s4) {
-            Image(systemName: symbol).font(.title3.weight(.semibold))
+            SymbolView(symbol).font(.title3.weight(.semibold))
                 .contentTransition(.symbolEffect(.replace))
             Spacer(minLength: 0)
             Text(title.isEmpty ? String(localized: "Без названия") : title)
@@ -219,13 +244,13 @@ struct CategoryEditor: View {
                     Picker(String(localized: "Входит в"), selection: $category.parentID) {
                         Text(String(localized: "Верхний уровень")).tag(String?.none)
                         ForEach(d.topCategories(category.kind).filter { $0.id != category.id }) { c in
-                            Label(c.name, systemImage: c.symbol).tag(String?.some(c.id))
+                            SymbolLabel(c.name, c.symbol).tag(String?.some(c.id))
                         }
                     }
                     .disabled(!d.children(of: category.id).isEmpty)
                 }
                 Section(String(localized: "Цвет")) { SwatchRow(hex: $category.colorHex) }
-                Section(String(localized: "Иконка")) { SymbolGrid(symbol: $category.symbol, color: Color(hex: category.colorHex)) }
+                Section(String(localized: "Иконка")) { SymbolGrid(symbol: $category.symbol, color: Color(hex: category.colorHex), allowEmoji: true) }
                 DefaultTagsSection(tags: $category.defaultTags)
                 if !isNew {
                     Section {
@@ -235,7 +260,7 @@ struct CategoryEditor: View {
                                     store.mergeCategory(category, into: c)
                                     store.show(String(localized: "Категории объединены"), symbol: "arrow.triangle.merge")
                                     dismiss()
-                                } label: { Label(c.name, systemImage: c.symbol) }
+                                } label: { SymbolLabel(c.name, c.symbol) }
                             }
                         } label: { Label(String(localized: "Объединить с другой…"), systemImage: "arrow.triangle.merge") }
                         Button(String(localized: "Удалить категорию"), role: .destructive) { confirmDelete = true }

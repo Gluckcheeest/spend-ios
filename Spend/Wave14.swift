@@ -163,7 +163,7 @@ struct HomeCapsule: View {
             .buttonStyle(.plain)
             Button(action: dismiss) {
                 Image(systemName: "xmark").font(.caption.weight(.bold)).foregroundStyle(Palette.muted)
-                    .frame(width: 44, height: 44).contentShape(Rectangle())
+                    .frame(width: DS.iconL, height: DS.iconL).contentShape(Rectangle())
             }
             .buttonStyle(.plain)
             .accessibilityLabel(String(localized: "Скрыть до завтра"))
@@ -424,7 +424,7 @@ struct AnomalyCards: View {
         ForEach(d.anomalies.prefix(2)) { a in
             VStack(alignment: .leading, spacing: DS.s10) {
                 HStack(spacing: DS.s10) {
-                    CategoryIcon(symbol: a.symbol, color: Color(hex: a.colorHex), size: 36)
+                    CategoryIcon(symbol: a.symbol, color: Color(hex: a.colorHex), size: DS.iconM)
                     VStack(alignment: .leading, spacing: DS.s2) {
                         Text(String(localized: "\(a.name): больше обычного")).font(.subheadline.weight(.semibold))
                         Text(String(localized: "Сейчас \(Money.format(a.now, d.base)), обычно \(Money.format(a.usual, d.base)) за месяц"))
@@ -482,7 +482,7 @@ struct LooksSection: View {
                         store.updateSettings { $0.accentHex = l.accent; $0.heroStyle = l.hero }
                     } label: {
                         VStack(spacing: DS.s6) {
-                            Circle().fill(Color(hex: l.accent)).frame(width: 34, height: 34)
+                            Circle().fill(Color(hex: l.accent)).frame(width: DS.iconM, height: DS.iconM)
                                 .overlay(Circle().strokeBorder(Palette.ink.opacity(on ? 0.9 : 0), lineWidth: 2).padding(-4))
                             Text(l.title).font(.caption.weight(on ? .bold : .regular)).foregroundStyle(on ? Palette.ink : Palette.muted)
                         }
@@ -871,7 +871,7 @@ private struct LookPreview: View {
                     .rotationEffect(.degrees(-90))
                     .shadow(color: tint.opacity(0.5), radius: DS.s8)
             }
-            .frame(width: 64, height: 64)
+            .frame(width: DS.iconXXL, height: DS.iconXXL)
             VStack(alignment: .leading, spacing: DS.s4) {
                 Text(String(localized: "Осталось")).font(.caption).foregroundStyle(Palette.muted)
                 Text(Money.format(1240, store.data.base)).font(.system(.title2, design: .rounded, weight: .bold)).monospacedDigit()

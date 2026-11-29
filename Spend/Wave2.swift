@@ -79,7 +79,7 @@ struct SplitSheet: View {
                     ForEach($people) { $p in
                         HStack {
                             Text(String(p.name.prefix(1)).uppercased()).font(.subheadline.weight(.bold)).foregroundStyle(.black)
-                                .frame(width: 30, height: 30).background(Circle().fill(Palette.violet))
+                                .frame(width: DS.iconS, height: DS.iconS).background(Circle().fill(Palette.violet))
                             Text(p.name)
                             Spacer()
                             if equal {

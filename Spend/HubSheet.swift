@@ -214,6 +214,25 @@ struct HubSheet: View {
     @AppStorage("pinnedTitle") private var pinnedTitle = ""
     @State private var renamingPinned = false
     @State private var pinnedDraft = ""
+    /// Свои разделы: JSON-список {id, title, pages}.
+    @AppStorage("customSections") private var customRaw = ""
+    /// Разделы, показанные плитками (id своего раздела или "pinned").
+    @AppStorage("tileSections") private var tileRaw = ""
+    /// Крупные плитки (во всю ширину).
+    @AppStorage("wideTiles") private var wideRaw = ""
+    @State private var naming: NamingTarget?
+    @State private var nameDraft = ""
+
+    private enum NamingTarget: Identifiable {
+        case newSection(HubPage)
+        case rename(String)
+        var id: String {
+            switch self {
+            case .newSection(let p): return "new-" + p.rawValue
+            case .rename(let s): return "rename-" + s
+            }
+        }
+    }
     @FocusState private var searching: Bool
 
     var body: some View {
@@ -228,6 +247,25 @@ struct HubSheet: View {
             }
             .scrollDismissesKeyboard(.interactively)
             .backdrop()
+            .alert(String(localized: "Название раздела"), isPresented: Binding(get: { naming != nil }, set: { if !$0 { naming = nil } })) {
+                TextField(String(localized: "Например, «Каждый день»"), text: $nameDraft)
+                Button(String(localized: "Готово")) {
+                    let name = nameDraft.trimmingCharacters(in: .whitespaces)
+                    guard !name.isEmpty, let target = naming else { naming = nil; return }
+                    switch target {
+                    case .newSection(let p):
+                        let id = UUID().uuidString
+                        saveCustom(customSections + [CustomSection(id: id, title: name, pages: [])])
+                        move(p, to: id)
+                    case .rename(let id):
+                        var list = customSections
+                        if let i = list.firstIndex(where: { $0.id == id }) { list[i].title = name }
+                        saveCustom(list)
+                    }
+                    naming = nil
+                }
+                Button(String(localized: "Отмена"), role: .cancel) { naming = nil }
+            }
             .toolbar(.hidden, for: .navigationBar)
             .navigationDestination(for: HubPage.self) { page in
                 page.destination
@@ -308,12 +346,15 @@ struct HubSheet: View {
             }
             let pinned = pinnedRaw.split(separator: ",").compactMap { HubPage(rawValue: String($0)) }
             if !pinned.isEmpty {
-                listSection(pinnedTitle.isEmpty ? String(localized: "Закреплённые") : pinnedTitle, pinned, keepPinned: true)
+                sectionView(pinnedTitle.isEmpty ? String(localized: "Закреплённые") : pinnedTitle, pinned, kind: .pinned)
                     .alert(String(localized: "Название раздела"), isPresented: $renamingPinned) {
                         TextField(String(localized: "Закреплённые"), text: $pinnedDraft)
                         Button(String(localized: "Готово")) { pinnedTitle = pinnedDraft.trimmingCharacters(in: .whitespaces) }
                         Button(String(localized: "Отмена"), role: .cancel) {}
                     }
+            }
+            ForEach(customSections) { c in
+                sectionView(c.title, c.pages.compactMap(HubPage.init(rawValue:)), kind: .custom(c.id))
             }
             listSection(String(localized: "Деньги"), [.transactions, .tags, .shopping, .trips, .debts, .merchants, .wishlist, .currency, .templates].filter { !embedded || $0 != .transactions }).edgeSoftening()
             listSection(String(localized: "Учёт"), [.forecast, .score, .calendar, .assets, .work, .business, .warranties].filter { !embedded || $0 != .forecast }).edgeSoftening()
@@ -341,7 +382,7 @@ struct HubSheet: View {
                         HStack(spacing: DS.s10) {
                             Image(systemName: a.kind.symbol).font(.system(.subheadline, weight: .semibold))
                                 .foregroundStyle(Color(hex: a.colorHex))
-                                .frame(width: 34, height: 34)
+                                .frame(width: DS.iconM, height: DS.iconM)
                                 .background(RoundedRectangle(cornerRadius: DS.rM).fill(Color(hex: a.colorHex).opacity(0.18)))
                             VStack(alignment: .leading, spacing: 1) {
                                 Text(a.name).font(.footnote.weight(.semibold)).foregroundStyle(Palette.ink)
@@ -364,7 +405,7 @@ struct HubSheet: View {
                 Image(systemName: symbol)
                     .font(.system(.title2, weight: .semibold))
                     .foregroundStyle(tint)
-                    .frame(width: 58, height: 58)
+                    .frame(width: DS.iconXL, height: DS.iconXL)
                     .background(IconPlate(tint: tint))
                 Text(title).font(.caption.weight(.semibold)).foregroundStyle(Palette.ink.opacity(0.8)).lineLimit(1).minimumScaleFactor(0.65)
             }
@@ -379,7 +420,7 @@ struct HubSheet: View {
                 Image(systemName: symbol)
                     .font(.system(.title3, weight: .semibold))
                     .foregroundStyle(tint)
-                    .frame(width: 46, height: 46)
+                    .frame(width: DS.iconL, height: DS.iconL)
                     .background(IconPlate(tint: tint))
                 VStack(alignment: .leading, spacing: DS.s2) {
                     Text(title).font(.system(.headline, design: .rounded)).foregroundStyle(Palette.ink)
@@ -445,21 +486,208 @@ struct HubSheet: View {
         withAnimation(.snappy) { pinnedRaw = list.joined(separator: ",") }
     }
 
+    // MARK: Свои разделы и плитки
+
+    struct CustomSection: Codable, Identifiable, Equatable {
+        var id: String
+        var title: String
+        var pages: [String]
+    }
+
+    private enum SectionKind: Equatable {
+        case pinned
+        case custom(String)
+        var key: String {
+            switch self {
+            case .pinned: return "pinned"
+            case .custom(let id): return id
+            }
+        }
+    }
+
+    private var customSections: [CustomSection] {
+        (try? JSONDecoder().decode([CustomSection].self, from: Data(customRaw.utf8))) ?? []
+    }
+
+    private func saveCustom(_ list: [CustomSection]) {
+        let json = (try? JSONEncoder().encode(list)).flatMap { String(data: $0, encoding: .utf8) } ?? ""
+        withAnimation(DS.Motion.move) { customRaw = list.isEmpty ? "" : json }
+    }
+
+    private func set(_ raw: String) -> Set<String> { Set(raw.split(separator: ",").map(String.init)) }
+
+    private func toggleTiles(_ key: String) {
+        var s = set(tileRaw)
+        if s.contains(key) { s.remove(key) } else { s.insert(key) }
+        withAnimation(DS.Motion.move) { tileRaw = s.sorted().joined(separator: ",") }
+    }
+
+    private func toggleWide(_ p: HubPage) {
+        var s = set(wideRaw)
+        if s.contains(p.rawValue) { s.remove(p.rawValue) } else { s.insert(p.rawValue) }
+        withAnimation(DS.Motion.move) { wideRaw = s.sorted().joined(separator: ",") }
+    }
+
+    /// Перенести раздел в свой раздел (из любого места).
+    private func move(_ p: HubPage, to id: String) {
+        var list = customSections
+        for i in list.indices { list[i].pages.removeAll { $0 == p.rawValue } }
+        if let i = list.firstIndex(where: { $0.id == id }) { list[i].pages.append(p.rawValue) }
+        var pins = pinnedRaw.split(separator: ",").map(String.init)
+        pins.removeAll { $0 == p.rawValue }
+        pinnedRaw = pins.joined(separator: ",")
+        saveCustom(list)
+    }
+
+    private func removeFromCustom(_ p: HubPage) {
+        var list = customSections
+        for i in list.indices { list[i].pages.removeAll { $0 == p.rawValue } }
+        saveCustom(list)
+    }
+
     @ViewBuilder
-    private func listSection(_ title: String, _ all: [HubPage], keepPinned: Bool = false) -> some View {
+    private func moveMenu(_ p: HubPage) -> some View {
+        Menu {
+            ForEach(customSections) { c in
+                Button(c.title) { move(p, to: c.id) }
+            }
+            Button { nameDraft = ""; naming = .newSection(p) } label: { Label(String(localized: "Новый раздел…"), systemImage: "plus") }
+        } label: { Label(String(localized: "Переместить в свой раздел"), systemImage: "folder") }
+    }
+
+    /// Закреплённый или свой раздел: списком или плитками (обычными и во всю ширину).
+    @ViewBuilder
+    private func sectionView(_ title: String, _ all: [HubPage], kind: SectionKind) -> some View {
+        let hidden = set(hiddenRaw)
+        let pages = all.filter { !hidden.contains($0.rawValue) }
+        if set(tileRaw).contains(kind.key), !pages.isEmpty {
+            let wide = set(wideRaw)
+            VStack(alignment: .leading, spacing: DS.s8) {
+                Text(title).font(.footnote.weight(.semibold)).foregroundStyle(Palette.muted).padding(.leading, DS.s6).padding(.top, DS.s8)
+                    .contextMenu { sectionMenu(kind) }
+                ForEach(tileRows(pages, wide: wide), id: \.self) { row in
+                    HStack(spacing: DS.s12) {
+                        ForEach(row, id: \.self) { p in
+                            pageTile(p, wide: row.count == 1 && wide.contains(p.rawValue), kind: kind)
+                        }
+                        if row.count == 1 && !wide.contains(row[0].rawValue) { Color.clear.frame(maxWidth: .infinity) }
+                    }
+                }
+            }
+        } else if case .custom = kind {
+            if pages.isEmpty {
+                VStack(alignment: .leading, spacing: DS.s8) {
+                    Text(title).font(.footnote.weight(.semibold)).foregroundStyle(Palette.muted).padding(.leading, DS.s6).padding(.top, DS.s8)
+                    Text(String(localized: "Пусто. Долгое нажатие на любой раздел → «Переместить в свой раздел»."))
+                        .font(.footnote).foregroundStyle(Palette.muted)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .card(padding: DS.s16, radius: DS.r2XL)
+                }
+                .contextMenu { sectionMenu(kind) }
+            } else {
+                listSection(title, pages, keepPinned: true, kind: kind)
+            }
+        } else {
+            listSection(title, pages, keepPinned: true, kind: kind)
+        }
+    }
+
+    @ViewBuilder
+    private func sectionMenu(_ kind: SectionKind) -> some View {
+        Button { toggleTiles(kind.key) } label: {
+            set(tileRaw).contains(kind.key)
+                ? Label(String(localized: "Показать списком"), systemImage: "list.bullet")
+                : Label(String(localized: "Показать плитками"), systemImage: "square.grid.2x2")
+        }
+        switch kind {
+        case .pinned:
+            Button { pinnedDraft = pinnedTitle; renamingPinned = true } label: { Label(String(localized: "Переименовать раздел"), systemImage: "pencil") }
+        case .custom(let id):
+            Button { nameDraft = customSections.first { $0.id == id }?.title ?? ""; naming = .rename(id) } label: {
+                Label(String(localized: "Переименовать раздел"), systemImage: "pencil")
+            }
+            Button(role: .destructive) { saveCustom(customSections.filter { $0.id != id }) } label: {
+                Label(String(localized: "Удалить раздел"), systemImage: "trash")
+            }
+        }
+    }
+
+    /// Крупная плитка занимает строку целиком, обычные идут парами.
+    private func tileRows(_ pages: [HubPage], wide: Set<String>) -> [[HubPage]] {
+        var rows: [[HubPage]] = []
+        var pending: HubPage?
+        for p in pages {
+            if wide.contains(p.rawValue) {
+                rows.append([p])
+            } else if let first = pending {
+                rows.append([first, p]); pending = nil
+            } else {
+                pending = p
+            }
+        }
+        if let p = pending { rows.append([p]) }
+        return rows
+    }
+
+    private func pageTile(_ p: HubPage, wide: Bool, kind: SectionKind) -> some View {
+        Button { path.append(p) } label: {
+            VStack(alignment: .leading, spacing: DS.s10) {
+                Image(systemName: p.symbol).font(.system(wide ? .title2 : .title3, weight: .semibold)).foregroundStyle(p.color)
+                    .frame(width: wide ? 52 : 44, height: wide ? 52 : 44).background(IconPlate(tint: p.color))
+                Spacer(minLength: 0)
+                Text(p.title).font(.system(wide ? .headline : .subheadline, design: .rounded).weight(.semibold))
+                    .foregroundStyle(Palette.ink).lineLimit(2).minimumScaleFactor(0.8)
+                if let s = status(p) {
+                    Text(s).font(.footnote).monospacedDigit().foregroundStyle(Palette.muted).lineLimit(1)
+                }
+            }
+            .frame(maxWidth: .infinity, minHeight: wide ? 132 : 118, alignment: .topLeading)
+            .padding(DS.s14)
+            .background(
+                RoundedRectangle(cornerRadius: DS.r2XL, style: .continuous).fill(Palette.card)
+                    .overlay(alignment: .topTrailing) {
+                        if wide {
+                            Circle().fill(p.color.opacity(0.18)).frame(width: 140).blur(radius: DS.s24).offset(x: 30, y: -40)
+                        }
+                    }
+                    .clipShape(RoundedRectangle(cornerRadius: DS.r2XL, style: .continuous))
+            )
+        }
+        .buttonStyle(PressStyle())
+        .matchedTransitionSource(id: p, in: zoom)
+        .contextMenu {
+            Button { toggleWide(p) } label: {
+                set(wideRaw).contains(p.rawValue)
+                    ? Label(String(localized: "Обычная плитка"), systemImage: "square")
+                    : Label(String(localized: "Крупная плитка"), systemImage: "rectangle")
+            }
+            moveMenu(p)
+            if case .custom = kind {
+                Button { removeFromCustom(p) } label: { Label(String(localized: "Убрать из раздела"), systemImage: "minus.circle") }
+            } else {
+                Button { togglePin(p) } label: { Label(String(localized: "Открепить"), systemImage: "pin.slash") }
+            }
+            sectionMenu(kind)
+        }
+    }
+
+    @ViewBuilder
+    private func listSection(_ title: String, _ all: [HubPage], keepPinned: Bool = false, kind: SectionKind? = nil) -> some View {
         let pinnedSet = Set(pinnedRaw.split(separator: ",").map(String.init))
         let hiddenSet = Set(hiddenRaw.split(separator: ",").map(String.init))
-        let pages = (keepPinned ? all : all.filter { !pinnedSet.contains($0.rawValue) }).filter { !hiddenSet.contains($0.rawValue) }
+        let customSet = Set(customSections.flatMap(\.pages))
+        let pages = (keepPinned ? all : all.filter { !pinnedSet.contains($0.rawValue) && !customSet.contains($0.rawValue) }).filter { !hiddenSet.contains($0.rawValue) }
         if !pages.isEmpty {
         VStack(alignment: .leading, spacing: DS.s8) {
             Text(title).font(.footnote.weight(.semibold)).foregroundStyle(Palette.muted).padding(.leading, DS.s6).padding(.top, DS.s8)
+                .contextMenu { if let kind { sectionMenu(kind) } }
             VStack(spacing: 0) {
                 ForEach(pages.indices, id: \.self) { i in
                     let p = pages[i]
                     Button { path.append(p) } label: {
                         HStack(spacing: DS.s14) {
                             Image(systemName: p.symbol).font(.system(.subheadline, weight: .semibold)).foregroundStyle(p.color)
-                                .frame(width: 34, height: 34).background(IconPlate(tint: p.color))
+                                .frame(width: DS.iconM, height: DS.iconM).background(IconPlate(tint: p.color))
                             Text(p.title).font(.system(.body, design: .rounded)).foregroundStyle(Palette.ink)
                             Spacer()
                             if let s = status(p) {
@@ -477,12 +705,16 @@ struct HubSheet: View {
                             Label(pinnedSet.contains(p.rawValue) ? String(localized: "Открепить") : String(localized: "Закрепить наверху"),
                                   systemImage: pinnedSet.contains(p.rawValue) ? "pin.slash" : "pin")
                         }
+                        moveMenu(p)
                         if p != .settings {
                             Button {
                                 withAnimation(.snappy) { hiddenRaw = (hiddenRaw.split(separator: ",").map(String.init) + [p.rawValue]).joined(separator: ",") }
                             } label: { Label(String(localized: "Скрыть раздел"), systemImage: "eye.slash") }
                         }
-                        if keepPinned {
+                        if case .custom = kind {
+                            Button { removeFromCustom(p) } label: { Label(String(localized: "Убрать из раздела"), systemImage: "minus.circle") }
+                            Button { toggleTiles(kind?.key ?? "") } label: { Label(String(localized: "Показать плитками"), systemImage: "square.grid.2x2") }
+                        } else if keepPinned {
                             if i > 0 {
                                 Button { movePinned(p, by: -1) } label: { Label(String(localized: "Выше"), systemImage: "arrow.up") }
                             }
@@ -490,6 +722,7 @@ struct HubSheet: View {
                                 Button { movePinned(p, by: 1) } label: { Label(String(localized: "Ниже"), systemImage: "arrow.down") }
                             }
                             Button { pinnedDraft = pinnedTitle; renamingPinned = true } label: { Label(String(localized: "Переименовать раздел"), systemImage: "pencil") }
+                            Button { toggleTiles("pinned") } label: { Label(String(localized: "Показать плитками"), systemImage: "square.grid.2x2") }
                         }
                     }
                     if i < pages.count - 1 { Divider().padding(.leading, 62).opacity(0.4) }

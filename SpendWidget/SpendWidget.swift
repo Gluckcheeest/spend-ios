@@ -167,7 +167,7 @@ struct SummaryView: View {
                     WidgetRing(progress: entry.budget == nil ? 0 : entry.progress, tint: ringTint(entry), width: 7)
                     Image(systemName: "plus").font(.system(size: DS.fixed(13), weight: .bold)).foregroundStyle(Palette.accent)
                 }
-                .frame(width: 34, height: 34)
+                .frame(width: DS.iconM, height: DS.iconM)
                 Spacer()
                 Text("Spend").font(.system(.caption, design: .rounded).weight(.bold)).foregroundStyle(Palette.muted)
             }
@@ -241,7 +241,7 @@ struct QuickButton: View {
     var body: some View {
         Link(destination: addURL(category.id)) {
             VStack(spacing: DS.s4) {
-                Image(systemName: category.symbol).font(.system(size: DS.fixed(17), weight: .semibold)).foregroundStyle(Color(hex: category.color))
+                SymbolView(category.symbol).font(.system(size: DS.fixed(17), weight: .semibold)).foregroundStyle(Color(hex: category.color))
                 Text(category.name).font(.system(size: DS.fixed(9), weight: .semibold)).foregroundStyle(.white.opacity(0.8)).lineLimit(1).minimumScaleFactor(0.7)
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)

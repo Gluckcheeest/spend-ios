@@ -26,11 +26,8 @@ struct HomeView: View {
                     .pickerStyle(.segmented)
                 }
                 Group {
-                    switch Variant.of("home") {
-                    case "B": HomeHeroEditorial()
-                    case "C" where d.settings.heroStyle == .ring: HomeHeroCompact()
-                    default: hero(d)
-                    }
+                    // Кольцо — компактно рядом с цифрой; остальные стили главной цифры — как были.
+                    if d.settings.heroStyle == .ring { HomeHeroCompact() } else { hero(d) }
                 }
                     .onLongPressGesture(minimumDuration: 0.4) {
                         store.toggleHidden()
@@ -152,14 +149,14 @@ struct HomeView: View {
     private func starter(_ page: HubPage, _ symbol: String, _ tint: Color, _ title: String, _ text: String) -> some View {
         Button { route = .hub(page) } label: {
             HStack(spacing: DS.s14) {
-                CategoryIcon(symbol: symbol, color: tint, size: 44)
+                CategoryIcon(symbol: symbol, color: tint, size: DS.iconL)
                 VStack(alignment: .leading, spacing: DS.s2) {
                     Text(title).font(.headline).foregroundStyle(Palette.ink)
                     Text(text).font(.footnote).foregroundStyle(Palette.muted).multilineTextAlignment(.leading)
                 }
                 Spacer(minLength: DS.s8)
                 Image(systemName: "plus").font(.subheadline.weight(.bold)).foregroundStyle(Palette.onInk)
-                    .frame(width: 32, height: 32).background(Circle().fill(Palette.ink))
+                    .frame(width: DS.iconS, height: DS.iconS).background(Circle().fill(Palette.ink))
             }
             .card(padding: DS.s16)
         }
@@ -343,7 +340,7 @@ struct HomeView: View {
                             Button { overview = true } label: {
                                 HStack(spacing: DS.s8) {
                                     Image(systemName: b.0).font(.system(.footnote, weight: .bold)).foregroundStyle(iconTint(b.3))
-                                        .frame(width: 28, height: 28).background(IconPlate(tint: iconTint(b.3)))
+                                        .frame(width: DS.iconS, height: DS.iconS).background(IconPlate(tint: iconTint(b.3)))
                                     VStack(alignment: .leading, spacing: 0) {
                                         Text(b.2).font(.system(.subheadline, design: .rounded).weight(.bold)).moneyPrivacy(store.hide)
                                         Text(b.1).font(.caption2).foregroundStyle(Palette.muted).lineLimit(1)
@@ -367,7 +364,7 @@ struct HomeView: View {
         Button(action: action) {
             VStack(spacing: DS.s6) {
                 Image(systemName: symbol).font(.system(.body, weight: .semibold)).foregroundStyle(Palette.control)
-                    .frame(width: 44, height: 44).background(IconPlate(tint: Palette.muted))
+                    .frame(width: DS.iconL, height: DS.iconL).background(IconPlate(tint: Palette.muted))
                 Text(title).font(.caption2.weight(.semibold)).foregroundStyle(Palette.ink).lineLimit(1)
             }
             .frame(maxWidth: .infinity)
@@ -410,7 +407,7 @@ struct HomeView: View {
                     if let img = WishImages.image(top.image) { Image(uiImage: img).resizable().scaledToFit().padding(DS.s8) }
                     else { Image(systemName: "gift.fill").foregroundStyle(Color(hex: 0xF472B6)) }
                 }
-                .frame(width: 64, height: 64)
+                .frame(width: DS.iconXXL, height: DS.iconXXL)
                 VStack(alignment: .leading, spacing: DS.s4) {
                     Text(String(localized: "Хотелки · \(open.count)")).font(.footnote.weight(.semibold)).foregroundStyle(Color(hex: 0xF472B6))
                     Text(top.name).font(.subheadline.weight(.semibold)).lineLimit(1)
@@ -549,7 +546,7 @@ struct HomeView: View {
                     let c = Color(hex: Palette.swatches[(i * 3 + 3) % Palette.swatches.count])
                     VStack(spacing: DS.s4) {
                         Text(String(p.key.prefix(1)).uppercased()).font(.subheadline.weight(.bold)).foregroundStyle(.white)
-                            .frame(width: 38, height: 38).background(Circle().fill(c))
+                            .frame(width: DS.iconML, height: DS.iconML).background(Circle().fill(c))
                             .overlay(Circle().strokeBorder(c.opacity(0.5), style: StrokeStyle(lineWidth: 2, dash: [2, 3])).padding(-4))
                         Text(p.key).font(.caption2.weight(.semibold)).lineLimit(1)
                         Text(Money.short(p.value, d.base)).font(.caption2).foregroundStyle(Palette.muted).moneyPrivacy(store.hide)
@@ -670,7 +667,7 @@ struct HomeView: View {
                     DotRing(progress: Double(s.value) / 100, tint: tint, count: 20)
                     Text("\(s.value)").font(.system(.title2, design: .rounded, weight: .bold)).foregroundStyle(tint)
                 }
-                .frame(width: 64, height: 64)
+                .frame(width: DS.iconXXL, height: DS.iconXXL)
                 Text(s.title).font(.subheadline.weight(.semibold)).lineLimit(2)
             }
             Text(s.next).font(.caption).foregroundStyle(Palette.muted).lineLimit(3).fixedSize(horizontal: false, vertical: true)
@@ -754,6 +751,9 @@ struct HomeView: View {
             }
         }
         .card()
+        // Сюда прилетает новая трата.
+        .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { Flight.shared.target = $0 }
+        .onDisappear { Flight.shared.target = nil }
     }
 
     // MARK: Трекер и цель
@@ -766,7 +766,7 @@ struct HomeView: View {
                 ProgressRing(progress: next.map { Double(days) / Double($0) } ?? 1, lineWidth: 7, tint: Color(hex: t.colorHex))
                 Text("\(days)").font(.system(.title2, design: .rounded, weight: .bold))
             }
-            .frame(width: 64, height: 64)
+            .frame(width: DS.iconXXL, height: DS.iconXXL)
             VStack(alignment: .leading, spacing: DS.s4) {
                 Text(String(localized: "\(t.name): \(days) \(plural(days, String(localized: "день"), String(localized: "дня"), String(localized: "дней"))) без"))
                     .font(.system(.headline, design: .rounded))
@@ -785,7 +785,7 @@ struct HomeView: View {
                 ProgressRing(progress: g.progress, lineWidth: 7, tint: Color(hex: g.colorHex))
                 Image(systemName: g.symbol).font(.system(.title3, weight: .semibold)).foregroundStyle(Color(hex: g.colorHex))
             }
-            .frame(width: 64, height: 64)
+            .frame(width: DS.iconXXL, height: DS.iconXXL)
             VStack(alignment: .leading, spacing: DS.s4) {
                 Text(g.name).font(.system(.headline, design: .rounded))
                 Text(String(localized: "\(Money.short(g.saved, g.currency)) из \(Money.short(g.target, g.currency))"))
@@ -843,7 +843,7 @@ struct HomeView: View {
         let value = budget.map { $0 - spent } ?? spent
         return HStack(spacing: DS.s12) {
             Text(String((store.settings.userName.first ?? "S"))).font(.headline)
-                .frame(width: 34, height: 34).background(Circle().fill(Palette.accent.opacity(0.25)))
+                .frame(width: DS.iconM, height: DS.iconM).background(Circle().fill(Palette.accent.opacity(0.25)))
             if let b = budget {
                 GeometryReader { g in
                     ZStack(alignment: .leading) {

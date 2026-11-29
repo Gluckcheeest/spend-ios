@@ -106,7 +106,7 @@ struct CategoryPickerSheet: View {
     private func cell(_ c: SpendCategory, title: String, selected: Bool, more: Bool = false, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             VStack(spacing: DS.s8) {
-                CategoryIcon(symbol: c.symbol, color: Color(hex: c.colorHex), size: 58)
+                CategoryIcon(symbol: c.symbol, color: Color(hex: c.colorHex), size: DS.iconXL)
                     .overlay(Circle().strokeBorder(selected ? Color(hex: c.colorHex) : .clear, lineWidth: 2.5))
                     .overlay(alignment: .topTrailing) {
                         if more {
@@ -126,7 +126,7 @@ struct CategoryPickerSheet: View {
         Button(action: action) {
             VStack(spacing: DS.s8) {
                 Image(systemName: "plus").font(.system(.title2, weight: .semibold)).foregroundStyle(Palette.muted)
-                    .frame(width: 58, height: 58)
+                    .frame(width: DS.iconXL, height: DS.iconXL)
                     .background(Circle().strokeBorder(style: StrokeStyle(lineWidth: 1.5, dash: [5])).foregroundStyle(Palette.faint))
                 Text(String(localized: "Новая")).font(.caption.weight(.medium)).foregroundStyle(Palette.muted).frame(height: 32, alignment: .top)
             }
@@ -153,7 +153,7 @@ struct AccountPickerSheet: View {
                         dismiss()
                     } label: {
                         HStack(spacing: DS.s14) {
-                            CategoryIcon(symbol: a.kind.symbol, color: Color(hex: a.colorHex), size: 40)
+                            CategoryIcon(symbol: a.kind.symbol, color: Color(hex: a.colorHex), size: DS.iconML)
                             VStack(alignment: .leading) {
                                 Text(a.name).foregroundStyle(Palette.ink)
                                 Text(Money.format(d.balance(of: a), a.currency)).font(.footnote).foregroundStyle(Palette.muted)
