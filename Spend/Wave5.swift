@@ -147,7 +147,6 @@ struct WorkView: View {
                 if !d.shifts.isEmpty { WorkHero(shifts: d.shifts, earned: earned, base: d.base) }
                 HStack(spacing: DS.s10) {
                     stat(String(localized: "Часов в месяце"), String(format: "%.1f", hours).replacingOccurrences(of: ".0", with: ""), Palette.amber)
-                    stat(String(localized: "Заработано"), Money.short(earned, d.base), Palette.income)
                     stat(String(localized: "Ждёт оплаты"), Money.short(unpaid, d.base), unpaid > 0 ? Palette.coral : Palette.ink)
                 }
                 if d.shifts.isEmpty {
@@ -309,7 +308,11 @@ struct BusinessView: View {
         let expense = tagged.filter { $0.kind == .expense }.reduce(0) { $0 + d.baseAmount($1) }
         let tax = max(0, income - expense) * b.taxRate / 100
         List {
-            Section { BusinessHero(income: income, expense: expense, tax: tax, base: d.base) }
+            Section {
+                BusinessHero(income: income, expense: expense, tax: tax, base: d.base)
+            } footer: {
+                Text(String(localized: "За \(DayFormat.monthName(Date())). Отложите на налог \(Money.format(tax, d.base)) — прибыль после налога \(Money.format(income - expense - tax, d.base))."))
+            }
             Section {
                 if all.count > 1 {
                     Picker(String(localized: "Бизнес"), selection: $sel) {
@@ -331,16 +334,6 @@ struct BusinessView: View {
                 Text(String(localized: "У каждого бизнеса свой тег, клиенты и налог."))
             }
             .listRowBackground(Palette.card)
-            Section {
-                HStack(spacing: DS.s10) {
-                    cell(String(localized: "Доход"), income, Palette.income, d.base)
-                    cell(String(localized: "Расходы"), expense, Palette.coral, d.base)
-                    cell(String(localized: "Налог"), tax, Palette.amber, d.base)
-                }
-                .listRowBackground(Color.clear).listRowInsets(EdgeInsets())
-            } footer: {
-                Text(String(localized: "За \(DayFormat.monthName(Date())). Отложите на налог \(Money.format(tax, d.base)) — прибыль после налога \(Money.format(income - expense - tax, d.base))."))
-            }
             Section {
                 let cal = Cal.current
                 let year = cal.component(.year, from: Date())
