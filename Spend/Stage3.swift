@@ -175,6 +175,10 @@ struct MonthWin: ViewModifier {
                             .font(.subheadline).foregroundStyle(Palette.muted).multilineTextAlignment(.center)
                         Spacer(minLength: 0)
                         PrimaryButton(title: String(localized: "Отлично")) { saved = nil }
+                        ShareLink(item: String(localized: "Закрыл месяц в бюджете: осталось \(Money.format(w.value, store.data.base)). Считаю траты в Spend.")) {
+                            Label(String(localized: "Поделиться"), systemImage: "square.and.arrow.up")
+                                .font(.subheadline.weight(.semibold)).foregroundStyle(Palette.control)
+                        }
                     }
                     .padding(DS.s24)
                     if burst && !reduceMotion { ConfettiBurst() }

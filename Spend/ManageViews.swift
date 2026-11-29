@@ -5,7 +5,8 @@ import Charts
 
 struct AccountsView: View {
     @Environment(SpendStore.self) private var store
-    @State private var editing: AccountEdit?
+    @State private var editing: AccountEdit? = DebugFlags.value("-form") == "account"
+        ? AccountEdit(account: Account(name: "Main card", kind: .card, currency: "EUR", colorHex: 0x60A5FA), isNew: false, balance: 1240) : nil
     @State private var sharing: ShareURL?
 
     struct AccountEdit: Identifiable {
@@ -98,11 +99,6 @@ struct AccountsView: View {
             }
         }
         .sheet(item: $sharing) { s in ShareSheet(items: [s.url]).presentationDetents([.medium, .large]) }
-        .task {
-            guard DebugFlags.value("-form") == "account" else { return }
-            try? await Task.sleep(for: .seconds(1))
-            if let a = store.data.accounts.first { editing = AccountEdit(account: a, isNew: false, balance: store.data.balance(of: a)) }
-        }
         .sheet(item: $editing) { e in
             LimitGate(kind: .accounts, count: store.data.accounts.count, isNew: e.isNew) {
                 AccountEditor(account: e.account, isNew: e.isNew, balance: e.balance).environment(store)
@@ -573,8 +569,20 @@ struct CurrencyView: View {
             }
             .listRowBackground(Palette.card)
 
+            if store.ratesFailed {
+                Section {
+                    ErrorNote(title: String(localized: "Курсы не обновились"),
+                              text: String(localized: "Нет связи с сервисом курсов. Пока считаем по последним сохранённым.")) {
+                        Task { await store.refreshRates(force: true) }
+                    }
+                    .listRowBackground(Color.clear).listRowInsets(EdgeInsets())
+                }
+            }
+
             Section(String(localized: "Курсы к \(d.base)")) {
-                if query.isEmpty {
+                if store.isRefreshingRates && d.rates.updatedAt == nil {
+                    SkeletonRows(count: 5).padding(.vertical, DS.s8)
+                } else if query.isEmpty {
                     ForEach(favourites.filter { $0 != d.base }, id: \.self) { c in rateRow(d, c) }
                     ForEach(0..<5, id: \.self) { r in
                         let list = Currencies.all.filter { $0 != d.base && !favourites.contains($0) && Currencies.region($0) == r }

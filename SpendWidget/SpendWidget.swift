@@ -266,15 +266,21 @@ struct QuickAddWidget: Widget {
 
 struct QuickAddView: View {
     @Environment(\.widgetFamily) private var family
+    @Environment(\.widgetRenderingMode) private var mode
     let entry: SpendEntry
+
+    /// Кнопка «+» нейтральная, как в приложении; в тонированном и прозрачном режимах — полупрозрачная, значок красится системой.
+    private var plusFill: Color { mode == .fullColor ? .white : .white.opacity(0.22) }
+    private var plusInk: Color { mode == .fullColor ? .black : .white }
 
     var body: some View {
         if family == .systemMedium {
             HStack(spacing: DS.s8) {
                 Link(destination: addURL()) {
                     VStack(spacing: DS.s6) {
-                        Image(systemName: "plus").font(.system(size: DS.fixed(26), weight: .bold)).foregroundStyle(.black)
-                            .frame(width: 54, height: 54).background(Circle().fill(Palette.accent))
+                        Image(systemName: "plus").font(.system(size: DS.fixed(26), weight: .bold)).foregroundStyle(plusInk)
+                            .widgetAccentable()
+                            .frame(width: 54, height: 54).background(Circle().fill(plusFill))
                         Text(String(localized: "Трата")).font(.caption.weight(.semibold))
                         Text(String(localized: "сегодня \(entry.short(entry.today))")).font(.system(size: DS.fixed(9))).foregroundStyle(Palette.muted)
                     }
@@ -306,9 +312,10 @@ struct QuickAddView: View {
                 HStack(spacing: DS.s8) {
                     if entry.quick.count > 2 { QuickButton(category: entry.quick[2]) }
                     Link(destination: addURL()) {
-                        Image(systemName: "plus").font(.system(size: DS.fixed(22), weight: .bold)).foregroundStyle(.black)
+                        Image(systemName: "plus").font(.system(size: DS.fixed(22), weight: .bold)).foregroundStyle(plusInk)
+                            .widgetAccentable()
                             .frame(maxWidth: .infinity, maxHeight: .infinity)
-                            .background(RoundedRectangle(cornerRadius: DS.rL, style: .continuous).fill(Palette.accent))
+                            .background(RoundedRectangle(cornerRadius: DS.rL, style: .continuous).fill(plusFill))
                     }
                 }
             }

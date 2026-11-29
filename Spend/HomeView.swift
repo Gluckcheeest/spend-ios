@@ -2,6 +2,7 @@ import Charts
 import SwiftUI
 
 struct HomeView: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(SpendStore.self) private var store
     @Environment(\.colorScheme) private var colorScheme
     @Binding var route: Route?
@@ -47,7 +48,8 @@ struct HomeView: View {
             }
             .padding(.horizontal, DS.s16)
             // Новая операция: кольцо, суммы и список меняются одним движением.
-            .animation(.snappy(duration: 0.35), value: d.txns.count)
+            // Трата «прилетает» снизу, от кнопки «+», уже после того как лист ввода закрылся.
+            .animation(reduceMotion ? .easeOut(duration: 0.2) : .spring(duration: 0.6, bounce: 0.22).delay(0.3), value: d.txns.count)
             .modifier(MonthWin())
         }
         .defaultScrollAnchor(DebugFlags.anchor)
@@ -746,7 +748,7 @@ struct HomeView: View {
                     .buttonStyle(PressStyle())
                     .foregroundStyle(Palette.ink)
                     .txnMenu(t)
-                    .transition(.asymmetric(insertion: .move(edge: .top).combined(with: .opacity), removal: .opacity))
+                    .transition(.asymmetric(insertion: .flyIn, removal: .opacity))
                 }
             }
         }

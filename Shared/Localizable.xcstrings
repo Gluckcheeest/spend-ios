@@ -19561,6 +19561,46 @@
         }
       }
     },
+    "Загрузка": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Loading"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cargando"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chargement"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Жүктелуде"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se încarcă"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Завантаження"
+          }
+        }
+      }
+    },
     "Загрузка…": {
       "localizations": {
         "en": {
@@ -20037,6 +20077,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "Закріплені"
+          }
+        }
+      }
+    },
+    "Закрыл месяц в бюджете: осталось %@. Считаю траты в Spend.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Closed the month within budget: %@ left. I track spending in Spend."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cerré el mes dentro del presupuesto: quedan %@. Llevo mis gastos en Spend."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mois bouclé dans le budget : il reste %@. Je suis mes dépenses avec Spend."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Айды бюджет шегінде жаптым: %@ қалды. Шығындарды Spend-те есептеймін."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Am închis luna în buget: au rămas %@. Îmi țin cheltuielile în Spend."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Закрив місяць у бюджеті: залишилося %@. Рахую витрати в Spend."
           }
         }
       }
@@ -28241,6 +28321,46 @@
         }
       }
     },
+    "Курсы не обновились": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rates didn't update"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se actualizaron los tipos"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les taux ne se sont pas mis à jour"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Бағамдар жаңармады"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cursurile nu s-au actualizat"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Курси не оновилися"
+          }
+        }
+      }
+    },
     "Курсы обновлены": {
       "localizations": {
         "en": {
@@ -34917,6 +35037,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "Немає регулярних платежів"
+          }
+        }
+      }
+    },
+    "Нет связи с сервисом курсов. Пока считаем по последним сохранённым.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Can't reach the rates service. Using the last saved rates for now."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No hay conexión con el servicio de tipos. Usamos los últimos guardados."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Service des taux injoignable. Nous utilisons les derniers taux enregistrés."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Бағам қызметімен байланыс жоқ. Әзірге соңғы сақталғандарын қолданамыз."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Serviciul de cursuri nu răspunde. Folosim ultimele cursuri salvate."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Немає зв'язку з сервісом курсів. Поки рахуємо за останніми збереженими."
           }
         }
       }
@@ -45517,6 +45677,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "Спробувати безкоштовно"
+          }
+        }
+      }
+    },
+    "Попробовать снова": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Try again"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reintentar"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Réessayer"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Қайталап көру"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Încearcă din nou"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Спробувати знову"
           }
         }
       }

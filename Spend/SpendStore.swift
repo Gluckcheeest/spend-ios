@@ -7,6 +7,8 @@ import SwiftUI
 final class SpendStore {
     var data: AppData
     var isRefreshingRates = false
+    /// Последняя попытка обновить курсы не удалась (нет сети или сервис недоступен).
+    var ratesFailed = DebugFlags.args.contains("-rates-error")
     /// Короткое сообщение сверху экрана («Записано», «Удалено»).
     var toast: Toast?
 
@@ -244,6 +246,9 @@ final class SpendStore {
         defer { isRefreshingRates = false }
         if let r = try? await FXService.fetch() {
             change { $0.rates = r }
+            ratesFailed = false
+        } else {
+            ratesFailed = true
         }
     }
 

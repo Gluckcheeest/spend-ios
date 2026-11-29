@@ -197,3 +197,88 @@ struct FlowLayout: Layout {
         }
     }
 }
+
+
+// MARK: - Перелёт новой траты
+
+/// Новая строка влетает снизу (оттуда, где была кнопка «+»), уменьшенной и размытой, и встаёт на место.
+private struct FlyInModifier: ViewModifier {
+    var active: Bool
+    func body(content: Content) -> some View {
+        content
+            .scaleEffect(active ? 0.7 : 1, anchor: .bottom)
+            .offset(y: active ? 160 : 0)
+            .blur(radius: active ? 8 : 0)
+            .opacity(active ? 0 : 1)
+    }
+}
+
+extension AnyTransition {
+    static var flyIn: AnyTransition {
+        .modifier(active: FlyInModifier(active: true), identity: FlyInModifier(active: false))
+    }
+}
+
+// MARK: - Загрузка и ошибка
+
+/// Скелет вместо пустоты, пока данные грузятся: контур строк с мягким бликом.
+struct SkeletonRows: View {
+    var count = 4
+    @State private var phase: CGFloat = -1
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        VStack(spacing: DS.s14) {
+            ForEach(0..<count, id: \.self) { i in
+                HStack(spacing: DS.s12) {
+                    Squircle().fill(Palette.ink.opacity(0.08)).frame(width: 36, height: 36)
+                    VStack(alignment: .leading, spacing: DS.s6) {
+                        Capsule().fill(Palette.ink.opacity(0.1)).frame(width: CGFloat(120 - i * 12), height: DS.s10)
+                        Capsule().fill(Palette.ink.opacity(0.06)).frame(width: 70, height: DS.s8)
+                    }
+                    Spacer()
+                    Capsule().fill(Palette.ink.opacity(0.08)).frame(width: 54, height: DS.s10)
+                }
+            }
+        }
+        .overlay {
+            GeometryReader { g in
+                LinearGradient(colors: [.clear, Palette.ink.opacity(0.08), .clear], startPoint: .leading, endPoint: .trailing)
+                    .frame(width: g.size.width * 0.5)
+                    .offset(x: phase * g.size.width)
+            }
+            .mask(VStack(spacing: DS.s14) { ForEach(0..<count, id: \.self) { _ in Rectangle().frame(height: 36) } })
+            .allowsHitTesting(false)
+        }
+        .onAppear {
+            guard !reduceMotion else { return }
+            withAnimation(.linear(duration: 1.3).repeatForever(autoreverses: false)) { phase = 1.5 }
+        }
+        .accessibilityLabel(String(localized: "Загрузка"))
+    }
+}
+
+/// Ошибка по-человечески: что случилось и одна кнопка, чтобы попробовать снова.
+struct ErrorNote: View {
+    var title: String
+    var text: String
+    var retry: (() -> Void)?
+
+    var body: some View {
+        HStack(alignment: .top, spacing: DS.s12) {
+            Image(systemName: "wifi.exclamationmark").font(.title3.weight(.semibold)).foregroundStyle(Palette.coral)
+                .symbolEffect(.pulse, options: .repeat(2))
+            VStack(alignment: .leading, spacing: DS.s4) {
+                Text(title).font(.subheadline.weight(.semibold))
+                Text(text).font(.footnote).foregroundStyle(Palette.muted)
+                if let retry {
+                    Button(String(localized: "Попробовать снова"), action: retry)
+                        .font(.footnote.weight(.semibold)).foregroundStyle(Palette.control)
+                        .padding(.top, DS.s2)
+                }
+            }
+            Spacer(minLength: 0)
+        }
+        .card(padding: DS.s16)
+    }
+}

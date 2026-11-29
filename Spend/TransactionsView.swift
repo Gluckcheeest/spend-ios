@@ -194,6 +194,7 @@ struct TransactionsView: View {
                             .buttonStyle(.plain)
                             .contextMenu { rowMenu(t) }
                             .swipeDelete { store.delete(t) }
+                            .transition(.asymmetric(insertion: .flyIn, removal: .opacity))
                     }
                 }
                 .modifier(DayContainer(flat: flat))

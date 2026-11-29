@@ -11,6 +11,8 @@ struct BarPoint: Identifiable, Hashable {
 }
 
 struct AnalyticsView: View {
+    @State private var grownBars = Int.max
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(SpendStore.self) private var store
     @State private var period: Period = .month
     @State private var anchor = Date()
@@ -328,6 +330,7 @@ struct AnalyticsView: View {
                     .frame(maxWidth: .infinity, minHeight: 160)
             } else {
                 let avg = total / Double(max(buckets, 1))
+                let bucketIndex = Dictionary(uniqueKeysWithValues: Array(Set(pts.map(\.bucket))).sorted().enumerated().map { ($1, $0) })
                 Chart {
                     ForEach(pts) { p in
                         if lineChart {
@@ -336,7 +339,8 @@ struct AnalyticsView: View {
                                 .interpolationMethod(.catmullRom)
                                 .symbol(.circle)
                         } else {
-                            BarMark(x: .value(String(localized: "Дата"), p.bucket, unit: unit), y: .value(String(localized: "Сумма"), p.sum))
+                            BarMark(x: .value(String(localized: "Дата"), p.bucket, unit: unit),
+                                    y: .value(String(localized: "Сумма"), (bucketIndex[p.bucket] ?? 0) < grownBars ? p.sum : 0))
                                 .foregroundStyle(by: .value(String(localized: "Категория"), p.group))
                                 .cornerRadius(4)
                         }
@@ -371,6 +375,16 @@ struct AnalyticsView: View {
                     }
                 }
                 .frame(height: 200)
+                .task(id: "\(buckets)-\(total)") {
+                    // Столбцы вырастают по очереди, слева направо.
+                    if reduceMotion { grownBars = .max; return }
+                    grownBars = 0
+                    for i in 1...max(1, buckets) {
+                        withAnimation(.spring(duration: 0.45, bounce: 0.15)) { grownBars = i }
+                        try? await Task.sleep(for: .milliseconds(40))
+                    }
+                    grownBars = .max
+                }
                 .reveal()
             }
         }

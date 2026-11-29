@@ -19,7 +19,11 @@ struct SpendForm<Content: View>: View {
                 .listRowSeparatorTint(Palette.ink.opacity(0.08))
         }
         .scrollContentBackground(.hidden)
-        .listSectionSpacing(DS.s16)
+        .listSectionSpacing(DS.s20)
+        // Строки выше и шрифт крупнее: форма читается как экран приложения, а не как системные настройки.
+        .environment(\.defaultMinListRowHeight, 52)
+        .font(.body.weight(.medium))
+        .tint(Palette.control)
         .background(Palette.bg)
     }
 }

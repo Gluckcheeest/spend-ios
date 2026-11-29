@@ -29,6 +29,13 @@ xcrun simctl status_bar "$UDID" override --time 9:41 --batteryState charged --ba
 xcrun simctl ui "$UDID" appearance dark || true
 
 mkdir -p shots
+# Повышенный контраст: системная настройка симулятора, включается на время одного кадра.
+shot_contrast() {
+  xcrun simctl ui "$UDID" increase_contrast enabled 2>/dev/null || true
+  shot "$@"
+  xcrun simctl ui "$UDID" increase_contrast disabled 2>/dev/null || true
+}
+
 shot() {
   local name=$1; shift
   if [ -n "${ONLY:-}" ] && ! echo "$name" | grep -Eq "$ONLY"; then return 0; fi
@@ -48,6 +55,19 @@ full() {
   shot v8-goal-light -demo -light -route hub:goals -form goal
   shot v9-work -demo -route hub:work
   shot v10-home-starters -empty-sections
+  shot v11-light-work -demo -light -route hub:work
+  shot v11-light-business -demo -light -route hub:business
+  shot v11-light-assets -demo -light -route hub:assets
+  shot v11-light-onboarding -light -onboarding
+  shot v11-light-starters -light -empty-sections -anchor center
+  shot v11-large-work -demo -large -route hub:work
+  shot v11-large-assets -demo -large -route hub:assets
+  shot v11-large-onboarding -large -onboarding
+  shot v11-large-starters -large -empty-sections -anchor center
+  shot_contrast v11-contrast-home -demo
+  shot_contrast v11-contrast-light-home -demo -light
+  shot v12-rates-error -demo -route hub:currency -rates-error
+  shot v12-form-account-light -demo -light -route hub:accounts -form account
   shot v10-home-starters-mid -empty-sections -anchor center
   shot v10-home-starters-end -empty-sections -anchor bottom
   shot v9-business -demo -route hub:business
