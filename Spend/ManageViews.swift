@@ -98,6 +98,7 @@ struct AccountsView: View {
             }
         }
         .sheet(item: $sharing) { s in ShareSheet(items: [s.url]).presentationDetents([.medium, .large]) }
+        .task { if DebugFlags.value("-form") == "account", let a = store.data.accounts.first { editing = AccountEdit(account: a, isNew: false, balance: store.data.balance(of: a)) } }
         .sheet(item: $editing) { e in
             LimitGate(kind: .accounts, count: store.data.accounts.count, isNew: e.isNew) {
                 AccountEditor(account: e.account, isNew: e.isNew, balance: e.balance).environment(store)

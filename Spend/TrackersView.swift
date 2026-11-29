@@ -385,7 +385,7 @@ struct CelebrationView: View {
                         .font(.headline).frame(maxWidth: .infinity).frame(height: 56)
                         .background(Capsule().fill(Palette.ink.opacity(0.1))).foregroundStyle(Palette.ink)
                 }
-                PrimaryButton(title: String(localized: "Спасибо!"), tint: tint) { dismiss() }
+                PrimaryButton(title: String(localized: "Спасибо!")) { dismiss() }
             }
             .padding(DS.s24)
             .opacity(appear ? 1 : 0)

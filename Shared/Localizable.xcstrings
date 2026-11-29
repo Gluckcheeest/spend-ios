@@ -29481,6 +29481,46 @@
         }
       }
     },
+    "Месяц в бюджете": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Month within budget"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mes dentro del presupuesto"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mois dans le budget"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ай бюджет шегінде"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lună în buget"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Місяць у бюджеті"
+          }
+        }
+      }
+    },
     "Метка на карте: добавьте перед Spend действие «Получить текущую геопозицию» (точность — до ста метров) и передайте широту и долготу в поля «Широта» и «Долгота».": {
       "localizations": {
         "en": {
@@ -45921,6 +45961,46 @@
         }
       }
     },
+    "Потрачено 80 % бюджета": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "80% of the budget is spent"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gastado el 80 % del presupuesto"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "80 % du budget dépensé"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Бюджеттің 80 %-ы жұмсалды"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "S-a cheltuit 80 % din buget"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Витрачено 80 % бюджету"
+          }
+        }
+      }
+    },
     "Потрачено за %@": {
       "localizations": {
         "en": {
@@ -48117,6 +48197,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "Подорожі"
+          }
+        }
+      }
+    },
+    "Путь к цели": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Path to the goal"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Camino a la meta"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chemin vers l'objectif"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Мақсатқа жол"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Drumul spre obiectiv"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Шлях до цілі"
           }
         }
       }
@@ -56837,6 +56957,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "Стовпчики"
+          }
+        }
+      }
+    },
+    "Столько осталось от бюджета прошлого месяца": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "That's what was left of last month's budget"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esto quedó del presupuesto del mes pasado"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voici ce qu'il restait du budget du mois dernier"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Өткен айдың бюджетінен осынша қалды"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Atât a rămas din bugetul lunii trecute"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Стільки залишилося від бюджету минулого місяця"
           }
         }
       }

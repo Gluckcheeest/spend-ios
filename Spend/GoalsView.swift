@@ -45,6 +45,7 @@ struct GoalsView: View {
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) { Button { editing = newGoal(d) } label: { Image(systemName: "plus") } }
         }
+        .task { if DebugFlags.value("-form") == "goal", let g = store.data.goals.first { editing = GoalEdit(goal: g, isNew: false) } }
         .sheet(item: $editing) { e in LimitGate(kind: .goals, count: store.data.goals.count, isNew: e.isNew) { GoalEditor(goal: e.goal, isNew: e.isNew).environment(store) } }
     }
 
@@ -186,9 +187,10 @@ struct GoalDetailView: View {
                     }
                 }
                 GoalPaceLine(goal: g)
+                GoalPathCard(goal: g)
 
                 HStack(spacing: DS.s12) {
-                    PrimaryButton(title: String(localized: "Пополнить"), tint: tint) { adding = true }
+                    PrimaryButton(title: String(localized: "Пополнить")) { adding = true }
                     Button { adding = false } label: {
                         Image(systemName: "minus").font(.headline).foregroundStyle(Palette.ink)
                             .frame(width: 56, height: 56)

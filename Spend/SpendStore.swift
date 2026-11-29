@@ -97,16 +97,20 @@ final class SpendStore {
             t.longitude = loc.coordinate.longitude
         }
         let wasOver = data.isOverBudget
+        let shareBefore = data.budgetShare ?? 0
         change { d in
             if isNew { d.add(t) } else { d.update(t) }
         }
         if !wasOver, data.isOverBudget {
             Haptic.warning()
             show(String(localized: "Бюджет превышен"), symbol: "exclamationmark.triangle.fill", tint: 0xFF6B5E)
+        } else if isNew, shareBefore < 0.8, (data.budgetShare ?? 0) >= 0.8 {
+            Haptic.warning()
+            show(String(localized: "Потрачено 80 % бюджета"), symbol: "gauge.with.dots.needle.67percent", tint: 0xFBBF24)
         } else if isNew {
             Haptic.success()
         }
-        if isNew { Pulse.fire() }
+        if isNew { Pulse.fire(t.id) }
         if data.family.enabled, let saved = data.txns.first(where: { $0.id == t.id }) {
             let author = data.family.myName, title = data.title(of: saved)
             Task { @MainActor in

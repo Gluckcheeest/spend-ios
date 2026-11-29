@@ -353,7 +353,9 @@ struct TxnRow: View {
     var showDate = false
     @Environment(\.zoomNS) private var zoomNS
 
-    var body: some View {
+    var body: some View { core.background(NewRowFlash(id: txn.id)) }
+
+    @ViewBuilder private var core: some View {
         let d = store.data
         HStack(spacing: DS.s14) {
             CategoryIcon(symbol: d.symbol(of: txn), color: Color(hex: d.color(of: txn)), size: 46,

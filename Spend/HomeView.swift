@@ -48,6 +48,7 @@ struct HomeView: View {
             .padding(.horizontal, DS.s16)
             // Новая операция: кольцо, суммы и список меняются одним движением.
             .animation(.snappy(duration: 0.35), value: d.txns.count)
+            .modifier(MonthWin())
         }
         .defaultScrollAnchor(DebugFlags.anchor)
         .scrollIndicators(.hidden)

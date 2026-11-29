@@ -51,6 +51,12 @@ full() {
   shot v4-stats-B -demo -tab analytics -v stats=B
   shot v5-empty-A -empty -route hub:goals
   shot v5-empty-B -empty -route hub:goals -v empty=B
+  shot v6-win -demo -win
+  shot v7-form-account -demo -route hub:accounts -form account
+  shot v7-form-goal -demo -route hub:goals -form goal
+  shot v7-form-debt -demo -route hub:debts -form debt
+  shot v8-debts -demo -route hub:debts
+  shot v8-goal-light -demo -light -route hub:goals -form goal
   shot 01-onboarding -onboarding
   shot 02-home -demo
   shot 03-home-scrolled -demo -anchor bottom

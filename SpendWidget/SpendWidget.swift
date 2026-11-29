@@ -126,6 +126,8 @@ struct WidgetRing: View {
                 .stroke(tint, style: StrokeStyle(lineWidth: width, lineCap: .round))
                 .rotationEffect(.degrees(-90))
         }
+        // В режимах tinted и clear кольцо красится системным акцентом, дорожка остаётся полупрозрачной.
+        .widgetAccentable()
     }
 }
 

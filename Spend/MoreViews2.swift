@@ -546,7 +546,7 @@ struct TripEditor: View {
 struct DebtsView: View {
     @Environment(SpendStore.self) private var store
     @State private var editing: Debt?
-    @State private var adding = false
+    @State private var adding = DebugFlags.value("-form") == "debt"
     @State private var showClosed = false
 
     var body: some View {
@@ -560,6 +560,7 @@ struct DebtsView: View {
                     total(String(localized: "Мне должны"), t.owedToMe, Palette.income)
                     total(String(localized: "Я должен"), t.iOwe, Palette.coral)
                 }
+                DebtScale(owedToMe: t.owedToMe, iOwe: t.iOwe)
                 if !d.debtNets.isEmpty { DebtNetCard(nets: d.debtNets) }
                 if d.debts.isEmpty {
                     emptyState("person.2.fill", String(localized: "Долги"), String(localized: "Записывайте, кто кому должен: сумма, срок и частичные возвраты. Spend напомнит в срок."))

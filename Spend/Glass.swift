@@ -33,7 +33,10 @@ enum Pulse {
     nonisolated(unsafe) static var at = Date.distantPast
     static let notification = Notification.Name("spendPulse")
 
-    static func fire() {
+    nonisolated(unsafe) static var lastID: UUID?
+
+    static func fire(_ id: UUID? = nil) {
+        lastID = id
         at = Date()
         NotificationCenter.default.post(name: notification, object: nil)
     }
