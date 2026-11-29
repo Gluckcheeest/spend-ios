@@ -115,8 +115,9 @@ final class SpendStore {
         }
         if isNew {
             Pulse.fire(t.id)
-            Flight.shared.launch(symbol: data.symbol(of: t), color: data.color(of: t),
-                                 amount: (t.kind == .income ? "+" : t.kind == .expense ? "−" : "") + Money.format(t.amount, t.currency))
+            let sym = data.symbol(of: t), col = data.color(of: t)
+            let amt = (t.kind == .income ? "+" : t.kind == .expense ? "−" : "") + Money.format(t.amount, t.currency)
+            Task { @MainActor in Flight.shared.launch(symbol: sym, color: col, amount: amt) }
         }
         if data.family.enabled, let saved = data.txns.first(where: { $0.id == t.id }) {
             let author = data.family.myName, title = data.title(of: saved)
