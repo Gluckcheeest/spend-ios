@@ -48,3 +48,27 @@ private struct GrowIn: ViewModifier {
             }
     }
 }
+
+/// Нейтральный переключатель: включён — заливка цветом текста, без акцентного цвета.
+struct NeutralToggleStyle: ToggleStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        HStack(spacing: 12) {
+            configuration.label
+            Spacer(minLength: 8)
+            Capsule()
+                .fill(configuration.isOn ? Palette.ink : Palette.ink.opacity(0.16))
+                .frame(width: 51, height: 31)
+                .overlay(alignment: configuration.isOn ? .trailing : .leading) {
+                    Circle()
+                        .fill(configuration.isOn ? Palette.onInk : Color.white)
+                        .shadow(color: .black.opacity(0.18), radius: 2, y: 1)
+                        .padding(2)
+                }
+                .animation(.spring(duration: 0.28, bounce: 0.25), value: configuration.isOn)
+        }
+        .contentShape(Rectangle())
+        .onTapGesture { configuration.isOn.toggle() }
+        .haptic(.selection, trigger: configuration.isOn)
+        .accessibilityRepresentation { Toggle(isOn: configuration.$isOn) { configuration.label } }
+    }
+}

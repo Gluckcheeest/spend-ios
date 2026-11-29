@@ -1162,7 +1162,7 @@ struct ShoppingView: View {
                     ForEach(past.prefix(6)) { p in
                         HStack(spacing: 12) {
                             Image(systemName: "cart.fill").foregroundStyle(Palette.control)
-                                .frame(width: 38, height: 38).background(IconPlate(tint: Palette.accent))
+                                .frame(width: 38, height: 38).background(IconPlate(tint: Palette.muted))
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(p.merchant.isEmpty ? DayFormat.chip(p.date) : "\(p.merchant) · \(DayFormat.chip(p.date))").font(.subheadline.weight(.semibold))
                                 Text(p.items.map(\.name).joined(separator: ", ")).font(.caption).foregroundStyle(Palette.muted).lineLimit(1)

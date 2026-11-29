@@ -84,7 +84,7 @@ struct RootView: View {
                 .environment(\.squareIcons, store.settings.squareIcons)
                 .fontDesign(Prefs.fontDesign)
                 .tint(Palette.control)
-                .toggleStyle(SwitchToggleStyle(tint: Palette.accent))
+                .toggleStyle(NeutralToggleStyle())
                 .modifier(DebugTypeSize())
                 .grayscale(store.settings.monochrome ? 1 : 0)
         }

@@ -320,7 +320,7 @@ struct HomeView: View {
         Button(action: action) {
             VStack(spacing: 6) {
                 Image(systemName: symbol).font(.system(size: 18, weight: .semibold)).foregroundStyle(Palette.control)
-                    .frame(width: 44, height: 44).background(IconPlate(tint: Palette.accent))
+                    .frame(width: 44, height: 44).background(IconPlate(tint: Palette.muted))
                 Text(title).font(.caption2.weight(.semibold)).foregroundStyle(Palette.ink).lineLimit(1)
             }
             .frame(maxWidth: .infinity)

@@ -225,7 +225,7 @@ struct BudgetsView: View {
                 Spacer()
                 Button { editing = LimitEdit(categoryID: nil, amount: nil) } label: {
                     Image(systemName: "plus").font(.headline).foregroundStyle(Palette.control)
-                        .frame(width: 34, height: 34).background(IconPlate(tint: Palette.accent))
+                        .frame(width: 34, height: 34).background(IconPlate(tint: Palette.muted))
                 }
             }
             if let b = d.settings.monthlyBudget, b > 0 {
