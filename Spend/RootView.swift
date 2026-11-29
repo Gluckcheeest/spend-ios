@@ -225,6 +225,7 @@ struct RootView: View {
     /// Снимки экрана в CI: `-demo -route hub:analytics`.
     private func applyDebugFlags() {
         if DebugFlags.demo { store.change { $0 = DemoData.make() } }
+        if DebugFlags.args.contains("-empty") { store.change { $0 = AppData(); $0.settings.onboardingDone = true } }
         if DebugFlags.args.contains("-onboarding") { store.updateSettings { $0.onboardingDone = false } }
         if let t = DebugFlags.value("-tab").flatMap(AppTab.init(rawValue:)) { tab = t }
         guard let r = DebugFlags.route else { return }

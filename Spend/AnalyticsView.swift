@@ -73,9 +73,10 @@ struct AnalyticsView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: DS.s16) {
                 periodBar
+                if Variant.of("stats") == "B", period == .month { cumulativeCard(d).entrance(0) }
                 trio(d).entrance(0)
                 chartCard(d).entrance(1)
-                if period == .month { cumulativeCard(d).entrance(2) }
+                if Variant.of("stats") != "B", period == .month { cumulativeCard(d).entrance(2) }
                 donutCard(d).entrance(3)
                 AnomalyCards().edgeSoftening()
                 if let c = selectedCategory { CategoryYearCard(categoryID: c).edgeSoftening() }

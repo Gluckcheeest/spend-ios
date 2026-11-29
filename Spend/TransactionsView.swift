@@ -176,10 +176,11 @@ struct TransactionsView: View {
         if list.isEmpty {
             EmptyState(symbol: "tray", title: String(localized: "Нет операций"), subtitle: hasFilter || !query.isEmpty ? String(localized: "Попробуйте изменить фильтр.") : String(localized: "За этот месяц пока ничего не записано."))
         } else {
+            let flat = Variant.of("list") == "B"
             ForEach(DayGroup.make(list)) { g in
-                VStack(alignment: .leading, spacing: DS.s12) {
-                    HStack {
-                        Text(DayFormat.label(g.day)).font(.subheadline.weight(.semibold))
+                VStack(alignment: .leading, spacing: flat ? DS.s16 : DS.s12) {
+                    HStack(alignment: .firstTextBaseline) {
+                        Text(DayFormat.label(g.day)).font(flat ? .system(.title3, design: .serif).weight(.semibold) : .subheadline.weight(.semibold))
                         Spacer()
                         let sum = g.items.reduce(0.0) { acc, t in
                             t.kind == .expense ? acc - d.baseAmount(t) : t.kind == .income ? acc + d.baseAmount(t) : acc
@@ -192,9 +193,10 @@ struct TransactionsView: View {
                         NavigationLink(value: t.id) { TxnRow(txn: t) }
                             .buttonStyle(.plain)
                             .contextMenu { rowMenu(t) }
+                            .swipeDelete { store.delete(t) }
                     }
                 }
-                .card(padding: 16, radius: 24)
+                .modifier(DayContainer(flat: flat))
                 .edgeSoftening()
             }
         }
@@ -374,3 +376,18 @@ struct TransactionsView: View {
     }
 }
 
+
+
+/// Группа дня: карточкой (вариант A) или прямо на фоне с тонкой чертой (вариант B).
+private struct DayContainer: ViewModifier {
+    var flat: Bool
+    func body(content: Content) -> some View {
+        if flat {
+            content
+                .padding(.vertical, DS.s12)
+                .overlay(alignment: .top) { Rectangle().fill(Palette.ink.opacity(0.1)).frame(height: 1) }
+        } else {
+            content.card(padding: DS.s16, radius: DS.r2XL)
+        }
+    }
+}

@@ -75,7 +75,13 @@ struct EntrySheet: View {
                 amountDisplay(d)
                 accountPicker(d)
                 optionsStrip(d)
-                if kind != .transfer { recentStrip(d) }
+                if kind != .transfer {
+                    if Variant.of("entry") == "B" {
+                        CategoryPlates(categories: d.recentCategories(kind, limit: 10), selection: $categoryID) { keyTick += 1 }
+                    } else {
+                        recentStrip(d)
+                    }
+                }
                 keypad(d)
                 if store.settings.quickAdd {
                     Button { save() } label: {
@@ -234,7 +240,7 @@ struct EntrySheet: View {
                 }
                 Text(Calc.hasOperator(expr) ? Calc.pretty(Calc.string(value)) : (expr.isEmpty ? "0" : Calc.pretty(expr)))
                     .font(.system(size: DS.fixed(76), weight: .bold, design: .rounded))
-                    .foregroundStyle(expr.isEmpty ? Palette.faint : Palette.ink)
+                    .foregroundStyle(expr.isEmpty ? Palette.faint : Variant.of("entry") == "B" && kind == .income ? Palette.income : Palette.ink)
                     .contentTransition(.numericText())
                     .animation(.snappy(duration: 0.2), value: expr)
                 if !Money.symbolFirst(currency) {

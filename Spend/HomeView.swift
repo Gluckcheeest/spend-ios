@@ -24,7 +24,13 @@ struct HomeView: View {
                     }
                     .pickerStyle(.segmented)
                 }
-                hero(d)
+                Group {
+                    switch Variant.of("home") {
+                    case "B": HomeHeroEditorial()
+                    case "C": HomeHeroCompact()
+                    default: hero(d)
+                    }
+                }
                     .onLongPressGesture(minimumDuration: 0.4) {
                         store.toggleHidden()
                         hideTrigger.toggle()

@@ -292,6 +292,9 @@ struct EmptyState: View {
 
     var body: some View {
         VStack(spacing: DS.s14) {
+            if Variant.of("empty") == "B" {
+                GhostRows(symbol: symbol, tint: tint).padding(.bottom, DS.s8)
+            } else {
             ZStack {
                 Circle().fill(RadialGradient(colors: [tint.opacity(0.22), .clear], center: .center, startRadius: 6, endRadius: 78)).frame(width: 156, height: 156)
                     .phaseAnimator([0.75, 1.0]) { v, o in v.opacity(o).scaleEffect(0.92 + o * 0.08) } animation: { _ in .easeInOut(duration: 2.4) }
@@ -300,6 +303,7 @@ struct EmptyState: View {
                 Image(systemName: symbol).font(.system(.largeTitle, weight: .semibold)).foregroundStyle(tint).bounceOnAppear()
             }
             .padding(.bottom, DS.s6)
+            }
             Text(title).font(.system(.title3, design: .rounded).weight(.bold))
             Text(subtitle).font(.subheadline).foregroundStyle(Palette.muted).multilineTextAlignment(.center)
             if let button, let action {

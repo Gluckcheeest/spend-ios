@@ -40,6 +40,17 @@ shot() {
 }
 
 full() {
+  shot v1-home-A -demo
+  shot v1-home-B -demo -v home=B
+  shot v1-home-C -demo -v home=C
+  shot v2-entry-A -demo -route entry-amount
+  shot v2-entry-B -demo -route entry-amount -v entry=B
+  shot v3-list-A -demo -tab transactions
+  shot v3-list-B -demo -tab transactions -v list=B
+  shot v4-stats-A -demo -tab analytics
+  shot v4-stats-B -demo -tab analytics -v stats=B
+  shot v5-empty-A -empty -route hub:goals
+  shot v5-empty-B -empty -route hub:goals -v empty=B
   shot 01-onboarding -onboarding
   shot 02-home -demo
   shot 03-home-scrolled -demo -anchor bottom
