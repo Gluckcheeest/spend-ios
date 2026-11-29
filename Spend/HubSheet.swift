@@ -469,6 +469,18 @@ struct HubSheet: View {
         case .warranties: return d.warranties.isEmpty ? nil : "\(d.warranties.count)"
         case .templates: return d.templates.isEmpty ? nil : "\(d.templates.count)"
         case .trips: return d.trips.isEmpty ? nil : "\(d.trips.count)"
+        case .goals:
+            guard !d.goals.isEmpty else { return nil }
+            return String(localized: "\(d.goals.count) \(plural(d.goals.count, String(localized: "цель"), String(localized: "цели"), String(localized: "целей")))")
+        case .budgets:
+            return d.budgetShare.map { String(localized: "потрачено") + " \(Int(($0 * 100).rounded()))%" }
+        default: return nil
+        }
+    }
+
+    private func share(_ p: HubPage) -> Double? {
+        switch p {
+        case .budgets: return store.data.budgetShare
         default: return nil
         }
     }
@@ -631,23 +643,48 @@ struct HubSheet: View {
 
     private func pageTile(_ p: HubPage, wide: Bool, kind: SectionKind) -> some View {
         Button { path.append(p) } label: {
-            VStack(alignment: .leading, spacing: DS.s10) {
-                Image(systemName: p.symbol).font(.system(wide ? .title2 : .title3, weight: .semibold)).foregroundStyle(p.color)
-                    .frame(width: wide ? 52 : 44, height: wide ? 52 : 44).background(IconPlate(tint: p.color))
-                Spacer(minLength: 0)
-                Text(p.title).font(.system(wide ? .headline : .subheadline, design: .rounded).weight(.semibold))
-                    .foregroundStyle(Palette.ink).lineLimit(2).minimumScaleFactor(0.8)
-                if let s = status(p) {
-                    Text(s).font(.footnote).monospacedDigit().foregroundStyle(Palette.muted).lineLimit(1)
+            Group {
+                if wide {
+                    HStack(spacing: DS.s14) {
+                        Image(systemName: p.symbol).font(.system(.title3, weight: .semibold)).foregroundStyle(p.color)
+                            .frame(width: DS.iconL, height: DS.iconL).background(IconPlate(tint: p.color))
+                        VStack(alignment: .leading, spacing: DS.s4) {
+                            Text(p.title).font(.system(.headline, design: .rounded)).foregroundStyle(Palette.ink).lineLimit(1)
+                            Text(status(p) ?? String(localized: "Открыть")).font(.footnote).monospacedDigit()
+                                .foregroundStyle(Palette.muted).lineLimit(1)
+                            if let v = share(p) {
+                                Capsule().fill(Palette.ink.opacity(0.08)).frame(height: 4)
+                                    .overlay(alignment: .leading) {
+                                        GeometryReader { g in Capsule().fill(p.color).frame(width: g.size.width * min(v, 1)) }
+                                    }
+                                    .padding(.top, DS.s4)
+                            }
+                        }
+                        Spacer(minLength: 0)
+                        Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(Palette.faint)
+                    }
+                    .frame(maxWidth: .infinity, minHeight: DS.controlL + DS.s16, alignment: .leading)
+                } else {
+                    HStack(spacing: DS.s10) {
+                        Image(systemName: p.symbol).font(.system(.body, weight: .semibold)).foregroundStyle(p.color)
+                            .frame(width: DS.iconM, height: DS.iconM).background(IconPlate(tint: p.color))
+                        VStack(alignment: .leading, spacing: DS.s2) {
+                            Text(p.title).font(.system(.subheadline, design: .rounded).weight(.semibold))
+                                .foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.8)
+                            Text(status(p) ?? String(localized: "Открыть")).font(.caption).monospacedDigit()
+                                .foregroundStyle(Palette.muted).lineLimit(1)
+                        }
+                        Spacer(minLength: 0)
+                    }
+                    .frame(maxWidth: .infinity, minHeight: DS.controlM, alignment: .leading)
                 }
             }
-            .frame(maxWidth: .infinity, minHeight: wide ? 132 : 118, alignment: .topLeading)
             .padding(DS.s14)
             .background(
                 RoundedRectangle(cornerRadius: DS.r2XL, style: .continuous).fill(Palette.card)
                     .overlay(alignment: .topTrailing) {
                         if wide {
-                            Circle().fill(p.color.opacity(0.18)).frame(width: 140).blur(radius: DS.s24).offset(x: 30, y: -40)
+                            Circle().fill(p.color.opacity(0.16)).frame(width: 120).blur(radius: DS.s24).offset(x: 30, y: -50)
                         }
                     }
                     .clipShape(RoundedRectangle(cornerRadius: DS.r2XL, style: .continuous))

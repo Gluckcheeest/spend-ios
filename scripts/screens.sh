@@ -68,7 +68,7 @@ full() {
   shot_contrast v11-contrast-light-home -demo -light
   shot v12-rates-error -demo -route hub:currency -rates-error
   shot v13-hub-custom -demo -tab more -pinnedPages budgets,goals,debts -tileSections pinned -wideTiles budgets -customSections '[{"id":"c1","title":"Каждый день","pages":["shopping","wishlist","calendar"]}]'
-  shot v13-hub-custom-mid -demo -tab more -anchor center -pinnedPages budgets,goals,debts -tileSections pinned,c1 -wideTiles budgets,shopping -customSections '[{"id":"c1","title":"Каждый день","pages":["shopping","wishlist","calendar"]}]'
+  shot v13-hub-custom-mid -demo -tab more -pinnedPages budgets -tileSections pinned,c1 -wideTiles budgets -customSections '[{"id":"c1","title":"Каждый день","pages":["shopping","wishlist","calendar","debts"]}]'
   shot v13-emoji-category -demo -emoji-cat -route hub:categories
   shot v13-emoji-entry -demo -emoji-cat -route entry-amount
   shot v13-form-goal -demo -route hub:goals -form goal
