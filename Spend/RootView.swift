@@ -229,6 +229,7 @@ struct RootView: View {
             store.change { d in
                 d = AppData(); d.settings.onboardingDone = true
                 d.settings.homeOrder = HomeCard.allCases.map(\.rawValue)
+                d.settings.homeHidden = []
                 d.txns = [Txn(kind: .expense, amount: 12, currency: d.base, accountID: d.accounts.first?.id)]
             }
         }
