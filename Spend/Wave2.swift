@@ -238,7 +238,7 @@ struct EntrySettingsView: View {
                         if EntryChips.hideable.contains(c) {
                             Toggle("", isOn: Binding(get: { !s.entryHidden.contains(c) }, set: { on in
                                 store.updateSettings { st in st.entryHidden.removeAll { $0 == c }; if !on { st.entryHidden.append(c) } }
-                            })).labelsHidden()
+                            })).labelsHidden().fixedSize()
                         }
                     }
                 }

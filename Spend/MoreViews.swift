@@ -84,7 +84,7 @@ struct HomeEditorView: View {
                                 if !on { s.homeHidden.append(c.rawValue) }
                             }
                         }))
-                        .labelsHidden()
+                        .labelsHidden().fixedSize()
                     }
                 }
                 .onMove { from, to in
