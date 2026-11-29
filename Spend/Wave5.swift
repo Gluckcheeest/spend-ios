@@ -39,7 +39,12 @@ struct WarrantiesView: View {
         let tint = w.daysLeft < 0 ? Palette.muted : w.daysLeft < 30 ? Palette.coral : w.daysLeft < 90 ? Palette.amber : Palette.sky
         return VStack(alignment: .leading, spacing: DS.s10) {
             HStack(spacing: DS.s12) {
-                CategoryIcon(symbol: "checkmark.shield.fill", color: tint, size: 42)
+                ZStack {
+                    ProgressRing(progress: left / total, lineWidth: 4, tint: tint)
+                    Image(systemName: w.daysLeft < 0 ? "xmark.shield.fill" : "checkmark.shield.fill")
+                        .font(.headline).foregroundStyle(tint)
+                }
+                .frame(width: 44, height: 44)
                 VStack(alignment: .leading, spacing: DS.s2) {
                     Text(w.name).font(.system(.body, design: .rounded).weight(.semibold))
                     Text([w.store, DayFormat.dayMonth(w.purchased)].filter { !$0.isEmpty }.joined(separator: " · ")).font(.caption).foregroundStyle(Palette.muted)

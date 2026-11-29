@@ -77,7 +77,7 @@ struct EntrySheet: View {
                 optionsStrip(d)
                 if kind != .transfer {
                     if Variant.of("entry") == "B" {
-                        CategoryPlates(categories: d.recentCategories(kind, limit: 10), selection: $categoryID) { keyTick += 1 }
+                        CategoryPlates(categories: d.recentCategories(kind, limit: 10), selection: $categoryID) {}
                     } else {
                         recentStrip(d)
                     }

@@ -235,10 +235,23 @@ struct CategoriesView: View {
             HStack(spacing: DS.s12) {
                 CategoryIcon(symbol: c.symbol, color: Color(hex: c.colorHex), size: isTop ? 40 : 32)
                     .padding(.leading, isTop ? 0 : 18)
-                Text(c.name).font(isTop ? .body.weight(.semibold) : .body).foregroundStyle(Palette.ink)
-                Spacer()
+                VStack(alignment: .leading, spacing: DS.s6) {
+                    Text(c.name).font(isTop ? .body.weight(.semibold) : .body).foregroundStyle(Palette.ink)
+                    if isTop, spent > 0 {
+                        let total = max(0.01, d.items(in: month, kind: kind).reduce(0) { $0 + d.baseAmount($1) })
+                        GeometryReader { g in
+                            ZStack(alignment: .leading) {
+                                Capsule().fill(Palette.ink.opacity(0.07))
+                                Capsule().fill(Color(hex: c.colorHex)).frame(width: max(DS.s4, g.size.width * min(1, spent / total))).growIn()
+                            }
+                        }
+                        .frame(height: DS.s4)
+                        .accessibilityHidden(true)
+                    }
+                }
+                Spacer(minLength: DS.s8)
                 if spent > 0 {
-                    Text(Money.format(spent, d.base)).font(.subheadline).foregroundStyle(Palette.muted).moneyPrivacy(store.hide)
+                    Text(Money.format(spent, d.base)).font(.subheadline).monospacedDigit().foregroundStyle(Palette.muted).moneyPrivacy(store.hide)
                 }
             }
         }

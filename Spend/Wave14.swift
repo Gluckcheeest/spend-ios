@@ -473,6 +473,8 @@ struct LooksSection: View {
     var body: some View {
         let s = store.settings
         Section {
+            LookPreview(accent: s.accentHex)
+                .listRowInsets(EdgeInsets(top: DS.s16, leading: DS.s16, bottom: DS.s8, trailing: DS.s16))
             HStack(spacing: DS.s10) {
                 ForEach(looks) { l in
                     let on = s.accentHex == l.accent && s.heroStyle == l.hero
@@ -849,5 +851,39 @@ struct AdaptiveRow<Content: View>: View {
 struct DebugTypeSize: ViewModifier {
     func body(content: Content) -> some View {
         if DebugFlags.args.contains("-large") { content.dynamicTypeSize(.accessibility1) } else { content }
+    }
+}
+
+
+/// Живой образец главной: меняешь облик — кольцо и свет перекрашиваются на глазах.
+private struct LookPreview: View {
+    var accent: UInt32
+    @Environment(SpendStore.self) private var store
+
+    var body: some View {
+        let tint = Color(hex: accent)
+        HStack(spacing: DS.s16) {
+            ZStack {
+                Circle().stroke(Palette.ink.opacity(0.08), lineWidth: DS.s8)
+                Circle().trim(from: 0, to: 0.62)
+                    .stroke(AngularGradient(colors: [Color(uiColor: Palette.shift(accent, hue: 0.05, sat: 0.95, bri: 1)), tint], center: .center),
+                            style: StrokeStyle(lineWidth: DS.s8, lineCap: .round))
+                    .rotationEffect(.degrees(-90))
+                    .shadow(color: tint.opacity(0.5), radius: DS.s8)
+            }
+            .frame(width: 64, height: 64)
+            VStack(alignment: .leading, spacing: DS.s4) {
+                Text(String(localized: "Осталось")).font(.caption).foregroundStyle(Palette.muted)
+                Text(Money.format(1240, store.data.base)).font(.system(.title2, design: .rounded, weight: .bold)).monospacedDigit()
+            }
+            Spacer()
+        }
+        .padding(DS.s16)
+        .background(
+            RoundedRectangle(cornerRadius: DS.r2XL, style: .continuous)
+                .fill(EllipticalGradient(colors: [tint.opacity(0.3), Palette.bg], center: .topTrailing, startRadiusFraction: 0, endRadiusFraction: 1))
+        )
+        .animation(DS.Motion.move, value: accent)
+        .accessibilityHidden(true)
     }
 }

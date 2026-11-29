@@ -32,6 +32,8 @@ enum Tilt {
 enum Pulse {
     nonisolated(unsafe) static var at = Date.distantPast
     static let notification = Notification.Name("spendPulse")
+    /// Бюджет только что превышен: кольцо коротко покачивается.
+    static let overNotification = Notification.Name("spendOverBudget")
 
     nonisolated(unsafe) static var lastID: UUID?
 
@@ -220,6 +222,11 @@ enum Haptic {
     static func warning() {
         guard Prefs.haptics else { return }
         DispatchQueue.main.async { UINotificationFeedbackGenerator().notificationOccurred(.warning) }
+    }
+
+    static func error() {
+        guard Prefs.haptics else { return }
+        DispatchQueue.main.async { UINotificationFeedbackGenerator().notificationOccurred(.error) }
     }
 
     static func success() {

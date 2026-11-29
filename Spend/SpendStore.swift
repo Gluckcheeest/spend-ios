@@ -102,7 +102,8 @@ final class SpendStore {
             if isNew { d.add(t) } else { d.update(t) }
         }
         if !wasOver, data.isOverBudget {
-            Haptic.warning()
+            Haptic.error()
+            NotificationCenter.default.post(name: Pulse.overNotification, object: nil)
             show(String(localized: "Бюджет превышен"), symbol: "exclamationmark.triangle.fill", tint: 0xFF6B5E)
         } else if isNew, shareBefore < 0.8, (data.budgetShare ?? 0) >= 0.8 {
             Haptic.warning()

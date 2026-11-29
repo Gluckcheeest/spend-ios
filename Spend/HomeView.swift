@@ -218,10 +218,13 @@ struct HomeView: View {
         let week = (0..<7).reversed().map { i in days.contains(cal.date(byAdding: .day, value: -i, to: cal.startOfDay(for: Date())) ?? Date()) }
         return HStack(spacing: DS.s14) {
             Image(systemName: "flame.fill").font(.system(.title)).foregroundStyle(streak > 0 ? Palette.amber : Palette.muted)
+                .symbolEffect(.bounce, value: streak)
                 .frame(width: 52, height: 52).background(Circle().fill(Palette.amber.opacity(streak > 0 ? 0.16 : 0.05)))
             VStack(alignment: .leading, spacing: DS.s4) {
                 Text(String(localized: "\(streak) \(plural(streak, String(localized: "день"), String(localized: "дня"), String(localized: "дней"))) подряд"))
                     .font(.system(.headline, design: .rounded))
+                    .contentTransition(.numericText(value: Double(streak)))
+                    .animation(DS.Motion.snappy, value: streak)
                 Text(today ? String(localized: "Сегодня уже записано — так держать") : String(localized: "Запишите трату сегодня, чтобы не прервать серию"))
                     .font(.caption).foregroundStyle(Palette.muted)
             }

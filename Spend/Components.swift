@@ -227,6 +227,7 @@ struct ProgressRing: View {
     @State private var sheen: CGFloat = 0
     @State private var sheenOn = false
     @State private var kick = false
+    @State private var wiggle = 0
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private var big: Bool { lineWidth >= 14 }
@@ -253,6 +254,19 @@ struct ProgressRing: View {
             }
         }
         .scaleEffect(kick ? 1.035 : 1)
+        .keyframeAnimator(initialValue: 0.0, trigger: wiggle) { v, angle in
+            v.rotationEffect(.degrees(angle))
+        } keyframes: { _ in
+            KeyframeTrack {
+                SpringKeyframe(-4, duration: 0.08)
+                SpringKeyframe(4, duration: 0.1)
+                SpringKeyframe(-2.5, duration: 0.1)
+                SpringKeyframe(0, duration: 0.2)
+            }
+        }
+        .onReceive(NotificationCenter.default.publisher(for: Pulse.overNotification)) { _ in
+            if big, !reduceMotion { wiggle += 1 }
+        }
         .animation(.spring(duration: 0.9), value: progress)
         .onAppear {
             guard !drawn else { return }

@@ -136,7 +136,9 @@ struct CategoryPlates: View {
                     } label: {
                         VStack(spacing: DS.s6) {
                             CategoryIcon(symbol: c.symbol, color: Color(hex: c.colorHex), size: 48)
+                                .symbolEffect(.bounce, value: on)
                                 .overlay(Squircle().stroke(on ? Palette.ink : .clear, lineWidth: 2).padding(-3))
+                                .shadow(color: Color(hex: c.colorHex).opacity(on ? 0.45 : 0), radius: DS.s10)
                                 .scaleEffect(on ? 1.06 : 1)
                             Text(c.name).font(.caption2.weight(.semibold)).lineLimit(1)
                                 .foregroundStyle(on ? Palette.ink : Palette.muted)
@@ -149,6 +151,7 @@ struct CategoryPlates: View {
             .padding(.vertical, DS.s4)
         }
         .scrollIndicators(.hidden)
+        .haptic(.selection, trigger: selection)
     }
 }
 

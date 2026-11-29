@@ -182,7 +182,7 @@ struct SummaryView: View {
                 Text(entry.perDay.map { String(localized: "\(entry.short($0)) в день") } ?? "").font(.caption2.weight(.semibold)).foregroundStyle(Palette.accent)
             } else {
                 Text(String(localized: "Сегодня")).font(.caption).foregroundStyle(Palette.muted)
-                Text(entry.money(entry.today)).font(.system(size: DS.fixed(24), weight: .bold, design: .rounded)).minimumScaleFactor(0.5).lineLimit(1)
+                Text(entry.money(entry.today)).font(.system(size: DS.fixed(24), weight: .bold, design: .rounded)).minimumScaleFactor(0.5).lineLimit(1).contentTransition(.numericText())
                 Text(String(localized: "месяц: \(entry.short(entry.month))")).font(.caption2.weight(.semibold)).foregroundStyle(Palette.muted)
             }
         }
@@ -194,6 +194,7 @@ struct SummaryView: View {
             VStack(alignment: .leading, spacing: DS.s4) {
                 Text(entry.budget == nil ? String(localized: "За месяц") : String(localized: "Осталось")).font(.caption).foregroundStyle(Palette.muted)
                 Text(entry.money(entry.left.map(abs) ?? entry.month))
+                    .contentTransition(.numericText())
                     .font(.system(size: DS.fixed(26), weight: .bold, design: .rounded))
                     .foregroundStyle((entry.left ?? 0) < 0 ? Palette.coral : .white)
                     .minimumScaleFactor(0.5).lineLimit(1)
@@ -368,7 +369,7 @@ struct WaysView: View {
             if family == .systemMedium {
                 HStack {
                     Text(String(localized: "Сегодня")).font(.caption).foregroundStyle(Palette.muted)
-                    Text(entry.money(entry.today)).font(.system(.subheadline, design: .rounded).weight(.bold))
+                    Text(entry.money(entry.today)).font(.system(.subheadline, design: .rounded).weight(.bold)).contentTransition(.numericText())
                     Spacer()
                     if let p = entry.perDay { Text(String(localized: "можно \(entry.short(p)) / день")).font(.caption2.weight(.semibold)).foregroundStyle(Palette.accent) }
                 }
@@ -437,7 +438,7 @@ struct LockScreenView: View {
         default:
             VStack(alignment: .leading, spacing: DS.s2) {
                 Text(entry.budget == nil ? String(localized: "Spend · месяц") : String(localized: "Spend · осталось")).font(.caption2).widgetAccentable()
-                Text(entry.money(entry.left ?? entry.month)).font(.system(.headline, design: .rounded)).minimumScaleFactor(0.6)
+                Text(entry.money(entry.left ?? entry.month)).font(.system(.headline, design: .rounded)).minimumScaleFactor(0.6).contentTransition(.numericText())
                 if let p = entry.perDay {
                     Text(String(localized: "\(entry.short(p)) в день · сегодня \(entry.short(entry.today))")).font(.caption2).minimumScaleFactor(0.7)
                 } else {

@@ -510,15 +510,25 @@ struct WishCard: View {
                 if let img = WishImages.image(wish.image) {
                     Image(uiImage: img).resizable().scaledToFit().padding(DS.s10)
                         .shadow(color: .black.opacity(0.4), radius: 10, y: 6)
+                } else if let h = d.workHours(wish.price, wish.currency) {
+                    // Без фото главная цифра — сколько работы стоит желание.
+                    VStack(spacing: DS.s4) {
+                        Image(systemName: "hourglass").font(.title3.weight(.semibold)).foregroundStyle(Palette.coral)
+                        Text(h).font(.system(.headline, design: .rounded).weight(.bold)).multilineTextAlignment(.center)
+                            .foregroundStyle(Palette.ink).padding(.horizontal, DS.s8)
+                    }
                 } else {
                     Image(systemName: "gift.fill").font(.system(.largeTitle)).foregroundStyle(Palette.coral)
+                        .symbolEffect(.bounce, value: wish.id)
                 }
             }
             .frame(height: 130)
             Text(wish.name).font(.subheadline.weight(.semibold)).lineLimit(2)
-            Text(Money.format(wish.price, wish.currency)).font(.system(.headline, design: .rounded)).moneyPrivacy(store.hide)
-            if let h = d.workHours(wish.price, wish.currency) {
-                Text(h).font(.caption.weight(.semibold)).foregroundStyle(Palette.amber)
+            Text(Money.format(wish.price, wish.currency)).font(.system(.headline, design: .rounded)).monospacedDigit().moneyPrivacy(store.hide)
+            if WishImages.image(wish.image) != nil, let h = d.workHours(wish.price, wish.currency) {
+                Text(h).font(.caption.weight(.semibold)).foregroundStyle(Palette.muted)
+                    .padding(.horizontal, DS.s8).padding(.vertical, DS.s2)
+                    .background(Capsule().fill(Palette.ink.opacity(0.08)))
             }
         }
         .padding(DS.s10)
