@@ -226,6 +226,9 @@ struct RootView: View {
     /// Снимки экрана в CI: `-demo -route hub:analytics`.
     private func applyDebugFlags() {
         if DebugFlags.demo { store.change { $0 = DemoData.make() } }
+        if DebugFlags.args.contains("-seed-custom") {
+            UserDefaults.standard.set(#"[{"id":"c1","title":"Каждый день","pages":["shopping","wishlist","calendar","debts"]}]"#, forKey: "customSections")
+        }
         if DebugFlags.args.contains("-emoji-cat") {
             store.change { d in
                 if let i = d.categories.firstIndex(where: { $0.kind == .expense && $0.parentID == nil }) { d.categories[i].symbol = "🍕" }
