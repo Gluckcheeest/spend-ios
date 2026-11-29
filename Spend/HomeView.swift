@@ -114,19 +114,53 @@ struct HomeView: View {
                     upcomingCard(d)
                 }
             }
-        case .subscriptions: subscriptionsCard(d)
+        case .subscriptions:
+            if d.recurring.contains(where: { $0.isActive && $0.isSubscription && $0.kind == .expense }) { subscriptionsCard(d) }
+            else { starter(.recurring, "arrow.triangle.2.circlepath", Palette.violet, String(localized: "Подписки"), String(localized: "Добавьте подписку — покажем, сколько уходит в месяц")) }
         case .recent: if !d.txns.isEmpty { recentCard(d) }
-        case .tracker: if let tracker = d.trackers.first { trackerCard(tracker, d) }
-        case .goal: if let goal = d.goals.first(where: { !$0.isReached }) ?? d.goals.first { goalCard(goal) }
-        case .wishlist: wishlistCard(d)
+        case .tracker:
+            if let tracker = d.trackers.first { trackerCard(tracker, d) }
+            else { starter(.trackers, "leaf.fill", Palette.income, String(localized: "Отказ от привычки"), String(localized: "Бросьте привычку — посчитаем, сколько сэкономили")) }
+        case .goal:
+            if let goal = d.goals.first(where: { !$0.isReached }) ?? d.goals.first { goalCard(goal) }
+            else { starter(.goals, "target", Palette.coral, String(localized: "Цель"), String(localized: "Поставьте цель — покажем, сколько откладывать")) }
+        case .wishlist:
+            if d.wishes.contains(where: { !$0.bought }) { wishlistCard(d) }
+            else { starter(.wishlist, "gift.fill", Palette.magenta, String(localized: "Хотелки"), String(localized: "Сохраните желание — покажем цену в часах работы")) }
         case .accounts: accountsCard(d)
-        case .credit: creditCard(d)
-        case .debts: debtsCard(d)
-        case .work: workCard(d)
-        case .family: FamilyHomeCard()
+        case .credit:
+            if d.accounts.contains(where: { $0.kind == .credit }) { creditCard(d) }
+            else { starter(.accounts, "creditcard.and.123", Palette.blue, String(localized: "Кредитные карты"), String(localized: "Добавьте кредитную карту — покажем долг и лимит")) }
+        case .debts:
+            if d.debts.contains(where: { !$0.closed }) { debtsCard(d) }
+            else { starter(.debts, "arrow.left.arrow.right", Palette.amber, String(localized: "Долги"), String(localized: "Запишите, кто кому должен, — напомним вовремя")) }
+        case .work:
+            if !d.shifts.isEmpty { workCard(d) }
+            else { starter(.work, "briefcase.fill", Palette.amber, String(localized: "Работа и смены"), String(localized: "Записывайте смены — посчитаем заработок")) }
+        case .family:
+            if d.family.enabled { FamilyHomeCard() }
+            else { starter(.family, "person.2.fill", Palette.sky, String(localized: "Семья"), String(localized: "Ведите общий бюджет на двоих")) }
         case .trends: if !d.txns.isEmpty { TrendsHomeCard { route = .hub(.forecast) } }
         case .catBudgets: CategoryBudgetsHomeCard { route = .hub(.budgets) }
         }
+    }
+
+    /// Карточка включена, а данных в разделе ещё нет: вместо пустоты — приглашение с переходом в раздел.
+    private func starter(_ page: HubPage, _ symbol: String, _ tint: Color, _ title: String, _ text: String) -> some View {
+        Button { route = .hub(page) } label: {
+            HStack(spacing: DS.s14) {
+                CategoryIcon(symbol: symbol, color: tint, size: 44)
+                VStack(alignment: .leading, spacing: DS.s2) {
+                    Text(title).font(.headline).foregroundStyle(Palette.ink)
+                    Text(text).font(.footnote).foregroundStyle(Palette.muted).multilineTextAlignment(.leading)
+                }
+                Spacer(minLength: DS.s8)
+                Image(systemName: "plus").font(.subheadline.weight(.bold)).foregroundStyle(Palette.onInk)
+                    .frame(width: 32, height: 32).background(Circle().fill(Palette.ink))
+            }
+            .card(padding: DS.s16)
+        }
+        .buttonStyle(PressStyle())
     }
 
     // MARK: Кредитки, долги, работа

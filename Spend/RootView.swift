@@ -225,6 +225,13 @@ struct RootView: View {
     /// Снимки экрана в CI: `-demo -route hub:analytics`.
     private func applyDebugFlags() {
         if DebugFlags.demo { store.change { $0 = DemoData.make() } }
+        if DebugFlags.args.contains("-empty-sections") {
+            store.change { d in
+                d = AppData(); d.settings.onboardingDone = true
+                d.settings.homeOrder = HomeCard.allCases.map(\.rawValue)
+                d.txns = [Txn(kind: .expense, amount: 12, currency: d.base, accountID: d.accounts.first?.id)]
+            }
+        }
         if DebugFlags.args.contains("-empty") { store.change { $0 = AppData(); $0.settings.onboardingDone = true } }
         if DebugFlags.args.contains("-onboarding") { store.updateSettings { $0.onboardingDone = false } }
         if let t = DebugFlags.value("-tab").flatMap(AppTab.init(rawValue:)) { tab = t }

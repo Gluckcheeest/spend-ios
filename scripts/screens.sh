@@ -47,6 +47,7 @@ full() {
   shot v8-debts -demo -route hub:debts
   shot v8-goal-light -demo -light -route hub:goals -form goal
   shot v9-work -demo -route hub:work
+  shot v10-home-starters -empty-sections
   shot v9-business -demo -route hub:business
   shot v9-assets -demo -route hub:assets
   shot v9-categories -demo -route hub:categories

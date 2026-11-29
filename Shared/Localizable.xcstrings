@@ -7001,6 +7001,46 @@
         }
       }
     },
+    "Бросьте привычку — посчитаем, сколько сэкономили": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quit a habit and see how much you save"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deja un hábito y verás cuánto ahorras"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arrêtez une habitude et voyez vos économies"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Әдеттен бас тартыңыз — қанша үнемдегеніңізді есептейміз"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Renunță la un obicei și vezi cât economisești"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Киньте звичку — порахуємо, скільки зекономили"
+          }
+        }
+      }
+    },
     "Будет повторяться каждый месяц": {
       "localizations": {
         "en": {
@@ -9677,6 +9717,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "Введення фразою"
+          }
+        }
+      }
+    },
+    "Ведите общий бюджет на двоих": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keep a shared budget for two"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lleva un presupuesto compartido para dos"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gérez un budget commun à deux"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Екеуге ортақ бюджет жүргізіңіз"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Țineți un buget comun în doi"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ведіть спільний бюджет на двох"
           }
         }
       }
@@ -16881,6 +16961,46 @@
         }
       }
     },
+    "Добавьте кредитную карту — покажем долг и лимит": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add a credit card to see debt and limit"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Añade una tarjeta de crédito para ver deuda y límite"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajoutez une carte de crédit pour voir la dette et la limite"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Несие картасын қосыңыз — қарыз бен лимитті көрсетеміз"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adaugă un card de credit și vezi datoria și limita"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Додайте кредитну картку — покажемо борг і ліміт"
+          }
+        }
+      }
+    },
     "Добавьте подписки и регулярные платежи": {
       "localizations": {
         "en": {
@@ -16957,6 +17077,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "Додайте підписки, оренду, зв’язок — Spend запише їх у потрібний день і врахує в прогнозі."
+          }
+        }
+      }
+    },
+    "Добавьте подписку — покажем, сколько уходит в месяц": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add a subscription to see what it costs per month"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Añade una suscripción y verás cuánto cuesta al mes"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajoutez un abonnement pour voir son coût mensuel"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Жазылым қосыңыз — айына қанша кететінін көрсетеміз"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adaugă un abonament și vezi cât costă pe lună"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Додайте підписку — покажемо, скільки йде на місяць"
           }
         }
       }
@@ -21481,6 +21641,46 @@
         }
       }
     },
+    "Записывайте смены — посчитаем заработок": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Log your shifts and we'll count your earnings"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Registra tus turnos y calcularemos lo ganado"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notez vos services, nous calculerons vos gains"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ауысымдарды жазыңыз — табысты есептейміз"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notează turele și îți calculăm câștigul"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Записуйте зміни — порахуємо заробіток"
+          }
+        }
+      }
+    },
     "Записывайте, кто кому должен: сумма, срок и частичные возвраты. Spend напомнит в срок.": {
       "localizations": {
         "en": {
@@ -21757,6 +21957,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "Запишіть витрату сьогодні, щоб не перервати серію"
+          }
+        }
+      }
+    },
+    "Запишите, кто кому должен, — напомним вовремя": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Note who owes whom and we'll remind you in time"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anota quién debe a quién y te lo recordaremos"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notez qui doit à qui, nous vous le rappellerons"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Кім кімге қарыз екенін жазыңыз — уақытында еске саламыз"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notează cine cui datorează și îți amintim la timp"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Запишіть, хто кому винен, — нагадаємо вчасно"
           }
         }
       }
@@ -45801,6 +46041,46 @@
         }
       }
     },
+    "Поставьте цель — покажем, сколько откладывать": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Set a goal and see how much to save"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fija una meta y verás cuánto ahorrar"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fixez un objectif et voyez combien épargner"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Мақсат қойыңыз — қанша жинау керегін көрсетеміз"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stabilește un obiectiv și vezi cât să economisești"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Поставте ціль — покажемо, скільки відкладати"
+          }
+        }
+      }
+    },
     "Поступления": {
       "localizations": {
         "en": {
@@ -55117,6 +55397,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "Збережено"
+          }
+        }
+      }
+    },
+    "Сохраните желание — покажем цену в часах работы": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Save a wish to see its price in hours of work"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Guarda un deseo y verás su precio en horas de trabajo"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enregistrez une envie et voyez son prix en heures de travail"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Қалауды сақтаңыз — бағасын жұмыс сағатымен көрсетеміз"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Salvează o dorință și vezi prețul în ore de muncă"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Збережіть бажання — покажемо ціну в годинах роботи"
           }
         }
       }
