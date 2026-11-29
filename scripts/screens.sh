@@ -46,6 +46,13 @@ full() {
   shot v7-form-debt -demo -route hub:debts -form debt
   shot v8-debts -demo -route hub:debts
   shot v8-goal-light -demo -light -route hub:goals -form goal
+  shot v9-work -demo -route hub:work
+  shot v9-business -demo -route hub:business
+  shot v9-assets -demo -route hub:assets
+  shot v9-categories -demo -route hub:categories
+  shot v9-wishes -demo -route hub:wishlist
+  shot v9-warranties -demo -route hub:warranties
+  shot v9-looks -demo -route hub:appearance
   shot 01-onboarding -onboarding
   shot 02-home -demo
   shot 03-home-scrolled -demo -anchor bottom

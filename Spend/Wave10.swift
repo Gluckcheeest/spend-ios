@@ -741,6 +741,12 @@ extension AppData {
             out.append(c)
             if out.count >= limit { break }
         }
+        // Новичку — самые частые категории по умолчанию, чтобы было из чего выбрать с первого раза.
+        if out.count < limit {
+            let pool = categories.filter { $0.kind == kind && !seen.contains($0.id) && !(children(of: $0.id).isEmpty == false) }
+                .sorted { $0.order < $1.order }
+            out += pool.prefix(limit - out.count)
+        }
         return out
     }
 }

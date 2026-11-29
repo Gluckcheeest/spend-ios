@@ -144,6 +144,7 @@ struct WorkView: View {
                     }
                     .scrollIndicators(.hidden)
                 }
+                if !d.shifts.isEmpty { WorkHero(shifts: d.shifts, earned: earned, base: d.base) }
                 HStack(spacing: DS.s10) {
                     stat(String(localized: "Часов в месяце"), String(format: "%.1f", hours).replacingOccurrences(of: ".0", with: ""), Palette.amber)
                     stat(String(localized: "Заработано"), Money.short(earned, d.base), Palette.income)
@@ -308,6 +309,7 @@ struct BusinessView: View {
         let expense = tagged.filter { $0.kind == .expense }.reduce(0) { $0 + d.baseAmount($1) }
         let tax = max(0, income - expense) * b.taxRate / 100
         List {
+            Section { BusinessHero(income: income, expense: expense, tax: tax, base: d.base) }
             Section {
                 if all.count > 1 {
                     Picker(String(localized: "Бизнес"), selection: $sel) {
@@ -480,6 +482,10 @@ struct AssetsView: View {
                     .font(.caption.weight(.semibold)).moneyPrivacy(store.hide)
                     Text(String(localized: "Капитал на счетах: \(Money.short(d.netWorth, d.base)) · вместе: \(Money.short(d.netWorth + total, d.base))"))
                         .font(.caption).foregroundStyle(Palette.faint).moneyPrivacy(store.hide)
+                    AssetMix(parts: AssetKind.allCases.compactMap { k in
+                        let v = d.assets.filter { $0.kind == k }.reduce(0) { $0 + d.convert($1.current, from: $1.currency, to: d.base) }
+                        return v > 0 ? (k, v) : nil
+                    })
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .card()

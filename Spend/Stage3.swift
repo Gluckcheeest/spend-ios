@@ -202,6 +202,7 @@ struct MonthWin: ViewModifier {
         let key = "\(cal.component(.year, from: prev))-\(cal.component(.month, from: prev))"
         guard forced || shownKey != key else { return }
         let spent = d.spent(in: interval)
+        if forced { shownKey = key; saved = max(b - spent, b * 0.18); return }
         guard spent > 0, spent <= b else { return }
         shownKey = key
         saved = b - spent

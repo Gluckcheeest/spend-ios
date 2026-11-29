@@ -8,6 +8,8 @@ struct OnboardingView: View {
     @State private var budget: Double?
     @State private var name = ""
     @State private var appeared = false
+    @State private var firstAmount: Double?
+    @State private var firstCategory: String?
 
     private struct Slide {
         var symbol: String
@@ -43,11 +45,12 @@ struct OnboardingView: View {
                         slide(slides[i], index: i).tag(i)
                     }
                     setup.tag(slides.count)
+                    FirstExpenseStep(currency: currency, amount: $firstAmount, categoryID: $firstCategory).tag(slides.count + 1)
                 }
                 .tabViewStyle(.page(indexDisplayMode: .never))
 
                 HStack(spacing: DS.s8) {
-                    ForEach(0...slides.count, id: \.self) { i in
+                    ForEach(0...(slides.count + 1), id: \.self) { i in
                         Capsule()
                             .fill(i == page ? tint : Palette.ink.opacity(0.2))
                             .frame(width: i == page ? 22 : 7, height: 7)
@@ -56,11 +59,12 @@ struct OnboardingView: View {
                 .animation(.spring(duration: 0.4), value: page)
                 .padding(.bottom, DS.s24)
 
-                PrimaryButton(title: page < slides.count ? String(localized: "Дальше") : String(localized: "Начать")) {
-                    if page < slides.count {
-                        withAnimation { page += 1 }
+                PrimaryButton(title: page <= slides.count ? String(localized: "Дальше")
+                              : (firstAmount ?? 0) > 0 ? String(localized: "Записать и начать") : String(localized: "Начать")) {
+                    if page <= slides.count {
+                        withAnimation(DS.Motion.move) { page += 1 }
                     } else {
-                        store.finishOnboarding(currency: currency, budget: budget, name: name.trimmingCharacters(in: .whitespaces))
+                        finish()
                     }
                 }
                 .padding(.horizontal, DS.s24)
@@ -76,32 +80,49 @@ struct OnboardingView: View {
         .haptic(.selection, trigger: page)
     }
 
+    private func finish() {
+        store.finishOnboarding(currency: currency, budget: budget, name: name.trimmingCharacters(in: .whitespaces))
+        if let v = firstAmount, v > 0 {
+            var t = Txn(kind: .expense, amount: v, currency: currency, accountID: store.data.accounts.first?.id)
+            t.categoryID = firstCategory
+            store.save(t, isNew: true)
+        }
+    }
+
+    /// Сначала содержимое (живой пример), потом короткий текст слева — без «приветствия по центру».
     private func slide(_ s: Slide, index: Int) -> some View {
-        VStack(spacing: DS.s24) {
+        VStack(alignment: .leading, spacing: DS.s20) {
             Spacer()
             OnboardingDemo(index: index, color: Color(hex: s.color), active: page == index)
+                .frame(maxWidth: .infinity)
+            Spacer(minLength: DS.s8)
             Text(s.title)
-                .font(.system(size: DS.fixed(38), weight: .bold, design: .rounded))
-                .multilineTextAlignment(.center)
+                .font(.system(.largeTitle, design: .rounded, weight: .bold))
+                .multilineTextAlignment(.leading)
             Text(s.text)
                 .font(.body)
                 .foregroundStyle(Palette.muted)
-                .multilineTextAlignment(.center)
-                .padding(.horizontal, DS.s32)
-            VStack(spacing: DS.s10) {
-                ForEach(Array(s.chips.enumerated()), id: \.element) { i, c in
-                    Text(c)
-                        .font(.system(.subheadline, design: .rounded).weight(.semibold))
-                        .padding(.horizontal, DS.s16).padding(.vertical, DS.s10)
-                        .background(.ultraThinMaterial, in: Capsule())
-                        .overlay(Capsule().strokeBorder(Palette.ink.opacity(0.1)))
-                        .entrance(i + 2)
-                }
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: DS.s8) { chips(s) }
+                VStack(alignment: .leading, spacing: DS.s8) { chips(s) }
             }
-            .padding(.top, DS.s6)
-            Spacer()
+            .padding(.bottom, DS.s8)
+        }
+        .padding(.horizontal, DS.s24)
+    }
+
+    @ViewBuilder
+    private func chips(_ s: Slide) -> some View {
+        ForEach(Array(s.chips.enumerated()), id: \.element) { i, c in
+            Text(c)
+                .font(.system(.footnote, design: .rounded).weight(.semibold))
+                .lineLimit(1)
+                .padding(.horizontal, DS.s12).padding(.vertical, DS.s8)
+                .background(Capsule().fill(Palette.ink.opacity(0.08)))
+                .entrance(i + 2)
         }
     }
+
 
     private var setup: some View {
         ScrollView {

@@ -20961,6 +20961,46 @@
         }
       }
     },
+    "Записать и начать": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Save and start"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Guardar y empezar"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enregistrer et commencer"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Жазып, бастау"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Salvează și începe"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Записати й почати"
+          }
+        }
+      }
+    },
     "Записать как доход": {
       "localizations": {
         "en": {
@@ -21641,6 +21681,46 @@
         }
       }
     },
+    "Запишите то, что купили сегодня, — так вы сразу увидите, как всё работает. Можно пропустить.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add something you bought today to see how it all works right away. You can skip this."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anota algo que compraste hoy y verás al instante cómo funciona. Puedes omitirlo."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajoutez un achat d'aujourd'hui pour voir tout de suite comment ça marche. Vous pouvez passer."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Бүгін сатып алғаныңызды жазыңыз — бәрі қалай жұмыс істейтінін бірден көресіз. Өткізіп жіберуге болады."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adaugă ceva cumpărat azi și vezi imediat cum funcționează. Poți sări peste."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Запишіть те, що купили сьогодні, — і одразу побачите, як усе працює. Можна пропустити."
+          }
+        }
+      }
+    },
     "Запишите трату сегодня, чтобы не прервать серию": {
       "localizations": {
         "en": {
@@ -21877,6 +21957,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "Зароблено %@ · чекає %@"
+          }
+        }
+      }
+    },
+    "Заработано в этом месяце": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Earned this month"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ganado este mes"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gagné ce mois-ci"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Осы айда табылды"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Câștigat luna aceasta"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Зароблено цього місяця"
           }
         }
       }
@@ -64437,6 +64557,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "Чистий чорний"
+          }
+        }
+      }
+    },
+    "Чистыми за месяц": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Net this month"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Neto este mes"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Net ce mois-ci"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Осы айда таза"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Net luna aceasta"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Чистими за місяць"
           }
         }
       }

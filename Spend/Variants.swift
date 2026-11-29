@@ -234,3 +234,24 @@ struct GhostRows: View {
         .accessibilityHidden(true)
     }
 }
+
+
+#if DEBUG
+#Preview("Главная — варианты") {
+    let store = SpendStore()
+    store.change { $0 = DemoData.make() }
+    return ScrollView {
+        VStack(spacing: DS.s32) {
+            HomeHeroCompact()
+            HomeHeroEditorial()
+        }
+        .padding(DS.s16)
+    }
+    .background(Palette.bg)
+    .environment(store)
+}
+
+#Preview("Пустой экран — контур") {
+    GhostRows(symbol: "target", tint: Palette.accent).padding(DS.s16).background(Palette.bg)
+}
+#endif
