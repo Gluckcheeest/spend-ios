@@ -95,13 +95,18 @@ struct OnboardingView: View {
             Spacer()
             OnboardingDemo(index: index, color: Color(hex: s.color), active: page == index)
                 .frame(maxWidth: .infinity)
+                // При крупном шрифте пример уступает место тексту.
+                .layoutPriority(-1)
             Spacer(minLength: DS.s8)
             Text(s.title)
                 .font(.system(.largeTitle, design: .rounded, weight: .bold))
                 .multilineTextAlignment(.leading)
+                .minimumScaleFactor(0.7)
+                .fixedSize(horizontal: false, vertical: true)
             Text(s.text)
                 .font(.body)
                 .foregroundStyle(Palette.muted)
+                .fixedSize(horizontal: false, vertical: true)
             ViewThatFits(in: .horizontal) {
                 HStack(spacing: DS.s8) { chips(s) }
                 VStack(alignment: .leading, spacing: DS.s8) { chips(s) }

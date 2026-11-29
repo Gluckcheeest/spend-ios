@@ -141,7 +141,8 @@ struct HomeView: View {
             else { starter(.work, "briefcase.fill", Palette.amber, String(localized: "Работа и смены"), String(localized: "Записывайте смены — посчитаем заработок")) }
         case .family:
             if d.family.enabled { FamilyHomeCard() }
-            else { starter(.family, "person.2.fill", Palette.sky, String(localized: "Семья"), String(localized: "Ведите общий бюджет на двоих")) }
+            // «Семья» по умолчанию не скрыта, поэтому приглашение — только если её включили в редакторе главной сами.
+            else if d.settings.homeOrder.contains(HomeCard.family.rawValue) { starter(.family, "person.2.fill", Palette.sky, String(localized: "Семья"), String(localized: "Ведите общий бюджет на двоих")) }
         case .trends: if !d.txns.isEmpty { TrendsHomeCard { route = .hub(.forecast) } }
         case .catBudgets: CategoryBudgetsHomeCard { route = .hub(.budgets) }
         }

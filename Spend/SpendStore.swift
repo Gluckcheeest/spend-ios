@@ -241,7 +241,7 @@ final class SpendStore {
 
     @MainActor
     func refreshRates(force: Bool = false) async {
-        guard force || ratesAreStale, !isRefreshingRates else { return }
+        guard force || ratesAreStale, !isRefreshingRates, !DebugFlags.args.contains("-rates-error") else { return }
         isRefreshingRates = true
         defer { isRefreshingRates = false }
         if let r = try? await FXService.fetch() {
