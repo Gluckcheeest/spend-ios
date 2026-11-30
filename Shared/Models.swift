@@ -303,6 +303,31 @@ struct RecurringPayment: Codable, Identifiable, Hashable {
     var trialEnds: Date? = nil
     /// День платежа без автозаписи, который прошёл и ещё не подтверждён.
     var unconfirmed: Date? = nil
+    // Подписки: всё необязательное, чтобы старые данные читались без миграции.
+    /// Сервис из каталога (ServiceCatalog), если выбран оттуда.
+    var serviceID: String? = nil
+    /// Тариф: Premium, Family, Pro…
+    var plan: String? = nil
+    /// Когда подписка началась: раньше этой даты списаний в календаре нет.
+    var startDate: Date? = nil
+    /// Тематика подписки для статистики (SubCat.rawValue).
+    var subCat: String? = nil
+    /// Список: «Личное», «Работа» или свой.
+    var list: String? = nil
+    /// Последнее списание; после него подписка закончится сама.
+    var endDate: Date? = nil
+    /// Платёж один раз, без повтора.
+    var oneTime: Bool? = nil
+    /// Напоминание: nil — как в настройках, -1 — выключено, N — за N дней.
+    var notifyDays: Int? = nil
+    var note: String? = nil
+    /// Внешний вид значка: свой эмодзи, символ или фото (файл в общей папке).
+    var iconEmoji: String? = nil
+    var iconSymbol: String? = nil
+    var hasPhoto: Bool? = nil
+    var photoScale: Double? = nil
+    /// Подписка отменена (не пауза): когда.
+    var cancelledAt: Date? = nil
     var isInstallment: Bool { (installments ?? 0) > 0 }
     var paymentsLeft: Int? { installments.map { max(0, $0 - (paidCount ?? 0)) } }
 }

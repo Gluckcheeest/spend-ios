@@ -187,6 +187,9 @@ extension AppData {
                     recurring[i].unconfirmed = r.nextDate
                 }
                 recurring[i].nextDate = r.interval.next(after: r.nextDate)
+                // Разовый платёж и подписка с датой конца заканчиваются сами.
+                if r.oneTime == true { recurring[i].isActive = false; break }
+                if let end = r.endDate, recurring[i].nextDate > end { recurring[i].isActive = false; break }
                 if r.isInstallment {
                     recurring[i].paidCount = (r.paidCount ?? 0) + 1
                     if (recurring[i].paymentsLeft ?? 1) == 0 { recurring[i].isActive = false; break }
@@ -523,8 +526,9 @@ extension AppData {
         for r in recurring where r.isActive {
             var d = r.nextDate
             var n = 0
-            let limit = r.paymentsLeft ?? 60
+            let limit = r.oneTime == true ? 1 : (r.paymentsLeft ?? 60)
             while d < end && n < min(60, limit) {
+                if let last = r.endDate, d > last { break }
                 var copy = r
                 copy.nextDate = d
                 out.append(copy)

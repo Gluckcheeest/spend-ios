@@ -120,6 +120,14 @@ full() {
   WAIT=9 shot 09-analytics-bottom -demo -route hub:analytics -anchor bottom
   shot 10-budgets -demo -route hub:budgets
   shot 11-recurring -demo -route hub:recurring
+  shot 11-recurring-light -demo -light -route hub:recurring
+  shot subs-add -demo -route hub:recurring -subs add
+  shot subs-stats -demo -route hub:recurring -subs stats
+  shot subs-detail -demo -route hub:recurring -subs detail
+  shot subs-edit -demo -route hub:recurring -subs edit
+  shot subs-look -demo -route hub:recurring -subs edit -subs-look
+  shot subs-import-sheets -demo -route hub:recurring -subs add -subs-import sheets
+  WAIT=9 shot subs-import-review -demo -route hub:recurring -subs add -subs-import appStore -subs-review
   shot 12-goals -demo -route hub:goals
   shot 13-trackers -demo -route hub:trackers
   shot 14-accounts -demo -route hub:accounts

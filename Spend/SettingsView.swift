@@ -356,11 +356,12 @@ enum Reminder {
             }
             guard d.settings.paymentReminders else { return }
             let end = cal.date(byAdding: .day, value: 15, to: Date()) ?? Date()
-            for (i, r) in d.upcomingPayments(until: end).filter({ $0.kind == .expense }).prefix(20).enumerated() {
-                guard let dayBefore = cal.date(byAdding: .day, value: -1, to: cal.startOfDay(for: r.nextDate)),
+            for (i, r) in d.upcomingPayments(until: end).filter({ $0.kind == .expense && ($0.notifyDays ?? 1) >= 0 }).prefix(20).enumerated() {
+                let ahead = max(0, r.notifyDays ?? 1)
+                guard let dayBefore = cal.date(byAdding: .day, value: -ahead, to: cal.startOfDay(for: r.nextDate)),
                       let fire = cal.date(bySettingHour: 10, minute: 0, second: 0, of: dayBefore), fire > Date() else { continue }
                 let content = UNMutableNotificationContent()
-                content.title = String(localized: "Завтра: \(r.name)")
+                content.title = ahead == 1 ? String(localized: "Завтра: \(r.name)") : ahead == 0 ? String(localized: "Сегодня: \(r.name)") : String(localized: "Через \(ahead) дн.: \(r.name)")
                 content.body = String(localized: "Спишется \(Money.format(r.amount, r.currency))") + (r.autoRecord ? String(localized: " — Spend запишет сам.") : ".")
                 content.sound = .default
                 let comps = cal.dateComponents([.year, .month, .day, .hour, .minute], from: fire)

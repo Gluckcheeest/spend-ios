@@ -136,6 +136,25 @@ enum DemoData {
             RecurringPayment(name: String(localized: "Спортзал"), amount: 39, currency: "EUR", categoryID: "health.sport", accountID: card,
                              nextDate: cal.date(byAdding: .day, value: 1, to: now) ?? now, colorHex: 0xA78BFA),
         ]
+        // Подписки из каталога: разные дни месяца, тарифы и списки — для календаря и статистики.
+        func sub(_ service: String, _ amount: Double, day: Int, plan: String? = nil, list: String? = nil, interval: RepeatInterval = .monthly) {
+            guard let s = ServiceCatalog.byID[service] else { return }
+            var r = RecurringPayment(name: s.name, amount: amount, currency: "EUR", categoryID: "bills.subs", accountID: card,
+                                     interval: interval, nextDate: nextMonth(day), colorHex: s.color)
+            r.serviceID = s.id; r.subCat = s.cat.rawValue; r.plan = plan; r.list = list
+            r.startDate = cal.date(byAdding: .month, value: -8, to: now)
+            d.recurring.append(r)
+        }
+        for i in d.recurring.indices {
+            if let s = ServiceCatalog.match(d.recurring[i].name), d.recurring[i].isSubscription {
+                d.recurring[i].serviceID = s.id; d.recurring[i].subCat = s.cat.rawValue; d.recurring[i].colorHex = s.color
+            }
+        }
+        sub("youtube", 11.99, day: 7, plan: "Family")
+        sub("chatgpt", 20, day: 17, list: String(localized: "Работа"))
+        sub("icloud", 2.99, day: 28, plan: "200 GB")
+        sub("claude", 18, day: 11, plan: "Pro", list: String(localized: "Работа"))
+        sub("duolingo", 59.99, day: 21, interval: .yearly)
         if let i = d.recurring.firstIndex(where: { $0.categoryID == "bills.phone" }) {
             d.recurring[i].autoRecord = false
             d.recurring[i].unconfirmed = cal.date(byAdding: .day, value: -2, to: now)
