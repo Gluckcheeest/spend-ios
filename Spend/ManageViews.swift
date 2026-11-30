@@ -229,6 +229,7 @@ struct CategoriesView: View {
         .sheet(item: $editing) { e in CategoryEditor(category: e.category, isNew: e.isNew).environment(store) }
         .task {
             if DebugFlags.value("-form") == "category", let c = store.data.topCategories(.expense).first {
+                try? await Task.sleep(for: .milliseconds(700)) // шит не открывается во время анимации перехода
                 editing = CategoryEdit(category: c, isNew: false)
             }
         }
