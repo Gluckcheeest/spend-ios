@@ -846,7 +846,10 @@ private struct DebugOpenDetail: View {
 
     var body: some View {
         switch page {
-        case .tags: TagDetailView(tag: value)
+        case .tags:
+            // Имена тегов в демо зависят от языка: если такого нет, берём второй по порядку (как «#друзья»).
+            let all = store.data.allTags
+            TagDetailView(tag: all.contains(value) ? value : (all.count > 1 ? all[1] : all.first ?? value))
         case .trackers: if let t = store.data.trackers.first { TrackerDetailView(id: t.id) }
         case .trips: if let t = store.data.trips.first(where: { $0.end < Date() }) { TripDetailView(tripID: t.id) }
         default: EmptyView()

@@ -660,6 +660,7 @@ struct HomeView: View {
         let tint = s.value >= 60 ? Palette.accent : s.value >= 40 ? Palette.amber : Palette.coral
         return VStack(alignment: .leading, spacing: DS.s10) {
             Label(String(localized: "Ваш балл"), systemImage: "heart.fill").font(.footnote.weight(.semibold)).foregroundStyle(Palette.coral)
+                .lineLimit(1).minimumScaleFactor(0.65)
                 .explained(String(localized: "Балл от 0 до 100 показывает, насколько устойчивы ваши финансы. Нажмите на карточку — увидите, из чего он складывается и что его поднимет."))
                 .frame(height: 16)
             HStack(spacing: DS.s10) {
@@ -683,6 +684,7 @@ struct HomeView: View {
         let next = d.upcomingPayments(until: Cal.current.date(byAdding: .day, value: 30, to: Date()) ?? Date())
         return VStack(alignment: .leading, spacing: DS.s10) {
             Label(String(localized: "Платежи"), systemImage: "arrow.triangle.2.circlepath").font(.footnote.weight(.semibold)).foregroundStyle(Palette.violet)
+                .lineLimit(1).minimumScaleFactor(0.65)
                 .explained(String(localized: "Все подписки и регулярные платежи, приведённые к сумме за месяц, и ближайшее списание."))
                 .frame(height: 16)
             if let first = next.first {

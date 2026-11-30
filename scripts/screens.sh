@@ -46,7 +46,11 @@ video() {
   sleep 1
   xcrun simctl launch "$UDID" com.gluckcheeest.spend -AppleLanguages "($L)" -AppleLocale "$LOC" "$@" >/dev/null
   sleep "${VWAIT:-11}"
-  kill -INT $rec 2>/dev/null; wait $rec 2>/dev/null || true
+  kill -INT $rec 2>/dev/null
+  # Запись иногда не завершается сама — не ждём её вечно (иначе весь прогон упирается в таймаут).
+  for _ in 1 2 3 4 5 6 7 8 9 10; do kill -0 $rec 2>/dev/null || break; sleep 1; done
+  kill -9 $rec 2>/dev/null || true
+  wait $rec 2>/dev/null || true
   echo "✓ $L-$name.mp4"
 }
 
