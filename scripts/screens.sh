@@ -45,7 +45,7 @@ video() {
   local rec=$!
   sleep 1
   xcrun simctl launch "$UDID" com.gluckcheeest.spend -AppleLanguages "($L)" -AppleLocale "$LOC" "$@" >/dev/null
-  sleep "${VWAIT:-7}"
+  sleep "${VWAIT:-11}"
   kill -INT $rec 2>/dev/null; wait $rec 2>/dev/null || true
   echo "✓ $L-$name.mp4"
 }
