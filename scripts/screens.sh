@@ -207,6 +207,15 @@ short() {
   shot 32-transfer -demo -route transfer
 }
 
+case "${LANGS:-main}" in
+  full:*)
+    # Полный набор одного языка: full:fr, full:kk …
+    L=${LANGS#full:}
+    case $L in en) LOC=en_US;; es) LOC=es_ES;; fr) LOC=fr_FR;; kk) LOC=kk_KZ;; uk) LOC=uk_UA;; ro) LOC=ro_RO;; *) LOC=ru_RU;; esac
+    full
+    ls -la shots
+    exit 0;;
+esac
 L=ru LOC=ru_RU full
 [ "${LANGS:-main}" != "ru" ] && { L=en LOC=en_US full; L=ro LOC=ro_RO short; }
 [ "${LANGS:-main}" = "all" ] && for pair in es:es_ES fr:fr_FR kk:kk_KZ uk:uk_UA; do

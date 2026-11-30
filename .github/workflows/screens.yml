@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
     inputs:
       langs:
-        description: "all — все 6 языков, main — только ru и en"
+        description: "all — все 6 языков, main — только ru и en, ru — только русский, full:fr — полный набор одного языка (ветка ci-screens-fr)"
         default: main
       only:
         description: "Регулярное выражение по именам кадров (пусто — все), например large|79"
@@ -15,7 +15,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: screens-${{ github.ref }}
+  group: screens-${{ github.ref }}-${{ inputs.langs }}
   cancel-in-progress: true
 
 jobs:
@@ -45,11 +45,13 @@ jobs:
         run: |
           SRC_SHA=$(git rev-parse --short HEAD)
           BRANCH="${GITHUB_REF_NAME}"
+          OUT=ci-screens
+          case "${{ inputs.langs }}" in full:*) OUT="ci-screens-${{ inputs.langs }}"; OUT="${OUT/full:/}";; esac
           mkdir /tmp/pub && cp shots/* /tmp/pub/
           cd /tmp/pub
-          git init -q -b ci-screens
+          git init -q -b "$OUT"
           git config user.name "spend-ci"
           git config user.email "ci@users.noreply.github.com"
           echo "Screens for $BRANCH @ $SRC_SHA" > README.md
           git add -A && git commit -qm "Screens $BRANCH @ $SRC_SHA"
-          git push -qf "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" ci-screens
+          git push -qf "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" "$OUT"

@@ -135,6 +135,19 @@ enum HubPage: String, Hashable, CaseIterable, Identifiable {
     }
 
     @ViewBuilder var destination: some View {
+        #if DEBUG
+        // Снимки в CI (`-open`): сразу подробный экран вместо второго перехода — двойной переход при запуске терялся.
+        if let v = DebugFlags.value("-open"), [.tags, .trackers, .trips].contains(self) {
+            DebugOpenDetail(page: self, value: v)
+        } else {
+            pageView
+        }
+        #else
+        pageView
+        #endif
+    }
+
+    @ViewBuilder private var pageView: some View {
         switch self {
         case .transactions: TransactionsView()
         case .analytics: AnalyticsView()
@@ -824,3 +837,20 @@ struct HubSheet: View {
         }
     }
 }
+
+#if DEBUG
+private struct DebugOpenDetail: View {
+    @Environment(SpendStore.self) private var store
+    let page: HubPage
+    let value: String
+
+    var body: some View {
+        switch page {
+        case .tags: TagDetailView(tag: value)
+        case .trackers: if let t = store.data.trackers.first { TrackerDetailView(id: t.id) }
+        case .trips: if let t = store.data.trips.first(where: { $0.end < Date() }) { TripDetailView(tripID: t.id) }
+        default: EmptyView()
+        }
+    }
+}
+#endif

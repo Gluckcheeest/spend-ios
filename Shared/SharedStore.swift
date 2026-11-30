@@ -45,9 +45,25 @@ enum SharedStore {
         return result
     }
 
+    /// Последнее прочитанное или записанное состояние файла. Если файл с тех пор не менялся
+    /// (та же дата изменения и размер), не разбираем JSON заново: при большой истории это главный расход
+    /// на каждой записи траты. Доступ только внутри `queue`.
+    private nonisolated(unsafe) static var cache: (stamp: Stamp, data: AppData)?
+
+    private struct Stamp: Equatable { var date: Date; var size: Int }
+
+    private static func stamp() -> Stamp? {
+        guard let a = try? FileManager.default.attributesOfItem(atPath: dataURL.path),
+              let date = a[.modificationDate] as? Date, let size = (a[.size] as? NSNumber)?.intValue else { return nil }
+        return Stamp(date: date, size: size)
+    }
+
     private static func loadUnlocked() -> AppData {
+        let now = stamp()
+        if let now, let cache, cache.stamp == now { return cache.data }
         let decoder = JSONDecoder()
         if let raw = try? Data(contentsOf: dataURL), let data = try? decoder.decode(AppData.self, from: raw) {
+            if let now { cache = (now, data) }
             return data
         }
         // Файл есть, но не читается — сохраняем копию, чтобы ничего не потерять.
@@ -69,7 +85,12 @@ enum SharedStore {
     private static func saveUnlocked(_ data: AppData) {
         let encoder = JSONEncoder()
         guard let raw = try? encoder.encode(data) else { return }
-        try? raw.write(to: dataURL, options: .atomic)
+        do {
+            try raw.write(to: dataURL, options: .atomic)
+            if let now = stamp() { cache = (now, data) } else { cache = nil }
+        } catch {
+            cache = nil
+        }
     }
 
     /// Старый формат: [{id, amount, category, note, date}].
