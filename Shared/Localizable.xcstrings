@@ -18001,42 +18001,42 @@
         }
       }
     },
-    "Доступный баланс — деньги на счетах минус отложенное. Свечение — как цвет светится за суммой.": {
+    "Доступный баланс — деньги на счетах минус отложенное.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Available balance is money in accounts minus set-aside money. Glow is how the color shines behind the amount."
+            "value": "Available balance is money in accounts minus what's set aside."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Saldo disponible: dinero en cuentas menos lo apartado. Brillo: cómo luce el color detrás del importe."
+            "value": "Saldo disponible: dinero en cuentas menos lo apartado."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Solde disponible : argent sur les comptes moins les sommes mises de côté. Halo : la lueur de couleur derrière le montant."
+            "value": "Solde disponible : argent sur les comptes moins ce qui est mis de côté."
           }
         },
         "kk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Қолжетімді баланс — шоттардағы ақша минус бөлек қойылғаны. Жарқырау — сома артындағы түс."
+            "value": "Қолжетімді баланс — шоттардағы ақша минус бөлініп қойылғаны."
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sold disponibil: banii din conturi minus cei puși deoparte. Strălucire: cum luminează culoarea în spatele sumei."
+            "value": "Sold disponibil — banii din conturi minus ce e pus deoparte."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Доступний баланс — гроші на рахунках мінус відкладене. Світіння — як колір сяє за сумою."
+            "value": "Доступний баланс — гроші на рахунках мінус відкладене."
           }
         }
       }
@@ -51997,6 +51997,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "Сяйво"
+          }
+        }
+      }
+    },
+    "Свечение — цвет за суммой.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Glow is the color behind the amount."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Brillo: el color detrás del importe."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lueur : la couleur derrière le montant."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Жарқырау — сома артындағы түс."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Strălucire — culoarea din spatele sumei."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Світіння — колір за сумою."
           }
         }
       }

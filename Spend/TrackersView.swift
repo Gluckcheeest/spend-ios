@@ -5,7 +5,7 @@ import SwiftUI
 struct TrackersView: View {
     @Environment(SpendStore.self) private var store
     @State private var editing: TrackerEdit?
-    @State private var debugOpen = DebugFlags.value("-open") != nil
+    @State private var debugOpen = false
 
     struct TrackerEdit: Identifiable {
         var tracker: AbstainTracker
@@ -41,6 +41,12 @@ struct TrackersView: View {
         .navigationTitle(String(localized: "Отказ от привычки"))
         .navigationBarTitleDisplayMode(.inline)
         .navigationDestination(for: TrackerRoute.self) { r in TrackerDetailView(id: r.id) }
+        .task {
+            // Второй переход сразу вместе с первым SwiftUI иногда теряет — открываем после анимации.
+            guard DebugFlags.value("-open") != nil, !debugOpen else { return }
+            try? await Task.sleep(for: .milliseconds(700))
+            debugOpen = true
+        }
         .navigationDestination(isPresented: $debugOpen) {
             if let t = store.data.trackers.first { TrackerDetailView(id: t.id) }
         }

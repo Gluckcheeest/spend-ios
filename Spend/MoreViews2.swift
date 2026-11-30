@@ -230,7 +230,7 @@ struct TripsView: View {
     @Environment(SpendStore.self) private var store
     @State private var editing: Trip?
     @State private var adding = false
-    @State private var debugOpen = DebugFlags.value("-open") != nil
+    @State private var debugOpen = false
 
     var body: some View {
         let d = store.data
@@ -255,6 +255,12 @@ struct TripsView: View {
             .padding(.horizontal, DS.s16).padding(.bottom, DS.s32)
         }
         .navigationTitle(String(localized: "Поездки"))
+        .task {
+            // Второй переход сразу вместе с первым SwiftUI иногда теряет — открываем после анимации.
+            guard DebugFlags.value("-open") != nil, !debugOpen else { return }
+            try? await Task.sleep(for: .milliseconds(700))
+            debugOpen = true
+        }
         .navigationDestination(isPresented: $debugOpen) {
             if let t = store.data.trips.first(where: { $0.end < Date() }) { TripDetailView(tripID: t.id) }
         }

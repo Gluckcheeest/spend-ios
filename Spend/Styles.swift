@@ -190,8 +190,13 @@ struct AppearanceView: View {
                 }
                 Toggle(String(localized: "Компактный циферблат при прокрутке"), isOn: Binding(get: { s.compactHero }, set: { v in store.updateSettings { $0.compactHero = v } }))
             } header: { Text(String(localized: "Главная сумма")) } footer: {
-                Text(String(localized: "Доступный баланс — деньги на счетах минус отложенное. Свечение — как цвет светится за суммой."))
-                    .fixedSize(horizontal: false, vertical: true)
+                // Отдельные строки: в подвале списка длинный абзац обрезался многоточием.
+                VStack(alignment: .leading, spacing: DS.s4) {
+                    Text(String(localized: "Доступный баланс — деньги на счетах минус отложенное."))
+                    Text(String(localized: "Свечение — цвет за суммой."))
+                }
+                .lineLimit(nil)
+                .fixedSize(horizontal: false, vertical: true)
             }
             .listRowBackground(Palette.card)
 
