@@ -226,6 +226,18 @@ struct RootView: View {
     /// Снимки экрана в CI: `-demo -route hub:analytics`.
     private func applyDebugFlags() {
         if DebugFlags.demo { store.change { $0 = DemoData.make() } }
+        if DebugFlags.args.contains("-auto-add") {
+            // Видео в CI: открыть ввод, «записать» трату и показать её полёт в «Недавние».
+            Task { @MainActor in
+                try? await Task.sleep(for: .milliseconds(1500))
+                route = .entry(EntryConfig(source: .widget))
+                try? await Task.sleep(for: .milliseconds(1800))
+                var t = Txn(kind: .expense, amount: 12.5, currency: store.data.settings.baseCurrency, accountID: store.data.accounts.first?.id)
+                t.categoryID = store.data.recentCategories(.expense, limit: 1).first?.id
+                route = nil
+                store.save(t, isNew: true)
+            }
+        }
         if DebugFlags.args.contains("-seed-custom") {
             UserDefaults.standard.set(#"[{"id":"c1","title":"Каждый день","pages":["shopping","wishlist","calendar","debts"]}]"#, forKey: "customSections")
         }

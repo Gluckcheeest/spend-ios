@@ -36,6 +36,20 @@ shot_contrast() {
   xcrun simctl ui "$UDID" increase_contrast disabled 2>/dev/null || true
 }
 
+# Короткое видео: проверка анимаций (полёт траты, кольцо, счётчик).
+video() {
+  local name=$1; shift
+  if [ -n "${ONLY:-}" ] && ! echo "$name" | grep -Eq "$ONLY"; then return 0; fi
+  xcrun simctl terminate "$UDID" com.gluckcheeest.spend 2>/dev/null || true
+  xcrun simctl io "$UDID" recordVideo --codec h264 --force "shots/$L-$name.mp4" >/dev/null 2>&1 &
+  local rec=$!
+  sleep 1
+  xcrun simctl launch "$UDID" com.gluckcheeest.spend -AppleLanguages "($L)" -AppleLocale "$LOC" "$@" >/dev/null
+  sleep "${VWAIT:-7}"
+  kill -INT $rec 2>/dev/null; wait $rec 2>/dev/null || true
+  echo "✓ $L-$name.mp4"
+}
+
 shot() {
   local name=$1; shift
   if [ -n "${ONLY:-}" ] && ! echo "$name" | grep -Eq "$ONLY"; then return 0; fi
@@ -74,6 +88,9 @@ full() {
   shot v13-emoji-editor -demo -emoji-cat -route hub:categories -form category
   shot v13-hub-light -demo -light -seed-custom -tab more -pinnedPages budgets,goals -tileSections pinned,c1 -wideTiles budgets
   shot v13-hub-large -demo -large -seed-custom -tab more -pinnedPages budgets,goals -tileSections pinned -wideTiles budgets
+  video v14-flight -demo -auto-add
+  video v14-flight-top -demo -auto-add -anchor bottom
+  video v14-flight-light -demo -light -auto-add
   shot v13-form-goal -demo -route hub:goals -form goal
   shot v12-form-account-light -demo -light -route hub:accounts -form account
   shot v10-home-starters-mid -empty-sections -anchor center
