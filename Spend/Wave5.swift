@@ -516,9 +516,10 @@ struct AssetsView: View {
                     Text(String(localized: "вложено \(Money.short(inv, a.currency)) · \((p >= 0 ? "+" : "") + "\(Int(p.rounded()))%")")).font(.caption).foregroundStyle(p >= 0 ? Palette.income : Palette.coral)
                 }
             }
-            Spacer()
+            Spacer(minLength: DS.s8)
             VStack(alignment: .trailing, spacing: DS.s2) {
-                Text(Money.format(a.current, a.currency)).font(.system(.body, design: .rounded).weight(.semibold)).moneyPrivacy(store.hide)
+                Text(Money.format(a.current, a.currency)).font(.system(.body, design: .rounded).weight(.semibold))
+                    .lineLimit(1).minimumScaleFactor(0.7).moneyPrivacy(store.hide)
                 if a.current - a.value > 0.005 {
                     Text("+" + Money.format(a.current - a.value, a.currency)).font(.caption2).foregroundStyle(Palette.income).moneyPrivacy(store.hide)
                 }
@@ -661,7 +662,7 @@ struct PaymentsCalendarView: View {
                 VStack(spacing: DS.s8) {
                     HStack { ForEach(Array(symbols.enumerated()), id: \.offset) { _, s in Text(s).font(.caption2.weight(.semibold)).foregroundStyle(Palette.muted).frame(maxWidth: .infinity) } }
                     LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: DS.s4), count: 7), spacing: DS.s6) {
-                        ForEach(0..<offset, id: \.self) { _ in Color.clear.frame(height: DS.controlM) }
+                        ForEach((0..<offset).map { -1 - $0 }, id: \.self) { _ in Color.clear.frame(height: DS.controlM) } // id < 0: не совпадают с днями 1…5
                         ForEach(1...days, id: \.self) { n in
                             let day = cal.date(byAdding: .day, value: n - 1, to: m.start) ?? m.start
                             let p = plan[day] ?? []

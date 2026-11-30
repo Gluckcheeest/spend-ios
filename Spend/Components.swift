@@ -372,6 +372,7 @@ struct TxnRow: View {
                 Text(Money.signed(txn.amount, txn.currency, kind: txn.kind))
                     .font(.system(.body, design: .rounded).weight(.semibold))
                     .foregroundStyle(txn.kind == .income ? Palette.income : Palette.ink)
+                    .lineLimit(1).minimumScaleFactor(0.7).layoutPriority(1)
                     .moneyPrivacy(store.hide)
                 if txn.currency != d.base {
                     Text("≈ " + Money.format(d.baseAmount(txn), d.base))

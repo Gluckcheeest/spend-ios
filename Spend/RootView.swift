@@ -244,6 +244,10 @@ struct RootView: View {
                 store.save(t, isNew: true)
             }
         }
+        if DebugFlags.demo, !DebugFlags.args.contains("-seed-custom") {
+            // Снимки не должны наследовать свои разделы из прошлого запуска.
+            UserDefaults.standard.removeObject(forKey: "customSections")
+        }
         if DebugFlags.args.contains("-seed-custom") {
             UserDefaults.standard.set(#"[{"id":"c1","title":"Каждый день","pages":["shopping","wishlist","calendar","debts"]}]"#, forKey: "customSections")
         }
@@ -262,6 +266,7 @@ struct RootView: View {
         }
         if DebugFlags.args.contains("-empty") { store.change { $0 = AppData(); $0.settings.onboardingDone = true } }
         if DebugFlags.args.contains("-onboarding") { store.updateSettings { $0.onboardingDone = false } }
+        if DebugFlags.args.contains("-light") { store.updateSettings { $0.theme = 2 } }
         if let t = DebugFlags.value("-tab").flatMap(AppTab.init(rawValue:)) { tab = t }
         guard let r = DebugFlags.route else { return }
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) {

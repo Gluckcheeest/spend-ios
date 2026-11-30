@@ -6,7 +6,7 @@ import Charts
 struct AccountsView: View {
     @Environment(SpendStore.self) private var store
     @State private var editing: AccountEdit? = DebugFlags.value("-form") == "account"
-        ? AccountEdit(account: Account(name: "Main card", kind: .card, currency: "EUR", colorHex: 0x60A5FA), isNew: false, balance: 1240) : nil
+        ? AccountEdit(account: Account(name: String(localized: "Карта"), kind: .card, currency: "EUR", colorHex: 0x60A5FA), isNew: false, balance: 1240) : nil
     @State private var sharing: ShareURL?
 
     struct AccountEdit: Identifiable {
