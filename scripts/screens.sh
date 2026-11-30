@@ -116,8 +116,8 @@ full() {
   shot 05-entry-amount -demo -route entry-amount
   shot 06-hub -demo -route hub
   shot 07-transactions -demo -route hub:transactions
-  shot 08-analytics -demo -route hub:analytics
-  shot 09-analytics-bottom -demo -route hub:analytics -anchor bottom
+  WAIT=9 shot 08-analytics -demo -route hub:analytics
+  WAIT=9 shot 09-analytics-bottom -demo -route hub:analytics -anchor bottom
   shot 10-budgets -demo -route hub:budgets
   shot 11-recurring -demo -route hub:recurring
   shot 12-goals -demo -route hub:goals
@@ -136,7 +136,7 @@ full() {
   shot 25-templates -demo -route hub:templates
   shot 26-pro -demo -route pro
   shot 27-wishlist -demo -route hub:wishlist
-  shot 28-analytics-mid -demo -route hub:analytics -anchor center
+  WAIT=9 shot 28-analytics-mid -demo -route hub:analytics -anchor center
   shot 29-reminders -demo -route hub:reminders
   shot 30-general -demo -route hub:general
   shot 31-home-editor -demo -route hub:homeEditor
@@ -150,7 +150,7 @@ full() {
   shot 40-bank -demo -route hub:bankImport -bank-sample
   shot 41-recap -demo -route hub:yearRecap
   shot 42-family -demo -route hub:family
-  shot 43-flow -demo -route hub:analytics -anchor bottom
+  WAIT=9 shot 43-flow -demo -route hub:analytics -anchor bottom
   shot 44-entry-settings -demo -route hub:entrySettings
   shot 45-calendar -demo -route hub:calendar
   shot 46-assets -demo -route hub:assets
@@ -159,7 +159,7 @@ full() {
   shot 49-warranties -demo -route hub:warranties
   shot 50-light-home -demo -light
   shot 51-light-entry -demo -light -route entry
-  shot 52-light-analytics -demo -light -route hub:analytics
+  WAIT=9 shot 52-light-analytics -demo -light -route hub:analytics
   shot 53-light-accounts -demo -light -route hub:accounts
   shot 54-trips -demo -route hub:trips
   shot 55-shopping-light -demo -light -route hub:shopping -shop-sample
@@ -180,7 +180,7 @@ full() {
   shot 70-accounts -demo -route hub:accounts
   shot 71-business -demo -route hub:business
   shot 72-tab-transactions -demo -tab transactions
-  shot 73-tab-analytics -demo -tab analytics
+  WAIT=9 shot 73-tab-analytics -demo -tab analytics
   shot 74-tab-more -demo -tab more
   shot 75-light-tab-more -demo -light -tab more
   shot 77-trip-summary -demo -route hub:trips -open 1
@@ -204,7 +204,7 @@ short() {
   shot v13-emoji-editor -demo -emoji-cat -route hub:categories -form category
   shot 02-home -demo
   shot 04-entry -demo -route entry
-  shot 08-analytics -demo -route hub:analytics
+  WAIT=9 shot 08-analytics -demo -route hub:analytics
   shot 16-settings -demo -route hub:settings
   shot 26-pro -demo -route pro
   shot 29-reminders -demo -route hub:reminders
