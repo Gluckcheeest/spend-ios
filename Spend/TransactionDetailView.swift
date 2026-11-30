@@ -156,9 +156,9 @@ struct TransactionDetailView: View {
                         Label(String(localized: "Комментарий"), systemImage: "text.bubble")
                     }
                     ShareLink(item: shareText(t, d)) { Label(String(localized: "Поделиться"), systemImage: "square.and.arrow.up") }
-                } label: { Image(systemName: "ellipsis.circle") }
-                Button { editing = true } label: { Image(systemName: "pencil") }
-                Button(role: .destructive) { confirmDelete = true } label: { Image(systemName: "trash").foregroundStyle(Palette.coral) }
+                } label: { Image(systemName: "ellipsis.circle").accessibilityLabel(Text("Ещё")) }
+                Button { editing = true } label: { Image(systemName: "pencil").accessibilityLabel(Text("Изменить")) }
+                Button(role: .destructive) { confirmDelete = true } label: { Image(systemName: "trash").accessibilityLabel(Text("Удалить")).foregroundStyle(Palette.coral) }
             }
         }
         .confirmationDialog(String(localized: "Удалить операцию?"), isPresented: $confirmDelete, titleVisibility: .visible) {

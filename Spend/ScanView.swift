@@ -93,7 +93,7 @@ struct ScanView: View {
             .background(Palette.bg)
             .navigationTitle(String(localized: "Скан чека"))
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement: .cancellationAction) { Button { dismiss() } label: { Image(systemName: "xmark") } } }
+            .toolbar { ToolbarItem(placement: .cancellationAction) { Button { dismiss() } label: { Image(systemName: "xmark").accessibilityLabel(Text("Закрыть")) } } }
             #if DEBUG
             .onAppear { debugSample() }
             #endif

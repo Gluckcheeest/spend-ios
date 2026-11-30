@@ -485,11 +485,11 @@ struct WishlistView: View {
         .navigationBarTitleDisplayMode(.inline)
         .searchable(text: $query, prompt: String(localized: "Поиск хотелок"))
         .toolbar {
-            ToolbarItem(placement: .primaryAction) { Button { adding = true } label: { Image(systemName: "plus") } }
+            ToolbarItem(placement: .primaryAction) { Button { adding = true } label: { Image(systemName: "plus").accessibilityLabel(Text("Добавить")) } }
             ToolbarItem(placement: .topBarTrailing) {
                 Menu {
                     Picker(String(localized: "Сортировка"), selection: $sort) { ForEach(WishSort.allCases) { Text($0.title).tag($0) } }
-                } label: { Image(systemName: "arrow.up.arrow.down") }
+                } label: { Image(systemName: "arrow.up.arrow.down").accessibilityLabel(Text("Сортировка")) }
             }
         }
         .sheet(isPresented: $adding) { LimitGate(kind: .wishes, count: store.data.wishes.count, isNew: true) { WishEditor(wish: nil).environment(store) } }

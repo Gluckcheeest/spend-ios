@@ -28,7 +28,7 @@ struct WarrantiesView: View {
         }
         .navigationTitle(String(localized: "Гарантии"))
         .navigationBarTitleDisplayMode(.inline)
-        .toolbar { ToolbarItem(placement: .primaryAction) { Button { adding = true } label: { Image(systemName: "plus") } } }
+        .toolbar { ToolbarItem(placement: .primaryAction) { Button { adding = true } label: { Image(systemName: "plus").accessibilityLabel(Text("Добавить")) } } }
         .sheet(isPresented: $adding) { WarrantyEditor(item: nil).environment(store) }
         .sheet(item: $editing) { w in WarrantyEditor(item: w).environment(store) }
     }
@@ -165,7 +165,7 @@ struct WorkView: View {
         }
         .navigationTitle(String(localized: "Работа и смены"))
         .navigationBarTitleDisplayMode(.inline)
-        .toolbar { ToolbarItem(placement: .primaryAction) { Button { adding = true } label: { Image(systemName: "plus") } } }
+        .toolbar { ToolbarItem(placement: .primaryAction) { Button { adding = true } label: { Image(systemName: "plus").accessibilityLabel(Text("Добавить")) } } }
         .sheet(isPresented: $adding) { ShiftEditor(item: nil).environment(store).presentationDetents([.large]) }
         .sheet(item: $editing) { s in ShiftEditor(item: s).environment(store).presentationDetents([.large]) }
     }
@@ -499,7 +499,7 @@ struct AssetsView: View {
         }
         .navigationTitle(String(localized: "Активы"))
         .navigationBarTitleDisplayMode(.inline)
-        .toolbar { ToolbarItem(placement: .primaryAction) { Button { adding = true } label: { Image(systemName: "plus") } } }
+        .toolbar { ToolbarItem(placement: .primaryAction) { Button { adding = true } label: { Image(systemName: "plus").accessibilityLabel(Text("Добавить")) } } }
         .sheet(isPresented: $adding) { AssetEditor(item: nil).environment(store) }
         .sheet(item: $editing) { a in AssetEditor(item: a).environment(store) }
     }

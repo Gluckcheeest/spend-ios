@@ -232,7 +232,8 @@ struct RootView: View {
                 try? await Task.sleep(for: .milliseconds(1500))
                 route = .entry(EntryConfig(source: .widget))
                 try? await Task.sleep(for: .milliseconds(1800))
-                var t = Txn(kind: .expense, amount: 12.5, currency: store.data.settings.baseCurrency, accountID: store.data.accounts.first?.id)
+                let amount = DebugFlags.value("-auto-add").flatMap(Double.init) ?? 12.5
+                var t = Txn(kind: .expense, amount: amount, currency: store.data.settings.baseCurrency, accountID: store.data.accounts.first?.id)
                 t.categoryID = store.data.recentCategories(.expense, limit: 1).first?.id
                 route = nil
                 store.save(t, isNew: true)

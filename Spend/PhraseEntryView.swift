@@ -193,7 +193,7 @@ struct PhraseEntryView: View {
             .background(Palette.bg)
             .navigationTitle(String(localized: "Запись фразой"))
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement: .cancellationAction) { Button { dismiss() } label: { Image(systemName: "xmark") } } }
+            .toolbar { ToolbarItem(placement: .cancellationAction) { Button { dismiss() } label: { Image(systemName: "xmark").accessibilityLabel(Text("Закрыть")) } } }
             .onAppear {
                 if startVoice { voice.toggle() } else { focused = true }
             }

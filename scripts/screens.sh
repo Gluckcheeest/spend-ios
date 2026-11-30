@@ -91,6 +91,8 @@ full() {
   video v14-flight -demo -auto-add
   video v14-flight-top -demo -auto-add -anchor bottom
   video v14-flight-light -demo -light -auto-add
+  video v15-over-budget -demo -auto-add 400
+  video v15-win -demo -win
   shot v13-form-goal -demo -route hub:goals -form goal
   shot v12-form-account-light -demo -light -route hub:accounts -form account
   shot v10-home-starters-mid -empty-sections -anchor center

@@ -43,7 +43,7 @@ struct GoalsView: View {
         .navigationBarTitleDisplayMode(.inline)
         .navigationDestination(for: GoalRoute.self) { r in GoalDetailView(id: r.id) }
         .toolbar {
-            ToolbarItem(placement: .topBarTrailing) { Button { editing = newGoal(d) } label: { Image(systemName: "plus") } }
+            ToolbarItem(placement: .topBarTrailing) { Button { editing = newGoal(d) } label: { Image(systemName: "plus").accessibilityLabel(Text("Добавить")) } }
         }
         .task { if DebugFlags.value("-form") == "goal", let g = store.data.goals.first { editing = GoalEdit(goal: g, isNew: false) } }
         .sheet(item: $editing) { e in LimitGate(kind: .goals, count: store.data.goals.count, isNew: e.isNew) { GoalEditor(goal: e.goal, isNew: e.isNew).environment(store) } }
@@ -224,7 +224,7 @@ struct GoalDetailView: View {
         }
         .background(RadialGradient(colors: [tint.opacity(0.22), .clear], center: .top, startRadius: 0, endRadius: 380).ignoresSafeArea())
         .toolbar {
-            ToolbarItem(placement: .topBarTrailing) { Button { editing = true } label: { Image(systemName: "pencil") } }
+            ToolbarItem(placement: .topBarTrailing) { Button { editing = true } label: { Image(systemName: "pencil").accessibilityLabel(Text("Изменить")) } }
         }
         .sheet(isPresented: $editing) { GoalEditor(goal: g, isNew: false).environment(store) }
         .sheet(item: Binding(get: { adding.map { ContributionMode(deposit: $0) } }, set: { adding = $0?.deposit })) { mode in

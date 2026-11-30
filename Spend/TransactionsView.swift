@@ -92,7 +92,7 @@ struct TransactionsView: View {
                     Picker(String(localized: "Вид"), selection: $mode) {
                         ForEach(Mode.allCases, id: \.self) { m in Label(m.title, systemImage: m.symbol).tag(m) }
                     }
-                } label: { Image(systemName: mode.symbol) }
+                } label: { Image(systemName: mode.symbol).accessibilityLabel(Text("Вид")) }
                 filterMenu(d)
             }
         }

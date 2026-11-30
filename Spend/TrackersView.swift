@@ -45,7 +45,7 @@ struct TrackersView: View {
             if let t = store.data.trackers.first { TrackerDetailView(id: t.id) }
         }
         .toolbar {
-            ToolbarItem(placement: .topBarTrailing) { Button { editing = newTracker(d) } label: { Image(systemName: "plus") } }
+            ToolbarItem(placement: .topBarTrailing) { Button { editing = newTracker(d) } label: { Image(systemName: "plus").accessibilityLabel(Text("Добавить")) } }
         }
         .sheet(item: $editing) { e in LimitGate(kind: .trackers, count: store.data.trackers.count, isNew: e.isNew) { TrackerEditor(tracker: e.tracker, isNew: e.isNew).environment(store) } }
     }
@@ -250,7 +250,7 @@ struct TrackerDetailView: View {
             .padding(.horizontal, DS.s16).padding(.bottom, DS.s32)
         }
         .background(RadialGradient(colors: [tint.opacity(0.22), .clear], center: .top, startRadius: 0, endRadius: 380).ignoresSafeArea())
-        .toolbar { ToolbarItem(placement: .topBarTrailing) { Button { editing = true } label: { Image(systemName: "pencil") } } }
+        .toolbar { ToolbarItem(placement: .topBarTrailing) { Button { editing = true } label: { Image(systemName: "pencil").accessibilityLabel(Text("Изменить")) } } }
         .sheet(isPresented: $editing) { TrackerEditor(tracker: t, isNew: false).environment(store) }
         .confirmationDialog(String(localized: "Начать заново?"), isPresented: $confirmReset, titleVisibility: .visible) {
             Button(String(localized: "Начать отсчёт с сегодняшнего дня"), role: .destructive) { reset(t) }

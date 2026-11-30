@@ -75,7 +75,7 @@ struct TagsView: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
-                Button { grid.toggle() } label: { Image(systemName: grid ? "list.bullet" : "square.grid.2x2") }
+                Button { grid.toggle() } label: { Image(systemName: grid ? "list.bullet" : "square.grid.2x2").accessibilityLabel(Text("Вид")) }
             }
         }
     }
@@ -231,7 +231,7 @@ struct CustomBudgetsSection: View {
             HStack {
                 Text(String(localized: "Свои бюджеты")).font(.headline)
                 Spacer()
-                Button { editing = CustomBudget(name: "", amount: 0) } label: { Image(systemName: "plus.circle.fill").font(.title3) }
+                Button { editing = CustomBudget(name: "", amount: 0) } label: { Image(systemName: "plus.circle.fill").accessibilityLabel(Text("Добавить")).font(.title3) }
                     .foregroundStyle(Palette.control)
             }
             if d.settings.customBudgets.isEmpty {
@@ -391,7 +391,7 @@ struct MetricsEditor: View {
                         HStack {
                             Label(m.title, systemImage: m.symbol)
                             Spacer()
-                            Button { on.removeAll { $0 == id }; save() } label: { Image(systemName: "minus.circle.fill").foregroundStyle(Palette.coral) }.buttonStyle(.plain)
+                            Button { on.removeAll { $0 == id }; save() } label: { Image(systemName: "minus.circle.fill").accessibilityLabel(Text("Убрать")).foregroundStyle(Palette.coral) }.buttonStyle(.plain)
                         }
                     }
                 }
@@ -403,7 +403,7 @@ struct MetricsEditor: View {
                     HStack {
                         Label(m.title, systemImage: m.symbol)
                         Spacer()
-                        Button { on.append(m.rawValue); save() } label: { Image(systemName: "plus.circle.fill").foregroundStyle(Palette.control) }.buttonStyle(.plain)
+                        Button { on.append(m.rawValue); save() } label: { Image(systemName: "plus.circle.fill").accessibilityLabel(Text("Добавить")).foregroundStyle(Palette.control) }.buttonStyle(.plain)
                     }
                 }
             } header: { Text(String(localized: "Можно добавить")) }
@@ -476,7 +476,7 @@ struct ShoppingListCard: View {
                     .buttonStyle(.plain)
                     Text(item).strikethrough(done.contains(item)).foregroundStyle(done.contains(item) ? Palette.muted : Palette.ink)
                     Spacer()
-                    Button { store.updateSettings { $0.shoppingList.removeAll { $0 == item } } } label: { Image(systemName: "xmark").font(.caption).foregroundStyle(Palette.faint) }
+                    Button { store.updateSettings { $0.shoppingList.removeAll { $0 == item } } } label: { Image(systemName: "xmark").accessibilityLabel(Text("Удалить")).font(.caption).foregroundStyle(Palette.faint) }
                         .buttonStyle(.plain)
                 }
             }

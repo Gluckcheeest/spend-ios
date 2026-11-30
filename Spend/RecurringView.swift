@@ -89,7 +89,7 @@ struct RecurringView: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
-                Button { editing = newItem(d) } label: { Image(systemName: "plus") }
+                Button { editing = newItem(d) } label: { Image(systemName: "plus").accessibilityLabel(Text("Добавить")) }
             }
         }
         .sheet(item: $editing) { e in LimitGate(kind: .recurring, count: store.data.recurring.count, isNew: e.isNew) { RecurringEditor(item: e.item, isNew: e.isNew).environment(store) } }

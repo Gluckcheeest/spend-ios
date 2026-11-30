@@ -294,7 +294,7 @@ struct HubSheet: View {
                     .focused($searching)
                     .submitLabel(.search)
                 if !query.isEmpty {
-                    Button { query = "" } label: { Image(systemName: "xmark.circle.fill").foregroundStyle(Palette.muted) }
+                    Button { query = "" } label: { Image(systemName: "xmark.circle.fill").accessibilityLabel(Text("Очистить")).foregroundStyle(Palette.muted) }
                 }
             }
             .padding(.horizontal, DS.s16)

@@ -85,9 +85,9 @@ struct CategoryPickerSheet: View {
                 }
                 ToolbarItem(placement: .topBarLeading) {
                     if parent != nil {
-                        Button { withAnimation(.snappy) { parent = nil } } label: { Image(systemName: "chevron.left") }
+                        Button { withAnimation(.snappy) { parent = nil } } label: { Image(systemName: "chevron.left").accessibilityLabel(Text("Назад")) }
                     } else {
-                        Button { dismiss() } label: { Image(systemName: "xmark") }
+                        Button { dismiss() } label: { Image(systemName: "xmark").accessibilityLabel(Text("Закрыть")) }
                     }
                 }
             }

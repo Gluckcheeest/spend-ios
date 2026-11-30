@@ -719,8 +719,8 @@ struct DebtEditor: View {
                         }
                         HStack {
                             AmountField(placeholder: String(localized: "Изменить сумму долга"), value: $adjust, currency: debt.currency)
-                            Button { applyAdjust(debt, +1) } label: { Image(systemName: "plus.circle.fill").font(.title3) }.buttonStyle(.plain).foregroundStyle(Palette.coral)
-                            Button { applyAdjust(debt, -1) } label: { Image(systemName: "minus.circle.fill").font(.title3) }.buttonStyle(.plain).foregroundStyle(Palette.income)
+                            Button { applyAdjust(debt, +1) } label: { Image(systemName: "plus.circle.fill").accessibilityLabel(Text("Увеличить")).font(.title3) }.buttonStyle(.plain).foregroundStyle(Palette.coral)
+                            Button { applyAdjust(debt, -1) } label: { Image(systemName: "minus.circle.fill").accessibilityLabel(Text("Уменьшить")).font(.title3) }.buttonStyle(.plain).foregroundStyle(Palette.income)
                         }
                         Button(String(localized: "Закрыть долг — вернули всё")) {
                             store.change { dd in
