@@ -53,6 +53,8 @@ struct SymbolGrid: View {
         "target", "lock.fill", "shield.fill", "hands.sparkles.fill", "person.2.fill", "questionmark.circle.fill",
     ]
 
+    static let quickEmoji = ["🍕", "☕", "🛒", "🍺", "🚕", "⛽", "✈️", "🏠", "💡", "📱", "💊", "🐶", "👕", "🎁", "🎮", "📚", "💇", "🏋️"]
+
     var body: some View {
         VStack(alignment: .leading, spacing: DS.s10) {
             if allowEmoji {
@@ -68,6 +70,21 @@ struct SymbolGrid: View {
                             if !emoji.isEmpty { emoji = "" }
                         }
                 }
+                ScrollView(.horizontal) {
+                    HStack(spacing: DS.s8) {
+                        ForEach(Self.quickEmoji, id: \.self) { e in
+                            Button { withAnimation(DS.Motion.snappy) { symbol = e } } label: {
+                                Text(e).font(.title3)
+                                    .frame(width: DS.iconL, height: DS.iconL)
+                                    .background(Circle().fill(symbol == e ? color : Palette.ink.opacity(0.06)))
+                            }
+                            .buttonStyle(PressStyle())
+                            .accessibilityLabel(e)
+                        }
+                    }
+                }
+                .scrollIndicators(.hidden)
+                .sensoryFeedback(.selection, trigger: symbol)
             }
             grid
         }

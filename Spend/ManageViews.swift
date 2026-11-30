@@ -227,6 +227,11 @@ struct CategoriesView: View {
         .navigationBarTitleDisplayMode(.inline)
         .searchable(text: $query, prompt: String(localized: "Поиск категории"))
         .sheet(item: $editing) { e in CategoryEditor(category: e.category, isNew: e.isNew).environment(store) }
+        .task {
+            if DebugFlags.value("-form") == "category", let c = store.data.topCategories(.expense).first {
+                editing = CategoryEdit(category: c, isNew: false)
+            }
+        }
     }
 
     private func row(_ d: AppData, _ c: SpendCategory, month: DateInterval, isTop: Bool) -> some View {

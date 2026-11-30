@@ -618,10 +618,24 @@ struct HubSheet: View {
             Button { nameDraft = customSections.first { $0.id == id }?.title ?? ""; naming = .rename(id) } label: {
                 Label(String(localized: "Переименовать раздел"), systemImage: "pencil")
             }
+            if let i = customSections.firstIndex(where: { $0.id == id }) {
+                if i > 0 {
+                    Button { moveSection(i, by: -1) } label: { Label(String(localized: "Выше"), systemImage: "arrow.up") }
+                }
+                if i < customSections.count - 1 {
+                    Button { moveSection(i, by: 1) } label: { Label(String(localized: "Ниже"), systemImage: "arrow.down") }
+                }
+            }
             Button(role: .destructive) { saveCustom(customSections.filter { $0.id != id }) } label: {
                 Label(String(localized: "Удалить раздел"), systemImage: "trash")
             }
         }
+    }
+
+    private func moveSection(_ i: Int, by step: Int) {
+        var list = customSections
+        list.swapAt(i, i + step)
+        withAnimation(.snappy) { saveCustom(list) }
     }
 
     /// Крупная плитка занимает строку целиком, обычные идут парами.
@@ -670,7 +684,8 @@ struct HubSheet: View {
                             .frame(width: DS.iconM, height: DS.iconM).background(IconPlate(tint: p.color))
                         VStack(alignment: .leading, spacing: DS.s2) {
                             Text(p.title).font(.system(.subheadline, design: .rounded).weight(.semibold))
-                                .foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.8)
+                                .foregroundStyle(Palette.ink).lineLimit(2).minimumScaleFactor(0.85)
+                                .fixedSize(horizontal: false, vertical: true)
                             Text(status(p) ?? String(localized: "Открыть")).font(.caption).monospacedDigit()
                                 .foregroundStyle(Palette.muted).lineLimit(1)
                         }

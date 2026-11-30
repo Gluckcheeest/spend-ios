@@ -71,6 +71,9 @@ full() {
   shot v13-hub-custom-tiles -demo -seed-custom -tab more -pinnedPages budgets -tileSections c1 -wideTiles shopping
   shot v13-emoji-category -demo -emoji-cat -route hub:categories
   shot v13-emoji-entry -demo -emoji-cat -route entry-amount
+  shot v13-emoji-editor -demo -emoji-cat -route hub:categories -form category
+  shot v13-hub-light -demo -light -seed-custom -tab more -pinnedPages budgets,goals -tileSections pinned,c1 -wideTiles budgets
+  shot v13-hub-large -demo -large -seed-custom -tab more -pinnedPages budgets,goals -tileSections pinned -wideTiles budgets
   shot v13-form-goal -demo -route hub:goals -form goal
   shot v12-form-account-light -demo -light -route hub:accounts -form account
   shot v10-home-starters-mid -empty-sections -anchor center
@@ -172,6 +175,8 @@ full() {
 
 short() {
   shot 01-onboarding -onboarding
+  shot v13-hub-custom -demo -seed-custom -tab more -pinnedPages budgets,goals -tileSections pinned,c1 -wideTiles budgets
+  shot v13-emoji-editor -demo -emoji-cat -route hub:categories -form category
   shot 02-home -demo
   shot 04-entry -demo -route entry
   shot 08-analytics -demo -route hub:analytics

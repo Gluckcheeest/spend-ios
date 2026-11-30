@@ -284,3 +284,15 @@ final class TransferTests: XCTestCase {
         if case .text = SmartQuery.parse("lidl") {} else { XCTFail() }
     }
 }
+
+final class SymbolTests: XCTestCase {
+    func testEmojiIcon() {
+        XCTAssertTrue("🍕".isEmojiIcon)
+        XCTAssertTrue("✈️".isEmojiIcon)
+        XCTAssertTrue("🏋️".isEmojiIcon)
+        XCTAssertFalse("cart.fill".isEmojiIcon)
+        XCTAssertFalse("star".isEmojiIcon)
+        XCTAssertFalse("".isEmojiIcon)
+        XCTAssertFalse("7".isEmojiIcon)
+    }
+}
