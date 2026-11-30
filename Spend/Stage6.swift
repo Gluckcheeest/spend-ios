@@ -316,10 +316,11 @@ struct FlightLayer: View {
         GeometryReader { g in
             if let item = flight.item, let target = flight.target, !reduceMotion {
                 let origin = g.frame(in: .global).origin
-                let start = CGPoint(x: g.size.width / 2, y: g.size.height - 120)
-                // Если «Недавние» ниже края экрана, чип улетает к вкладке «Операции», а не за таб-бар.
+                // Если «Недавние» вне экрана, чип улетает к вкладке «Операции», а не за таб-бар.
                 let rawY = target.minY - origin.y + 70
                 let hidden = rawY > g.size.height - 150 || rawY < 60
+                // Старт там, где была кнопка «Сдвиньте, чтобы записать»; для вкладки — выше, чтобы дуга была видна.
+                let start = CGPoint(x: g.size.width / 2, y: hidden ? g.size.height * 0.55 : g.size.height - 200)
                 let end = hidden ? CGPoint(x: g.size.width * 0.3, y: g.size.height - 70)
                                  : CGPoint(x: target.midX - origin.x, y: rawY)
                 chip(item)
@@ -330,7 +331,7 @@ struct FlightLayer: View {
                     .task(id: item.id) {
                         phase = 0
                         // Ждём, пока лист ввода уедет вниз, потом летим к списку.
-                        try? await Task.sleep(for: .milliseconds(280))
+                        try? await Task.sleep(for: .milliseconds(120))
                         withAnimation(.spring(duration: 0.6, bounce: 0.18)) { phase = 1 }
                         try? await Task.sleep(for: .milliseconds(560))
                         withAnimation(.easeOut(duration: 0.25)) { phase = 2 }
