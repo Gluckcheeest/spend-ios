@@ -78,9 +78,10 @@ struct RecurringView: View {
         .overlay(alignment: .bottom) {
             Button { adding = true } label: {
                 Label(String(localized: "Добавить подписку"), systemImage: "plus")
-                    .font(.system(.headline, design: .rounded)).foregroundStyle(Palette.ink)
+                    .font(.system(.headline, design: .rounded)).foregroundStyle(Palette.onControl)
                     .padding(.horizontal, DS.s24).frame(minHeight: DS.controlL)
-                    .glass(Capsule())
+                    .background(Palette.control, in: Capsule())
+                    .shadow(color: .black.opacity(0.25), radius: 16, y: 6)
             }
             .buttonStyle(PressStyle())
             .padding(.bottom, DS.s16)

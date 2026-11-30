@@ -318,7 +318,7 @@ struct RecurringEditor: View {
         }
         .task {
             #if DEBUG
-            if DebugFlags.args.contains("-subs-look") { try? await Task.sleep(for: .milliseconds(700)); look = true }
+            if DebugFlags.args.contains("-subs-look") { try? await Task.sleep(for: .milliseconds(1500)); look = true }
             #endif
         }
     }

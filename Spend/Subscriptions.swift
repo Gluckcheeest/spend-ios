@@ -25,7 +25,19 @@ extension RecurringPayment {
     var isCancelled: Bool { cancelledAt != nil }
     /// Сколько в месяц — для сравнения подписок между собой.
     var perMonth: Double { oneTime == true ? 0 : amount * interval.perMonth }
-    var category: SubCat { subCat.flatMap(SubCat.init(rawValue:)) ?? service?.cat ?? .other }
+    var category: SubCat {
+        if let c = subCat.flatMap(SubCat.init(rawValue:)) { return c }
+        if let c = service?.cat { return c }
+        // Без сервиса из каталога тему подсказывает категория трат.
+        let id = categoryID ?? ""
+        if id.hasPrefix("home") || id.hasPrefix("bills.util") { return .housing }
+        if id.hasPrefix("bills.phone") || id.hasPrefix("bills.internet") { return .telecom }
+        if id.hasPrefix("health.sport") { return .fitness }
+        if id.hasPrefix("health") { return .wellness }
+        if id.hasPrefix("transport") { return .mobility }
+        if id.hasPrefix("edu") { return .education }
+        return .other
+    }
     var listName: String { list ?? String(localized: "Личное") }
 }
 
@@ -81,7 +93,11 @@ extension AppData {
 
     /// Сколько уже записано по подписке: по записям «Повторяющийся платёж» с её названием.
     func spentOnSubscription(_ r: RecurringPayment) -> Double {
-        txns.filter { $0.source == .recurring && $0.note == r.name }.reduce(0) { $0 + baseAmount($1) }
+        let recorded = txns.filter { $0.source == .recurring && $0.note == r.name }.reduce(0) { $0 + baseAmount($1) }
+        // Записей нет, но известна дата начала: считаем по графику с начала подписки.
+        guard recorded == 0, let start = r.startDate, start < Date() else { return recorded }
+        let n = occurrences(r, in: DateInterval(start: start, end: Date())).count
+        return Double(n) * convert(r.amount, from: r.currency, to: base)
     }
 
     /// Списки подписок: два стандартных и все свои.

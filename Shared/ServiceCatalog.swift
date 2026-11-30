@@ -8,7 +8,7 @@ import SwiftUI
 enum SubCat: String, Codable, CaseIterable, Identifiable, Hashable {
     case ai, apple, audio, career, cloud, communication, creator, dating, delivery, design, developer,
          education, finance, fitness, gaming, mobility, music, news, productivity, reading, security,
-         shopping, social, streaming, telecom, utilities, video, wellness, writing, other
+         shopping, social, streaming, telecom, utilities, video, wellness, writing, housing, other
     var id: String { rawValue }
 
     var title: String {
@@ -42,6 +42,7 @@ enum SubCat: String, Codable, CaseIterable, Identifiable, Hashable {
         case .video: return String(localized: "Видео")
         case .wellness: return String(localized: "Здоровье")
         case .writing: return String(localized: "Тексты")
+        case .housing: return String(localized: "Жильё и счета")
         case .other: return String(localized: "Другое")
         }
     }
@@ -77,6 +78,7 @@ enum SubCat: String, Codable, CaseIterable, Identifiable, Hashable {
         case .video: return "play.rectangle.fill"
         case .wellness: return "leaf.fill"
         case .writing: return "pencil.line"
+        case .housing: return "house.fill"
         case .other: return "square.grid.2x2.fill"
         }
     }
@@ -112,6 +114,7 @@ enum SubCat: String, Codable, CaseIterable, Identifiable, Hashable {
         case .video: return 0xFF3B30
         case .wellness: return 0x4ADE80
         case .writing: return 0x2DD4BF
+        case .housing: return 0xF59E0B
         case .other: return 0x818CF8
         }
     }
