@@ -258,8 +258,8 @@ struct TripsView: View {
         .task {
             // Второй переход сразу вместе с первым SwiftUI иногда теряет — открываем после анимации.
             guard DebugFlags.value("-open") != nil, !debugOpen else { return }
-            try? await Task.sleep(for: .milliseconds(700))
-            debugOpen = true
+            try? await Task.sleep(for: .milliseconds(1500))
+            withAnimation { debugOpen = true }
         }
         .navigationDestination(isPresented: $debugOpen) {
             if let t = store.data.trips.first(where: { $0.end < Date() }) { TripDetailView(tripID: t.id) }
