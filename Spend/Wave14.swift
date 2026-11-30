@@ -818,6 +818,7 @@ struct OnboardingDemo: View {
 
     private func demoChip(_ symbol: String, _ text: String) -> some View {
         Label(text, systemImage: symbol).font(.caption.weight(.semibold)).foregroundStyle(Palette.ink)
+            .lineLimit(1).fixedSize()
             .padding(.horizontal, DS.s10).padding(.vertical, DS.s6)
             .background(Capsule().fill(color.opacity(0.25)))
     }
