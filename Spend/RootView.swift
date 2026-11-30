@@ -67,6 +67,9 @@ struct RootView: View {
             }
             if locked { LockView(locked: $locked).transition(.opacity).zIndex(10) }
             FlightLayer().zIndex(15)
+            #if DEBUG
+            if DebugFlags.args.contains("-hangs") { HangBadge().zIndex(20) }
+            #endif
         }
         .overlay(alignment: .top) {
             if let t = store.toast {
@@ -226,6 +229,8 @@ struct RootView: View {
     /// Снимки экрана в CI: `-demo -route hub:analytics`.
     private func applyDebugFlags() {
         if DebugFlags.demo { store.change { $0 = DemoData.make() } }
+        if DebugFlags.args.contains("-hangs") { HangMeter.start() }
+        if DebugFlags.args.contains("-solid") { store.updateSettings { $0.solidPanels = true } }
         if DebugFlags.args.contains("-auto-add") {
             // Видео в CI: открыть ввод, «записать» трату и показать её полёт в «Недавние».
             Task { @MainActor in
