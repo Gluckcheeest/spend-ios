@@ -179,12 +179,12 @@ full() {
   shot 73-tab-analytics -demo -tab analytics
   shot 74-tab-more -demo -tab more
   shot 75-light-tab-more -demo -light -tab more
-  shot 76-tag-project -demo -route hub:tags -open друзья
   shot 77-trip-summary -demo -route hub:trips -open 1
   shot 78-tracker-detail -demo -route hub:trackers -open 1
   shot 79-light-recurring -demo -light -route hub:recurring
   shot 80-light-debts -demo -light -route hub:debts
   shot 81-light-tag -demo -light -route hub:tags -open друзья
+  shot 76-tag-project -demo -route hub:tags -open друзья
   shot 82-light-trip -demo -light -route hub:trips -open 1
   shot 83-large-home -demo -large
   shot 84-large-recurring -demo -large -route hub:recurring

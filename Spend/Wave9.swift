@@ -15,7 +15,7 @@ extension AppData {
 struct TagsView: View {
     @Environment(SpendStore.self) private var store
     @AppStorage("tagsGrid") private var grid = true
-    @State private var debugOpen = false
+    @State private var debugOpen = DebugFlags.value("-open") != nil
 
     var body: some View {
         let d = store.data
@@ -72,12 +72,6 @@ struct TagsView: View {
         }
         .navigationTitle(String(localized: "Теги"))
         .navigationDestination(isPresented: $debugOpen) { TagDetailView(tag: DebugFlags.value("-open") ?? "") }
-        .task {
-            // Второй переход сразу вместе с первым SwiftUI иногда теряет — открываем после анимации.
-            guard DebugFlags.value("-open") != nil, !debugOpen else { return }
-            try? await Task.sleep(for: .milliseconds(1500))
-            withAnimation { debugOpen = true }
-        }
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
