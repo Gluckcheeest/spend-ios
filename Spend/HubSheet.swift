@@ -407,7 +407,7 @@ struct HubSheet: View {
                     .foregroundStyle(tint)
                     .frame(width: DS.iconXL, height: DS.iconXL)
                     .background(IconPlate(tint: tint))
-                Text(title).font(.caption.weight(.semibold)).foregroundStyle(Palette.ink.opacity(0.8)).lineLimit(1).minimumScaleFactor(0.65)
+                Text(title).font(.caption.weight(.semibold)).foregroundStyle(Palette.ink.opacity(0.8)).lineLimit(1).minimumScaleFactor(0.5)
             }
             .frame(maxWidth: .infinity)
         }
@@ -424,7 +424,8 @@ struct HubSheet: View {
                     .background(IconPlate(tint: tint))
                 VStack(alignment: .leading, spacing: DS.s2) {
                     Text(title).font(.system(.headline, design: .rounded)).foregroundStyle(Palette.ink)
-                    Text(subtitle).font(.caption).foregroundStyle(Palette.muted).lineLimit(1)
+                        .lineLimit(1).minimumScaleFactor(0.6)
+                    Text(subtitle).font(.caption).foregroundStyle(Palette.muted).lineLimit(1).minimumScaleFactor(0.7)
                 }
                 Spacer(minLength: 0)
             }
