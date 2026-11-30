@@ -189,7 +189,8 @@ struct TabStack<Content: View>: View {
                 .navigationDestination(for: HubPage.self) { page in
                     page.destination.environment(store).environment(\.hideAmounts, store.hide)
                 }
-                .navigationDestination(for: UUID.self) { id in
+                .navigationDestination(for: DebugDetail.self) { x in x.view.environment(store) }
+            .navigationDestination(for: UUID.self) { id in
                     TransactionDetailView(id: id).environment(store)
                         .navigationTransition(.zoom(sourceID: id, in: zoom))
                 }
@@ -280,7 +281,11 @@ struct HubSheet: View {
         }
         .environment(\.zoomNS, zoom)
         .onAppear {
-            if let p = initial, path.isEmpty { path.append(p) }
+            if let p = initial, path.isEmpty {
+                path.append(p)
+                // Снимки в CI: `-route hub:tags -open друзья` — экран раздела и сразу его подробности одним путём.
+                if let x = DebugDetail(page: p) { path.append(x) }
+            }
         }
     }
 
@@ -821,6 +826,40 @@ struct HubSheet: View {
             if pages.isEmpty && found.isEmpty {
                 EmptyState(symbol: "magnifyingglass", title: String(localized: "Ничего не нашлось"), subtitle: String(localized: "Попробуйте название, заметку, тег или сумму."))
             }
+        }
+    }
+}
+
+/// Подробный экран раздела для снимков в CI (`-open`). В обычном запуске всегда nil.
+struct DebugDetail: Hashable {
+    let page: HubPage
+    let value: String
+
+    init?(page: HubPage) {
+        #if DEBUG
+        guard let v = DebugFlags.value("-open"), [.tags, .trackers, .trips].contains(page) else { return nil }
+        self.page = page; self.value = v
+        #else
+        return nil
+        #endif
+    }
+
+    @MainActor @ViewBuilder var view: some View {
+        DebugDetailView(page: page, value: value)
+    }
+}
+
+private struct DebugDetailView: View {
+    @Environment(SpendStore.self) private var store
+    let page: HubPage
+    let value: String
+
+    var body: some View {
+        switch page {
+        case .tags: TagDetailView(tag: value)
+        case .trackers: if let t = store.data.trackers.first { TrackerDetailView(id: t.id) }
+        case .trips: if let t = store.data.trips.first(where: { $0.end < Date() }) { TripDetailView(tripID: t.id) }
+        default: EmptyView()
         }
     }
 }

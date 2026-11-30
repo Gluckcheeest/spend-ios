@@ -230,7 +230,6 @@ struct TripsView: View {
     @Environment(SpendStore.self) private var store
     @State private var editing: Trip?
     @State private var adding = false
-    @State private var debugOpen = DebugFlags.value("-open") != nil
 
     var body: some View {
         let d = store.data
@@ -255,9 +254,6 @@ struct TripsView: View {
             .padding(.horizontal, DS.s16).padding(.bottom, DS.s32)
         }
         .navigationTitle(String(localized: "Поездки"))
-        .navigationDestination(isPresented: $debugOpen) {
-            if let t = store.data.trips.first(where: { $0.end < Date() }) { TripDetailView(tripID: t.id) }
-        }
         .navigationBarTitleDisplayMode(.inline)
         .sheet(isPresented: $adding) { TripEditor(trip: nil).environment(store) }
     }
