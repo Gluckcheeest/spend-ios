@@ -491,13 +491,11 @@ struct SubDetailSheet: View {
 }
 
 func notifyTitle(_ days: Int?) -> String {
-    switch days {
-    case nil: return String(localized: "Как обычно")
-    case -1?: return String(localized: "Выключено")
-    case 0?: return String(localized: "В день списания")
-    case 1?: return String(localized: "За день")
-    case let n?: return String(localized: "За \(n) дн.")
-    }
+    guard let n = days else { return String(localized: "Как обычно") }
+    if n < 0 { return String(localized: "Выключено") }
+    if n == 0 { return String(localized: "В день списания") }
+    if n == 1 { return String(localized: "За день") }
+    return String(localized: "За \(n) дн.")
 }
 
 // MARK: - День календаря
