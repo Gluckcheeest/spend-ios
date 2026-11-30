@@ -125,7 +125,7 @@ full() {
   shot subs-stats -demo -route hub:recurring -subs stats
   shot subs-detail -demo -route hub:recurring -subs detail
   shot subs-edit -demo -route hub:recurring -subs edit
-  shot subs-look -demo -route hub:recurring -subs edit -subs-look
+  shot subs-look -demo -route hub:recurring -subs look
   shot subs-import-sheets -demo -route hub:recurring -subs add -subs-import sheets
   WAIT=9 shot subs-import-review -demo -route hub:recurring -subs add -subs-import appStore -subs-review
   shot 12-goals -demo -route hub:goals

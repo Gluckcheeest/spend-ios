@@ -12,6 +12,7 @@ struct RecurringView: View {
     @State private var list: String?
     @State private var adding = false
     @State private var stats = false
+    @State private var debugLook: RecurringPayment?
     @State private var detail: UUID?
     @State private var day: DayPick?
 
@@ -111,6 +112,7 @@ struct RecurringView: View {
             .environment(store)
         }
         .sheet(item: $editing) { e in LimitGate(kind: .recurring, count: store.data.recurring.count, isNew: e.isNew) { RecurringEditor(item: e.item, isNew: e.isNew).environment(store) } }
+        .sheet(item: $debugLook) { r in DebugLookHost(item: r) }
         .task {
             #if DEBUG
             switch DebugFlags.value("-subs") {
@@ -118,6 +120,7 @@ struct RecurringView: View {
             case "stats": stats = true
             case "detail": detail = d.recurring.first(where: { $0.serviceID != nil })?.id
             case "edit": if let r = d.recurring.first(where: { $0.serviceID != nil }) { editing = RecurringEdit(item: r, isNew: false) }
+            case "look": debugLook = d.recurring.first(where: { $0.serviceID != nil })
             default: break
             }
             #endif
@@ -207,3 +210,8 @@ struct RecurringView: View {
     }
 }
 
+/// Только для снимков: открывает вид иконки без редактора.
+private struct DebugLookHost: View {
+    @State var item: RecurringPayment
+    var body: some View { SubAppearanceSheet(item: $item) }
+}

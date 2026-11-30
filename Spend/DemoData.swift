@@ -148,6 +148,7 @@ enum DemoData {
         for i in d.recurring.indices {
             if let s = ServiceCatalog.match(d.recurring[i].name), d.recurring[i].isSubscription {
                 d.recurring[i].serviceID = s.id; d.recurring[i].subCat = s.cat.rawValue; d.recurring[i].colorHex = s.color
+                d.recurring[i].startDate = cal.date(byAdding: .month, value: -14, to: now)
             }
         }
         sub("youtube", 11.99, day: 7, plan: "Family")
