@@ -171,7 +171,8 @@ struct LoanCalculatorView: View {
     }
 
     private func termTitle(_ m: Int) -> String {
-        m < 12 || m % 12 != 0 ? String(localized: "\(m) мес.") : String(localized: "\(m / 12) г.")
+        if m < 12 || m % 12 != 0 { return String(localized: "\(m) мес.") }
+        return m == 12 ? String(localized: "1 год") : String(localized: "\(m / 12) г.")
     }
 
     private func fact(_ t: String, _ v: String, _ c: Color) -> some View {
