@@ -37,6 +37,7 @@ struct HomeView: View {
                     .popoverTip(d.txns.count >= 3 ? HideAmountsTip() : nil, arrowEdge: .bottom)
                 if d.family.enabled { familyAvatars(d) }
                 if d.txns.isEmpty { firstRun }
+                WeekStoriesBanner()
                 let cards = HomeCard.ordered(d.settings).filter { !d.settings.homeHidden.contains($0.rawValue) }
                 ForEach(Array(cards.enumerated()), id: \.element) { i, c in
                     homeCard(c, d).entrance(i)
@@ -803,7 +804,21 @@ struct HomeView: View {
 
     // MARK: Счета
 
-    private func accountsCard(_ d: AppData) -> some View {
+    @ViewBuilder private func accountsCard(_ d: AppData) -> some View {
+        if d.settings.accountsLayout == 0, !d.visibleAccounts.filter({ !d.settings.accountsHidden.contains($0.id) }).isEmpty {
+            // Кошелёк: счета стопкой, свайп листает.
+            VStack(alignment: .leading, spacing: DS.s12) {
+                SectionTitle(title: String(localized: "Счета"), trailing: Money.short(d.netWorth, d.base)) { route = .hub(.accounts) }
+                    .moneyPrivacy(store.hide)
+                WalletDeck(accounts: d.visibleAccounts.filter { !d.settings.accountsHidden.contains($0.id) },
+                           onOpen: { route = .hub(.accounts) }, onAdd: { route = .hub(.accounts) })
+            }
+        } else {
+            accountsList(d)
+        }
+    }
+
+    private func accountsList(_ d: AppData) -> some View {
         VStack(alignment: .leading, spacing: DS.s12) {
             SectionTitle(title: String(localized: "Счета"), trailing: Money.short(d.netWorth, d.base)) { route = .hub(.accounts) }
                 .moneyPrivacy(store.hide)

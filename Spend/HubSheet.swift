@@ -5,7 +5,7 @@ enum HubPage: String, Hashable, CaseIterable, Identifiable {
     case transactions, analytics, budgets, recurring, goals, trackers, accounts, categories,
          history, templates, rules, autoImport, siri, settings, currency, wishlist, reminders, general, homeEditor,
          shopping, trips, debts, merchants, bankImport, yearRecap, family, entrySettings,
-         warranties, loyalty, prices, work, business, assets, calendar, appearance, tags, forecast, score, help
+         warranties, loyalty, prices, week, work, business, assets, calendar, appearance, tags, forecast, score, help
     var id: String { rawValue }
 
     var title: String {
@@ -40,6 +40,7 @@ enum HubPage: String, Hashable, CaseIterable, Identifiable {
         case .warranties: return String(localized: "Гарантии")
         case .loyalty: return String(localized: "Карты лояльности")
         case .prices: return String(localized: "Цены товаров")
+        case .week: return String(localized: "Неделя в историях")
         case .work: return String(localized: "Работа и смены")
         case .business: return String(localized: "Бизнес")
         case .assets: return String(localized: "Активы")
@@ -84,6 +85,7 @@ enum HubPage: String, Hashable, CaseIterable, Identifiable {
         case .warranties: return "checkmark.shield.fill"
         case .loyalty: return "creditcard.and.123"
         case .prices: return "chart.line.uptrend.xyaxis.circle.fill"
+        case .week: return "play.square.stack.fill"
         case .work: return "clock.badge.checkmark.fill"
         case .business: return "briefcase.fill"
         case .assets: return "chart.line.uptrend.xyaxis"
@@ -128,6 +130,7 @@ enum HubPage: String, Hashable, CaseIterable, Identifiable {
         case .warranties: return Palette.sky
         case .loyalty: return Palette.amber
         case .prices: return Palette.coral
+        case .week: return Palette.violet
         case .work: return Palette.amber
         case .business: return Color(hex: 0xA3A3A3)
         case .assets: return Palette.income
@@ -185,6 +188,7 @@ enum HubPage: String, Hashable, CaseIterable, Identifiable {
         case .warranties: WarrantiesView()
         case .loyalty: LoyaltyView()
         case .prices: PricesView()
+        case .week: WeekStoriesList()
         case .work: WorkView()
         case .business: BusinessView()
         case .assets: AssetsView()
@@ -378,7 +382,7 @@ struct HubSheet: View {
                 sectionView(c.title, c.pages.compactMap(HubPage.init(rawValue:)), kind: .custom(c.id))
             }
             listSection(String(localized: "Деньги"), [.transactions, .tags, .shopping, .trips, .debts, .merchants, .wishlist, .currency, .templates].filter { !embedded || $0 != .transactions }).edgeSoftening()
-            listSection(String(localized: "Учёт"), [.loyalty, .prices, .forecast, .score, .calendar, .assets, .work, .business, .warranties].filter { !embedded || $0 != .forecast }).edgeSoftening()
+            listSection(String(localized: "Учёт"), [.week, .loyalty, .prices, .forecast, .score, .calendar, .assets, .work, .business, .warranties].filter { !embedded || $0 != .forecast }).edgeSoftening()
             listSection(String(localized: "Вместе"), [.family, .yearRecap]).edgeSoftening()
             listSection(String(localized: "Автоматизация"), [.autoImport, .bankImport, .siri, .rules]).edgeSoftening()
             listSection(String(localized: "Ещё"), [.history, .settings, .help]).edgeSoftening()
@@ -491,6 +495,7 @@ struct HubSheet: View {
         case .warranties: return d.warranties.isEmpty ? nil : "\(d.warranties.count)"
         case .loyalty: return d.loyaltyCards.isEmpty ? nil : "\(d.loyaltyCards.count)"
         case .prices: return d.personalInflation.map { pct($0) }
+        case .week: return nil
         case .templates: return d.templates.isEmpty ? nil : "\(d.templates.count)"
         case .trips: return d.trips.isEmpty ? nil : "\(d.trips.count)"
         case .goals:

@@ -780,7 +780,8 @@ struct HomeLookSection: View {
         .listRowBackground(Palette.card)
         Section {
             Picker(String(localized: "Макет"), selection: Binding(get: { s.accountsLayout }, set: { v in store.updateSettings { $0.accountsLayout = v } })) {
-                Text(String(localized: "Карусель")).tag(0)
+                Text(String(localized: "Кошелёк")).tag(0)
+                Text(String(localized: "Карусель")).tag(2)
                 Text(String(localized: "Стопка")).tag(1)
             }
             Picker(String(localized: "Стиль"), selection: Binding(get: { s.accountsStyle }, set: { v in store.updateSettings { $0.accountsStyle = v } })) {
