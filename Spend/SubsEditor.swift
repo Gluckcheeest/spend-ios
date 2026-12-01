@@ -74,7 +74,7 @@ struct AddSubscriptionSheet: View {
             .task {
                 #if DEBUG
                 if let s = DebugFlags.value("-subs-import"), let src = SubImportSource(rawValue: s) {
-                    try? await Task.sleep(for: .milliseconds(600)); importing = src
+                    try? await Task.sleep(for: .milliseconds(1500)); importing = src
                 }
                 if let id = DebugFlags.value("-subs-pick") {
                     try? await Task.sleep(for: .milliseconds(600)); open(ServiceCatalog.byID[id])

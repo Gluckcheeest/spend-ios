@@ -34,7 +34,7 @@ struct SubAmountRow: View {
         }
         .task {
             #if DEBUG
-            if DebugFlags.args.contains("-subs-pad") { try? await Task.sleep(for: .milliseconds(1200)); pad = true }
+            if DebugFlags.args.contains("-subs-pad") { try? await Task.sleep(for: .milliseconds(2000)); pad = true }
             #endif
         }
     }

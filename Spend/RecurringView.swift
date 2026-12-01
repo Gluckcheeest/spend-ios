@@ -39,6 +39,7 @@ struct RecurringView: View {
         let paused = d.recurring.filter { !$0.isActive && !$0.isCancelled && pass($0) }
         let cancelled = d.recurring.filter { $0.isCancelled && pass($0) }
         let monthly = d.subscriptionItems(list: list).filter { $0.isActive }.reduce(0) { $0 + d.convert($1.perMonth, from: $1.currency, to: d.base) }
+        ScrollViewReader { proxy in
         ScrollView {
             VStack(alignment: .leading, spacing: DS.s16) {
                 SubsMonthCard(month: $month, list: list) { date, items in
@@ -79,6 +80,7 @@ struct RecurringView: View {
                         Text(String(localized: "По цене")).tag(2)
                     }
                     .pickerStyle(.segmented)
+                    .id("subsList")
                 }
                 switch group {
                 case 1:
@@ -99,6 +101,12 @@ struct RecurringView: View {
                 block(String(localized: "Отменённые"), cancelled)
             }
             .padding(.horizontal, DS.s16).padding(.bottom, 96)
+        }
+        .task {
+            #if DEBUG
+            if DebugFlags.args.contains("-subsGroup") { try? await Task.sleep(for: .milliseconds(900)); withAnimation { proxy.scrollTo("subsList", anchor: .top) } }
+            #endif
+        }
         }
         .overlay(alignment: .bottom) {
             Button { adding = true } label: {
