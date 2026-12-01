@@ -1179,4 +1179,6 @@ struct LoyaltyCard: Codable, Identifiable, Hashable {
     var merchants: [String] = []
     var note: String? = nil
     var lastShown: Date? = nil
+    /// Обычная скидка в процентах: для покупок, где точная скидка не отмечена.
+    var percent: Double? = nil
 }

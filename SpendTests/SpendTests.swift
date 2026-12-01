@@ -54,6 +54,22 @@ final class ParserTests: XCTestCase {
 }
 
 final class ReceiptTests: XCTestCase {
+    func testDiscountLines() {
+        let r = ReceiptParser.parse(["S.C. LIDL ROMANIA S.R.L.", "Lapte 6,49", "Reducere Lidl Plus -1,20", "Paine 3,20", "Discount -0,50", "TOTAL 7,99", "CARD 7,99"])
+        XCTAssertEqual(r.discount, 1.7)
+        XCTAssertEqual(r.total, 7.99)
+        XCTAssertFalse(r.items.contains { $0.amount == 1.2 })
+    }
+
+    func testDiscountSummary() {
+        let r = ReceiptParser.parse(["KAUFLAND", "Cafea 24,99", "Reducere -2,00", "TOTAL 22,99", "Ai economisit: 4,30 lei"])
+        XCTAssertEqual(r.discount, 4.3)
+    }
+
+    func testNoDiscount() {
+        XCTAssertNil(ReceiptParser.parse(["Shop", "Milk 1,29", "TOTAL 1,29"]).discount)
+    }
+
     func testLatinReceipt() {
         let r = ReceiptParser.parse(["S.C. LIDL ROMANIA S.R.L.", "Lapte 6,49", "Paine 3,20", "TOTAL 9,69", "CARD 9,69", "24.11.2026 21:48"])
         XCTAssertEqual(r.total, 9.69)

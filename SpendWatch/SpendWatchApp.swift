@@ -24,6 +24,16 @@ struct WatchSummary: Codable {
     var budget: Double?
     var perDay: Double?
     var quick: [QuickItem] = []
+    /// Карты лояльности: штрихкод уже нарисован на телефоне.
+    var cards: [WatchCard]? = nil
+}
+
+struct WatchCard: Codable, Hashable, Identifiable {
+    var id: String
+    var name: String
+    var code: String
+    var colorHex: UInt32
+    var png: Data?
 }
 
 @Observable
@@ -102,6 +112,19 @@ struct WatchHome: View {
                         }
                     }
                     if let sent = model.sent { Label("Записано: \(sent)", systemImage: "checkmark.circle.fill").font(.caption2).foregroundStyle(.mint) }
+                    if let cards = s.cards, !cards.isEmpty {
+                        Text("Карты лояльности").font(.caption2).foregroundStyle(.secondary).frame(maxWidth: .infinity, alignment: .leading).padding(.top, 6)
+                        ForEach(cards) { c in
+                            NavigationLink { WatchCardView(card: c) } label: {
+                                HStack {
+                                    Circle().fill(Color(red: Double((c.colorHex >> 16) & 0xFF) / 255, green: Double((c.colorHex >> 8) & 0xFF) / 255, blue: Double(c.colorHex & 0xFF) / 255)).frame(width: 12, height: 12)
+                                    Text(c.name).lineLimit(1)
+                                    Spacer()
+                                    Image(systemName: "barcode").foregroundStyle(.secondary)
+                                }
+                            }
+                        }
+                    }
                 }
             }
             .navigationTitle("Spend")
@@ -115,5 +138,21 @@ struct WatchHome: View {
                 }
             }
         }
+    }
+}
+
+
+/// Штрихкод на часах: белый фон на весь экран, чтобы касса считала.
+struct WatchCardView: View {
+    var card: WatchCard
+    var body: some View {
+        VStack(spacing: 6) {
+            if let data = card.png, let img = UIImage(data: data) {
+                Image(uiImage: img).interpolation(.none).resizable().aspectRatio(contentMode: .fit)
+                    .padding(6).background(Color.white).clipShape(RoundedRectangle(cornerRadius: 8))
+            }
+            Text(card.code).font(.system(.caption2, design: .monospaced)).lineLimit(1).minimumScaleFactor(0.6)
+        }
+        .navigationTitle(card.name)
     }
 }

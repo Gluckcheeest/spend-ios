@@ -27,6 +27,7 @@ struct ShareItem: Identifiable, Hashable {
     var merchant: String
     var categoryID: String?
     var date: Date
+    var saved: Double? = nil
 }
 
 @Observable
@@ -88,7 +89,7 @@ final class ShareModel {
         let merchant = r.merchant ?? ""
         let cur = r.currency ?? data.defaultAccount?.currency ?? data.base
         let cat = data.rule(for: merchant)?.categoryID ?? data.matchCategory(merchant)?.id
-        items = [ShareItem(amount: total, currency: cur, title: merchant.isEmpty ? String(localized: "Покупка") : merchant, merchant: merchant, categoryID: cat, date: r.date ?? Date())]
+        items = [ShareItem(amount: total, currency: cur, title: merchant.isEmpty ? String(localized: "Покупка") : merchant, merchant: merchant, categoryID: cat, date: r.date ?? Date(), saved: r.discount)]
     }
 
     private func parsePhrase(_ text: String) {
@@ -105,8 +106,10 @@ final class ShareModel {
         let fromImage = image != nil
         SharedStore.mutate { d in
             for it in list where it.amount > 0 {
-                d.add(Txn(kind: .expense, amount: it.amount, currency: it.currency, accountID: d.defaultAccount?.id, categoryID: it.categoryID,
-                          note: it.merchant.isEmpty ? it.title : "", merchant: it.merchant, date: it.date, source: fromImage ? .scan : .text))
+                var t = Txn(kind: .expense, amount: it.amount, currency: it.currency, accountID: d.defaultAccount?.id, categoryID: it.categoryID,
+                            note: it.merchant.isEmpty ? it.title : "", merchant: it.merchant, date: it.date, source: fromImage ? .scan : .text)
+                t.loyaltySaved = it.saved
+                d.add(t)
             }
         }
         context?.completeRequest(returningItems: nil)

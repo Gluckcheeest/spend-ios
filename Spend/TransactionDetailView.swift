@@ -15,6 +15,7 @@ struct TransactionDetailView: View {
     @State private var loyaltyOpen: LoyaltyCard?
     @State private var askSaved = false
     @State private var savedDraft = ""
+    @State private var receiptDiscount: Double?
 
     var body: some View {
         let d = store.data
@@ -41,6 +42,16 @@ struct TransactionDetailView: View {
                 if let s = t.loyaltySaved, s > 0 {
                     Text(String(localized: "Сэкономили \(Money.format(s, t.currency))")).font(.subheadline.weight(.semibold)).foregroundStyle(Palette.income)
                 } else {
+                    if let found = receiptDiscount {
+                        // Скидку нашли в приложенном чеке — одно нажатие, чтобы учесть.
+                        Button(String(localized: "В чеке скидка \(Money.format(found, t.currency)) · учесть")) {
+                            store.change { d in if let i = d.txns.firstIndex(where: { $0.id == id }) { d.txns[i].loyaltySaved = found } }
+                            Haptic.success()
+                        }
+                        .font(.subheadline.weight(.semibold)).foregroundStyle(Palette.income)
+                    } else if let e = card.estimate(t) {
+                        Text(String(localized: "≈ \(Money.format(e, t.currency)) по обычной скидке")).font(.subheadline).foregroundStyle(Palette.muted)
+                    }
                     Button(String(localized: "Отметить скидку")) { savedDraft = ""; askSaved = true }
                         .font(.subheadline.weight(.semibold)).foregroundStyle(Palette.ink)
                 }
@@ -55,6 +66,12 @@ struct TransactionDetailView: View {
         .padding(DS.s14)
         .background(RoundedRectangle(cornerRadius: DS.r2XL, style: .continuous).fill(Palette.card))
         .padding(.horizontal)
+        .task(id: t.photo) {
+            // Чек приложен, а скидка не отмечена — ищем её в чеке.
+            guard t.loyaltySaved == nil, let img = ReceiptPhotos.image(t.photo) else { return }
+            let r = await Task.detached(priority: .utility) { ReceiptParser.parse(OCR.recognize(img)) }.value
+            receiptDiscount = r.discount
+        }
     }
 
     private func content(_ d: AppData, _ t: Txn) -> some View {

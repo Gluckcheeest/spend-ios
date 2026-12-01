@@ -238,12 +238,14 @@ struct ScanView: View {
 
     private func saveItems(_ items: [ReceiptParser.LineItem], _ r: ReceiptParser.Result, currency: String) {
         let d = store.data
-        for it in items {
+        for (n, it) in items.enumerated() {
             var t = Txn(kind: .expense, amount: it.amount, currency: currency, accountID: d.defaultAccount?.id)
             t.note = it.name
             t.merchant = r.merchant ?? ""
             t.date = r.date ?? Date()
             t.source = .scan
+            // Скидка — один раз на чек, к первой позиции.
+            if n == 0 { t.loyaltySaved = r.discount }
             t.categoryID = d.rule(for: it.name)?.categoryID ?? d.matchCategory(it.name)?.id
                 ?? r.merchant.flatMap { d.rule(for: $0)?.categoryID ?? d.matchCategory($0)?.id }
             store.save(t, isNew: true)
@@ -275,6 +277,7 @@ struct ScanView: View {
             c.currency = r.currency
             c.merchant = r.merchant ?? ""
             c.date = r.date
+            c.loyaltySaved = r.discount
             if let m = r.merchant { c.categoryID = d.rule(for: m)?.categoryID ?? d.matchCategory(m)?.id }
         }
         onResult(c)

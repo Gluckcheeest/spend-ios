@@ -62,6 +62,8 @@ enum ReceiptParser {
         var candidates: [Double]
         /// Позиции чека: «Молоко 1,29», «Хлеб 0,89».
         var items: [LineItem] = []
+        /// Скидка по чеку: карта магазина, акции.
+        var discount: Double? = nil
     }
 
     struct LineItem: Equatable, Hashable, Identifiable {
@@ -72,7 +74,7 @@ enum ReceiptParser {
 
     static let totalWords = ["итого", "итог", "к оплате", "всего", "сумма", "total", "amount due", "to pay", "balance due",
                              "total de plata", "total plata", "suma", "summe", "gesamt", "totale", "montant", "importe", "razem", "do zapłaty"]
-    static let skipWords = ["сдача", "наличн", "change", "cash", "rest", "tva", "vat", "ндс", "mwst", "iva", "subtotal", "подытог", "bonus", "скидк", "discount"]
+    static let skipWords = ["сдача", "наличн", "change", "cash", "rest", "tva", "vat", "ндс", "mwst", "iva", "subtotal", "подытог", "bonus", "скидк", "discount", "reducere", "rabat", "знижк", "remise", "descuento", "economisit", "lidl plus", "сэкономили"]
 
     static func amounts(in raw: String) -> [Double] {
         // Даты и время («24.11.2026», «21:48») — не суммы.
@@ -113,7 +115,32 @@ enum ReceiptParser {
         .map(cleanMerchant)
 
         return Result(total: total, currency: currency, merchant: merchant, date: date(in: lines), candidates: candidates,
-                      items: items(in: lines, total: total))
+                      items: items(in: lines, total: total), discount: discount(in: lines, total: total))
+    }
+
+    /// Итог выгоды, если чек его печатает: «Ai economisit 4,20», «Вы сэкономили».
+    static let savedWords = ["economisit", "economie totala", "total reducer", "total discount", "you saved", "your savings", "total savings",
+                             "вы сэкономили", "ваша выгода", "итого скидка", "сумма скидки", "ви заощадили", "сума знижки",
+                             "ahorrado", "ahorro total", "économisé", "economie", "eingespart", "gespart", "risparmiato"]
+    /// Отдельные строки скидок: их складываем.
+    static let discountWords = ["reducere", "discount", "скидк", "знижк", "rabat", "descuento", "desconto", "remise", "réduction",
+                                "sconto", "korting", "lidl plus", "kaufland card", "card fidelitate", "promo", "акция", "акція", "coupon", "cupon", "купон"]
+
+    /// Скидка по чеку. Сначала ищем строку с итогом выгоды, иначе складываем строки со скидками.
+    static func discount(in lines: [String], total: Double?) -> Double? {
+        let lower = lines.map { $0.lowercased() }
+        func ok(_ v: Double) -> Bool { v > 0 && (total.map { v < $0 } ?? true) }
+        for i in lower.indices.reversed() where savedWords.contains(where: { lower[i].contains($0) }) {
+            if let v = amounts(in: lines[i]).last, ok(v) { return v }
+            if i + 1 < lines.count, let v = amounts(in: lines[i + 1]).first, ok(v) { return v }
+        }
+        var sum = 0.0
+        for i in lower.indices where discountWords.contains(where: { lower[i].contains($0) }) {
+            if let v = amounts(in: lines[i]).last { sum += v }
+            else if i + 1 < lines.count, lines[i + 1].trimmingCharacters(in: .whitespaces).hasPrefix("-"), let v = amounts(in: lines[i + 1]).first { sum += v }
+        }
+        let v = (sum * 100).rounded() / 100
+        return ok(v) ? v : nil
     }
 
     /// Строки «название … цена» выше итога. Количество «2 x 0,99» и цены за кг не считаются позициями.

@@ -9841,6 +9841,46 @@
         }
       }
     },
+    "В чеке скидка %@ · учесть": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Receipt shows %@ off · apply"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El ticket tiene %@ de descuento · aplicar"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remise de %@ sur le ticket · appliquer"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Чекте %@ жеңілдік · есепке алу"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bonul are reducere %@ · aplică"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "У чеку знижка %@ · врахувати"
+          }
+        }
+      }
+    },
     "В этом месяце": {
       "localizations": {
         "en": {
@@ -17161,6 +17201,46 @@
         }
       }
     },
+    "Для покупок, где скидка не отмечена и не найдена в чеке, выгода посчитается примерно — со знаком «≈».": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "For purchases with no marked or receipt discount, savings are estimated and shown with “≈”."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En compras sin descuento anotado ni en el ticket, el ahorro se estima y se muestra con «≈»."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pour les achats sans remise notée ni sur le ticket, l'économie est estimée et affichée avec « ≈ »."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Жеңілдік белгіленбеген және чекте табылмаған сатып алулар үшін пайда шамамен — «≈» белгісімен есептеледі."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pentru cumpărăturile fără reducere notată sau găsită pe bon, economia se estimează și apare cu „≈”."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Для покупок, де знижку не позначено й не знайдено в чеку, вигоду буде пораховано приблизно — зі знаком «≈»."
+          }
+        }
+      }
+    },
     "Дней без трат": {
       "localizations": {
         "en": {
@@ -18677,6 +18757,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "Додайте дохід, щоб оцінка стала точною."
+          }
+        }
+      }
+    },
+    "Добавьте карту лояльности": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add a loyalty card"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Añade una tarjeta de fidelidad"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajoutez une carte de fidélité"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Адалдық картасын қосыңыз"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adăugați un card de fidelitate"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Додайте картку лояльності"
           }
         }
       }
@@ -28277,6 +28397,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "Картка як тег"
+          }
+        }
+      }
+    },
+    "Карта лояльности": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Loyalty card"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tarjeta de fidelidad"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Carte de fidélité"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Адалдық картасы"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Card de fidelitate"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Картка лояльності"
           }
         }
       }
@@ -41521,6 +41681,46 @@
         }
       }
     },
+    "Обычная скидка": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usual discount"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Descuento habitual"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remise habituelle"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Әдеттегі жеңілдік"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reducere obișnuită"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Звичайна знижка"
+          }
+        }
+      }
+    },
     "Обычно в месяц": {
       "localizations": {
         "en": {
@@ -51681,6 +51881,46 @@
         }
       }
     },
+    "Последняя показанная карта — штрихкод сразу на экране.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your last shown card — barcode right on the screen."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La última tarjeta mostrada, con el código en pantalla."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La dernière carte affichée — code-barres directement à l'écran."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Соңғы көрсетілген карта — штрихкод бірден экранда."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ultimul card afișat — codul de bare direct pe ecran."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Остання показана картка — штрихкод одразу на екрані."
+          }
+        }
+      }
+    },
     "Последняя покупка: %@ · в этом месяце %lld": {
       "localizations": {
         "en": {
@@ -59637,6 +59877,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "Завантажити чек (PDF)"
+          }
+        }
+      }
+    },
+    "Скидка %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Discount %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Descuento %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remise %@"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Жеңілдік %@"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reducere %@"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Знижка %@"
           }
         }
       }
@@ -68517,6 +68797,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "Прибрати з головної"
+          }
+        }
+      }
+    },
+    "Убрать скидку": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove discount"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quitar descuento"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Retirer la remise"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Жеңілдікті алып тастау"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elimină reducerea"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Прибрати знижку"
           }
         }
       }
@@ -79041,6 +79361,46 @@
         }
       }
     },
+    "≈ %@ по обычной скидке": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "≈ %@ at the usual discount"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "≈ %@ con el descuento habitual"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "≈ %@ avec la remise habituelle"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Әдеттегі жеңілдікпен ≈ %@"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "≈ %@ la reducerea obișnuită"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "≈ %@ за звичайною знижкою"
+          }
+        }
+      }
+    },
     "≈ %@ ч": {
       "localizations": {
         "en": {
@@ -79237,6 +79597,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "≈ %lld год роботи"
+          }
+        }
+      }
+    },
+    "≈ — примерно: где скидка не отмечена, считаем по обычному проценту карты.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "≈ means estimated: where no discount is marked, we use the card's usual percentage."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "≈ es aproximado: donde no hay descuento anotado, usamos el porcentaje habitual de la tarjeta."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "≈ signifie estimé : sans remise notée, on applique le pourcentage habituel de la carte."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "≈ — шамамен: жеңілдік белгіленбеген жерде картаның әдеттегі пайызымен есептейміз."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "≈ înseamnă estimat: unde reducerea nu e notată, folosim procentul obișnuit al cardului."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "≈ — приблизно: де знижку не позначено, рахуємо за звичайним відсотком картки."
           }
         }
       }

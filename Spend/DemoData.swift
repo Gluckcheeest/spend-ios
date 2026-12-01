@@ -259,8 +259,8 @@ enum DemoData {
         d.loyaltyCards = [
             LoyaltyCard(name: "Lidl", code: "4056489123457", format: "ean13", colorHex: 0x2563EB, merchants: ["Lidl"], note: String(localized: "Купоны в приложении магазина — по четвергам")),
             LoyaltyCard(name: "Kaufland", code: "KL48293017", format: "code128", colorHex: 0xDC2626, merchants: ["Kaufland"]),
-            LoyaltyCard(name: "Starbucks", code: "SBX-2201-7741-0093", format: "qr", colorHex: 0x15803D, merchants: ["Starbucks"]),
-            LoyaltyCard(name: "Decathlon", code: "2091847365012", format: "ean13", colorHex: 0x0EA5E9, merchants: ["Decathlon"]),
+            LoyaltyCard(name: "Starbucks", code: "SBX-2201-7741-0093", format: "qr", colorHex: 0x15803D, merchants: ["Starbucks"], percent: 10),
+            LoyaltyCard(name: "Decathlon", code: "2091847365012", format: "ean13", colorHex: 0x0EA5E9, merchants: ["Decathlon"], percent: 5),
         ]
         for w in 0..<14 {
             let day = cal.date(byAdding: .day, value: -(w * 7 + 1), to: now) ?? now
@@ -272,6 +272,14 @@ enum DemoData {
                             date: cal.date(byAdding: .day, value: -(w * 7 + 4), to: now) ?? now)
                 k.loyaltySaved = [3.9, 5.2, 2.7][w % 3]
                 d.txns.append(k)
+            }
+            if w % 3 == 1 {
+                d.txns.append(Txn(kind: .expense, amount: 6.4, currency: "EUR", accountID: card, categoryID: "cafe", merchant: "Starbucks",
+                                  date: cal.date(byAdding: .day, value: -(w * 7 + 3), to: now) ?? now))
+            }
+            if w == 2 || w == 9 {
+                d.txns.append(Txn(kind: .expense, amount: w == 2 ? 89.99 : 42.5, currency: "EUR", accountID: card, categoryID: "shopping", merchant: "Decathlon",
+                                  date: cal.date(byAdding: .day, value: -(w * 7 + 5), to: now) ?? now))
             }
             if w < 6 {
                 d.txns.append(Txn(kind: .expense, amount: 21 + Double(w * 3), currency: "EUR", accountID: card, categoryID: "food.super", merchant: "Mega Image",

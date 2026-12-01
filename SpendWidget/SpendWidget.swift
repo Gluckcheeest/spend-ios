@@ -12,6 +12,7 @@ struct SpendWidgetBundle: WidgetBundle {
         LockScreenWidget()
         WeekendLockWidget()
         PaymentsWidget()
+        LoyaltyWidget()
         AddControl()
         VoiceControl()
         ScanControl()
@@ -761,5 +762,84 @@ struct PaymentsWidgetView: View {
             .environment(\.colorScheme, .dark)
             .containerBackground(for: .widget) { Palette.bg.environment(\.colorScheme, .dark) }
         }
+    }
+}
+
+
+// MARK: - Карта лояльности: последняя показанная, штрихкод сразу на экране
+
+struct LoyaltyEntry: TimelineEntry {
+    var date = Date()
+    var card: LoyaltyCard?
+    var barcode: UIImage?
+
+    static func current() -> LoyaltyEntry {
+        let d = SharedStore.load()
+        let c = d.loyaltyCards.max { ($0.lastShown ?? .distantPast) < ($1.lastShown ?? .distantPast) }
+        return LoyaltyEntry(card: c, barcode: c.flatMap { Barcode.uiImage($0.code, format: $0.format) })
+    }
+
+    static let sample = LoyaltyEntry(card: LoyaltyCard(name: "Lidl", code: "4056489123457", format: "ean13", colorHex: 0x2563EB),
+                                     barcode: Barcode.uiImage("4056489123457", format: "ean13"))
+}
+
+struct LoyaltyProvider: TimelineProvider {
+    func placeholder(in context: Context) -> LoyaltyEntry { .sample }
+    func getSnapshot(in context: Context, completion: @escaping (LoyaltyEntry) -> Void) {
+        completion(context.isPreview ? .sample : .current())
+    }
+    func getTimeline(in context: Context, completion: @escaping (Timeline<LoyaltyEntry>) -> Void) {
+        completion(Timeline(entries: [.current()], policy: .never))
+    }
+}
+
+struct LoyaltyWidgetView: View {
+    @Environment(\.widgetFamily) private var family
+    var entry: LoyaltyEntry
+
+    var body: some View {
+        if let c = entry.card {
+            let tint = Color(hex: c.colorHex)
+            VStack(alignment: .leading, spacing: 8) {
+                HStack {
+                    Text(c.name).font(.system(.headline, design: .rounded).weight(.bold)).foregroundStyle(.white).lineLimit(1)
+                    Spacer(minLength: 0)
+                    Image(systemName: "barcode.viewfinder").foregroundStyle(.white.opacity(0.8))
+                }
+                if let img = entry.barcode {
+                    // Белая плашка — чтобы сканер на кассе считал код прямо с виджета.
+                    Image(uiImage: img).interpolation(.none).resizable()
+                        .aspectRatio(contentMode: .fit)
+                        .padding(family == .systemSmall ? 6 : 10)
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                        .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(.white))
+                        .widgetAccentable(false)
+                }
+                if family != .systemSmall {
+                    Text(c.code).font(.caption.monospaced()).foregroundStyle(.white.opacity(0.85)).lineLimit(1)
+                }
+            }
+            .widgetURL(URL(string: "spend://card/\(c.id.uuidString)"))
+            .containerBackground(for: .widget) {
+                LinearGradient(colors: [tint, tint.opacity(0.7)], startPoint: .topLeading, endPoint: .bottomTrailing)
+            }
+        } else {
+            VStack(spacing: 6) {
+                Image(systemName: "creditcard.and.123").font(.title2)
+                Text("Добавьте карту лояльности").font(.caption).multilineTextAlignment(.center)
+            }
+            .foregroundStyle(.white)
+            .widgetURL(URL(string: "spend://hub/loyalty"))
+            .containerBackground(for: .widget) { Palette.bg.environment(\.colorScheme, .dark) }
+        }
+    }
+}
+
+struct LoyaltyWidget: Widget {
+    var body: some WidgetConfiguration {
+        StaticConfiguration(kind: "SpendLoyalty", provider: LoyaltyProvider()) { e in LoyaltyWidgetView(entry: e) }
+            .configurationDisplayName("Карта лояльности")
+            .description("Последняя показанная карта — штрихкод сразу на экране.")
+            .supportedFamilies([.systemSmall, .systemMedium])
     }
 }

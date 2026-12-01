@@ -9,6 +9,7 @@ enum Route: Identifiable, Hashable {
     case scan
     case phrase
     case voice
+    case card(UUID)
 
     var id: String {
         switch self {
@@ -18,6 +19,7 @@ enum Route: Identifiable, Hashable {
         case .scan: return "scan"
         case .phrase: return "phrase"
         case .voice: return "voice"
+        case .card(let id): return "card-\(id)"
         }
     }
 }
@@ -36,6 +38,8 @@ struct EntryConfig: Hashable {
     var merchant: String = ""
     var date: Date? = nil
     var source: TxSource = .manual
+    /// Скидка по карте магазина, найденная в чеке.
+    var loyaltySaved: Double? = nil
 }
 
 enum AppTab: String, Hashable {
@@ -186,6 +190,10 @@ struct RootView: View {
             ScanView { result in
                 route = .entry(result)
             }
+        case .card(let id):
+            // Карта лояльности с виджета или часов: сразу штрихкод.
+            LoyaltyDetailSheet(id: id) { c in route = .hub(.loyalty) }
+                .presentationCornerRadius(DS.rSheet)
         case .phrase, .voice:
             PhraseEntryView(startVoice: r == .voice)
                 .presentationDetents([.medium, .large])
@@ -211,6 +219,7 @@ struct RootView: View {
         case "phrase": route = .phrase
         case "voice": route = .voice
         case "hub": route = .hub(HubPage(rawValue: url.lastPathComponent))
+        case "card": if let id = UUID(uuidString: url.lastPathComponent) { route = .card(id) }
         default: break
         }
     }

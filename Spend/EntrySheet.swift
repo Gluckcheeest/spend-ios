@@ -29,6 +29,8 @@ struct EntrySheet: View {
     @State private var sheet: SubSheet?
     @State private var repeatEvery: RepeatInterval?
     @State private var photo: String?
+    /// Скидка по карте лояльности: из чека или как было в трате.
+    @State private var discount: Double?
     @State private var photoPick: PhotosPickerItem?
     @State private var excluded = false
     @State private var split: [SplitShare] = []
@@ -135,6 +137,7 @@ struct EntrySheet: View {
             tags = t.tags
             date = t.date
             photo = t.photo
+            discount = t.loyaltySaved
             excluded = t.excluded == true
         } else {
             kind = config.kind
@@ -144,6 +147,7 @@ struct EntrySheet: View {
             categoryID = config.categoryID
             note = config.note
             merchant = config.merchant
+            discount = config.loyaltySaved
             date = config.date ?? Date()
             if kind == .transfer { toAccountID = config.toAccountID ?? d.visibleAccounts.first { $0.id != accountID }?.id }
             if categoryID == nil, !merchant.isEmpty {
@@ -336,6 +340,13 @@ struct EntrySheet: View {
                 }
 
                 ForEach(EntryChips.ordered(store.settings), id: \.self) { id in optionChip(id, d) }
+                if kind == .expense, let v = discount {
+                    // Скидка из чека: видно сразу, нажатие убирает.
+                    Button { withAnimation(.snappy) { discount = nil } } label: {
+                        Chip(title: String(localized: "Скидка \(Money.format(v, currency))"), symbol: "xmark.circle.fill", active: true, tint: Palette.income)
+                    }
+                    .accessibilityHint(Text(String(localized: "Убрать скидку")))
+                }
             }
             .padding(.horizontal, DS.s2)
         }
@@ -346,6 +357,12 @@ struct EntrySheet: View {
             Task {
                 if let data = try? await item.loadTransferable(type: Data.self), let ui = UIImage(data: data) {
                     photo = ReceiptPhotos.save(ui)
+                    // В чеке может быть скидка по карте магазина — подставим сами.
+                    if discount == nil {
+                        let r = await Task.detached(priority: .utility) { ReceiptParser.parse(OCR.recognize(ui)) }.value
+                        if let v = r.discount { withAnimation(.snappy) { discount = v } }
+                        if merchant.isEmpty, let m = r.merchant { merchant = m }
+                    }
                 }
             }
         }
@@ -611,6 +628,7 @@ struct EntrySheet: View {
         t.tags = tags
         t.date = date
         t.photo = photo
+        t.loyaltySaved = kind == .expense ? discount : nil
         t.excluded = excluded ? true : nil
         if !isEditing { t.source = config.source }
         // «Твоя доля»: в статистику идёт только своя часть, остальное — отдельной операцией вне статистики.

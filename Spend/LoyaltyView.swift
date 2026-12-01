@@ -2,11 +2,24 @@ import SwiftUI
 import PhotosUI
 import Vision
 import VisionKit
-import CoreImage.CIFilterBuiltins
 
 // MARK: - Данные: какие покупки относятся к карте и сколько она сэкономила
 
+struct LoyaltyGain {
+    var exact = 0.0
+    var estimated = 0.0
+    var total: Double { exact + estimated }
+    /// Есть примерная часть — показываем со знаком «≈».
+    func text(_ cur: String) -> String { (estimated > 0.005 ? "≈ " : "") + Money.format(total, cur) }
+}
+
 extension LoyaltyCard {
+    /// Примерная скидка по обычному проценту карты: цена была amount / (1 − p).
+    func estimate(_ t: Txn) -> Double? {
+        guard let p = percent, p > 0, p < 100 else { return nil }
+        return t.amount / (1 - p / 100) - t.amount
+    }
+
     /// Покупка сделана в магазине этой карты.
     func matches(_ t: Txn) -> Bool {
         guard t.kind == .expense, !t.merchant.isEmpty else { return false }
@@ -24,9 +37,15 @@ extension AppData {
         txns.filter { c.matches($0) && (range?.contains($0.date) ?? true) }.sorted { $0.date > $1.date }
     }
 
-    func loyaltySaved(_ c: LoyaltyCard? = nil, in range: DateInterval) -> Double {
-        txns.filter { t in t.loyaltySaved != nil && range.contains(t.date) && (c?.matches(t) ?? loyaltyCards.contains { $0.matches(t) }) }
-            .reduce(0) { $0 + convert($1.loyaltySaved ?? 0, from: $1.currency, to: base) }
+    /// Выгода: точная (из чека или отмеченная) плюс примерная по обычному проценту карты.
+    func loyaltyGain(_ c: LoyaltyCard? = nil, in range: DateInterval) -> LoyaltyGain {
+        var g = LoyaltyGain()
+        for t in txns where range.contains(t.date) {
+            guard let card = c.flatMap({ $0.matches(t) ? $0 : nil }) ?? (c == nil ? loyaltyCard(for: t) : nil) else { continue }
+            if let s = t.loyaltySaved { g.exact += convert(s, from: t.currency, to: base) }
+            else if let e = card.estimate(t) { g.estimated += convert(e, from: t.currency, to: base) }
+        }
+        return g
     }
 
     func loyaltyCard(for t: Txn) -> LoyaltyCard? { loyaltyCards.first { $0.matches(t) } }
@@ -43,83 +62,11 @@ extension AppData {
     }
 }
 
-// MARK: - Штрихкоды
-
-enum Barcode {
-    static let formats: [(id: String, title: String)] = [
-        ("ean13", "EAN-13"), ("code128", "Code 128"), ("qr", "QR"), ("pdf417", "PDF417"), ("aztec", "Aztec"),
-    ]
-
-    /// Угадываем формат по самому коду: 12–13 цифр — EAN-13.
-    static func guess(_ code: String) -> String {
-        let digits = code.allSatisfy(\.isNumber)
-        if digits && (code.count == 13 || code.count == 12) { return "ean13" }
-        if code.count > 40 { return "qr" }
-        return "code128"
-    }
-
-    static func image(_ code: String, format: String) -> UIImage? {
-        let data = Data(code.utf8)
-        let raw: CIImage?
-        switch format {
-        case "qr": let q = CIFilter.qrCodeGenerator(); q.message = data; q.correctionLevel = "M"; raw = q.outputImage
-        case "pdf417": let p = CIFilter.pdf417BarcodeGenerator(); p.message = data; raw = p.outputImage
-        case "aztec": let a = CIFilter.aztecCodeGenerator(); a.message = data; raw = a.outputImage
-        default: let c = CIFilter.code128BarcodeGenerator(); c.message = data; c.quietSpace = 0; raw = c.outputImage
-        }
-        guard let out = raw?.transformed(by: CGAffineTransform(scaleX: 8, y: 8)),
-              let cg = CIContext().createCGImage(out, from: out.extent) else { return nil }
-        return UIImage(cgImage: cg)
-    }
-
-    /// EAN-13 рисуем сами: в Core Image его нет, а на картах магазинов он самый частый.
-    static func ean13Bits(_ raw: String) -> String? {
-        var d = raw.compactMap { $0.wholeNumberValue }
-        if d.count == 12 {
-            let sum = d.enumerated().reduce(0) { $0 + $1.element * ($1.offset % 2 == 0 ? 1 : 3) }
-            d.append((10 - sum % 10) % 10)
-        }
-        guard d.count == 13 else { return nil }
-        let L = ["0001101", "0011001", "0010011", "0111101", "0100011", "0110001", "0101111", "0111011", "0110111", "0001011"]
-        let G = ["0100111", "0110011", "0011011", "0100001", "0011101", "0111001", "0000101", "0010001", "0001001", "0010111"]
-        let R = ["1110010", "1100110", "1101100", "1000010", "1011100", "1001110", "1010000", "1000100", "1001000", "1110100"]
-        let parity = ["LLLLLL", "LLGLGG", "LLGGLG", "LLGGGL", "LGLLGG", "LGGLLG", "LGGGLL", "LGLGLG", "LGLGGL", "LGGLGL"][d[0]]
-        var bits = "101"
-        for (i, p) in parity.enumerated() { bits += p == "L" ? L[d[i + 1]] : G[d[i + 1]] }
-        bits += "01010"
-        for i in 7..<13 { bits += R[d[i]] }
-        return bits + "101"
-    }
-}
-
-struct BarcodeView: View {
-    var code: String
-    var format: String
-
-    var body: some View {
-        if format == "ean13", let bits = Barcode.ean13Bits(code) {
-            Canvas { ctx, size in
-                let w = size.width / CGFloat(bits.count)
-                for (i, b) in bits.enumerated() where b == "1" {
-                    ctx.fill(Path(CGRect(x: CGFloat(i) * w, y: 0, width: w + 0.3, height: size.height)), with: .color(.black))
-                }
-            }
-            .frame(height: 110)
-        } else if let img = Barcode.image(code, format: format) {
-            Image(uiImage: img).interpolation(.none).resizable()
-                .aspectRatio(contentMode: .fit)
-                .frame(maxHeight: format == "qr" || format == "aztec" ? 210 : 120)
-        } else {
-            Text(code).font(.title3.monospaced())
-        }
-    }
-}
-
 // MARK: - Карта как в кошельке
 
 struct LoyaltyCardFace: View {
     var card: LoyaltyCard
-    var saved: Double?
+    var saved: LoyaltyGain?
     var currency: String
     var compact = false
 
@@ -138,9 +85,9 @@ struct LoyaltyCardFace: View {
             VStack(alignment: .leading, spacing: DS.s4) {
                 Text(card.name).font(.system(compact ? .headline : .title2, design: .rounded).weight(.bold)).lineLimit(1)
                 Spacer(minLength: 0)
-                if let saved, saved > 0 {
+                if let saved, saved.total > 0.005 {
                     Text(String(localized: "Сэкономлено")).font(.caption2.weight(.semibold)).opacity(0.75)
-                    Text(Money.format(saved, currency)).font(.system(compact ? .subheadline : .title3, design: .rounded).weight(.semibold)).monospacedDigit()
+                    Text(saved.text(currency)).font(.system(compact ? .subheadline : .title3, design: .rounded).weight(.semibold)).monospacedDigit()
                 } else {
                     Text("•••• " + String(card.code.suffix(4))).font(.caption.monospaced()).opacity(0.8)
                 }
@@ -171,7 +118,7 @@ struct LoyaltyView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: DS.s16) {
                 if !d.loyaltyCards.isEmpty {
-                    hero(d, year: d.loyaltySaved(in: year), month: d.loyaltySaved(in: month))
+                    hero(d, year: d.loyaltyGain(in: year), month: d.loyaltyGain(in: month))
                 }
                 if let s = d.loyaltySuggestion { suggestion(d, s) }
                 if d.loyaltyCards.isEmpty {
@@ -181,7 +128,7 @@ struct LoyaltyView: View {
                 } else {
                     LazyVGrid(columns: [GridItem(.flexible(), spacing: DS.s12), GridItem(.flexible(), spacing: DS.s12)], spacing: DS.s12) {
                         ForEach(sorted(d)) { c in
-                            Button { open = c } label: { LoyaltyCardFace(card: c, saved: d.loyaltySaved(c, in: month), currency: d.base, compact: true) }
+                            Button { open = c } label: { LoyaltyCardFace(card: c, saved: d.loyaltyGain(c, in: month), currency: d.base, compact: true) }
                                 .buttonStyle(PressStyle())
                                 .contextMenu {
                                     Button { editing = c; isNew = false } label: { Label(String(localized: "Изменить"), systemImage: "pencil") }
@@ -240,16 +187,20 @@ struct LoyaltyView: View {
                               merchants: merchant.map { [$0] } ?? [])
     }
 
-    private func hero(_ d: AppData, year: Double, month: Double) -> some View {
+    private func hero(_ d: AppData, year: LoyaltyGain, month: LoyaltyGain) -> some View {
         VStack(alignment: .leading, spacing: DS.s8) {
             Text(String(localized: "Сэкономлено по картам в этом году")).font(.subheadline).foregroundStyle(Palette.muted)
-            Text(Money.format(year, d.base))
+            Text(year.text(d.base))
                 .font(.system(size: 44, weight: .bold, design: .rounded)).monospacedDigit()
                 .foregroundStyle(Palette.income)
                 .contentTransition(.numericText())
             HStack(spacing: DS.s12) {
-                chip(String(localized: "За 30 дней"), Money.format(month, d.base))
+                chip(String(localized: "За 30 дней"), month.text(d.base))
                 chip(String(localized: "Карт"), "\(d.loyaltyCards.count)")
+            }
+            if year.estimated > 0.005 {
+                Text(String(localized: "≈ — примерно: где скидка не отмечена, считаем по обычному проценту карты."))
+                    .font(.caption).foregroundStyle(Palette.muted)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -315,8 +266,8 @@ struct LoyaltyDetailSheet: View {
                         .accessibilityLabel(Text(String(localized: "Код карты \(c.code)")))
 
                         HStack(spacing: DS.s12) {
-                            stat(String(localized: "За 30 дней"), d.loyaltySaved(c, in: month), d.base)
-                            stat(String(localized: "За год"), d.loyaltySaved(c, in: year), d.base)
+                            stat(String(localized: "За 30 дней"), d.loyaltyGain(c, in: month), d.base)
+                            stat(String(localized: "За год"), d.loyaltyGain(c, in: year), d.base)
                         }
                         if !recent.isEmpty {
                             VStack(alignment: .leading, spacing: DS.s12) {
@@ -332,6 +283,8 @@ struct LoyaltyDetailSheet: View {
                                             Text(Money.format(t.amount, t.currency)).monospacedDigit()
                                             if let s = t.loyaltySaved, s > 0 {
                                                 Text("−" + Money.format(s, t.currency)).font(.caption.weight(.semibold)).foregroundStyle(Palette.income).monospacedDigit()
+                                            } else if let e = c.estimate(t) {
+                                                Text("≈ −" + Money.format(e, t.currency)).font(.caption).foregroundStyle(Palette.muted).monospacedDigit()
                                             }
                                         }
                                     }
@@ -373,11 +326,11 @@ struct LoyaltyDetailSheet: View {
         }.joined(separator: " ")
     }
 
-    private func stat(_ title: String, _ v: Double, _ cur: String) -> some View {
+    private func stat(_ title: String, _ v: LoyaltyGain, _ cur: String) -> some View {
         VStack(alignment: .leading, spacing: DS.s4) {
             Text(title).font(.caption).foregroundStyle(Palette.muted)
-            Text(Money.format(v, cur)).font(.system(.title3, design: .rounded).weight(.semibold)).monospacedDigit()
-                .foregroundStyle(v > 0 ? Palette.income : Palette.ink)
+            Text(v.text(cur)).font(.system(.title3, design: .rounded).weight(.semibold)).monospacedDigit()
+                .foregroundStyle(v.total > 0.005 ? Palette.income : Palette.ink)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .card()
@@ -428,6 +381,17 @@ struct LoyaltyEditor: View {
                     Picker(String(localized: "Формат"), selection: $card.format) {
                         ForEach(Barcode.formats, id: \.id) { f in Text(f.title).tag(f.id) }
                     }
+                }
+                Section {
+                    HStack {
+                        Text(String(localized: "Обычная скидка"))
+                        Spacer()
+                        TextField("0", value: Binding(get: { card.percent }, set: { card.percent = ($0 ?? 0) > 0 ? min($0 ?? 0, 90) : nil }), format: .number)
+                            .keyboardType(.decimalPad).multilineTextAlignment(.trailing).frame(width: 70).monospacedDigit()
+                        Text(verbatim: "%").foregroundStyle(Palette.muted)
+                    }
+                } footer: {
+                    Text(String(localized: "Для покупок, где скидка не отмечена и не найдена в чеке, выгода посчитается примерно — со знаком «≈»."))
                 }
                 Section {
                     ScrollView(.horizontal, showsIndicators: false) {
