@@ -145,7 +145,8 @@ struct WeekStoriesView: View {
                     }
                 }
                 HStack {
-                    Text(String(localized: "Неделя \(DayFormat.dayMonth(r.interval.start)) – \(DayFormat.dayMonth(r.interval.end.addingTimeInterval(-1)))"))
+                    let from = DayFormat.dayMonth(r.interval.start), to = DayFormat.dayMonth(r.interval.end.addingTimeInterval(-1))
+                    Text(String(localized: "Неделя \(from) – \(to)"))
                         .font(.subheadline.weight(.semibold)).foregroundStyle(.white)
                     Spacer()
                     if page == pages.count - 1 {
@@ -194,8 +195,9 @@ struct WeekStoriesView: View {
             Text(String(localized: "За неделю вы потратили")).font(.title3.weight(.semibold)).opacity(0.85)
             big(Money.format(r.spent, d.base))
             if let c = r.change {
-                Text(c > 0 ? String(localized: "На \(pct(c).replacingOccurrences(of: "+", with: "")) больше, чем неделей раньше")
-                           : String(localized: "На \(pct(-c)) меньше, чем неделей раньше"))
+                let diff = abs(c).formatted(.percent.precision(.fractionLength(0...1)))
+                Text(c > 0 ? String(localized: "На \(diff) больше, чем неделей раньше")
+                           : String(localized: "На \(diff) меньше, чем неделей раньше"))
                     .font(.title3.weight(.semibold))
                     .padding(.horizontal, DS.s14).padding(.vertical, DS.s8)
                     .background(Capsule().fill(.white.opacity(0.16)))
@@ -231,7 +233,8 @@ struct WeekStoriesView: View {
                 Text(String(localized: "Больше всего ушло на")).font(.title3.weight(.semibold)).opacity(0.85)
                 big(c.category.name, money: false)
                 Text(Money.format(c.sum, d.base)).font(.title2.weight(.bold)).monospacedDigit()
-                Text(String(localized: "\(Int((c.sum / r.spent * 100).rounded()))% недели")).font(.headline).opacity(0.85)
+                let share = (c.sum / r.spent).formatted(.percent.precision(.fractionLength(0)))
+                Text(String(localized: "\(share) недели")).font(.headline).opacity(0.85)
             }))
         }
         // 4. Любимое место.

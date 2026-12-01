@@ -141,7 +141,7 @@ struct SpendingMapView: View {
                         Circle().fill(Color(hex: p.color)).frame(width: 10, height: 10)
                         VStack(alignment: .leading, spacing: 2) {
                             Text(p.name).foregroundStyle(Palette.ink).lineLimit(1)
-                            Text(String(localized: "Покупок: \(p.count) · \(Int((p.total / max(total, 0.01) * 100).rounded()))%"))
+                            Text(String(localized: "Покупок: \(p.count) · \((p.total / max(total, 0.01)).formatted(.percent.precision(.fractionLength(0))))"))
                                 .font(.caption).foregroundStyle(Palette.muted)
                         }
                         Spacer()

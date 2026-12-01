@@ -61,7 +61,8 @@ struct LoanCalculatorView: View {
                         fact(String(localized: "Всего отдадите"), Money.format(plan.total + p - principal, cur), Palette.ink)
                     }
                     if let h = d.settings.hourlyRate, h > 0, plan.first > 0 {
-                        Text(String(localized: "Это ≈ \(String(format: "%.0f", plan.first / h)) ч работы каждый месяц")).font(.caption).foregroundStyle(Palette.muted)
+                        let hours = String(format: "%.0f", plan.first / h)
+                        Text(String(localized: "Это ≈ \(hours) ч работы каждый месяц")).font(.caption).foregroundStyle(Palette.muted)
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)

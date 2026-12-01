@@ -67,9 +67,9 @@ struct AccountsSpendCard: View {
                         }
                         .frame(height: 10)
                         HStack {
-                            legend(Palette.coral, String(localized: "Кредитные · \(Int((share * 100).rounded()))%"), Money.format(credit, d.base))
+                            legend(Palette.coral, String(localized: "Кредитные · \(share.formatted(.percent.precision(.fractionLength(0))))"), Money.format(credit, d.base))
                             Spacer()
-                            legend(Palette.income.opacity(0.6), String(localized: "Свои · \(Int(((1 - share) * 100).rounded()))%"), Money.format(all - credit, d.base))
+                            legend(Palette.income.opacity(0.6), String(localized: "Свои · \((1 - share).formatted(.percent.precision(.fractionLength(0))))"), Money.format(all - credit, d.base))
                         }
                     }
                 }

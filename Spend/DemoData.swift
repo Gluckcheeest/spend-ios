@@ -50,6 +50,7 @@ enum DemoData {
         d.settings.onboardingDone = true
         if DebugFlags.args.contains("-light") { d.settings.theme = 2 }
         if let h = DebugFlags.value("-hero").flatMap(HeroStyle.init(rawValue:)) { d.settings.heroStyle = h }
+        if DebugFlags.args.contains("-wallet-top") { d.settings.homeOrder = ["accounts"] + d.settings.homeOrder.filter { $0 != "accounts" } }
         if let b = DebugFlags.value("-bg").flatMap(Int.init) { d.settings.homeBackground = b }
         if let i = DebugFlags.value("-icons").flatMap(Int.init) { d.settings.iconStyle = i }
         if let f = DebugFlags.value("-font").flatMap(Int.init) { d.settings.fontStyle = f }

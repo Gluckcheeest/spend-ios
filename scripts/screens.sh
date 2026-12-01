@@ -122,6 +122,15 @@ full() {
   shot 11-recurring -demo -route hub:recurring
   shot loyalty -demo -route hub:loyalty
   shot prices -demo -route hub:prices
+  shot home-wallet -demo -wallet-top
+  shot week-stories -demo -route hub:week -week-open -week-page 0
+  shot week-stories-2 -demo -route hub:week -week-open -week-page 1
+  shot week-stories-end -demo -route hub:week -week-open -week-page 7
+  shot chat -demo -route phrase -chat-demo
+  WAIT=9 shot spend-map -demo -route hub:spendMap
+  shot live -demo -route hub:live
+  shot loan -demo -route hub:loan
+  WAIT=9 shot analytics-accounts -demo -route hub:analytics -anchor bottom
   shot prices-detail -demo -route hub:prices -prices-detail
   shot subs-split -demo -route hub:recurring -subs detail-split
   shot loyalty-light -demo -light -route hub:loyalty
