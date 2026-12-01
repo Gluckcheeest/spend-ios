@@ -24,7 +24,7 @@ extension RecurringPayment {
     var service: ServiceInfo? { serviceID.flatMap { ServiceCatalog.byID[$0] } }
     var isCancelled: Bool { cancelledAt != nil }
     /// Сколько в месяц — для сравнения подписок между собой.
-    var perMonth: Double { oneTime == true ? 0 : amount * interval.perMonth }
+    var perMonth: Double { oneTime == true ? 0 : amount * perMonthRate }
     var category: SubCat {
         if let c = subCat.flatMap(SubCat.init(rawValue:)) { return c }
         if let c = service?.cat { return c }
@@ -48,11 +48,11 @@ extension AppData {
         if r.oneTime == true { return range.contains(r.nextDate) ? [r.nextDate] : [] }
         var out: [Date] = []
         // Назад от следующего платежа: месяцы, которые уже прошли.
-        var d = r.interval.previous(before: r.nextDate)
+        var d = r.previousBefore(r.nextDate)
         var n = 0
         while d >= range.start && n < 400 {
             if d < range.end, d >= (r.startDate ?? .distantPast) { out.append(d) }
-            d = r.interval.previous(before: d); n += 1
+            d = r.previousBefore(d); n += 1
         }
         // Вперёд: только пока подписка активна.
         if r.isActive {
@@ -60,7 +60,7 @@ extension AppData {
             while d < range.end && n < 400 {
                 if let end = r.endDate, d > end { break }
                 if d >= range.start { out.append(d) }
-                d = r.interval.next(after: d); n += 1
+                d = r.nextAfter(d); n += 1
             }
         }
         return out.sorted()
@@ -332,7 +332,7 @@ struct SubRow: View {
                             .padding(.horizontal, 6).padding(.vertical, 2).background(Capsule().fill(Palette.ink.opacity(0.08)))
                     }
                 }
-                Text(when + (r.oneTime == true ? "" : " · " + r.interval.title.lowercased()))
+                Text(when + (r.oneTime == true ? "" : " · " + r.scheduleTitle.lowercased()))
                     .font(.caption).foregroundStyle(days <= 2 && r.isActive ? Palette.amber : Palette.muted).lineLimit(1)
             }
             Spacer(minLength: DS.s8)
@@ -342,7 +342,7 @@ struct SubRow: View {
                 if r.isInstallment {
                     Text(String(localized: "\(r.paidCount ?? 0) из \(r.installments ?? 0)")).font(.caption2).foregroundStyle(Palette.violet)
                 } else if r.oneTime != true {
-                    Text("/ \(r.interval.short)").font(.caption2).foregroundStyle(Palette.muted)
+                    Text("/ \(r.scheduleShort)").font(.caption2).foregroundStyle(Palette.muted)
                 }
             }
         }
@@ -407,7 +407,7 @@ struct SubDetailSheet: View {
 
     private func subtitle(_ r: RecurringPayment) -> String {
         let price = Money.format(r.amount, r.currency)
-        return r.oneTime == true ? String(localized: "Один раз · \(price)") : "\(r.interval.title) · \(price)"
+        return r.oneTime == true ? String(localized: "Один раз · \(price)") : "\(r.scheduleTitle) · \(price)"
     }
 
     private func facts(_ d: AppData, _ r: RecurringPayment) -> some View {
@@ -485,7 +485,7 @@ struct SubDetailSheet: View {
                 // Возобновили: ближайший платёж — не в прошлом.
                 var next = d.recurring[i].nextDate
                 var n = 0
-                while next < Cal.current.startOfDay(for: Date()) && n < 400 { next = r.interval.next(after: next); n += 1 }
+                while next < Cal.current.startOfDay(for: Date()) && n < 400 { next = r.nextAfter(next); n += 1 }
                 d.recurring[i].nextDate = next
             }
         }
@@ -497,7 +497,7 @@ struct SubDetailSheet: View {
             d.add(Txn(kind: r.kind, amount: r.amount, currency: r.currency, accountID: r.accountID ?? d.defaultAccount?.id,
                       categoryID: r.categoryID, note: r.name, source: .recurring))
             if let i = d.recurring.firstIndex(where: { $0.id == r.id }) {
-                d.recurring[i].nextDate = r.interval.next(after: d.recurring[i].nextDate)
+                d.recurring[i].nextDate = r.nextAfter(d.recurring[i].nextDate)
                 if r.oneTime == true { d.recurring[i].isActive = false }
             }
         }

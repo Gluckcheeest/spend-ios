@@ -206,17 +206,9 @@ struct RecurringEditor: View {
                 }
             } header: { Text(String(localized: "Сервис")) }
             Section {
-                AmountField(placeholder: String(localized: "Сумма"), value: $item.amount.optional, currency: item.currency)
-                CurrencyMenu(code: $item.currency)
-                Picker(String(localized: "Как платите"), selection: Binding(get: { item.oneTime == true ? "once" : item.interval.rawValue },
-                                                                             set: { v in
-                                                                                 if v == "once" { item.oneTime = true } else { item.oneTime = nil; item.interval = RepeatInterval(rawValue: v) ?? .monthly }
-                                                                             })) {
-                    ForEach(RepeatInterval.allCases) { i in Text(i.title).tag(i.rawValue) }
-                    Text(String(localized: "Один раз")).tag("once")
-                }
+                SubAmountRow(item: $item)
+                SubScheduleRow(item: $item)
                 DatePicker(item.oneTime == true ? String(localized: "Дата платежа") : String(localized: "Следующий платёж"), selection: $item.nextDate, displayedComponents: .date)
-                Toggle(String(localized: "Пробный период"), isOn: Binding(get: { item.trialEnds != nil }, set: { item.trialEnds = $0 ? (Cal.current.date(byAdding: .day, value: 7, to: Date()) ?? Date()) : nil }))
                 if let t = item.trialEnds {
                     DatePicker(String(localized: "Бесплатно до"), selection: Binding(get: { t }, set: { item.trialEnds = $0; item.nextDate = $0 }), displayedComponents: .date)
                 }
@@ -338,7 +330,7 @@ struct RecurringEditor: View {
                 Text(item.name.isEmpty ? String(localized: "Новая подписка") : item.name)
                     .font(.system(.title2, design: .rounded).weight(.bold)).lineLimit(1).minimumScaleFactor(0.7)
                 if item.amount > 0 {
-                    Text(Money.format(item.amount, item.currency) + (item.oneTime == true ? "" : " · " + item.interval.title.lowercased()))
+                    Text(Money.format(item.amount, item.currency) + (item.oneTime == true ? "" : " · " + item.scheduleTitle.lowercased()))
                         .font(.subheadline).foregroundStyle(Palette.muted)
                 }
             }

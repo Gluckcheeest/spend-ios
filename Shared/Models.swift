@@ -328,6 +328,9 @@ struct RecurringPayment: Codable, Identifiable, Hashable {
     var photoScale: Double? = nil
     /// Подписка отменена (не пауза): когда.
     var cancelledAt: Date? = nil
+    /// Свой график: раз в N дней / недель / месяцев / лет. Если задан, важнее interval.
+    var everyN: Int? = nil
+    var everyUnit: String? = nil
     var isInstallment: Bool { (installments ?? 0) > 0 }
     var paymentsLeft: Int? { installments.map { max(0, $0 - (paidCount ?? 0)) } }
 }
@@ -1092,4 +1095,68 @@ enum DefaultData {
     }
 
     static let currencies = ["EUR", "USD", "RON", "UAH", "KZT", "GBP", "CHF", "PLN", "CZK", "HUF", "BGN", "TRY", "SEK", "NOK", "DKK", "JPY", "CNY", "CAD", "AUD", "ILS"]
+}
+
+
+// MARK: - График платежа с учётом своего интервала
+
+extension RecurringPayment {
+    /// Свой график, если задан: (число, единица календаря).
+    var customStep: (n: Int, unit: Calendar.Component)? {
+        guard let n = everyN, n > 0, let u = everyUnit else { return nil }
+        switch u {
+        case "day": return (n, .day)
+        case "week": return (n * 7, .day)
+        case "month": return (n, .month)
+        case "year": return (n, .year)
+        default: return nil
+        }
+    }
+
+    func nextAfter(_ date: Date) -> Date {
+        guard let s = customStep else { return interval.next(after: date) }
+        return Cal.current.date(byAdding: s.unit, value: s.n, to: date) ?? date
+    }
+
+    func previousBefore(_ date: Date) -> Date {
+        guard let s = customStep else {
+            // Обратный шаг: то же смещение со знаком минус.
+            let f = interval.next(after: date)
+            let comps = Cal.current.dateComponents([.year, .month, .day], from: date, to: f)
+            return Cal.current.date(byAdding: DateComponents(year: -(comps.year ?? 0), month: -(comps.month ?? 0), day: -(comps.day ?? 0)), to: date) ?? date
+        }
+        return Cal.current.date(byAdding: s.unit, value: -s.n, to: date) ?? date
+    }
+
+    /// Сколько платежей в месяц.
+    var perMonthRate: Double {
+        guard let n = everyN, n > 0, let u = everyUnit else { return interval.perMonth }
+        switch u {
+        case "day": return 365.0 / 12.0 / Double(n)
+        case "week": return 52.0 / 12.0 / Double(n)
+        case "month": return 1.0 / Double(n)
+        case "year": return 1.0 / 12.0 / Double(n)
+        default: return interval.perMonth
+        }
+    }
+
+    var scheduleTitle: String {
+        guard let n = everyN, n > 0, let u = everyUnit else { return interval.title }
+        switch u {
+        case "day": return String(localized: "Раз в \(n) дн.")
+        case "week": return String(localized: "Раз в \(n) нед.")
+        case "month": return String(localized: "Раз в \(n) мес.")
+        default: return String(localized: "Раз в \(n) г.")
+        }
+    }
+
+    var scheduleShort: String {
+        guard let n = everyN, n > 0, let u = everyUnit else { return interval.short }
+        switch u {
+        case "day": return String(localized: "\(n) дн")
+        case "week": return String(localized: "\(n) нед")
+        case "month": return String(localized: "\(n) мес")
+        default: return String(localized: "\(n) г")
+        }
+    }
 }

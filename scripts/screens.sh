@@ -126,6 +126,9 @@ full() {
   shot subs-detail -demo -route hub:recurring -subs detail
   shot subs-edit -demo -route hub:recurring -subs edit
   shot subs-look -demo -route hub:recurring -subs look
+  shot subs-pad -demo -route hub:recurring -subs edit -subs-pad
+  shot subs-group -demo -route hub:recurring -subsGroup 1
+  shot subs-import-notion -demo -route hub:recurring -subs add -subs-import notion
   shot subs-import-sheets -demo -route hub:recurring -subs add -subs-import sheets
   WAIT=9 shot subs-import-review -demo -route hub:recurring -subs add -subs-import appStore -subs-review
   shot 12-goals -demo -route hub:goals

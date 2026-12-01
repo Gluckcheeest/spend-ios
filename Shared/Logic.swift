@@ -186,7 +186,7 @@ extension AppData {
                 } else {
                     recurring[i].unconfirmed = r.nextDate
                 }
-                recurring[i].nextDate = r.interval.next(after: r.nextDate)
+                recurring[i].nextDate = r.nextAfter(r.nextDate)
                 // Разовый платёж и подписка с датой конца заканчиваются сами.
                 if r.oneTime == true { recurring[i].isActive = false; break }
                 if let end = r.endDate, recurring[i].nextDate > end { recurring[i].isActive = false; break }
@@ -532,7 +532,7 @@ extension AppData {
                 var copy = r
                 copy.nextDate = d
                 out.append(copy)
-                d = r.interval.next(after: d)
+                d = r.nextAfter(d)
                 n += 1
             }
         }
@@ -540,7 +540,7 @@ extension AppData {
     }
 
     var subscriptionsMonthly: Double {
-        recurring.filter { $0.isActive && $0.kind == .expense }.reduce(0) { $0 + convert($1.amount, from: $1.currency, to: base) * $1.interval.perMonth }
+        recurring.filter { $0.isActive && $0.kind == .expense }.reduce(0) { $0 + convert($1.amount, from: $1.currency, to: base) * $1.perMonthRate }
     }
 
     // MARK: Инсайты месяца

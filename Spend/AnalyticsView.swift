@@ -630,7 +630,7 @@ struct AnalyticsView: View {
     /// Прогноз на 12 месяцев: обычные траты + регулярные платежи каждого месяца; и на сколько хватит денег на счетах.
     private func yearAhead(_ d: AppData, usual: Double) -> some View {
         let cal = Cal.current
-        let regularMonthly = d.recurring.filter { $0.isActive && $0.kind == .expense }.reduce(0) { $0 + d.convert($1.amount, from: $1.currency, to: d.base) * $1.interval.perMonth }
+        let regularMonthly = d.recurring.filter { $0.isActive && $0.kind == .expense }.reduce(0) { $0 + d.convert($1.amount, from: $1.currency, to: d.base) * $1.perMonthRate }
         let variable = max(0, usual - regularMonthly)
         let months: [(Date, Double)] = (1...12).compactMap { i in
             guard let m = cal.date(byAdding: .month, value: i, to: Date()), let iv = cal.dateInterval(of: .month, for: m) else { return nil }

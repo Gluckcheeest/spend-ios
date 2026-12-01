@@ -48,9 +48,9 @@ enum SubImportSource: String, CaseIterable, Identifiable {
     var hint: String {
         switch self {
         case .appStore: return String(localized: "Откройте Настройки → ваше имя → Подписки и сделайте скриншот. Spend распознает сервисы и цены прямо на телефоне — картинка никуда не отправляется.")
-        case .file: return String(localized: "Подойдут CSV, TSV или TXT. В строке — название сервиса, сумма и, если есть, дата списания, валюта и период.")
+        case .file: return String(localized: "Excel, Word, ODT, ODS, RTF, PDF, CSV или TXT. Spend найдёт таблицу: название сервиса и сумму, а если есть — дату, валюту и период.")
         case .sheets: return String(localized: "Откройте доступ «Все, у кого есть ссылка» и скопируйте ссылку на таблицу. Нужны столбцы: название и сумма; дата, валюта и период — по желанию.")
-        case .notion: return String(localized: "В Notion: ⋯ → Export → Markdown & CSV, и выберите CSV здесь. Или выделите строки таблицы, скопируйте и вставьте из буфера.")
+        case .notion: return String(localized: "Опубликуйте базу: Share → Publish → Publish to web, и вставьте ссылку. Закрытую базу можно выгрузить (⋯ → Export → CSV) или скопировать строки.")
         }
     }
 }
@@ -215,12 +215,19 @@ struct SubImportFlow: View {
                     Button { dismiss() } label: { Image(systemName: "xmark").accessibilityLabel(Text("Закрыть")) }
                 }
             }
-            .fileImporter(isPresented: $pickingFile, allowedContentTypes: [.commaSeparatedText, .tabSeparatedText, .plainText, .text, .utf8PlainText]) { result in
+            .fileImporter(isPresented: $pickingFile, allowedContentTypes: SubDocReader.types) { result in
                 guard case .success(let url) = result else { return }
-                let ok = url.startAccessingSecurityScopedResource()
-                defer { if ok { url.stopAccessingSecurityScopedResource() } }
-                let text = (try? String(contentsOf: url, encoding: .utf8)) ?? (try? String(contentsOf: url, encoding: .windowsCP1251)) ?? ""
-                show(SubImportParser.table(text))
+                busy = true
+                Task {
+                    let text: String? = await Task.detached(priority: .userInitiated) {
+                        let ok = url.startAccessingSecurityScopedResource()
+                        defer { if ok { url.stopAccessingSecurityScopedResource() } }
+                        return SubDocReader.read(url)
+                    }.value
+                    busy = false
+                    guard let text else { error = String(localized: "Не удалось прочитать файл. Сохраните его как CSV или вставьте таблицу из буфера."); return }
+                    show(SubImportParser.table(text))
+                }
             }
             .onChange(of: photo) { _, p in
                 guard let p else { return }
@@ -272,9 +279,19 @@ struct SubImportFlow: View {
                         Task { await loadSheet() }
                     }
                 case .notion:
-                    PrimaryButton(title: String(localized: "Выбрать CSV")) { pickingFile = true }
-                    Button(String(localized: "Вставить из буфера")) { show(SubImportParser.table(UIPasteboard.general.string ?? "")) }
-                        .font(.body.weight(.semibold)).foregroundStyle(Palette.ink)
+                    TextField("https://www.notion.so/…", text: $link)
+                        .textInputAutocapitalization(.never).autocorrectionDisabled()
+                        .padding(DS.s14).background(RoundedRectangle(cornerRadius: DS.rL, style: .continuous).fill(Palette.card))
+                    PrimaryButton(title: link.isEmpty ? String(localized: "Вставить ссылку") : String(localized: "Загрузить базу")) {
+                        if link.isEmpty { link = UIPasteboard.general.string ?? "" }
+                        if !link.isEmpty { Task { await loadNotion() } }
+                    }
+                    HStack(spacing: DS.s20) {
+                        Button(String(localized: "Файл экспорта")) { pickingFile = true }
+                        Button(String(localized: "Строки из буфера")) { show(SubImportParser.table(UIPasteboard.general.string ?? "")) }
+                    }
+                    .font(.subheadline.weight(.semibold)).foregroundStyle(Palette.ink)
+                    .frame(minHeight: 44)
                 }
             }
             .padding(DS.s20)
@@ -342,6 +359,22 @@ struct SubImportFlow: View {
                 return
             }
             show(SubImportParser.table(text))
+        } catch {
+            self.error = String(localized: "Нет связи. Попробуйте ещё раз.")
+        }
+    }
+
+    private func loadNotion() async {
+        busy = true
+        defer { busy = false }
+        do {
+            show(SubImportParser.table(try await NotionPublic.load(link)))
+        } catch NotionPublic.Failure.badLink {
+            error = String(localized: "Это не похоже на ссылку на страницу Notion.")
+        } catch NotionPublic.Failure.closed {
+            error = String(localized: "Страница закрыта. В Notion: Share → Publish → Publish to web, и скопируйте ссылку ещё раз.")
+        } catch NotionPublic.Failure.noTable {
+            error = String(localized: "На странице нет базы данных. Откройте саму базу и скопируйте её ссылку.")
         } catch {
             self.error = String(localized: "Нет связи. Попробуйте ещё раз.")
         }

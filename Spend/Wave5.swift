@@ -626,7 +626,7 @@ struct PaymentsCalendarView: View {
             let left = r.paymentsLeft ?? 400
             while date < m.end && guardCount < min(400, left) {
                 if date >= m.start && date >= Cal.current.startOfDay(for: Date()) { out[Cal.current.startOfDay(for: date), default: []].append(r) }
-                date = r.interval.next(after: date)
+                date = r.nextAfter(date)
                 guardCount += 1
             }
         }

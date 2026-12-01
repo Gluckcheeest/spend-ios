@@ -15,6 +15,8 @@ struct RecurringView: View {
     @State private var debugLook: RecurringPayment?
     @State private var detail: UUID?
     @State private var day: DayPick?
+    /// Как показать активные: по дате, по темам с итогом, по цене в месяц.
+    @AppStorage("subsGroup") private var group = 0
 
     struct RecurringEdit: Identifiable {
         var item: RecurringPayment
@@ -70,7 +72,29 @@ struct RecurringView: View {
                                subtitle: String(localized: "Добавьте подписки, аренду, связь — Spend запишет их в нужный день и учтёт в прогнозе."),
                                button: String(localized: "Добавить подписку")) { adding = true }
                 }
-                block(String(localized: "Ближайшие"), active)
+                if active.count > 2 {
+                    Picker(String(localized: "Показать"), selection: $group.animation(.snappy)) {
+                        Text(String(localized: "По дате")).tag(0)
+                        Text(String(localized: "По темам")).tag(1)
+                        Text(String(localized: "По цене")).tag(2)
+                    }
+                    .pickerStyle(.segmented)
+                }
+                switch group {
+                case 1:
+                    // Темы по убыванию суммы в месяц, в заголовке — итог темы.
+                    let groups = Dictionary(grouping: active, by: \.category)
+                        .map { (cat: $0.key, items: $0.value, sum: $0.value.reduce(0) { $0 + d.convert($1.perMonth, from: $1.currency, to: d.base) }) }
+                        .sorted { $0.sum > $1.sum }
+                    ForEach(groups, id: \.cat) { g in
+                        block(g.cat.title, g.items, symbol: g.cat.symbol, total: g.sum > 0 ? String(localized: "\(Money.format(g.sum, d.base)) в мес.") : nil)
+                    }
+                case 2:
+                    let sorted = active.sorted { d.convert($0.perMonth, from: $0.currency, to: d.base) > d.convert($1.perMonth, from: $1.currency, to: d.base) }
+                    block(String(localized: "Дороже всего в месяц"), sorted)
+                default:
+                    block(String(localized: "Ближайшие"), active)
+                }
                 block(String(localized: "На паузе"), paused)
                 block(String(localized: "Отменённые"), cancelled)
             }
@@ -168,9 +192,15 @@ struct RecurringView: View {
     }
 
     @ViewBuilder
-    private func block(_ title: String, _ items: [RecurringPayment]) -> some View {
+    private func block(_ title: String, _ items: [RecurringPayment], symbol: String? = nil, total: String? = nil) -> some View {
         if !items.isEmpty {
-            Text(title).font(.subheadline.weight(.semibold)).foregroundStyle(Palette.muted).padding(.leading, DS.s4)
+            HStack(spacing: DS.s6) {
+                if let symbol { Image(systemName: symbol).font(.caption) }
+                Text(title).font(.subheadline.weight(.semibold))
+                Spacer()
+                if let total { Text(total).font(.caption.weight(.semibold)).monospacedDigit() }
+            }
+            .foregroundStyle(Palette.muted).padding(.horizontal, DS.s4)
             VStack(spacing: DS.s14) {
                 ForEach(items) { r in
                     Button { detail = r.id } label: { SubRow(r: r) }
@@ -197,7 +227,7 @@ struct RecurringView: View {
                         categoryID: r.categoryID, note: r.name, source: .recurring)
             d.add(t)
             if let i = d.recurring.firstIndex(where: { $0.id == r.id }) {
-                d.recurring[i].nextDate = r.interval.next(after: d.recurring[i].nextDate)
+                d.recurring[i].nextDate = r.nextAfter(d.recurring[i].nextDate)
             }
         }
         store.show(String(localized: "Записано: \(r.name)"))
