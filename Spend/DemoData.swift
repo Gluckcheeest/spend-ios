@@ -153,16 +153,6 @@ enum DemoData {
             }
         }
         sub("youtube", 11.99, day: 7, plan: "Family")
-        // Семейный тариф на троих: доли друзей сами становятся долгами.
-        if let i = d.recurring.firstIndex(where: { $0.serviceID == "youtube" }) {
-            d.recurring[i].amount = 17.99
-            d.recurring[i].splitWith = [SubShare(name: "Anna"), SubShare(name: "Max")]
-            d.recurring[i].splitSince = cal.date(byAdding: .month, value: -2, to: now)
-            d.addSplitDebts(for: d.recurring[i], charge: d.lastCharge(d.recurring[i]))
-            if let j = d.debts.firstIndex(where: { $0.person == "Anna" && $0.subscriptionID == d.recurring[i].id }) {
-                d.debts[j].repaid = d.debts[j].amount; d.debts[j].closed = true
-            }
-        }
         sub("chatgpt", 20, day: 17, list: String(localized: "Работа"))
         sub("icloud", 2.99, day: 28, plan: "200 GB")
         sub("claude", 18, day: 11, plan: "Pro", list: String(localized: "Работа"))
@@ -321,9 +311,19 @@ enum DemoData {
         for i in d.txns.indices where d.txns[i].kind == .expense {
             let key = mapSpots.keys.first { d.txns[i].merchant.contains($0) }
             guard let key, let p = mapSpots[key] else { continue }
-            let j = Double((i * 7919) % 100) / 100_000
+            let j = Double((i * 7919) % 100) / 400_000
             d.txns[i].latitude = p.0 + j
             d.txns[i].longitude = p.1 - j
+        }
+        // Семейный тариф на троих: доли друзей сами становятся долгами.
+        if let i = d.recurring.firstIndex(where: { $0.serviceID == "youtube" }) {
+            d.recurring[i].amount = 17.99
+            d.recurring[i].splitWith = [SubShare(name: "Anna"), SubShare(name: "Max")]
+            d.recurring[i].splitSince = cal.date(byAdding: .month, value: -2, to: now)
+            d.addSplitDebts(for: d.recurring[i], charge: d.lastCharge(d.recurring[i]))
+            if let j = d.debts.firstIndex(where: { $0.person == "Anna" && $0.subscriptionID == d.recurring[i].id }) {
+                d.debts[j].repaid = d.debts[j].amount; d.debts[j].closed = true
+            }
         }
         return d
     }
