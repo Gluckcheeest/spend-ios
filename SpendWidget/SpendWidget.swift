@@ -13,6 +13,7 @@ struct SpendWidgetBundle: WidgetBundle {
         WeekendLockWidget()
         PaymentsWidget()
         LoyaltyWidget()
+        MoneyLiveActivity()
         AddControl()
         VoiceControl()
         ScanControl()
@@ -841,5 +842,58 @@ struct LoyaltyWidget: Widget {
             .configurationDisplayName("Карта лояльности")
             .description("Последняя показанная карта — штрихкод сразу на экране.")
             .supportedFamilies([.systemSmall, .systemMedium])
+    }
+}
+
+
+// MARK: - Живая активность «Деньги на виду»
+
+struct MoneyLiveActivity: Widget {
+    var body: some WidgetConfiguration {
+        ActivityConfiguration(for: MoneyActivityAttributes.self) { ctx in
+            let s = ctx.state
+            VStack(alignment: .leading, spacing: DS.s8) {
+                HStack(spacing: DS.s10) {
+                    Image(systemName: ctx.attributes.symbol).font(.headline).foregroundStyle(Palette.accent)
+                    Text(ctx.attributes.title).font(.subheadline.weight(.semibold)).lineLimit(1)
+                    Spacer()
+                    Text(s.caption).font(.caption).foregroundStyle(.secondary).lineLimit(1)
+                }
+                HStack(alignment: .firstTextBaseline) {
+                    Text(Money.format(s.value, ctx.attributes.currency)).font(.system(.title, design: .rounded).weight(.bold)).monospacedDigit()
+                    if let sec = s.secondary {
+                        Text(ctx.attributes.kind == "today" ? "+" + Money.format(sec, ctx.attributes.currency) : "/ " + Money.format(sec, ctx.attributes.currency))
+                            .font(.subheadline.weight(.semibold)).foregroundStyle(ctx.attributes.kind == "today" ? Palette.income : .secondary)
+                    }
+                }
+                if let p = s.progress {
+                    ProgressView(value: p).tint(p > 0.999 && ctx.attributes.kind != "goal" && ctx.attributes.kind != "split" ? Palette.coral : Palette.accent)
+                }
+            }
+            .padding(DS.s16)
+            .activityBackgroundTint(Color.black.opacity(0.85))
+            .foregroundStyle(.white)
+        } dynamicIsland: { ctx in
+            DynamicIsland {
+                DynamicIslandExpandedRegion(.leading) {
+                    Label(ctx.attributes.title, systemImage: ctx.attributes.symbol).foregroundStyle(Palette.accent).lineLimit(1)
+                }
+                DynamicIslandExpandedRegion(.trailing) {
+                    Text(Money.format(ctx.state.value, ctx.attributes.currency)).font(.headline).monospacedDigit()
+                }
+                DynamicIslandExpandedRegion(.bottom) {
+                    VStack(alignment: .leading, spacing: 6) {
+                        if let p = ctx.state.progress { ProgressView(value: p).tint(Palette.accent) }
+                        Text(ctx.state.caption).font(.caption).foregroundStyle(.secondary)
+                    }
+                }
+            } compactLeading: {
+                Image(systemName: ctx.attributes.symbol).foregroundStyle(Palette.accent)
+            } compactTrailing: {
+                Text(Money.short(ctx.state.value, ctx.attributes.currency)).font(.caption.weight(.semibold)).monospacedDigit()
+            } minimal: {
+                Image(systemName: ctx.attributes.symbol).foregroundStyle(Palette.accent)
+            }
+        }
     }
 }

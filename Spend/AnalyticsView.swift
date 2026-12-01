@@ -88,6 +88,7 @@ struct AnalyticsView: View {
                 if period == .month && isCurrent { forecastCard(d).edgeSoftening() }
                 scoreCard(d).edgeSoftening()
                 topMerchants(d).edgeSoftening()
+                AccountsSpendCard(interval: interval).edgeSoftening()
             }
             .padding(.horizontal, DS.s16).padding(.bottom, DS.s32)
             .animation(.snappy, value: period)

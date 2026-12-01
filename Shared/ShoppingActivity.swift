@@ -24,4 +24,20 @@ struct TrialActivityAttributes: ActivityAttributes {
     var currency: String
 }
 
+/// Живая активность «Деньги на виду»: одна цифра, которую человек выбрал сам.
+struct MoneyActivityAttributes: ActivityAttributes {
+    struct ContentState: Codable, Hashable {
+        var value: Double
+        /// Второе число: доход за сегодня, цель, сумма доли.
+        var secondary: Double?
+        /// 0…1 для полоски; nil — без полоски.
+        var progress: Double?
+        var caption: String
+    }
+    /// today, budget, goal, split
+    var kind: String
+    var title: String
+    var symbol: String
+    var currency: String
+}
 #endif
