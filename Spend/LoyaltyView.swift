@@ -35,6 +35,8 @@ extension AppData {
     var loyaltySuggestion: MerchantSum? {
         let from = Cal.current.date(byAdding: .month, value: -3, to: Date()) ?? Date()
         return merchants(in: DateInterval(start: from, end: Date()))
+            // Только магазины: у кафе и такси карт обычно нет.
+            .filter { m in ["food", "shop", "home", "health", "kids", "beauty"].contains { (m.categoryID ?? "").hasPrefix($0) } }
             .filter { m in m.count >= 3 && !loyaltyCards.contains { $0.matches(Txn(kind: .expense, amount: 0, currency: base, accountID: nil, merchant: m.name)) } }
             .filter { m in !(recurring.contains { $0.name.lowercased() == m.name.lowercased() }) }
             .max { $0.total < $1.total }
@@ -165,7 +167,7 @@ struct LoyaltyView: View {
     var body: some View {
         let d = store.data
         let year = Period.year.interval(containing: Date())
-        let month = Period.month.interval(containing: Date())
+        let month = DateInterval(start: Cal.current.date(byAdding: .day, value: -30, to: Date()) ?? Date(), end: Date())
         ScrollView {
             VStack(alignment: .leading, spacing: DS.s16) {
                 if !d.loyaltyCards.isEmpty {
@@ -246,7 +248,7 @@ struct LoyaltyView: View {
                 .foregroundStyle(Palette.income)
                 .contentTransition(.numericText())
             HStack(spacing: DS.s12) {
-                chip(String(localized: "В этом месяце"), Money.format(month, d.base))
+                chip(String(localized: "За 30 дней"), Money.format(month, d.base))
                 chip(String(localized: "Карт"), "\(d.loyaltyCards.count)")
             }
         }
@@ -295,7 +297,7 @@ struct LoyaltyDetailSheet: View {
         let d = store.data
         if let c = d.loyaltyCards.first(where: { $0.id == id }) {
             let year = Period.year.interval(containing: Date())
-            let month = Period.month.interval(containing: Date())
+            let month = DateInterval(start: Cal.current.date(byAdding: .day, value: -30, to: Date()) ?? Date(), end: Date())
             let recent = d.loyaltyTxns(c).prefix(5)
             NavigationStack {
                 ScrollView {
@@ -313,7 +315,7 @@ struct LoyaltyDetailSheet: View {
                         .accessibilityLabel(Text(String(localized: "Код карты \(c.code)")))
 
                         HStack(spacing: DS.s12) {
-                            stat(String(localized: "В этом месяце"), d.loyaltySaved(c, in: month), d.base)
+                            stat(String(localized: "За 30 дней"), d.loyaltySaved(c, in: month), d.base)
                             stat(String(localized: "За год"), d.loyaltySaved(c, in: year), d.base)
                         }
                         if !recent.isEmpty {
