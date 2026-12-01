@@ -384,8 +384,9 @@ struct SubDetailSheet: View {
                         Text(subtitle(r)).font(.headline).foregroundStyle(Palette.muted).moneyPrivacy(store.hide)
                     }
                     .padding(.vertical, DS.s8)
-                    facts(d, r)
+                    // Общая подписка: кто вернул долю — важнее остальных фактов.
                     if !(r.splitWith?.isEmpty ?? true) { SubSplitCard(r: r) }
+                    facts(d, r)
                     VStack(spacing: 0) {
                         line(symbol: "tag", title: String(localized: "Тема"), value: r.category.title, dot: r.category.color)
                         Divider().opacity(0.3)

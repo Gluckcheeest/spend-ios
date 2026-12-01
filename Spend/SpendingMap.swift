@@ -55,7 +55,7 @@ struct SpendingMapView: View {
             return m
         case 2: return DateInterval(start: cal.date(byAdding: .month, value: -3, to: Date()) ?? Date(), end: Date())
         case 3: return Period.year.interval(containing: Date())
-        default: return Period.month.interval(containing: Date())
+        default: return DateInterval(start: cal.date(byAdding: .day, value: -30, to: Date()) ?? Date(), end: Date())
         }
     }
 
@@ -82,7 +82,7 @@ struct SpendingMapView: View {
         }
         .safeAreaInset(edge: .top) {
             Picker(String(localized: "Период"), selection: $period.animation(.snappy)) {
-                Text(String(localized: "Этот месяц")).tag(0)
+                Text(String(localized: "30 дней")).tag(0)
                 Text(String(localized: "Прошлый")).tag(1)
                 Text(String(localized: "3 месяца")).tag(2)
                 Text(String(localized: "Год")).tag(3)
