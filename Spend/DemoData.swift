@@ -255,6 +255,29 @@ enum DemoData {
         d.txns.append(Txn(kind: .income, amount: 450, currency: "EUR", accountID: card, categoryID: nil, note: String(localized: "Меню"), merchant: "Café Luna",
                           tags: [String(localized: "бизнес")], date: cal.date(byAdding: .day, value: -2, to: now) ?? now, source: .manual))
         d.log(.added, type: String(localized: "Демо"), title: String(localized: "Примерные данные"), symbol: "sparkles", color: 0xA78BFA)
+        // Карты лояльности: покупки по ним со скидкой и магазин без карты — для подсказки.
+        d.loyaltyCards = [
+            LoyaltyCard(name: "Lidl", code: "4056489123457", format: "ean13", colorHex: 0x2563EB, merchants: ["Lidl"], note: String(localized: "Купоны в приложении магазина — по четвергам")),
+            LoyaltyCard(name: "Kaufland", code: "KL48293017", format: "code128", colorHex: 0xDC2626, merchants: ["Kaufland"]),
+            LoyaltyCard(name: "Starbucks", code: "SBX-2201-7741-0093", format: "qr", colorHex: 0x15803D, merchants: ["Starbucks"]),
+            LoyaltyCard(name: "Decathlon", code: "2091847365012", format: "ean13", colorHex: 0x0EA5E9, merchants: ["Decathlon"]),
+        ]
+        for w in 0..<14 {
+            let day = cal.date(byAdding: .day, value: -(w * 7 + 1), to: now) ?? now
+            var t = Txn(kind: .expense, amount: 38 + Double((w * 7) % 23), currency: "EUR", accountID: card, categoryID: "food.super", merchant: "Lidl", date: day)
+            t.loyaltySaved = [2.4, 3.1, 1.6, 4.2, 2.8][w % 5]
+            d.txns.append(t)
+            if w % 2 == 0 {
+                var k = Txn(kind: .expense, amount: 54 + Double((w * 5) % 17), currency: "EUR", accountID: card, categoryID: "food.super", merchant: "Kaufland",
+                            date: cal.date(byAdding: .day, value: -(w * 7 + 4), to: now) ?? now)
+                k.loyaltySaved = [3.9, 5.2, 2.7][w % 3]
+                d.txns.append(k)
+            }
+            if w < 6 {
+                d.txns.append(Txn(kind: .expense, amount: 21 + Double(w * 3), currency: "EUR", accountID: card, categoryID: "food.super", merchant: "Mega Image",
+                                  date: cal.date(byAdding: .day, value: -(w * 9 + 2), to: now) ?? now))
+            }
+        }
         return d
     }
 }

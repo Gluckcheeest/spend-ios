@@ -164,6 +164,8 @@ struct Txn: Codable, Identifiable, Hashable {
     var longitude: Double? = nil
     /// Видна семье в общем пространстве.
     var shared: Bool? = nil
+    /// Скидка по карте лояльности в этой покупке.
+    var loyaltySaved: Double? = nil
 }
 
 // MARK: - Поездки, долги, семья
@@ -936,6 +938,7 @@ struct AppData: Codable {
     /// Второй и следующие бизнесы.
     var moreBusinesses: [BusinessInfo] = []
     var tagPlans: [String: TagPlan] = [:]
+    var loyaltyCards: [LoyaltyCard] = []
 
     init() {}
 
@@ -966,6 +969,7 @@ struct AppData: Codable {
         business = (try? c.decodeIfPresent(BusinessInfo.self, forKey: .business)) ?? BusinessInfo()
         moreBusinesses = (try? c.decodeIfPresent([BusinessInfo].self, forKey: .moreBusinesses)) ?? []
         tagPlans = (try? c.decodeIfPresent([String: TagPlan].self, forKey: .tagPlans)) ?? [:]
+        loyaltyCards = (try? c.decodeIfPresent([LoyaltyCard].self, forKey: .loyaltyCards)) ?? []
     }
 }
 
@@ -1159,4 +1163,20 @@ extension RecurringPayment {
         default: return String(localized: "\(n) г")
         }
     }
+}
+
+
+// MARK: - Карты лояльности
+
+struct LoyaltyCard: Codable, Identifiable, Hashable {
+    var id = UUID()
+    var name: String
+    var code: String
+    /// ean13, code128, qr, pdf417, aztec.
+    var format: String = "code128"
+    var colorHex: UInt32 = 0xF97316
+    /// Как магазин пишется в тратах: по этим словам карта узнаёт свои покупки.
+    var merchants: [String] = []
+    var note: String? = nil
+    var lastShown: Date? = nil
 }

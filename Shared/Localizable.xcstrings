@@ -681,6 +681,46 @@
         }
       }
     },
+    "%@ за 3 месяца, покупок: %lld. Если у магазина есть карта, добавьте её — Spend начнёт считать выгоду.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ in 3 months, %2$lld purchases. If the store has a card, add it — Spend will start counting savings."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ en 3 meses, %2$lld compras. Si la tienda tiene tarjeta, añádela y Spend contará el ahorro."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ en 3 mois, %2$lld achats. Si le magasin a une carte, ajoutez-la — Spend comptera les économies."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "3 айда %1$@, сатып алу: %2$lld. Дүкеннің картасы болса, қосыңыз — Spend пайданы есептей бастайды."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ în 3 luni, cumpărături: %2$lld. Dacă magazinul are card, adăugați-l — Spend va calcula economiile."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ за 3 місяці, покупок: %2$lld. Якщо в магазину є картка, додайте її — Spend почне рахувати вигоду."
+          }
+        }
+      }
+    },
     "%@ за год": {
       "localizations": {
         "en": {
@@ -9801,6 +9841,46 @@
         }
       }
     },
+    "В этом месяце": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This month"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este mes"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce mois-ci"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Осы айда"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Luna aceasta"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Цього місяця"
+          }
+        }
+      }
+    },
     "В этом месяце уже потрачено %@.": {
       "localizations": {
         "en": {
@@ -17801,6 +17881,86 @@
         }
       }
     },
+    "Добавить карту": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add card"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Añadir tarjeta"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajouter une carte"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Карта қосу"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adaugă card"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Додати картку"
+          }
+        }
+      }
+    },
+    "Добавить карту «%@»": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add “%@” card"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Añadir tarjeta «%@»"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajouter la carte « %@ »"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«%@» картасын қосу"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adaugă cardul „%@”"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Додати картку «%@»"
+          }
+        }
+      }
+    },
     "Добавить платёж": {
       "localizations": {
         "en": {
@@ -25041,6 +25201,46 @@
         }
       }
     },
+    "Из фото": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "From photo"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desde foto"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Depuis une photo"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Фотодан"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Din fotografie"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "З фото"
+          }
+        }
+      }
+    },
     "Изменено": {
       "localizations": {
         "en": {
@@ -26961,6 +27161,46 @@
         }
       }
     },
+    "Как магазин пишется в тратах": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "How the store appears in expenses"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cómo aparece la tienda en los gastos"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nom du magasin dans les dépenses"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Дүкен шығындарда қалай жазылады"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cum apare magazinul în cheltuieli"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Як магазин пишеться у витратах"
+          }
+        }
+      }
+    },
     "Как общий бюджет": {
       "localizations": {
         "en": {
@@ -27641,6 +27881,46 @@
         }
       }
     },
+    "Камерой": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Camera"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Con la cámara"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Appareil photo"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Камерамен"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cu camera"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Камерою"
+          }
+        }
+      }
+    },
     "Капитал": {
       "localizations": {
         "en": {
@@ -27761,6 +28041,46 @@
         }
       }
     },
+    "Карт": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cards"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tarjetas"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cartes"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Карталар"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Carduri"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Карток"
+          }
+        }
+      }
+    },
     "Карта": {
       "localizations": {
         "en": {
@@ -27801,6 +28121,46 @@
         }
       }
     },
+    "Карта «%@»": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“%@” card"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tarjeta «%@»"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Carte « %@ »"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«%@» картасы"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cardul „%@”"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Картка «%@»"
+          }
+        }
+      }
+    },
     "Карта в Apple Wallet": {
       "localizations": {
         "en": {
@@ -27837,6 +28197,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "Картка в Apple Wallet"
+          }
+        }
+      }
+    },
+    "Карта добавлена": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Card added"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tarjeta añadida"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Carte ajoutée"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Карта қосылды"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Card adăugat"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Картку додано"
           }
         }
       }
@@ -27957,6 +28357,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "Картки й рахунки"
+          }
+        }
+      }
+    },
+    "Карты лояльности": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Loyalty cards"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tarjetas de fidelidad"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cartes de fidélité"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Адалдық карталары"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Carduri de fidelitate"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Картки лояльності"
           }
         }
       }
@@ -29077,6 +29517,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "Коли оновлюється бал"
+          }
+        }
+      }
+    },
+    "Код карты %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Card code %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Código de la tarjeta %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Code de la carte %@"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Карта коды %@"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codul cardului %@"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Код картки %@"
           }
         }
       }
@@ -30757,6 +31237,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "Куплено!"
+          }
+        }
+      }
+    },
+    "Купоны в приложении магазина — по четвергам": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Coupons in the store app — on Thursdays"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cupones en la app de la tienda: los jueves"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Coupons dans l'appli du magasin — le jeudi"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Дүкен қолданбасындағы купондар — бейсенбі сайын"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cupoane în aplicația magazinului — joia"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Купони в застосунку магазину — щочетверга"
           }
         }
       }
@@ -33961,6 +34481,46 @@
         }
       }
     },
+    "Наведите камеру на штрихкод или выберите снимок карты — код и формат заполнятся сами.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Point the camera at the barcode or pick a photo of the card — code and format fill in automatically."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apunta la cámara al código o elige una foto de la tarjeta: el código y el formato se rellenan solos."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Visez le code-barres ou choisissez une photo de la carte — code et format se remplissent seuls."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Камераны штрихкодқа бағыттаңыз немесе карта суретін таңдаңыз — коды мен пішімі өзі толады."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Îndreptați camera spre codul de bare sau alegeți o fotografie a cardului — codul și formatul se completează singure."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Наведіть камеру на штрихкод або виберіть знімок картки — код і формат заповняться самі."
+          }
+        }
+      }
+    },
     "Навсегда": {
       "localizations": {
         "en": {
@@ -35721,6 +36281,46 @@
         }
       }
     },
+    "Например, скидки по средам": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "For example, discounts on Wednesdays"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Por ejemplo, descuentos los miércoles"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Par exemple, remises le mercredi"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Мысалы, сәрсенбі күнгі жеңілдіктер"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De exemplu, reduceri miercurea"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Наприклад, знижки щосереди"
+          }
+        }
+      }
+    },
     "Например: %@": {
       "localizations": {
         "en": {
@@ -35757,6 +36357,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "Наприклад: %@"
+          }
+        }
+      }
+    },
+    "Например: Kaufland, KAUFLAND 1234": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "For example: Kaufland, KAUFLAND 1234"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Por ejemplo: Kaufland, KAUFLAND 1234"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Par exemple : Kaufland, KAUFLAND 1234"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Мысалы: Kaufland, KAUFLAND 1234"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De exemplu: Kaufland, KAUFLAND 1234"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Наприклад: Kaufland, KAUFLAND 1234"
           }
         }
       }
@@ -36521,6 +37161,46 @@
         }
       }
     },
+    "Нашли покупок: %lld. По ним Spend посчитает выгоду и покажет карту в нужной трате.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Purchases found: %lld. Spend will count savings on them and show the card in the right expense."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compras encontradas: %lld. Spend calculará el ahorro y mostrará la tarjeta en el gasto correcto."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Achats trouvés : %lld. Spend comptera les économies et affichera la carte dans la bonne dépense."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Табылған сатып алулар: %lld. Солар бойынша Spend пайданы есептеп, картаны керекті шығында көрсетеді."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cumpărături găsite: %lld. Spend va calcula economiile și va arăta cardul în cheltuiala potrivită."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Знайшли покупок: %lld. За ними Spend порахує вигоду й покаже картку в потрібній витраті."
+          }
+        }
+      }
+    },
     "Нашёл в чеке": {
       "localizations": {
         "en": {
@@ -36717,6 +37397,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "Не знайшли жодної підписки. Перевірте, що є назва й сума."
+          }
+        }
+      }
+    },
+    "Не нашли штрихкод на снимке. Попробуйте фото поближе или введите номер.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No barcode found in the photo. Try a closer shot or type the number."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se encontró el código en la foto. Prueba una más cercana o escribe el número."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucun code-barres sur la photo. Essayez de plus près ou saisissez le numéro."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Суреттен штрихкод табылмады. Жақынырақ түсіріп көріңіз немесе нөмірін енгізіңіз."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nu am găsit codul de bare în fotografie. Încercați mai de aproape sau introduceți numărul."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не знайшли штрихкод на знімку. Спробуйте фото ближче або введіть номер."
           }
         }
       }
@@ -38521,6 +39241,46 @@
         }
       }
     },
+    "Новая карта": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New card"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nueva tarjeta"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nouvelle carte"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Жаңа карта"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Card nou"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Нова картка"
+          }
+        }
+      }
+    },
     "Новая категория": {
       "localizations": {
         "en": {
@@ -39557,6 +40317,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "Новий трекер"
+          }
+        }
+      }
+    },
+    "Номер карты": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Card number"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Número de tarjeta"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Numéro de carte"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Карта нөмірі"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Numărul cardului"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Номер картки"
           }
         }
       }
@@ -44317,6 +45117,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "Позначити на мапі"
+          }
+        }
+      }
+    },
+    "Отметить скидку": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add discount"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anotar descuento"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Noter la remise"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Жеңілдікті белгілеу"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notează reducerea"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Позначити знижку"
           }
         }
       }
@@ -49361,6 +50201,86 @@
         }
       }
     },
+    "Показать карту": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show card"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mostrar tarjeta"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Afficher la carte"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Картаны көрсету"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arată cardul"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Показати картку"
+          }
+        }
+      }
+    },
+    "Показать карту «%@»": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show “%@” card"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mostrar tarjeta «%@»"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Afficher la carte « %@ »"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«%@» картасын көрсету"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arată cardul „%@”"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Показати картку «%@»"
+          }
+        }
+      }
+    },
     "Показать плитками": {
       "localizations": {
         "en": {
@@ -49837,6 +50757,86 @@
           "stringUnit": {
             "state": "translated",
             "value": "Покупки записуються самі, з категоріями за правилами"
+          }
+        }
+      }
+    },
+    "Покупки по карте": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Purchases with the card"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compras con la tarjeta"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Achats avec la carte"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Карта бойынша сатып алулар"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cumpărături cu cardul"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Покупки за карткою"
+          }
+        }
+      }
+    },
+    "Покупки с таким магазином Spend свяжет с картой: покажет её в трате и посчитает выгоду.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spend links purchases at this store to the card: shows it in the expense and counts savings."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spend vinculará las compras en esta tienda con la tarjeta: la mostrará en el gasto y calculará el ahorro."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spend reliera les achats de ce magasin à la carte : il l'affichera dans la dépense et comptera les économies."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spend осы дүкендегі сатып алуларды картамен байланыстырады: шығында көрсетіп, пайданы есептейді."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spend leagă cumpărăturile din acest magazin de card: îl arată în cheltuială și calculează economiile."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Покупки в цьому магазині Spend зв'яже з карткою: покаже її у витраті й порахує вигоду."
           }
         }
       }
@@ -58641,6 +59641,46 @@
         }
       }
     },
+    "Скидка по карте": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Card discount"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Descuento con tarjeta"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remise avec la carte"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Карта бойынша жеңілдік"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reducere cu cardul"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Знижка за карткою"
+          }
+        }
+      }
+    },
     "Склад": {
       "localizations": {
         "en": {
@@ -59277,6 +60317,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "Скільки коштує зараз"
+          }
+        }
+      }
+    },
+    "Сколько сэкономили в этой покупке": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "How much you saved on this purchase"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cuánto ahorraste en esta compra"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Combien vous avez économisé sur cet achat"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Осы сатып алуда қанша үнемдедіңіз"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cât ați economisit la această cumpărătură"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Скільки заощадили в цій покупці"
           }
         }
       }
@@ -64281,6 +65361,46 @@
         }
       }
     },
+    "Сэкономили %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saved %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ahorraste %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Économisé %@"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ үнемделді"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ați economisit %@"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Заощадили %@"
+          }
+        }
+      }
+    },
     "Сэкономлено": {
       "localizations": {
         "en": {
@@ -64397,6 +65517,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "Заощаджено без звичок"
+          }
+        }
+      }
+    },
+    "Сэкономлено по картам в этом году": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saved with cards this year"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ahorrado con tarjetas este año"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Économisé avec les cartes cette année"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Биыл карталармен үнемделді"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Economisit cu cardurile anul acesta"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Заощаджено за картками цього року"
           }
         }
       }
@@ -67761,6 +68921,46 @@
         }
       }
     },
+    "Удалить карту": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete card"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eliminar tarjeta"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Supprimer la carte"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Картаны жою"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Șterge cardul"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Видалити картку"
+          }
+        }
+      }
+    },
     "Удалить категорию": {
       "localizations": {
         "en": {
@@ -69521,6 +70721,46 @@
         }
       }
     },
+    "Формат": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Format"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Formato"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Format"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Пішім"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Format"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Формат"
+          }
+        }
+      }
+    },
     "Фото": {
       "localizations": {
         "en": {
@@ -71041,6 +72281,46 @@
         }
       }
     },
+    "Часто бываете в «%@»": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You often shop at “%@”"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compras a menudo en «%@»"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vous allez souvent chez « %@ »"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«%@» дүкеніне жиі барасыз"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mergeți des la „%@”"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Часто буваєте в «%@»"
+          }
+        }
+      }
+    },
     "Часто с этой категорией": {
       "localizations": {
         "en": {
@@ -72277,6 +73557,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "Шрифт"
+          }
+        }
+      }
+    },
+    "Штрихкод под рукой на кассе, а Spend посчитает, сколько каждая карта экономит.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Barcode ready at the checkout, and Spend counts how much each card saves."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El código a mano en la caja, y Spend calcula cuánto ahorra cada tarjeta."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le code-barres prêt à la caisse, et Spend calcule ce que chaque carte vous fait économiser."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Кассада штрихкод дайын, ал Spend әр карта қанша үнемдейтінін есептейді."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codul de bare la îndemână la casă, iar Spend calculează cât economisește fiecare card."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Штрихкод під рукою на касі, а Spend порахує, скільки заощаджує кожна картка."
           }
         }
       }

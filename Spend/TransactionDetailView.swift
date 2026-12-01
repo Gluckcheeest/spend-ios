@@ -12,6 +12,9 @@ struct TransactionDetailView: View {
     @State private var confirmDelete = false
     @State private var pinning = false
     @State private var showRules = false
+    @State private var loyaltyOpen: LoyaltyCard?
+    @State private var askSaved = false
+    @State private var savedDraft = ""
 
     var body: some View {
         let d = store.data
@@ -23,6 +26,35 @@ struct TransactionDetailView: View {
             }
         }
         .navigationBarTitleDisplayMode(.inline)
+    }
+
+    /// Карта магазина прямо в покупке: показать на кассе и отметить скидку.
+    private func loyaltyStrip(_ d: AppData, _ t: Txn, _ card: LoyaltyCard) -> some View {
+        HStack(spacing: DS.s12) {
+            Button { loyaltyOpen = card } label: {
+                LoyaltyCardFace(card: card, saved: nil, currency: d.base, compact: true).frame(width: 92)
+            }
+            .buttonStyle(PressStyle())
+            .accessibilityLabel(Text(String(localized: "Показать карту «\(card.name)»")))
+            VStack(alignment: .leading, spacing: DS.s4) {
+                Text(String(localized: "Карта «\(card.name)»")).font(.headline).lineLimit(1)
+                if let s = t.loyaltySaved, s > 0 {
+                    Text(String(localized: "Сэкономили \(Money.format(s, t.currency))")).font(.subheadline.weight(.semibold)).foregroundStyle(Palette.income)
+                } else {
+                    Button(String(localized: "Отметить скидку")) { savedDraft = ""; askSaved = true }
+                        .font(.subheadline.weight(.semibold)).foregroundStyle(Palette.ink)
+                }
+            }
+            Spacer(minLength: 0)
+            Button { loyaltyOpen = card } label: {
+                Image(systemName: "barcode.viewfinder").font(.title2).foregroundStyle(Palette.ink)
+                    .frame(width: 44, height: 44)
+            }
+            .accessibilityLabel(Text(String(localized: "Показать карту")))
+        }
+        .padding(DS.s14)
+        .background(RoundedRectangle(cornerRadius: DS.r2XL, style: .continuous).fill(Palette.card))
+        .padding(.horizontal)
     }
 
     private func content(_ d: AppData, _ t: Txn) -> some View {
@@ -59,6 +91,7 @@ struct TransactionDetailView: View {
                         .clipShape(RoundedRectangle(cornerRadius: DS.rXL, style: .continuous))
                         .padding(.horizontal)
                 }
+                if let card = d.loyaltyCard(for: t) { loyaltyStrip(d, t, card) }
                 VStack(spacing: 0) {
                     if t.excluded == true { row("minus.circle", String(localized: "Статистика"), String(localized: "Не учитывается")) }
                     row("person.crop.circle", String(localized: "Добавлено"), t.source == .manual ? String(localized: "Вы, вручную") : t.source.title)
@@ -176,6 +209,16 @@ struct TransactionDetailView: View {
             }
             Button(String(localized: "Отмена"), role: .cancel) {}
         }
+        .sheet(item: $loyaltyOpen) { c in LoyaltyDetailSheet(id: c.id) { _ in loyaltyOpen = nil }.environment(store) }
+        .alert(String(localized: "Скидка по карте"), isPresented: $askSaved) {
+            TextField("0", text: $savedDraft).keyboardType(.decimalPad)
+            Button(String(localized: "Готово")) {
+                let v = Double(savedDraft.replacingOccurrences(of: ",", with: ".")) ?? 0
+                store.change { d in if let i = d.txns.firstIndex(where: { $0.id == id }) { d.txns[i].loyaltySaved = v > 0 ? v : nil } }
+                Haptic.success()
+            }
+            Button(String(localized: "Отмена"), role: .cancel) {}
+        } message: { Text(String(localized: "Сколько сэкономили в этой покупке")) }
         .sheet(isPresented: $showRules) { NavigationStack { RulesView() }.environment(store).presentationBackground(Palette.bg) }
         .sheet(isPresented: $pinning) {
             MapPinSheet(title: d.title(of: t), initial: t.latitude.flatMap { la in t.longitude.map { CLLocationCoordinate2D(latitude: la, longitude: $0) } }) { c in

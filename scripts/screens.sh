@@ -120,6 +120,12 @@ full() {
   WAIT=9 shot 09-analytics-bottom -demo -route hub:analytics -anchor bottom
   shot 10-budgets -demo -route hub:budgets
   shot 11-recurring -demo -route hub:recurring
+  shot loyalty -demo -route hub:loyalty
+  shot loyalty-light -demo -light -route hub:loyalty
+  shot loyalty-detail -demo -route hub:loyalty -loyalty detail
+  shot loyalty-edit -demo -route hub:loyalty -loyalty edit
+  shot loyalty-new -demo -route hub:loyalty -loyalty new
+  shot loyalty-txn -demo -route hub:loyalty -loyalty txn
   shot 11-recurring-light -demo -light -route hub:recurring
   shot subs-add -demo -route hub:recurring -subs add
   shot subs-stats -demo -route hub:recurring -subs stats
