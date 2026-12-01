@@ -313,13 +313,13 @@ enum DemoData {
             }
         }
         // Места трат для карты: условный город, по точке на магазин, с небольшим разбросом.
-        let spots: [String: (Double, Double)] = [
+        let mapSpots: [String: (Double, Double)] = [
             "Lidl": (38.7369, -9.1427), "Kaufland": (38.7455, -9.1601), "Mega Image": (38.7223, -9.1393),
             "Starbucks": (38.7106, -9.1366), "Decathlon": (38.7682, -9.1012), "Bistro 9": (38.7139, -9.1334),
         ]
         for i in d.txns.indices where d.txns[i].kind == .expense {
-            let key = spots.keys.first { d.txns[i].merchant.contains($0) }
-            guard let key, let p = spots[key] else { continue }
+            let key = mapSpots.keys.first { d.txns[i].merchant.contains($0) }
+            guard let key, let p = mapSpots[key] else { continue }
             let j = Double((i * 7919) % 100) / 100_000
             d.txns[i].latitude = p.0 + j
             d.txns[i].longitude = p.1 - j
