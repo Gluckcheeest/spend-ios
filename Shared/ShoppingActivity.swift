@@ -40,4 +40,19 @@ struct MoneyActivityAttributes: ActivityAttributes {
     var symbol: String
     var currency: String
 }
+/// Живая активность «Поездка»: потрачено, день поездки, бюджет.
+struct TripActivityAttributes: ActivityAttributes {
+    struct ContentState: Codable, Hashable {
+        var spent: Double
+        var today: Double
+        var day: Int
+        var days: Int
+        var paused: Bool
+    }
+    var tripID: UUID
+    var name: String
+    var flag: String
+    var currency: String
+    var budget: Double?
+}
 #endif

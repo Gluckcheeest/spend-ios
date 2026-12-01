@@ -187,7 +187,7 @@ enum HubPage: String, Hashable, CaseIterable, Identifiable {
         case .general: GeneralSettingsView()
         case .homeEditor: HomeEditorView()
         case .shopping: ShoppingView()
-        case .trips: TripsView()
+        case .trips: TravelModeView()
         case .debts: DebtsView()
         case .merchants: MerchantsView()
         case .bankImport: BankImportView()

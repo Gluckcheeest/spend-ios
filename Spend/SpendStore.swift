@@ -63,6 +63,7 @@ final class SpendStore {
         CloudSync.push(data)
         WatchBridge.shared.push(data)
         LiveMoney.update(data)
+        LiveTrip.update(data)
     }
 
     /// Подтянуть изменения с другого своего устройства.

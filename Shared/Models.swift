@@ -182,6 +182,11 @@ struct Trip: Codable, Identifiable, Hashable {
     var autoAssign: Bool = true
     /// Страна (код ISO, например ES).
     var country: String? = nil
+    /// Пауза: новые траты не попадают в поездку, пока её не продолжат.
+    var paused: Bool? = nil
+    /// Точка на карте: куда едем (из поиска «Куда?»).
+    var latitude: Double? = nil
+    var longitude: Double? = nil
 
     var isActive: Bool { (Cal.current.startOfDay(for: start)...Cal.current.startOfDay(for: end).addingTimeInterval(86_399)).contains(Date()) }
 }

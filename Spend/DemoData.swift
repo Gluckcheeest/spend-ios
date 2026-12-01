@@ -206,6 +206,27 @@ enum DemoData {
             t.latitude = s.3; t.longitude = s.4
             d.txns.append(t)
         }
+        // Идущая поездка — только для снимков режима путешествия.
+        if DebugFlags.args.contains("-trip-active") {
+            let start = cal.startOfDay(for: cal.date(byAdding: .day, value: -2, to: Date()) ?? Date())
+            var porto = Trip(name: "Porto", emoji: "🍷", start: start, end: cal.date(byAdding: .day, value: 4, to: start) ?? start,
+                             budget: 700, currency: "EUR", autoAssign: true, country: "PT")
+            porto.latitude = 41.1496; porto.longitude = -8.6109
+            d.trips.insert(porto, at: 0)
+            let live: [(String, String, Double, Double, Double, Int)] = [
+                ("Livraria Lello", "fun", 15, 41.1469, -8.6149, 0), ("Majestic Café", "cafe", 24.6, 41.1473, -8.6066, 0),
+                ("Mercado do Bolhão", "food", 31.2, 41.1495, -8.6058, 1), ("Ribeira", "cafe.bar", 42, 41.1407, -8.6131, 1),
+                ("Metro do Porto", "transport.public", 6.4, 41.1456, -8.6105, 2), ("Hotel Ribeira", "travel", 268, 41.1410, -8.6125, 0),
+            ]
+            for s in live {
+                var t = Txn(kind: .expense, amount: s.2, currency: "EUR", accountID: card, merchant: s.0, source: .applePay)
+                t.categoryID = s.1
+                t.date = min(Date(), cal.date(byAdding: .hour, value: 10 + s.5 * 24 + Int(s.3 * 10) % 8, to: start) ?? start)
+                t.tripID = porto.id
+                t.latitude = s.3; t.longitude = s.4
+                d.txns.append(t)
+            }
+        }
         for m in 1...3 {
             var c = cal.dateComponents([.year, .month], from: cal.date(byAdding: .month, value: -m, to: Date()) ?? Date())
             c.day = 5

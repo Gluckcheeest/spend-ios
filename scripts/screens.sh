@@ -173,7 +173,8 @@ full() {
   shot 33-scan-items -demo -route scan -scan-items
   shot 34-home-mid -demo -anchor center
   shot 36-shopping -demo -route hub:shopping -shop-sample
-  shot 37-trips -demo -route hub:trips
+  shot 36b-shop-budget -demo -route hub:shopping -shop-sample -shop-budget
+  shot 37-trips -demo -trip-active -route hub:trips
   shot 38-debts -demo -route hub:debts
   shot 39-merchants -demo -route hub:merchants
   shot 40-bank -demo -route hub:bankImport -bank-sample
@@ -190,7 +191,7 @@ full() {
   shot 51-light-entry -demo -light -route entry
   WAIT=9 shot 52-light-analytics -demo -light -route hub:analytics
   shot 53-light-accounts -demo -light -route hub:accounts
-  shot 54-trips -demo -route hub:trips
+  shot 54-trips -demo -route hub:trips -travel-search Lisb
   shot 55-shopping-light -demo -light -route hub:shopping -shop-sample
   shot 56-appearance -demo -route hub:appearance
   shot 57-hero-lens -demo -hero lens -bg 2 -icons 1
@@ -212,13 +213,13 @@ full() {
   WAIT=9 shot 73-tab-analytics -demo -tab analytics
   shot 74-tab-more -demo -tab more
   shot 75-light-tab-more -demo -light -tab more
-  shot 77-trip-summary -demo -route hub:trips -open 1
+  shot 77-trip-pick -demo -route hub:trips -travel-pick Porto
   shot 78-tracker-detail -demo -route hub:trackers -open 1
   shot 79-light-recurring -demo -light -route hub:recurring
   shot 80-light-debts -demo -light -route hub:debts
   shot 81-light-tag -demo -light -route hub:tags -open друзья
   shot 76-tag-project -demo -route hub:tags -open друзья
-  shot 82-light-trip -demo -light -route hub:trips -open 1
+  shot 82-light-trip -demo -light -trip-active -route hub:trips
   shot 83-large-home -demo -large
   shot 84-large-recurring -demo -large -route hub:recurring
   shot 85-large-shopping -demo -large -route hub:shopping -shop-sample

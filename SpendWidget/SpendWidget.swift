@@ -14,6 +14,7 @@ struct SpendWidgetBundle: WidgetBundle {
         PaymentsWidget()
         LoyaltyWidget()
         MoneyLiveActivity()
+        TripLiveActivity()
         AddControl()
         VoiceControl()
         ScanControl()
@@ -893,6 +894,63 @@ struct MoneyLiveActivity: Widget {
                 Text(Money.short(ctx.state.value, ctx.attributes.currency)).font(.caption.weight(.semibold)).monospacedDigit()
             } minimal: {
                 Image(systemName: ctx.attributes.symbol).foregroundStyle(Palette.accent)
+            }
+        }
+    }
+}
+
+
+// MARK: - Живая активность «Поездка»
+
+struct TripLiveActivity: Widget {
+    var body: some WidgetConfiguration {
+        ActivityConfiguration(for: TripActivityAttributes.self) { ctx in
+            let s = ctx.state, a = ctx.attributes
+            VStack(alignment: .leading, spacing: DS.s8) {
+                HStack(spacing: DS.s8) {
+                    Text(a.flag).font(.title3)
+                    Text(a.name).font(.subheadline.weight(.semibold)).lineLimit(1)
+                    Spacer()
+                    Text(s.paused ? String(localized: "Пауза") : String(localized: "День \(s.day) из \(s.days)"))
+                        .font(.caption.weight(.semibold)).foregroundStyle(s.paused ? Palette.amber : .secondary)
+                }
+                HStack(alignment: .firstTextBaseline) {
+                    Text(Money.format(s.spent, a.currency)).font(.system(.title, design: .rounded).weight(.bold)).monospacedDigit()
+                    if let b = a.budget { Text("/ " + Money.format(b, a.currency)).font(.subheadline).foregroundStyle(.secondary) }
+                    Spacer()
+                    VStack(alignment: .trailing, spacing: 0) {
+                        Text(String(localized: "Сегодня")).font(.caption2).foregroundStyle(.secondary)
+                        Text(Money.format(s.today, a.currency)).font(.subheadline.weight(.semibold)).monospacedDigit()
+                    }
+                }
+                if let b = a.budget, b > 0 {
+                    ProgressView(value: min(s.spent, b), total: b).tint(s.spent > b ? Palette.coral : Palette.sky)
+                }
+            }
+            .padding(DS.s16)
+            .activityBackgroundTint(Color.black.opacity(0.85))
+            .foregroundStyle(.white)
+        } dynamicIsland: { ctx in
+            DynamicIsland {
+                DynamicIslandExpandedRegion(.leading) {
+                    Label { Text(ctx.attributes.name).lineLimit(1) } icon: { Text(ctx.attributes.flag) }
+                }
+                DynamicIslandExpandedRegion(.trailing) {
+                    Text(Money.format(ctx.state.spent, ctx.attributes.currency)).font(.headline).monospacedDigit()
+                }
+                DynamicIslandExpandedRegion(.bottom) {
+                    HStack {
+                        Text(String(localized: "День \(ctx.state.day) из \(ctx.state.days)")).font(.caption).foregroundStyle(.secondary)
+                        Spacer()
+                        Text(String(localized: "Сегодня: \(Money.format(ctx.state.today, ctx.attributes.currency))")).font(.caption)
+                    }
+                }
+            } compactLeading: {
+                Image(systemName: "airplane").foregroundStyle(Palette.sky)
+            } compactTrailing: {
+                Text(Money.short(ctx.state.spent, ctx.attributes.currency)).font(.caption.weight(.semibold)).monospacedDigit()
+            } minimal: {
+                Image(systemName: "airplane").foregroundStyle(Palette.sky)
             }
         }
     }
