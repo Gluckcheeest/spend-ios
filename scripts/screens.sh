@@ -121,6 +121,9 @@ full() {
   shot 10-budgets -demo -route hub:budgets
   shot 11-recurring -demo -route hub:recurring
   shot loyalty -demo -route hub:loyalty
+  shot prices -demo -route hub:prices
+  shot prices-detail -demo -route hub:prices -prices-detail
+  shot subs-split -demo -route hub:recurring -subs detail-split
   shot loyalty-light -demo -light -route hub:loyalty
   shot loyalty-detail -demo -route hub:loyalty -loyalty detail
   shot loyalty-edit -demo -route hub:loyalty -loyalty edit

@@ -341,6 +341,12 @@ struct SubRow: View {
                     .foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.7).moneyPrivacy(store.hide)
                 if r.isInstallment {
                     Text(String(localized: "\(r.paidCount ?? 0) из \(r.installments ?? 0)")).font(.caption2).foregroundStyle(Palette.violet)
+                } else if let people = r.splitWith, !people.isEmpty {
+                    // Общая подписка: сразу видно, сколько уже вернули.
+                    let st = store.data.splitStatus(r)
+                    Label(st.total > 0 ? "\(st.paid)/\(st.total)" : "\(people.count + 1)", systemImage: "person.2.fill")
+                        .font(.caption2.weight(.semibold)).labelStyle(.titleAndIcon)
+                        .foregroundStyle(st.total > 0 && st.paid < st.total ? Palette.amber : Palette.muted)
                 } else if r.oneTime != true {
                     Text("/ \(r.scheduleShort)").font(.caption2).foregroundStyle(Palette.muted)
                 }
@@ -379,6 +385,7 @@ struct SubDetailSheet: View {
                     }
                     .padding(.vertical, DS.s8)
                     facts(d, r)
+                    if !(r.splitWith?.isEmpty ?? true) { SubSplitCard(r: r) }
                     VStack(spacing: 0) {
                         line(symbol: "tag", title: String(localized: "Тема"), value: r.category.title, dot: r.category.color)
                         Divider().opacity(0.3)

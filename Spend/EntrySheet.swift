@@ -31,6 +31,8 @@ struct EntrySheet: View {
     @State private var photo: String?
     /// Скидка по карте лояльности: из чека или как было в трате.
     @State private var discount: Double?
+    /// Позиции чека с фото — уйдут в «Цены товаров» при сохранении.
+    @State private var receiptItems: [(name: String, price: Double)] = []
     @State private var photoPick: PhotosPickerItem?
     @State private var excluded = false
     @State private var split: [SplitShare] = []
@@ -361,6 +363,7 @@ struct EntrySheet: View {
                     if discount == nil {
                         let r = await Task.detached(priority: .utility) { ReceiptParser.parse(OCR.recognize(ui)) }.value
                         if let v = r.discount { withAnimation(.snappy) { discount = v } }
+                        receiptItems = r.items.map { ($0.name, $0.amount) }
                         if merchant.isEmpty, let m = r.merchant { merchant = m }
                     }
                 }
@@ -629,6 +632,10 @@ struct EntrySheet: View {
         t.date = date
         t.photo = photo
         t.loyaltySaved = kind == .expense ? discount : nil
+        if !receiptItems.isEmpty {
+            let items = receiptItems, shop = merchant, cur = currency, when = date
+            store.change { $0.logPrices(items, merchant: shop, currency: cur, date: when) }
+        }
         t.excluded = excluded ? true : nil
         if !isEditing { t.source = config.source }
         // «Твоя доля»: в статистику идёт только своя часть, остальное — отдельной операцией вне статистики.

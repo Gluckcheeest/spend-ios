@@ -200,7 +200,18 @@ struct Debt: Codable, Identifiable, Hashable {
     var closed: Bool = false
     /// Провести через счёт: выдача/получение и возвраты меняют баланс.
     var accountID: UUID? = nil
+    /// Доля в общей подписке: какая подписка и за какое списание.
+    var subscriptionID: UUID? = nil
+    var period: Date? = nil
     var left: Double { max(0, amount - repaid) }
+}
+
+/// С кем делится подписка и чья какая доля.
+struct SplitShare: Codable, Hashable, Identifiable {
+    var id = UUID()
+    var name: String
+    /// Своя сумма; nil — поровну.
+    var amount: Double? = nil
 }
 
 /// Общее пространство семьи в iCloud (CloudKit-шаринг).
@@ -333,6 +344,10 @@ struct RecurringPayment: Codable, Identifiable, Hashable {
     /// Свой график: раз в N дней / недель / месяцев / лет. Если задан, важнее interval.
     var everyN: Int? = nil
     var everyUnit: String? = nil
+    /// Делю подписку с другими: каждое списание даёт им долг передо мной.
+    var splitWith: [SplitShare]? = nil
+    /// С какого списания считать доли (раньше — не трогаем историю).
+    var splitSince: Date? = nil
     var isInstallment: Bool { (installments ?? 0) > 0 }
     var paymentsLeft: Int? { installments.map { max(0, $0 - (paidCount ?? 0)) } }
 }
@@ -939,6 +954,8 @@ struct AppData: Codable {
     var moreBusinesses: [BusinessInfo] = []
     var tagPlans: [String: TagPlan] = [:]
     var loyaltyCards: [LoyaltyCard] = []
+    /// Цены товаров из чеков: как менялись и где дешевле.
+    var prices: [PricePoint] = []
 
     init() {}
 
@@ -970,6 +987,7 @@ struct AppData: Codable {
         moreBusinesses = (try? c.decodeIfPresent([BusinessInfo].self, forKey: .moreBusinesses)) ?? []
         tagPlans = (try? c.decodeIfPresent([String: TagPlan].self, forKey: .tagPlans)) ?? [:]
         loyaltyCards = (try? c.decodeIfPresent([LoyaltyCard].self, forKey: .loyaltyCards)) ?? []
+        prices = (try? c.decodeIfPresent([PricePoint].self, forKey: .prices)) ?? []
     }
 }
 
@@ -1181,4 +1199,24 @@ struct LoyaltyCard: Codable, Identifiable, Hashable {
     var lastShown: Date? = nil
     /// Обычная скидка в процентах: для покупок, где точная скидка не отмечена.
     var percent: Double? = nil
+}
+
+
+// MARK: - Цены товаров
+
+struct PricePoint: Codable, Identifiable, Hashable {
+    var id = UUID()
+    var name: String
+    /// Ключ товара: без регистра, знаков и лишних пробелов — «Lapte 1,5L» и «LAPTE 1.5 L» совпадут.
+    var key: String
+    var price: Double
+    var currency: String
+    var merchant: String
+    var date: Date
+
+    static func key(_ name: String) -> String {
+        let s = name.lowercased().folding(options: .diacriticInsensitive, locale: nil)
+        let kept = s.map { $0.isLetter || $0.isNumber ? $0 : " " }
+        return String(kept).split(separator: " ").joined(separator: " ")
+    }
 }

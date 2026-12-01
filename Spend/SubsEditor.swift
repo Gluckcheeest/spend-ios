@@ -243,6 +243,7 @@ struct RecurringEditor: View {
                     Text(notifyTitle(-1)).tag(Int?.some(-1))
                 } label: { Label(String(localized: "Напоминание"), systemImage: "bell") }
             }
+            SubSplitSection(item: $item)
             Section {
                 Toggle(String(localized: "Записывать автоматически"), isOn: $item.autoRecord)
             } footer: {
@@ -356,6 +357,7 @@ struct RecurringEditor: View {
                 d.log(.added, type: String(localized: "Платёж"), title: r.name, amount: r.amount, currency: r.currency, symbol: "arrow.triangle.2.circlepath", color: r.colorHex)
             }
             _ = d.postDueRecurring()
+            d.syncSplit(r.id)
         }
         Haptic.success()
         store.show(isNew ? String(localized: "Подписка добавлена") : String(localized: "Сохранено"))

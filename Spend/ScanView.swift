@@ -238,6 +238,7 @@ struct ScanView: View {
 
     private func saveItems(_ items: [ReceiptParser.LineItem], _ r: ReceiptParser.Result, currency: String) {
         let d = store.data
+        store.change { $0.logPrices(r.items.map { ($0.name, $0.amount) }, merchant: r.merchant ?? "", currency: currency, date: r.date ?? Date()) }
         for (n, it) in items.enumerated() {
             var t = Txn(kind: .expense, amount: it.amount, currency: currency, accountID: d.defaultAccount?.id)
             t.note = it.name
@@ -270,6 +271,9 @@ struct ScanView: View {
     }
 
     private func finish(_ r: ReceiptParser.Result?) {
+        if let r, !r.items.isEmpty {
+            store.change { $0.logPrices(r.items.map { ($0.name, $0.amount) }, merchant: r.merchant ?? "", currency: r.currency ?? store.data.base, date: r.date ?? Date()) }
+        }
         let d = store.data
         var c = EntryConfig(source: .scan)
         if let r {

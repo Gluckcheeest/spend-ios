@@ -152,6 +152,16 @@ enum DemoData {
             }
         }
         sub("youtube", 11.99, day: 7, plan: "Family")
+        // Семейный тариф на троих: доли друзей сами становятся долгами.
+        if let i = d.recurring.firstIndex(where: { $0.serviceID == "youtube" }) {
+            d.recurring[i].amount = 17.99
+            d.recurring[i].splitWith = [SplitShare(name: "Anna"), SplitShare(name: "Max")]
+            d.recurring[i].splitSince = cal.date(byAdding: .month, value: -2, to: now)
+            d.addSplitDebts(for: d.recurring[i], charge: d.lastCharge(d.recurring[i]))
+            if let j = d.debts.firstIndex(where: { $0.person == "Anna" && $0.subscriptionID == d.recurring[i].id }) {
+                d.debts[j].repaid = d.debts[j].amount; d.debts[j].closed = true
+            }
+        }
         sub("chatgpt", 20, day: 17, list: String(localized: "Работа"))
         sub("icloud", 2.99, day: 28, plan: "200 GB")
         sub("claude", 18, day: 11, plan: "Pro", list: String(localized: "Работа"))
@@ -284,6 +294,22 @@ enum DemoData {
             if w < 6 {
                 d.txns.append(Txn(kind: .expense, amount: 21 + Double(w * 3), currency: "EUR", accountID: card, categoryID: "food.super", merchant: "Mega Image",
                                   date: cal.date(byAdding: .day, value: -(w * 9 + 2), to: now) ?? now))
+            }
+        }
+        // Цены из чеков за 4 месяца: что дорожает, где дешевле.
+        let basket: [(String, Double, Double)] = [
+            ("Lapte 1.5L", 6.49, 0.11), ("Paine integrala", 4.20, 0.06), ("Oua 10 buc", 11.90, 0.18),
+            ("Cafea boabe 1kg", 64.99, 0.09), ("Banane 1kg", 6.99, -0.08), ("Unt 200g", 9.49, 0.14),
+            ("Iaurt grecesc", 5.29, 0.02), ("Rosii 1kg", 12.99, -0.12), ("Apa minerala 2L", 3.19, 0.05),
+        ]
+        let shops: [(String, Double)] = [("Lidl", 1.0), ("Kaufland", 1.04), ("Mega Image", 1.12)]
+        for (name, base, trend) in basket {
+            for w in stride(from: 16, through: 0, by: -2) {
+                let shop = shops[(w / 2 + name.count) % shops.count]
+                let t = 1 + trend * Double(16 - w) / 16
+                let p = (base * 0.2 * shop.1 * t * 100).rounded() / 100
+                d.prices.append(PricePoint(name: name, key: PricePoint.key(name), price: p, currency: "EUR", merchant: shop.0,
+                                           date: cal.date(byAdding: .day, value: -(w * 7 + 1), to: now) ?? now))
             }
         }
         return d

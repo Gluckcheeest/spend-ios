@@ -186,6 +186,7 @@ extension AppData {
                 } else {
                     recurring[i].unconfirmed = r.nextDate
                 }
+                addSplitDebts(for: r, charge: r.nextDate)
                 recurring[i].nextDate = r.nextAfter(r.nextDate)
                 // Разовый платёж и подписка с датой конца заканчиваются сами.
                 if r.oneTime == true { recurring[i].isActive = false; break }
@@ -198,6 +199,75 @@ extension AppData {
             }
         }
         return count
+    }
+
+    // MARK: Цены из чеков
+
+    /// Запомнить позиции чека. Одна и та же позиция в тот же день в том же магазине не дублируется.
+    mutating func logPrices(_ items: [(name: String, price: Double)], merchant: String, currency: String, date: Date) {
+        let day = Cal.current.startOfDay(for: date)
+        let shop = merchant.trimmingCharacters(in: .whitespaces)
+        for it in items where it.price > 0 && it.name.count >= 2 {
+            let key = PricePoint.key(it.name)
+            guard !key.isEmpty, !key.allSatisfy(\.isNumber) else { continue }
+            if prices.contains(where: { $0.key == key && $0.merchant == shop && Cal.current.isDate($0.date, inSameDayAs: day) }) { continue }
+            prices.append(PricePoint(name: it.name.trimmingCharacters(in: .whitespaces), key: key, price: it.price, currency: currency, merchant: shop, date: date))
+        }
+        // Храним разумный объём: последние 5000 цен.
+        if prices.count > 5000 { prices.removeFirst(prices.count - 5000) }
+    }
+
+    // MARK: Общая подписка
+
+    /// Доля каждого: своя сумма или поровну на всех вместе со мной.
+    func splitShare(_ r: RecurringPayment, _ p: SplitShare) -> Double {
+        if let a = p.amount, a > 0 { return a }
+        let people = r.splitWith ?? []
+        let fixed = people.compactMap { $0.amount }.filter { $0 > 0 }.reduce(0, +)
+        let equal = people.filter { ($0.amount ?? 0) <= 0 }.count
+        return max(0, (r.amount - fixed) / Double(equal + 1))
+    }
+
+    /// Моя доля после вычета остальных.
+    func myShare(_ r: RecurringPayment) -> Double {
+        guard let people = r.splitWith, !people.isEmpty else { return r.amount }
+        return max(0, r.amount - people.reduce(0) { $0 + splitShare(r, $1) })
+    }
+
+    /// Долги участников за одно списание; повторно не создаются.
+    mutating func addSplitDebts(for r: RecurringPayment, charge: Date) {
+        guard let people = r.splitWith, !people.isEmpty, charge >= (r.splitSince ?? .distantFuture) else { return }
+        let day = Cal.current.startOfDay(for: charge)
+        for p in people {
+            let exists = debts.contains { $0.subscriptionID == r.id && $0.period == day && $0.person == p.name }
+            guard !exists else { continue }
+            let share = (splitShare(r, p) * 100).rounded() / 100
+            guard share > 0 else { continue }
+            var debt = Debt(person: p.name, iOwe: false, amount: share, currency: r.currency, note: r.name, date: charge,
+                            due: Cal.current.date(byAdding: .day, value: 7, to: charge))
+            debt.subscriptionID = r.id
+            debt.period = day
+            debts.append(debt)
+        }
+    }
+
+    /// Последнее списание подписки (начало текущего периода).
+    func lastCharge(_ r: RecurringPayment) -> Date { r.previousBefore(r.nextDate) }
+
+    /// Кто уже оплатил свою долю за последнее списание.
+    func splitStatus(_ r: RecurringPayment) -> (paid: Int, total: Int, debts: [Debt]) {
+        let day = Cal.current.startOfDay(for: lastCharge(r))
+        let list = debts.filter { $0.subscriptionID == r.id && $0.period == day }
+        return (list.filter { $0.closed || $0.left <= 0.005 }.count, list.count, list)
+    }
+
+    /// Включили делёж: доли за текущий период появляются сразу.
+    mutating func syncSplit(_ id: UUID) {
+        guard let i = recurring.firstIndex(where: { $0.id == id }) else { return }
+        if recurring[i].splitWith?.isEmpty ?? true { recurring[i].splitSince = nil; return }
+        let last = lastCharge(recurring[i])
+        if recurring[i].splitSince == nil { recurring[i].splitSince = Cal.current.startOfDay(for: last) }
+        if last <= Date() { addSplitDebts(for: recurring[i], charge: last) }
     }
 }
 
