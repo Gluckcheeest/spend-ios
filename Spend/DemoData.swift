@@ -155,7 +155,7 @@ enum DemoData {
         // Семейный тариф на троих: доли друзей сами становятся долгами.
         if let i = d.recurring.firstIndex(where: { $0.serviceID == "youtube" }) {
             d.recurring[i].amount = 17.99
-            d.recurring[i].splitWith = [SplitShare(name: "Anna"), SplitShare(name: "Max")]
+            d.recurring[i].splitWith = [SubShare(name: "Anna"), SubShare(name: "Max")]
             d.recurring[i].splitSince = cal.date(byAdding: .month, value: -2, to: now)
             d.addSplitDebts(for: d.recurring[i], charge: d.lastCharge(d.recurring[i]))
             if let j = d.debts.firstIndex(where: { $0.person == "Anna" && $0.subscriptionID == d.recurring[i].id }) {

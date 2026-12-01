@@ -220,7 +220,7 @@ extension AppData {
     // MARK: Общая подписка
 
     /// Доля каждого: своя сумма или поровну на всех вместе со мной.
-    func splitShare(_ r: RecurringPayment, _ p: SplitShare) -> Double {
+    func splitShare(_ r: RecurringPayment, _ p: SubShare) -> Double {
         if let a = p.amount, a > 0 { return a }
         let people = r.splitWith ?? []
         let fixed = people.compactMap { $0.amount }.filter { $0 > 0 }.reduce(0, +)

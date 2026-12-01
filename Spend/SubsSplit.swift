@@ -9,7 +9,7 @@ struct SubSplitSection: View {
     @State private var adding = false
     @State private var draft = ""
 
-    private var people: [SplitShare] { item.splitWith ?? [] }
+    private var people: [SubShare] { item.splitWith ?? [] }
 
     /// Имена из долгов и других общих подписок — чтобы не набирать заново.
     private var suggestions: [String] {
@@ -28,7 +28,7 @@ struct SubSplitSection: View {
                     Avatar(name: p.name, size: 32)
                     Text(p.name).lineLimit(1)
                     Spacer()
-                    TextField(Money.format(d.splitShare(item, SplitShare(name: p.name)), item.currency),
+                    TextField(Money.format(d.splitShare(item, SubShare(name: p.name)), item.currency),
                               value: Binding(get: { people.first { $0.id == p.id }?.amount },
                                              set: { v in update(p.id) { $0.amount = (v ?? 0) > 0 ? v : nil } }),
                               format: .number)
@@ -70,7 +70,7 @@ struct SubSplitSection: View {
     private func add(_ name: String) {
         let n = name.trimmingCharacters(in: .whitespaces)
         guard !n.isEmpty, !people.contains(where: { $0.name == n }) else { return }
-        withAnimation(.snappy) { item.splitWith = people + [SplitShare(name: n)] }
+        withAnimation(.snappy) { item.splitWith = people + [SubShare(name: n)] }
     }
 
     private func remove(_ id: UUID) {
@@ -78,7 +78,7 @@ struct SubSplitSection: View {
         withAnimation(.snappy) { item.splitWith = left.isEmpty ? nil : left }
     }
 
-    private func update(_ id: UUID, _ f: (inout SplitShare) -> Void) {
+    private func update(_ id: UUID, _ f: (inout SubShare) -> Void) {
         var list = people
         if let i = list.firstIndex(where: { $0.id == id }) { f(&list[i]); item.splitWith = list }
     }

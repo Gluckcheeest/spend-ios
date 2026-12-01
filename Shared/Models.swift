@@ -207,7 +207,7 @@ struct Debt: Codable, Identifiable, Hashable {
 }
 
 /// С кем делится подписка и чья какая доля.
-struct SplitShare: Codable, Hashable, Identifiable {
+struct SubShare: Codable, Hashable, Identifiable {
     var id = UUID()
     var name: String
     /// Своя сумма; nil — поровну.
@@ -345,7 +345,7 @@ struct RecurringPayment: Codable, Identifiable, Hashable {
     var everyN: Int? = nil
     var everyUnit: String? = nil
     /// Делю подписку с другими: каждое списание даёт им долг передо мной.
-    var splitWith: [SplitShare]? = nil
+    var splitWith: [SubShare]? = nil
     /// С какого списания считать доли (раньше — не трогаем историю).
     var splitSince: Date? = nil
     var isInstallment: Bool { (installments ?? 0) > 0 }
