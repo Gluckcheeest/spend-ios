@@ -139,7 +139,7 @@ struct ShoppingView: View {
                         }
                         HStack(spacing: 4) {
                             Circle().fill(Palette.blue).frame(width: 7, height: 7)
-                            Text(String(localized: "Идёт поход · с \(s.started.formatted(date: .omitted, time: .shortened))"))
+                            Text(String(localized: "Идёт поход · с \(s.started.formatted(date: .omitted, time: .shortened))")).lineLimit(1).minimumScaleFactor(0.8)
                             if !s.merchant.isEmpty { Text("· \(s.merchant)").lineLimit(1) }
                         }
                         .font(.caption).foregroundStyle(.white.opacity(0.6))
