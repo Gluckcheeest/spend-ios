@@ -66,7 +66,7 @@ struct LoanCalculatorView: View {
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .card()
+                .card(tint: Palette.sky)
 
                 VStack(alignment: .leading, spacing: DS.s12) {
                     Text(String(localized: "Покупка")).font(.headline)

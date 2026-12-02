@@ -355,11 +355,7 @@ private struct ActiveTripCard: View {
         VStack(alignment: .leading, spacing: DS.s16) {
             VStack(alignment: .leading, spacing: DS.s10) {
                 HStack {
-                    Label(paused ? String(localized: "НА ПАУЗЕ") : String(localized: "ИДЁТ"), systemImage: "circle.fill")
-                        .font(.caption.weight(.bold)).labelStyle(StatusLabel())
-                        .foregroundStyle(paused ? Palette.amber : Palette.income)
-                        .padding(.horizontal, DS.s10).padding(.vertical, DS.s6)
-                        .background(Capsule().fill((paused ? Palette.amber : Palette.income).opacity(0.16)))
+                    StatusPill(text: paused ? String(localized: "НА ПАУЗЕ") : String(localized: "ИДЁТ"), tint: paused ? Palette.amber : Palette.income, live: !paused)
                     Spacer()
                     Button(action: more) { Image(systemName: "list.bullet").frame(width: 40, height: 40).background(Circle().fill(Palette.ink.opacity(0.08))) }
                         .foregroundStyle(Palette.ink)
@@ -477,11 +473,6 @@ private struct ActiveTripCard: View {
     }
 }
 
-private struct StatusLabel: LabelStyle {
-    func makeBody(configuration: Configuration) -> some View {
-        HStack(spacing: 6) { configuration.icon.font(.system(size: 7)); configuration.title }
-    }
-}
 
 // MARK: - Живая активность поездки
 

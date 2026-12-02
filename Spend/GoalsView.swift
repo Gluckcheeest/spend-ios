@@ -101,9 +101,7 @@ struct GoalsView: View {
             }
         }
         .frame(maxWidth: .infinity, minHeight: 170, alignment: .topLeading)
-        .padding(DS.s16)
-        .background(RoundedRectangle(cornerRadius: DS.rCard, style: .continuous).fill(tint.opacity(0.1)))
-        .overlay(RoundedRectangle(cornerRadius: DS.rCard, style: .continuous).strokeBorder(tint.opacity(0.18)))
+        .card(padding: DS.s16, radius: DS.rCard, tint: tint)
     }
 }
 
@@ -156,7 +154,7 @@ struct GoalDetailView: View {
         return ScrollView {
             VStack(spacing: DS.s20) {
                 ZStack {
-                    ProgressRing(progress: g.progress, lineWidth: 22, tint: tint)
+                    TickRing(progress: g.progress, ticks: 72, tint: tint, length: 20)
                     VStack(spacing: DS.s4) {
                         Image(systemName: g.symbol).font(.system(.title, weight: .bold)).foregroundStyle(tint)
                         Text("\(Int((g.progress * 100).rounded()))%").font(.system(size: DS.fixed(40), weight: .bold, design: .rounded))

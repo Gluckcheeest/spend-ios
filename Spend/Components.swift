@@ -6,21 +6,24 @@ import SwiftUI
 struct CardStyle: ViewModifier {
     var padding: CGFloat = 18
     var radius: CGFloat = 28
+    /// Цвет смысла карточки: снизу проступает его свет, как от лампы под стеклом.
+    var tint: Color? = nil
     @Environment(\.colorScheme) private var scheme
     func body(content: Content) -> some View {
         let shape = RoundedRectangle(cornerRadius: radius, style: .continuous)
         // Кромка светлее сверху: карточка читается как приподнятая плоскость, без тени и стекла.
-        let rim = LinearGradient(colors: [Palette.ink.opacity(scheme == .dark ? 0.12 : 0.06), Palette.ink.opacity(0.03)], startPoint: .top, endPoint: .bottom)
+        let rim = LinearGradient(colors: [Palette.ink.opacity(scheme == .dark ? 0.12 : 0.06), tint?.opacity(0.28) ?? Palette.ink.opacity(0.03)], startPoint: .top, endPoint: .bottom)
+        let glow = LinearGradient(colors: [.clear, (tint ?? .clear).opacity(scheme == .dark ? 0.2 : 0.13)], startPoint: UnitPoint(x: 0.5, y: 0.35), endPoint: .bottom)
         content
             .padding(padding)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(shape.fill(Palette.card).overlay(shape.strokeBorder(rim, lineWidth: 1))
+            .background(shape.fill(Palette.card).overlay(shape.fill(glow)).overlay(shape.strokeBorder(rim, lineWidth: 1))
                 .shadow(color: .black.opacity(scheme == .dark ? 0 : 0.05), radius: 14, y: 6))
     }
 }
 
 extension View {
-    func card(padding: CGFloat = 18, radius: CGFloat = 28) -> some View { modifier(CardStyle(padding: padding, radius: radius)) }
+    func card(padding: CGFloat = 18, radius: CGFloat = 28, tint: Color? = nil) -> some View { modifier(CardStyle(padding: padding, radius: radius, tint: tint)) }
 
     /// Скрывает суммы размытием (долгое нажатие на главной).
     func moneyPrivacy(_ hidden: Bool) -> some View {

@@ -204,7 +204,7 @@ struct LoyaltyView: View {
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .card()
+        .card(tint: Palette.amber)
     }
 
     private func chip(_ title: String, _ value: String) -> some View {

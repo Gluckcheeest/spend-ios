@@ -29,7 +29,7 @@ struct TrackersView: View {
                         BigAmount(value: total, currency: d.base, size: 38, color: Palette.lime).moneyPrivacy(store.hide)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .card()
+                    .card(tint: Palette.lime)
                     ForEach(d.trackers) { t in
                         NavigationLink(value: TrackerRoute(id: t.id)) { card(t) }.buttonStyle(PressStyle())
                     }

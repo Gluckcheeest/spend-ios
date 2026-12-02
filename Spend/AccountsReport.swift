@@ -74,7 +74,7 @@ struct AccountsSpendCard: View {
                     }
                 }
             }
-            .card()
+            .card(tint: Palette.blue)
         }
     }
 

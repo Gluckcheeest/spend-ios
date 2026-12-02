@@ -467,7 +467,7 @@ struct WishlistView: View {
                         Spacer()
                         Text(Money.short(total, d.base)).font(.system(.headline, design: .rounded)).moneyPrivacy(store.hide)
                     }
-                    .card()
+                    .card(tint: Color(hex: 0xF472B6))
                     LazyVGrid(columns: [GridItem(.flexible(), spacing: DS.s12), GridItem(.flexible(), spacing: DS.s12)], spacing: DS.s12) {
                         ForEach(open) { w in Button { editing = w } label: { WishCard(wish: w) }.buttonStyle(.plain) }
                     }

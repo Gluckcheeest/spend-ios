@@ -388,7 +388,7 @@ struct AnalyticsView: View {
                 .reveal()
             }
         }
-        .card()
+        .card(tint: Palette.orange)
     }
 
     // MARK: Кольцо по категориям

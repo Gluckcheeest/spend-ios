@@ -589,7 +589,7 @@ struct DebtsView: View {
             Text(Money.format(v, store.data.base)).font(.system(.title3, design: .rounded).weight(.bold)).lineLimit(1).minimumScaleFactor(0.6).moneyPrivacy(store.hide)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .card(padding: 14, radius: 22)
+        .card(padding: 14, radius: 22, tint: c)
     }
 
     private func row(_ debt: Debt, _ d: AppData) -> some View {
@@ -1077,7 +1077,7 @@ struct FamilyView: View {
                         Text(String(localized: "Создайте семью и пригласите близких по ссылке. Траты, отмеченные «В семью», видны всем участникам — через ваш iCloud, без серверов Spend. Остальное остаётся личным."))
                             .font(.subheadline).foregroundStyle(Palette.muted)
                     }
-                    .card()
+                    .card(tint: Palette.violet)
                     VStack(spacing: DS.s12) {
                         TextField(String(localized: "Название, например «Дом»"), text: $name)
                         Divider()

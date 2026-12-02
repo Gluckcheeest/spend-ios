@@ -197,7 +197,7 @@ struct RecurringView: View {
                 .lineLimit(1).minimumScaleFactor(0.6).moneyPrivacy(store.hide)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .card(padding: 14, radius: 22)
+        .card(padding: 14, radius: 22, tint: tint)
     }
 
     @ViewBuilder

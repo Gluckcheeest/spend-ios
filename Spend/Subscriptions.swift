@@ -238,7 +238,7 @@ struct SubsMonthCard: View {
             grid(range: range, days: days)
         }
         .frame(maxWidth: .infinity)
-        .card()
+        .card(tint: Color(hex: 0x818CF8))
     }
 
     @ViewBuilder

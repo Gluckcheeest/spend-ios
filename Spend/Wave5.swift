@@ -481,7 +481,7 @@ struct AssetsView: View {
                     })
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .card()
+                .card(tint: Palette.income)
                 if d.assets.isEmpty {
                     EmptyState(symbol: "chart.line.uptrend.xyaxis", title: String(localized: "Вклады и инвестиции"),
                                subtitle: String(localized: "Добавьте вклад со ставкой, акции, крипту или недвижимость — увидите весь капитал и доход за год."),

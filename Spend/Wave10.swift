@@ -350,7 +350,7 @@ struct ForecastView: View {
             .frame(height: 180)
             .reveal(.leading)
             .moneyPrivacy(store.hide)
-            .card()
+            .card(tint: Color(hex: 0x818CF8))
             categories(d, interval: d.thisMonth, prev: { d.previousInterval($0) })
         }
     }

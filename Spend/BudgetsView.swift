@@ -61,6 +61,10 @@ struct BudgetsView: View {
                 // Ожидаемая доля бюджета к сегодняшнему дню.
                 let span = d.budgetSpan
                 let expected = min(1, max(0, Date().timeIntervalSince(span.start) / span.duration))
+                CardHeader(symbol: "chart.pie.fill", title: String(localized: "Бюджет на месяц"), tint: tint) {
+                    StatusPill(text: progress > 1 ? String(localized: "Перерасход") : progress > expected + 0.05 ? String(localized: "Быстрее плана") : String(localized: "В графике"),
+                               tint: progress > 1 ? Palette.coral : progress > expected + 0.05 ? Palette.amber : Palette.income)
+                }
                 ZStack {
                     ProgressRing(progress: min(progress, 1), lineWidth: 20, tint: tint, tint2: progress > 0.85 ? nil : Palette.accent3)
                     // Метка «где должны быть сегодня».
@@ -97,7 +101,7 @@ struct BudgetsView: View {
             }
         }
         .frame(maxWidth: .infinity)
-        .card()
+        .card(tint: (d.budget.map { spent / $0 > 1 } ?? false) ? Palette.coral : Palette.accent)
     }
 
     private func periodSettings(_ d: AppData) -> some View {
