@@ -664,11 +664,7 @@ struct DebtEditor: View {
             SpendForm {
                 EditorHeader(symbol: iOwe ? "arrow.up.right" : "arrow.down.left", color: iOwe ? Palette.coral : Palette.income, title: person, amount: amount, currency: currency)
                 Section {
-                    Picker("", selection: $iOwe) {
-                        Text(String(localized: "Мне должны")).tag(false)
-                        Text(String(localized: "Я должен")).tag(true)
-                    }
-                    .pickerStyle(.segmented)
+                    Segments(selection: $iOwe, items: [(false, String(localized: "Мне должны")), (true, String(localized: "Я должен"))])
                     if debt == nil {
                         TextField(String(localized: "Одной фразой: «Андрей должен мне 50»"), text: $phrase)
                             .onChange(of: phrase) { _, text in
@@ -889,8 +885,7 @@ struct YearRecapView: View {
         let years = Array(Set(d.txns.map { Cal.current.component(.year, from: $0.date) } + [year])).sorted()
         VStack(spacing: DS.s14) {
             if years.count > 1 {
-                Picker("", selection: $year) { ForEach(years, id: \.self) { Text(String($0)).tag($0) } }
-                    .pickerStyle(.segmented).padding(.horizontal, DS.s16)
+                Segments(selection: $year, items: years.map { ($0, String($0)) }).padding(.horizontal, DS.s16)
             }
             TabView(selection: $page) {
                 ForEach(Array(cards(r, d).enumerated()), id: \.offset) { i, c in

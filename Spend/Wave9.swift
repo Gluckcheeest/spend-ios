@@ -168,14 +168,7 @@ struct AccountDetailView: View {
                     if let note = a.note, !note.isEmpty {
                         Text(note).font(.subheadline).foregroundStyle(Palette.muted).padding(.horizontal, DS.s4)
                     }
-                    Picker("", selection: $period) {
-                        Text(String(localized: "Недавние")).tag(0)
-                        Text(String(localized: "Месяц")).tag(1)
-                        Text(String(localized: "3 мес")).tag(2)
-                        Text(String(localized: "Год")).tag(3)
-                        Text(String(localized: "Всё")).tag(4)
-                    }
-                    .pickerStyle(.segmented)
+                    Segments(selection: $period, items: [(0, String(localized: "Недавние")), (1, String(localized: "Месяц")), (2, String(localized: "3 мес")), (3, String(localized: "Год")), (4, String(localized: "Всё"))])
                     let inSum = list.filter { $0.kind == .income || $0.toAccountID == a.id }.reduce(0) { $0 + d.baseAmount($1) }
                     let outSum = list.filter { $0.kind == .expense || ($0.kind == .transfer && $0.accountID == a.id) }.reduce(0) { $0 + d.baseAmount($1) }
                     HStack {

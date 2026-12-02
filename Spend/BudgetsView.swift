@@ -107,10 +107,7 @@ struct BudgetsView: View {
     private func periodSettings(_ d: AppData) -> some View {
         let s = d.settings
         return VStack(spacing: 0) {
-            Picker(String(localized: "Период"), selection: Binding(get: { s.budgetPeriod }, set: { v in store.updateSettings { $0.budgetPeriod = v } })) {
-                ForEach(BudgetPeriod.allCases) { Text($0.title).tag($0) }
-            }
-            .pickerStyle(.segmented)
+            Segments(selection: Binding(get: { s.budgetPeriod }, set: { v in store.updateSettings { $0.budgetPeriod = v } }), items: BudgetPeriod.allCases.map { ($0, $0.title) })
             .padding(.bottom, DS.s12)
             if s.budgetPeriod == .payday {
                 Text(String(localized: "Период начинается в день зарплаты и длится до следующей. Зарплатой считаются доходы в категории «Зарплата»; пока их нет — считаем по месяцу."))
@@ -179,16 +176,7 @@ struct BudgetsView: View {
         let title = d.settings.budgetPeriod == .month && d.settings.budgetStartDay == 1
             ? DayFormat.monthName(span.start).capitalizedFirst
             : "\(span.start.formatted(f)) – \(span.end.addingTimeInterval(-1).formatted(f))"
-        return HStack {
-            Button { withAnimation { offset -= 1 } } label: { Image(systemName: "chevron.left").font(.headline) }
-                .accessibilityLabel(String(localized: "Назад"))
-            Spacer()
-            Text(title).font(.headline)
-            Spacer()
-            Button { withAnimation { offset += 1 } } label: { Image(systemName: "chevron.right").font(.headline) }
-                .disabled(offset >= 0)
-                .accessibilityLabel(String(localized: "Вперёд"))
-        }
+        return PeriodPill(title: title, canForward: offset < 0, back: { withAnimation { offset -= 1 } }, forward: { withAnimation { offset += 1 } })
         .foregroundStyle(Palette.ink)
         .padding(.horizontal, DS.s6)
     }

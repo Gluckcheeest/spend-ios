@@ -18,12 +18,7 @@ struct HomeView: View {
             VStack(spacing: DS.s16) {
                 header
                 if d.family.enabled {
-                    Picker("", selection: Binding(get: { d.settings.familyHomeMode }, set: { v in store.updateSettings { $0.familyHomeMode = v } })) {
-                        Text(String(localized: "Вместе")).tag(0)
-                        Text(String(localized: "Оплатил я")).tag(1)
-                        Text(String(localized: "Моя доля")).tag(2)
-                    }
-                    .pickerStyle(.segmented)
+                    Segments(selection: Binding(get: { d.settings.familyHomeMode }, set: { v in store.updateSettings { $0.familyHomeMode = v } }), items: [(0, String(localized: "Вместе")), (1, String(localized: "Оплатил я")), (2, String(localized: "Моя доля"))])
                 }
                 Group {
                     // Кольцо — компактно рядом с цифрой; остальные стили главной цифры — как были.

@@ -179,22 +179,11 @@ struct AnalyticsView: View {
                         .accessibilityLabel(String(localized: "Сохранить период"))
                 }
             }
-            HStack {
-                GlassButton(symbol: "chevron.left", size: 38) { anchor = period.shift(anchor, by: -1); selectedCategory = nil }
-                    .opacity(period.shiftable ? 1 : 0).disabled(!period.shiftable)
-                Spacer()
-                Button {
-                    if period == .custom { pickingRange = true }
-                } label: {
-                    Text(period == .custom ? "\(DayFormat.dayMonth(interval.start)) – \(DayFormat.dayMonth(interval.end.addingTimeInterval(-1)))" : period.label(anchor))
-                        .font(.system(.headline, design: .rounded)).foregroundStyle(Palette.ink)
-                }
-                .buttonStyle(.plain)
-                Spacer()
-                GlassButton(symbol: "chevron.right", size: 38) { anchor = period.shift(anchor, by: 1); selectedCategory = nil }
-                    .opacity(isCurrent ? (period.shiftable ? 0.3 : 0) : 1)
-                    .disabled(isCurrent)
-            }
+            PeriodPill(title: period == .custom ? "\(DayFormat.dayMonth(interval.start)) – \(DayFormat.dayMonth(interval.end.addingTimeInterval(-1)))" : period.label(anchor),
+                       canBack: period.shiftable, canForward: period.shiftable && !isCurrent,
+                       onTitle: period == .custom ? { pickingRange = true } : nil,
+                       back: { withAnimation(.snappy) { anchor = period.shift(anchor, by: -1); selectedCategory = nil } },
+                       forward: { withAnimation(.snappy) { anchor = period.shift(anchor, by: 1); selectedCategory = nil } })
         }
         .sheet(isPresented: $pickingRange) {
             NavigationStack {
@@ -503,24 +492,45 @@ struct AnalyticsView: View {
         let samePrev = prev.first { $0.day == now.last?.day }?.value ?? 0
         let diff = samePrev > 0 ? (lastNow - samePrev) / samePrev : nil
         return VStack(alignment: .leading, spacing: DS.s10) {
-            HStack(alignment: .firstTextBaseline) {
-                Text(String(localized: "Этот месяц против прошлого")).font(.headline)
-                Spacer()
+            CardHeader(symbol: "chart.line.uptrend.xyaxis", title: String(localized: "Этот месяц против прошлого"), tint: Palette.violet) {
                 if let diff {
-                    Text("\(diff > 0 ? "↑" : "↓") \(Int(abs(diff * 100).rounded()))%")
-                        .font(.subheadline.weight(.bold)).foregroundStyle(diff > 0 ? Palette.coral : Palette.income)
+                    StatusPill(text: "\(diff > 0 ? "↑" : "↓") " + abs(diff).formatted(.percent.precision(.fractionLength(0))), tint: diff > 0 ? Palette.coral : Palette.income)
                 }
             }
+            BigAmount(value: lastNow, currency: d.base, size: 40).moneyPrivacy(store.hide)
+            HStack(spacing: DS.s14) {
+                HStack(spacing: DS.s6) { Capsule().fill(Palette.violet).frame(width: 14, height: 3); Text(String(localized: "Этот месяц")) }
+                HStack(spacing: DS.s6) {
+                    HStack(spacing: 2) { ForEach(0..<3, id: \.self) { _ in Capsule().fill(Palette.ink.opacity(0.4)).frame(width: 4, height: 2) } }
+                    Text(store.hide ? String(localized: "Прошлый месяц") : String(localized: "Прошлый месяц") + " " + Money.short(samePrev, d.base))
+                }
+            }
+            .font(.caption).foregroundStyle(Palette.muted)
             Text(diff.map { $0 > 0 ? String(localized: "Тратите быстрее, чем месяц назад к этому же дню.") : String(localized: "Тратите медленнее, чем месяц назад к этому же дню.") } ?? String(localized: "Сравнение появится, когда будут траты за прошлый месяц."))
                 .font(.caption).foregroundStyle(Palette.muted)
-            Chart(pts) { p in
-                LineMark(x: .value(String(localized: "День"), p.day), y: .value(String(localized: "Сумма"), p.value))
-                    .foregroundStyle(by: .value("s", p.series == "now" ? String(localized: "Этот месяц") : String(localized: "Прошлый месяц")))
-                    .lineStyle(StrokeStyle(lineWidth: p.series == "now" ? 3 : 2, dash: p.series == "now" ? [] : [4, 4]))
-                    .interpolationMethod(.monotone)
+            Chart {
+                ForEach(now) { p in
+                    AreaMark(x: .value(String(localized: "День"), p.day), y: .value(String(localized: "Сумма"), p.value))
+                        .foregroundStyle(LinearGradient(colors: [Palette.violet.opacity(0.32), Palette.violet.opacity(0.02)], startPoint: .top, endPoint: .bottom))
+                        .interpolationMethod(.monotone)
+                }
+                ForEach(prev) { p in
+                    LineMark(x: .value(String(localized: "День"), p.day), y: .value(String(localized: "Сумма"), p.value), series: .value("s", "prev"))
+                        .foregroundStyle(Palette.ink.opacity(0.4))
+                        .lineStyle(StrokeStyle(lineWidth: 1.5, dash: [4, 4]))
+                        .interpolationMethod(.monotone)
+                }
+                ForEach(now) { p in
+                    LineMark(x: .value(String(localized: "День"), p.day), y: .value(String(localized: "Сумма"), p.value), series: .value("s", "now"))
+                        .foregroundStyle(Palette.violet)
+                        .lineStyle(StrokeStyle(lineWidth: 2.5, lineCap: .round))
+                        .interpolationMethod(.monotone)
+                }
+                if let last = now.last {
+                    PointMark(x: .value(String(localized: "День"), last.day), y: .value(String(localized: "Сумма"), last.value))
+                        .foregroundStyle(Palette.violet).symbolSize(70)
+                }
             }
-            .chartForegroundStyleScale([String(localized: "Этот месяц"): Palette.coral, String(localized: "Прошлый месяц"): Palette.ink.opacity(0.35)])
-            .chartLegend(position: .bottom, alignment: .leading)
             .chartYAxis {
                 AxisMarks(position: .leading) { v in
                     AxisGridLine().foregroundStyle(Palette.ink.opacity(0.06))
@@ -530,7 +540,7 @@ struct AnalyticsView: View {
             .frame(height: 170)
             .reveal(.leading)
         }
-        .card()
+        .card(tint: Palette.violet)
     }
 
     // MARK: Инсайты

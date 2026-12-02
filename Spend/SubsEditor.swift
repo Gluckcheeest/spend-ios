@@ -255,11 +255,7 @@ struct RecurringEditor: View {
             }
             Section {
                 DisclosureGroup(String(localized: "Ещё: доход, рассрочка"), isExpanded: $more) {
-                    Picker(String(localized: "Тип"), selection: $item.kind) {
-                        Text(String(localized: "Расход")).tag(TxKind.expense)
-                        Text(String(localized: "Доход")).tag(TxKind.income)
-                    }
-                    .pickerStyle(.segmented)
+                    Segments(selection: $item.kind, items: [(TxKind.expense, String(localized: "Расход")), (TxKind.income, String(localized: "Доход"))])
                     Toggle(String(localized: "Рассрочка"), isOn: Binding(get: { item.isInstallment }, set: { item.installments = $0 ? 12 : nil; if !$0 { item.paidCount = nil } }))
                     if item.isInstallment {
                         Stepper(value: Binding(get: { item.installments ?? 12 }, set: { item.installments = $0 }), in: 2...120) {
@@ -395,13 +391,7 @@ struct SubAppearanceSheet: View {
             ScrollView {
                 VStack(spacing: DS.s20) {
                     SubIcon(item, size: 120).padding(.top, DS.s8)
-                    Picker("", selection: $tab) {
-                        Text(String(localized: "Цвет")).tag(0)
-                        Text(String(localized: "Эмодзи")).tag(1)
-                        Text(String(localized: "Символ")).tag(2)
-                        Text(String(localized: "Фото")).tag(3)
-                    }
-                    .pickerStyle(.segmented)
+                    Segments(selection: $tab, items: [(0, String(localized: "Цвет")), (1, String(localized: "Эмодзи")), (2, String(localized: "Символ")), (3, String(localized: "Фото"))])
                     colors
                     switch tab {
                     case 1: emojiGrid

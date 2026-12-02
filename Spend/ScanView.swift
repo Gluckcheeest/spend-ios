@@ -166,11 +166,7 @@ struct ScanView: View {
                 Text(String(localized: "Нашёл в чеке")).font(.headline)
             }
             if !r.items.isEmpty {
-                Picker("", selection: $byItems.animation(.snappy)) {
-                    Text(String(localized: "Одной суммой")).tag(false)
-                    Text(String(localized: "По позициям")).tag(true)
-                }
-                .pickerStyle(.segmented)
+                Segments(selection: $byItems.animation(.snappy), items: [(false, String(localized: "Одной суммой")), (true, String(localized: "По позициям"))])
             }
             if byItems && !r.items.isEmpty {
                 itemsList(r, currency: currency)

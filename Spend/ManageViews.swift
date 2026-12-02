@@ -183,11 +183,7 @@ struct CategoriesView: View {
         let month = d.thisMonth
         List {
             Section {
-                Picker(String(localized: "Тип"), selection: $kind) {
-                    Text(String(localized: "Расходы")).tag(TxKind.expense)
-                    Text(String(localized: "Доходы")).tag(TxKind.income)
-                }
-                .pickerStyle(.segmented)
+                Segments(selection: $kind, items: [(TxKind.expense, String(localized: "Расходы")), (TxKind.income, String(localized: "Доходы"))])
                 .listRowBackground(Color.clear)
                 .listRowInsets(EdgeInsets())
             }

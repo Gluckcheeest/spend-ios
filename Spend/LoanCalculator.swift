@@ -98,11 +98,7 @@ struct LoanCalculatorView: View {
                     }
                     Text(String(localized: "Срок")).foregroundStyle(Palette.muted).font(.subheadline)
                     chips([12, 24, 36, 60, 120, 240, 360].map { (termTitle($0), Double($0)) }, selected: Double(months)) { months = Int($0) }
-                    Picker(String(localized: "Платежи"), selection: $annuity) {
-                        Text(String(localized: "Равные")).tag(true)
-                        Text(String(localized: "Убывающие")).tag(false)
-                    }
-                    .pickerStyle(.segmented)
+                    Segments(selection: $annuity, items: [(true, String(localized: "Равные")), (false, String(localized: "Убывающие"))])
                     Text(annuity ? String(localized: "Каждый месяц одна сумма; в начале больше уходит на проценты.")
                                  : String(localized: "Тело кредита делится поровну, платёж уменьшается; переплата меньше."))
                         .font(.caption).foregroundStyle(Palette.muted)

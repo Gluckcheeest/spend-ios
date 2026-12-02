@@ -69,12 +69,7 @@ struct PricesView: View {
                                subtitle: String(localized: "Сканируйте чеки — Spend запомнит цену каждой позиции, покажет, что дорожает, и где то же самое дешевле."))
                 } else {
                     hero(d, all)
-                    Picker(String(localized: "Показать"), selection: $filter.animation(.snappy)) {
-                        Text(String(localized: "Все")).tag(0)
-                        Text(String(localized: "Дорожает")).tag(1)
-                        Text(String(localized: "Дешевеет")).tag(2)
-                    }
-                    .pickerStyle(.segmented)
+                    Segments(selection: $filter.animation(.snappy), items: [(0, String(localized: "Все")), (1, String(localized: "Дорожает")), (2, String(localized: "Дешевеет"))])
                     LazyVStack(spacing: 0) {
                         ForEach(shown) { i in
                             Button { open = i } label: { PriceRow(item: i, currency: d.base) }
@@ -126,7 +121,7 @@ struct PricesView: View {
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .card()
+        .card(tint: Palette.coral)
     }
 
     private func mover(_ title: String, _ i: PriceItem, _ tint: Color) -> some View {

@@ -66,11 +66,7 @@ struct SplitSheet: View {
                         }
                     }
                     if payer == nil {
-                    Picker(String(localized: "Записать"), selection: $onlyMine) {
-                        Text(String(localized: "Весь счёт · \(Money.format(total, currency))")).tag(false)
-                        Text(String(localized: "Твоя доля · \(Money.format(mine, currency))")).tag(true)
-                    }
-                    .pickerStyle(.segmented)
+                    Segments(selection: $onlyMine, items: [(false, String(localized: "Весь счёт · \(Money.format(total, currency))")), (true, String(localized: "Твоя доля · \(Money.format(mine, currency))"))])
                     }
                 } footer: {
                     Text(payer != nil ? String(localized: "Запишется только ваша доля, без списания со счёта: деньги уйдут, когда вернёте долг.") : onlyMine ? String(localized: "В статистику попадёт только ваша доля; баланс счёта уменьшится на весь счёт.") : String(localized: "В статистику попадёт весь счёт."))

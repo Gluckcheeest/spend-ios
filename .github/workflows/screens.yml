@@ -46,7 +46,7 @@ jobs:
           SRC_SHA=$(git rev-parse --short HEAD)
           BRANCH="${GITHUB_REF_NAME}"
           OUT=ci-screens
-          case "${{ inputs.langs }}" in full:*) OUT="ci-screens-${{ inputs.langs }}"; OUT="${OUT/full:/}";; esac
+          case "${{ inputs.langs }}" in full:*) OUT="ci-screens-${{ inputs.langs }}"; OUT="${OUT/full:/}";; light:*) OUT="ci-screens-light";; esac
           mkdir /tmp/pub && cp shots/* /tmp/pub/
           cd /tmp/pub
           git init -q -b "$OUT"

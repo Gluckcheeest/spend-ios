@@ -283,12 +283,7 @@ struct ForecastView: View {
         let d = store.data
         ScrollView {
             VStack(spacing: DS.s16) {
-                Picker("", selection: $mode) {
-                    Text(String(localized: "Месяц")).tag(0)
-                    Text(String(localized: "Год")).tag(1)
-                    Text(String(localized: "Вперёд")).tag(2)
-                }
-                .pickerStyle(.segmented)
+                Segments(selection: $mode, items: [(0, String(localized: "Месяц")), (1, String(localized: "Год")), (2, String(localized: "Вперёд"))])
                 switch mode {
                 case 1: yearForecast(d)
                 case 2: forward(d)
@@ -870,11 +865,7 @@ struct AccountsGoalsView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            Picker("", selection: $tab) {
-                Text(String(localized: "Счета")).tag(0)
-                Text(String(localized: "Цели")).tag(1)
-            }
-            .pickerStyle(.segmented)
+            Segments(selection: $tab, items: [(0, String(localized: "Счета")), (1, String(localized: "Цели"))])
             .padding(.horizontal, DS.s16).padding(.vertical, DS.s8)
             if tab == 0 { AccountsView() } else { GoalsView() }
         }

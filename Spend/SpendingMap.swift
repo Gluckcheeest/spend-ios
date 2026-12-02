@@ -81,13 +81,7 @@ struct SpendingMapView: View {
             if places.isEmpty { emptyCard(d) } else { listCard(places, d) }
         }
         .safeAreaInset(edge: .top) {
-            Picker(String(localized: "Период"), selection: $period.animation(.snappy)) {
-                Text(String(localized: "30 дней")).tag(0)
-                Text(String(localized: "Прошлый")).tag(1)
-                Text(String(localized: "3 месяца")).tag(2)
-                Text(String(localized: "Год")).tag(3)
-            }
-            .pickerStyle(.segmented)
+            Segments(selection: $period.animation(.snappy), items: [(0, String(localized: "30 дней")), (1, String(localized: "Прошлый")), (2, String(localized: "3 месяца")), (3, String(localized: "Год"))])
             .padding(DS.s8)
             .background(.regularMaterial, in: RoundedRectangle(cornerRadius: DS.rL, style: .continuous))
             .padding(.horizontal, DS.s16)

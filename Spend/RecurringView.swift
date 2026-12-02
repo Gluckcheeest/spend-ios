@@ -60,12 +60,7 @@ struct RecurringView: View {
                 .id(guessTick)
 
                 if d.recurring.contains(where: { $0.kind == .income }) {
-                    Picker("", selection: $filter) {
-                        Text(String(localized: "Все")).tag(0)
-                        Text(String(localized: "Расходы")).tag(1)
-                        Text(String(localized: "Доходы")).tag(2)
-                    }
-                    .pickerStyle(.segmented)
+                    Segments(selection: $filter, items: [(0, String(localized: "Все")), (1, String(localized: "Расходы")), (2, String(localized: "Доходы"))])
                 }
 
                 if active.isEmpty && paused.isEmpty && cancelled.isEmpty {
@@ -74,12 +69,7 @@ struct RecurringView: View {
                                button: String(localized: "Добавить подписку")) { adding = true }
                 }
                 if active.count > 2 {
-                    Picker(String(localized: "Показать"), selection: $group.animation(.snappy)) {
-                        Text(String(localized: "По дате")).tag(0)
-                        Text(String(localized: "По темам")).tag(1)
-                        Text(String(localized: "По цене")).tag(2)
-                    }
-                    .pickerStyle(.segmented)
+                    Segments(selection: $group.animation(.snappy), items: [(0, String(localized: "По дате")), (1, String(localized: "По темам")), (2, String(localized: "По цене"))])
                     .id("subsList")
                 }
                 switch group {

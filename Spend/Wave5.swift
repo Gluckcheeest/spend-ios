@@ -645,20 +645,8 @@ struct PaymentsCalendarView: View {
         let planTotal = plan.values.flatMap { $0 }.filter { $0.kind == .expense }.reduce(0) { $0 + d.convert($1.amount, from: $1.currency, to: d.base) }
         ScrollView {
             VStack(alignment: .leading, spacing: DS.s16) {
-                Picker("", selection: $filter) {
-                    Text(String(localized: "Все")).tag(0)
-                    Text(String(localized: "Расходы")).tag(1)
-                    Text(String(localized: "Рассрочки")).tag(2)
-                    Text(String(localized: "Доходы")).tag(3)
-                }
-                .pickerStyle(.segmented)
-                HStack {
-                    GlassButton(symbol: "chevron.left", size: 38) { month = cal.date(byAdding: .month, value: -1, to: month) ?? month }
-                    Spacer()
-                    Text(DayFormat.month(month)).font(.system(.headline, design: .rounded))
-                    Spacer()
-                    GlassButton(symbol: "chevron.right", size: 38) { month = cal.date(byAdding: .month, value: 1, to: month) ?? month }
-                }
+                Segments(selection: $filter, items: [(0, String(localized: "Все")), (1, String(localized: "Расходы")), (2, String(localized: "Рассрочки")), (3, String(localized: "Доходы"))])
+                PeriodPill(title: DayFormat.month(month), back: { withAnimation(.snappy) { month = cal.date(byAdding: .month, value: -1, to: month) ?? month } }, forward: { withAnimation(.snappy) { month = cal.date(byAdding: .month, value: 1, to: month) ?? month } })
                 VStack(spacing: DS.s8) {
                     HStack { ForEach(Array(symbols.enumerated()), id: \.offset) { _, s in Text(s).font(.caption2.weight(.semibold)).foregroundStyle(Palette.muted).frame(maxWidth: .infinity) } }
                     LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: DS.s4), count: 7), spacing: DS.s6) {
@@ -685,7 +673,7 @@ struct PaymentsCalendarView: View {
                         }
                     }
                 }
-                .card(padding: 12, radius: 24)
+                .card(padding: 12, radius: 24, tint: Palette.coral)
                 if planTotal > 0 {
                     Text(String(localized: "Запланировано на месяц: \(Money.format(planTotal, d.base))")).font(.subheadline).foregroundStyle(Palette.muted).moneyPrivacy(store.hide)
                 }

@@ -39,13 +39,7 @@ struct CapitalInsightsCard: View {
             .filter { $0.value > 0 }.sorted { $0.value > $1.value }
         let positive = shares.reduce(0) { $0 + $1.value }
         VStack(alignment: .leading, spacing: DS.s12) {
-            Picker("", selection: $months) {
-                Text(String(localized: "1 мес.")).tag(1)
-                Text(String(localized: "3 мес.")).tag(3)
-                Text(String(localized: "6 мес.")).tag(6)
-                Text(String(localized: "1 год")).tag(12)
-            }
-            .pickerStyle(.segmented)
+            Segments(selection: $months, items: [(1, String(localized: "1 мес.")), (3, String(localized: "3 мес.")), (6, String(localized: "6 мес.")), (12, String(localized: "1 год"))])
             Chart(points, id: \.0) { p in
                 LineMark(x: .value("d", p.0), y: .value("v", p.1)).interpolationMethod(.monotone).foregroundStyle(Palette.accent)
                 AreaMark(x: .value("d", p.0), y: .value("v", p.1)).interpolationMethod(.monotone)

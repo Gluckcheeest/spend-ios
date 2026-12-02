@@ -194,3 +194,165 @@ struct BigFigure: View {
         }
     }
 }
+
+// MARK: - Сегменты
+
+/// Переключатель из нескольких пунктов: тихая дорожка-капсула и плашка, которая переезжает к выбранному.
+struct Segments<T: Hashable>: View {
+    @Binding var selection: T
+    var items: [(T, String)]
+    var height: CGFloat = 38
+    @Namespace private var ns
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    init(selection: Binding<T>, items: [(T, String)], height: CGFloat = 38) {
+        self._selection = selection
+        self.items = items
+        self.height = height
+    }
+
+    var body: some View {
+        HStack(spacing: 0) {
+            ForEach(Array(items.enumerated()), id: \.offset) { _, item in
+                let on = item.0 == selection
+                Button {
+                    guard !on else { return }
+                    if reduceMotion { selection = item.0 } else { withAnimation(.spring(duration: 0.32, bounce: 0.18)) { selection = item.0 } }
+                } label: {
+                    Text(item.1)
+                        .font(.system(.footnote, design: .rounded).weight(on ? .semibold : .medium))
+                        .lineLimit(1).minimumScaleFactor(0.7)
+                        .foregroundStyle(on ? Palette.onInk : Palette.muted)
+                        .padding(.horizontal, DS.s6)
+                        .frame(maxWidth: .infinity).frame(height: height - 6)
+                        .background {
+                            if on {
+                                Capsule().fill(Palette.ink)
+                                    .shadow(color: .black.opacity(0.14), radius: 4, y: 2)
+                                    .matchedGeometryEffect(id: "pill", in: ns)
+                            }
+                        }
+                        .contentShape(Capsule())
+                }
+                .buttonStyle(.plain)
+                .accessibilityAddTraits(on ? .isSelected : [])
+            }
+        }
+        .padding(3)
+        .background(Capsule().fill(Palette.ink.opacity(0.07)))
+        .overlay(Capsule().strokeBorder(Palette.ink.opacity(0.06), lineWidth: 1))
+        .sensoryFeedback(.selection, trigger: selection)
+    }
+}
+
+// MARK: - Период
+
+/// «‹ Декабрь ›»: одна капсула вместо трёх разнесённых кнопок.
+struct PeriodPill: View {
+    var title: String
+    var canBack = true
+    var canForward = true
+    var onTitle: (() -> Void)? = nil
+    var back: () -> Void
+    var forward: () -> Void
+
+    var body: some View {
+        HStack(spacing: 0) {
+            arrow("chevron.left", String(localized: "Назад"), canBack, back)
+            Group {
+                if let onTitle {
+                    Button(action: onTitle) { label }.buttonStyle(.plain)
+                } else { label }
+            }
+            arrow("chevron.right", String(localized: "Вперёд"), canForward, forward)
+        }
+        .padding(.horizontal, DS.s4)
+        .frame(height: 40)
+        .background(Capsule().fill(Palette.ink.opacity(0.07)))
+        .overlay(Capsule().strokeBorder(Palette.ink.opacity(0.06), lineWidth: 1))
+        .frame(maxWidth: .infinity)
+    }
+
+    private var label: some View {
+        Text(title)
+            .font(.system(.subheadline, design: .rounded).weight(.semibold))
+            .foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.75)
+            .contentTransition(.numericText())
+            .padding(.horizontal, DS.s6)
+            .frame(minWidth: 96)
+    }
+
+    private func arrow(_ symbol: String, _ name: String, _ enabled: Bool, _ action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Image(systemName: symbol).font(.footnote.weight(.bold))
+                .foregroundStyle(enabled ? Palette.ink : Palette.ink.opacity(0.22))
+                .frame(width: 36, height: 40).contentShape(Rectangle())
+        }
+        .buttonStyle(PressStyle())
+        .disabled(!enabled)
+        .accessibilityLabel(Text(name))
+    }
+}
+
+// MARK: - Линия-бюджет
+
+/// Тонкая линия с бегунком: сколько из лимита уже ушло. Для строк, где шкала с делениями слишком шумная.
+struct KnobLine: View {
+    var fraction: Double
+    var tint: Color = Palette.ink
+    @State private var shown = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        let f = CGFloat(max(0, min(1, fraction)))
+        GeometryReader { g in
+            let w: CGFloat = shown ? max(7, g.size.width * f) : 7
+            ZStack(alignment: .leading) {
+                Capsule().fill(Palette.ink.opacity(0.12)).frame(height: 2)
+                Capsule().fill(tint).frame(width: w, height: 3)
+                Circle().fill(tint).frame(width: 9, height: 9).offset(x: w - 7)
+            }
+            .frame(height: g.size.height)
+        }
+        .frame(height: 10)
+        .animation(reduceMotion ? nil : .spring(duration: 0.6, bounce: 0.15), value: shown)
+        .animation(reduceMotion ? nil : .snappy, value: fraction)
+        .onAppear { shown = true }
+        .accessibilityElement()
+        .accessibilityValue(Text(Double(f).formatted(.percent.precision(.fractionLength(0)))))
+    }
+}
+
+// MARK: - Стопка аватаров
+
+/// Кружки участников внахлёст на общей подложке-капсуле.
+struct AvatarStack: View {
+    var names: [String]
+    var size: CGFloat = 34
+    var limit = 5
+
+    var body: some View {
+        let shown = Array(names.prefix(limit))
+        HStack(spacing: -size * 0.28) {
+            ForEach(Array(shown.enumerated()), id: \.offset) { i, n in
+                let c = Color(hex: Palette.swatches[n.unicodeScalars.reduce(0) { $0 + Int($1.value) } % Palette.swatches.count])
+                Text(String(n.trimmingCharacters(in: .whitespaces).prefix(1)).uppercased())
+                    .font(.system(size: size * 0.42, weight: .bold, design: .rounded))
+                    .foregroundStyle(.white)
+                    .frame(width: size, height: size)
+                    .background(Circle().fill(LinearGradient(colors: [c, c.mix(with: .black, by: 0.25)], startPoint: .top, endPoint: .bottom)))
+                    .overlay(Circle().strokeBorder(Palette.card, lineWidth: 2))
+                    .zIndex(Double(shown.count - i))
+            }
+            if names.count > limit {
+                Text("+\(names.count - limit)").font(.system(size: size * 0.36, weight: .bold, design: .rounded))
+                    .foregroundStyle(Palette.ink).frame(width: size, height: size)
+                    .background(Circle().fill(Palette.ink.opacity(0.1))).overlay(Circle().strokeBorder(Palette.card, lineWidth: 2))
+            }
+        }
+        .padding(4)
+        .background(Capsule().fill(Palette.ink.opacity(0.06)))
+        .accessibilityElement()
+        .accessibilityLabel(Text(names.joined(separator: ", ")))
+    }
+}

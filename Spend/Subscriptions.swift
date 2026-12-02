@@ -223,13 +223,7 @@ struct SubsMonthCard: View {
         let total = days.values.flatMap { $0 }.reduce(0) { $0 + d.convert($1.amount, from: $1.currency, to: d.base) }
         let usual = d.subscriptionItems(list: list).filter { $0.isActive }.reduce(0) { $0 + d.convert($1.perMonth, from: $1.currency, to: d.base) }
         VStack(spacing: DS.s14) {
-            HStack {
-                GlassButton(symbol: "chevron.left", size: 36) { withAnimation(.snappy) { month = cal.date(byAdding: .month, value: -1, to: month) ?? month } }
-                Spacer()
-                Text(DayFormat.month(month)).font(.system(.headline, design: .rounded)).foregroundStyle(Palette.muted)
-                Spacer()
-                GlassButton(symbol: "chevron.right", size: 36) { withAnimation(.snappy) { month = cal.date(byAdding: .month, value: 1, to: month) ?? month } }
-            }
+            PeriodPill(title: DayFormat.month(month), back: { withAnimation(.snappy) { month = cal.date(byAdding: .month, value: -1, to: month) ?? month } }, forward: { withAnimation(.snappy) { month = cal.date(byAdding: .month, value: 1, to: month) ?? month } })
             Text(Money.format(total, d.base))
                 .font(.system(size: DS.fixed(46), weight: .bold, design: .rounded)).monospacedDigit()
                 .contentTransition(.numericText()).animation(.snappy, value: total)

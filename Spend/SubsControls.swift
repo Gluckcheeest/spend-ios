@@ -257,13 +257,7 @@ struct SubScheduleRow: View {
                         Text(String(localized: "Каждые \(custom.n)")).monospacedDigit()
                     }
                 }
-                Picker(String(localized: "Единица"), selection: Binding(get: { custom.unit }, set: { item.everyN = custom.n; item.everyUnit = $0 })) {
-                    Text(String(localized: "дн.")).tag("day")
-                    Text(String(localized: "нед.")).tag("week")
-                    Text(String(localized: "мес.")).tag("month")
-                    Text(String(localized: "г.")).tag("year")
-                }
-                .pickerStyle(.segmented)
+                Segments(selection: Binding(get: { custom.unit }, set: { item.everyN = custom.n; item.everyUnit = $0 }), items: [("day", String(localized: "дн.")), ("week", String(localized: "нед.")), ("month", String(localized: "мес.")), ("year", String(localized: "г."))])
             }
             if mode != .once {
                 // Чего нет у других: сразу видно три ближайших списания.
