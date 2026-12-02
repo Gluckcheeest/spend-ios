@@ -329,7 +329,8 @@ private struct PlanTripCard: View {
         t.latitude = pick.coordinate.latitude
         t.longitude = pick.coordinate.longitude
         store.change { $0.trips.append(t) }
-        if t.isActive { LiveTrip.start(t, store.data) }
+        // Разрешение на место спрашиваем здесь, в ответ на «Начать поездку», а не при запуске приложения.
+        if t.isActive { LiveTrip.start(t, store.data); LocationOnce.shared.start() }
         Haptic.success()
         store.show(t.isActive ? String(localized: "Поездка началась") : String(localized: "Поездка запланирована"), symbol: "airplane", tint: 0x60A5FA)
         cancel()
