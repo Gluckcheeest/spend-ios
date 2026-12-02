@@ -24,23 +24,18 @@ struct RulerBar: View {
     var body: some View {
         let f = max(0, min(1, fraction))
         GeometryReader { g in
-            let w = g.size.width
-            let fill = shown ? max(f > 0 ? height : 0, w * f) : 0
+            let w: CGFloat = g.size.width
+            let fc = CGFloat(f)
+            let floor: CGFloat = fc > 0 ? height : 0
+            let fill: CGFloat = shown ? max(floor, w * fc) : 0
             ZStack(alignment: .leading) {
-                Canvas { ctx, size in
-                    var x: CGFloat = 1
-                    while x < size.width {
-                        let r = CGRect(x: x, y: size.height * 0.2, width: 1.5, height: size.height * 0.6)
-                        ctx.fill(Path(roundedRect: r, cornerRadius: 0.75), with: .color(Palette.ink.opacity(0.16)))
-                        x += 5
-                    }
-                }
+                Canvas { ctx, size in Self.ticks(&ctx, size) }
                 Capsule().fill(.tint).frame(width: fill, height: height)
                 if f > 0.03, f < 0.995 {
                     Capsule().fill(Palette.ink).frame(width: 2.5, height: height + 6).offset(x: fill - 1)
                 }
                 if let m = mark, m > 0, m < 1 {
-                    Capsule().fill(Palette.ink.opacity(0.55)).frame(width: 1.5, height: height + 8).offset(x: w * m)
+                    Capsule().fill(Palette.ink.opacity(0.55)).frame(width: 1.5, height: height + 8).offset(x: w * CGFloat(m))
                 }
             }
             .frame(height: g.size.height)
@@ -51,6 +46,16 @@ struct RulerBar: View {
         .onAppear { shown = true }
         .accessibilityElement()
         .accessibilityValue(Text(f.formatted(.percent.precision(.fractionLength(0)))))
+    }
+
+    private static func ticks(_ ctx: inout GraphicsContext, _ size: CGSize) {
+        let color: Color = Palette.ink.opacity(0.16)
+        var x: CGFloat = 1
+        while x < size.width {
+            let r = CGRect(x: x, y: size.height * 0.2, width: 1.5, height: size.height * 0.6)
+            ctx.fill(Path(roundedRect: r, cornerRadius: 0.75), with: .color(color))
+            x += 5
+        }
     }
 }
 
@@ -86,23 +91,30 @@ private struct TickDial: View, Animatable {
     }
 
     var body: some View {
-        Canvas { ctx, size in
-            let r = min(size.width, size.height) / 2
-            let c = CGPoint(x: size.width / 2, y: size.height / 2)
-            let lit = Double(ticks) * progress
-            for i in 0..<ticks {
-                let a = Double(i) / Double(ticks) * 2 * .pi - .pi / 2
-                let on = Double(i) < lit
-                // Последнее горящее деление длиннее — это «стрелка».
-                let head = on && Double(i + 1) >= lit
-                let len = head ? length * 1.35 : on ? length : length * 0.62
-                var p = Path()
-                p.move(to: CGPoint(x: c.x + cos(a) * (r - len), y: c.y + sin(a) * (r - len)))
-                p.addLine(to: CGPoint(x: c.x + cos(a) * r, y: c.y + sin(a) * r))
-                let fade = 0.45 + 0.55 * (lit > 0 ? Double(i) / lit : 0)
-                ctx.stroke(p, with: .color(on ? tint.opacity(head ? 1 : fade) : Palette.ink.opacity(0.14)),
-                           style: StrokeStyle(lineWidth: max(1.6, r / 22), lineCap: .round))
-            }
+        Canvas { ctx, size in draw(&ctx, size) }
+    }
+
+    private func draw(_ ctx: inout GraphicsContext, _ size: CGSize) {
+        let r: CGFloat = min(size.width, size.height) / 2
+        let cx: CGFloat = size.width / 2
+        let cy: CGFloat = size.height / 2
+        let lit: Double = Double(ticks) * progress
+        let width: CGFloat = max(1.6, r / 22)
+        let off: Color = Palette.ink.opacity(0.14)
+        for i in 0..<ticks {
+            let a: Double = Double(i) / Double(ticks) * 2 * Double.pi - Double.pi / 2
+            let on: Bool = Double(i) < lit
+            // Последнее горящее деление длиннее — это «стрелка».
+            let head: Bool = on && Double(i + 1) >= lit
+            let len: CGFloat = head ? length * 1.35 : (on ? length : length * 0.62)
+            let dx: CGFloat = CGFloat(cos(a))
+            let dy: CGFloat = CGFloat(sin(a))
+            var p = Path()
+            p.move(to: CGPoint(x: cx + dx * (r - len), y: cy + dy * (r - len)))
+            p.addLine(to: CGPoint(x: cx + dx * r, y: cy + dy * r))
+            let fade: Double = lit > 0 ? 0.45 + 0.55 * Double(i) / lit : 1
+            let color: Color = on ? tint.opacity(head ? 1 : fade) : off
+            ctx.stroke(p, with: .color(color), style: StrokeStyle(lineWidth: width, lineCap: .round))
         }
     }
 }
