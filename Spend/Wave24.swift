@@ -113,7 +113,7 @@ struct InflationMirror: View {
                     VStack(alignment: .leading, spacing: DS.s8) {
                         Text(String(localized: "Через \(Int(months)) мес. на эти деньги можно будет купить как на"))
                             .font(.subheadline).foregroundStyle(Palette.muted)
-                        Text(Money.format(future, currency)).font(.system(.largeTitle, design: .rounded).weight(.bold)).monospacedDigit()
+                        BigAmount(value: future, currency: currency, size: 36)
                             .contentTransition(.numericText())
                         Text("−\(String(format: "%.1f", lost))%").font(.subheadline.weight(.semibold)).foregroundStyle(Palette.coral).monospacedDigit()
                         Slider(value: $months, in: 1...60, step: 1)

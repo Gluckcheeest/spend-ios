@@ -77,6 +77,7 @@ struct AnalyticsView: View {
                 periodBar
                 if period == .month { cumulativeCard(d).entrance(0) }
                 trio(d).entrance(0)
+                SubsFanCard().entrance(1)
                 chartCard(d).entrance(1)
                 donutCard(d).entrance(3)
                 AnomalyCards().edgeSoftening()

@@ -51,7 +51,7 @@ struct SplitSheet: View {
             SpendForm {
                 Section {
                     VStack(spacing: DS.s4) {
-                        Text(Money.format(total, currency)).font(.system(size: DS.fixed(40), weight: .bold, design: .rounded))
+                        BigAmount(value: total, currency: currency, size: 40)
                         Text(String(localized: "Ваша доля: \(Money.format(mine, currency))")).font(.subheadline).foregroundStyle(Palette.muted)
                     }
                     .frame(maxWidth: .infinity)

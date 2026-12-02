@@ -357,7 +357,7 @@ struct TripDetailView: View {
                     VStack(alignment: .leading, spacing: DS.s6) {
                         Text(trip.emoji + " " + trip.name).font(.title2.weight(.bold))
                         Text("\(DayFormat.dayMonth(trip.start)) – \(DayFormat.dayMonth(trip.end))").foregroundStyle(Palette.muted)
-                        Text(Money.format(spent, trip.currency)).font(.system(size: DS.fixed(40), weight: .bold, design: .rounded)).moneyPrivacy(store.hide)
+                        BigAmount(value: spent, currency: trip.currency, size: 40).moneyPrivacy(store.hide)
                         Text(String(localized: "≈ \(Money.short(spent / Double(days), trip.currency)) в день")).font(.subheadline).foregroundStyle(Palette.muted).moneyPrivacy(store.hide)
                         if let b = trip.budget, b > 0 { RulerBar(fraction: (min(spent, b)) / max(b, 0.0001)).tint(spent > b ? Palette.coral : Palette.accent) }
                     }
@@ -544,6 +544,7 @@ struct DebtsView: View {
     @State private var editing: Debt?
     @State private var adding = DebugFlags.value("-form") == "debt"
     @State private var showClosed = false
+    @State private var padDebt: Debt?
 
     var body: some View {
         let d = store.data
@@ -564,6 +565,7 @@ struct DebtsView: View {
                 ForEach(open) { debt in
                     Button { editing = debt } label: { row(debt, d) }.buttonStyle(.plain)
                         .contextMenu {
+                            Button { padDebt = debt } label: { Label(String(localized: "Вернули часть или изменить сумму"), systemImage: "plusminus.circle") }
                             Button { store.settleAll(person: debt.person) } label: { Label(String(localized: "Закрыть все долги: \(debt.person)"), systemImage: "checkmark.circle") }
                         }
                 }
@@ -581,6 +583,8 @@ struct DebtsView: View {
         .navigationBarTitleDisplayMode(.inline)
         .sheet(isPresented: $adding) { DebtEditor(debt: nil).environment(store) }
         .sheet(item: $editing) { debt in DebtEditor(debt: debt).environment(store) }
+        .sheet(item: $padDebt) { debt in DebtPad(debt: debt).environment(store) }
+        .onAppear { if DebugFlags.args.contains("-debt-pad") { padDebt = store.data.debts.first { !$0.closed } } }
     }
 
     private func total(_ title: String, _ v: Double, _ c: Color) -> some View {
@@ -638,6 +642,7 @@ struct DebtEditor: View {
     @State private var repay: Double?
     @State private var adjust: Double?
     @State private var viaAccount: UUID?
+    @State private var padOpen = false
 
     /// Движение денег по счёту из-за долга: вне статистики, но баланс меняется.
     static func moveMoney(_ d: inout AppData, debt: Debt, amount: Double, giving: Bool) {
@@ -694,25 +699,13 @@ struct DebtEditor: View {
                 }
                 if let debt, !debt.closed {
                     Section {
-                        HStack {
-                            AmountField(placeholder: String(localized: "Вернули часть"), value: $repay, currency: debt.currency)
-                            Button(String(localized: "Записать")) {
-                                guard let r = repay, r > 0 else { return }
-                                store.change { dd in
-                                    if let i = dd.debts.firstIndex(where: { $0.id == debt.id }) {
-                                        // Возврат: мне вернули — деньги пришли; я вернул — ушли.
-                                        DebtEditor.moveMoney(&dd, debt: debt, amount: r, giving: debt.iOwe)
-                                        dd.debts[i].repaid += r
-                                        if dd.debts[i].left <= 0.009 { dd.debts[i].closed = true }
-                                    }
-                                }
-                                dismiss()
+                        Button { padOpen = true } label: {
+                            HStack {
+                                Label(String(localized: "Вернули часть или изменить сумму"), systemImage: "plusminus.circle.fill")
+                                Spacer()
+                                Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(Palette.faint)
                             }
-                        }
-                        HStack {
-                            AmountField(placeholder: String(localized: "Изменить сумму долга"), value: $adjust, currency: debt.currency)
-                            Button { applyAdjust(debt, +1) } label: { Image(systemName: "plus.circle.fill").accessibilityLabel(Text("Увеличить")).font(.title3) }.buttonStyle(.plain).foregroundStyle(Palette.coral)
-                            Button { applyAdjust(debt, -1) } label: { Image(systemName: "minus.circle.fill").accessibilityLabel(Text("Уменьшить")).font(.title3) }.buttonStyle(.plain).foregroundStyle(Palette.income)
+                            .foregroundStyle(Palette.ink)
                         }
                         Button(String(localized: "Закрыть долг — вернули всё")) {
                             store.change { dd in
@@ -752,6 +745,7 @@ struct DebtEditor: View {
                     }
                 }
             }
+            .sheet(isPresented: $padOpen) { if let debt { DebtPad(debt: debt) { dismiss() }.environment(store) } }
             .navigationTitle(debt == nil ? String(localized: "Новый долг") : debt!.person)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -1119,11 +1113,11 @@ struct FamilyView: View {
             HStack {
                 Text(d.family.name).font(.title3.weight(.bold))
                 Spacer()
-                Text(String(localized: "Мест: \(max(1, byPerson.count)) из 6")).font(.caption.weight(.semibold)).foregroundStyle(Palette.violet)
-                    .padding(.horizontal, DS.s8).padding(.vertical, DS.s4).background(Capsule().fill(Palette.violet.opacity(0.15)))
+                StatusPill(text: String(localized: "Мест: \(max(1, byPerson.count)) из 6"), tint: Palette.violet)
             }
-            Text(String(localized: "Общие траты в этом месяце")).font(.caption).foregroundStyle(Palette.muted)
-            Text(Money.format(total, d.base)).font(.system(size: DS.fixed(38), weight: .bold, design: .rounded)).moneyPrivacy(store.hide)
+            if byPerson.count > 1 { AvatarStack(names: byPerson.sorted { $0.value > $1.value }.map(\.key)) }
+            Eyebrow(String(localized: "Общие траты в этом месяце"))
+            BigAmount(value: total, currency: d.base, size: 40).moneyPrivacy(store.hide)
             ForEach(byPerson.sorted { $0.value > $1.value }, id: \.key) { p in
                 HStack {
                     Text(String(p.key.prefix(1)).uppercased()).font(.subheadline.weight(.bold)).foregroundStyle(.black)

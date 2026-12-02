@@ -176,6 +176,7 @@ full() {
   shot 36b-shop-budget -demo -route hub:shopping -shop-sample -shop-budget
   shot 37-trips -demo -trip-active -route hub:trips
   shot 38-debts -demo -route hub:debts
+  shot 38b-debt-pad -demo -route hub:debts -debt-pad
   shot 39-merchants -demo -route hub:merchants
   shot 40-bank -demo -route hub:bankImport -bank-sample
   shot 41-recap -demo -route hub:yearRecap

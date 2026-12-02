@@ -193,7 +193,7 @@ struct PriceDetailSheet: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: DS.s16) {
                     VStack(alignment: .leading, spacing: DS.s4) {
-                        Text(Money.format(item.last, currency)).font(.system(size: 44, weight: .bold, design: .rounded)).monospacedDigit()
+                        BigAmount(value: item.last, currency: currency, size: 44)
                         HStack(spacing: DS.s8) {
                             Text(item.lastMerchant).foregroundStyle(Palette.muted)
                             if let c = item.change, abs(c) > 0.005 {

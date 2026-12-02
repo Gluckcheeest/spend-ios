@@ -171,7 +171,7 @@ struct ScanView: View {
             if byItems && !r.items.isEmpty {
                 itemsList(r, currency: currency)
             } else {
-            Text(Money.format(r.total ?? 0, currency)).font(.system(size: DS.fixed(40), weight: .bold, design: .rounded))
+            BigAmount(value: r.total ?? 0, currency: currency, size: 40)
             VStack(alignment: .leading, spacing: DS.s6) {
                 if let m = r.merchant { Label(m, systemImage: "storefront").font(.subheadline) }
                 if let date = r.date { Label(DayFormat.dayMonth(date), systemImage: "calendar").font(.subheadline) }

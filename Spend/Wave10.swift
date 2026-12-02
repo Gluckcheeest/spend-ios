@@ -301,7 +301,7 @@ struct ForecastView: View {
     private func headline(_ title: String, _ total: Double, _ usual: Double?, _ d: AppData) -> some View {
         VStack(spacing: DS.s8) {
             Text(title).font(.subheadline).foregroundStyle(Palette.muted)
-            Text(Money.format(total, d.base)).font(.system(size: DS.fixed(44), weight: .bold, design: .rounded)).moneyPrivacy(store.hide)
+            BigAmount(value: total, currency: d.base, size: 44).moneyPrivacy(store.hide)
             if let u = usual, u > 0 {
                 let diff = total - u
                 Text(diff > 0 ? String(localized: "На \(Money.format(diff, d.base)) больше обычного") : String(localized: "На \(Money.format(-diff, d.base)) меньше обычного"))

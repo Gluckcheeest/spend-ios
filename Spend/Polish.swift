@@ -356,3 +356,142 @@ struct AvatarStack: View {
         .accessibilityLabel(Text(names.joined(separator: ", ")))
     }
 }
+
+// MARK: - Цифровая клавиатура
+
+/// Общая клавиатура суммы: одни и те же клавиши во всех окнах ввода.
+struct NumberPad: View {
+    @Binding var text: String
+    var keyHeight: CGFloat = 54
+    static let sep = Locale.current.decimalSeparator ?? ","
+
+    static func value(_ text: String) -> Double { Double(text.replacingOccurrences(of: sep, with: ".")) ?? 0 }
+    static func plain(_ v: Double) -> String {
+        (v.rounded() == v ? String(Int(v)) : String(format: "%.2f", v)).replacingOccurrences(of: ".", with: sep)
+    }
+
+    var body: some View {
+        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: DS.s8), count: 3), spacing: DS.s8) {
+            ForEach(["1", "2", "3", "4", "5", "6", "7", "8", "9", Self.sep, "0", "⌫"], id: \.self) { k in
+                Button { tap(k) } label: {
+                    Group { if k == "⌫" { Image(systemName: "delete.left") } else { Text(k) } }
+                        .font(.system(.title2, design: .rounded).weight(.medium))
+                        .frame(maxWidth: .infinity, minHeight: keyHeight)
+                        .background(RoundedRectangle(cornerRadius: DS.rL, style: .continuous).fill(Palette.ink.opacity(0.07)))
+                        .foregroundStyle(Palette.ink)
+                }
+                .buttonStyle(KeyStyle())
+                .accessibilityLabel(Text(k == "⌫" ? String(localized: "Стереть") : k))
+            }
+        }
+        .sensoryFeedback(.selection, trigger: text)
+    }
+
+    private func tap(_ k: String) {
+        switch k {
+        case "⌫": if !text.isEmpty { text.removeLast() }
+        case Self.sep: if !text.contains(Self.sep) { text = (text.isEmpty ? "0" : text) + Self.sep }
+        default:
+            if let r = text.range(of: Self.sep), text[r.upperBound...].count >= 2 { return }
+            if text.count >= 9 { return }
+            text = text == "0" ? k : text + k
+        }
+    }
+}
+
+// MARK: - Долг: вернули часть или изменить сумму
+
+struct DebtPad: View {
+    @Environment(SpendStore.self) private var store
+    @Environment(\.dismiss) private var dismiss
+    let debt: Debt
+    var onDone: () -> Void = {}
+    /// 0 — вернули часть, 1 — долг вырос, 2 — долг уменьшили (простили, пересчитали).
+    @State private var mode = 0
+    @State private var text = ""
+
+    private var value: Double { NumberPad.value(text) }
+    private var after: Double {
+        switch mode {
+        case 1: return debt.left + value
+        default: return max(0, debt.left - value)
+        }
+    }
+
+    var body: some View {
+        VStack(spacing: DS.s14) {
+            HStack {
+                GlassButton(symbol: "xmark") { dismiss() }
+                Spacer()
+                Text(debt.person).font(.headline).lineLimit(1)
+                Spacer()
+                GlassButton(symbol: "checkmark", label: String(localized: "Сохранить")) { save() }
+                    .opacity(value > 0 ? 1 : 0.35).disabled(value <= 0)
+            }
+            Spacer(minLength: 0)
+            VStack(spacing: DS.s4) {
+                Eyebrow(debt.iOwe ? String(localized: "Я должен") : String(localized: "Мне должны"))
+                Text(Money.format(debt.left, debt.currency)).font(.subheadline.weight(.semibold)).monospacedDigit().foregroundStyle(Palette.muted)
+            }
+            BigAmount(value: value, currency: debt.currency, size: 60, color: value > 0 ? Palette.ink : Palette.faint, roll: false)
+            HStack(spacing: DS.s6) {
+                Image(systemName: "arrow.turn.down.right").font(.caption.weight(.bold))
+                Text(after <= 0.009 ? String(localized: "Долг будет закрыт") : String(localized: "Станет: осталось \(Money.format(after, debt.currency))"))
+                    .contentTransition(.numericText())
+            }
+            .font(.subheadline.weight(.medium)).monospacedDigit()
+            .foregroundStyle(after <= 0.009 ? Palette.income : Palette.muted)
+            .animation(.snappy, value: after)
+            if mode != 1 {
+                HStack(spacing: DS.s8) {
+                    quick(String(localized: "Четверть"), debt.left / 4)
+                    quick(String(localized: "Половина"), debt.left / 2)
+                    quick(String(localized: "Всё"), debt.left)
+                }
+            }
+            Spacer(minLength: 0)
+            Segments(selection: $mode, items: [(0, String(localized: "Вернули")), (1, String(localized: "Увеличить")), (2, String(localized: "Уменьшить"))], height: 44)
+            NumberPad(text: $text)
+            PrimaryButton(title: String(localized: "Сохранить")) { save() }
+                .opacity(value > 0 ? 1 : 0.4).disabled(value <= 0)
+        }
+        .padding(DS.s16)
+        .background(Palette.bg.ignoresSafeArea())
+        .presentationDetents([.large])
+    }
+
+    private func quick(_ title: String, _ v: Double) -> some View {
+        Button { text = NumberPad.plain((v * 100).rounded() / 100) } label: {
+            Text(title).font(.subheadline.weight(.semibold))
+                .padding(.horizontal, DS.s14).frame(minHeight: 36)
+                .background(Capsule().fill(Palette.ink.opacity(0.08))).foregroundStyle(Palette.ink)
+        }
+        .buttonStyle(PressStyle())
+    }
+
+    private func save() {
+        let v = value
+        guard v > 0 else { return }
+        let m = mode, debt = debt
+        store.change { dd in
+            guard let i = dd.debts.firstIndex(where: { $0.id == debt.id }) else { return }
+            switch m {
+            case 0:
+                // Возврат: мне вернули — деньги пришли; я вернул — ушли.
+                let r = min(v, dd.debts[i].left)
+                DebtEditor.moveMoney(&dd, debt: debt, amount: r, giving: debt.iOwe)
+                dd.debts[i].repaid += r
+                if dd.debts[i].left <= 0.009 { dd.debts[i].closed = true }
+            case 1:
+                dd.debts[i].amount += v
+            default:
+                dd.debts[i].amount = max(dd.debts[i].repaid, dd.debts[i].amount - v)
+                if dd.debts[i].left <= 0.009 { dd.debts[i].closed = true }
+            }
+        }
+        Haptic.success()
+        store.show(m == 0 ? String(localized: "Возврат записан") : m == 1 ? String(localized: "Долг увеличен") : String(localized: "Долг уменьшен"))
+        dismiss()
+        onDone()
+    }
+}

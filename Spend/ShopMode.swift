@@ -482,20 +482,7 @@ private struct ShopBudgetSheet: View {
                 }
             }
             Spacer(minLength: 0)
-            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: DS.s8), count: 3), spacing: DS.s8) {
-                ForEach(["1", "2", "3", "4", "5", "6", "7", "8", "9", Self.sep, "0", "⌫"], id: \.self) { k in
-                    Button { tap(k) } label: {
-                        Group { if k == "⌫" { Image(systemName: "delete.left") } else { Text(k) } }
-                            .font(.system(.title, design: .rounded).weight(.medium))
-                            .frame(maxWidth: .infinity, minHeight: 58)
-                            .background(RoundedRectangle(cornerRadius: DS.rL, style: .continuous).fill(Palette.ink.opacity(0.08)))
-                            .foregroundStyle(Palette.ink)
-                    }
-                    .buttonStyle(PressStyle())
-                    .accessibilityLabel(Text(k == "⌫" ? String(localized: "Стереть") : k))
-                }
-            }
-            .sensoryFeedback(.selection, trigger: text)
+            NumberPad(text: $text, keyHeight: 58)
         }
         .padding(DS.s16)
         .background(Palette.bg.ignoresSafeArea())
@@ -511,17 +498,6 @@ private struct ShopBudgetSheet: View {
 
     private func plain(_ v: Double) -> String {
         (v.rounded() == v ? String(Int(v)) : String(format: "%.2f", v)).replacingOccurrences(of: ".", with: Self.sep)
-    }
-
-    private func tap(_ k: String) {
-        switch k {
-        case "⌫": if !text.isEmpty { text.removeLast() }
-        case Self.sep: if !text.contains(Self.sep) { text = (text.isEmpty ? "0" : text) + Self.sep }
-        default:
-            if let r = text.range(of: Self.sep), text[r.upperBound...].count >= 2 { return }
-            if text.count >= 8 { return }
-            text = text == "0" ? k : text + k
-        }
     }
 }
 

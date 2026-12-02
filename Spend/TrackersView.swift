@@ -102,11 +102,7 @@ struct TrackersView: View {
                     Text(String(localized: "до «\(AbstainTracker.title(for: n))» \(n - days) \(plural(n - days, String(localized: "день"), String(localized: "дня"), String(localized: "дней")))")).font(.caption).foregroundStyle(Palette.muted)
                 }
             }
-            GeometryReader { g in
-                Capsule().fill(Palette.ink.opacity(0.07))
-                    .overlay(alignment: .leading) { Capsule().fill(tint).frame(width: g.size.width * progress).growIn() }
-            }
-            .frame(height: 6)
+            RulerBar(fraction: progress).tint(tint)
             MedalStrip(days: days, tint: tint, size: 30)
         }
         .padding(DS.s20)

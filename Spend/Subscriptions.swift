@@ -705,3 +705,66 @@ struct SubsStatsSheet: View {
         return groups.values.map { s in var s = s; s.items.sort { $0.1 > $1.1 }; return s }.sorted { $0.total > $1.total }
     }
 }
+
+// MARK: - Веер подписок
+
+/// Карточка для аналитики: подписки выглядывают снизу веером, сверху — сколько их и когда ближайшее списание.
+struct SubsFanCard: View {
+    @Environment(SpendStore.self) private var store
+    @State private var risen = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        let d = store.data
+        let items = d.recurring.filter { $0.isActive && $0.kind == .expense }
+            .sorted { d.convert($0.amount, from: $0.currency, to: d.base) * $0.perMonthRate > d.convert($1.amount, from: $1.currency, to: d.base) * $1.perMonthRate }
+        let next = items.min { $0.nextDate < $1.nextDate }
+        if !items.isEmpty {
+            NavigationLink(value: HubPage.recurring) {
+                VStack(alignment: .leading, spacing: DS.s4) {
+                    HStack(alignment: .firstTextBaseline) {
+                        Text(String(localized: "Подписки")).font(.headline).foregroundStyle(Palette.ink)
+                        Spacer()
+                        if let next {
+                            let days = max(0, Cal.current.dateComponents([.day], from: Cal.current.startOfDay(for: Date()), to: Cal.current.startOfDay(for: next.nextDate)).day ?? 0)
+                            StatusPill(text: days == 0 ? String(localized: "Сегодня") : String(localized: "через \(days) дн."), tint: days <= 2 ? Palette.amber : Palette.violet)
+                        }
+                    }
+                    Text(String(localized: "Активных: \(items.count)") + " · " + Money.short(d.subscriptionsMonthly, d.base) + String(localized: "/мес"))
+                        .font(.subheadline).foregroundStyle(Palette.muted).monospacedDigit().moneyPrivacy(store.hide)
+                    fan(Array(items.prefix(5)))
+                }
+                .padding([.top, .horizontal], 18)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(Palette.card)
+                .clipShape(RoundedRectangle(cornerRadius: 28, style: .continuous))
+                .overlay(RoundedRectangle(cornerRadius: 28, style: .continuous).strokeBorder(Palette.ink.opacity(0.08), lineWidth: 1))
+                .contentShape(RoundedRectangle(cornerRadius: 28, style: .continuous))
+            }
+            .buttonStyle(PressStyle())
+            .onAppear {
+                guard !risen else { return }
+                if reduceMotion { risen = true } else { withAnimation(.spring(duration: 0.7, bounce: 0.3).delay(0.15)) { risen = true } }
+            }
+        }
+    }
+
+    private func fan(_ items: [RecurringPayment]) -> some View {
+        let size: CGFloat = 78
+        let n = items.count
+        return HStack(spacing: -size * 0.14) {
+            ForEach(Array(items.enumerated()), id: \.element.id) { i, r in
+                let t = n > 1 ? Double(i) / Double(n - 1) - 0.5 : 0
+                SubIcon(r, size: size)
+                    .shadow(color: .black.opacity(0.25), radius: 6, y: 2)
+                    .rotationEffect(.degrees(t * 22), anchor: .bottom)
+                    .offset(y: risen ? CGFloat(abs(t)) * 14 : size)
+                    .zIndex(Double(n) - abs(t) * 2)
+            }
+        }
+        .frame(maxWidth: .infinity)
+        .frame(height: size * 0.72, alignment: .top)
+        .padding(.top, DS.s14)
+        .accessibilityHidden(true)
+    }
+}

@@ -190,7 +190,7 @@ struct BudgetsView: View {
                 ProgressRing(progress: b.map { min(spent / max($0, 0.01), 1) } ?? 0, lineWidth: 18, tint: (b ?? .infinity) < spent ? Palette.coral : Palette.accent, tint2: (b ?? .infinity) < spent ? nil : Palette.accent3)
                 VStack(spacing: DS.s4) {
                     Text(String(localized: "Потрачено")).font(.subheadline).foregroundStyle(Palette.muted)
-                    Text(Money.format(spent, d.base)).font(.system(.title, design: .rounded, weight: .bold)).moneyPrivacy(store.hide)
+                    BigAmount(value: spent, currency: d.base, size: 30).moneyPrivacy(store.hide)
                     if let b { Text(String(localized: "из \(Money.format(b, d.base))")).font(.caption).foregroundStyle(Palette.muted).moneyPrivacy(store.hide) }
                 }
             }
@@ -266,17 +266,12 @@ struct BudgetsView: View {
                                     .moneyPrivacy(store.hide)
                             }
                             Spacer()
-                            Text("\(Money.short(r.spent, d.base)) / \(Money.short(r.limit, d.base))")
-                                .font(.subheadline.weight(.semibold)).foregroundStyle(Palette.ink)
+                            (Text(Money.short(r.spent, d.base)).fontWeight(.semibold).foregroundStyle(Palette.ink)
+                             + Text(" / \(Money.short(r.limit, d.base))").foregroundStyle(Palette.muted))
+                                .font(.subheadline).monospacedDigit()
                                 .moneyPrivacy(store.hide)
                         }
-                        GeometryReader { g in
-                            Capsule().fill(Palette.ink.opacity(0.07))
-                                .overlay(alignment: .leading) {
-                                    Capsule().fill(r.tint).frame(width: g.size.width * min(r.spent / max(r.limit, 0.01), 1)).growIn()
-                                }
-                        }
-                        .frame(height: 8)
+                        KnobLine(fraction: r.spent / max(r.limit, 0.01), tint: r.tint)
                         ForEach(d.children(of: r.category.id).filter { (d.settings.subLimits[$0.id] ?? 0) > 0 }) { c in
                             let lim = d.settings.subLimits[c.id] ?? 1
                             let sp = d.items(in: month, kind: .expense).filter { $0.categoryID == c.id }.reduce(0) { $0 + d.baseAmount($1) }
