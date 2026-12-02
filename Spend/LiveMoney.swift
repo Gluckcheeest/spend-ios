@@ -103,6 +103,7 @@ struct LiveMoneyView: View {
     var body: some View {
         let d = store.data
         List {
+            ListIntro(symbol: "livephoto", title: String(localized: "Цифра всегда на виду"), text: String(localized: "Выберите, какая сумма живёт на экране блокировки и в Dynamic Island."), tint: Palette.cyan)
             Section {
                 ForEach(LiveMoneyKind.allCases) { k in
                     let available = LiveMoney.state(k, d) != nil

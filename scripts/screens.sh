@@ -110,6 +110,7 @@ full() {
   shot v9-warranties -demo -route hub:warranties
   shot v9-looks -demo -route hub:appearance
   shot 01-onboarding -onboarding
+  shot 01b-onboarding-setup -onboarding -onb-setup
   shot 02-home -demo
   shot 03-home-scrolled -demo -anchor bottom
   shot 04-entry -demo -route entry

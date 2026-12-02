@@ -93,6 +93,9 @@ struct PhraseEntryView: View {
                                 if history.isEmpty {
                         Text(String(localized: "Напишите или нажмите 🎙 и скажите как другу. Несколько трат — через «и» или запятую. Голос распознаётся на iPhone."))
                             .font(.subheadline).foregroundStyle(Palette.muted)
+                            // Подсказка всегда во всю ширину: не сжимается в колонку, пока появляется клавиатура.
+                            .fixedSize(horizontal: false, vertical: true)
+                            .frame(maxWidth: .infinity, alignment: .leading)
                         ScrollView(.horizontal) {
                             HStack(spacing: DS.s8) {
                                 ForEach(examples, id: \.self) { e in

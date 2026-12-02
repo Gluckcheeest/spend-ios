@@ -102,6 +102,18 @@ func dimmedMoney(_ s: String) -> Text {
     return Text(s[..<r.lowerBound]) + Text(cents).foregroundStyle(.secondary) + Text(tail.dropFirst(cents.count))
 }
 
+/// Фон виджета: чёрный со свечением цвета раздела снизу — тот же приём, что у карточек приложения.
+struct WidgetBackdrop: View {
+    var tint: Color
+    var body: some View {
+        ZStack {
+            Palette.bg
+            LinearGradient(stops: [.init(color: .clear, location: 0.42), .init(color: tint.opacity(0.26), location: 1)], startPoint: .top, endPoint: .bottom)
+        }
+        .environment(\.colorScheme, .dark)
+    }
+}
+
 /// Линейка из штрихов: сколько бюджета уже ушло.
 struct WidgetTicks: View {
     var progress: Double
@@ -170,7 +182,7 @@ struct SummaryWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: "SpendSummary", provider: SpendProvider()) { e in
             SummaryView(entry: e)
-                .environment(\.colorScheme, .dark).containerBackground(for: .widget) { Palette.bg.environment(\.colorScheme, .dark) }
+                .environment(\.colorScheme, .dark).containerBackground(for: .widget) { WidgetBackdrop(tint: Palette.accent) }
         }
         .configurationDisplayName("Сводка")
         .description("Остаток бюджета, траты за сегодня и неделю.")
@@ -286,7 +298,7 @@ struct QuickAddWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: "SpendQuickAdd", provider: SpendProvider()) { e in
             QuickAddView(entry: e)
-                .environment(\.colorScheme, .dark).containerBackground(for: .widget) { Palette.bg.environment(\.colorScheme, .dark) }
+                .environment(\.colorScheme, .dark).containerBackground(for: .widget) { WidgetBackdrop(tint: Palette.sky) }
         }
         .configurationDisplayName("Быстрая запись")
         .description("Шаблоны записываются одним касанием, без открытия Spend. Без шаблонов — частые категории.")
@@ -384,7 +396,7 @@ struct WaysWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: "SpendWays", provider: SpendProvider()) { e in
             WaysView(entry: e)
-                .environment(\.colorScheme, .dark).containerBackground(for: .widget) { Palette.bg.environment(\.colorScheme, .dark) }
+                .environment(\.colorScheme, .dark).containerBackground(for: .widget) { WidgetBackdrop(tint: Palette.violet) }
         }
         .configurationDisplayName("Записать")
         .description("Скан чека, голос или клавиатура — в одно касание.")
@@ -400,13 +412,13 @@ struct WaysView: View {
         let ways: [(String, String, String, Color)] = [
             ("doc.viewfinder", String(localized: "Скан"), "spend://scan", Color(hex: 0x22D3EE)),
             ("mic.fill", String(localized: "Голос"), "spend://voice", Palette.violet),
-            ("plus", String(localized: "Сумма"), "spend://add?source=widget", Palette.accent),
+            ("plus", String(localized: "Сумма"), "spend://add?source=widget", Color.white),
         ]
         VStack(alignment: .leading, spacing: DS.s8) {
             if family == .systemMedium {
                 HStack {
                     Text(String(localized: "Сегодня")).font(.caption).foregroundStyle(Palette.muted)
-                    Text(entry.money(entry.today)).font(.system(.subheadline, design: .rounded).weight(.bold)).contentTransition(.numericText())
+                    dimmedMoney(entry.money(entry.today)).font(.system(.subheadline, design: .rounded).weight(.bold)).contentTransition(.numericText())
                     Spacer()
                     if let p = entry.perDay { Text(String(localized: "можно \(entry.short(p)) / день")).font(.caption2.weight(.semibold)).foregroundStyle(Palette.accent) }
                 }
@@ -777,9 +789,11 @@ struct PaymentsWidgetView: View {
                         Text(i.name).font(.footnote.weight(.semibold)).lineLimit(1).foregroundStyle(Palette.ink)
                         Spacer(minLength: 2)
                         if family == .systemMedium {
-                            Text(money(i)).font(.footnote).monospacedDigit().foregroundStyle(Palette.muted)
+                            dimmedMoney(money(i)).font(.footnote).monospacedDigit().foregroundStyle(Palette.ink.opacity(0.75))
                         }
                         Text(AppData.countdown(i.date)).font(.caption2.weight(.semibold)).monospacedDigit().foregroundStyle(Palette.violet).lineLimit(1)
+                            .padding(.horizontal, DS.s6).padding(.vertical, DS.s2)
+                            .background(Capsule().fill(Palette.violet.opacity(0.18)))
                     }
                 }
                 Spacer(minLength: 0)
@@ -789,7 +803,7 @@ struct PaymentsWidgetView: View {
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
             .environment(\.colorScheme, .dark)
-            .containerBackground(for: .widget) { Palette.bg.environment(\.colorScheme, .dark) }
+            .containerBackground(for: .widget) { WidgetBackdrop(tint: Palette.violet) }
         }
     }
 }
@@ -859,7 +873,7 @@ struct LoyaltyWidgetView: View {
             }
             .foregroundStyle(.white)
             .widgetURL(URL(string: "spend://hub/loyalty"))
-            .containerBackground(for: .widget) { Palette.bg.environment(\.colorScheme, .dark) }
+            .containerBackground(for: .widget) { WidgetBackdrop(tint: Palette.income) }
         }
     }
 }

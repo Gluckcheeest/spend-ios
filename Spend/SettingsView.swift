@@ -539,6 +539,7 @@ struct ExportOptionsView: View {
         let d = data()
         NavigationStack {
             List {
+                ListIntro(symbol: "square.and.arrow.up.fill", title: String(localized: "Данные остаются вашими"), text: String(localized: "Выгрузите операции за нужный период в файл — для таблицы, бухгалтера или архива."), tint: Palette.income)
                 Section {
                     Picker(String(localized: "Период"), selection: $period) {
                         Text(String(localized: "Всё время")).tag(0)

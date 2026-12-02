@@ -181,7 +181,11 @@ struct CategoriesView: View {
     var body: some View {
         let d = store.data
         let month = d.thisMonth
+        let expCount = d.categories.filter { $0.kind == .expense && $0.parentID == nil }.count
+        let incCount = d.categories.filter { $0.kind == .income && $0.parentID == nil }.count
         List {
+            ListIntro(symbol: "square.grid.2x2.fill", title: String(localized: "Куда уходят и откуда приходят"),
+                      text: String(localized: "Расходных: \(expCount) · доходных: \(incCount)"), tint: Palette.income)
             Section {
                 Segments(selection: $kind, items: [(TxKind.expense, String(localized: "Расходы")), (TxKind.income, String(localized: "Доходы"))])
                 .listRowBackground(Color.clear)

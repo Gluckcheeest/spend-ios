@@ -600,6 +600,7 @@ struct DeeplinksView: View {
 
     var body: some View {
         List {
+            ListIntro(symbol: "link", title: String(localized: "Spend из любой точки"), text: String(localized: "Ссылки открывают нужный экран из Команд и ярлыков."), tint: Palette.violet)
             Section {
                 ForEach(links, id: \.0) { l in
                     HStack {

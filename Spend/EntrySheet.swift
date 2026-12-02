@@ -329,15 +329,12 @@ struct EntrySheet: View {
     private func optionsStrip(_ d: AppData) -> some View {
         ScrollView(.horizontal) {
             HStack(spacing: DS.s8) {
-                Menu {
-                    ForEach(TxKind.allCases) { k in
-                        Button { withAnimation { setKind(k) } } label: { Label(k.title, systemImage: k.symbol) }
+                // Вид операции выбирается в шапке; здесь остаётся только долг.
+                if !isEditing {
+                    Button { sheet = .debt } label: {
+                        Chip(title: String(localized: "Долг"), symbol: "arrow.left.arrow.right.circle")
                     }
-                    if !isEditing {
-                        Button { sheet = .debt } label: { Label(String(localized: "Долг"), systemImage: "arrow.left.arrow.right.circle") }
-                    }
-                } label: {
-                    Chip(title: kind.title, symbol: kind.symbol, active: true, tint: tint)
+                    .buttonStyle(PressStyle())
                 }
 
                 Menu {
@@ -542,9 +539,10 @@ struct EntrySheet: View {
                     Image(systemName: to?.kind.symbol ?? "arrow.right.circle").font(.system(.title3, weight: .semibold))
                     Text(to?.name ?? String(localized: "Куда")).font(.caption2.weight(.semibold)).lineLimit(1)
                 }
-                .foregroundStyle(to.map { Color(hex: $0.colorHex) } ?? Palette.blue)
+                // Цвет счёта подмешан к чернилам: жёлтый и лайм читаются и на светлой бумаге.
+                .foregroundStyle((to.map { Color(hex: $0.colorHex) } ?? Palette.blue).mix(with: Palette.ink, by: 0.35))
                 .frame(maxWidth: .infinity).frame(height: DS.controlL)
-                .background(RoundedRectangle(cornerRadius: DS.rXL, style: .continuous).fill(Palette.ink.opacity(0.08)))
+                .background(RoundedRectangle(cornerRadius: DS.rXL, style: .continuous).fill((to.map { Color(hex: $0.colorHex) } ?? Palette.blue).opacity(0.16)))
             }
             .buttonStyle(KeyStyle())
         } else if let c = d.category(categoryID) {

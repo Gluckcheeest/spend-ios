@@ -71,6 +71,7 @@ struct HomeEditorView: View {
     var body: some View {
         let hidden = Set(store.settings.homeHidden)
         List {
+            ListIntro(symbol: "square.grid.2x2.fill", title: String(localized: "Главная под вас"), text: String(localized: "Включайте только нужные карточки и тяните их в свой порядок."), tint: Palette.accent)
             Section {
                 ForEach(cards) { c in
                     HStack(spacing: DS.s12) {
@@ -155,6 +156,7 @@ struct ReminderSettingsView: View {
         let symbols = Cal.current.veryShortWeekdaySymbols
         let order = (0..<7).map { (($0 + Cal.current.firstWeekday - 1) % 7) + 1 }
         List {
+            ListIntro(symbol: "bell.badge.fill", title: String(localized: "Только полезные сигналы"), text: String(localized: "Выберите, о чём Spend напоминает, а о чём молчит."), tint: Palette.coral)
             Section {
                 Toggle(String(localized: "Уведомления Spend"), isOn: Binding(get: { !s.notificationsOff }, set: { v in
                     store.updateSettings { $0.notificationsOff = !v }
@@ -229,6 +231,7 @@ struct GeneralSettingsView: View {
     var body: some View {
         let s = store.settings
         List {
+            ListIntro(symbol: "slider.horizontal.3", title: String(localized: "Как ведёт себя приложение"), text: String(localized: "Язык голоса и мелочи, которые делают запись быстрее."), tint: Palette.sky)
             Section {
                 Picker(String(localized: "Язык голоса"), selection: Binding(get: { s.voiceLanguage ?? "" }, set: { v in
                     store.updateSettings { $0.voiceLanguage = v.isEmpty ? nil : v }

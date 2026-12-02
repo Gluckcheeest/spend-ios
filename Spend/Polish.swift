@@ -515,3 +515,26 @@ struct FloatBar<Content: View>: View {
             }
     }
 }
+
+// MARK: - Вступление экрана-списка
+
+/// Первая строка списка настроек: что это за раздел и зачем он. Свечение — цвета раздела.
+struct ListIntro: View {
+    var symbol: String
+    var title: String
+    var text: String
+    var tint: Color
+    var body: some View {
+        HStack(alignment: .top, spacing: DS.s12) {
+            CategoryIcon(symbol: symbol, color: tint, size: DS.iconML)
+            VStack(alignment: .leading, spacing: DS.s4) {
+                Text(title).font(.headline).foregroundStyle(Palette.ink)
+                Text(text).font(.footnote).foregroundStyle(Palette.muted).fixedSize(horizontal: false, vertical: true)
+            }
+            Spacer(minLength: 0)
+        }
+        .card(padding: DS.s16, radius: DS.rCard, tint: tint)
+        .listRowInsets(EdgeInsets()).listRowBackground(Color.clear).listRowSeparator(.hidden)
+        .accessibilityElement(children: .combine)
+    }
+}

@@ -226,6 +226,7 @@ struct EntrySettingsView: View {
     var body: some View {
         let s = store.settings
         List {
+            ListIntro(symbol: "keyboard.fill", title: String(localized: "Ввод под вашу руку"), text: String(localized: "Оставьте в ленте ввода только то, чем пользуетесь, и расставьте по порядку."), tint: Palette.amber)
             Section {
                 ForEach(order, id: \.self) { c in
                     HStack {

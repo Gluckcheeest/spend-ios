@@ -4,7 +4,8 @@ import SwiftUI
 struct OnboardingView: View {
     @Environment(SpendStore.self) private var store
     @Environment(\.dynamicTypeSize) private var typeSize
-    @State private var page = 0
+    // `-onb-setup` открывает сразу страницу настроек (она идёт после слайдов) — для снимков.
+    @State private var page = DebugFlags.args.contains("-onb-setup") ? 3 : 0
     @State private var currency = DefaultData.regionCurrency
     @State private var budget: Double?
     @State private var name = ""
@@ -159,6 +160,10 @@ struct OnboardingView: View {
     private var setup: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: DS.s24) {
+                if !typeSize.isAccessibilitySize {
+                    OnboardingMosaic(active: page == slides.count)
+                        .padding(.horizontal, -DS.s24)
+                }
                 Text(String(localized: "Пара настроек"))
                     .font(.system(.largeTitle, design: .rounded, weight: .bold))
                     .padding(.top, DS.s8)
@@ -218,5 +223,51 @@ struct OnboardingView: View {
             .padding(.horizontal, DS.s24)
         }
         .scrollDismissesKeyboard(.interactively)
+    }
+}
+
+
+// MARK: - Мозаика категорий
+
+/// Два ряда значков категорий над настройками: сразу видно, чем наполнится приложение.
+private struct OnboardingMosaic: View {
+    var active: Bool
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var shown = false
+
+    private static let top: [(String, Color)] = [
+        ("fork.knife", Palette.coral), ("cart.fill", Palette.income), ("car.fill", Palette.sky), ("house.fill", Palette.violet),
+        ("cup.and.saucer.fill", Palette.amber), ("airplane", Palette.cyan), ("heart.fill", Palette.magenta),
+    ]
+    private static let bottom: [(String, Color)] = [
+        ("bag.fill", Palette.orange), ("film.fill", Palette.violet), ("cross.case.fill", Palette.coral), ("gift.fill", Palette.magenta),
+        ("bolt.fill", Palette.amber), ("pawprint.fill", Palette.lime), ("book.fill", Palette.blue),
+    ]
+
+    var body: some View {
+        VStack(spacing: DS.s10) {
+            row(Self.top, shift: 0, from: 0)
+            row(Self.bottom, shift: 29, from: Self.top.count)
+        }
+        .frame(maxWidth: .infinity)
+        .mask(LinearGradient(stops: [.init(color: .clear, location: 0), .init(color: .black, location: 0.14), .init(color: .black, location: 0.86), .init(color: .clear, location: 1)],
+                             startPoint: .leading, endPoint: .trailing))
+        .accessibilityHidden(true)
+        .onAppear { if active { shown = true } }
+        .onChange(of: active) { _, on in if on { shown = true } }
+    }
+
+    private func row(_ items: [(String, Color)], shift: CGFloat, from: Int) -> some View {
+        HStack(spacing: DS.s10) {
+            ForEach(items.indices, id: \.self) { i in
+                let on = shown || reduceMotion
+                CategoryIcon(symbol: items[i].0, color: items[i].1, size: 48)
+                    .scaleEffect(on ? 1 : 0.4)
+                    .opacity(on ? 1 : 0)
+                    .animation(reduceMotion ? nil : .spring(duration: 0.5, bounce: 0.35).delay(Double(from + i) * 0.035), value: shown)
+            }
+        }
+        .fixedSize()
+        .offset(x: shift)
     }
 }

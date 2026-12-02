@@ -4241,6 +4241,46 @@
         }
       }
     },
+    "Spend из любой точки": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spend from anywhere"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spend desde cualquier lugar"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spend depuis n’importe où"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spend кез келген жерден"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spend de oriunde"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spend з будь-якого місця"
+          }
+        }
+      }
+    },
     "Spend найдёт итоговую сумму, магазин и дату. Распознавание идёт на телефоне — фото никуда не отправляется.": {
       "localizations": {
         "en": {
@@ -11761,6 +11801,46 @@
         }
       }
     },
+    "Ввод под вашу руку": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Entry that fits your hand"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Registro a tu medida"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Une saisie à votre main"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Енгізу — өзіңізге ыңғайлы"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Introducere pe măsura dumneavoastră"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Введення під вашу руку"
+          }
+        }
+      }
+    },
     "Ввод фразой": {
       "localizations": {
         "en": {
@@ -12877,6 +12957,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "Вклади та інвестиції"
+          }
+        }
+      }
+    },
+    "Включайте только нужные карточки и тяните их в свой порядок.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Turn on only the cards you need and drag them into your own order."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Activa solo las tarjetas que necesitas y arrástralas a tu orden."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Activez seulement les cartes utiles et faites-les glisser dans votre ordre."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Тек қажет карточкаларды қосып, өз ретіңізбен сүйреп қойыңыз."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Activați doar cardurile necesare și trageți-le în ordinea dorită."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вмикайте лише потрібні картки й перетягуйте їх у свій порядок."
           }
         }
       }
@@ -15841,6 +15961,86 @@
         }
       }
     },
+    "Выберите, какая сумма живёт на экране блокировки и в Dynamic Island.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose which amount lives on the Lock Screen and in the Dynamic Island."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elige qué importe vive en la pantalla de bloqueo y en la Dynamic Island."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choisissez le montant affiché sur l’écran verrouillé et dans la Dynamic Island."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Құлыптау экраны мен Dynamic Island-та қай сома тұратынын таңдаңыз."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alegeți ce sumă stă pe ecranul de blocare și în Dynamic Island."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Оберіть, яка сума живе на екрані блокування та в Dynamic Island."
+          }
+        }
+      }
+    },
+    "Выберите, о чём Spend напоминает, а о чём молчит.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose what Spend reminds you about and what it stays quiet on."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elige qué te recuerda Spend y sobre qué guarda silencio."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choisissez ce que Spend vous rappelle et ce qu’il passe sous silence."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spend нені еске салатынын, нені айтпайтынын таңдаңыз."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alegeți despre ce vă amintește Spend și despre ce tace."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Оберіть, про що Spend нагадує, а про що мовчить."
+          }
+        }
+      }
+    },
     "Выбранная цифра держится на экране блокировки и в Dynamic Island и обновляется после каждой записи. Нажмите ещё раз, чтобы убрать.": {
       "localizations": {
         "en": {
@@ -16237,6 +16437,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "Вигода за картками: %@"
+          }
+        }
+      }
+    },
+    "Выгрузите операции за нужный период в файл — для таблицы, бухгалтера или архива.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Export transactions for any period to a file — for a spreadsheet, an accountant or an archive."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Exporta los movimientos del periodo que quieras a un archivo: para una hoja de cálculo, el contable o el archivo."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Exportez les opérations d’une période dans un fichier — pour un tableur, un comptable ou vos archives."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Қажет кезеңнің операцияларын файлға шығарыңыз — кесте, бухгалтер немесе мұрағат үшін."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Exportați tranzacțiile din perioada dorită într-un fișier — pentru tabel, contabil sau arhivă."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вивантажте операції за потрібний період у файл — для таблиці, бухгалтера чи архіву."
           }
         }
       }
@@ -17321,6 +17561,46 @@
         }
       }
     },
+    "Главная под вас": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Home, your way"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inicio a tu manera"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L’accueil à votre façon"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Басты бет — өзіңізше"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Acasă, pe gustul dumneavoastră"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Головна під вас"
+          }
+        }
+      }
+    },
     "Главная сумма": {
       "localizations": {
         "en": {
@@ -18237,6 +18517,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "Дані на вашому пристрої"
+          }
+        }
+      }
+    },
+    "Данные остаются вашими": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your data stays yours"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tus datos siguen siendo tuyos"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vos données restent les vôtres"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Деректер өзіңізде қалады"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Datele rămân ale dumneavoastră"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Дані залишаються вашими"
           }
         }
       }
@@ -30281,6 +30601,46 @@
         }
       }
     },
+    "Как ведёт себя приложение": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "How the app behaves"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cómo se comporta la app"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le comportement de l’app"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Қолданба қалай жұмыс істейді"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cum se comportă aplicația"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Як поводиться застосунок"
+          }
+        }
+      }
+    },
     "Как включить автоимпорт Apple Pay?": {
       "localizations": {
         "en": {
@@ -34717,6 +35077,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "Куди"
+          }
+        }
+      }
+    },
+    "Куда уходят и откуда приходят": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Where money goes and comes from"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adónde va y de dónde viene el dinero"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Où part l’argent et d’où il vient"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ақша қайда кетеді және қайдан келеді"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unde pleacă și de unde vin banii"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Куди йдуть і звідки надходять"
           }
         }
       }
@@ -47837,6 +48237,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "Залишити як було"
+          }
+        }
+      }
+    },
+    "Оставьте в ленте ввода только то, чем пользуетесь, и расставьте по порядку.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keep only what you use in the entry strip and put it in order."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deja en la barra de registro solo lo que usas y ordénalo."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gardez dans la barre de saisie ce que vous utilisez et rangez-le dans l’ordre."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Енгізу жолағында тек қолданатыныңызды қалдырып, ретімен қойыңыз."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Păstrați în banda de introducere doar ce folosiți și puneți în ordine."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Залиште у стрічці введення лише те, чим користуєтесь, і розставте по порядку."
           }
         }
       }
@@ -62121,6 +62561,46 @@
         }
       }
     },
+    "Расходных: %lld · доходных: %lld": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Expense: %lld · income: %lld"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De gasto: %lld · de ingreso: %lld"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dépenses : %lld · revenus : %lld"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Шығыс: %lld · кіріс: %lld"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De cheltuieli: %lld · de venit: %lld"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Витратних: %lld · дохідних: %lld"
+          }
+        }
+      }
+    },
     "Расходы": {
       "localizations": {
         "en": {
@@ -70481,6 +70961,46 @@
         }
       }
     },
+    "Ссылки открывают нужный экран из Команд и ярлыков.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Links open the right screen from Shortcuts and home screen icons."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Los enlaces abren la pantalla necesaria desde Atajos e iconos."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les liens ouvrent le bon écran depuis Raccourcis et les icônes."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сілтемелер қажет экранды Пәрмендер мен таңбашалардан ашады."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Linkurile deschid ecranul potrivit din Scurtături și pictograme."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Посилання відкривають потрібний екран із Команд і ярликів."
+          }
+        }
+      }
+    },
     "Ставка в год": {
       "localizations": {
         "en": {
@@ -73917,6 +74437,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "Лише на вашому iPhone і у вашому iCloud. Spend не надсилає дані на свої сервери. Резервна копія — Налаштування → Дані."
+          }
+        }
+      }
+    },
+    "Только полезные сигналы": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Only useful alerts"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Solo avisos útiles"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seulement les alertes utiles"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Тек пайдалы хабарламалар"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Doar alerte utile"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Лише корисні сигнали"
           }
         }
       }
@@ -79521,6 +80081,46 @@
         }
       }
     },
+    "Цифра всегда на виду": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The number, always in sight"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La cifra siempre a la vista"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le chiffre toujours sous les yeux"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сан әрдайым көз алдында"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cifra, mereu la vedere"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Цифра завжди на видноті"
+          }
+        }
+      }
+    },
     "Часов в месяце": {
       "localizations": {
         "en": {
@@ -81877,6 +82477,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "Мова голосу"
+          }
+        }
+      }
+    },
+    "Язык голоса и мелочи, которые делают запись быстрее.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voice language and small things that make logging faster."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Idioma de voz y detalles que agilizan el registro."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Langue de la voix et détails qui accélèrent la saisie."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Дауыс тілі және жазуды жылдамдататын ұсақ-түйектер."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Limba vocii și detalii care fac înregistrarea mai rapidă."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Мова голосу й дрібниці, що пришвидшують запис."
           }
         }
       }
