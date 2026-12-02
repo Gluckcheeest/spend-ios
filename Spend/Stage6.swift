@@ -42,7 +42,7 @@ struct WorkHero: View {
             }
             .font(.caption2.weight(.semibold))
         }
-        .card()
+        .card(tint: Palette.amber)
     }
 }
 
@@ -80,8 +80,7 @@ struct BusinessHero: View {
                 legend(String(localized: "Налог"), tax, Palette.amber)
             }
         }
-        .padding(DS.s20)
-        .background(RoundedRectangle(cornerRadius: DS.rCard, style: .continuous).fill(Palette.card))
+        .card(padding: DS.s20, radius: DS.rCard, tint: profit >= 0 ? Palette.income : Palette.coral)
         .listRowBackground(Color.clear)
         .listRowInsets(EdgeInsets())
     }

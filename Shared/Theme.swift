@@ -65,15 +65,15 @@ enum Palette {
     }
     static let coral = Color("Expense")
     static let income = Color("Income")
-    static let cyan = Color(hex: 0x22D3EE)
-    static let orange = Color(hex: 0xFB923C)
-    static let lime = Color(hex: 0x4ADE80)
-    static let sky = Color(hex: 0x38BDF8)
-    static let magenta = Color(hex: 0xE879F9)
-    static let slate = Color(hex: 0x94A3B8)
-    static let blue = Color(hex: 0x60A5FA)
-    static let violet = Color(hex: 0xA78BFA)
-    static let amber = Color(hex: 0xFBBF24)
+    static let cyan = dyn(0x22D3EE, 0x0891B2)
+    static let orange = dyn(0xFB923C, 0xEA580C)
+    static let lime = dyn(0x4ADE80, 0x16A34A)
+    static let sky = dyn(0x38BDF8, 0x0284C7)
+    static let magenta = dyn(0xE879F9, 0xC026D3)
+    static let slate = dyn(0x94A3B8, 0x64748B)
+    static let blue = dyn(0x60A5FA, 0x3B82F6)
+    static let violet = dyn(0xA78BFA, 0x8B5CF6)
+    static let amber = dyn(0xFBBF24, 0xD08A00)
 
     /// Цвета для счетов, категорий и целей.
     static let swatches: [UInt32] = [

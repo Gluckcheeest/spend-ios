@@ -224,10 +224,7 @@ struct SubsMonthCard: View {
         let usual = d.subscriptionItems(list: list).filter { $0.isActive }.reduce(0) { $0 + d.convert($1.perMonth, from: $1.currency, to: d.base) }
         VStack(spacing: DS.s14) {
             PeriodPill(title: DayFormat.month(month), back: { withAnimation(.snappy) { month = cal.date(byAdding: .month, value: -1, to: month) ?? month } }, forward: { withAnimation(.snappy) { month = cal.date(byAdding: .month, value: 1, to: month) ?? month } })
-            Text(Money.format(total, d.base))
-                .font(.system(size: DS.fixed(46), weight: .bold, design: .rounded)).monospacedDigit()
-                .contentTransition(.numericText()).animation(.snappy, value: total)
-                .moneyPrivacy(store.hide)
+            BigAmount(value: total, currency: d.base, size: 46).moneyPrivacy(store.hide)
             badge(total: total, usual: usual, base: d.base)
             grid(range: range, days: days)
         }
@@ -739,6 +736,7 @@ struct SubsFanCard: View {
                 .background(Palette.card)
                 .clipShape(RoundedRectangle(cornerRadius: 28, style: .continuous))
                 .overlay(RoundedRectangle(cornerRadius: 28, style: .continuous).strokeBorder(Palette.ink.opacity(0.08), lineWidth: 1))
+                .shadow(color: .black.opacity(0.05), radius: 14, y: 6)
                 .contentShape(RoundedRectangle(cornerRadius: 28, style: .continuous))
             }
             .buttonStyle(PressStyle())

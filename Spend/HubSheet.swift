@@ -158,10 +158,11 @@ enum HubPage: String, Hashable, CaseIterable, Identifiable {
         if let v = DebugFlags.value("-open"), [.tags, .trackers, .trips].contains(self) {
             DebugOpenDetail(page: self, value: v)
         } else {
-            pageView
+            pageView.background(Palette.bg.ignoresSafeArea())
         }
         #else
-        pageView
+        // У каждого раздела один фон: в светлой теме белые карточки лежат на тёплой бумаге, а не на белом.
+        pageView.background(Palette.bg.ignoresSafeArea())
         #endif
     }
 

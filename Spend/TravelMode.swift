@@ -55,7 +55,7 @@ struct TravelModeView: View {
     @Environment(SpendStore.self) private var store
     @Environment(\.dismiss) private var dismiss
     @State private var panel = true
-    @State private var detent: PresentationDetent = .medium
+    @State private var detent: PresentationDetent = .fraction(0.62)
     @State private var position: MapCameraPosition = .automatic
 
     var body: some View {
@@ -101,8 +101,8 @@ struct TravelModeView: View {
                 withAnimation(.smooth(duration: 1.2)) { position = .region(MKCoordinateRegion(center: c, latitudinalMeters: span, longitudinalMeters: span)) }
             }, close: { panel = false; dismiss() })
             .environment(store)
-            .presentationDetents([.height(250), .medium, .large], selection: $detent)
-            .presentationBackgroundInteraction(.enabled(upThrough: .medium))
+            .presentationDetents([.height(250), .fraction(0.62), .large], selection: $detent)
+            .presentationBackgroundInteraction(.enabled(upThrough: .fraction(0.62)))
             .presentationBackground(.regularMaterial)
             .interactiveDismissDisabled()
         }
@@ -158,7 +158,7 @@ private struct TravelPanel: View {
         .sheet(isPresented: $history) { NavigationStack { TripsView() }.environment(store) }
         .sheet(item: $editing) { t in TripEditor(trip: t).environment(store) }
         .sheet(item: $details) { t in NavigationStack { TripDetailView(tripID: t.id) }.environment(store) }
-        .onChange(of: picked) { _, p in if let p { focus(p.coordinate, 80_000); detent = .medium } }
+        .onChange(of: picked) { _, p in if let p { focus(p.coordinate, 80_000); detent = .fraction(0.62) } }
         .task {
             #if DEBUG
             if let q = DebugFlags.value("-travel-search") { search.query = q; detent = .large }
@@ -437,7 +437,7 @@ private struct ActiveTripCard: View {
         .sheet(item: $finished) { t in
             NavigationStack { ScrollView { TripSummaryCard(trip: t).padding(DS.s16) }.navigationTitle(t.name).navigationBarTitleDisplayMode(.inline) }
                 .environment(store)
-                .presentationDetents([.medium, .large])
+                .presentationDetents([.fraction(0.62), .large])
         }
         .sensoryFeedback(.selection, trigger: paused)
     }
