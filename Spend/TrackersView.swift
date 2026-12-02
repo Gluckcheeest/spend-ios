@@ -188,7 +188,7 @@ struct TrackerDetailView: View {
 
                 HStack(spacing: DS.s10) {
                     tile(String(localized: "Сэкономлено"), Money.format(t.saved(), t.currency), tint)
-                    tile(String(localized: "Лучшая серия"), String(localized: "\(max(t.bestStreak, days)) дн."), .white)
+                    tile(String(localized: "Лучшая серия"), String(localized: "\(max(t.bestStreak, days)) дн."), Palette.ink)
                     tile(String(localized: "За год будет"), Money.short(t.dailyCost * 365, t.currency), Palette.ink)
                 }
                 TrackerGoalLine(tracker: t)
