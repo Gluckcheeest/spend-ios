@@ -495,3 +495,17 @@ struct DebtPad: View {
         onDone()
     }
 }
+
+// MARK: - Плавающая кнопка
+
+/// Затухание под плавающей кнопкой: список уходит в фон, а не сталкивается с кнопкой.
+struct FloatScrim: View {
+    var height: CGFloat = 120
+    var body: some View {
+        LinearGradient(stops: [.init(color: Palette.bg.opacity(0), location: 0), .init(color: Palette.bg.opacity(0.92), location: 0.55), .init(color: Palette.bg, location: 1)],
+                       startPoint: .top, endPoint: .bottom)
+            .frame(height: height)
+            .ignoresSafeArea(edges: .bottom)
+            .allowsHitTesting(false)
+    }
+}

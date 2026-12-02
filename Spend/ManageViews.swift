@@ -383,6 +383,17 @@ struct TemplatesView: View {
                 EmptyState(symbol: "bookmark", title: String(localized: "Шаблонов пока нет"), subtitle: String(localized: "Сохраните частую трату как шаблон из экрана ввода или из карточки операции — потом её можно записать в одно касание."))
                     .listRowBackground(Color.clear)
             }
+            if !d.templates.isEmpty {
+                VStack(alignment: .leading, spacing: DS.s8) {
+                    CardHeader(symbol: "bookmark.fill", title: String(localized: "Запись в одно касание"), tint: Palette.violet) {
+                        StatusPill(text: "\(d.templates.count)", tint: Palette.violet)
+                    }
+                    Text(String(localized: "Плюс справа записывает сразу, касание строки открывает ввод с готовыми полями."))
+                        .font(.footnote).foregroundStyle(Palette.muted)
+                }
+                .card(padding: DS.s16, radius: DS.rCard, tint: Palette.violet)
+                .listRowInsets(EdgeInsets()).listRowBackground(Color.clear).listRowSeparator(.hidden)
+            }
             ForEach(d.templates) { t in
                 HStack(spacing: DS.s12) {
                     let c = d.category(t.categoryID)
@@ -429,9 +440,33 @@ struct RulesView: View {
     @State private var newCategory: String?
     @State private var picking = false
 
+    private func ruleStat(_ value: String, _ title: String, _ tint: Color) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(value).font(.system(.title3, design: .rounded).weight(.bold)).monospacedDigit().foregroundStyle(tint)
+            Text(title).font(.caption).foregroundStyle(Palette.muted).lineLimit(1).minimumScaleFactor(0.8)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(DS.s12)
+        .background(RoundedRectangle(cornerRadius: DS.rL, style: .continuous).fill(Palette.ink.opacity(0.05)))
+    }
+
     var body: some View {
         let d = store.data
         List {
+            Section {
+                let ignored = d.rules.filter(\.ignore).count
+                VStack(alignment: .leading, spacing: DS.s10) {
+                    CardHeader(symbol: "wand.and.stars", title: String(localized: "Категории ставятся сами"), tint: Palette.sky) {
+                        StatusPill(text: String(localized: "Правил: \(d.rules.count)"), tint: Palette.sky)
+                    }
+                    HStack(spacing: DS.s8) {
+                        ruleStat("\(d.rules.count - ignored)", String(localized: "С категорией"), Palette.income)
+                        ruleStat("\(ignored)", String(localized: "Игнорируются"), Palette.coral)
+                    }
+                }
+                .card(padding: DS.s16, radius: DS.rCard, tint: Palette.sky)
+                .listRowInsets(EdgeInsets()).listRowBackground(Color.clear).listRowSeparator(.hidden)
+            }
             Section {
                 ForEach(d.rules) { r in
                     HStack(spacing: DS.s12) {

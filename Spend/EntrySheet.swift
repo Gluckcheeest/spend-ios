@@ -164,9 +164,10 @@ struct EntrySheet: View {
         HStack {
             GlassButton(symbol: "xmark", size: 44) { dismiss() }
             Spacer()
-            Text(isEditing ? String(localized: "Изменить") : kind.title)
-                .font(.system(.headline, design: .rounded))
-                .foregroundStyle(Palette.ink.opacity(0.8))
+            // Вид операции — сразу в шапке: одно касание вместо меню.
+            Segments(selection: Binding(get: { kind }, set: { setKind($0) }),
+                     items: TxKind.allCases.map { ($0, $0.title) }, height: 40)
+                .frame(maxWidth: 250)
             Spacer()
             Menu {
                 if value > 0 {
@@ -194,6 +195,12 @@ struct EntrySheet: View {
 
     // MARK: Сумма
 
+    /// Целая часть в полный цвет, копейки приглушены — как во всех суммах приложения.
+    private func amountText(_ shown: String, color: Color) -> Text {
+        guard let r = shown.range(of: AppLocale.decimalSeparator) else { return Text(shown).foregroundStyle(color) }
+        return Text(shown[..<r.lowerBound]).foregroundStyle(color) + Text(shown[r.lowerBound...]).foregroundStyle(color.opacity(0.45))
+    }
+
     private func amountDisplay(_ d: AppData) -> some View {
         VStack(spacing: DS.s6) {
             if Calc.hasOperator(expr) {
@@ -208,9 +215,9 @@ struct EntrySheet: View {
                         .font(.system(.title, design: .rounded, weight: .bold))
                         .foregroundStyle(Palette.muted)
                 }
-                Text(Calc.hasOperator(expr) ? Calc.pretty(Calc.string(value)) : (expr.isEmpty ? "0" : Calc.pretty(expr)))
+                amountText(Calc.hasOperator(expr) ? Calc.pretty(Calc.string(value)) : (expr.isEmpty ? "0" : Calc.pretty(expr)),
+                           color: expr.isEmpty ? Palette.faint : kind == .income ? Palette.income : Palette.ink)
                     .font(.system(size: DS.fixed(76), weight: .bold, design: .rounded))
-                    .foregroundStyle(expr.isEmpty ? Palette.faint : kind == .income ? Palette.income : Palette.ink)
                     .contentTransition(.numericText())
                     .animation(.snappy(duration: 0.2), value: expr)
                 if !Money.symbolFirst(currency) {

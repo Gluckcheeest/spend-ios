@@ -40,6 +40,23 @@ struct OnboardingView: View {
                 .animation(.easeInOut(duration: 0.6), value: page)
 
             VStack(spacing: 0) {
+                HStack {
+                    if page > 0 {
+                        GlassButton(symbol: "chevron.left", size: 40, label: String(localized: "Назад")) { withAnimation(DS.Motion.move) { page -= 1 } }
+                            .transition(.scale.combined(with: .opacity))
+                    }
+                    Spacer()
+                    if page < slides.count {
+                        Button(String(localized: "Пропустить")) { withAnimation(DS.Motion.move) { page = slides.count } }
+                            .font(.subheadline.weight(.semibold)).foregroundStyle(Palette.muted)
+                            .frame(minHeight: 44)
+                            .transition(.opacity)
+                    }
+                }
+                .frame(height: 44)
+                .padding(.horizontal, DS.s20).padding(.top, DS.s4)
+                .animation(.snappy, value: page)
+
                 TabView(selection: $page) {
                     ForEach(slides.indices, id: \.self) { i in
                         slide(slides[i], index: i).tag(i)
@@ -129,12 +146,19 @@ struct OnboardingView: View {
     }
 
 
+    /// Круглые суммы в масштабе выбранной валюты.
+    private var budgetPresets: [Double] {
+        let scale: [String: Double] = ["RON": 5, "UAH": 40, "KZT": 500, "PLN": 4, "CZK": 25, "HUF": 400, "TRY": 40, "SEK": 10, "NOK": 10, "DKK": 7, "JPY": 150, "CNY": 7, "ILS": 4, "BGN": 2]
+        let k = scale[currency] ?? 1
+        return [500, 1000, 1500, 2500].map { $0 * k }
+    }
+
     private var setup: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: DS.s24) {
                 Text(String(localized: "Пара настроек"))
                     .font(.system(.largeTitle, design: .rounded, weight: .bold))
-                    .padding(.top, DS.s40)
+                    .padding(.top, DS.s8)
                 Text(String(localized: "Всё можно поменять позже в настройках."))
                     .foregroundStyle(Palette.muted)
 
@@ -142,7 +166,7 @@ struct OnboardingView: View {
                     Text(String(localized: "Как к вам обращаться")).font(.footnote.weight(.semibold)).foregroundStyle(Palette.muted)
                     TextField(String(localized: "Имя (необязательно)"), text: $name)
                         .textInputAutocapitalization(.words)
-                        .card(padding: 16, radius: 18)
+                        .card(padding: DS.s16, radius: DS.rXL)
                 }
 
                 VStack(alignment: .leading, spacing: DS.s8) {
@@ -161,7 +185,7 @@ struct OnboardingView: View {
                             Spacer()
                             Image(systemName: "chevron.up.chevron.down").foregroundStyle(Palette.muted)
                         }
-                        .card(padding: 16, radius: 18)
+                        .card(padding: DS.s16, radius: DS.rXL)
                     }
                 }
 
@@ -169,7 +193,21 @@ struct OnboardingView: View {
                     Text(String(localized: "Бюджет на месяц")).font(.footnote.weight(.semibold)).foregroundStyle(Palette.muted)
                     AmountField(placeholder: String(localized: "Например, 1500"), value: $budget, currency: currency)
                         .font(.title3.weight(.semibold))
-                        .card(padding: 16, radius: 18)
+                        .card(padding: DS.s16, radius: DS.rXL)
+                    HStack(spacing: DS.s8) {
+                        ForEach(budgetPresets, id: \.self) { v in
+                            let on = budget == v
+                            Button { withAnimation(.snappy) { budget = on ? nil : v } } label: {
+                                Text(Money.short(v, currency))
+                                    .font(.system(.footnote, design: .rounded).weight(.semibold)).monospacedDigit()
+                                    .lineLimit(1).minimumScaleFactor(0.7)
+                                    .foregroundStyle(on ? Palette.onInk : Palette.ink)
+                                    .frame(maxWidth: .infinity).frame(minHeight: 40)
+                                    .background(Capsule().fill(on ? Palette.ink : Palette.ink.opacity(0.08)))
+                            }
+                            .buttonStyle(PressStyle())
+                        }
+                    }
                     Text(String(localized: "С бюджетом на главной будет видно, сколько осталось и сколько можно тратить в день."))
                         .font(.footnote).foregroundStyle(Palette.muted)
                 }

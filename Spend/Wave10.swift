@@ -518,19 +518,63 @@ struct HelpView: View {
         (String(localized: "Как скрыть суммы?"), String(localized: "Нажмите на глаз в шапке или подержите палец на главной сумме. Суммы размоются везде, пока вы не включите их снова.")),
     ]
 
+    private static let marks: [(String, Color)] = [
+        ("bolt.fill", Palette.amber), ("wave.3.right", Palette.ink), ("slider.horizontal.3", Palette.sky), ("chart.pie.fill", Palette.accent),
+        ("person.2.fill", Palette.violet), ("house.fill", Palette.income), ("lock.shield.fill", Palette.blue), ("square.and.arrow.down.fill", Palette.cyan),
+        ("heart.fill", Palette.coral), ("eye.slash.fill", Palette.slate),
+    ]
+    @State private var open: String?
+    @State private var query = ""
+
     var body: some View {
-        List {
-            ForEach(items, id: \.0) { q in
-                DisclosureGroup {
-                    Text(q.1).font(.subheadline).foregroundStyle(Palette.muted).padding(.vertical, DS.s4)
-                } label: {
-                    Text(q.0).font(.subheadline.weight(.semibold))
+        let q = query.trimmingCharacters(in: .whitespaces)
+        let shown = Array(items.enumerated()).filter { q.isEmpty || $0.element.0.localizedCaseInsensitiveContains(q) || $0.element.1.localizedCaseInsensitiveContains(q) }
+        ScrollView {
+            VStack(alignment: .leading, spacing: DS.s10) {
+                HStack(spacing: DS.s8) {
+                    Image(systemName: "magnifyingglass").foregroundStyle(Palette.muted)
+                    TextField(String(localized: "Поиск по справочнику"), text: $query).submitLabel(.search)
+                    if !query.isEmpty {
+                        Button { query = "" } label: { Image(systemName: "xmark.circle.fill").foregroundStyle(Palette.faint) }
+                            .accessibilityLabel(Text(String(localized: "Очистить")))
+                    }
                 }
-                .listRowBackground(Palette.card)
+                .padding(.horizontal, DS.s14).frame(minHeight: 46)
+                .background(Capsule().fill(Palette.ink.opacity(0.07)))
+                .padding(.bottom, DS.s4)
+
+                if shown.isEmpty {
+                    EmptyState(symbol: "questionmark.circle", title: String(localized: "Ничего не нашлось"), subtitle: String(localized: "Попробуйте другое слово."))
+                }
+                ForEach(shown, id: \.element.0) { i, item in
+                    let mark = Self.marks[i % Self.marks.count]
+                    let isOpen = open == item.0 || (!q.isEmpty && shown.count == 1)
+                    Button {
+                        withAnimation(.spring(duration: 0.35, bounce: 0.12)) { open = isOpen ? nil : item.0 }
+                    } label: {
+                        VStack(alignment: .leading, spacing: DS.s10) {
+                            HStack(spacing: DS.s12) {
+                                CategoryIcon(symbol: mark.0, color: mark.1, size: DS.iconM)
+                                Text(item.0).font(.subheadline.weight(.semibold)).foregroundStyle(Palette.ink)
+                                    .multilineTextAlignment(.leading).frame(maxWidth: .infinity, alignment: .leading)
+                                Image(systemName: "chevron.down").font(.footnote.weight(.bold)).foregroundStyle(Palette.faint)
+                                    .rotationEffect(.degrees(isOpen ? 180 : 0))
+                            }
+                            if isOpen {
+                                Text(item.1).font(.subheadline).foregroundStyle(Palette.muted)
+                                    .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
+                                    .transition(.opacity.combined(with: .move(edge: .top)))
+                            }
+                        }
+                        .card(padding: DS.s14, radius: DS.rXL, tint: isOpen ? mark.1 : nil)
+                    }
+                    .buttonStyle(PressStyle())
+                    .accessibilityHint(Text(isOpen ? String(localized: "Свернуть") : String(localized: "Показать ответ")))
+                }
             }
+            .padding(.horizontal, DS.s16).padding(.bottom, DS.s32)
         }
-        .scrollContentBackground(.hidden)
-        .tint(Palette.control)
+        .scrollDismissesKeyboard(.interactively)
         .navigationTitle(String(localized: "Справочник"))
         .navigationBarTitleDisplayMode(.inline)
     }

@@ -23,12 +23,56 @@ struct SettingsView: View {
         var skipped: Int
     }
 
+    /// Кто вы в приложении: имя и сколько уже записано.
+    private func profileHero(_ d: AppData) -> some View {
+        let name = d.settings.userName.trimmingCharacters(in: .whitespaces)
+        let first = d.txns.map(\.date).min()
+        let days = first.map { max(1, (Cal.current.dateComponents([.day], from: $0, to: Date()).day ?? 0) + 1) } ?? 0
+        return VStack(alignment: .leading, spacing: DS.s14) {
+            HStack(spacing: DS.s12) {
+                Text(name.isEmpty ? "?" : String(name.prefix(1)).uppercased())
+                    .font(.system(.title2, design: .rounded).weight(.bold)).foregroundStyle(Palette.onInk)
+                    .frame(width: DS.iconXL, height: DS.iconXL)
+                    .background(Circle().fill(LinearGradient(colors: [Palette.accent, Palette.accent.mix(with: Palette.coral, by: 0.45)], startPoint: .topLeading, endPoint: .bottomTrailing)))
+                    .accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(name.isEmpty ? String(localized: "Ваше имя") : name).font(.title3.weight(.semibold)).foregroundStyle(name.isEmpty ? Palette.muted : Palette.ink).lineLimit(1)
+                    Text(first.map { String(localized: "Ведёте учёт с \(DayFormat.dayMonth($0))") } ?? String(localized: "Первая запись ещё впереди"))
+                        .font(.footnote).foregroundStyle(Palette.muted).lineLimit(1).minimumScaleFactor(0.8)
+                }
+                Spacer(minLength: 0)
+            }
+            HStack(spacing: DS.s8) {
+                profileStat("\(d.txns.count)", String(localized: "Операции"))
+                profileStat("\(d.accounts.count)", String(localized: "Счета"))
+                profileStat("\(days)", String(localized: "Дни"))
+            }
+        }
+        .card(padding: DS.s16, radius: DS.rCard, tint: Palette.accent)
+    }
+
+    private func profileStat(_ value: String, _ title: String) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(value).font(.system(.headline, design: .rounded)).monospacedDigit().contentTransition(.numericText())
+            Text(title).font(.caption).foregroundStyle(Palette.muted).lineLimit(1).minimumScaleFactor(0.8)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal, DS.s12).padding(.vertical, DS.s10)
+        .background(RoundedRectangle(cornerRadius: DS.rL, style: .continuous).fill(Palette.ink.opacity(0.05)))
+    }
+
     var body: some View {
         let d = store.data
         let s = d.settings
         List {
             Section {
                 Button { showPro = true } label: { proBanner }
+                    .listRowInsets(EdgeInsets())
+                    .listRowBackground(Color.clear)
+            }
+
+            Section {
+                profileHero(d)
                     .listRowInsets(EdgeInsets())
                     .listRowBackground(Color.clear)
             }

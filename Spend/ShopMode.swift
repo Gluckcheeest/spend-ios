@@ -56,8 +56,14 @@ struct ShoppingView: View {
             suggestions(d)
             composer(d)
         }
-        .background(LinearGradient(colors: [Color(hex: 0x0B1620), Color.black], startPoint: .top, endPoint: .bottom).ignoresSafeArea())
-        .environment(\.colorScheme, .dark)
+        .background {
+            // Тот же экран в обеих темах: бумага или чёрный, сверху — холодный свет магазина.
+            ZStack {
+                Palette.bg
+                LinearGradient(colors: [Palette.blue.opacity(0.16), .clear], startPoint: .top, endPoint: .center)
+            }
+            .ignoresSafeArea()
+        }
         .toolbar(.hidden, for: .navigationBar)
         .onAppear(perform: load)
         .onChange(of: s.items) { _, list in
@@ -133,16 +139,16 @@ struct ShoppingView: View {
                             Text(left.map { $0 >= 0 ? String(localized: "Осталось \(Money.format($0, d.base))") : String(localized: "Сверх на \(Money.format(-$0, d.base))") }
                                  ?? String(localized: "В корзине \(Money.format(total, d.base))"))
                                 .font(.headline).monospacedDigit().lineLimit(1).minimumScaleFactor(0.7)
-                                .foregroundStyle((left ?? 0) < 0 ? Palette.coral : .white)
+                                .foregroundStyle((left ?? 0) < 0 ? Palette.coral : Palette.ink)
                                 .contentTransition(.numericText())
-                            Image(systemName: "chevron.down").font(.caption2.weight(.bold)).foregroundStyle(.white.opacity(0.5))
+                            Image(systemName: "chevron.down").font(.caption2.weight(.bold)).foregroundStyle(Palette.ink.opacity(0.5))
                         }
                         HStack(spacing: 4) {
                             Circle().fill(Palette.blue).frame(width: 7, height: 7)
                             Text(String(localized: "Идёт поход · с \(s.started.formatted(date: .omitted, time: .shortened))")).lineLimit(1).minimumScaleFactor(0.8)
                             if !s.merchant.isEmpty { Text("· \(s.merchant)").lineLimit(1) }
                         }
-                        .font(.caption).foregroundStyle(.white.opacity(0.6))
+                        .font(.caption).foregroundStyle(Palette.ink.opacity(0.6))
                     }
                 }
                 .padding(.leading, 6).padding(.trailing, DS.s14).padding(.vertical, 6)
@@ -150,7 +156,7 @@ struct ShoppingView: View {
             }
             .buttonStyle(PressStyle())
             .frame(maxWidth: .infinity)
-            GlassButton(symbol: "checkmark", size: 52, tint: s.items.isEmpty ? .white.opacity(0.35) : Palette.income, label: String(localized: "Записать покупку")) {
+            GlassButton(symbol: "checkmark", size: 52, tint: s.items.isEmpty ? Palette.ink.opacity(0.35) : Palette.income, label: String(localized: "Записать покупку")) {
                 if !s.items.isEmpty { confirmFinish = true }
             }
         }
@@ -161,7 +167,7 @@ struct ShoppingView: View {
 
     private func toFindSection(_ d: AppData) -> some View {
         VStack(alignment: .leading, spacing: DS.s4) {
-            Text(String(localized: "Найти · \(s.toFind.count)")).font(.subheadline.weight(.semibold)).foregroundStyle(.white.opacity(0.55))
+            Text(String(localized: "Найти · \(s.toFind.count)")).font(.subheadline.weight(.semibold)).foregroundStyle(Palette.ink.opacity(0.55))
             ForEach(s.toFind, id: \.self) { n in
                 HStack(spacing: DS.s14) {
                     Button {
@@ -169,13 +175,13 @@ struct ShoppingView: View {
                         if let last = PriceBook.last(n, in: past) { moveToCart(n, price: last) }
                         else { pricingValue = nil; pricing = n }
                     } label: {
-                        Circle().strokeBorder(.white.opacity(0.35), lineWidth: 2).frame(width: 30, height: 30)
+                        Circle().strokeBorder(Palette.ink.opacity(0.35), lineWidth: 2).frame(width: 30, height: 30)
                     }
                     .accessibilityLabel(Text(String(localized: "Нашёл «\(n)»")))
-                    Text(n).font(.title3).foregroundStyle(.white)
+                    Text(n).font(.title3).foregroundStyle(Palette.ink)
                     Spacer()
                     if let last = PriceBook.last(n, in: past) {
-                        Text("≈ " + Money.format(last, d.base)).font(.subheadline).monospacedDigit().foregroundStyle(.white.opacity(0.45))
+                        Text("≈ " + Money.format(last, d.base)).font(.subheadline).monospacedDigit().foregroundStyle(Palette.ink.opacity(0.45))
                     }
                 }
                 .padding(.vertical, DS.s8)
@@ -190,9 +196,9 @@ struct ShoppingView: View {
     private func cartSection(_ d: AppData) -> some View {
         VStack(alignment: .leading, spacing: DS.s4) {
             HStack {
-                Text(String(localized: "В корзине · \(s.items.reduce(0) { $0 + $1.qty })")).font(.subheadline.weight(.semibold)).foregroundStyle(.white.opacity(0.55))
+                Text(String(localized: "В корзине · \(s.items.reduce(0) { $0 + $1.qty })")).font(.subheadline.weight(.semibold)).foregroundStyle(Palette.ink.opacity(0.55))
                 Spacer()
-                Text(Money.format(total, d.base)).font(.subheadline.weight(.semibold)).monospacedDigit().foregroundStyle(.white.opacity(0.8))
+                Text(Money.format(total, d.base)).font(.subheadline.weight(.semibold)).monospacedDigit().foregroundStyle(Palette.ink.opacity(0.8))
             }
             ForEach($s.items) { $it in
                 HStack(spacing: DS.s14) {
@@ -200,7 +206,7 @@ struct ShoppingView: View {
                         .onTapGesture { back(it) }
                         .accessibilityLabel(Text(String(localized: "Вернуть в «Найти»")))
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(it.name).font(.title3).foregroundStyle(.white).lineLimit(1)
+                        Text(it.name).font(.title3).foregroundStyle(Palette.ink).lineLimit(1)
                         if let last = PriceBook.last(it.name, in: past), abs(it.price - last) >= 0.01, it.price > 0 {
                             Text((it.price > last ? "▲ " : "▼ ") + Money.format(abs(it.price - last), d.base))
                                 .font(.caption).monospacedDigit().lineLimit(1)
@@ -215,11 +221,11 @@ struct ShoppingView: View {
                         Text("\(it.qty)").font(.subheadline.weight(.semibold)).monospacedDigit().frame(minWidth: 22)
                         qtyButton("plus") { it.qty += 1 }
                     }
-                    .foregroundStyle(.white)
-                    .background(Capsule().fill(.white.opacity(0.08)))
+                    .foregroundStyle(Palette.ink)
+                    .background(Capsule().fill(Palette.ink.opacity(0.08)))
                     Text(it.price > 0 ? Money.format(it.price * Double(it.qty), d.base) : String(localized: "цена?"))
                         .font(.system(.body, design: .rounded).weight(.semibold)).monospacedDigit()
-                        .foregroundStyle(it.price > 0 ? .white : Palette.amber)
+                        .foregroundStyle(it.price > 0 ? Palette.ink : Palette.amber)
                         .frame(minWidth: 72, alignment: .trailing)
                         .onTapGesture { pricingValue = it.price > 0 ? it.price : nil; reprice(it) }
                 }
@@ -239,10 +245,10 @@ struct ShoppingView: View {
     private func emptyState(_ d: AppData) -> some View {
         VStack(alignment: .leading, spacing: DS.s14) {
             Text(String(localized: "Напишите, что купить, или наведите камеру на ценник. С ценой — сразу в корзину, без цены — в «Найти»."))
-                .font(.subheadline).foregroundStyle(.white.opacity(0.6))
+                .font(.subheadline).foregroundStyle(Palette.ink.opacity(0.6))
             if let typical = PriceBook.typical(past) {
                 Label(String(localized: "Обычный поход — \(Money.format(typical, d.base))"), systemImage: "cart")
-                    .font(.subheadline).foregroundStyle(.white.opacity(0.7))
+                    .font(.subheadline).foregroundStyle(Palette.ink.opacity(0.7))
             }
             if let infl = PriceBook.inflation(past) {
                 Label(infl.pct >= 0 ? String(localized: "Ваша корзина подорожала на \((Double(infl.pct) / 100).formatted(.percent)) (товаров: \(infl.count))")
@@ -250,21 +256,21 @@ struct ShoppingView: View {
                     .font(.subheadline).foregroundStyle(infl.pct > 0 ? Palette.coral : Palette.income)
             }
             if !past.isEmpty {
-                Text(String(localized: "Прошлые походы")).font(.subheadline.weight(.semibold)).foregroundStyle(.white.opacity(0.55)).padding(.top, DS.s8)
+                Text(String(localized: "Прошлые походы")).font(.subheadline.weight(.semibold)).foregroundStyle(Palette.ink.opacity(0.55)).padding(.top, DS.s8)
                 ForEach(past.prefix(4)) { p in
                     Button {
                         withAnimation(.snappy) { s.toFind = p.items.map(\.name); s.merchant = p.merchant }
                     } label: {
                         HStack {
                             VStack(alignment: .leading, spacing: 2) {
-                                Text(p.merchant.isEmpty ? DayFormat.chip(p.date) : "\(p.merchant) · \(DayFormat.chip(p.date))").foregroundStyle(.white)
-                                Text(p.items.map(\.name).joined(separator: ", ")).font(.caption).foregroundStyle(.white.opacity(0.5)).lineLimit(1)
+                                Text(p.merchant.isEmpty ? DayFormat.chip(p.date) : "\(p.merchant) · \(DayFormat.chip(p.date))").foregroundStyle(Palette.ink)
+                                Text(p.items.map(\.name).joined(separator: ", ")).font(.caption).foregroundStyle(Palette.ink.opacity(0.5)).lineLimit(1)
                             }
                             Spacer()
                             Label(String(localized: "Повторить"), systemImage: "arrow.counterclockwise").font(.caption.weight(.semibold)).foregroundStyle(Palette.blue)
                         }
                         .padding(DS.s12)
-                        .background(RoundedRectangle(cornerRadius: DS.rL, style: .continuous).fill(.white.opacity(0.06)))
+                        .background(RoundedRectangle(cornerRadius: DS.rL, style: .continuous).fill(Palette.ink.opacity(0.06)))
                     }
                     .buttonStyle(.plain)
                 }
@@ -291,7 +297,7 @@ struct ShoppingView: View {
                         } label: {
                             Label(n, systemImage: "plus").font(.subheadline.weight(.semibold))
                                 .padding(.horizontal, DS.s12).frame(minHeight: 34)
-                                .background(Capsule().fill(.white.opacity(0.1))).foregroundStyle(.white)
+                                .background(Capsule().fill(Palette.ink.opacity(0.1))).foregroundStyle(Palette.ink)
                         }
                         .buttonStyle(PressStyle())
                     }
@@ -314,25 +320,26 @@ struct ShoppingView: View {
                 .focused($focused)
                 .submitLabel(.done)
                 .onSubmit(submit)
-                .foregroundStyle(.white)
-            Divider().frame(height: 28).overlay(.white.opacity(0.15))
+                .foregroundStyle(Palette.ink)
+            Divider().frame(height: 28).overlay(Palette.ink.opacity(0.15))
             TextField(Money.symbol(d.base), value: $price, format: .number)
                 .keyboardType(.decimalPad)
                 .multilineTextAlignment(.trailing)
                 .frame(width: 70)
                 .monospacedDigit()
-                .foregroundStyle(.white)
+                .foregroundStyle(Palette.ink)
             Button(action: submit) {
                 Image(systemName: "arrow.up").font(.headline.weight(.bold))
-                    .foregroundStyle(canSubmit ? Palette.onControl : .white.opacity(0.4))
+                    .foregroundStyle(canSubmit ? Palette.onControl : Palette.ink.opacity(0.4))
                     .frame(width: 44, height: 44)
-                    .background(Circle().fill(canSubmit ? Palette.control : .white.opacity(0.1)))
+                    .background(Circle().fill(canSubmit ? Palette.control : Palette.ink.opacity(0.1)))
             }
             .disabled(!canSubmit)
             .accessibilityLabel(Text(String(localized: "Добавить")))
         }
         .padding(.leading, DS.s12).padding(.trailing, 6).padding(.vertical, 6)
-        .background(Capsule().fill(Color(hex: 0x1C232B)))
+        .background(Capsule().fill(Palette.card).shadow(color: .black.opacity(0.12), radius: 12, y: 4))
+        .overlay(Capsule().strokeBorder(Palette.ink.opacity(0.08), lineWidth: 1))
         .padding(.horizontal, DS.s16).padding(.bottom, DS.s8)
     }
 

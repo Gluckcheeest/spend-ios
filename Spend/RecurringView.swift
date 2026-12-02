@@ -90,7 +90,7 @@ struct RecurringView: View {
                 block(String(localized: "На паузе"), paused)
                 block(String(localized: "Отменённые"), cancelled)
             }
-            .padding(.horizontal, DS.s16).padding(.bottom, 96)
+            .padding(.horizontal, DS.s16).padding(.bottom, 120)
         }
         .task {
             #if DEBUG
@@ -98,6 +98,7 @@ struct RecurringView: View {
             #endif
         }
         }
+        .overlay(alignment: .bottom) { FloatScrim() }
         .overlay(alignment: .bottom) {
             Button { adding = true } label: {
                 Label(String(localized: "Добавить подписку"), systemImage: "plus")

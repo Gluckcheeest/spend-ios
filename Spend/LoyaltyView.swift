@@ -139,6 +139,7 @@ struct LoyaltyView: View {
             }
             .padding(.horizontal, DS.s16).padding(.bottom, 96)
         }
+        .overlay(alignment: .bottom) { FloatScrim() }
         .overlay(alignment: .bottom) {
             if !d.loyaltyCards.isEmpty {
                 Button { new(nil) } label: {

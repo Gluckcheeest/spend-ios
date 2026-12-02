@@ -94,6 +94,32 @@ struct SpendEntry: TimelineEntry {
     func short(_ v: Double) -> String { hidden ? "•••" : Money.short(v, currency) }
 }
 
+/// Копейки приглушены — та же подача суммы, что в приложении.
+func dimmedMoney(_ s: String) -> Text {
+    guard let r = s.range(of: AppLocale.decimalSeparator), s[r.upperBound...].first?.isNumber == true else { return Text(s) }
+    let tail = s[r.lowerBound...]
+    let cents = tail.prefix { $0.isNumber || String($0) == AppLocale.decimalSeparator }
+    return Text(s[..<r.lowerBound]) + Text(cents).foregroundStyle(.secondary) + Text(tail.dropFirst(cents.count))
+}
+
+/// Линейка из штрихов: сколько бюджета уже ушло.
+struct WidgetTicks: View {
+    var progress: Double
+    var tint: Color
+    var count = 22
+    var body: some View {
+        HStack(spacing: 2) {
+            ForEach(0..<count, id: \.self) { i in
+                Capsule().fill(Double(i) < progress * Double(count) ? tint : Color.white.opacity(0.14))
+                    .frame(maxWidth: .infinity)
+            }
+        }
+        .frame(height: 9)
+        .widgetAccentable()
+        .accessibilityHidden(true)
+    }
+}
+
 struct SpendProvider: TimelineProvider {
     func placeholder(in context: Context) -> SpendEntry { .sample }
 
@@ -177,7 +203,7 @@ struct SummaryView: View {
             Spacer(minLength: 0)
             if let left = entry.left {
                 Text(left >= 0 ? String(localized: "Осталось") : String(localized: "Перерасход")).font(.caption).foregroundStyle(Palette.muted)
-                Text(entry.money(abs(left)))
+                dimmedMoney(entry.money(abs(left)))
                     .font(.system(size: DS.fixed(24), weight: .bold, design: .rounded))
                     .foregroundStyle(left >= 0 ? .white : Palette.coral)
                     .minimumScaleFactor(0.5).lineLimit(1)
@@ -196,7 +222,7 @@ struct SummaryView: View {
         HStack(spacing: DS.s14) {
             VStack(alignment: .leading, spacing: DS.s4) {
                 Text(entry.budget == nil ? String(localized: "За месяц") : String(localized: "Осталось")).font(.caption).foregroundStyle(Palette.muted)
-                Text(entry.money(entry.left.map(abs) ?? entry.month))
+                dimmedMoney(entry.money(entry.left.map(abs) ?? entry.month))
                     .contentTransition(.numericText())
                     .font(.system(size: DS.fixed(26), weight: .bold, design: .rounded))
                     .foregroundStyle((entry.left ?? 0) < 0 ? Palette.coral : .white)
@@ -206,9 +232,10 @@ struct SummaryView: View {
                     Text(entry.short(entry.today)).foregroundStyle(.white)
                 }
                 .font(.caption2.weight(.semibold))
+                if entry.budget != nil { WidgetTicks(progress: entry.progress, tint: ringTint(entry)).padding(.top, DS.s2) }
                 Spacer(minLength: 4)
                 WeekBars(values: entry.week)
-                    .frame(height: 34)
+                    .frame(height: entry.budget == nil ? 34 : 26)
             }
             VStack(spacing: DS.s8) {
                 ForEach(0..<2, id: \.self) { row in
