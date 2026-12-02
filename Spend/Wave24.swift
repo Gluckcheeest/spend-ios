@@ -287,7 +287,7 @@ struct TrackerGoalLine: View {
             VStack(alignment: .leading, spacing: DS.s6) {
                 Text(String(localized: "Сбережено \(Money.format(saved, tracker.currency)) из \(Money.short(goal, tracker.currency))"))
                     .font(.subheadline.weight(.semibold)).monospacedDigit()
-                ProgressView(value: min(1, saved / goal)).tint(Color(hex: tracker.colorHex))
+                RulerBar(fraction: min(1, saved / goal)).tint(Color(hex: tracker.colorHex))
                 if saved < goal, tracker.dailyCost > 0 {
                     Text(String(localized: "Осталось дней: \(Int(((goal - saved) / tracker.dailyCost).rounded(.up)))"))
                         .font(.caption).foregroundStyle(Palette.muted).monospacedDigit()

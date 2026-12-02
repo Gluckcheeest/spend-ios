@@ -328,7 +328,7 @@ struct TripsView: View {
                 Text(Money.format(spent, trip.currency)).font(.system(.headline, design: .rounded)).foregroundStyle(Palette.ink).moneyPrivacy(store.hide)
             }
             if let b = trip.budget, b > 0 {
-                ProgressView(value: min(spent, b), total: b).tint(spent > b ? Palette.coral : Palette.accent)
+                RulerBar(fraction: (min(spent, b)) / max(b, 0.0001)).tint(spent > b ? Palette.coral : Palette.accent)
                 Text(spent > b ? String(localized: "Перерасход \(Money.short(spent - b, trip.currency))") : String(localized: "Осталось \(Money.short(b - spent, trip.currency)) из \(Money.short(b, trip.currency))"))
                     .font(.caption).foregroundStyle(spent > b ? Palette.coral : Palette.muted).moneyPrivacy(store.hide)
             }
@@ -359,7 +359,7 @@ struct TripDetailView: View {
                         Text("\(DayFormat.dayMonth(trip.start)) – \(DayFormat.dayMonth(trip.end))").foregroundStyle(Palette.muted)
                         Text(Money.format(spent, trip.currency)).font(.system(size: DS.fixed(40), weight: .bold, design: .rounded)).moneyPrivacy(store.hide)
                         Text(String(localized: "≈ \(Money.short(spent / Double(days), trip.currency)) в день")).font(.subheadline).foregroundStyle(Palette.muted).moneyPrivacy(store.hide)
-                        if let b = trip.budget, b > 0 { ProgressView(value: min(spent, b), total: b).tint(spent > b ? Palette.coral : Palette.accent) }
+                        if let b = trip.budget, b > 0 { RulerBar(fraction: (min(spent, b)) / max(b, 0.0001)).tint(spent > b ? Palette.coral : Palette.accent) }
                     }
                     .card()
                     if trip.end < Cal.current.startOfDay(for: Date()) { TripSummaryCard(trip: trip) }

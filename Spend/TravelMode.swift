@@ -86,7 +86,7 @@ struct TravelModeView: View {
                     }
                 }
             }
-            UserAnnotation()
+            if store.data.settings.saveLocation { UserAnnotation() }
         }
         .mapStyle(.imagery(elevation: .realistic))
         .ignoresSafeArea()
@@ -376,7 +376,7 @@ private struct ActiveTripCard: View {
                     .moneyPrivacy(store.hide)
                 if let b = trip.budget, b > 0 {
                     Text(String(localized: "из бюджета \(Money.format(b, trip.currency))")).foregroundStyle(Palette.muted).moneyPrivacy(store.hide)
-                    ProgressView(value: min(spent, b), total: b).tint(spent > b ? Palette.coral : Palette.income)
+                    RulerBar(fraction: (min(spent, b)) / max(b, 0.0001)).tint(spent > b ? Palette.coral : Palette.income)
                     // Чего нет у других: сколько можно тратить в оставшиеся дни.
                     let perDay = (b - spent) / Double(daysLeft)
                     HStack {

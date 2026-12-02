@@ -202,8 +202,9 @@ struct ShoppingView: View {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(it.name).font(.title3).foregroundStyle(.white).lineLimit(1)
                         if let last = PriceBook.last(it.name, in: past), abs(it.price - last) >= 0.01, it.price > 0 {
-                            Text((it.price > last ? "▲ " : "▼ ") + Money.format(abs(it.price - last), d.base) + " " + String(localized: "с прошлого раза"))
-                                .font(.caption).monospacedDigit()
+                            Text((it.price > last ? "▲ " : "▼ ") + Money.format(abs(it.price - last), d.base))
+                                .font(.caption).monospacedDigit().lineLimit(1)
+                                .accessibilityLabel(Text((it.price > last ? "+" : "−") + Money.format(abs(it.price - last), d.base) + " " + String(localized: "с прошлого раза")))
                                 .foregroundStyle(it.price > last ? Palette.coral : Palette.income)
                         }
                     }

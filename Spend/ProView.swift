@@ -179,7 +179,7 @@ struct ProView: View {
                         Spacer()
                         Text("\(min(r.1, lim)) / \(lim)").font(.subheadline.monospacedDigit()).foregroundStyle(r.1 >= lim ? Palette.amber : Palette.muted)
                     }
-                    ProgressView(value: Double(min(r.1, lim)), total: Double(lim)).tint(r.1 >= lim ? Palette.amber : Palette.accent)
+                    RulerBar(fraction: (Double(min(r.1, lim))) / max(Double(lim), 0.0001)).tint(r.1 >= lim ? Palette.amber : Palette.accent)
                 }
             }
         }

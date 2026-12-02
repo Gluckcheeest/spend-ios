@@ -182,7 +182,7 @@ struct HomeView: View {
                             Text(Money.format(used, a.currency)).font(.system(.subheadline, design: .rounded).weight(.bold)).moneyPrivacy(store.hide)
                         }
                         if lim > 0 {
-                            ProgressView(value: min(used, lim), total: lim).tint(used / lim > 0.8 ? Palette.coral : Palette.accent)
+                            RulerBar(fraction: (min(used, lim)) / max(lim, 0.0001)).tint(used / lim > 0.8 ? Palette.coral : Palette.accent)
                             Text(String(localized: "доступно \(Money.short(lim - used, a.currency))")).font(.caption2).foregroundStyle(Palette.muted).moneyPrivacy(store.hide)
                         }
                     }

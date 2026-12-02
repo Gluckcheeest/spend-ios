@@ -293,7 +293,7 @@ struct TagProjectCard: View {
                            displayedComponents: .date)
             }
             if let b = plan.budget, b > 0 {
-                ProgressView(value: min(spent, b), total: b).tint(spent > b ? Palette.coral : Palette.accent)
+                RulerBar(fraction: (min(spent, b)) / max(b, 0.0001)).tint(spent > b ? Palette.coral : Palette.accent)
                 Text(spent > b ? String(localized: "Потрачено \(Money.format(spent, d.base)) — на \(Money.format(spent - b, d.base)) больше бюджета")
                      : String(localized: "Потрачено \(Money.format(spent, d.base)), осталось \(Money.format(b - spent, d.base))"))
                     .font(.caption).foregroundStyle(spent > b ? Palette.coral : Palette.muted).monospacedDigit().moneyPrivacy(store.hide)
@@ -610,7 +610,7 @@ struct MilestoneLine: View {
     var body: some View {
         if goal > value, value >= 0 {
             VStack(alignment: .leading, spacing: DS.s4) {
-                ProgressView(value: value, total: goal).tint(Palette.accent)
+                RulerBar(fraction: (value) / max(goal, 0.0001)).tint(Palette.accent)
                 Text(String(localized: "До цели \(Money.short(goal, currency)) осталось \(Money.format(goal - value, currency))"))
                     .font(.caption).foregroundStyle(Palette.muted).monospacedDigit().moneyPrivacy(store.hide)
             }
@@ -620,7 +620,7 @@ struct MilestoneLine: View {
             let next = (floor(value / step) + 1) * step
             let prev = next - step
             VStack(alignment: .leading, spacing: DS.s4) {
-                ProgressView(value: value - prev, total: step).tint(Palette.accent)
+                RulerBar(fraction: (value - prev) / max(step, 0.0001)).tint(Palette.accent)
                 Text(String(localized: "До \(Money.short(next, currency)) осталось \(Money.format(next - value, currency))"))
                     .font(.caption).foregroundStyle(Palette.muted).monospacedDigit().moneyPrivacy(store.hide)
             }

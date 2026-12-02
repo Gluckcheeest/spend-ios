@@ -55,7 +55,7 @@ struct WarrantiesView: View {
                     Text(String(localized: "до \(DayFormat.chip(w.expires))")).font(.caption2).foregroundStyle(Palette.muted)
                 }
             }
-            ProgressView(value: left, total: total).tint(tint)
+            RulerBar(fraction: (left) / max(total, 0.0001)).tint(tint)
         }
         .card(padding: 14, radius: 22)
     }

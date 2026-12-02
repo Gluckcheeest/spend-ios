@@ -241,7 +241,7 @@ struct ScoreView: View {
                                 }
                                 Text(a.text).font(.subheadline).foregroundStyle(a.progress == nil ? Palette.muted : Palette.ink)
                                 if let p = a.progress {
-                                    ProgressView(value: p).tint(tint)
+                                    RulerBar(fraction: p).tint(tint)
                                 }
                                 if let h = a.hint { Text(h).font(.caption).foregroundStyle(Palette.muted) }
                             }
@@ -719,7 +719,7 @@ struct CategoryBudgetsHomeCard: View {
                         Text("\(Money.short(r.1, d.base)) / \(Money.short(r.2, d.base))").font(.caption.weight(.semibold))
                             .foregroundStyle(r.1 > r.2 ? Palette.coral : Palette.muted).moneyPrivacy(store.hide)
                     }
-                    ProgressView(value: min(r.1, r.2), total: r.2).tint(r.1 > r.2 ? Palette.coral : r.1 / r.2 > 0.85 ? Palette.amber : Palette.accent)
+                    RulerBar(fraction: (min(r.1, r.2)) / max(r.2, 0.0001)).tint(r.1 > r.2 ? Palette.coral : r.1 / r.2 > 0.85 ? Palette.amber : Palette.accent)
                 }
             }
         }
