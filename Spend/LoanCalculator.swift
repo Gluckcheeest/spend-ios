@@ -53,8 +53,8 @@ struct LoanCalculatorView: View {
                 // Итог сверху — ради него открывают калькулятор.
                 VStack(alignment: .leading, spacing: DS.s6) {
                     Text(annuity ? String(localized: "Платёж в месяц") : String(localized: "Первый платёж")).font(.subheadline).foregroundStyle(Palette.muted)
+                    // BigAmount сам докручивает цифры; вторая анимация поверх мешала первому набеганию суммы.
                     BigAmount(value: plan.first, currency: cur, size: 44)
-                        .contentTransition(.numericText()).animation(.snappy, value: plan.first)
                     if !annuity { Text(String(localized: "Последний: \(Money.format(plan.last, cur))")).font(.subheadline).foregroundStyle(Palette.muted) }
                     HStack(spacing: DS.s10) {
                         fact(String(localized: "Переплата"), Money.format(plan.interest, cur), Palette.coral)

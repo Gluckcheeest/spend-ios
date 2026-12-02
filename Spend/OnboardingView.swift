@@ -159,7 +159,7 @@ struct OnboardingView: View {
 
     private var setup: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: DS.s24) {
+            VStack(alignment: .leading, spacing: DS.s16) {
                 if !typeSize.isAccessibilitySize {
                     OnboardingMosaic(active: page == slides.count)
                         .padding(.horizontal, -DS.s24)
@@ -247,7 +247,7 @@ private struct OnboardingMosaic: View {
     var body: some View {
         VStack(spacing: DS.s10) {
             row(Self.top, shift: 0, from: 0)
-            row(Self.bottom, shift: 29, from: Self.top.count)
+            row(Self.bottom, shift: 27, from: Self.top.count)
         }
         .frame(maxWidth: .infinity)
         .mask(LinearGradient(stops: [.init(color: .clear, location: 0), .init(color: .black, location: 0.14), .init(color: .black, location: 0.86), .init(color: .clear, location: 1)],
@@ -261,7 +261,7 @@ private struct OnboardingMosaic: View {
         HStack(spacing: DS.s10) {
             ForEach(items.indices, id: \.self) { i in
                 let on = shown || reduceMotion
-                CategoryIcon(symbol: items[i].0, color: items[i].1, size: 48)
+                CategoryIcon(symbol: items[i].0, color: items[i].1, size: 44)
                     .scaleEffect(on ? 1 : 0.4)
                     .opacity(on ? 1 : 0)
                     .animation(reduceMotion ? nil : .spring(duration: 0.5, bounce: 0.35).delay(Double(from + i) * 0.035), value: shown)

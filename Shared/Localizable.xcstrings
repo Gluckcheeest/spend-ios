@@ -32372,13 +32372,13 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Las categorías se asignan solas"
+            "value": "Categorías automáticas"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Les catégories se posent seules"
+            "value": "Catégories automatiques"
           }
         },
         "kk": {
@@ -32390,7 +32390,7 @@
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Categoriile se pun singure"
+            "value": "Categorii automate"
           }
         },
         "uk": {
