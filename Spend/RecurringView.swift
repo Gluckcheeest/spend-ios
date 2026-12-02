@@ -90,7 +90,7 @@ struct RecurringView: View {
                 block(String(localized: "На паузе"), paused)
                 block(String(localized: "Отменённые"), cancelled)
             }
-            .padding(.horizontal, DS.s16).padding(.bottom, 120)
+            .padding(.horizontal, DS.s16).padding(.bottom, DS.s16)
         }
         .task {
             #if DEBUG
@@ -98,17 +98,17 @@ struct RecurringView: View {
             #endif
         }
         }
-        .overlay(alignment: .bottom) { FloatScrim() }
-        .overlay(alignment: .bottom) {
-            Button { adding = true } label: {
-                Label(String(localized: "Добавить подписку"), systemImage: "plus")
-                    .font(.system(.headline, design: .rounded)).foregroundStyle(Palette.onControl)
-                    .padding(.horizontal, DS.s24).frame(minHeight: DS.controlL)
-                    .background(Palette.control, in: Capsule())
-                    .shadow(color: .black.opacity(0.25), radius: 16, y: 6)
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            FloatBar {
+                Button { adding = true } label: {
+                    Label(String(localized: "Добавить подписку"), systemImage: "plus")
+                        .font(.system(.headline, design: .rounded)).foregroundStyle(Palette.onControl)
+                        .padding(.horizontal, DS.s24).frame(minHeight: DS.controlL)
+                        .background(Palette.control, in: Capsule())
+                        .shadow(color: .black.opacity(0.25), radius: 16, y: 6)
+                }
+                .buttonStyle(PressStyle())
             }
-            .buttonStyle(PressStyle())
-            .padding(.bottom, DS.s16)
         }
         .navigationTitle(String(localized: "Подписки и платежи"))
         .navigationBarTitleDisplayMode(.inline)

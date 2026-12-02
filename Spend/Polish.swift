@@ -222,6 +222,8 @@ struct Segments<T: Hashable>: View {
                     Text(item.1)
                         .font(.system(.footnote, design: .rounded).weight(on ? .semibold : .medium))
                         .lineLimit(1).minimumScaleFactor(0.7)
+                        // Все подписи одного размера: при крупном шрифте капсула не растёт.
+                        .dynamicTypeSize(...DynamicTypeSize.xLarge)
                         .foregroundStyle(on ? Palette.onInk : Palette.muted)
                         .padding(.horizontal, DS.s6)
                         .frame(maxWidth: .infinity).frame(height: height - 6)
@@ -498,14 +500,18 @@ struct DebtPad: View {
 
 // MARK: - Плавающая кнопка
 
-/// Затухание под плавающей кнопкой: список уходит в фон, а не сталкивается с кнопкой.
-struct FloatScrim: View {
-    var height: CGFloat = 120
+/// Нижняя кнопка раздела: список заканчивается над ней, а при прокрутке уходит в фон.
+struct FloatBar<Content: View>: View {
+    @ViewBuilder var content: Content
     var body: some View {
-        LinearGradient(stops: [.init(color: Palette.bg.opacity(0), location: 0), .init(color: Palette.bg.opacity(0.92), location: 0.55), .init(color: Palette.bg, location: 1)],
-                       startPoint: .top, endPoint: .bottom)
-            .frame(height: height)
-            .ignoresSafeArea(edges: .bottom)
-            .allowsHitTesting(false)
+        content
+            .padding(.top, DS.s24).padding(.bottom, DS.s8)
+            .frame(maxWidth: .infinity)
+            .background {
+                LinearGradient(stops: [.init(color: Palette.bg.opacity(0), location: 0), .init(color: Palette.bg.opacity(0.94), location: 0.38), .init(color: Palette.bg, location: 1)],
+                               startPoint: .top, endPoint: .bottom)
+                    .ignoresSafeArea(edges: .bottom)
+                    .allowsHitTesting(false)
+            }
     }
 }

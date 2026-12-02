@@ -886,7 +886,16 @@ struct YearRecapView: View {
                     c.padding(.horizontal, DS.s16).tag(i)
                 }
             }
-            .tabViewStyle(.page(indexDisplayMode: .always))
+            .tabViewStyle(.page(indexDisplayMode: .never))
+            // Свои точки: системные белые не видны на светлой бумаге.
+            HStack(spacing: DS.s6) {
+                ForEach(0..<cards(r, d).count, id: \.self) { i in
+                    Capsule().fill(i == page ? Palette.ink : Palette.ink.opacity(0.2))
+                        .frame(width: i == page ? 20 : 7, height: 7)
+                }
+            }
+            .animation(.spring(duration: 0.35), value: page)
+            .accessibilityHidden(true)
             ShareLink(item: snapshot(r, d), preview: SharePreview(String(localized: "Мой \(String(year)) в Spend"), image: snapshot(r, d))) {
                 Label(String(localized: "Поделиться итогами"), systemImage: "square.and.arrow.up")
                     .font(.headline).foregroundStyle(Palette.onControl).frame(maxWidth: .infinity).frame(height: DS.controlL)

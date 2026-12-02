@@ -3,6 +3,7 @@ import SwiftUI
 /// Три экрана: что умеет Spend → приватность → быстрая настройка.
 struct OnboardingView: View {
     @Environment(SpendStore.self) private var store
+    @Environment(\.dynamicTypeSize) private var typeSize
     @State private var page = 0
     @State private var currency = DefaultData.regionCurrency
     @State private var budget: Double?
@@ -110,11 +111,13 @@ struct OnboardingView: View {
     private func slide(_ s: Slide, index: Int) -> some View {
         VStack(alignment: .leading, spacing: DS.s20) {
             Spacer()
-            OnboardingDemo(index: index, color: Color(hex: s.color), active: page == index)
-                .frame(maxWidth: .infinity)
-                // При крупном шрифте пример уступает место тексту.
-                .layoutPriority(-1)
-            Spacer(minLength: DS.s8)
+            // При крупном шрифте пример уходит совсем: текст и подсказки важнее.
+            if !typeSize.isAccessibilitySize && typeSize < .xxLarge {
+                OnboardingDemo(index: index, color: Color(hex: s.color), active: page == index)
+                    .frame(maxWidth: .infinity)
+                    .layoutPriority(-1)
+                Spacer(minLength: DS.s8)
+            }
             Text(s.title)
                 .font(.system(.largeTitle, design: .rounded, weight: .bold))
                 .multilineTextAlignment(.leading)

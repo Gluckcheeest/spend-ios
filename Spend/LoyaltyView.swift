@@ -137,20 +137,20 @@ struct LoyaltyView: View {
                     }
                 }
             }
-            .padding(.horizontal, DS.s16).padding(.bottom, 96)
+            .padding(.horizontal, DS.s16).padding(.bottom, DS.s16)
         }
-        .overlay(alignment: .bottom) { FloatScrim() }
-        .overlay(alignment: .bottom) {
+        .safeAreaInset(edge: .bottom, spacing: 0) {
             if !d.loyaltyCards.isEmpty {
-                Button { new(nil) } label: {
-                    Label(String(localized: "Добавить карту"), systemImage: "plus")
-                        .font(.system(.headline, design: .rounded)).foregroundStyle(Palette.onControl)
-                        .padding(.horizontal, DS.s24).frame(minHeight: DS.controlL)
-                        .background(Palette.control, in: Capsule())
-                        .shadow(color: .black.opacity(0.25), radius: 16, y: 6)
-                }
-                .buttonStyle(PressStyle())
-                .padding(.bottom, DS.s16)
+                FloatBar {
+                    Button { new(nil) } label: {
+                        Label(String(localized: "Добавить карту"), systemImage: "plus")
+                            .font(.system(.headline, design: .rounded)).foregroundStyle(Palette.onControl)
+                            .padding(.horizontal, DS.s24).frame(minHeight: DS.controlL)
+                            .background(Palette.control, in: Capsule())
+                            .shadow(color: .black.opacity(0.25), radius: 16, y: 6)
+                    }
+                    .buttonStyle(PressStyle())
+                    }
             }
         }
         .navigationTitle(String(localized: "Карты лояльности"))
