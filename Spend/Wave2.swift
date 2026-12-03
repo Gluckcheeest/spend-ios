@@ -120,7 +120,7 @@ struct SplitSheet: View {
         VStack(alignment: .leading, spacing: DS.s12) {
             HStack(alignment: .top) {
                 VStack(alignment: .leading, spacing: 2) {
-                    Eyebrow(String(localized: "Счёт"))
+                    Eyebrow(String(localized: "Всего"))
                     BigAmount(value: total, currency: currency, size: 40)
                 }
                 Spacer(minLength: DS.s8)
