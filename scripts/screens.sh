@@ -115,11 +115,14 @@ full() {
   shot 03-home-scrolled -demo -anchor bottom
   shot 04-entry -demo -route entry
   shot 05-entry-amount -demo -route entry-amount
+  WAIT=9 shot 05b-split -demo -route entry-split -split-demo
+  WAIT=9 shot 05c-tags -demo -route entry-amount -tags-demo
   shot 06-hub -demo -route hub
   shot 07-transactions -demo -route hub:transactions
   WAIT=9 shot 08-analytics -demo -route hub:analytics
   WAIT=9 shot 09-analytics-bottom -demo -route hub:analytics -anchor bottom
   shot 10-budgets -demo -route hub:budgets
+  WAIT=9 shot 10b-budget-move -demo -route hub:budgets -budget-move
   shot 11-recurring -demo -route hub:recurring
   shot loyalty -demo -route hub:loyalty
   shot prices -demo -route hub:prices

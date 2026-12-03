@@ -240,59 +240,105 @@ struct TagsSheet: View {
         return count.sorted { $0.value == $1.value ? $0.key < $1.key : $0.value > $1.value }.prefix(4).map(\.key)
     }
 
+    @FocusState private var typing: Bool
+
+    private func tint(_ tag: String) -> Color {
+        Color(hex: Palette.swatches[tag.unicodeScalars.reduce(0) { $0 + Int($1.value) } % Palette.swatches.count])
+    }
+
+    private func toggle(_ t: String) {
+        withAnimation(.snappy) { if tags.contains(t) { tags.removeAll { $0 == t } } else { tags.append(t) } }
+    }
+
     var body: some View {
-        let all = Array(Set(store.data.txns.flatMap(\.tags) + tags)).sorted()
+        let q = text.trimmingCharacters(in: .whitespaces).replacingOccurrences(of: "#", with: "").lowercased()
+        let all = Array(Set(store.data.txns.flatMap(\.tags))).sorted()
+        let rest = all.filter { !tags.contains($0) && (q.isEmpty || $0.contains(q)) }
+        let often = frequent.filter { !tags.contains($0) && (q.isEmpty || $0.contains(q)) }
         NavigationStack {
-            Form {
-                Section {
-                    HStack {
-                        TextField(String(localized: "Новый тег"), text: $text)
-                            .textInputAutocapitalization(.never)
-                            .onSubmit(add)
-                        Button(String(localized: "Добавить"), action: add).disabled(text.trimmingCharacters(in: .whitespaces).isEmpty)
-                    }
-                }
-                if !frequent.isEmpty {
-                    Section(String(localized: "Часто с этой категорией")) {
-                        ForEach(frequent, id: \.self) { t in
-                            Button {
-                                if tags.contains(t) { tags.removeAll { $0 == t } } else { tags.append(t) }
-                            } label: {
-                                HStack {
-                                    Text("#\(t)").foregroundStyle(Palette.ink)
-                                    Spacer()
-                                    if tags.contains(t) { Image(systemName: "checkmark").foregroundStyle(Palette.control) }
+            ScrollView {
+                VStack(alignment: .leading, spacing: DS.s16) {
+                    // Поле-плашки: пробел или запятая превращают слово в тег, касание плашки её снимает.
+                    FlowLayout(spacing: DS.s8) {
+                        ForEach(tags, id: \.self) { t in
+                            Button { toggle(t) } label: {
+                                HStack(spacing: DS.s4) {
+                                    Text("#\(t)").font(.system(.subheadline, design: .rounded).weight(.semibold))
+                                    Image(systemName: "xmark").font(.caption2.weight(.bold)).opacity(0.6)
                                 }
+                                .foregroundStyle(Palette.ink)
+                                .padding(.horizontal, DS.s10).frame(minHeight: 34)
+                                .background(Capsule().fill(tint(t).opacity(0.22)))
+                                .overlay(Capsule().strokeBorder(tint(t).opacity(0.45), lineWidth: 1))
                             }
+                            .buttonStyle(PressStyle())
+                            .transition(.scale(scale: 0.6).combined(with: .opacity))
+                            .accessibilityLabel(Text(String(localized: "Убрать #\(t)")))
                         }
-                    }
-                }
-                if !all.isEmpty {
-                    Section(String(localized: "Теги")) {
-                        ForEach(all, id: \.self) { t in
-                            Button {
-                                if tags.contains(t) { tags.removeAll { $0 == t } } else { tags.append(t) }
-                            } label: {
-                                HStack {
-                                    Text("#\(t)").foregroundStyle(Palette.ink)
-                                    Spacer()
-                                    if tags.contains(t) { Image(systemName: "checkmark").foregroundStyle(Palette.control) }
-                                }
+                        TextField(tags.isEmpty ? String(localized: "Новый тег") : String(localized: "ещё тег"), text: $text)
+                            .textInputAutocapitalization(.never).autocorrectionDisabled()
+                            .focused($typing).submitLabel(.done)
+                            .frame(minWidth: 110, minHeight: 34)
+                            .fixedSize(horizontal: true, vertical: false)
+                            .onSubmit { add(); typing = true }
+                            .onChange(of: text) { _, new in
+                                if new.last == " " || new.last == "," { text = String(new.dropLast()); add() }
                             }
-                        }
                     }
+                    .padding(DS.s12)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .background(RoundedRectangle(cornerRadius: DS.rXL, style: .continuous).fill(Palette.card))
+                    .overlay(RoundedRectangle(cornerRadius: DS.rXL, style: .continuous).strokeBorder(Palette.ink.opacity(typing ? 0.28 : 0.08), lineWidth: 1))
+                    .contentShape(Rectangle()).onTapGesture { typing = true }
+                    .animation(.snappy, value: typing)
+
+                    if !q.isEmpty, !all.contains(q), !tags.contains(q) {
+                        Button(action: add) {
+                            Label(String(localized: "Создать #\(q)"), systemImage: "plus")
+                                .font(.subheadline.weight(.semibold)).foregroundStyle(Palette.ink)
+                                .padding(.horizontal, DS.s14).frame(minHeight: 40)
+                                .background(Capsule().fill(Palette.ink.opacity(0.08)))
+                        }
+                        .buttonStyle(PressStyle())
+                    }
+                    if !often.isEmpty { cloud(String(localized: "Часто с этой категорией"), often) }
+                    if !rest.filter({ !often.contains($0) }).isEmpty { cloud(String(localized: "Теги"), rest.filter { !often.contains($0) }) }
                 }
+                .padding(.horizontal, DS.s16).padding(.top, DS.s8).padding(.bottom, DS.s32)
             }
+            .scrollDismissesKeyboard(.interactively)
+            .background(Palette.bg.ignoresSafeArea())
             .navigationTitle(String(localized: "Теги"))
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement: .confirmationAction) { Button(String(localized: "Готово")) { dismiss() }.bold() } }
+            .toolbar { ToolbarItem(placement: .confirmationAction) { Button(String(localized: "Готово")) { add(); dismiss() }.bold() } }
+            .haptic(.selection, trigger: tags.count)
+        }
+    }
+
+    private func cloud(_ title: String, _ items: [String]) -> some View {
+        VStack(alignment: .leading, spacing: DS.s8) {
+            Eyebrow(title)
+            FlowLayout(spacing: DS.s8) {
+                ForEach(items, id: \.self) { t in
+                    Button { toggle(t); text = "" } label: {
+                        HStack(spacing: DS.s6) {
+                            Circle().fill(tint(t)).frame(width: 7, height: 7)
+                            Text(t).font(.system(.subheadline, design: .rounded).weight(.medium))
+                        }
+                        .foregroundStyle(Palette.ink)
+                        .padding(.horizontal, DS.s12).frame(minHeight: 36)
+                        .background(Capsule().fill(Palette.ink.opacity(0.07)))
+                    }
+                    .buttonStyle(PressStyle())
+                }
+            }
         }
     }
 
     private func add() {
         let t = text.trimmingCharacters(in: .whitespaces).replacingOccurrences(of: "#", with: "").lowercased()
         guard !t.isEmpty else { return }
-        if !tags.contains(t) { tags.append(t) }
+        withAnimation(.snappy) { if !tags.contains(t) { tags.append(t) } }
         text = ""
     }
 }

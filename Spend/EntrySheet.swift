@@ -124,6 +124,16 @@ struct EntrySheet: View {
     private func setup() {
         guard !ready else { return }
         ready = true
+        // `-tags-demo` открывает ввод тегов с двумя плашками — для снимков.
+        if DebugFlags.args.contains("-tags-demo") {
+            tags = ["друзья", "ужин"]
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.9) { sheet = .tags }
+        }
+        // `-split-demo` открывает раздел счёта с двумя участниками — для снимков.
+        if DebugFlags.args.contains("-split-demo") {
+            split = [SplitShare(name: "Maria", amount: 28), SplitShare(name: "Max", amount: 28)]
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.9) { sheet = .split }
+        }
         let d = store.data
         if let t = config.existing {
             kind = t.kind

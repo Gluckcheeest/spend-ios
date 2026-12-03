@@ -538,3 +538,21 @@ struct ListIntro: View {
         .accessibilityElement(children: .combine)
     }
 }
+
+// MARK: - Подпись под пальцем на графике
+
+/// Плашка над выбранной точкой графика: что это за день и сколько там.
+struct ScrubCallout: View {
+    var title: String
+    var value: String
+    var body: some View {
+        VStack(alignment: .leading, spacing: 1) {
+            Text(title).font(.caption2.weight(.semibold)).foregroundStyle(Palette.onInk.opacity(0.7))
+            Text(value).font(.system(.caption, design: .rounded).weight(.bold)).monospacedDigit().foregroundStyle(Palette.onInk)
+        }
+        .padding(.horizontal, DS.s8).padding(.vertical, DS.s4)
+        .background(RoundedRectangle(cornerRadius: DS.s8, style: .continuous).fill(Palette.ink))
+        .fixedSize()
+        .accessibilityElement(children: .combine)
+    }
+}

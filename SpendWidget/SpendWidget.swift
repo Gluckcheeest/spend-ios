@@ -102,7 +102,7 @@ func dimmedMoney(_ s: String) -> Text {
     return Text(s[..<r.lowerBound]) + Text(cents).foregroundStyle(.secondary) + Text(tail.dropFirst(cents.count))
 }
 
-/// Фон виджета: чёрный со свечением цвета раздела снизу — тот же приём, что у карточек приложения.
+/// Фон виджета: бумага или чёрный — по теме системы — со свечением цвета раздела снизу — тот же приём, что у карточек приложения.
 struct WidgetBackdrop: View {
     var tint: Color
     var body: some View {
@@ -110,7 +110,7 @@ struct WidgetBackdrop: View {
             Palette.bg
             LinearGradient(stops: [.init(color: .clear, location: 0.42), .init(color: tint.opacity(0.26), location: 1)], startPoint: .top, endPoint: .bottom)
         }
-        .environment(\.colorScheme, .dark)
+        
     }
 }
 
@@ -122,7 +122,7 @@ struct WidgetTicks: View {
     var body: some View {
         HStack(spacing: 2) {
             ForEach(0..<count, id: \.self) { i in
-                Capsule().fill(Double(i) < progress * Double(count) ? tint : Color.white.opacity(0.14))
+                Capsule().fill(Double(i) < progress * Double(count) ? tint : Palette.ink.opacity(0.14))
                     .frame(maxWidth: .infinity)
             }
         }
@@ -162,7 +162,7 @@ struct WidgetRing: View {
     var width: CGFloat = 10
     var body: some View {
         ZStack {
-            Circle().stroke(Color.white.opacity(0.1), lineWidth: width)
+            Circle().stroke(Palette.ink.opacity(0.1), lineWidth: width)
             Circle().trim(from: 0, to: max(0.001, progress))
                 .stroke(tint, style: StrokeStyle(lineWidth: width, lineCap: .round))
                 .rotationEffect(.degrees(-90))
@@ -182,7 +182,7 @@ struct SummaryWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: "SpendSummary", provider: SpendProvider()) { e in
             SummaryView(entry: e)
-                .environment(\.colorScheme, .dark).containerBackground(for: .widget) { WidgetBackdrop(tint: Palette.accent) }
+                .containerBackground(for: .widget) { WidgetBackdrop(tint: Palette.accent) }
         }
         .configurationDisplayName("Сводка")
         .description("Остаток бюджета, траты за сегодня и неделю.")
@@ -217,7 +217,7 @@ struct SummaryView: View {
                 Text(left >= 0 ? String(localized: "Осталось") : String(localized: "Перерасход")).font(.caption).foregroundStyle(Palette.muted)
                 dimmedMoney(entry.money(abs(left)))
                     .font(.system(size: DS.fixed(24), weight: .bold, design: .rounded))
-                    .foregroundStyle(left >= 0 ? .white : Palette.coral)
+                    .foregroundStyle(left >= 0 ? Palette.ink : Palette.coral)
                     .minimumScaleFactor(0.5).lineLimit(1)
                     .contentTransition(.numericText())
                 Text(entry.perDay.map { String(localized: "\(entry.short($0)) в день") } ?? "").font(.caption2.weight(.semibold)).foregroundStyle(Palette.accent)
@@ -237,11 +237,11 @@ struct SummaryView: View {
                 dimmedMoney(entry.money(entry.left.map(abs) ?? entry.month))
                     .contentTransition(.numericText())
                     .font(.system(size: DS.fixed(26), weight: .bold, design: .rounded))
-                    .foregroundStyle((entry.left ?? 0) < 0 ? Palette.coral : .white)
+                    .foregroundStyle((entry.left ?? 0) < 0 ? Palette.coral : Palette.ink)
                     .minimumScaleFactor(0.5).lineLimit(1)
                 HStack(spacing: DS.s4) {
                     Text(String(localized: "Сегодня")).foregroundStyle(Palette.muted)
-                    Text(entry.short(entry.today)).foregroundStyle(.white)
+                    Text(entry.short(entry.today)).foregroundStyle(Palette.ink)
                 }
                 .font(.caption2.weight(.semibold))
                 if entry.budget != nil { WidgetTicks(progress: entry.progress, tint: ringTint(entry)).padding(.top, DS.s2) }
@@ -271,7 +271,7 @@ struct WeekBars: View {
         HStack(alignment: .bottom, spacing: DS.s4) {
             ForEach(values.indices, id: \.self) { i in
                 RoundedRectangle(cornerRadius: DS.rXS)
-                    .fill(i == values.count - 1 ? Palette.accent : Color.white.opacity(0.25))
+                    .fill(i == values.count - 1 ? Palette.accent : Palette.ink.opacity(0.25))
                     .frame(height: max(3, CGFloat(values[i] / m) * 34))
             }
         }
@@ -284,7 +284,7 @@ struct QuickButton: View {
         Link(destination: addURL(category.id)) {
             VStack(spacing: DS.s4) {
                 SymbolView(category.symbol).font(.system(size: DS.fixed(17), weight: .semibold)).foregroundStyle(Color(hex: category.color))
-                Text(category.name).font(.system(size: DS.fixed(9), weight: .semibold)).foregroundStyle(.white.opacity(0.8)).lineLimit(1).minimumScaleFactor(0.7)
+                Text(category.name).font(.system(size: DS.fixed(9), weight: .semibold)).foregroundStyle(Palette.ink.opacity(0.8)).lineLimit(1).minimumScaleFactor(0.7)
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(RoundedRectangle(cornerRadius: DS.rL, style: .continuous).fill(Color(hex: category.color).opacity(0.16)))
@@ -298,7 +298,7 @@ struct QuickAddWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: "SpendQuickAdd", provider: SpendProvider()) { e in
             QuickAddView(entry: e)
-                .environment(\.colorScheme, .dark).containerBackground(for: .widget) { WidgetBackdrop(tint: Palette.sky) }
+                .containerBackground(for: .widget) { WidgetBackdrop(tint: Palette.sky) }
         }
         .configurationDisplayName("Быстрая запись")
         .description("Шаблоны записываются одним касанием, без открытия Spend. Без шаблонов — частые категории.")
@@ -312,8 +312,8 @@ struct QuickAddView: View {
     let entry: SpendEntry
 
     /// Кнопка «+» нейтральная, как в приложении; в тонированном и прозрачном режимах — полупрозрачная, значок красится системой.
-    private var plusFill: Color { mode == .fullColor ? .white : .white.opacity(0.22) }
-    private var plusInk: Color { mode == .fullColor ? .black : .white }
+    private var plusFill: Color { mode == .fullColor ? Palette.ink : Palette.ink.opacity(0.22) }
+    private var plusInk: Color { mode == .fullColor ? Palette.onInk : Palette.ink }
 
     var body: some View {
         if family == .systemMedium {
@@ -338,9 +338,9 @@ struct QuickAddView: View {
                     HStack(spacing: DS.s8) {
                         ForEach(entry.quick.dropFirst(2).prefix(2), id: \.self) { QuickButton(category: $0) }
                         Link(destination: URL(string: "spend://scan")!) {
-                            Image(systemName: "doc.viewfinder").font(.system(size: DS.fixed(17), weight: .semibold)).foregroundStyle(.white)
+                            Image(systemName: "doc.viewfinder").font(.system(size: DS.fixed(17), weight: .semibold)).foregroundStyle(Palette.ink)
                                 .frame(maxWidth: .infinity, maxHeight: .infinity)
-                                .background(RoundedRectangle(cornerRadius: DS.rL, style: .continuous).fill(Color.white.opacity(0.1)))
+                                .background(RoundedRectangle(cornerRadius: DS.rL, style: .continuous).fill(Palette.ink.opacity(0.1)))
                         }
                     }
                 }
@@ -396,7 +396,7 @@ struct WaysWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: "SpendWays", provider: SpendProvider()) { e in
             WaysView(entry: e)
-                .environment(\.colorScheme, .dark).containerBackground(for: .widget) { WidgetBackdrop(tint: Palette.violet) }
+                .containerBackground(for: .widget) { WidgetBackdrop(tint: Palette.violet) }
         }
         .configurationDisplayName("Записать")
         .description("Скан чека, голос или клавиатура — в одно касание.")
@@ -412,7 +412,7 @@ struct WaysView: View {
         let ways: [(String, String, String, Color)] = [
             ("doc.viewfinder", String(localized: "Скан"), "spend://scan", Color(hex: 0x22D3EE)),
             ("mic.fill", String(localized: "Голос"), "spend://voice", Palette.violet),
-            ("plus", String(localized: "Сумма"), "spend://add?source=widget", Color.white),
+            ("plus", String(localized: "Сумма"), "spend://add?source=widget", Palette.ink),
         ]
         VStack(alignment: .leading, spacing: DS.s8) {
             if family == .systemMedium {
@@ -429,10 +429,10 @@ struct WaysView: View {
                         VStack(spacing: DS.s6) {
                             Image(systemName: ways[i].0)
                                 .font(.system(size: family == .systemSmall ? 17 : 22, weight: .bold))
-                                .foregroundStyle(i == 2 ? .black : ways[i].3)
+                                .foregroundStyle(i == 2 ? Palette.onInk : ways[i].3)
                                 .frame(width: family == .systemSmall ? 38 : 50, height: family == .systemSmall ? 38 : 50)
                                 .background(Circle().fill(i == 2 ? ways[i].3 : ways[i].3.opacity(0.18)))
-                            Text(ways[i].1).font(.system(size: DS.fixed(10), weight: .semibold)).foregroundStyle(.white.opacity(0.85))
+                            Text(ways[i].1).font(.system(size: DS.fixed(10), weight: .semibold)).foregroundStyle(Palette.ink.opacity(0.85))
                         }
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
                     }
@@ -802,7 +802,7 @@ struct PaymentsWidgetView: View {
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-            .environment(\.colorScheme, .dark)
+            
             .containerBackground(for: .widget) { WidgetBackdrop(tint: Palette.violet) }
         }
     }

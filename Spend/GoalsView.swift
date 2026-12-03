@@ -5,6 +5,8 @@ import SwiftUI
 struct GoalsView: View {
     @Environment(SpendStore.self) private var store
     @State private var editing: GoalEdit?
+    /// Плитка цели раскрывается в свой экран из того места, где стояла.
+    @Namespace private var zoom
 
     struct GoalEdit: Identifiable {
         var goal: Goal
@@ -33,6 +35,7 @@ struct GoalsView: View {
                     LazyVGrid(columns: [GridItem(.flexible(), spacing: DS.s12), GridItem(.flexible(), spacing: DS.s12)], spacing: DS.s12) {
                         ForEach(d.goals.sorted { ($0.isReached ? 1 : 0, $0.createdAt) < ($1.isReached ? 1 : 0, $1.createdAt) }) { g in
                             NavigationLink(value: GoalRoute(id: g.id)) { tile(d, g) }.buttonStyle(PressStyle())
+                                .matchedTransitionSource(id: g.id, in: zoom)
                         }
                     }
                 }
@@ -41,7 +44,7 @@ struct GoalsView: View {
         }
         .navigationTitle(String(localized: "Цели"))
         .navigationBarTitleDisplayMode(.inline)
-        .navigationDestination(for: GoalRoute.self) { r in GoalDetailView(id: r.id) }
+        .navigationDestination(for: GoalRoute.self) { r in GoalDetailView(id: r.id).navigationTransition(.zoom(sourceID: r.id, in: zoom)) }
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) { Button { editing = newGoal(d) } label: { Image(systemName: "plus").accessibilityLabel(Text("Добавить")) } }
         }

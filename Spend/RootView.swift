@@ -282,6 +282,7 @@ struct RootView: View {
             switch r {
             case "entry": route = .entry(EntryConfig())
             case "entry-amount": route = .entry(EntryConfig(amount: 12.5, categoryID: "cafe.coffee", merchant: "Starbucks"))
+            case "entry-split": route = .entry(EntryConfig(amount: 84, categoryID: "cafe.coffee", merchant: "Bistro 9"))
             case "scan": route = .scan
             case "phrase": route = .phrase
             case "detail": if let t = store.data.txns.max(by: { $0.date < $1.date }) { route = .detail(t.id) }

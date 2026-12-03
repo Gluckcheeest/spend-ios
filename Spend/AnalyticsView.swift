@@ -27,6 +27,9 @@ struct AnalyticsView: View {
     @State private var scope = 0
     @State private var groupBy: GroupBy = .category
     @State private var lineChart = false
+    /// Палец на графике: выбранный столбец периода и день месяца.
+    @State private var scrub: Date?
+    @State private var scrubDay: Int?
     @State private var naming = false
     @State private var rangeName = ""
 
@@ -321,6 +324,8 @@ struct AnalyticsView: View {
             } else {
                 let avg = total / Double(max(buckets, 1))
                 let bucketIndex = Dictionary(uniqueKeysWithValues: Array(Set(pts.map(\.bucket))).sorted().enumerated().map { ($1, $0) })
+                let picked: Date? = scrub.flatMap { at in bucketIndex.keys.min { abs($0.timeIntervalSince(at)) < abs($1.timeIntervalSince(at)) } }
+                let pickedSum: Double = picked.map { b in pts.filter { $0.bucket == b }.reduce(0) { $0 + $1.sum } } ?? 0
                 Chart {
                     ForEach(pts) { p in
                         if lineChart {
@@ -335,6 +340,15 @@ struct AnalyticsView: View {
                                 .cornerRadius(4)
                         }
                     }
+                    if let picked {
+                        RuleMark(x: .value(String(localized: "Дата"), picked, unit: unit))
+                            .foregroundStyle(Palette.ink.opacity(0.28))
+                            .lineStyle(StrokeStyle(lineWidth: 1))
+                            .zIndex(-1)
+                            .annotation(position: .top, spacing: DS.s4, overflowResolution: .init(x: .fit(to: .chart), y: .disabled)) {
+                                ScrubCallout(title: scrubTitle(picked), value: store.hide ? "•••" : Money.format(pickedSum, d.base))
+                            }
+                    }
                     if !lineChart && buckets > 1 && avg > 0 {
                         RuleMark(y: .value(String(localized: "Среднее"), avg))
                             .foregroundStyle(Palette.ink.opacity(0.55))
@@ -347,6 +361,8 @@ struct AnalyticsView: View {
                 }
                 .chartForegroundStyleScale(domain: groups, range: colors)
                 .chartLegend(position: .bottom, alignment: .leading, spacing: DS.s10)
+                .chartXSelection(value: $scrub)
+                .haptic(.selection, trigger: picked)
                 .chartYAxis {
                     AxisMarks(position: .leading) { v in
                         AxisGridLine().foregroundStyle(Palette.ink.opacity(0.06))
@@ -484,6 +500,14 @@ struct AnalyticsView: View {
         .card()
     }
 
+    private func scrubTitle(_ date: Date) -> String {
+        switch unit {
+        case .month: return date.formatted(.dateTime.month(.wide))
+        case .hour: return date.formatted(.dateTime.hour().minute())
+        default: return DayFormat.dayMonth(date)
+        }
+    }
+
     // MARK: Этот месяц против прошлого
 
     private func cumulativeCard(_ d: AppData) -> some View {
@@ -492,13 +516,16 @@ struct AnalyticsView: View {
         let lastNow = now.last?.value ?? 0
         let samePrev = prev.first { $0.day == now.last?.day }?.value ?? 0
         let diff = samePrev > 0 ? (lastNow - samePrev) / samePrev : nil
+        // Палец на графике показывает, сколько было потрачено к выбранному дню.
+        let scrubNow = scrubDay.flatMap { day in now.last { $0.day <= day } ?? now.first }
+        let scrubPrev = scrubNow.flatMap { n in prev.last { $0.day <= n.day } }
         return VStack(alignment: .leading, spacing: DS.s10) {
             CardHeader(symbol: "chart.line.uptrend.xyaxis", title: String(localized: "Этот месяц против прошлого"), tint: Palette.violet) {
                 if let diff {
                     StatusPill(text: "\(diff > 0 ? "↑" : "↓") " + abs(diff).formatted(.percent.precision(.fractionLength(0))), tint: diff > 0 ? Palette.coral : Palette.income)
                 }
             }
-            BigAmount(value: lastNow, currency: d.base, size: 40).moneyPrivacy(store.hide)
+            BigAmount(value: scrubNow?.value ?? lastNow, currency: d.base, size: 40, roll: scrubNow == nil).moneyPrivacy(store.hide)
             HStack(spacing: DS.s14) {
                 HStack(spacing: DS.s6) { Capsule().fill(Palette.violet).frame(width: 14, height: 3); Text(String(localized: "Этот месяц")) }
                 HStack(spacing: DS.s6) {
@@ -527,11 +554,22 @@ struct AnalyticsView: View {
                         .lineStyle(StrokeStyle(lineWidth: 2.5, lineCap: .round))
                         .interpolationMethod(.monotone)
                 }
-                if let last = now.last {
+                if let last = scrubNow ?? now.last {
                     PointMark(x: .value(String(localized: "День"), last.day), y: .value(String(localized: "Сумма"), last.value))
                         .foregroundStyle(Palette.violet).symbolSize(70)
                 }
+                if let n = scrubNow {
+                    RuleMark(x: .value(String(localized: "День"), n.day))
+                        .foregroundStyle(Palette.ink.opacity(0.28))
+                        .lineStyle(StrokeStyle(lineWidth: 1))
+                        .annotation(position: .top, spacing: DS.s4, overflowResolution: .init(x: .fit(to: .chart), y: .disabled)) {
+                            ScrubCallout(title: String(localized: "К \(n.day)-му числу"),
+                                         value: store.hide ? "•••" : String(localized: "месяц назад \(Money.short(scrubPrev?.value ?? 0, d.base))"))
+                        }
+                }
             }
+            .chartXSelection(value: $scrubDay)
+            .haptic(.selection, trigger: scrubNow?.day)
             .chartYAxis {
                 AxisMarks(position: .leading) { v in
                     AxisGridLine().foregroundStyle(Palette.ink.opacity(0.06))
