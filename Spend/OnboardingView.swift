@@ -221,7 +221,11 @@ struct OnboardingView: View {
                 }
             }
             .padding(.horizontal, DS.s24)
+            .padding(.bottom, DS.s24)
         }
+        // Низ страницы растворяется: длинный перевод не обрывается на полуслове над точками.
+        .mask(LinearGradient(stops: [.init(color: .black, location: 0), .init(color: .black, location: 0.93), .init(color: .clear, location: 1)],
+                             startPoint: .top, endPoint: .bottom))
         .scrollDismissesKeyboard(.interactively)
     }
 }

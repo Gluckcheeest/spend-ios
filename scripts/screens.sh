@@ -169,6 +169,8 @@ full() {
   WAIT=9 shot 28-analytics-mid -demo -route hub:analytics -anchor center
   shot 29-reminders -demo -route hub:reminders
   shot 30-general -demo -route hub:general
+  shot 30b-links -demo -route hub:general -links
+  shot 16b-export -demo -route hub:settings -export
   shot 31-home-editor -demo -route hub:homeEditor
   shot 32-transfer -demo -route transfer
   shot 33-scan-items -demo -route scan -scan-items

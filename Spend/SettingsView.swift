@@ -14,7 +14,8 @@ struct SettingsView: View {
     @State private var csvURL: URL?
     @State private var backupURL: URL?
     @State private var pending: PendingImport?
-    @State private var exporting = false
+    // `-export` открывает лист экспорта сразу — для снимков.
+    @State private var exporting = DebugFlags.args.contains("-export")
 
     struct PendingImport: Identifiable {
         let id = UUID()

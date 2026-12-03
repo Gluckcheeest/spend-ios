@@ -227,6 +227,8 @@ struct GeneralSettingsView: View {
     @Environment(SpendStore.self) private var store
     @Environment(\.requestReview) private var requestReview
     @State private var sampleURL: URL?
+    // `-links` открывает «Ссылки и касание сзади» сразу — для снимков.
+    @State private var showLinks = DebugFlags.args.contains("-links")
 
     var body: some View {
         let s = store.settings
@@ -313,6 +315,7 @@ struct GeneralSettingsView: View {
         }
         .scrollContentBackground(.hidden)
         .navigationTitle(String(localized: "Общие"))
+        .navigationDestination(isPresented: $showLinks) { DeeplinksView() }
         .navigationBarTitleDisplayMode(.inline)
         .task { if sampleURL == nil { sampleURL = DataTransfer.writeTemp(DataTransfer.sampleCSV, name: "Spend-sample.csv") } }
     }
