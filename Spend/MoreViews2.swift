@@ -227,6 +227,7 @@ struct MerchantDetailView: View {
 // MARK: - Поездки
 
 struct TripsView: View {
+    @Namespace private var zoom
     @Environment(SpendStore.self) private var store
     @State private var editing: Trip?
     @State private var adding = false
@@ -241,7 +242,8 @@ struct TripsView: View {
                     emptyState("airplane", String(localized: "Поездки"), String(localized: "Создайте поездку с датами и бюджетом — пока она идёт, все траты попадут в неё сами, а на карте будет видно, где вы платили."))
                 }
                 ForEach(sorted) { trip in
-                    NavigationLink { TripDetailView(tripID: trip.id) } label: { tripCard(trip, d) }.buttonStyle(.plain)
+                    NavigationLink { TripDetailView(tripID: trip.id).navigationTransition(.zoom(sourceID: trip.id, in: zoom)) } label: { tripCard(trip, d) }.buttonStyle(.plain)
+                        .matchedTransitionSource(id: trip.id, in: zoom)
                         .contextMenu {
                             if !trip.isActive, trip.end < Date() {
                                 Button { store.planAgain(trip) } label: { Label(String(localized: "Запланировать снова"), systemImage: "arrow.clockwise") }

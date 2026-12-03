@@ -279,6 +279,8 @@ struct ForecastView: View {
     @Environment(SpendStore.self) private var store
     @State private var mode = 0
 
+    @State private var scrubDay: Int?
+
     var body: some View {
         let d = store.data
         ScrollView {
@@ -322,9 +324,23 @@ struct ForecastView: View {
         let lastDay = pts.last?.day ?? 1
         let lastVal = pts.last?.value ?? 0
         let endDay = DayFormat.chip(Cal.current.date(byAdding: .day, value: count - Cal.current.component(.day, from: Date()), to: Date()) ?? Date())
+        // Палец на графике: сколько было потрачено к выбранному дню или сколько выйдет по прогнозу.
+        let pickedDay: Int? = scrubDay.map { min(max($0, 1), count) }
+        let pickedValue: Double? = pickedDay.map { day in
+            day <= lastDay ? (pts.last { $0.day <= day }?.value ?? 0)
+                : lastVal + (f.total - lastVal) * Double(day - lastDay) / Double(max(1, count - lastDay))
+        }
         return VStack(spacing: DS.s16) {
             headline(String(localized: "Итог на \(endDay)"), f.total, f.usual, d)
             Chart {
+                if let pickedDay, let pickedValue {
+                    RuleMark(x: .value("d", pickedDay)).foregroundStyle(Palette.ink.opacity(0.28)).lineStyle(StrokeStyle(lineWidth: 1))
+                        .annotation(position: .top, spacing: DS.s4, overflowResolution: .init(x: .fit(to: .chart), y: .disabled)) {
+                            ScrubCallout(title: pickedDay <= lastDay ? String(localized: "К \(pickedDay)-му числу") : String(localized: "Прогноз на \(pickedDay)-е"),
+                                         value: Money.format(pickedValue, d.base))
+                        }
+                    PointMark(x: .value("d", pickedDay), y: .value("s", pickedValue)).foregroundStyle(Palette.accent).symbolSize(70)
+                }
                 ForEach(pts) { p in
                     LineMark(x: .value("d", p.day), y: .value("s", p.value), series: .value("k", "now"))
                         .foregroundStyle(Palette.accent).lineStyle(StrokeStyle(lineWidth: 3))
@@ -343,6 +359,8 @@ struct ForecastView: View {
             .chartXScale(domain: 1...count)
             .chartYAxis(.hidden)
             .frame(height: 180)
+            .chartXSelection(value: $scrubDay)
+            .haptic(.selection, trigger: pickedDay)
             .reveal(.leading)
             .moneyPrivacy(store.hide)
             .card(tint: Color(hex: 0x818CF8))

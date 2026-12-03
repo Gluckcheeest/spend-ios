@@ -50,6 +50,8 @@ struct RootView: View {
     @Environment(SpendStore.self) private var store
     @Environment(\.scenePhase) private var scenePhase
     @State private var showPro = false
+    /// Быстрые действия по долгому нажатию на «+».
+    @State private var fan = false
     @State private var pro = ProStore()
     @State private var route: Route?
     @State private var locked = false
@@ -166,6 +168,33 @@ struct RootView: View {
         }
         .minimizingTabBar()
         .environment(\.hideAmounts, store.hide)
+        // «+» — системная вкладка, жест на неё не вешается. Поверх лежит невидимая зона того же размера:
+        // касание делает то же, что и вкладка, долгое нажатие раскрывает быстрые действия.
+        .overlay(alignment: .bottomTrailing) {
+            Color.clear
+                .frame(width: 64, height: 64)
+                .contentShape(Circle())
+                .onTapGesture { route = .entry(EntryConfig()) }
+                .onLongPressGesture(minimumDuration: 0.32) { withAnimation(.spring(duration: 0.4, bounce: 0.3)) { fan = true } }
+                .padding(.trailing, 4).padding(.bottom, -14)
+                .accessibilityHidden(true)
+                .ignoresSafeArea(.keyboard)
+        }
+        .overlay {
+            if fan {
+                PlusFan(close: { withAnimation(.snappy) { fan = false } }) { r in
+                    fan = false
+                    route = r
+                }
+                .transition(.opacity)
+            }
+        }
+        .haptic(.impact(weight: .medium), trigger: fan)
+        .onAppear {
+            #if DEBUG
+            if DebugFlags.args.contains("-plus-fan") { DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) { withAnimation { fan = true } } }
+            #endif
+        }
     }
 
     @ViewBuilder

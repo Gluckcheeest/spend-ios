@@ -132,6 +132,21 @@ struct WidgetTicks: View {
     }
 }
 
+/// Линейка для экрана блокировки: одноцветная, пройденная часть плотнее.
+struct LockTicks: View {
+    var progress: Double
+    var count = 26
+    var body: some View {
+        HStack(spacing: 2) {
+            ForEach(0..<count, id: \.self) { i in
+                Capsule().fill(.primary.opacity(Double(i) < progress * Double(count) ? 1 : 0.28)).frame(maxWidth: .infinity)
+            }
+        }
+        .frame(height: 6)
+        .accessibilityHidden(true)
+    }
+}
+
 struct SpendProvider: TimelineProvider {
     func placeholder(in context: Context) -> SpendEntry { .sample }
 
@@ -486,8 +501,9 @@ struct LockScreenView: View {
             }
         default:
             VStack(alignment: .leading, spacing: DS.s2) {
-                Text(entry.budget == nil ? String(localized: "Spend · месяц") : String(localized: "Spend · осталось")).font(.caption2).widgetAccentable()
-                Text(entry.money(entry.left ?? entry.month)).font(.system(.headline, design: .rounded)).minimumScaleFactor(0.6).contentTransition(.numericText())
+                Text(entry.budget == nil ? String(localized: "Spend · месяц") : String(localized: "Spend · осталось")).font(.caption2.weight(.semibold)).widgetAccentable()
+                dimmedMoney(entry.money(entry.left ?? entry.month)).font(.system(.headline, design: .rounded)).minimumScaleFactor(0.6).contentTransition(.numericText())
+                if entry.budget != nil { LockTicks(progress: entry.progress).padding(.vertical, 1) }
                 if let p = entry.perDay {
                     Text(String(localized: "\(entry.short(p)) в день · сегодня \(entry.short(entry.today))")).font(.caption2).minimumScaleFactor(0.7)
                 } else {
@@ -552,9 +568,10 @@ struct WeekendLockView: View {
                 default:
                     VStack(alignment: .leading, spacing: DS.s2) {
                         Label(isWeekend ? String(localized: "Выходные · осталось") : String(localized: "Бюджет на выходные"), systemImage: "sun.max.fill")
-                            .font(.caption2).widgetAccentable()
-                        Text(entry.money(isWeekend ? max(0, left ?? 0) : (entry.weekendBudget ?? 0)))
+                            .font(.caption2.weight(.semibold)).widgetAccentable()
+                        dimmedMoney(entry.money(isWeekend ? max(0, left ?? 0) : (entry.weekendBudget ?? 0)))
                             .font(.system(.headline, design: .rounded)).minimumScaleFactor(0.6)
+                        if isWeekend { LockTicks(progress: progress).padding(.vertical, 1) }
                         Text(isWeekend ? String(localized: "потрачено \(entry.short(entry.weekendSpent))") : String(localized: "начнутся через \(daysTo) дн."))
                             .font(.caption2)
                     }
@@ -626,8 +643,10 @@ struct ShoppingLiveActivity: Widget {
                 }
             }
             .padding(DS.s16)
-            .activityBackgroundTint(Color.black.opacity(0.85))
-            .foregroundStyle(.white)
+            // Живая активность следует теме системы: бумага днём, тёмная карточка ночью.
+            .activityBackgroundTint(Palette.card.opacity(0.94))
+            .activitySystemActionForegroundColor(Palette.ink)
+            .foregroundStyle(Palette.ink)
         } dynamicIsland: { ctx in
             DynamicIsland {
                 DynamicIslandExpandedRegion(.leading) {
@@ -671,8 +690,10 @@ struct TrialLiveActivity: Widget {
                 }
             }
             .padding(DS.s16)
-            .activityBackgroundTint(Color.black.opacity(0.85))
-            .foregroundStyle(.white)
+            // Живая активность следует теме системы: бумага днём, тёмная карточка ночью.
+            .activityBackgroundTint(Palette.card.opacity(0.94))
+            .activitySystemActionForegroundColor(Palette.ink)
+            .foregroundStyle(Palette.ink)
         } dynamicIsland: { ctx in
             DynamicIsland {
                 DynamicIslandExpandedRegion(.leading) {
@@ -913,8 +934,10 @@ struct MoneyLiveActivity: Widget {
                 }
             }
             .padding(DS.s16)
-            .activityBackgroundTint(Color.black.opacity(0.85))
-            .foregroundStyle(.white)
+            // Живая активность следует теме системы: бумага днём, тёмная карточка ночью.
+            .activityBackgroundTint(Palette.card.opacity(0.94))
+            .activitySystemActionForegroundColor(Palette.ink)
+            .foregroundStyle(Palette.ink)
         } dynamicIsland: { ctx in
             DynamicIsland {
                 DynamicIslandExpandedRegion(.leading) {
@@ -969,8 +992,10 @@ struct TripLiveActivity: Widget {
                 }
             }
             .padding(DS.s16)
-            .activityBackgroundTint(Color.black.opacity(0.85))
-            .foregroundStyle(.white)
+            // Живая активность следует теме системы: бумага днём, тёмная карточка ночью.
+            .activityBackgroundTint(Palette.card.opacity(0.94))
+            .activitySystemActionForegroundColor(Palette.ink)
+            .foregroundStyle(Palette.ink)
         } dynamicIsland: { ctx in
             DynamicIsland {
                 DynamicIslandExpandedRegion(.leading) {

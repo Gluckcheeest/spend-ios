@@ -4,6 +4,8 @@ import Charts
 // MARK: - Счета
 
 struct AccountsView: View {
+    /// Строка счёта раскрывается в его экран из того места, где стояла.
+    @Namespace private var zoom
     @Environment(SpendStore.self) private var store
     @State private var editing: AccountEdit? = DebugFlags.value("-form") == "account"
         ? AccountEdit(account: Account(name: String(localized: "Карта"), kind: .card, currency: "EUR", colorHex: 0x60A5FA), isNew: false, balance: 1240) : nil
@@ -52,7 +54,8 @@ struct AccountsView: View {
                             Text(Money.format(sum, d.base)).font(.subheadline).foregroundStyle(Palette.muted).moneyPrivacy(store.hide)
                         }
                         ForEach(list) { a in
-                            NavigationLink { AccountDetailView(accountID: a.id) } label: { row(d, a) }
+                            NavigationLink { AccountDetailView(accountID: a.id).navigationTransition(.zoom(sourceID: a.id, in: zoom)) } label: { row(d, a) }
+                                .matchedTransitionSource(id: a.id, in: zoom)
                                 .buttonStyle(.plain)
                                 .contextMenu {
                                     Button { editing = AccountEdit(account: a, isNew: false, balance: d.balance(of: a)) } label: { Label(String(localized: "Изменить"), systemImage: "pencil") }

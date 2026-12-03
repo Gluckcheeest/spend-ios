@@ -558,3 +558,58 @@ struct ScrubCallout: View {
         .accessibilityElement(children: .combine)
     }
 }
+
+// MARK: - Быстрые действия над «+»
+
+/// Долгое нажатие на «+»: способы записи поднимаются столбиком над кнопкой. Обычное касание по-прежнему открывает ввод суммы.
+struct PlusFan: View {
+    var close: () -> Void
+    var pick: (Route) -> Void
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var shown = false
+
+    private var items: [(String, String, Color, Route)] {
+        [
+            ("bookmark.fill", String(localized: "Шаблоны"), Palette.violet, .hub(.templates)),
+            ("text.bubble.fill", String(localized: "Фразой"), Palette.sky, .phrase),
+            ("doc.viewfinder", String(localized: "Скан чека"), Palette.income, .scan),
+            ("mic.fill", String(localized: "Голос"), Palette.coral, .voice),
+        ]
+    }
+
+    var body: some View {
+        ZStack(alignment: .bottomTrailing) {
+            Rectangle().fill(.black.opacity(shown ? 0.38 : 0))
+                .background(.ultraThinMaterial.opacity(shown ? 0.6 : 0))
+                .ignoresSafeArea()
+                .onTapGesture(perform: close)
+                .accessibilityLabel(Text(String(localized: "Закрыть")))
+                .accessibilityAddTraits(.isButton)
+            VStack(alignment: .trailing, spacing: DS.s12) {
+                ForEach(Array(items.enumerated()), id: \.offset) { i, item in
+                    let delay = Double(items.count - 1 - i) * 0.04
+                    Button { pick(item.3) } label: {
+                        HStack(spacing: DS.s10) {
+                            Text(item.1).font(.system(.subheadline, design: .rounded).weight(.semibold)).foregroundStyle(Palette.ink)
+                                .padding(.horizontal, DS.s14).frame(minHeight: 40)
+                                .background(Capsule().fill(Palette.card))
+                            Image(systemName: item.0).font(.system(.headline)).foregroundStyle(item.2)
+                                .frame(width: 54, height: 54)
+                                .background(Circle().fill(Palette.card))
+                                .overlay(Circle().strokeBorder(item.2.opacity(0.35), lineWidth: 1))
+                        }
+                        .shadow(color: .black.opacity(0.18), radius: 12, y: 4)
+                    }
+                    .buttonStyle(PressStyle())
+                    .opacity(shown ? 1 : 0)
+                    .offset(y: shown ? 0 : 26)
+                    .scaleEffect(shown ? 1 : 0.8, anchor: .bottomTrailing)
+                    .animation(reduceMotion ? nil : .spring(duration: 0.42, bounce: 0.32).delay(delay), value: shown)
+                }
+            }
+            .padding(.trailing, 9).padding(.bottom, 62)
+        }
+        .onAppear { withAnimation(.easeOut(duration: 0.2)) { shown = true } }
+        .accessibilityAction(.escape, close)
+    }
+}

@@ -53,6 +53,8 @@ struct GoalPathCard: View {
         return out
     }
 
+    @State private var scrub: Date?
+
     var body: some View {
         if goal.contributions.count >= 2 || goal.deadline != nil {
             let tint = Color(hex: goal.colorHex)
@@ -77,14 +79,22 @@ struct GoalPathCard: View {
                     }
                     RuleMark(y: .value("v", goal.target))
                         .foregroundStyle(Palette.ink.opacity(0.15)).lineStyle(StrokeStyle(lineWidth: 1, dash: [2, 4]))
+                    if let at = scrub, let hit = points.last(where: { $0.0 <= at }) ?? points.first {
+                        RuleMark(x: .value("d", hit.0)).foregroundStyle(Palette.ink.opacity(0.28)).lineStyle(StrokeStyle(lineWidth: 1))
+                            .annotation(position: .top, spacing: DS.s4, overflowResolution: .init(x: .fit(to: .chart), y: .disabled)) {
+                                ScrubCallout(title: DayFormat.dayMonth(hit.0), value: Money.format(hit.1, goal.currency))
+                            }
+                        PointMark(x: .value("d", hit.0), y: .value("v", hit.1)).foregroundStyle(tint).symbolSize(70)
+                    }
                 }
+                .chartXSelection(value: $scrub)
+                .haptic(.selection, trigger: scrub.flatMap { at in points.lastIndex { $0.0 <= at } })
                 .chartYAxis(.hidden)
                 .chartXAxis { AxisMarks(values: .automatic(desiredCount: 3)) { AxisValueLabel(format: .dateTime.month(.abbreviated)).foregroundStyle(Palette.muted) } }
                 .frame(height: DS.chartS)
                 .reveal()
             }
             .card()
-            .accessibilityHidden(true)
         }
     }
 }

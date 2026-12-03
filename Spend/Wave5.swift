@@ -298,6 +298,8 @@ struct BusinessView: View {
         return i == 0 ? String(localized: "Основной") : String(localized: "Бизнес \(i + 1)")
     }
 
+    @State private var pickedMonth: Int?
+
     var body: some View {
         let d = store.data
         let b = current(d)
@@ -347,14 +349,20 @@ struct BusinessView: View {
                     HStack(alignment: .bottom, spacing: DS.s6) {
                         ForEach(0..<12, id: \.self) { i in
                             VStack(spacing: DS.s4) {
-                                Capsule().fill(months[i] > 0 ? Palette.income : Palette.ink.opacity(0.08)).frame(height: max(4, CGFloat(months[i] / mx) * 60))
-                                Text(cal.veryShortMonthSymbols[i]).font(.system(size: DS.fixed(9))).foregroundStyle(Palette.muted)
+                                Capsule().fill(months[i] > 0 ? Palette.income.opacity(pickedMonth == nil || pickedMonth == i ? 1 : 0.35) : Palette.ink.opacity(0.08)).frame(height: max(4, CGFloat(months[i] / mx) * 60))
+                                Text(cal.veryShortMonthSymbols[i]).font(.system(size: DS.fixed(9))).foregroundStyle(pickedMonth == i ? Palette.ink : Palette.muted)
                             }
                             .frame(maxWidth: .infinity)
+                            .contentShape(Rectangle())
+                            // Касание столбца показывает доход этого месяца.
+                            .onTapGesture { withAnimation(.snappy) { pickedMonth = pickedMonth == i ? nil : i } }
+                            .accessibilityLabel(Text(verbatim: "\(cal.standaloneMonthSymbols[i]): \(Money.format(months[i], d.base))"))
                         }
                     }
                     .frame(height: 78, alignment: .bottom)
-                    Text(String(localized: "За год: \(Money.format(months.reduce(0, +), d.base))")).font(.caption).foregroundStyle(Palette.muted).moneyPrivacy(store.hide)
+                    Text(pickedMonth.map { "\(cal.standaloneMonthSymbols[$0].capitalized): \(Money.format(months[$0], d.base))" } ?? String(localized: "За год: \(Money.format(months.reduce(0, +), d.base))"))
+                        .font(.caption).foregroundStyle(pickedMonth == nil ? Palette.muted : Palette.ink).moneyPrivacy(store.hide)
+                        .contentTransition(.opacity)
                 }
                 .padding(.vertical, DS.s4)
             }

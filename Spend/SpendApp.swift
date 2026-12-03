@@ -9,12 +9,6 @@ struct SpendApp: App {
         SpendTips.configure()
         // Календарь выбора даты остаётся цветным: белая отметка дня на белом не читается.
         UIDatePicker.appearance().tintColor = UIColor(Palette.accent)
-        // Переключатели-сегменты: светлая плашка выбранного пункта на тихой дорожке, как у чипов.
-        let seg = UISegmentedControl.appearance()
-        let size = UIFont.preferredFont(forTextStyle: .footnote).pointSize
-        seg.selectedSegmentTintColor = UIColor(Palette.ink)
-        seg.setTitleTextAttributes([.foregroundColor: UIColor(Palette.onInk), .font: UIFont.systemFont(ofSize: size, weight: .semibold)], for: .selected)
-        seg.setTitleTextAttributes([.foregroundColor: UIColor(Palette.muted), .font: UIFont.systemFont(ofSize: size, weight: .medium)], for: .normal)
     }
 
     var body: some Scene {

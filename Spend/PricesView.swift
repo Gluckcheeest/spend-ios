@@ -186,6 +186,7 @@ struct PriceDetailSheet: View {
     @Environment(\.dismiss) private var dismiss
     var item: PriceItem
     var currency: String
+    @State private var scrub: Date?
 
     var body: some View {
         let shops = item.byMerchant
@@ -203,14 +204,25 @@ struct PriceDetailSheet: View {
                         }
                     }
                     if item.points.count >= 2 {
-                        Chart(Array(item.points.enumerated()), id: \.offset) { p in
-                            LineMark(x: .value(String(localized: "Дата"), p.element.date), y: .value(String(localized: "Цена"), p.element.price))
-                                .foregroundStyle(by: .value(String(localized: "Магазин"), p.element.merchant))
-                                .interpolationMethod(.monotone)
-                            PointMark(x: .value(String(localized: "Дата"), p.element.date), y: .value(String(localized: "Цена"), p.element.price))
-                                .foregroundStyle(by: .value(String(localized: "Магазин"), p.element.merchant))
-                                .symbolSize(30)
+                        let hit = scrub.flatMap { at in item.points.min { abs($0.date.timeIntervalSince(at)) < abs($1.date.timeIntervalSince(at)) } }
+                        Chart {
+                            ForEach(Array(item.points.enumerated()), id: \.offset) { p in
+                                LineMark(x: .value(String(localized: "Дата"), p.element.date), y: .value(String(localized: "Цена"), p.element.price))
+                                    .foregroundStyle(by: .value(String(localized: "Магазин"), p.element.merchant))
+                                    .interpolationMethod(.monotone)
+                                PointMark(x: .value(String(localized: "Дата"), p.element.date), y: .value(String(localized: "Цена"), p.element.price))
+                                    .foregroundStyle(by: .value(String(localized: "Магазин"), p.element.merchant))
+                                    .symbolSize(30)
+                            }
+                            if let hit {
+                                RuleMark(x: .value(String(localized: "Дата"), hit.date)).foregroundStyle(Palette.ink.opacity(0.28)).lineStyle(StrokeStyle(lineWidth: 1))
+                                    .annotation(position: .top, spacing: DS.s4, overflowResolution: .init(x: .fit(to: .chart), y: .disabled)) {
+                                        ScrubCallout(title: "\(hit.merchant) · \(DayFormat.dayMonth(hit.date))", value: Money.format(hit.price, currency))
+                                    }
+                            }
                         }
+                        .chartXSelection(value: $scrub)
+                        .haptic(.selection, trigger: hit?.date)
                         .chartYScale(domain: .automatic(includesZero: false))
                         .frame(height: 200)
                         .card()

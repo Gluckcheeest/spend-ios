@@ -23,6 +23,7 @@ struct CapitalInsightsCard: View {
     @AppStorage("capitalGoal") private var goal = 0.0
     @State private var askGoal = false
     @State private var goalDraft: Double?
+    @State private var scrub: Date?
 
     var body: some View {
         let d = store.data
@@ -40,12 +41,25 @@ struct CapitalInsightsCard: View {
         let positive = shares.reduce(0) { $0 + $1.value }
         VStack(alignment: .leading, spacing: DS.s12) {
             Segments(selection: $months, items: [(1, String(localized: "1 мес.")), (3, String(localized: "3 мес.")), (6, String(localized: "6 мес.")), (12, String(localized: "1 год"))])
-            Chart(points, id: \.0) { p in
-                LineMark(x: .value("d", p.0), y: .value("v", p.1)).interpolationMethod(.monotone).foregroundStyle(Palette.accent)
-                AreaMark(x: .value("d", p.0), y: .value("v", p.1)).interpolationMethod(.monotone)
-                    .foregroundStyle(LinearGradient(colors: [Palette.accent.opacity(0.25), .clear], startPoint: .top, endPoint: .bottom))
+            // Палец на графике: каким был капитал в выбранный месяц.
+            let picked: (Date, Double)? = scrub.flatMap { at in points.min { abs($0.0.timeIntervalSince(at)) < abs($1.0.timeIntervalSince(at)) } }
+            Chart {
+                ForEach(points, id: \.0) { p in
+                    LineMark(x: .value("d", p.0), y: .value("v", p.1)).interpolationMethod(.monotone).foregroundStyle(Palette.accent)
+                    AreaMark(x: .value("d", p.0), y: .value("v", p.1)).interpolationMethod(.monotone)
+                        .foregroundStyle(LinearGradient(colors: [Palette.accent.opacity(0.25), .clear], startPoint: .top, endPoint: .bottom))
+                }
+                if let picked {
+                    RuleMark(x: .value("d", picked.0)).foregroundStyle(Palette.ink.opacity(0.28)).lineStyle(StrokeStyle(lineWidth: 1))
+                        .annotation(position: .top, spacing: DS.s4, overflowResolution: .init(x: .fit(to: .chart), y: .disabled)) {
+                            ScrubCallout(title: picked.0.formatted(.dateTime.month(.wide).year()), value: store.hide ? "•••" : Money.format(picked.1, d.base))
+                        }
+                    PointMark(x: .value("d", picked.0), y: .value("v", picked.1)).foregroundStyle(Palette.accent).symbolSize(70)
+                }
             }
             .chartYAxis(.hidden).chartXAxis(.hidden).frame(height: 90)
+            .chartXSelection(value: $scrub)
+            .haptic(.selection, trigger: picked?.0)
             .accessibilityLabel(String(localized: "Капитал за период"))
             if abs(delta) > 0.5 {
                 Label(delta > 0 ? String(localized: "Больше на \(Money.format(delta, d.base)) за период")
@@ -142,6 +156,8 @@ struct CategoryYearCard: View {
     @Environment(SpendStore.self) private var store
     let categoryID: String
 
+    @State private var scrub: Date?
+
     var body: some View {
         let d = store.data
         let ids = Set([categoryID] + d.children(of: categoryID).map(\.id))
@@ -158,13 +174,22 @@ struct CategoryYearCard: View {
         if total > 0 {
             VStack(alignment: .leading, spacing: DS.s10) {
                 Text(String(localized: "\(d.category(categoryID)?.name ?? "") за год")).font(.headline)
+                let picked: (Date, Double)? = scrub.flatMap { at in months.min { abs($0.0.timeIntervalSince(at)) < abs($1.0.timeIntervalSince(at)) } }
                 Chart {
                     ForEach(months, id: \.0) { m in
                         BarMark(x: .value("m", m.0, unit: .month), y: .value("v", m.1))
-                            .foregroundStyle(Color(hex: d.category(categoryID)?.colorHex ?? 0x818CF8)).cornerRadius(4)
+                            .foregroundStyle(Color(hex: d.category(categoryID)?.colorHex ?? 0x818CF8).opacity(picked == nil || picked?.0 == m.0 ? 1 : 0.4)).cornerRadius(4)
                     }
                     RuleMark(y: .value("avg", avg)).lineStyle(StrokeStyle(lineWidth: 1, dash: [4, 4])).foregroundStyle(Palette.muted)
+                    if let picked {
+                        RuleMark(x: .value("m", picked.0, unit: .month)).foregroundStyle(.clear)
+                            .annotation(position: .top, spacing: DS.s4, overflowResolution: .init(x: .fit(to: .chart), y: .disabled)) {
+                                ScrubCallout(title: picked.0.formatted(.dateTime.month(.wide)), value: store.hide ? "•••" : Money.format(picked.1, d.base))
+                            }
+                    }
                 }
+                .chartXSelection(value: $scrub)
+                .haptic(.selection, trigger: picked?.0)
                 .chartYAxis(.hidden)
                 .chartXAxis { AxisMarks(values: .stride(by: .month, count: 3)) { _ in AxisValueLabel(format: .dateTime.month(.narrow)) } }
                 .frame(height: 110)

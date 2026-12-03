@@ -114,6 +114,7 @@ full() {
   shot 02-home -demo
   shot 03-home-scrolled -demo -anchor bottom
   shot 04-entry -demo -route entry
+  WAIT=9 shot 02c-plus-fan -demo -plus-fan
   shot 05-entry-amount -demo -route entry-amount
   WAIT=9 shot 05b-split -demo -route entry-split -split-demo
   WAIT=9 shot 05c-tags -demo -route entry-amount -tags-demo

@@ -545,14 +545,14 @@ struct EntrySheet: View {
         if kind == .transfer {
             let to = d.account(toAccountID)
             Button { sheet = .toAccount } label: {
+                // Название — чернилами, как на остальных клавишах; цвет счёта несут значок и подложка.
                 VStack(spacing: DS.s4) {
                     Image(systemName: to?.kind.symbol ?? "arrow.right.circle").font(.system(.title3, weight: .semibold))
-                    Text(to?.name ?? String(localized: "Куда")).font(.caption2.weight(.semibold)).lineLimit(1)
+                        .foregroundStyle((to.map { Color(hex: $0.colorHex) } ?? Palette.blue).mix(with: Palette.ink, by: 0.3))
+                    Text(to?.name ?? String(localized: "Куда")).font(.caption2.weight(.semibold)).lineLimit(1).foregroundStyle(Palette.ink)
                 }
-                // Цвет счёта подмешан к чернилам: жёлтый и лайм читаются и на светлой бумаге.
-                .foregroundStyle((to.map { Color(hex: $0.colorHex) } ?? Palette.blue).mix(with: Palette.ink, by: 0.35))
                 .frame(maxWidth: .infinity).frame(height: DS.controlL)
-                .background(RoundedRectangle(cornerRadius: DS.rXL, style: .continuous).fill((to.map { Color(hex: $0.colorHex) } ?? Palette.blue).opacity(0.16)))
+                .background(RoundedRectangle(cornerRadius: DS.rXL, style: .continuous).fill((to.map { Color(hex: $0.colorHex) } ?? Palette.blue).opacity(0.2)))
             }
             .buttonStyle(KeyStyle())
         } else if let c = d.category(categoryID) {
