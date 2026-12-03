@@ -107,6 +107,7 @@ struct SplitSheet: View {
             }
             .onAppear { people = shares }
             .haptic(.selection, trigger: mode)
+            .haptic(.selection, trigger: weights.values.reduce(myWeight, +))
         }
     }
 
@@ -301,7 +302,7 @@ struct SplitSheet: View {
 
     // MARK: Логика
 
-    private func change() { withAnimation(.snappy) { rebalance() }; Haptic.tap() }
+    private func change() { withAnimation(.snappy) { rebalance() } }
 
     private func add() {
         let n = newName.trimmingCharacters(in: .whitespaces)
