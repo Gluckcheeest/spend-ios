@@ -59,7 +59,7 @@ shot() {
   if [ -n "${ONLY:-}" ] && ! echo "$name" | grep -Eq "$ONLY"; then return 0; fi
   xcrun simctl terminate "$UDID" com.gluckcheeest.spend 2>/dev/null || true
   xcrun simctl launch "$UDID" com.gluckcheeest.spend -AppleLanguages "($L)" -AppleLocale "$LOC" "$@" ${EXTRA:-} >/dev/null
-  sleep "${WAIT:-5}"
+  sleep "${WAIT:-7}"
   xcrun simctl io "$UDID" screenshot "shots/$L-${PREFIX:-}$name.png" >/dev/null
   echo "✓ $L-$name"
 }
