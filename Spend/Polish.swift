@@ -332,12 +332,14 @@ struct AvatarStack: View {
     var names: [String]
     var size: CGFloat = 34
     var limit = 5
+    /// Свои цвета по порядку — когда экран уже раздал их участникам. Иначе цвет берётся из имени.
+    var colors: [Color]? = nil
 
     var body: some View {
         let shown = Array(names.prefix(limit))
         HStack(spacing: -size * 0.28) {
             ForEach(Array(shown.enumerated()), id: \.offset) { i, n in
-                let c = Color(hex: Palette.swatches[n.unicodeScalars.reduce(0) { $0 + Int($1.value) } % Palette.swatches.count])
+                let c = colors.flatMap { i < $0.count ? $0[i] : nil } ?? Color(hex: Palette.swatches[n.unicodeScalars.reduce(0) { $0 + Int($1.value) } % Palette.swatches.count])
                 Text(String(n.trimmingCharacters(in: .whitespaces).prefix(1)).uppercased())
                     .font(.system(size: size * 0.42, weight: .bold, design: .rounded))
                     .foregroundStyle(.white)

@@ -50,8 +50,10 @@ struct SplitSheet: View {
     private var mine: Double { max(0, total - people.reduce(0) { $0 + $1.amount }) }
     private var me: String { String(localized: "Я") }
 
-    static func color(_ name: String) -> Color {
-        Color(hex: Palette.swatches[name.unicodeScalars.reduce(0) { $0 + Int($1.value) } % Palette.swatches.count])
+    /// Цвет участника — по его месту в списке: два «М» не сольются в один цвет.
+    private func color(_ p: SplitShare) -> Color {
+        let i = people.firstIndex { $0.id == p.id } ?? 0
+        return Color(hex: Palette.swatches[(i * 3 + 1) % Palette.swatches.count])
     }
 
     var body: some View {
@@ -122,14 +124,14 @@ struct SplitSheet: View {
                     BigAmount(value: total, currency: currency, size: 40)
                 }
                 Spacer(minLength: DS.s8)
-                AvatarStack(names: [me] + people.map(\.name), size: 34, limit: 5)
+                AvatarStack(names: [me] + people.map(\.name), size: 34, limit: 5, colors: [Color(hex: 0x48484A)] + people.map { color($0) })
             }
             GeometryReader { geo in
-                let parts: [(String, Double)] = [(me, mine)] + people.map { ($0.name, $0.amount) }
+                let parts: [(Color, Double)] = [(Palette.ink, mine)] + people.map { (color($0), $0.amount) }
                 let sum = max(parts.reduce(0) { $0 + $1.1 }, 0.01)
                 HStack(spacing: 3) {
                     ForEach(Array(parts.enumerated()), id: \.offset) { i, part in
-                        Capsule().fill(i == 0 ? Palette.ink : Self.color(part.0))
+                        Capsule().fill(part.0)
                             .frame(width: max(4, (geo.size.width - CGFloat(parts.count - 1) * 3) * part.1 / sum))
                     }
                 }
@@ -146,12 +148,12 @@ struct SplitSheet: View {
         .card(padding: DS.s16, radius: DS.rCard, tint: Palette.violet)
     }
 
-    private func avatar(_ name: String, mine: Bool = false) -> some View {
+    private func avatar(_ name: String, tint: Color = Palette.ink, mine: Bool = false) -> some View {
         Text(String(name.trimmingCharacters(in: .whitespaces).prefix(1)).uppercased())
             .font(.system(.subheadline, design: .rounded).weight(.bold))
             .foregroundStyle(mine ? Palette.onInk : .white)
             .frame(width: 38, height: 38)
-            .background(Circle().fill(mine ? Palette.ink : Self.color(name)))
+            .background(Circle().fill(tint))
             .accessibilityHidden(true)
     }
 
@@ -188,7 +190,7 @@ struct SplitSheet: View {
         let v = p.wrappedValue
         return VStack(spacing: DS.s8) {
             HStack(spacing: DS.s12) {
-                avatar(v.name)
+                avatar(v.name, tint: color(v))
                 VStack(alignment: .leading, spacing: 1) {
                     Text(v.name).font(.subheadline.weight(.semibold)).lineLimit(1)
                     Text(Money.format(v.amount, currency)).font(.footnote).monospacedDigit().foregroundStyle(Palette.muted).contentTransition(.numericText())
@@ -212,7 +214,7 @@ struct SplitSheet: View {
                 // Ползунок не даёт забрать больше, чем осталось от счёта.
                 let room = max(0, total - people.filter { $0.id != v.id }.reduce(0) { $0 + $1.amount })
                 Slider(value: Binding(get: { min(v.amount, total) }, set: { p.wrappedValue.amount = (min($0, room) * 100).rounded() / 100 }), in: 0...total)
-                    .tint(Self.color(v.name))
+                    .tint(color(v))
                     .padding(.leading, 50)
                     .accessibilityLabel(Text(v.name))
             }
