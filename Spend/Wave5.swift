@@ -1,0 +1,720 @@
+import Charts
+import SwiftUI
+
+// MARK: - Гарантии
+
+struct WarrantiesView: View {
+    @Environment(SpendStore.self) private var store
+    @State private var editing: Warranty?
+    @State private var adding = false
+
+    var body: some View {
+        let list = store.data.warranties.sorted { $0.expires < $1.expires }
+        let active = list.filter { $0.daysLeft >= 0 }, expired = list.filter { $0.daysLeft < 0 }
+        ScrollView {
+            VStack(alignment: .leading, spacing: DS.s12) {
+                if list.isEmpty {
+                    EmptyState(symbol: "checkmark.shield.fill", title: String(localized: "Гарантии под рукой"),
+                               subtitle: String(localized: "Запишите покупку и срок гарантии — Spend покажет, сколько осталось, и напомнит заранее."),
+                               tint: Palette.sky, button: String(localized: "Добавить гарантию")) { adding = true }
+                }
+                ForEach(active) { w in Button { editing = w } label: { row(w) }.buttonStyle(.plain) }
+                if !expired.isEmpty {
+                    Text(String(localized: "Истекли")).font(.headline).padding(.top, DS.s8)
+                    ForEach(expired) { w in Button { editing = w } label: { row(w).opacity(0.5) }.buttonStyle(.plain) }
+                }
+            }
+            .padding(.horizontal, DS.s16).padding(.bottom, DS.s32)
+        }
+        .navigationTitle(String(localized: "Гарантии"))
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar { ToolbarItem(placement: .primaryAction) { Button { adding = true } label: { Image(systemName: "plus").accessibilityLabel(Text("Добавить")) } } }
+        .sheet(isPresented: $adding) { WarrantyEditor(item: nil).environment(store) }
+        .sheet(item: $editing) { w in WarrantyEditor(item: w).environment(store) }
+    }
+
+    private func row(_ w: Warranty) -> some View {
+        let total = max(1, Double(w.months) * 30.4)
+        let left = Double(max(0, w.daysLeft))
+        let tint = w.daysLeft < 0 ? Palette.muted : w.daysLeft < 30 ? Palette.coral : w.daysLeft < 90 ? Palette.amber : Palette.sky
+        return VStack(alignment: .leading, spacing: DS.s10) {
+            HStack(spacing: DS.s12) {
+                ZStack {
+                    ProgressRing(progress: left / total, lineWidth: 4, tint: tint)
+                    Image(systemName: w.daysLeft < 0 ? "xmark.shield.fill" : "checkmark.shield.fill")
+                        .font(.headline).foregroundStyle(tint)
+                }
+                .frame(width: DS.iconL, height: DS.iconL)
+                VStack(alignment: .leading, spacing: DS.s2) {
+                    Text(w.name).font(.system(.body, design: .rounded).weight(.semibold))
+                    Text([w.store, DayFormat.dayMonth(w.purchased)].filter { !$0.isEmpty }.joined(separator: " · ")).font(.caption).foregroundStyle(Palette.muted)
+                }
+                Spacer()
+                VStack(alignment: .trailing, spacing: DS.s2) {
+                    Text(w.daysLeft < 0 ? String(localized: "истекла") : String(localized: "\(w.daysLeft) дн.")).font(.system(.headline, design: .rounded)).foregroundStyle(tint)
+                    Text(String(localized: "до \(DayFormat.chip(w.expires))")).font(.caption2).foregroundStyle(Palette.muted)
+                }
+            }
+            RulerBar(fraction: (left) / max(total, 0.0001)).tint(tint)
+        }
+        .card(padding: 14, radius: 22)
+    }
+}
+
+struct WarrantyEditor: View {
+    @Environment(SpendStore.self) private var store
+    @Environment(\.dismiss) private var dismiss
+    let item: Warranty?
+    @State private var w = Warranty(name: "")
+
+    var body: some View {
+        NavigationStack {
+            SpendForm {
+                EditorHeader(symbol: "checkmark.shield.fill", color: Palette.blue, title: w.name)
+                Section {
+                    TextField(String(localized: "Что купили"), text: $w.name)
+                    TextField(String(localized: "Магазин"), text: $w.store)
+                    DatePicker(String(localized: "Дата покупки"), selection: $w.purchased, in: ...Date(), displayedComponents: .date)
+                    Stepper(value: $w.months, in: 1...120) {
+                        HStack { Text(String(localized: "Гарантия")); Spacer(); Text(String(localized: "\(w.months) мес")).foregroundStyle(Palette.muted) }
+                    }
+                    AmountField(placeholder: String(localized: "Цена"), value: $w.price, currency: w.currency)
+                    TextField(String(localized: "Заметка, номер чека"), text: $w.note, axis: .vertical)
+                } footer: {
+                    Text(String(localized: "Гарантия до \(DayFormat.full(w.expires))."))
+                }
+                if item != nil {
+                    Section {
+                        Button(String(localized: "Удалить"), role: .destructive) {
+                            store.change { $0.warranties.removeAll { $0.id == w.id } }
+                            dismiss()
+                        }
+                    }
+                }
+            }
+            .navigationTitle(item == nil ? String(localized: "Новая гарантия") : String(localized: "Гарантия"))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button(String(localized: "Отмена")) { dismiss() } }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button(String(localized: "Готово")) {
+                        store.change { d in
+                            if let i = d.warranties.firstIndex(where: { $0.id == w.id }) { d.warranties[i] = w } else { d.warranties.append(w) }
+                        }
+                        dismiss()
+                    }
+                    .bold().disabled(w.name.trimmingCharacters(in: .whitespaces).isEmpty)
+                }
+            }
+            .onAppear { if let item { w = item } else { w.currency = store.data.base } }
+        }
+    }
+}
+
+// MARK: - Работа и смены
+
+struct WorkView: View {
+    @Environment(SpendStore.self) private var store
+    @State private var adding = false
+    @State private var editing: WorkShift?
+    @State private var job: String?
+
+    var body: some View {
+        let all = store.data
+        let jobs = all.shifts.compactMap(\.job).filter { !$0.isEmpty }.uniqued()
+        let d: AppData = {
+            var x = all
+            if let job { x.shifts = x.shifts.filter { $0.job == job } }
+            return x
+        }()
+        let month = d.thisMonth
+        let inMonth = d.shifts.filter { month.contains($0.date) }
+        let hours = inMonth.reduce(0) { $0 + $1.hours }
+        let earned = inMonth.reduce(0) { $0 + d.convert($1.earned, from: $1.currency, to: d.base) }
+        let unpaid = d.shifts.filter { !$0.paid }.reduce(0) { $0 + d.convert($1.earned, from: $1.currency, to: d.base) }
+        let byMonth = Dictionary(grouping: d.shifts) { Cal.current.dateInterval(of: .month, for: $0.date)?.start ?? $0.date }
+        ScrollView {
+            VStack(alignment: .leading, spacing: DS.s14) {
+                if !jobs.isEmpty {
+                    ScrollView(.horizontal) {
+                        HStack(spacing: DS.s8) {
+                            Button { job = nil } label: { Chip(title: String(localized: "Все работы"), active: job == nil) }.buttonStyle(.plain)
+                            ForEach(jobs, id: \.self) { j in Button { job = j } label: { Chip(title: j, symbol: "briefcase.fill", active: job == j, tint: Palette.amber) }.buttonStyle(.plain) }
+                        }
+                    }
+                    .scrollIndicators(.hidden)
+                }
+                if !d.shifts.isEmpty { WorkHero(shifts: d.shifts, earned: earned, base: d.base) }
+                HStack(spacing: DS.s10) {
+                    stat(String(localized: "Часов в месяце"), String(format: "%.1f", hours).replacingOccurrences(of: ".0", with: ""), Palette.amber)
+                    stat(String(localized: "Ждёт оплаты"), Money.short(unpaid, d.base), unpaid > 0 ? Palette.coral : Palette.ink)
+                }
+                if d.shifts.isEmpty {
+                    EmptyState(symbol: "clock.badge.checkmark.fill", title: String(localized: "Учёт смен"),
+                               subtitle: String(localized: "Записывайте смены и часы — Spend посчитает заработок и отметит, что уже оплачено."),
+                               tint: Palette.amber, button: String(localized: "Добавить смену")) { adding = true }
+                }
+                ForEach(byMonth.keys.sorted(by: >), id: \.self) { m in
+                    Text(DayFormat.month(m)).font(.headline).padding(.top, DS.s6)
+                    ForEach((byMonth[m] ?? []).sorted { $0.date > $1.date }) { s in
+                        Button { editing = s } label: { row(s) }.buttonStyle(.plain)
+                    }
+                }
+            }
+            .padding(.horizontal, DS.s16).padding(.bottom, DS.s32)
+        }
+        .navigationTitle(String(localized: "Работа и смены"))
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar { ToolbarItem(placement: .primaryAction) { Button { adding = true } label: { Image(systemName: "plus").accessibilityLabel(Text("Добавить")) } } }
+        .sheet(isPresented: $adding) { ShiftEditor(item: nil).environment(store).presentationDetents([.large]) }
+        .sheet(item: $editing) { s in ShiftEditor(item: s).environment(store).presentationDetents([.large]) }
+    }
+
+    private func row(_ s: WorkShift) -> some View {
+        HStack(spacing: DS.s12) {
+            VStack(spacing: 0) {
+                Text("\(Cal.current.component(.day, from: s.date))").font(.system(.headline, design: .rounded))
+                Text(s.date.formatted(.dateTime.weekday(.abbreviated))).font(.caption2).foregroundStyle(Palette.muted)
+            }
+            .frame(width: 42)
+            VStack(alignment: .leading, spacing: DS.s2) {
+                Text(String(localized: "\(String(format: "%g", s.paidHours)) ч × \(Money.format(s.rate, s.currency))")).font(.subheadline.weight(.semibold))
+                let sub = [s.job ?? "", s.note, (s.breakMinutes ?? 0) > 0 ? String(localized: "перерыв \(Int(s.breakMinutes ?? 0)) мин") : ""].filter { !$0.isEmpty }.joined(separator: " · ")
+                if !sub.isEmpty { Text(sub).font(.caption).foregroundStyle(Palette.muted) }
+            }
+            Spacer()
+            VStack(alignment: .trailing, spacing: DS.s2) {
+                Text(Money.format(s.earned, s.currency)).font(.system(.body, design: .rounded).weight(.semibold)).moneyPrivacy(store.hide)
+                Text(s.paid ? String(localized: "оплачено") : String(localized: "ждёт оплаты")).font(.caption2).foregroundStyle(s.paid ? Palette.income : Palette.amber)
+            }
+        }
+        .card(padding: 14, radius: 20)
+    }
+
+    private func stat(_ title: String, _ value: String, _ tint: Color) -> some View {
+        VStack(alignment: .leading, spacing: DS.s4) {
+            Text(value).font(.system(.title3, design: .rounded).weight(.bold)).foregroundStyle(tint).lineLimit(1).minimumScaleFactor(0.6).moneyPrivacy(store.hide)
+            Text(title).font(.caption2).foregroundStyle(Palette.muted).lineLimit(2)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(DS.s14)
+        .background(RoundedRectangle(cornerRadius: DS.rXL, style: .continuous).fill(Palette.card))
+    }
+}
+
+struct ShiftEditor: View {
+    @Environment(SpendStore.self) private var store
+    @Environment(\.dismiss) private var dismiss
+    let item: WorkShift?
+    @State private var s = WorkShift(hours: 8, rate: 0, currency: "EUR")
+    @State private var rate: Double?
+    @State private var recordIncome = true
+
+    var body: some View {
+        NavigationStack {
+            SpendForm {
+                EditorHeader(symbol: "briefcase.fill", color: Palette.amber, title: Money.format(s.hours * (rate ?? 0), s.currency))
+                Section {
+                    DatePicker(String(localized: "Дата"), selection: $s.date, displayedComponents: .date)
+                    Stepper(value: $s.hours, in: 0.5...24, step: 0.5) {
+                        HStack { Text(String(localized: "Часы")); Spacer(); Text(String(format: "%g", s.hours)).foregroundStyle(Palette.muted) }
+                    }
+                    AmountField(placeholder: String(localized: "Ставка в час"), value: $rate, currency: s.currency)
+                    CurrencyMenu(code: $s.currency)
+                    TextField(String(localized: "Заметка, например объект"), text: $s.note)
+                    TextField(String(localized: "Работа (если их несколько)"), text: Binding(get: { s.job ?? "" }, set: { s.job = $0.isEmpty ? nil : $0 }))
+                    Stepper(value: Binding(get: { s.breakMinutes ?? 0 }, set: { s.breakMinutes = $0 > 0 ? $0 : nil }), in: 0...240, step: 15) {
+                        HStack { Text(String(localized: "Перерыв")); Spacer(); Text(String(localized: "\(Int(s.breakMinutes ?? 0)) мин")).foregroundStyle(Palette.muted) }
+                    }
+                } footer: {
+                    Text(String(localized: "За смену: \(Money.format(s.paidHours * (rate ?? 0), s.currency))"))
+                }
+                Section {
+                    Toggle(String(localized: "Оплачено"), isOn: $s.paid)
+                    if s.paid && item?.paid != true { Toggle(String(localized: "Записать как доход"), isOn: $recordIncome) }
+                }
+                if item != nil {
+                    Section {
+                        Button(String(localized: "Удалить"), role: .destructive) {
+                            store.change { $0.shifts.removeAll { $0.id == s.id } }
+                            dismiss()
+                        }
+                    }
+                }
+            }
+            .navigationTitle(item == nil ? String(localized: "Новая смена") : String(localized: "Смена"))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button(String(localized: "Отмена")) { dismiss() } }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button(String(localized: "Готово")) { save() }.bold().disabled((rate ?? 0) <= 0)
+                }
+            }
+            .onAppear {
+                if let item { s = item; rate = item.rate } else {
+                    s.currency = store.data.base
+                    rate = store.data.shifts.last?.rate ?? store.settings.hourlyRate
+                }
+            }
+        }
+    }
+
+    private func save() {
+        s.rate = rate ?? 0
+        let becamePaid = s.paid && item?.paid != true
+        store.change { d in
+            if let i = d.shifts.firstIndex(where: { $0.id == s.id }) { d.shifts[i] = s } else { d.shifts.append(s) }
+            if becamePaid && recordIncome {
+                d.add(Txn(kind: .income, amount: s.earned, currency: s.currency, accountID: d.defaultAccount?.id,
+                          categoryID: d.categories.first { $0.kind == .income }?.id,
+                          note: String(localized: "Смена · \(DayFormat.dayMonth(s.date))"), date: s.date, source: .manual))
+            }
+        }
+        dismiss()
+    }
+}
+
+// MARK: - Бизнес
+
+struct BusinessView: View {
+    @Environment(SpendStore.self) private var store
+    @State private var newClient = ""
+    @State private var confirmReset = false
+    @State private var sel = 0
+
+    private func current(_ d: AppData) -> BusinessInfo {
+        sel == 0 || sel > d.moreBusinesses.count ? d.business : d.moreBusinesses[sel - 1]
+    }
+
+    private func edit(_ f: @escaping (inout BusinessInfo) -> Void) {
+        let i = sel
+        store.change { d in
+            if i == 0 || i > d.moreBusinesses.count { f(&d.business) } else { f(&d.moreBusinesses[i - 1]) }
+        }
+    }
+
+    private func title(_ b: BusinessInfo, _ i: Int) -> String {
+        if let n = b.name, !n.isEmpty { return n }
+        return i == 0 ? String(localized: "Основной") : String(localized: "Бизнес \(i + 1)")
+    }
+
+    @State private var pickedMonth: Int?
+
+    var body: some View {
+        let d = store.data
+        let b = current(d)
+        let all = [d.business] + d.moreBusinesses
+        let month = d.thisMonth
+        let tagged = d.items(in: month).filter { t in t.tags.contains { $0.lowercased() == b.tag.lowercased() } || b.clients.contains { c in !c.isEmpty && t.merchant.localizedCaseInsensitiveContains(c) } }
+        let income = tagged.filter { $0.kind == .income }.reduce(0) { $0 + d.baseAmount($1) }
+        let expense = tagged.filter { $0.kind == .expense }.reduce(0) { $0 + d.baseAmount($1) }
+        let tax = max(0, income - expense) * b.taxRate / 100
+        List {
+            Section {
+                BusinessHero(income: income, expense: expense, tax: tax, base: d.base)
+            } footer: {
+                Text(String(localized: "За \(DayFormat.monthName(Date())). Отложите на налог \(Money.format(tax, d.base)) — прибыль после налога \(Money.format(income - expense - tax, d.base))."))
+            }
+            Section {
+                if all.count > 1 {
+                    Picker(String(localized: "Бизнес"), selection: $sel) {
+                        ForEach(Array(all.enumerated()), id: \.offset) { i, x in Text(title(x, i)).tag(i) }
+                    }
+                }
+                HStack {
+                    Text(String(localized: "Название"))
+                    Spacer()
+                    TextField(title(b, sel), text: Binding(get: { b.name ?? "" }, set: { v in edit { $0.name = v } }))
+                        .multilineTextAlignment(.trailing).frame(width: 170)
+                }
+                Button {
+                    let n = d.moreBusinesses.count + 2
+                    store.change { $0.moreBusinesses.append(BusinessInfo(tag: String(localized: "бизнес") + " \(n)")) }
+                    sel = d.moreBusinesses.count + 1
+                } label: { Label(String(localized: "Добавить бизнес"), systemImage: "plus") }
+            } footer: {
+                Text(String(localized: "У каждого бизнеса свой тег, клиенты и налог."))
+            }
+            .listRowBackground(Palette.card)
+            Section {
+                let cal = Cal.current
+                let year = cal.component(.year, from: Date())
+                let months: [Double] = (1...12).map { m in
+                    guard let start = cal.date(from: DateComponents(year: year, month: m, day: 1)), let i = cal.dateInterval(of: .month, for: start) else { return 0 }
+                    return d.items(in: i, kind: .income).filter { t in t.tags.contains { $0.lowercased() == b.tag.lowercased() } || b.clients.contains { c in !c.isEmpty && t.merchant.localizedCaseInsensitiveContains(c) } }.reduce(0) { $0 + d.baseAmount($1) }
+                }
+                let mx = max(1, months.max() ?? 1)
+                VStack(alignment: .leading, spacing: DS.s8) {
+                    Text(String(localized: "Доход по месяцам · \(String(year))")).font(.caption.weight(.semibold)).foregroundStyle(Palette.muted)
+                    HStack(alignment: .bottom, spacing: DS.s6) {
+                        ForEach(0..<12, id: \.self) { i in
+                            VStack(spacing: DS.s4) {
+                                Capsule().fill(months[i] > 0 ? Palette.income.opacity(pickedMonth == nil || pickedMonth == i ? 1 : 0.35) : Palette.ink.opacity(0.08)).frame(height: max(4, CGFloat(months[i] / mx) * 60))
+                                Text(cal.veryShortMonthSymbols[i]).font(.system(size: DS.fixed(9))).foregroundStyle(pickedMonth == i ? Palette.ink : Palette.muted)
+                            }
+                            .frame(maxWidth: .infinity)
+                            .contentShape(Rectangle())
+                            // Касание столбца показывает доход этого месяца.
+                            .onTapGesture { withAnimation(.snappy) { pickedMonth = pickedMonth == i ? nil : i } }
+                            .accessibilityLabel(Text(verbatim: "\(cal.standaloneMonthSymbols[i]): \(Money.format(months[i], d.base))"))
+                        }
+                    }
+                    .frame(height: 78, alignment: .bottom)
+                    Text(pickedMonth.map { "\(cal.standaloneMonthSymbols[$0].capitalized): \(Money.format(months[$0], d.base))" } ?? String(localized: "За год: \(Money.format(months.reduce(0, +), d.base))"))
+                        .font(.caption).foregroundStyle(pickedMonth == nil ? Palette.muted : Palette.ink).moneyPrivacy(store.hide)
+                        .contentTransition(.opacity)
+                }
+                .padding(.vertical, DS.s4)
+            }
+            .listRowBackground(Palette.card)
+            Section {
+                HStack {
+                    Text(String(localized: "Налог в процентах"))
+                    Spacer()
+                    TextField("0", value: Binding(get: { b.taxRate }, set: { v in edit { $0.taxRate = max(0, min(100, v)) } }), format: .number)
+                        .keyboardType(.decimalPad).multilineTextAlignment(.trailing).frame(width: 80)
+                }
+                HStack {
+                    Text(String(localized: "Тег операций"))
+                    Spacer()
+                    TextField("бизнес", text: Binding(get: { b.tag }, set: { v in edit { $0.tag = v } }))
+                        .multilineTextAlignment(.trailing).frame(width: 140)
+                }
+            } footer: {
+                Text(String(localized: "Сюда попадают операции с этим тегом или с клиентом в поле «Где»."))
+            }
+            .listRowBackground(Palette.card)
+            Section {
+                ForEach(b.clients, id: \.self) { c in
+                    let sum = tagged.filter { $0.kind == .income && $0.merchant.localizedCaseInsensitiveContains(c) }.reduce(0) { $0 + d.baseAmount($1) }
+                    HStack {
+                        Text(String(c.prefix(1)).uppercased()).font(.subheadline.weight(.bold)).foregroundStyle(.black)
+                            .frame(width: DS.iconS, height: DS.iconS).background(Circle().fill(Palette.violet))
+                        Text(c)
+                        Spacer()
+                        Text(Money.format(sum, d.base)).foregroundStyle(Palette.muted).moneyPrivacy(store.hide)
+                    }
+                }
+                .onDelete { idx in edit { $0.clients.remove(atOffsets: idx) } }
+                HStack {
+                    TextField(String(localized: "Новый клиент"), text: $newClient).onSubmit(addClient)
+                    Button(action: addClient) { Image(systemName: "plus.circle.fill").font(.title3) }.disabled(newClient.trimmingCharacters(in: .whitespaces).isEmpty)
+                }
+            } header: { Text(String(localized: "Клиенты")) }
+            .listRowBackground(Palette.card)
+            if !tagged.isEmpty {
+                Section(String(localized: "Операции месяца")) {
+                    ForEach(tagged.sorted { $0.date > $1.date }.prefix(30)) { t in
+                        HStack {
+                            Text(d.title(of: t)).lineLimit(1)
+                            Spacer()
+                            Text(Money.signed(t.amount, t.currency, kind: t.kind)).foregroundStyle(t.kind == .income ? Palette.income : Palette.ink).moneyPrivacy(store.hide)
+                        }
+                        .font(.subheadline)
+                    }
+                }
+                .listRowBackground(Palette.card)
+            }
+            Section {
+                Button(sel == 0 ? String(localized: "Сбросить бизнес-профиль") : String(localized: "Удалить этот бизнес"), role: .destructive) { confirmReset = true }
+            } footer: {
+                Text(String(localized: "Удаляет клиентов, налог и тег бизнеса. Сами операции остаются в истории."))
+            }
+            .listRowBackground(Palette.card)
+        }
+        .scrollContentBackground(.hidden)
+        .navigationTitle(String(localized: "Бизнес"))
+        .navigationBarTitleDisplayMode(.inline)
+        .confirmationDialog(String(localized: "Сбросить бизнес-профиль?"), isPresented: $confirmReset, titleVisibility: .visible) {
+            Button(String(localized: "Сбросить"), role: .destructive) {
+                let i = sel
+                if i == 0 { store.change { $0.business = BusinessInfo() } } else {
+                    sel = 0
+                    store.change { d in if i - 1 < d.moreBusinesses.count { d.moreBusinesses.remove(at: i - 1) } }
+                }
+            }
+        }
+    }
+
+    private func addClient() {
+        let n = newClient.trimmingCharacters(in: .whitespaces)
+        guard !n.isEmpty else { return }
+        edit { if !$0.clients.contains(n) { $0.clients.append(n) } }
+        newClient = ""
+    }
+
+    private func cell(_ title: String, _ v: Double, _ tint: Color, _ code: String) -> some View {
+        VStack(alignment: .leading, spacing: DS.s4) {
+            Text(Money.short(v, code)).font(.system(.headline, design: .rounded)).foregroundStyle(tint).lineLimit(1).minimumScaleFactor(0.6).moneyPrivacy(store.hide)
+            Text(title).font(.caption2).foregroundStyle(Palette.muted)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(DS.s14)
+        .background(RoundedRectangle(cornerRadius: DS.rXL, style: .continuous).fill(Palette.card))
+    }
+}
+
+// MARK: - Активы и вклады
+
+struct AssetsView: View {
+    @Environment(SpendStore.self) private var store
+    @State private var adding = false
+    @State private var editing: Asset?
+
+    var body: some View {
+        let d = store.data
+        let total = d.assets.reduce(0) { $0 + d.convert($1.current, from: $1.currency, to: d.base) }
+        let yearly = d.assets.reduce(0) { $0 + d.convert($1.current * ($1.apy ?? 0) / 100, from: $1.currency, to: d.base) }
+        let invested = d.assets.reduce(0) { $0 + d.convert($1.invested ?? $1.value, from: $1.currency, to: d.base) }
+        ScrollView {
+            VStack(alignment: .leading, spacing: DS.s14) {
+                VStack(alignment: .leading, spacing: DS.s6) {
+                    Text(String(localized: "Портфель")).font(.subheadline).foregroundStyle(Palette.muted)
+                    BigAmount(value: total, currency: d.base, size: 40).moneyPrivacy(store.hide)
+                    HStack(spacing: DS.s14) {
+                        if invested > 0, abs(total - invested) > 0.01 {
+                            Label(Money.signed(abs(total - invested), d.base, kind: total >= invested ? .income : .expense), systemImage: total >= invested ? "arrow.up.right" : "arrow.down.right")
+                                .foregroundStyle(total >= invested ? Palette.income : Palette.coral)
+                        }
+                        if yearly > 0 {
+                            Label(String(localized: "≈ \(Money.short(yearly, d.base)) в год"), systemImage: "percent").foregroundStyle(Palette.amber)
+                        }
+                    }
+                    .font(.caption.weight(.semibold)).moneyPrivacy(store.hide)
+                    Text(String(localized: "Капитал на счетах: \(Money.short(d.netWorth, d.base)) · вместе: \(Money.short(d.netWorth + total, d.base))"))
+                        .font(.caption).foregroundStyle(Palette.faint).moneyPrivacy(store.hide)
+                    AssetMix(parts: AssetKind.allCases.compactMap { k in
+                        let v = d.assets.filter { $0.kind == k }.reduce(0) { $0 + d.convert($1.current, from: $1.currency, to: d.base) }
+                        return v > 0 ? (k, v) : nil
+                    })
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .card(tint: Palette.income)
+                if d.assets.isEmpty {
+                    EmptyState(symbol: "chart.line.uptrend.xyaxis", title: String(localized: "Вклады и инвестиции"),
+                               subtitle: String(localized: "Добавьте вклад со ставкой, акции, крипту или недвижимость — увидите весь капитал и доход за год."),
+                               tint: Palette.income, button: String(localized: "Добавить актив")) { adding = true }
+                }
+                ForEach(AssetKind.allCases) { k in
+                    let list = d.assets.filter { $0.kind == k }
+                    if !list.isEmpty {
+                        Text(k.title).font(.subheadline.weight(.semibold)).foregroundStyle(Palette.muted).padding(.top, DS.s4)
+                        ForEach(list) { a in Button { editing = a } label: { row(a, d) }.buttonStyle(.plain) }
+                    }
+                }
+            }
+            .padding(.horizontal, DS.s16).padding(.bottom, DS.s32)
+        }
+        .navigationTitle(String(localized: "Активы"))
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar { ToolbarItem(placement: .primaryAction) { Button { adding = true } label: { Image(systemName: "plus").accessibilityLabel(Text("Добавить")) } } }
+        .sheet(isPresented: $adding) { AssetEditor(item: nil).environment(store) }
+        .sheet(item: $editing) { a in AssetEditor(item: a).environment(store) }
+    }
+
+    private func row(_ a: Asset, _ d: AppData) -> some View {
+        HStack(spacing: DS.s12) {
+            CategoryIcon(symbol: a.kind.symbol, color: Palette.income, size: DS.iconML)
+            VStack(alignment: .leading, spacing: DS.s2) {
+                Text(a.name).font(.system(.body, design: .rounded).weight(.semibold))
+                if let apy = a.apy, apy > 0 {
+                    Text(String(localized: "\(String(format: "%g", apy) + "%") годовых · +\(Money.short(a.value * apy / 100 / 12, a.currency)) в мес")).font(.caption).foregroundStyle(Palette.muted)
+                } else if let inv = a.invested, inv > 0 {
+                    let p = (a.value - inv) / inv * 100
+                    Text(String(localized: "вложено \(Money.short(inv, a.currency)) · \((p >= 0 ? "+" : "") + "\(Int(p.rounded()))%")")).font(.caption).foregroundStyle(p >= 0 ? Palette.income : Palette.coral)
+                }
+            }
+            Spacer(minLength: DS.s8)
+            VStack(alignment: .trailing, spacing: DS.s2) {
+                Text(Money.format(a.current, a.currency)).font(.system(.body, design: .rounded).weight(.semibold))
+                    .lineLimit(1).minimumScaleFactor(0.7).moneyPrivacy(store.hide)
+                if a.current - a.value > 0.005 {
+                    Text("+" + Money.format(a.current - a.value, a.currency)).font(.caption2).foregroundStyle(Palette.income).moneyPrivacy(store.hide)
+                }
+            }
+        }
+        .card(padding: 14, radius: 20)
+    }
+}
+
+struct AssetEditor: View {
+    @Environment(SpendStore.self) private var store
+    @Environment(\.dismiss) private var dismiss
+    let item: Asset?
+    @State private var a = Asset(name: "", kind: .deposit, value: 0, currency: "EUR")
+    @State private var value: Double?
+
+    var body: some View {
+        NavigationStack {
+            SpendForm {
+                EditorHeader(symbol: "chart.line.uptrend.xyaxis", color: Palette.violet, title: a.name, amount: value, currency: a.currency)
+                Section {
+                    TextField(String(localized: "Название"), text: $a.name)
+                    Picker(String(localized: "Тип"), selection: $a.kind) { ForEach(AssetKind.allCases) { Label($0.title, systemImage: $0.symbol).tag($0) } }
+                    AmountField(placeholder: a.kind == .deposit ? String(localized: "Сумма при открытии") : String(localized: "Сколько стоит сейчас"), value: $value, currency: a.currency)
+                    CurrencyMenu(code: $a.currency)
+                }
+                Section {
+                    AmountField(placeholder: String(localized: "Сколько вложено"), value: $a.invested, currency: a.currency)
+                    HStack {
+                        Text(String(localized: "Доходность в год, процентов"))
+                        Spacer()
+                        TextField("0", value: $a.apy, format: .number).keyboardType(.decimalPad).multilineTextAlignment(.trailing).frame(width: 80)
+                    }
+                    DatePicker(String(localized: "С какого числа"), selection: $a.start, displayedComponents: .date)
+                } footer: {
+                    if let apy = a.apy, apy > 0, let v = value {
+                        Text(String(localized: "Через год: \(Money.format(v * (1 + apy / 100), a.currency)), через 5 лет: \(Money.format(v * pow(1 + apy / 100, 5), a.currency)) — со сложным процентом."))
+                    }
+                }
+                if let h = a.history, h.count > 1 {
+                    Section(String(localized: "История цены")) {
+                        Chart(h, id: \.date) { p in
+                            LineMark(x: .value("d", p.date), y: .value("v", p.value)).foregroundStyle(Palette.income)
+                            PointMark(x: .value("d", p.date), y: .value("v", p.value)).foregroundStyle(Palette.income).symbolSize(20)
+                        }
+                        .chartYAxis(.hidden)
+                        .frame(height: 140)
+                        .reveal(.leading)
+                        ForEach(h.reversed(), id: \.date) { p in
+                            LabeledContent(DayFormat.chip(p.date), value: Money.format(p.value, a.currency))
+                        }
+                    }
+                }
+                if item != nil {
+                    Section {
+                        Button(String(localized: "Удалить"), role: .destructive) {
+                            store.change { $0.assets.removeAll { $0.id == a.id } }
+                            dismiss()
+                        }
+                    }
+                }
+            }
+            .navigationTitle(item == nil ? String(localized: "Новый актив") : String(localized: "Актив"))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button(String(localized: "Отмена")) { dismiss() } }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button(String(localized: "Готово")) {
+                        let newValue = value ?? 0
+                        if a.kind != .deposit, newValue > 0, newValue != item?.value || (a.history ?? []).isEmpty {
+                            var h = a.history ?? []
+                            if h.isEmpty, let old = item?.value, old != newValue { h.append(AssetPoint(date: item?.start ?? Date(), value: old)) }
+                            h.append(AssetPoint(date: Date(), value: newValue))
+                            a.history = Array(h.suffix(120))
+                        }
+                        a.value = newValue
+                        store.change { d in
+                            if let i = d.assets.firstIndex(where: { $0.id == a.id }) { d.assets[i] = a } else { d.assets.append(a) }
+                        }
+                        dismiss()
+                    }
+                    .bold().disabled(a.name.trimmingCharacters(in: .whitespaces).isEmpty || (value ?? 0) <= 0)
+                }
+            }
+            .onAppear { if let item { a = item; value = item.value } else { a.currency = store.data.base } }
+        }
+    }
+}
+
+// MARK: - Календарь платежей
+
+struct PaymentsCalendarView: View {
+    @Environment(SpendStore.self) private var store
+    @State private var month = Date()
+    @State private var selected = Cal.current.startOfDay(for: Date())
+    @State private var filter = 0
+
+    /// Плановые платежи месяца: день → список.
+    private func planned(_ d: AppData, in m: DateInterval) -> [Date: [RecurringPayment]] {
+        var out: [Date: [RecurringPayment]] = [:]
+        for r in d.recurring where r.isActive && (filter == 0 || (filter == 1 && !r.isInstallment && r.kind == .expense) || (filter == 2 && r.isInstallment) || (filter == 3 && r.kind == .income)) {
+            var date = r.nextDate
+            var guardCount = 0
+            let left = r.paymentsLeft ?? 400
+            while date < m.end && guardCount < min(400, left) {
+                if date >= m.start && date >= Cal.current.startOfDay(for: Date()) { out[Cal.current.startOfDay(for: date), default: []].append(r) }
+                date = r.nextAfter(date)
+                guardCount += 1
+            }
+        }
+        return out
+    }
+
+    var body: some View {
+        let d = store.data
+        let cal = Cal.current
+        let m = cal.dateInterval(of: .month, for: month) ?? DateInterval(start: month, duration: 30 * 86_400)
+        let plan = planned(d, in: m)
+        let spent = d.dailyExpenses(in: m)
+        let days = cal.range(of: .day, in: .month, for: month)?.count ?? 30
+        let offset = (cal.component(.weekday, from: m.start) - cal.firstWeekday + 7) % 7
+        let symbols = Array(cal.veryShortWeekdaySymbols[(cal.firstWeekday - 1)...] + cal.veryShortWeekdaySymbols[..<(cal.firstWeekday - 1)])
+        let planTotal = plan.values.flatMap { $0 }.filter { $0.kind == .expense }.reduce(0) { $0 + d.convert($1.amount, from: $1.currency, to: d.base) }
+        ScrollView {
+            VStack(alignment: .leading, spacing: DS.s16) {
+                Segments(selection: $filter, items: [(0, String(localized: "Все")), (1, String(localized: "Расходы")), (2, String(localized: "Рассрочки")), (3, String(localized: "Доходы"))])
+                PeriodPill(title: DayFormat.month(month), back: { withAnimation(.snappy) { month = cal.date(byAdding: .month, value: -1, to: month) ?? month } }, forward: { withAnimation(.snappy) { month = cal.date(byAdding: .month, value: 1, to: month) ?? month } })
+                VStack(spacing: DS.s8) {
+                    HStack { ForEach(Array(symbols.enumerated()), id: \.offset) { _, s in Text(s).font(.caption2.weight(.semibold)).foregroundStyle(Palette.muted).frame(maxWidth: .infinity) } }
+                    LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: DS.s4), count: 7), spacing: DS.s6) {
+                        ForEach((0..<offset).map { -1 - $0 }, id: \.self) { _ in Color.clear.frame(height: DS.controlM) } // id < 0: не совпадают с днями 1…5
+                        ForEach(1...days, id: \.self) { n in
+                            let day = cal.date(byAdding: .day, value: n - 1, to: m.start) ?? m.start
+                            let p = plan[day] ?? []
+                            let s = spent[day] ?? 0
+                            let isSel = cal.isDate(day, inSameDayAs: selected)
+                            Button { selected = day } label: {
+                                VStack(spacing: DS.s4) {
+                                    Text("\(n)").font(.system(.subheadline, design: .rounded).weight(cal.isDateInToday(day) ? .heavy : .medium))
+                                        .foregroundStyle(cal.isDateInToday(day) ? Palette.accent : Palette.ink)
+                                    HStack(spacing: DS.s2) {
+                                        ForEach(Array(p.prefix(3).enumerated()), id: \.offset) { _, r in Circle().fill(Color(hex: r.colorHex)).frame(width: 5, height: 5) }
+                                        if p.isEmpty && s > 0 { Circle().fill(Palette.muted.opacity(0.6)).frame(width: 4, height: 4) }
+                                    }
+                                    .frame(height: 6)
+                                }
+                                .frame(maxWidth: .infinity).frame(height: DS.controlM)
+                                .background(RoundedRectangle(cornerRadius: DS.rM, style: .continuous).fill(isSel ? Palette.ink.opacity(0.12) : Palette.ink.opacity(0.03)))
+                            }
+                            .buttonStyle(.plain)
+                        }
+                    }
+                }
+                .card(padding: 12, radius: 24, tint: Palette.coral)
+                if planTotal > 0 {
+                    Text(String(localized: "Запланировано на месяц: \(Money.format(planTotal, d.base))")).font(.subheadline).foregroundStyle(Palette.muted).moneyPrivacy(store.hide)
+                }
+                VStack(alignment: .leading, spacing: DS.s10) {
+                    Text(DayFormat.label(selected)).font(.headline)
+                    let p = plan[selected] ?? []
+                    let txns = d.txns.filter { cal.isDate($0.date, inSameDayAs: selected) }.sorted { $0.date > $1.date }
+                    if p.isEmpty && txns.isEmpty {
+                        Text(String(localized: "Ни платежей, ни трат")).font(.subheadline).foregroundStyle(Palette.muted)
+                    }
+                    ForEach(p) { r in
+                        HStack {
+                            Circle().fill(Color(hex: r.colorHex)).frame(width: 10, height: 10)
+                            Text(r.name)
+                            Spacer()
+                            Text(Money.format(r.amount, r.currency)).foregroundStyle(Palette.muted).moneyPrivacy(store.hide)
+                        }
+                    }
+                    ForEach(txns) { t in
+                        HStack {
+                            Image(systemName: "checkmark.circle.fill").foregroundStyle(Palette.income).font(.caption)
+                            Text(d.title(of: t)).lineLimit(1)
+                            Spacer()
+                            Text(Money.signed(t.amount, t.currency, kind: t.kind)).moneyPrivacy(store.hide)
+                        }
+                        .font(.subheadline)
+                    }
+                }
+                .card()
+            }
+            .padding(.horizontal, DS.s16).padding(.bottom, DS.s32)
+        }
+        .navigationTitle(String(localized: "Календарь платежей"))
+        .navigationBarTitleDisplayMode(.inline)
+    }
+}

@@ -1,3 +1,4 @@
+import ActivityKit
 import AppIntents
 import SwiftUI
 import WidgetKit
@@ -7,31 +8,143 @@ struct SpendWidgetBundle: WidgetBundle {
     var body: some Widget {
         SummaryWidget()
         QuickAddWidget()
+        WaysWidget()
+        LockScreenWidget()
+        WeekendLockWidget()
+        PaymentsWidget()
+        LoyaltyWidget()
+        MoneyLiveActivity()
+        TripLiveActivity()
+        AddControl()
+        VoiceControl()
+        ScanControl()
+        ShoppingLiveActivity()
+        TrialLiveActivity()
     }
 }
 
-// MARK: - Данные
+// MARK: - Данные для виджетов
+
+struct QuickCategory: Hashable {
+    var id: String
+    var name: String
+    var symbol: String
+    var color: UInt32
+}
+
+struct QuickTemplate: Hashable {
+    var id: String
+    var name: String
+    var amount: String
+    var symbol: String
+    var color: UInt32
+}
 
 struct SpendEntry: TimelineEntry {
     let date: Date
+    let currency: String
     let today: Double
     let month: Double
-    let currency: String
-    let top: [ExpenseCategory]
+    let budget: Double?
+    let perDay: Double?
+    let week: [Double]
+    let quick: [QuickCategory]
+    let hidden: Bool
+    var templates: [QuickTemplate] = []
+    var weekendBudget: Double? = nil
+    var weekendSpent: Double = 0
+    var weekendStart: Date = .distantFuture
+    var weekendEnd: Date = .distantFuture
+
+    var left: Double? { budget.map { $0 - month } }
+    var progress: Double { budget.map { $0 > 0 ? min(month / $0, 1) : 0 } ?? 0 }
 
     static func current() -> SpendEntry {
-        let list = SharedStore.load()
-        let monthList = Stats.month(list)
-        return SpendEntry(
-            date: Date(),
-            today: Stats.today(list),
-            month: Stats.monthTotal(list),
-            currency: SharedStore.currency,
-            top: Stats.byCategory(monthList).prefix(3).map { $0.category }
-        )
+        let d = SharedStore.load()
+        // Частые категории за 60 дней — для быстрых кнопок.
+        let since = Cal.current.date(byAdding: .day, value: -60, to: Date()) ?? Date()
+        var counts: [String: Int] = [:]
+        for t in d.txns where t.kind == .expense && t.date >= since {
+            if let c = d.topCategory(t.categoryID) { counts[c.id, default: 0] += 1 }
+        }
+        var ids = counts.sorted { $0.value > $1.value }.map { $0.key }
+        for fallback in ["food", "cafe", "transport", "shopping", "home", "fun"] where !ids.contains(fallback) { ids.append(fallback) }
+        let quick = ids.compactMap { d.category($0) }.prefix(4).map { QuickCategory(id: $0.id, name: $0.name, symbol: $0.symbol, color: $0.colorHex) }
+        let templates = d.templates.prefix(4).map { t in
+            QuickTemplate(id: t.id.uuidString, name: t.name, amount: Money.short(t.amount, t.currency),
+                          symbol: d.category(t.categoryID)?.symbol ?? "bookmark.fill", color: d.category(t.categoryID)?.colorHex ?? 0x8B5CF6)
+        }
+        let wk = d.weekendInterval
+        return SpendEntry(date: Date(), currency: d.base, today: d.spentToday, month: d.spentThisMonth, budget: d.budget,
+                          perDay: d.perDayAllowance, week: d.lastWeek.map(\.sum), quick: Array(quick), hidden: d.settings.hideAmounts,
+                          templates: Array(templates), weekendBudget: d.settings.weekendBudget,
+                          weekendSpent: d.spent(in: DateInterval(start: wk.start, end: max(wk.start, min(Date(), wk.end)))),
+                          weekendStart: wk.start, weekendEnd: wk.end)
     }
 
-    static let sample = SpendEntry(date: Date(), today: 86.5, month: 2340, currency: "RON", top: [.food, .cafe, .transport])
+    static let sample = SpendEntry(date: Date(), currency: "EUR", today: 23.4, month: 812, budget: 1500, perDay: 41,
+                                   week: [32, 18, 54, 12, 40, 66, 23],
+                                   quick: [QuickCategory(id: "food", name: String(localized: "Продукты"), symbol: "cart.fill", color: 0x34D399),
+                                           QuickCategory(id: "cafe", name: String(localized: "Кафе"), symbol: "fork.knife", color: 0xFB923C),
+                                           QuickCategory(id: "transport", name: String(localized: "Транспорт"), symbol: "car.fill", color: 0x60A5FA),
+                                           QuickCategory(id: "shopping", name: String(localized: "Покупки"), symbol: "bag.fill", color: 0xA78BFA)],
+                                   hidden: false)
+
+    func money(_ v: Double) -> String { hidden ? "•••" : Money.format(v, currency) }
+    func short(_ v: Double) -> String { hidden ? "•••" : Money.short(v, currency) }
+}
+
+/// Копейки приглушены — та же подача суммы, что в приложении.
+func dimmedMoney(_ s: String) -> Text {
+    guard let r = s.range(of: AppLocale.decimalSeparator), s[r.upperBound...].first?.isNumber == true else { return Text(s) }
+    let tail = s[r.lowerBound...]
+    let cents = tail.prefix { $0.isNumber || String($0) == AppLocale.decimalSeparator }
+    return Text(s[..<r.lowerBound]) + Text(cents).foregroundStyle(.secondary) + Text(tail.dropFirst(cents.count))
+}
+
+/// Фон виджета: бумага или чёрный — по теме системы — со свечением цвета раздела снизу — тот же приём, что у карточек приложения.
+struct WidgetBackdrop: View {
+    var tint: Color
+    var body: some View {
+        ZStack {
+            Palette.bg
+            LinearGradient(stops: [.init(color: .clear, location: 0.42), .init(color: tint.opacity(0.26), location: 1)], startPoint: .top, endPoint: .bottom)
+        }
+        
+    }
+}
+
+/// Линейка из штрихов: сколько бюджета уже ушло.
+struct WidgetTicks: View {
+    var progress: Double
+    var tint: Color
+    var count = 22
+    var body: some View {
+        HStack(spacing: 2) {
+            ForEach(0..<count, id: \.self) { i in
+                Capsule().fill(Double(i) < progress * Double(count) ? tint : Palette.ink.opacity(0.14))
+                    .frame(maxWidth: .infinity)
+            }
+        }
+        .frame(height: 9)
+        .widgetAccentable()
+        .accessibilityHidden(true)
+    }
+}
+
+/// Линейка для экрана блокировки: одноцветная, пройденная часть плотнее.
+struct LockTicks: View {
+    var progress: Double
+    var count = 26
+    var body: some View {
+        HStack(spacing: 2) {
+            ForEach(0..<count, id: \.self) { i in
+                Capsule().fill(.primary.opacity(Double(i) < progress * Double(count) ? 1 : 0.28)).frame(maxWidth: .infinity)
+            }
+        }
+        .frame(height: 6)
+        .accessibilityHidden(true)
+    }
 }
 
 struct SpendProvider: TimelineProvider {
@@ -42,24 +155,53 @@ struct SpendProvider: TimelineProvider {
     }
 
     func getTimeline(in context: Context, completion: @escaping (Timeline<SpendEntry>) -> Void) {
-        // обновляем в полночь, чтобы «сегодня» обнулилось
-        let midnight = Calendar.current.startOfDay(for: Date().addingTimeInterval(86_400))
-        completion(Timeline(entries: [.current()], policy: .after(midnight)))
+        // Обновляем в полночь, чтобы «сегодня» обнулилось, и в начале/конце выходных; приложение и Siri обновляют виджет сразу после записи.
+        let e = SpendEntry.current()
+        let midnight = Cal.current.startOfDay(for: Date().addingTimeInterval(86_400))
+        let next = [midnight, e.weekendStart, e.weekendEnd].filter { $0 > Date() }.min() ?? midnight
+        completion(Timeline(entries: [e], policy: .after(next)))
     }
 }
 
-// MARK: - Виджет «Итоги» (домашний экран + экран блокировки)
+private func addURL(_ category: String? = nil) -> URL {
+    var s = "spend://add?source=widget"
+    if let category { s += "&category=\(category)" }
+    return URL(string: s) ?? URL(string: "spend://add")!
+}
+
+// MARK: - Кольцо
+
+struct WidgetRing: View {
+    var progress: Double
+    var tint: Color
+    var width: CGFloat = 10
+    var body: some View {
+        ZStack {
+            Circle().stroke(Palette.ink.opacity(0.1), lineWidth: width)
+            Circle().trim(from: 0, to: max(0.001, progress))
+                .stroke(tint, style: StrokeStyle(lineWidth: width, lineCap: .round))
+                .rotationEffect(.degrees(-90))
+        }
+        // В режимах tinted и clear кольцо красится системным акцентом, дорожка остаётся полупрозрачной.
+        .widgetAccentable()
+    }
+}
+
+private func ringTint(_ e: SpendEntry) -> Color {
+    e.progress > 0.999 ? Palette.coral : e.progress > 0.85 ? Palette.amber : Palette.accent
+}
+
+// MARK: - Сводка (Домой)
 
 struct SummaryWidget: Widget {
     var body: some WidgetConfiguration {
-        StaticConfiguration(kind: "SpendSummary", provider: SpendProvider()) { entry in
-            SummaryView(entry: entry)
-                .containerBackground(for: .widget) { Palette.bg }
-                .widgetURL(URL(string: "spend://add"))
+        StaticConfiguration(kind: "SpendSummary", provider: SpendProvider()) { e in
+            SummaryView(entry: e)
+                .containerBackground(for: .widget) { WidgetBackdrop(tint: Palette.accent) }
         }
-        .configurationDisplayName("Траты")
-        .description("Сколько потрачено сегодня и за месяц.")
-        .supportedFamilies([.systemSmall, .systemMedium, .accessoryCircular, .accessoryRectangular, .accessoryInline])
+        .configurationDisplayName("Сводка")
+        .description("Остаток бюджета, траты за сегодня и неделю.")
+        .supportedFamilies([.systemSmall, .systemMedium])
     }
 }
 
@@ -69,118 +211,812 @@ struct SummaryView: View {
 
     var body: some View {
         switch family {
-        case .accessoryInline:
-            Text("Сегодня \(Money.short(entry.today)) \(entry.currency)")
+        case .systemMedium: medium
+        default: small
+        }
+    }
 
-        case .accessoryCircular:
-            ZStack {
-                AccessoryWidgetBackground()
-                VStack(spacing: 0) {
-                    Text(Money.short(entry.today)).font(.headline).minimumScaleFactor(0.5)
-                    Text(entry.currency).font(.system(size: 9))
+    private var small: some View {
+        VStack(alignment: .leading, spacing: DS.s6) {
+            HStack {
+                ZStack {
+                    WidgetRing(progress: entry.budget == nil ? 0 : entry.progress, tint: ringTint(entry), width: 7)
+                    Image(systemName: "plus").font(.system(size: DS.fixed(13), weight: .bold)).foregroundStyle(Palette.accent)
                 }
+                .frame(width: DS.iconM, height: DS.iconM)
+                Spacer()
+                Text("Spend").font(.system(.caption, design: .rounded).weight(.bold)).foregroundStyle(Palette.muted)
             }
-
-        case .accessoryRectangular:
-            VStack(alignment: .leading, spacing: 1) {
-                Text("Сегодня").font(.caption2)
-                Text(Money.format(entry.today, entry.currency)).font(.headline).minimumScaleFactor(0.6)
-                Text("Месяц: \(Money.short(entry.month))").font(.caption2)
+            Spacer(minLength: 0)
+            if let left = entry.left {
+                Text(left >= 0 ? String(localized: "Осталось") : String(localized: "Перерасход")).font(.caption).foregroundStyle(Palette.muted)
+                dimmedMoney(entry.money(abs(left)))
+                    .font(.system(size: DS.fixed(24), weight: .bold, design: .rounded))
+                    .foregroundStyle(left >= 0 ? Palette.ink : Palette.coral)
+                    .minimumScaleFactor(0.5).lineLimit(1)
+                    .contentTransition(.numericText())
+                Text(entry.perDay.map { String(localized: "\(entry.short($0)) в день") } ?? "").font(.caption2.weight(.semibold)).foregroundStyle(Palette.accent)
+            } else {
+                Text(String(localized: "Сегодня")).font(.caption).foregroundStyle(Palette.muted)
+                Text(entry.money(entry.today)).font(.system(size: DS.fixed(24), weight: .bold, design: .rounded)).minimumScaleFactor(0.5).lineLimit(1).contentTransition(.numericText())
+                Text(String(localized: "месяц: \(entry.short(entry.month))")).font(.caption2.weight(.semibold)).foregroundStyle(Palette.muted)
             }
+        }
+        .widgetURL(addURL())
+    }
 
-        case .systemMedium:
-            HStack(spacing: 16) {
-                totals
-                Spacer(minLength: 0)
-                VStack(alignment: .leading, spacing: 6) {
-                    ForEach(entry.top, id: \.self) { c in
-                        Text("\(c.emoji) \(c.title)").font(.caption).foregroundStyle(.white).lineLimit(1)
+    private var medium: some View {
+        HStack(spacing: DS.s14) {
+            VStack(alignment: .leading, spacing: DS.s4) {
+                Text(entry.budget == nil ? String(localized: "За месяц") : String(localized: "Осталось")).font(.caption).foregroundStyle(Palette.muted)
+                dimmedMoney(entry.money(entry.left.map(abs) ?? entry.month))
+                    .contentTransition(.numericText())
+                    .font(.system(size: DS.fixed(26), weight: .bold, design: .rounded))
+                    .foregroundStyle((entry.left ?? 0) < 0 ? Palette.coral : Palette.ink)
+                    .minimumScaleFactor(0.5).lineLimit(1)
+                HStack(spacing: DS.s4) {
+                    Text(String(localized: "Сегодня")).foregroundStyle(Palette.muted)
+                    Text(entry.short(entry.today)).foregroundStyle(Palette.ink)
+                }
+                .font(.caption2.weight(.semibold))
+                if entry.budget != nil { WidgetTicks(progress: entry.progress, tint: ringTint(entry)).padding(.top, DS.s2) }
+                Spacer(minLength: 4)
+                WeekBars(values: entry.week)
+                    .frame(height: entry.budget == nil ? 34 : 26)
+            }
+            VStack(spacing: DS.s8) {
+                ForEach(0..<2, id: \.self) { row in
+                    HStack(spacing: DS.s8) {
+                        ForEach(0..<2, id: \.self) { col in
+                            let i = row * 2 + col
+                            if i < entry.quick.count { QuickButton(category: entry.quick[i]) }
+                        }
                     }
                 }
             }
-
-        default:
-            totals
+            .frame(width: 132)
         }
-    }
-
-    private var totals: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text("СЕГОДНЯ").font(.caption2.weight(.semibold)).foregroundStyle(Palette.muted)
-            Text(Money.short(entry.today))
-                .font(.system(size: 34, weight: .heavy, design: .rounded))
-                .foregroundStyle(.white)
-                .minimumScaleFactor(0.5)
-                .lineLimit(1)
-            Text(entry.currency).font(.caption.weight(.semibold)).foregroundStyle(Palette.muted)
-            Spacer(minLength: 0)
-            Text("Месяц: \(Money.short(entry.month))")
-                .font(.caption.weight(.semibold))
-                .foregroundStyle(Palette.accent)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
 
-// MARK: - Виджет «Быстрые траты» (интерактивные кнопки, iOS 17+)
-
-struct QuickItem: Identifiable {
-    let title: String
-    let amount: Double
-    let category: ExpenseCategory
-    var id: String { title }
+struct WeekBars: View {
+    var values: [Double]
+    var body: some View {
+        let m = max(values.max() ?? 1, 1)
+        HStack(alignment: .bottom, spacing: DS.s4) {
+            ForEach(values.indices, id: \.self) { i in
+                RoundedRectangle(cornerRadius: DS.rXS)
+                    .fill(i == values.count - 1 ? Palette.accent : Palette.ink.opacity(0.25))
+                    .frame(height: max(3, CGFloat(values[i] / m) * 34))
+            }
+        }
+    }
 }
 
-private let quickItems: [QuickItem] = [
-    QuickItem(title: "Кофе", amount: 15, category: .cafe),
-    QuickItem(title: "Bolt", amount: 25, category: .transport),
-    QuickItem(title: "Продукты", amount: 100, category: .food),
-    QuickItem(title: "Пиво", amount: 20, category: .cafe),
-]
+struct QuickButton: View {
+    var category: QuickCategory
+    var body: some View {
+        Link(destination: addURL(category.id)) {
+            VStack(spacing: DS.s4) {
+                SymbolView(category.symbol).font(.system(size: DS.fixed(17), weight: .semibold)).foregroundStyle(Color(hex: category.color))
+                Text(category.name).font(.system(size: DS.fixed(9), weight: .semibold)).foregroundStyle(Palette.ink.opacity(0.8)).lineLimit(1).minimumScaleFactor(0.7)
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .background(RoundedRectangle(cornerRadius: DS.rL, style: .continuous).fill(Color(hex: category.color).opacity(0.16)))
+        }
+    }
+}
+
+// MARK: - Быстрое добавление
 
 struct QuickAddWidget: Widget {
     var body: some WidgetConfiguration {
-        StaticConfiguration(kind: "SpendQuickAdd", provider: SpendProvider()) { entry in
-            QuickAddView(entry: entry)
-                .containerBackground(for: .widget) { Palette.bg }
+        StaticConfiguration(kind: "SpendQuickAdd", provider: SpendProvider()) { e in
+            QuickAddView(entry: e)
+                .containerBackground(for: .widget) { WidgetBackdrop(tint: Palette.sky) }
         }
-        .configurationDisplayName("Быстрые траты")
-        .description("Добавляй частые траты одним нажатием.")
-        .supportedFamilies([.systemMedium])
+        .configurationDisplayName("Быстрая запись")
+        .description("Шаблоны записываются одним касанием, без открытия Spend. Без шаблонов — частые категории.")
+        .supportedFamilies([.systemSmall, .systemMedium])
     }
 }
 
 struct QuickAddView: View {
+    @Environment(\.widgetFamily) private var family
+    @Environment(\.widgetRenderingMode) private var mode
     let entry: SpendEntry
-    private let columns = [GridItem(.flexible(), spacing: 8), GridItem(.flexible(), spacing: 8)]
+
+    /// Кнопка «+» нейтральная, как в приложении; в тонированном и прозрачном режимах — полупрозрачная, значок красится системой.
+    private var plusFill: Color { mode == .fullColor ? Palette.ink : Palette.ink.opacity(0.22) }
+    private var plusInk: Color { mode == .fullColor ? Palette.onInk : Palette.ink }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            HStack {
-                Text("Сегодня").font(.caption.weight(.semibold)).foregroundStyle(Palette.muted)
-                Spacer()
-                Text(Money.format(entry.today, entry.currency))
-                    .font(.subheadline.weight(.bold))
-                    .foregroundStyle(.white)
-                    .contentTransition(.numericText())
-            }
-            LazyVGrid(columns: columns, spacing: 8) {
-                ForEach(quickItems) { item in
-                    Button(intent: AddExpenseIntent(amount: item.amount, category: item.category, note: item.title)) {
-                        HStack(spacing: 6) {
-                            Text(item.category.emoji)
-                            Text(item.title).lineLimit(1)
-                            Spacer(minLength: 0)
-                            Text(Money.short(item.amount)).foregroundStyle(Palette.accent)
-                        }
-                        .font(.caption.weight(.semibold))
-                        .foregroundStyle(.white)
-                        .padding(.horizontal, 10)
-                        .frame(maxWidth: .infinity, minHeight: 38)
-                        .background(Palette.card, in: RoundedRectangle(cornerRadius: 12))
+        if family == .systemMedium {
+            HStack(spacing: DS.s8) {
+                Link(destination: addURL()) {
+                    VStack(spacing: DS.s6) {
+                        Image(systemName: "plus").font(.system(size: DS.fixed(26), weight: .bold)).foregroundStyle(plusInk)
+                            .widgetAccentable()
+                            .frame(width: 54, height: 54).background(Circle().fill(plusFill))
+                        Text(String(localized: "Трата")).font(.caption.weight(.semibold))
+                        Text(String(localized: "сегодня \(entry.short(entry.today))")).font(.system(size: DS.fixed(9))).foregroundStyle(Palette.muted)
                     }
-                    .buttonStyle(.plain)
+                    .frame(width: 84)
                 }
+                if !entry.templates.isEmpty {
+                    templateGrid
+                } else {
+                VStack(spacing: DS.s8) {
+                    HStack(spacing: DS.s8) {
+                        ForEach(entry.quick.prefix(2), id: \.self) { QuickButton(category: $0) }
+                    }
+                    HStack(spacing: DS.s8) {
+                        ForEach(entry.quick.dropFirst(2).prefix(2), id: \.self) { QuickButton(category: $0) }
+                        Link(destination: URL(string: "spend://scan")!) {
+                            Image(systemName: "doc.viewfinder").font(.system(size: DS.fixed(17), weight: .semibold)).foregroundStyle(Palette.ink)
+                                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                                .background(RoundedRectangle(cornerRadius: DS.rL, style: .continuous).fill(Palette.ink.opacity(0.1)))
+                        }
+                    }
+                }
+                }
+            }
+        } else {
+            VStack(spacing: DS.s8) {
+                HStack(spacing: DS.s8) {
+                    ForEach(entry.quick.prefix(2), id: \.self) { QuickButton(category: $0) }
+                }
+                HStack(spacing: DS.s8) {
+                    if entry.quick.count > 2 { QuickButton(category: entry.quick[2]) }
+                    Link(destination: addURL()) {
+                        Image(systemName: "plus").font(.system(size: DS.fixed(22), weight: .bold)).foregroundStyle(plusInk)
+                            .widgetAccentable()
+                            .frame(maxWidth: .infinity, maxHeight: .infinity)
+                            .background(RoundedRectangle(cornerRadius: DS.rL, style: .continuous).fill(plusFill))
+                    }
+                }
+            }
+        }
+    }
+}
+
+extension QuickAddView {
+    /// Шаблоны записываются сразу, без открытия приложения.
+    var templateGrid: some View {
+        let cols = [GridItem(.flexible(), spacing: DS.s8), GridItem(.flexible(), spacing: DS.s8)]
+        return LazyVGrid(columns: cols, spacing: DS.s8) {
+            ForEach(entry.templates, id: \.self) { t in
+                Button(intent: LogTemplateIntent(templateID: t.id)) {
+                    HStack(spacing: DS.s6) {
+                        Image(systemName: t.symbol).font(.system(size: DS.fixed(14), weight: .semibold)).foregroundStyle(Color(hex: t.color))
+                        VStack(alignment: .leading, spacing: 0) {
+                            Text(t.name).font(.system(size: DS.fixed(11), weight: .semibold)).lineLimit(1)
+                            Text(t.amount).font(.system(size: DS.fixed(10))).foregroundStyle(Palette.muted).lineLimit(1)
+                        }
+                        Spacer(minLength: 0)
+                    }
+                    .padding(.horizontal, DS.s8)
+                    .frame(maxWidth: .infinity, minHeight: 50, maxHeight: .infinity)
+                    .background(RoundedRectangle(cornerRadius: DS.rL, style: .continuous).fill(Color(hex: t.color).opacity(0.16)))
+                }
+                .buttonStyle(.plain)
+            }
+        }
+    }
+}
+
+// MARK: - Три способа записи: скан, голос, клавиатура
+
+struct WaysWidget: Widget {
+    var body: some WidgetConfiguration {
+        StaticConfiguration(kind: "SpendWays", provider: SpendProvider()) { e in
+            WaysView(entry: e)
+                .containerBackground(for: .widget) { WidgetBackdrop(tint: Palette.violet) }
+        }
+        .configurationDisplayName("Записать")
+        .description("Скан чека, голос или клавиатура — в одно касание.")
+        .supportedFamilies([.systemSmall, .systemMedium])
+    }
+}
+
+struct WaysView: View {
+    @Environment(\.widgetFamily) private var family
+    let entry: SpendEntry
+
+    var body: some View {
+        let ways: [(String, String, String, Color)] = [
+            ("doc.viewfinder", String(localized: "Скан"), "spend://scan", Color(hex: 0x22D3EE)),
+            ("mic.fill", String(localized: "Голос"), "spend://voice", Palette.violet),
+            ("plus", String(localized: "Сумма"), "spend://add?source=widget", Palette.ink),
+        ]
+        VStack(alignment: .leading, spacing: DS.s8) {
+            if family == .systemMedium {
+                HStack {
+                    Text(String(localized: "Сегодня")).font(.caption).foregroundStyle(Palette.muted)
+                    dimmedMoney(entry.money(entry.today)).font(.system(.subheadline, design: .rounded).weight(.bold)).contentTransition(.numericText())
+                    Spacer()
+                    if let p = entry.perDay { Text(String(localized: "можно \(entry.short(p)) / день")).font(.caption2.weight(.semibold)).foregroundStyle(Palette.accent) }
+                }
+            }
+            HStack(spacing: DS.s8) {
+                ForEach(ways.indices, id: \.self) { i in
+                    Link(destination: URL(string: ways[i].2)!) {
+                        VStack(spacing: DS.s6) {
+                            Image(systemName: ways[i].0)
+                                .font(.system(size: family == .systemSmall ? 17 : 22, weight: .bold))
+                                .foregroundStyle(i == 2 ? Palette.onInk : ways[i].3)
+                                .frame(width: family == .systemSmall ? 38 : 50, height: family == .systemSmall ? 38 : 50)
+                                .background(Circle().fill(i == 2 ? ways[i].3 : ways[i].3.opacity(0.18)))
+                            Text(ways[i].1).font(.system(size: DS.fixed(10), weight: .semibold)).foregroundStyle(Palette.ink.opacity(0.85))
+                        }
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    }
+                }
+            }
+        }
+    }
+}
+
+// MARK: - Экран блокировки
+
+struct LockScreenWidget: Widget {
+    var body: some WidgetConfiguration {
+        StaticConfiguration(kind: "SpendLock", provider: SpendProvider()) { e in
+            LockScreenView(entry: e)
+                .containerBackground(for: .widget) { Color.clear }
+        }
+        .configurationDisplayName("Spend")
+        .description("Остаток бюджета на экране блокировки.")
+        .supportedFamilies([.accessoryCircular, .accessoryRectangular, .accessoryInline])
+    }
+}
+
+struct LockScreenView: View {
+    @Environment(\.widgetFamily) private var family
+    let entry: SpendEntry
+
+    var body: some View {
+        switch family {
+        case .accessoryCircular:
+            if entry.budget != nil {
+                Gauge(value: entry.progress) {
+                    Image(systemName: "plus")
+                } currentValueLabel: {
+                    Text(entry.hidden ? "•" : Money.compact(max(0, entry.left ?? 0), entry.currency)).minimumScaleFactor(0.5)
+                }
+                .gaugeStyle(.accessoryCircular)
+                .widgetURL(addURL())
+            } else {
+                ZStack {
+                    AccessoryWidgetBackground()
+                    Image(systemName: "plus").font(.title2.weight(.bold))
+                }
+                .widgetURL(addURL())
+            }
+        case .accessoryInline:
+            if let left = entry.left {
+                Text(String(localized: "\(entry.short(max(0, left))) осталось"))
+            } else {
+                Text(String(localized: "Сегодня \(entry.short(entry.today))"))
+            }
+        default:
+            VStack(alignment: .leading, spacing: DS.s2) {
+                Text(entry.budget == nil ? String(localized: "Spend · месяц") : String(localized: "Spend · осталось")).font(.caption2.weight(.semibold)).widgetAccentable()
+                dimmedMoney(entry.money(entry.left ?? entry.month)).font(.system(.headline, design: .rounded)).minimumScaleFactor(0.6).contentTransition(.numericText())
+                if entry.budget != nil { LockTicks(progress: entry.progress).padding(.vertical, 1) }
+                if let p = entry.perDay {
+                    Text(String(localized: "\(entry.short(p)) в день · сегодня \(entry.short(entry.today))")).font(.caption2).minimumScaleFactor(0.7)
+                } else {
+                    Text(String(localized: "сегодня \(entry.short(entry.today))")).font(.caption2)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .widgetURL(addURL())
+        }
+    }
+}
+
+// MARK: - Бюджет на выходные (экран блокировки)
+
+struct WeekendLockWidget: Widget {
+    var body: some WidgetConfiguration {
+        StaticConfiguration(kind: "SpendWeekend", provider: SpendProvider()) { e in
+            WeekendLockView(entry: e)
+                .containerBackground(for: .widget) { Color.clear }
+        }
+        .configurationDisplayName(String(localized: "Выходные"))
+        .description(String(localized: "Сколько осталось на выходные."))
+        .supportedFamilies([.accessoryCircular, .accessoryRectangular, .accessoryInline])
+    }
+}
+
+struct WeekendLockView: View {
+    @Environment(\.widgetFamily) private var family
+    let entry: SpendEntry
+
+    private var isWeekend: Bool { (entry.weekendStart...entry.weekendEnd).contains(entry.date) }
+    private var left: Double? { entry.weekendBudget.map { $0 - (isWeekend ? entry.weekendSpent : 0) } }
+    private var progress: Double {
+        guard let b = entry.weekendBudget, b > 0 else { return 0 }
+        return min(1, (isWeekend ? entry.weekendSpent : 0) / b)
+    }
+    private var daysTo: Int { max(0, Cal.current.dateComponents([.day], from: Cal.current.startOfDay(for: entry.date), to: Cal.current.startOfDay(for: entry.weekendStart)).day ?? 0) }
+
+    var body: some View {
+        Group {
+            if entry.weekendBudget == nil {
+                switch family {
+                case .accessoryInline: Text(String(localized: "Задайте бюджет на выходные"))
+                case .accessoryCircular: ZStack { AccessoryWidgetBackground(); Image(systemName: "sun.max.fill").font(.title3) }
+                default:
+                    VStack(alignment: .leading, spacing: DS.s2) {
+                        Label(String(localized: "Выходные"), systemImage: "sun.max.fill").font(.caption2).widgetAccentable()
+                        Text(String(localized: "Задайте бюджет в Spend")).font(.caption)
+                    }
+                }
+            } else {
+                switch family {
+                case .accessoryCircular:
+                    Gauge(value: 1 - progress) {
+                        Image(systemName: "sun.max.fill")
+                    } currentValueLabel: {
+                        Text(entry.hidden ? "•" : Money.compact(max(0, left ?? 0), entry.currency)).minimumScaleFactor(0.5)
+                    }
+                    .gaugeStyle(.accessoryCircular)
+                case .accessoryInline:
+                    Text(isWeekend ? String(localized: "Выходные: \(entry.short(max(0, left ?? 0))) осталось") : String(localized: "До выходных \(daysTo) дн. · \(entry.short(entry.weekendBudget ?? 0))"))
+                default:
+                    VStack(alignment: .leading, spacing: DS.s2) {
+                        Label(isWeekend ? String(localized: "Выходные · осталось") : String(localized: "Бюджет на выходные"), systemImage: "sun.max.fill")
+                            .font(.caption2.weight(.semibold)).widgetAccentable()
+                        dimmedMoney(entry.money(isWeekend ? max(0, left ?? 0) : (entry.weekendBudget ?? 0)))
+                            .font(.system(.headline, design: .rounded)).minimumScaleFactor(0.6)
+                        if isWeekend { LockTicks(progress: progress).padding(.vertical, 1) }
+                        Text(isWeekend ? String(localized: "потрачено \(entry.short(entry.weekendSpent))") : String(localized: "начнутся через \(daysTo) дн."))
+                            .font(.caption2)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                }
+            }
+        }
+        .widgetURL(URL(string: "spend://add?source=widget"))
+    }
+}
+
+// MARK: - Пункт управления (iOS 18)
+
+struct AddControl: ControlWidget {
+    var body: some ControlWidgetConfiguration {
+        StaticControlConfiguration(kind: "com.gluckcheeest.spend.control.add") {
+            ControlWidgetButton(action: OpenAddIntent()) {
+                Label(String(localized: "Новая трата"), systemImage: "plus.circle.fill")
+            }
+        }
+        .displayName("Новая трата")
+        .description("Открывает Spend сразу на вводе суммы.")
+    }
+}
+
+struct VoiceControl: ControlWidget {
+    var body: some ControlWidgetConfiguration {
+        StaticControlConfiguration(kind: "com.gluckcheeest.spend.control.voice") {
+            ControlWidgetButton(action: OpenVoiceIntent()) {
+                Label(String(localized: "Трата голосом"), systemImage: "mic.fill")
+            }
+        }
+        .displayName("Трата голосом")
+        .description("Скажите «кофе 4,50» — Spend запишет.")
+    }
+}
+
+struct ScanControl: ControlWidget {
+    var body: some ControlWidgetConfiguration {
+        StaticControlConfiguration(kind: "com.gluckcheeest.spend.control.scan") {
+            ControlWidgetButton(action: OpenScanIntent()) {
+                Label(String(localized: "Скан чека"), systemImage: "doc.viewfinder")
+            }
+        }
+        .displayName("Скан чека")
+        .description("Открывает камеру для чека.")
+    }
+}
+
+// MARK: - Живая активность «Поход в магазин»
+
+struct ShoppingLiveActivity: Widget {
+    var body: some WidgetConfiguration {
+        ActivityConfiguration(for: ShoppingActivityAttributes.self) { ctx in
+            let s = ctx.state
+            HStack(spacing: DS.s14) {
+                Image(systemName: "cart.fill").font(.title2).foregroundStyle(Palette.accent)
+                VStack(alignment: .leading, spacing: DS.s2) {
+                    Text(ctx.attributes.merchant.isEmpty ? String(localized: "В корзине") : ctx.attributes.merchant).font(.caption).foregroundStyle(.secondary)
+                    Text(Money.format(s.total, ctx.attributes.currency)).font(.system(.title, design: .rounded).weight(.bold))
+                }
+                Spacer()
+                if let l = s.limit, l > 0 {
+                    VStack(alignment: .trailing, spacing: DS.s2) {
+                        Text(l - s.total >= 0 ? String(localized: "До лимита") : String(localized: "Сверх лимита")).font(.caption2).foregroundStyle(.secondary)
+                        Text(Money.format(abs(l - s.total), ctx.attributes.currency)).font(.headline)
+                            .foregroundStyle(l - s.total >= 0 ? Palette.accent : Palette.coral)
+                    }
+                }
+            }
+            .padding(DS.s16)
+            // Живая активность следует теме системы: бумага днём, тёмная карточка ночью.
+            .activityBackgroundTint(Palette.card.opacity(0.94))
+            .activitySystemActionForegroundColor(Palette.ink)
+            .foregroundStyle(Palette.ink)
+        } dynamicIsland: { ctx in
+            DynamicIsland {
+                DynamicIslandExpandedRegion(.leading) {
+                    Label("\(ctx.state.count)", systemImage: "cart.fill").foregroundStyle(Palette.accent)
+                }
+                DynamicIslandExpandedRegion(.trailing) {
+                    Text(Money.format(ctx.state.total, ctx.attributes.currency)).font(.headline)
+                }
+                DynamicIslandExpandedRegion(.bottom) {
+                    if let l = ctx.state.limit, l > 0 {
+                        ProgressView(value: min(ctx.state.total, l), total: l).tint(ctx.state.total > l ? Palette.coral : Palette.accent)
+                    }
+                }
+            } compactLeading: {
+                Image(systemName: "cart.fill").foregroundStyle(Palette.accent)
+            } compactTrailing: {
+                Text(Money.short(ctx.state.total, ctx.attributes.currency)).font(.caption.weight(.semibold))
+            } minimal: {
+                Image(systemName: "cart.fill").foregroundStyle(Palette.accent)
+            }
+        }
+    }
+}
+
+// MARK: - Живая активность «Пробный период»
+
+struct TrialLiveActivity: Widget {
+    var body: some WidgetConfiguration {
+        ActivityConfiguration(for: TrialActivityAttributes.self) { ctx in
+            HStack(spacing: DS.s14) {
+                Image(systemName: "hourglass").font(.title2).foregroundStyle(Palette.amber)
+                VStack(alignment: .leading, spacing: DS.s2) {
+                    Text(ctx.attributes.name).font(.headline).lineLimit(1)
+                    Text(String(localized: "Пробный период закончится")).font(.caption).foregroundStyle(.secondary)
+                    Text(ctx.state.ends, style: .relative).font(.system(.title3, design: .rounded).weight(.bold)).foregroundStyle(Palette.amber)
+                }
+                Spacer()
+                VStack(alignment: .trailing, spacing: DS.s2) {
+                    Text(String(localized: "Спишут")).font(.caption2).foregroundStyle(.secondary)
+                    Text(Money.format(ctx.attributes.amount, ctx.attributes.currency)).font(.headline)
+                }
+            }
+            .padding(DS.s16)
+            // Живая активность следует теме системы: бумага днём, тёмная карточка ночью.
+            .activityBackgroundTint(Palette.card.opacity(0.94))
+            .activitySystemActionForegroundColor(Palette.ink)
+            .foregroundStyle(Palette.ink)
+        } dynamicIsland: { ctx in
+            DynamicIsland {
+                DynamicIslandExpandedRegion(.leading) {
+                    Label(ctx.attributes.name, systemImage: "hourglass").foregroundStyle(Palette.amber).lineLimit(1)
+                }
+                DynamicIslandExpandedRegion(.trailing) {
+                    Text(Money.format(ctx.attributes.amount, ctx.attributes.currency)).font(.headline)
+                }
+                DynamicIslandExpandedRegion(.bottom) {
+                    HStack {
+                        Text(String(localized: "Пробный период закончится"))
+                        Text(ctx.state.ends, style: .relative).foregroundStyle(Palette.amber)
+                    }
+                    .font(.caption)
+                }
+            } compactLeading: {
+                Image(systemName: "hourglass").foregroundStyle(Palette.amber)
+            } compactTrailing: {
+                Text(ctx.state.ends, style: .timer).font(.caption.weight(.semibold)).frame(maxWidth: 56).monospacedDigit()
+            } minimal: {
+                Image(systemName: "hourglass").foregroundStyle(Palette.amber)
+            }
+        }
+    }
+}
+
+
+// MARK: - Ближайшие платежи и текущее дело
+
+struct PaymentsEntry: TimelineEntry {
+    struct Item: Hashable {
+        var name: String
+        var amount: Double
+        var currency: String
+        var date: Date
+    }
+    let date: Date
+    var items: [Item]
+    var matter: String?
+    var matterSymbol: String = "exclamationmark.circle.fill"
+    var hidden: Bool
+
+    static func current() -> PaymentsEntry {
+        let d = SharedStore.load()
+        let end = Cal.current.date(byAdding: .day, value: 30, to: Date()) ?? Date()
+        let items = d.upcomingPayments(until: end).prefix(3).map { Item(name: $0.name, amount: $0.amount, currency: $0.currency, date: $0.nextDate) }
+        let m = d.currentMatter
+        return PaymentsEntry(date: Date(), items: Array(items), matter: d.settings.hideAmounts ? nil : m?.text(base: d.base),
+                             matterSymbol: m?.symbol ?? "exclamationmark.circle.fill", hidden: d.settings.hideAmounts)
+    }
+
+    static var sample: PaymentsEntry {
+        PaymentsEntry(date: Date(), items: [Item(name: "Netflix", amount: 13.99, currency: "EUR", date: Date().addingTimeInterval(86_400)),
+                                           Item(name: "Spotify", amount: 9.99, currency: "EUR", date: Date().addingTimeInterval(86_400 * 4))],
+                      matter: nil, hidden: false)
+    }
+}
+
+struct PaymentsProvider: TimelineProvider {
+    func placeholder(in context: Context) -> PaymentsEntry { .sample }
+    func getSnapshot(in context: Context, completion: @escaping (PaymentsEntry) -> Void) {
+        completion(context.isPreview ? .sample : .current())
+    }
+    func getTimeline(in context: Context, completion: @escaping (Timeline<PaymentsEntry>) -> Void) {
+        let midnight = Cal.current.startOfDay(for: Date().addingTimeInterval(86_400))
+        completion(Timeline(entries: [.current()], policy: .after(midnight)))
+    }
+}
+
+struct PaymentsWidget: Widget {
+    var body: some WidgetConfiguration {
+        StaticConfiguration(kind: "SpendPayments", provider: PaymentsProvider()) { e in
+            PaymentsWidgetView(entry: e)
+        }
+        .configurationDisplayName(String(localized: "Платежи"))
+        .description(String(localized: "Три ближайших платежа и то, что требует внимания сегодня."))
+        .supportedFamilies([.systemSmall, .systemMedium, .accessoryRectangular, .accessoryInline])
+    }
+}
+
+struct PaymentsWidgetView: View {
+    @Environment(\.widgetFamily) private var family
+    let entry: PaymentsEntry
+
+    private func money(_ i: PaymentsEntry.Item) -> String { entry.hidden ? "•••" : Money.format(i.amount, i.currency) }
+    private var line: String {
+        if let m = entry.matter { return m }
+        guard let f = entry.items.first else { return String(localized: "Платежей на месяц нет") }
+        return "\(f.name) · \(AppData.countdown(f.date))"
+    }
+
+    var body: some View {
+        switch family {
+        case .accessoryInline:
+            Label(line, systemImage: entry.matter == nil ? "arrow.triangle.2.circlepath" : entry.matterSymbol)
+                .containerBackground(for: .widget) { Color.clear }
+        case .accessoryRectangular:
+            VStack(alignment: .leading, spacing: DS.s2) {
+                Label(String(localized: "Платежи"), systemImage: "arrow.triangle.2.circlepath").font(.caption2).widgetAccentable()
+                Text(line).font(.caption.weight(.semibold)).lineLimit(2).minimumScaleFactor(0.8)
+                if entry.matter == nil, let f = entry.items.first { Text(money(f)).font(.caption2) }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .containerBackground(for: .widget) { Color.clear }
+        default:
+            VStack(alignment: .leading, spacing: DS.s6) {
+                Label(String(localized: "Платежи"), systemImage: "arrow.triangle.2.circlepath")
+                    .font(.caption.weight(.semibold)).foregroundStyle(Palette.violet).widgetAccentable()
+                if entry.items.isEmpty {
+                    Text(String(localized: "Платежей на месяц нет")).font(.footnote).foregroundStyle(Palette.muted)
+                }
+                ForEach(entry.items, id: \.self) { i in
+                    HStack(spacing: DS.s6) {
+                        Text(i.name).font(.footnote.weight(.semibold)).lineLimit(1).foregroundStyle(Palette.ink)
+                        Spacer(minLength: 2)
+                        if family == .systemMedium {
+                            dimmedMoney(money(i)).font(.footnote).monospacedDigit().foregroundStyle(Palette.ink.opacity(0.75))
+                        }
+                        Text(AppData.countdown(i.date)).font(.caption2.weight(.semibold)).monospacedDigit().foregroundStyle(Palette.violet).lineLimit(1)
+                            .padding(.horizontal, DS.s6).padding(.vertical, DS.s2)
+                            .background(Capsule().fill(Palette.violet.opacity(0.18)))
+                    }
+                }
+                Spacer(minLength: 0)
+                if let m = entry.matter {
+                    Label(m, systemImage: entry.matterSymbol).font(.caption2.weight(.semibold)).foregroundStyle(Palette.amber).lineLimit(2).minimumScaleFactor(0.8)
+                }
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+            
+            .containerBackground(for: .widget) { WidgetBackdrop(tint: Palette.violet) }
+        }
+    }
+}
+
+
+// MARK: - Карта лояльности: последняя показанная, штрихкод сразу на экране
+
+struct LoyaltyEntry: TimelineEntry {
+    var date = Date()
+    var card: LoyaltyCard?
+    var barcode: UIImage?
+
+    static func current() -> LoyaltyEntry {
+        let d = SharedStore.load()
+        let c = d.loyaltyCards.max { ($0.lastShown ?? .distantPast) < ($1.lastShown ?? .distantPast) }
+        return LoyaltyEntry(card: c, barcode: c.flatMap { Barcode.uiImage($0.code, format: $0.format) })
+    }
+
+    static let sample = LoyaltyEntry(card: LoyaltyCard(name: "Lidl", code: "4056489123457", format: "ean13", colorHex: 0x2563EB),
+                                     barcode: Barcode.uiImage("4056489123457", format: "ean13"))
+}
+
+struct LoyaltyProvider: TimelineProvider {
+    func placeholder(in context: Context) -> LoyaltyEntry { .sample }
+    func getSnapshot(in context: Context, completion: @escaping (LoyaltyEntry) -> Void) {
+        completion(context.isPreview ? .sample : .current())
+    }
+    func getTimeline(in context: Context, completion: @escaping (Timeline<LoyaltyEntry>) -> Void) {
+        completion(Timeline(entries: [.current()], policy: .never))
+    }
+}
+
+struct LoyaltyWidgetView: View {
+    @Environment(\.widgetFamily) private var family
+    var entry: LoyaltyEntry
+
+    var body: some View {
+        if let c = entry.card {
+            let tint = Color(hex: c.colorHex)
+            VStack(alignment: .leading, spacing: 8) {
+                HStack {
+                    Text(c.name).font(.system(.headline, design: .rounded).weight(.bold)).foregroundStyle(.white).lineLimit(1)
+                    Spacer(minLength: 0)
+                    Image(systemName: "barcode.viewfinder").foregroundStyle(.white.opacity(0.8))
+                }
+                if let img = entry.barcode {
+                    // Белая плашка — чтобы сканер на кассе считал код прямо с виджета.
+                    Image(uiImage: img).interpolation(.none).resizable()
+                        .aspectRatio(contentMode: .fit)
+                        .padding(family == .systemSmall ? 6 : 10)
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                        .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(.white))
+                        .widgetAccentable(false)
+                }
+                if family != .systemSmall {
+                    Text(c.code).font(.caption.monospaced()).foregroundStyle(.white.opacity(0.85)).lineLimit(1)
+                }
+            }
+            .widgetURL(URL(string: "spend://card/\(c.id.uuidString)"))
+            .containerBackground(for: .widget) {
+                LinearGradient(colors: [tint, tint.opacity(0.7)], startPoint: .topLeading, endPoint: .bottomTrailing)
+            }
+        } else {
+            VStack(spacing: 6) {
+                Image(systemName: "creditcard.and.123").font(.title2)
+                Text("Добавьте карту лояльности").font(.caption).multilineTextAlignment(.center)
+            }
+            .foregroundStyle(.white)
+            .widgetURL(URL(string: "spend://hub/loyalty"))
+            .containerBackground(for: .widget) { WidgetBackdrop(tint: Palette.income) }
+        }
+    }
+}
+
+struct LoyaltyWidget: Widget {
+    var body: some WidgetConfiguration {
+        StaticConfiguration(kind: "SpendLoyalty", provider: LoyaltyProvider()) { e in LoyaltyWidgetView(entry: e) }
+            .configurationDisplayName("Карта лояльности")
+            .description("Последняя показанная карта — штрихкод сразу на экране.")
+            .supportedFamilies([.systemSmall, .systemMedium])
+    }
+}
+
+
+// MARK: - Живая активность «Деньги на виду»
+
+struct MoneyLiveActivity: Widget {
+    var body: some WidgetConfiguration {
+        ActivityConfiguration(for: MoneyActivityAttributes.self) { ctx in
+            let s = ctx.state
+            VStack(alignment: .leading, spacing: DS.s8) {
+                HStack(spacing: DS.s10) {
+                    Image(systemName: ctx.attributes.symbol).font(.headline).foregroundStyle(Palette.accent)
+                    Text(ctx.attributes.title).font(.subheadline.weight(.semibold)).lineLimit(1)
+                    Spacer()
+                    Text(s.caption).font(.caption).foregroundStyle(.secondary).lineLimit(1)
+                }
+                HStack(alignment: .firstTextBaseline) {
+                    Text(Money.format(s.value, ctx.attributes.currency)).font(.system(.title, design: .rounded).weight(.bold)).monospacedDigit()
+                    if let sec = s.secondary {
+                        Text(ctx.attributes.kind == "today" ? "+" + Money.format(sec, ctx.attributes.currency) : "/ " + Money.format(sec, ctx.attributes.currency))
+                            .font(.subheadline.weight(.semibold)).foregroundStyle(ctx.attributes.kind == "today" ? Palette.income : .secondary)
+                    }
+                }
+                if let p = s.progress {
+                    ProgressView(value: p).tint(p > 0.999 && ctx.attributes.kind != "goal" && ctx.attributes.kind != "split" ? Palette.coral : Palette.accent)
+                }
+            }
+            .padding(DS.s16)
+            // Живая активность следует теме системы: бумага днём, тёмная карточка ночью.
+            .activityBackgroundTint(Palette.card.opacity(0.94))
+            .activitySystemActionForegroundColor(Palette.ink)
+            .foregroundStyle(Palette.ink)
+        } dynamicIsland: { ctx in
+            DynamicIsland {
+                DynamicIslandExpandedRegion(.leading) {
+                    Label(ctx.attributes.title, systemImage: ctx.attributes.symbol).foregroundStyle(Palette.accent).lineLimit(1)
+                }
+                DynamicIslandExpandedRegion(.trailing) {
+                    Text(Money.format(ctx.state.value, ctx.attributes.currency)).font(.headline).monospacedDigit()
+                }
+                DynamicIslandExpandedRegion(.bottom) {
+                    VStack(alignment: .leading, spacing: 6) {
+                        if let p = ctx.state.progress { ProgressView(value: p).tint(Palette.accent) }
+                        Text(ctx.state.caption).font(.caption).foregroundStyle(.secondary)
+                    }
+                }
+            } compactLeading: {
+                Image(systemName: ctx.attributes.symbol).foregroundStyle(Palette.accent)
+            } compactTrailing: {
+                Text(Money.short(ctx.state.value, ctx.attributes.currency)).font(.caption.weight(.semibold)).monospacedDigit()
+            } minimal: {
+                Image(systemName: ctx.attributes.symbol).foregroundStyle(Palette.accent)
+            }
+        }
+    }
+}
+
+
+// MARK: - Живая активность «Поездка»
+
+struct TripLiveActivity: Widget {
+    var body: some WidgetConfiguration {
+        ActivityConfiguration(for: TripActivityAttributes.self) { ctx in
+            let s = ctx.state, a = ctx.attributes
+            VStack(alignment: .leading, spacing: DS.s8) {
+                HStack(spacing: DS.s8) {
+                    Text(a.flag).font(.title3)
+                    Text(a.name).font(.subheadline.weight(.semibold)).lineLimit(1)
+                    Spacer()
+                    Text(s.paused ? String(localized: "Пауза") : String(localized: "День \(s.day) из \(s.days)"))
+                        .font(.caption.weight(.semibold)).foregroundStyle(s.paused ? Palette.amber : .secondary)
+                }
+                HStack(alignment: .firstTextBaseline) {
+                    Text(Money.format(s.spent, a.currency)).font(.system(.title, design: .rounded).weight(.bold)).monospacedDigit()
+                    if let b = a.budget { Text("/ " + Money.format(b, a.currency)).font(.subheadline).foregroundStyle(.secondary) }
+                    Spacer()
+                    VStack(alignment: .trailing, spacing: 0) {
+                        Text(String(localized: "Сегодня")).font(.caption2).foregroundStyle(.secondary)
+                        Text(Money.format(s.today, a.currency)).font(.subheadline.weight(.semibold)).monospacedDigit()
+                    }
+                }
+                if let b = a.budget, b > 0 {
+                    ProgressView(value: min(s.spent, b), total: b).tint(s.spent > b ? Palette.coral : Palette.sky)
+                }
+            }
+            .padding(DS.s16)
+            // Живая активность следует теме системы: бумага днём, тёмная карточка ночью.
+            .activityBackgroundTint(Palette.card.opacity(0.94))
+            .activitySystemActionForegroundColor(Palette.ink)
+            .foregroundStyle(Palette.ink)
+        } dynamicIsland: { ctx in
+            DynamicIsland {
+                DynamicIslandExpandedRegion(.leading) {
+                    Label { Text(ctx.attributes.name).lineLimit(1) } icon: { Text(ctx.attributes.flag) }
+                }
+                DynamicIslandExpandedRegion(.trailing) {
+                    Text(Money.format(ctx.state.spent, ctx.attributes.currency)).font(.headline).monospacedDigit()
+                }
+                DynamicIslandExpandedRegion(.bottom) {
+                    HStack {
+                        Text(String(localized: "День \(ctx.state.day) из \(ctx.state.days)")).font(.caption).foregroundStyle(.secondary)
+                        Spacer()
+                        Text(String(localized: "Сегодня: \(Money.format(ctx.state.today, ctx.attributes.currency))")).font(.caption)
+                    }
+                }
+            } compactLeading: {
+                Image(systemName: "airplane").foregroundStyle(Palette.sky)
+            } compactTrailing: {
+                Text(Money.short(ctx.state.spent, ctx.attributes.currency)).font(.caption.weight(.semibold)).monospacedDigit()
+            } minimal: {
+                Image(systemName: "airplane").foregroundStyle(Palette.sky)
             }
         }
     }

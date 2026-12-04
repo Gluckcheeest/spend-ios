@@ -1,0 +1,437 @@
+import SwiftUI
+
+// MARK: - Общие элементы форм
+
+extension Binding where Value == Double {
+    /// Для AmountField, который работает с Double?.
+    var optional: Binding<Double?> {
+        Binding<Double?>(get: { wrappedValue == 0 ? nil : wrappedValue }, set: { wrappedValue = $0 ?? 0 })
+    }
+}
+
+/// Тёмная форма в стиле приложения.
+struct SpendForm<Content: View>: View {
+    @ViewBuilder var content: Content
+    var body: some View {
+        Form {
+            content
+                .listRowBackground(Palette.card)
+                // Каждое поле — своя плитка без линий: форма читается как экран приложения, а не как системные настройки.
+                .listRowSeparator(.hidden)
+        }
+        .scrollContentBackground(.hidden)
+        .listRowSpacing(DS.s6)
+        .listSectionSpacing(DS.s24)
+        // Строки выше и шрифт крупнее: форма читается как экран приложения, а не как системные настройки.
+        .environment(\.defaultMinListRowHeight, 52)
+        .font(.body.weight(.medium))
+        .tint(Palette.control)
+        .background(Palette.bg)
+    }
+}
+
+/// Сетка иконок SF Symbols.
+struct SymbolGrid: View {
+    @Binding var symbol: String
+    var color: Color
+    /// Разрешить свой эмодзи вместо значка (для категорий).
+    var allowEmoji = false
+    @State private var emoji = ""
+
+    static let symbols = [
+        "cart.fill", "basket.fill", "cup.and.saucer.fill", "fork.knife", "wineglass.fill", "birthday.cake.fill",
+        "car.fill", "bus.fill", "tram.fill", "airplane", "fuelpump.fill", "bicycle",
+        "house.fill", "bolt.fill", "drop.fill", "flame.fill", "wifi", "phone.fill",
+        "tshirt.fill", "bag.fill", "gift.fill", "sparkles", "scissors", "eyeglasses",
+        "heart.fill", "cross.case.fill", "pills.fill", "figure.run", "dumbbell.fill", "leaf.fill",
+        "gamecontroller.fill", "film.fill", "music.note", "book.fill", "graduationcap.fill", "paintpalette.fill",
+        "pawprint.fill", "teddybear.fill", "stroller.fill", "laptopcomputer", "iphone", "headphones",
+        "briefcase.fill", "banknote.fill", "creditcard.fill", "building.columns.fill", "chart.line.uptrend.xyaxis", "percent",
+        "globe.europe.africa.fill", "suitcase.fill", "beach.umbrella.fill", "tent.fill", "camera.fill", "ticket.fill",
+        "wrench.and.screwdriver.fill", "hammer.fill", "paintbrush.fill", "sofa.fill", "lightbulb.fill", "trash.fill",
+        "smoke.fill", "mug.fill", "takeoutbag.and.cup.and.straw.fill", "carrot.fill", "fish.fill", "star.fill",
+        "target", "lock.fill", "shield.fill", "hands.sparkles.fill", "person.2.fill", "questionmark.circle.fill",
+    ]
+
+    static let quickEmoji = ["🍕", "☕", "🛒", "🍺", "🚕", "⛽", "✈️", "🏠", "💡", "📱", "💊", "🐶", "👕", "🎁", "🎮", "📚", "💇", "🏋️"]
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: DS.s10) {
+            if allowEmoji {
+                HStack(spacing: DS.s10) {
+                    Text(symbol.isEmojiIcon ? symbol : "🙂").font(.title2)
+                        .frame(width: DS.iconL, height: DS.iconL)
+                        .background(Circle().fill(symbol.isEmojiIcon ? color : color.opacity(0.14)))
+                    TextField(String(localized: "Свой эмодзи"), text: $emoji)
+                        .font(.body)
+                        .onChange(of: emoji) { _, v in
+                            // Берём последний введённый эмодзи; буквы и цифры игнорируем.
+                            if let last = v.last, String(last).isEmojiIcon { symbol = String(last) }
+                            if !emoji.isEmpty { emoji = "" }
+                        }
+                }
+                ScrollView(.horizontal) {
+                    HStack(spacing: DS.s8) {
+                        ForEach(Self.quickEmoji, id: \.self) { e in
+                            Button { withAnimation(DS.Motion.snappy) { symbol = e } } label: {
+                                Text(e).font(.title3)
+                                    .frame(width: DS.iconL, height: DS.iconL)
+                                    .background(Circle().fill(symbol == e ? color : Palette.ink.opacity(0.06)))
+                            }
+                            .buttonStyle(PressStyle())
+                            .accessibilityLabel(e)
+                        }
+                    }
+                }
+                .scrollIndicators(.hidden)
+                .sensoryFeedback(.selection, trigger: symbol)
+            }
+            grid
+        }
+    }
+
+    private var grid: some View {
+        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: DS.s10), count: 6), spacing: DS.s10) {
+            ForEach(Self.symbols, id: \.self) { s in
+                Button { symbol = s } label: {
+                    Image(systemName: s)
+                        .font(.system(.body, weight: .semibold))
+                        .foregroundStyle(symbol == s ? .black : color)
+                        .frame(width: DS.iconL, height: DS.iconL)
+                        .background(Circle().fill(symbol == s ? color : color.opacity(0.14)))
+                }
+                .buttonStyle(.plain)
+            }
+        }
+        .padding(.vertical, DS.s6)
+        .haptic(.selection, trigger: symbol)
+    }
+}
+
+/// Ряд цветных кружков.
+struct SwatchRow: View {
+    @Binding var hex: UInt32
+    var body: some View {
+        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: DS.s10), count: 8), spacing: DS.s10) {
+            ForEach(Palette.swatches, id: \.self) { c in
+                Button { hex = c } label: {
+                    Circle().fill(Color(hex: c))
+                        .frame(width: DS.iconS, height: DS.iconS)
+                        .overlay(Circle().strokeBorder(Palette.ink, lineWidth: hex == c ? 2.5 : 0).padding(-4))
+                }
+                .buttonStyle(.plain)
+            }
+        }
+        .padding(.vertical, DS.s8)
+        .haptic(.selection, trigger: hex)
+    }
+}
+
+/// Шапка формы с большой иконкой.
+/// «Герой» формы: живое превью того, что создаётся. Значок, цвет, название и сумма меняются на глазах,
+/// а свет за плиткой берёт цвет объекта.
+struct EditorHeader: View {
+    var symbol: String
+    var color: Color
+    var title: String
+    var amount: Double? = nil
+    var currency: String = ""
+    /// Счёт показывается картой, остальное — плиткой.
+    var card = false
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+
+    var body: some View {
+        VStack(spacing: DS.s12) {
+            ZStack {
+                if !reduceTransparency {
+                    Ellipse()
+                        .fill(RadialGradient(colors: [color.opacity(0.42), color.opacity(0.1), .clear], center: .center, startRadius: 4, endRadius: 120))
+                        .frame(width: 260, height: 180)
+                        .blur(radius: DS.s8)
+                }
+                if card { cardPreview } else { plate }
+            }
+            .frame(height: card ? 150 : 132)
+            .animation(DS.Motion.move, value: color)
+            if !card {
+                Text(title.isEmpty ? String(localized: "Без названия") : title)
+                    .font(.system(.title2, design: .rounded, weight: .bold))
+                    .foregroundStyle(title.isEmpty ? Palette.muted : Palette.ink)
+                    .lineLimit(2).multilineTextAlignment(.center)
+                if let amount, amount > 0 { amountText(amount).foregroundStyle(Palette.muted) }
+            }
+        }
+        .frame(maxWidth: .infinity)
+        .listRowBackground(Color.clear)
+        .listRowInsets(EdgeInsets())
+        .padding(.bottom, DS.s4)
+        .accessibilityElement(children: .combine)
+    }
+
+    private func amountText(_ amount: Double) -> some View {
+        Text(Money.format(amount, currency))
+            .font(.system(.headline, design: .rounded)).monospacedDigit()
+            .contentTransition(.numericText(value: amount))
+            .animation(DS.Motion.snappy, value: amount)
+    }
+
+    private var plate: some View {
+        ZStack {
+            Squircle()
+                .fill(LinearGradient(colors: [color.mix(with: .white, by: 0.2), color.mix(with: .black, by: 0.14)], startPoint: .top, endPoint: .bottom))
+                .overlay(Squircle().stroke(Color.white.opacity(0.28), lineWidth: 1))
+                .shadow(color: color.opacity(0.5), radius: DS.s16, y: DS.s8)
+            SymbolView(symbol)
+                .font(.system(size: DS.fixed(40), weight: .semibold))
+                .foregroundStyle(.white)
+                .contentTransition(.symbolEffect(.replace))
+                .symbolEffect(.bounce, value: symbol)
+        }
+        .frame(width: 92, height: 92)
+    }
+
+    private var cardPreview: some View {
+        VStack(alignment: .leading, spacing: DS.s4) {
+            SymbolView(symbol).font(.title3.weight(.semibold))
+                .contentTransition(.symbolEffect(.replace))
+            Spacer(minLength: 0)
+            Text(title.isEmpty ? String(localized: "Без названия") : title)
+                .font(.subheadline.weight(.semibold)).opacity(0.85).lineLimit(1)
+            amountText(amount ?? 0).font(.system(.title3, design: .rounded, weight: .bold))
+        }
+        .foregroundStyle(.white)
+        .padding(DS.s16)
+        .frame(width: 220, height: 132, alignment: .leading)
+        .background(RoundedRectangle(cornerRadius: DS.r2XL, style: .continuous)
+            .fill(LinearGradient(colors: [color.mix(with: .white, by: 0.22), color.mix(with: .black, by: 0.2)], startPoint: .topLeading, endPoint: .bottomTrailing))
+            .overlay(RoundedRectangle(cornerRadius: DS.r2XL, style: .continuous).strokeBorder(Color.white.opacity(0.25)))
+            .shadow(color: color.opacity(0.5), radius: DS.s20, y: DS.s10))
+        .rotation3DEffect(.degrees(6), axis: (x: 1, y: -0.4, z: 0))
+    }
+}
+
+extension String {
+    /// Примеры в каталоге строк начинаются с эмодзи; в интерфейсе вместо них значки.
+    var noEmoji: String {
+        String(String.UnicodeScalarView(unicodeScalars.filter { !($0.properties.isEmojiPresentation || $0.value == 0xFE0F || $0.value == 0x200D || (0x2600...0x27BF).contains($0.value)) }))
+            .trimmingCharacters(in: .whitespaces)
+    }
+}
+
+/// Меню выбора валюты.
+struct CurrencyMenu: View {
+    @Binding var code: String
+    var body: some View {
+        Picker(String(localized: "Валюта"), selection: $code) {
+            ForEach(Currencies.all, id: \.self) { c in
+                Text("\(Currencies.flag(c)) \(c) · \(Currencies.name(c))").tag(c)
+            }
+        }
+    }
+}
+
+// MARK: - Редактор категории
+
+struct CategoryEditor: View {
+    @Environment(SpendStore.self) private var store
+    @Environment(\.dismiss) private var dismiss
+    @State var category: SpendCategory
+    var isNew: Bool
+    var onSave: (SpendCategory) -> Void = { _ in }
+    @State private var confirmDelete = false
+
+    init(category: SpendCategory, isNew: Bool, onSave: @escaping (SpendCategory) -> Void = { _ in }) {
+        _category = State(initialValue: category)
+        self.isNew = isNew
+        self.onSave = onSave
+    }
+
+    var body: some View {
+        let d = store.data
+        NavigationStack {
+            SpendForm {
+                EditorHeader(symbol: category.symbol, color: Color(hex: category.colorHex), title: category.name)
+                Section {
+                    TextField(String(localized: "Название"), text: $category.name)
+                    Picker(String(localized: "Тип"), selection: $category.kind) {
+                        Text(String(localized: "Расход")).tag(TxKind.expense)
+                        Text(String(localized: "Доход")).tag(TxKind.income)
+                    }
+                    .disabled(category.parentID != nil)
+                    Picker(String(localized: "Входит в"), selection: $category.parentID) {
+                        Text(String(localized: "Верхний уровень")).tag(String?.none)
+                        ForEach(d.topCategories(category.kind).filter { $0.id != category.id }) { c in
+                            SymbolLabel(c.name, c.symbol).tag(String?.some(c.id))
+                        }
+                    }
+                    .disabled(!d.children(of: category.id).isEmpty)
+                }
+                Section(String(localized: "Цвет")) { SwatchRow(hex: $category.colorHex) }
+                Section(String(localized: "Иконка")) { SymbolGrid(symbol: $category.symbol, color: Color(hex: category.colorHex), allowEmoji: true) }
+                DefaultTagsSection(tags: $category.defaultTags)
+                if !isNew {
+                    Section {
+                        Menu {
+                            ForEach(d.categories.filter { $0.kind == category.kind && $0.id != category.id && $0.parentID != category.id }) { c in
+                                Button {
+                                    store.mergeCategory(category, into: c)
+                                    store.show(String(localized: "Категории объединены"), symbol: "arrow.triangle.merge")
+                                    dismiss()
+                                } label: { SymbolLabel(c.name, c.symbol) }
+                            }
+                        } label: { Label(String(localized: "Объединить с другой…"), systemImage: "arrow.triangle.merge") }
+                        Button(String(localized: "Удалить категорию"), role: .destructive) { confirmDelete = true }
+                    } footer: {
+                        Text(String(localized: "Операции останутся — они перейдут в родительскую категорию или станут «без категории»."))
+                    }
+                }
+            }
+            .navigationTitle(isNew ? String(localized: "Новая категория") : String(localized: "Категория"))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button(String(localized: "Отмена")) { dismiss() } }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button(String(localized: "Готово")) {
+                        var c = category
+                        c.name = c.name.trimmingCharacters(in: .whitespaces)
+                        if let p = c.parentID.flatMap({ d.category($0) }) { c.kind = p.kind }
+                        store.saveCategory(c)
+                        onSave(c)
+                        dismiss()
+                    }
+                    .disabled(category.name.trimmingCharacters(in: .whitespaces).isEmpty)
+                }
+            }
+            .confirmationDialog(String(localized: "Удалить «\(category.name)»?"), isPresented: $confirmDelete, titleVisibility: .visible) {
+                Button(String(localized: "Удалить"), role: .destructive) {
+                    store.deleteCategory(category)
+                    dismiss()
+                }
+            }
+        }
+    }
+}
+
+// MARK: - Редактор счёта
+
+struct AccountEditor: View {
+    @Environment(SpendStore.self) private var store
+    @Environment(\.dismiss) private var dismiss
+    @State var account: Account
+    var isNew: Bool
+    @State private var confirmDelete = false
+    @State private var balanceNow: Double?
+
+    /// balance — текущий остаток счёта (для правки существующего).
+    init(account: Account, isNew: Bool, balance: Double? = nil) {
+        _account = State(initialValue: account)
+        _balanceNow = State(initialValue: balance)
+        self.isNew = isNew
+    }
+
+    var body: some View {
+        let d = store.data
+        NavigationStack {
+            SpendForm {
+                EditorHeader(symbol: account.kind.symbol, color: Color(hex: account.colorHex), title: account.name, amount: isNew ? account.initialBalance : balanceNow ?? 0, currency: account.currency, card: true)
+                Section {
+                    TextField(String(localized: "Название"), text: $account.name)
+                    Picker(String(localized: "Тип"), selection: $account.kind) {
+                        ForEach(AccountKind.allCases) { k in Label(k.title, systemImage: k.symbol).tag(k) }
+                    }
+                    CurrencyMenu(code: $account.currency)
+                }
+                Section {
+                    if isNew {
+                        AmountField(placeholder: String(localized: "Начальный остаток"), value: $account.initialBalance.optional, currency: account.currency)
+                    } else {
+                        AmountField(placeholder: String(localized: "Текущий остаток"), value: $balanceNow, currency: account.currency)
+                    }
+                } header: {
+                    Text(isNew ? String(localized: "Сколько сейчас на счёте") : String(localized: "Остаток"))
+                } footer: {
+                    if !isNew { Text(String(localized: "Измените, если остаток разошёлся с банком, — разница учтётся в начальном балансе, история не изменится.")) }
+                }
+                if account.kind == .card || account.kind == .credit {
+                    Section {
+                        Picker(String(localized: "Платёжная система"), selection: Binding(get: { account.cardSystem ?? "" }, set: { account.cardSystem = $0.isEmpty ? nil : $0 })) {
+                            Text(String(localized: "Не указана")).tag("")
+                            ForEach(CardSystem.all, id: \.self) { Text(CardSystem.title($0)).tag($0) }
+                        }
+                        TextField(String(localized: "Последние 4 цифры"), text: Binding(get: { account.last4 ?? "" }, set: {
+                            let digits = String($0.filter(\.isNumber).prefix(4)); account.last4 = digits.isEmpty ? nil : digits
+                        }))
+                        .keyboardType(.numberPad)
+                        if account.kind == .credit {
+                            AmountField(placeholder: String(localized: "Кредитный лимит"), value: $account.creditLimit, currency: account.currency)
+                        }
+                    } header: { Text(String(localized: "Карта")) } footer: {
+                        Text(String(localized: "Номер карты целиком не нужен и не хранится."))
+                    }
+                }
+                Section {
+                    AmountField(placeholder: String(localized: "Отложено"), value: $account.reserved, currency: account.currency)
+                    TextField(String(localized: "Группа, например Бизнес"), text: Binding(get: { account.group ?? "" }, set: { account.group = $0.isEmpty ? nil : $0 }))
+                    TextField(String(localized: "Заметка к счёту"), text: Binding(get: { account.note ?? "" }, set: { account.note = $0.isEmpty ? nil : $0 }), axis: .vertical)
+                } footer: {
+                    Text(String(localized: "Отложенные деньги остаются на счёте, но не считаются свободными. Группы объединяют счета в списке."))
+                }
+                Section {
+                    Toggle(String(localized: "Счёт по умолчанию"), isOn: $account.isDefault)
+                    Toggle(String(localized: "Не учитывать в капитале"), isOn: $account.excludeFromNetWorth)
+                    Toggle(String(localized: "Скрыть из списков"), isOn: $account.isHidden)
+                }
+                Section {
+                    TextField(String(localized: "Например, Revolut или Visa ••1234"), text: $account.walletCardName)
+                } header: {
+                    Text(String(localized: "Карта в Apple Wallet"))
+                } footer: {
+                    Text(String(localized: "Покупки Apple Pay с этой карты будут попадать на этот счёт. Пишите так, как карта называется в Wallet."))
+                }
+                Section(String(localized: "Цвет")) { SwatchRow(hex: $account.colorHex) }
+                if !isNew {
+                    Section {
+                        Button(String(localized: "Удалить счёт"), role: .destructive) { confirmDelete = true }
+                    } footer: {
+                        Text(String(localized: "Операции счёта останутся в истории без привязки к счёту."))
+                    }
+                }
+            }
+            .navigationTitle(isNew ? String(localized: "Новый счёт") : String(localized: "Счёт"))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button(String(localized: "Отмена")) { dismiss() } }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button(String(localized: "Готово")) {
+                        var a = account
+                        a.name = a.name.trimmingCharacters(in: .whitespaces)
+                        var diff = 0.0
+                        if !isNew, let original = d.account(a.id) {
+                            let current = d.balance(of: original)
+                            let now = balanceNow ?? 0
+                            if abs(now - current) > 0.004 { diff = now - current }
+                        }
+                        store.saveAccount(a)
+                        if diff != 0 {
+                            // Видимая операция «Корректировка» вместо тихой правки остатка.
+                            store.change { dd in
+                                var t = Txn(kind: diff > 0 ? .income : .expense, amount: abs(diff), currency: a.currency, accountID: a.id,
+                                            note: String(localized: "Корректировка"), source: .adjustment)
+                                t.excluded = dd.settings.adjustmentAsFlow ? nil : true
+                                dd.add(t)
+                            }
+                        }
+                        dismiss()
+                    }
+                    .disabled(account.name.trimmingCharacters(in: .whitespaces).isEmpty)
+                }
+            }
+            .confirmationDialog(String(localized: "Удалить «\(account.name)»?"), isPresented: $confirmDelete, titleVisibility: .visible) {
+                Button(String(localized: "Удалить"), role: .destructive) {
+                    store.deleteAccount(account)
+                    dismiss()
+                }
+            }
+        }
+    }
+}

@@ -2,7 +2,16 @@ name: Build
 
 on:
   push:
+    branches: [main, stages-1-4]
+    paths-ignore: ["README.md", "scripts/screens.sh", ".github/workflows/screens.yml"]
   workflow_dispatch:
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: write
 
 jobs:
   build:
@@ -10,6 +19,17 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
+
+      - name: Select newest Xcode
+        run: |
+          ls -d /Applications/Xcode*.app || true
+          X=$(ls -d /Applications/Xcode_*.app 2>/dev/null | grep -v -i beta | sort -V | tail -1)
+          [ -n "$X" ] && sudo xcode-select -s "$X"
+          xcodebuild -version
+          xcodebuild -showsdks | grep -i ios || true
+
+      - name: Check translations
+        run: python3 scripts/check_strings.py Shared/Localizable.xcstrings
 
       - name: Install XcodeGen
         run: brew install xcodegen
@@ -23,11 +43,64 @@ jobs:
           xcodebuild \
             -project Spend.xcodeproj \
             -scheme Spend \
-            -sdk iphonesimulator \
             -destination 'generic/platform=iOS Simulator' \
             CODE_SIGNING_ALLOWED=NO \
             build 2>&1 | tee build.log | grep -E "error:|warning: .*Intent|BUILD (SUCCEEDED|FAILED)" || true
+          echo "Swift files compiled: $(grep -cE '^SwiftCompile|CompileSwift ' build.log)"
+          grep -E "^(SwiftCompile|CompileSwift) " build.log | grep -oE "[A-Za-z]+\.swift" | sort -u | tr '\n' ' ' || true
+          echo
+          echo "Warnings: $(grep -c 'warning:' build.log)"
+          grep -E "\.swift:[0-9]+:[0-9]+: warning:" build.log | sort -u | head -80 || true
           grep -q "BUILD SUCCEEDED" build.log
+
+      - name: Pack simulator app (for Appetize / Xcode Simulator)
+        if: success()
+        run: |
+          APP=$(find ~/Library/Developer/Xcode/DerivedData -path "*Debug-iphonesimulator/Spend.app" -maxdepth 6 | head -1)
+          echo "$APP"
+          cd "$(dirname "$APP")" && zip -qry "$GITHUB_WORKSPACE/Spend-simulator.zip" Spend.app
+          ls -la "$GITHUB_WORKSPACE/Spend-simulator.zip"
+
+      - name: Upload simulator app
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Spend-simulator
+          path: Spend-simulator.zip
+          retention-days: 14
+
+      - name: Upload to Appetize (try in browser)
+        if: success() && github.ref == 'refs/heads/stages-1-4'
+        env:
+          APPETIZE_TOKEN: ${{ secrets.APPETIZE_TOKEN }}
+          APPETIZE_KEY: va6y7pzlyhd62ftjjlhaiz7omi
+        run: |
+          if [ -z "$APPETIZE_TOKEN" ]; then echo "No APPETIZE_TOKEN secret — skipping"; exit 0; fi
+          URL=https://api.appetize.io/v1/apps
+          [ -n "$APPETIZE_KEY" ] && URL="$URL/$APPETIZE_KEY"
+          RES=$(curl -s -X POST "$URL" -H "X-API-KEY: $APPETIZE_TOKEN" -F "file=@Spend-simulator.zip" -F "platform=ios" -F "note=Spend $(git rev-parse --short HEAD)")
+          KEY=$(echo "$RES" | python3 -c "import sys,json; print(json.load(sys.stdin).get('publicKey',''))" 2>/dev/null || true)
+          if [ -z "$KEY" ]; then echo "Appetize error: $RES"; exit 0; fi
+          echo "Appetize: https://appetize.io/app/$KEY"
+          echo "### ▶️ Открыть в браузере: https://appetize.io/app/$KEY?device=iphone16pro&scale=auto" >> "$GITHUB_STEP_SUMMARY"
+          echo "$KEY" > appetize-key.txt
+
+      - name: Export strings for translation
+        if: success()
+        run: |
+          xcodebuild -exportLocalizations -project Spend.xcodeproj -localizationPath loc -exportLanguage en \
+            CODE_SIGNING_ALLOWED=NO > export.log 2>&1 || (tail -40 export.log; exit 0)
+          find loc -name "*.xliff" | head
+          X=$(find loc -name "*.xliff" | head -1)
+          [ -z "$X" ] && exit 0
+          SRC_SHA=$(git rev-parse --short HEAD)
+          mkdir /tmp/locpub && cp "$X" /tmp/locpub/en.xliff
+          cd /tmp/locpub
+          git init -q -b ci-loc
+          git config user.name "spend-ci"; git config user.email "ci@users.noreply.github.com"
+          echo "$SRC_SHA" > SHA
+          git add -A && git commit -qm "Strings @ $SRC_SHA"
+          git push -qf "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" ci-loc
 
       - name: Upload log
         if: always()

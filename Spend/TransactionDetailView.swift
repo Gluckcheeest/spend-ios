@@ -1,0 +1,279 @@
+import MapKit
+import SwiftUI
+
+struct TransactionDetailView: View {
+    @Environment(SpendStore.self) private var store
+    @Environment(\.dismiss) private var dismiss
+    let id: UUID
+    @State private var editing = false
+    @State private var receipt: ShareURL?
+    @State private var commenting = false
+    @State private var commentText = ""
+    @State private var confirmDelete = false
+    @State private var pinning = false
+    @State private var showRules = false
+    @State private var loyaltyOpen: LoyaltyCard?
+    @State private var askSaved = false
+    @State private var savedDraft = ""
+    @State private var receiptDiscount: Double?
+
+    var body: some View {
+        let d = store.data
+        Group {
+            if let t = d.txns.first(where: { $0.id == id }) {
+                content(d, t)
+            } else {
+                EmptyState(symbol: "trash", title: String(localized: "Операция удалена"), subtitle: String(localized: "Её больше нет в списке."))
+            }
+        }
+        .navigationBarTitleDisplayMode(.inline)
+    }
+
+    /// Карта магазина прямо в покупке: показать на кассе и отметить скидку.
+    private func loyaltyStrip(_ d: AppData, _ t: Txn, _ card: LoyaltyCard) -> some View {
+        HStack(spacing: DS.s12) {
+            Button { loyaltyOpen = card } label: {
+                LoyaltyCardFace(card: card, saved: nil, currency: d.base, compact: true).frame(width: 92)
+            }
+            .buttonStyle(PressStyle())
+            .accessibilityLabel(Text(String(localized: "Показать карту «\(card.name)»")))
+            VStack(alignment: .leading, spacing: DS.s4) {
+                Text(String(localized: "Карта «\(card.name)»")).font(.headline).lineLimit(1)
+                if let s = t.loyaltySaved, s > 0 {
+                    Text(String(localized: "Сэкономили \(Money.format(s, t.currency))")).font(.subheadline.weight(.semibold)).foregroundStyle(Palette.income)
+                } else {
+                    if let found = receiptDiscount {
+                        // Скидку нашли в приложенном чеке — одно нажатие, чтобы учесть.
+                        Button(String(localized: "В чеке скидка \(Money.format(found, t.currency)) · учесть")) {
+                            store.change { d in if let i = d.txns.firstIndex(where: { $0.id == id }) { d.txns[i].loyaltySaved = found } }
+                            Haptic.success()
+                        }
+                        .font(.subheadline.weight(.semibold)).foregroundStyle(Palette.income)
+                    } else if let e = card.estimate(t) {
+                        Text(String(localized: "≈ \(Money.format(e, t.currency)) по обычной скидке")).font(.subheadline).foregroundStyle(Palette.muted)
+                    }
+                    Button(String(localized: "Отметить скидку")) { savedDraft = ""; askSaved = true }
+                        .font(.subheadline.weight(.semibold)).foregroundStyle(Palette.ink)
+                }
+            }
+            Spacer(minLength: 0)
+            Button { loyaltyOpen = card } label: {
+                Image(systemName: "barcode.viewfinder").font(.title2).foregroundStyle(Palette.ink)
+                    .frame(width: 44, height: 44)
+            }
+            .accessibilityLabel(Text(String(localized: "Показать карту")))
+        }
+        .padding(DS.s14)
+        .background(RoundedRectangle(cornerRadius: DS.r2XL, style: .continuous).fill(Palette.card))
+        .padding(.horizontal)
+        .task(id: t.photo) {
+            // Чек приложен, а скидка не отмечена — ищем её в чеке.
+            guard t.loyaltySaved == nil, let img = ReceiptPhotos.image(t.photo) else { return }
+            let r = await Task.detached(priority: .utility) { ReceiptParser.parse(OCR.recognize(img)) }.value
+            receiptDiscount = r.discount
+        }
+    }
+
+    private func content(_ d: AppData, _ t: Txn) -> some View {
+        let tint = Color(hex: d.color(of: t))
+        return ScrollView {
+            VStack(spacing: DS.s20) {
+                VStack(spacing: DS.s10) {
+                    CategoryIcon(symbol: d.symbol(of: t), color: tint, size: 84, badge: t.source.isAutomatic ? t.source.symbol : nil)
+                    Text(t.kind == .transfer ? String(localized: "Перевод") : (d.category(t.categoryID)?.name ?? String(localized: "Без категории")))
+                        .font(.headline).foregroundStyle(Palette.muted)
+                    Text(Money.signed(t.amount, t.currency, kind: t.kind))
+                        .font(.system(size: DS.fixed(44), weight: .bold, design: .rounded))
+                        .foregroundStyle(t.kind == .income ? Palette.income : Palette.ink)
+                        .lineLimit(1).minimumScaleFactor(0.5)
+                        .moneyPrivacy(store.hide)
+                    if t.currency != d.base {
+                        Text("≈ " + Money.format(d.baseAmount(t), d.base) + String(localized: " по текущему курсу"))
+                            .font(.subheadline).foregroundStyle(Palette.muted)
+                    }
+                    Text(DayFormat.full(t.date)).font(.subheadline).foregroundStyle(Palette.muted)
+                    if t.kind == .expense, let h = d.workHours(t.amount, t.currency) {
+                        Label(h, systemImage: "clock.fill").font(.caption.weight(.semibold)).foregroundStyle(Palette.amber)
+                            .padding(.horizontal, DS.s10).padding(.vertical, DS.s6)
+                            .background(Capsule().fill(Palette.amber.opacity(0.12)))
+                    }
+                }
+                .padding(.top, DS.s12)
+                .frame(maxWidth: .infinity)
+                .background(RadialGradient(colors: [tint.opacity(0.25), .clear], center: .top, startRadius: 0, endRadius: 260))
+
+                if let img = ReceiptPhotos.image(t.photo) {
+                    Image(uiImage: img).resizable().scaledToFill()
+                        .frame(maxWidth: .infinity).frame(height: DS.chart).clipped()
+                        .clipShape(RoundedRectangle(cornerRadius: DS.rXL, style: .continuous))
+                        .padding(.horizontal)
+                }
+                if let card = d.loyaltyCard(for: t) { loyaltyStrip(d, t, card) }
+                VStack(spacing: 0) {
+                    if t.excluded == true { row("minus.circle", String(localized: "Статистика"), String(localized: "Не учитывается")) }
+                    row("person.crop.circle", String(localized: "Добавлено"), t.source == .manual ? String(localized: "Вы, вручную") : t.source.title)
+                    if t.shared == true { row("person.2.fill", String(localized: "Оплачено"), String(localized: "Общее, в семье")) }
+                    if !t.merchant.isEmpty { row("mappin.circle.fill", String(localized: "Где"), t.merchant) }
+                    if !t.note.isEmpty { row("text.alignleft", String(localized: "Заметка"), t.note) }
+                    if let c = t.comment, !c.isEmpty { row("text.bubble.fill", String(localized: "Комментарий"), c) }
+                    if !t.tags.isEmpty {
+                        HStack(spacing: DS.s14) {
+                            Image(systemName: "tag.fill").foregroundStyle(Palette.muted).frame(width: 24)
+                            ScrollView(.horizontal) {
+                                HStack {
+                                    ForEach(t.tags, id: \.self) { tag in
+                                        Text("● \(tag)").font(.subheadline.weight(.medium))
+                                            .padding(.horizontal, DS.s12).padding(.vertical, DS.s6)
+                                            .background(Capsule().fill(Palette.blue.opacity(0.2)))
+                                            .foregroundStyle(Palette.blue)
+                                    }
+                                }
+                            }
+                            .scrollIndicators(.hidden)
+                        }
+                        .padding(.vertical, DS.s12)
+                        Divider().opacity(0.3)
+                    }
+                    row("building.columns.fill", t.kind == .transfer ? String(localized: "Откуда") : String(localized: "Счёт"), d.account(t.accountID)?.name ?? "—")
+                    if t.kind == .transfer { row("arrow.right.circle.fill", String(localized: "Куда"), d.account(t.toAccountID)?.name ?? "—") }
+                    if t.kind == .transfer, let to = d.account(t.toAccountID), to.currency != t.currency {
+                        let got = t.toAmount ?? d.convert(t.amount, from: t.currency, to: to.currency)
+                        row("arrow.left.arrow.right.circle.fill", String(localized: "Зачислено"), "\(Money.format(got, to.currency)) · 1 \(t.currency) = \(String(format: "%.4f", got / max(t.amount, 0.0001)).replacingOccurrences(of: ".", with: AppLocale.decimalSeparator)) \(to.currency)")
+                    }
+                    if let c = d.category(t.categoryID), let p = c.parentID.flatMap({ d.category($0) }) {
+                        row("folder.fill", String(localized: "Группа"), p.name)
+                    }
+                    row("plus.circle.fill", String(localized: "Добавлено"), DayFormat.full(t.createdAt), last: true)
+                }
+                .padding(.horizontal, DS.s16)
+                .background(RoundedRectangle(cornerRadius: DS.r2XL, style: .continuous).fill(Palette.card))
+
+                HStack(spacing: DS.s8) {
+                    Image(systemName: t.source.symbol).foregroundStyle(Palette.amber)
+                    Text(t.source.title).foregroundStyle(Palette.amber)
+                    if t.source.isAutomatic {
+                        Text("|").foregroundStyle(Palette.faint)
+                        Text(String(localized: "Записано автоматически")).foregroundStyle(Palette.blue)
+                    }
+                }
+                .font(.subheadline.weight(.semibold))
+
+                if !t.merchant.isEmpty, let r = d.rule(for: t.merchant) {
+                    Button { showRules = true } label: {
+                        HStack(spacing: DS.s6) {
+                            Image(systemName: "wand.and.stars")
+                            Text(r.ignore ? String(localized: "Правило «\(r.contains)»: не записывать")
+                                 : String(localized: "Правило «\(r.contains)» → \(d.category(r.categoryID)?.name ?? String(localized: "Без категории"))"))
+                                .lineLimit(1)
+                            Image(systemName: "chevron.right").font(.caption2.weight(.bold))
+                        }
+                        .font(.caption.weight(.semibold)).foregroundStyle(Palette.control)
+                    }
+                    .buttonStyle(.plain)
+                } else if !t.merchant.isEmpty, t.categoryID != nil {
+                    Text(String(localized: "Следующие покупки в «\(t.merchant)» получат ту же категорию."))
+                        .font(.caption).foregroundStyle(Palette.muted).multilineTextAlignment(.center)
+                }
+            }
+            .padding(.horizontal, DS.s16)
+            .padding(.bottom, DS.s32)
+        }
+        .toolbar {
+            ToolbarItemGroup(placement: .topBarTrailing) {
+                Menu {
+                    Button { store.duplicate(t) } label: { Label(String(localized: "Повторить сегодня"), systemImage: "plus.square.on.square") }
+                    Button { saveTemplate(t, d) } label: { Label(String(localized: "Сохранить как шаблон"), systemImage: "bookmark") }
+                    if t.kind == .expense {
+                        Button { store.addWarranty(for: t) } label: { Label(String(localized: "Добавить гарантию"), systemImage: "checkmark.seal") }
+                    }
+                    Button {
+                        var x = t; x.excluded = t.excluded == true ? nil : true
+                        store.save(x, isNew: false)
+                    } label: {
+                        Label(t.excluded == true ? String(localized: "Учитывать в статистике") : String(localized: "Исключить из статистики"),
+                              systemImage: t.excluded == true ? "plus.circle" : "minus.circle")
+                    }
+                    Button { UIPasteboard.general.string = shareText(t, d); store.show(String(localized: "Скопировано"), symbol: "doc.on.doc.fill") } label: {
+                        Label(String(localized: "Копировать"), systemImage: "doc.on.doc")
+                    }
+                    Button { if let u = TxnReceipt.make(t, d) { receipt = ShareURL(url: u) } } label: {
+                        Label(String(localized: "Скачать чек (PDF)"), systemImage: "doc.richtext")
+                    }
+                    Button { pinning = true } label: {
+                        Label(t.latitude == nil ? String(localized: "Отметить на карте") : String(localized: "Изменить место"), systemImage: "mappin.and.ellipse")
+                    }
+                    Button { commentText = t.comment ?? ""; commenting = true } label: {
+                        Label(String(localized: "Комментарий"), systemImage: "text.bubble")
+                    }
+                    ShareLink(item: shareText(t, d)) { Label(String(localized: "Поделиться"), systemImage: "square.and.arrow.up") }
+                } label: { Image(systemName: "ellipsis.circle").accessibilityLabel(Text("Ещё")) }
+                Button { editing = true } label: { Image(systemName: "pencil").accessibilityLabel(Text("Изменить")) }
+                Button(role: .destructive) { confirmDelete = true } label: { Image(systemName: "trash").accessibilityLabel(Text("Удалить")).foregroundStyle(Palette.coral) }
+            }
+        }
+        .confirmationDialog(String(localized: "Удалить операцию?"), isPresented: $confirmDelete, titleVisibility: .visible) {
+            Button(String(localized: "Удалить"), role: .destructive) {
+                store.delete(t)
+                dismiss()
+            }
+        }
+        .sheet(item: $receipt) { r in ShareSheet(items: [r.url]).presentationDetents([.medium, .large]) }
+        .alert(String(localized: "Комментарий"), isPresented: $commenting) {
+            TextField(String(localized: "Например, «вернуть Мише половину»"), text: $commentText)
+            Button(String(localized: "Сохранить")) {
+                var x = t; x.comment = commentText.trimmingCharacters(in: .whitespaces).isEmpty ? nil : commentText
+                store.save(x, isNew: false)
+            }
+            Button(String(localized: "Отмена"), role: .cancel) {}
+        }
+        .sheet(item: $loyaltyOpen) { c in LoyaltyDetailSheet(id: c.id) { _ in loyaltyOpen = nil }.environment(store) }
+        .alert(String(localized: "Скидка по карте"), isPresented: $askSaved) {
+            TextField("0", text: $savedDraft).keyboardType(.decimalPad)
+            Button(String(localized: "Готово")) {
+                let v = Double(savedDraft.replacingOccurrences(of: ",", with: ".")) ?? 0
+                store.change { d in if let i = d.txns.firstIndex(where: { $0.id == id }) { d.txns[i].loyaltySaved = v > 0 ? v : nil } }
+                Haptic.success()
+            }
+            Button(String(localized: "Отмена"), role: .cancel) {}
+        } message: { Text(String(localized: "Сколько сэкономили в этой покупке")) }
+        .sheet(isPresented: $showRules) { NavigationStack { RulesView() }.environment(store).presentationBackground(Palette.bg) }
+        .sheet(isPresented: $pinning) {
+            MapPinSheet(title: d.title(of: t), initial: t.latitude.flatMap { la in t.longitude.map { CLLocationCoordinate2D(latitude: la, longitude: $0) } }) { c in
+                var x = t; x.latitude = c.latitude; x.longitude = c.longitude
+                store.save(x, isNew: false)
+            }
+        }
+        .sheet(isPresented: $editing) {
+            EntrySheet(config: EntryConfig(existing: t)).environment(store)
+        }
+    }
+
+    private func row(_ symbol: String, _ title: String, _ value: String, last: Bool = false) -> some View {
+        VStack(spacing: 0) {
+            HStack(spacing: DS.s14) {
+                Image(systemName: symbol).foregroundStyle(Palette.muted).frame(width: 24)
+                Text(title).foregroundStyle(Palette.muted)
+                Spacer()
+                Text(value).multilineTextAlignment(.trailing).lineLimit(3)
+            }
+            .padding(.vertical, DS.s14)
+            if !last { Divider().opacity(0.3) }
+        }
+    }
+
+    private func saveTemplate(_ t: Txn, _ d: AppData) {
+        if FreeLimits.blocks(.templates, count: store.data.templates.count) {
+            store.show(FreeLimits.reason(.templates), symbol: "lock.fill", tint: 0xFBBF24)
+            return
+        }
+        store.change { data in
+            data.templates.append(TxnTemplate(name: d.title(of: t), kind: t.kind, amount: t.amount, currency: t.currency,
+                                              categoryID: t.categoryID, accountID: t.accountID, note: t.note))
+        }
+        store.show(String(localized: "Шаблон сохранён"), symbol: "bookmark.fill")
+    }
+
+    private func shareText(_ t: Txn, _ d: AppData) -> String {
+        "\(d.title(of: t)) — \(Money.signed(t.amount, t.currency, kind: t.kind)), \(DayFormat.full(t.date))"
+    }
+}
