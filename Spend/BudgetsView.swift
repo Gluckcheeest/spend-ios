@@ -10,6 +10,7 @@ struct BudgetsView: View {
     @State private var editingWeekend = false
     @State private var offset = 0
     @State private var confirmPlan = false
+    @State private var showSettings = DebugFlags.args.contains("-budget-settings")
 
     struct LimitEdit: Identifiable {
         var categoryID: String?
@@ -23,8 +24,9 @@ struct BudgetsView: View {
             VStack(alignment: .leading, spacing: DS.s16) {
                 periodNav(d)
                 if offset == 0 { monthly(d) } else { pastPeriod(d) }
-                CustomBudgetsSection()
+                // Лимиты — сразу под кольцом: это то, за чем сюда приходят.
                 limits(d)
+                CustomBudgetsSection()
                 weekend(d)
                 Text(String(localized: "Бюджеты считаются в \(d.base). Траты в других валютах пересчитываются по текущему курсу."))
                     .font(.caption).foregroundStyle(Palette.faint).padding(.horizontal, DS.s4)
@@ -94,9 +96,25 @@ struct BudgetsView: View {
                 Text(progress > expected + 0.05 ? String(localized: "Вы идёте быстрее плана — белая метка показывает, где стоило бы быть сегодня.")
                      : String(localized: "Вы в графике — белая метка показывает, где стоило бы быть сегодня."))
                     .font(.caption).foregroundStyle(Palette.muted).multilineTextAlignment(.center)
-                Button(String(localized: "Изменить бюджет")) { editingMonthly = true }
-                    .font(.subheadline.weight(.semibold)).foregroundStyle(Palette.control)
-                periodSettings(d)
+                HStack(spacing: DS.s8) {
+                    Button { editingMonthly = true } label: {
+                        Label(String(localized: "Изменить бюджет"), systemImage: "pencil")
+                            .font(.subheadline.weight(.semibold)).foregroundStyle(Palette.ink)
+                            .frame(maxWidth: .infinity).frame(minHeight: 44)
+                            .background(Capsule().fill(Palette.ink.opacity(0.08)))
+                    }
+                    // Правила периода спрятаны: они меняются редко и не должны отодвигать лимиты вниз.
+                    Button { withAnimation(.spring(duration: 0.35, bounce: 0.12)) { showSettings.toggle() } } label: {
+                        Label(String(localized: "Период и правила"), systemImage: "slider.horizontal.3")
+                            .font(.subheadline.weight(.semibold)).foregroundStyle(showSettings ? Palette.onInk : Palette.ink)
+                            .frame(maxWidth: .infinity).frame(minHeight: 44)
+                            .background(Capsule().fill(showSettings ? Palette.ink : Palette.ink.opacity(0.08)))
+                    }
+                    .accessibilityAddTraits(showSettings ? .isSelected : [])
+                }
+                .buttonStyle(PressStyle())
+                .lineLimit(1).minimumScaleFactor(0.8)
+                if showSettings { periodSettings(d).transition(.opacity.combined(with: .move(edge: .top))) }
             } else {
                 EmptyState(symbol: "chart.pie.fill", title: String(localized: "Бюджет на месяц"),
                            subtitle: String(localized: "Задайте сумму — и главная покажет, сколько можно тратить в день, а виджет подскажет остаток."),
@@ -214,7 +232,7 @@ struct BudgetsView: View {
             return LimitRow(category: c, limit: limit, spent: d.limitSpent(id, in: month))
         }
         .sorted { $0.spent / $0.limit > $1.spent / $1.limit }
-        return VStack(alignment: .leading, spacing: DS.s14) {
+        return VStack(alignment: .leading, spacing: DS.s12) {
             HStack {
                 Text(String(localized: "Лимиты по категориям")).font(.headline)
                 Spacer()
@@ -223,6 +241,7 @@ struct BudgetsView: View {
                         .frame(width: DS.iconM, height: DS.iconM).background(IconPlate(tint: Palette.muted))
                 }
             }
+            .padding(.horizontal, DS.s4).padding(.top, DS.s4)
             if let b = d.settings.monthlyBudget, b > 0 {
                 HStack {
                     Button { confirmPlan = true } label: {
@@ -239,6 +258,7 @@ struct BudgetsView: View {
                         }
                     }
                 }
+                .padding(.horizontal, DS.s4)
                 .confirmationDialog(String(localized: "Разложить бюджет по категориям?"), isPresented: $confirmPlan, titleVisibility: .visible) {
                     Button(String(localized: "Разложить")) {
                         let plan = d.autoPlan()
@@ -256,44 +276,61 @@ struct BudgetsView: View {
             if items.isEmpty {
                 Text(String(localized: "Например, «Кафе — не больше 200 в месяц». Мы предупредим, когда останется 15%."))
                     .font(.subheadline).foregroundStyle(Palette.muted)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .card()
             }
             ForEach(items) { r in
+                let fraction = r.spent / max(r.limit, 0.01)
+                let perDay = offset == 0 && r.left > 0 && d.daysLeftInMonth > 0 ? r.left / Double(d.daysLeftInMonth) : nil
                 Button { editing = LimitEdit(categoryID: r.category.id, amount: r.limit) } label: {
-                    VStack(spacing: DS.s8) {
+                    VStack(alignment: .leading, spacing: DS.s12) {
                         HStack(spacing: DS.s12) {
                             CategoryIcon(symbol: r.category.symbol, color: Color(hex: r.category.colorHex), size: DS.iconML)
                             VStack(alignment: .leading, spacing: DS.s2) {
-                                Text(r.category.name).foregroundStyle(Palette.ink)
-                                Text(r.left >= 0 ? String(localized: "осталось \(Money.format(r.left, d.base))") : String(localized: "превышен на \(Money.format(-r.left, d.base))"))
-                                    .font(.caption).foregroundStyle(r.left >= 0 ? Palette.muted : Palette.coral)
+                                Text(r.category.name).font(.headline).foregroundStyle(Palette.ink).lineLimit(1)
+                                (Text(Money.short(r.spent, d.base)).fontWeight(.semibold).foregroundStyle(Palette.ink)
+                                 + Text(" " + String(localized: "из \(Money.short(r.limit, d.base))")).foregroundStyle(Palette.muted))
+                                    .font(.caption).monospacedDigit().moneyPrivacy(store.hide)
+                            }
+                            Spacer(minLength: DS.s8)
+                            StatusPill(text: "\(Int((fraction * 100).rounded())) %", tint: r.tint)
+                        }
+                        HStack(alignment: .lastTextBaseline) {
+                            VStack(alignment: .leading, spacing: 0) {
+                                Eyebrow(r.left >= 0 ? String(localized: "Осталось") : String(localized: "Перерасход"), tint: r.left >= 0 ? Palette.muted : Palette.coral)
+                                BigAmount(value: abs(r.left), currency: d.base, size: 30, color: r.left >= 0 ? Palette.ink : Palette.coral)
                                     .moneyPrivacy(store.hide)
                             }
-                            Spacer()
-                            (Text(Money.short(r.spent, d.base)).fontWeight(.semibold).foregroundStyle(Palette.ink)
-                             + Text(" / \(Money.short(r.limit, d.base))").foregroundStyle(Palette.muted))
-                                .font(.subheadline).monospacedDigit()
-                                .moneyPrivacy(store.hide)
+                            Spacer(minLength: DS.s8)
+                            if let perDay {
+                                VStack(alignment: .trailing, spacing: 1) {
+                                    Text(Money.format(perDay, d.base)).font(.system(.subheadline, design: .rounded).weight(.semibold)).monospacedDigit()
+                                        .foregroundStyle(Palette.ink).moneyPrivacy(store.hide)
+                                    Text(String(localized: "В день можно")).font(.caption2).foregroundStyle(Palette.muted)
+                                }
+                            }
                         }
-                        KnobLine(fraction: r.spent / max(r.limit, 0.01), tint: r.tint)
+                        KnobLine(fraction: fraction, tint: r.tint)
                         ForEach(d.children(of: r.category.id).filter { (d.settings.subLimits[$0.id] ?? 0) > 0 }) { c in
                             let lim = d.settings.subLimits[c.id] ?? 1
                             let sp = d.items(in: month, kind: .expense).filter { $0.categoryID == c.id }.reduce(0) { $0 + d.baseAmount($1) }
                             HStack {
-                                Text(c.name).font(.caption)
+                                Text(c.name).font(.caption).foregroundStyle(Palette.ink)
                                 Spacer()
                                 Text("\(Money.short(sp, d.base)) / \(Money.short(lim, d.base))").font(.caption.weight(.semibold))
                                     .foregroundStyle(sp > lim ? Palette.coral : Palette.muted).moneyPrivacy(store.hide)
                             }
-                            .padding(.leading, DS.s48)
                         }
                     }
-                    .padding(.vertical, DS.s4)
-                    .background(RoundedRectangle(cornerRadius: DS.rL, style: .continuous)
-                        .fill(Color(hex: r.category.colorHex).opacity(dropTarget == r.id ? 0.16 : 0)).padding(.horizontal, -DS.s8))
-                    .contentShape(Rectangle())
+                    .card(padding: DS.s16, radius: DS.rCard, tint: r.tint)
+                    // Над этой карточкой держат другую — она подсвечивается целиком.
+                    .overlay(RoundedRectangle(cornerRadius: DS.rCard, style: .continuous)
+                        .strokeBorder(Color(hex: r.category.colorHex).opacity(dropTarget == r.id ? 0.9 : 0), lineWidth: 2))
+                    .scaleEffect(dropTarget == r.id ? 1.02 : 1)
+                    .contentShape(RoundedRectangle(cornerRadius: DS.rCard, style: .continuous))
                 }
                 .buttonStyle(.plain)
-                // Остаток переносится перетаскиванием строки на строку; то же — через долгое нажатие.
+                // Остаток переносится перетаскиванием карточки на карточку; то же — через долгое нажатие.
                 .draggable(r.id) {
                     Label(r.category.name, systemImage: r.category.symbol).font(.subheadline.weight(.semibold))
                         .padding(.horizontal, DS.s14).padding(.vertical, DS.s10)
@@ -319,10 +356,9 @@ struct BudgetsView: View {
             }
             if items.count > 1 {
                 Label(String(localized: "Перетащите категорию на другую, чтобы перенести остаток."), systemImage: "hand.draw")
-                    .font(.caption).foregroundStyle(Palette.faint)
+                    .font(.caption).foregroundStyle(Palette.faint).padding(.horizontal, DS.s4)
             }
         }
-        .card()
         .sheet(item: $moving) { m in
             BudgetMoveSheet(move: m).environment(store)
                 .presentationDetents([.height(430)])

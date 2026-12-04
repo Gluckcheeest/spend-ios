@@ -52841,6 +52841,46 @@
         }
       }
     },
+    "Период и правила": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Period & rules"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Periodo y reglas"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Période et règles"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Кезең мен ережелер"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Perioadă și reguli"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Період і правила"
+          }
+        }
+      }
+    },
     "Период начинается в день зарплаты и длится до следующей. Зарплатой считаются доходы в категории «Зарплата»; пока их нет — считаем по месяцу.": {
       "localizations": {
         "en": {

@@ -123,6 +123,7 @@ full() {
   WAIT=9 shot 08-analytics -demo -route hub:analytics
   WAIT=9 shot 09-analytics-bottom -demo -route hub:analytics -anchor bottom
   shot 10-budgets -demo -route hub:budgets
+  shot 10c-budget-settings -demo -route hub:budgets -budget-settings
   WAIT=9 shot 10b-budget-move -demo -route hub:budgets -budget-move
   shot 11-recurring -demo -route hub:recurring
   shot loyalty -demo -route hub:loyalty
