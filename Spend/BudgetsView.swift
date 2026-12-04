@@ -113,6 +113,7 @@ struct BudgetsView: View {
                     .accessibilityAddTraits(showSettings ? .isSelected : [])
                 }
                 .buttonStyle(PressStyle())
+                .labelStyle(.titleOnly)
                 .lineLimit(1).minimumScaleFactor(0.8)
                 if showSettings { periodSettings(d).transition(.opacity.combined(with: .move(edge: .top))) }
             } else {
