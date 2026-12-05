@@ -24081,6 +24081,46 @@
         }
       }
     },
+    "За 14 дней спишется": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Due in the next 14 days"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En 14 días se cobrará"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prélevé sur 14 jours"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "14 күнде есептен шығады"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "În 14 zile se vor retrage"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "За 14 днів спишеться"
+          }
+        }
+      }
+    },
     "За 30 дней": {
       "localizations": {
         "en": {

@@ -311,7 +311,7 @@ struct BudgetsView: View {
                                 }
                             }
                         }
-                        KnobLine(fraction: fraction, tint: r.tint)
+                        PaceLine(fraction: fraction, expected: offset == 0 ? min(1, max(0, Date().timeIntervalSince(month.start) / month.duration)) : nil, tint: r.tint)
                         ForEach(d.children(of: r.category.id).filter { (d.settings.subLimits[$0.id] ?? 0) > 0 }) { c in
                             let lim = d.settings.subLimits[c.id] ?? 1
                             let sp = d.items(in: month, kind: .expense).filter { $0.categoryID == c.id }.reduce(0) { $0 + d.baseAmount($1) }

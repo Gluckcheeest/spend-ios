@@ -178,6 +178,7 @@ private struct TravelPanel: View {
                 .onTapGesture { detent = .large }
             if !search.query.isEmpty {
                 Button { search.query = "" } label: { Image(systemName: "xmark.circle.fill").foregroundStyle(Palette.faint) }
+                    .accessibilityLabel(Text(String(localized: "Очистить")))
             }
         }
         .padding(DS.s14)
@@ -189,7 +190,7 @@ private struct TravelPanel: View {
                     Task { if let p = await TravelSearch.resolve(r) { withAnimation(.snappy) { picked = p; search.query = "" } } }
                 } label: {
                     HStack(spacing: DS.s12) {
-                        Image(systemName: "mappin.circle.fill").font(.title2).foregroundStyle(Palette.coral)
+                        Image(systemName: "mappin.circle.fill").font(.title2).foregroundStyle(Palette.sky)
                         VStack(alignment: .leading, spacing: 2) {
                             Text(r.title).foregroundStyle(Palette.ink).lineLimit(1)
                             if !r.subtitle.isEmpty { Text(r.subtitle).font(.caption).foregroundStyle(Palette.muted).lineLimit(1) }

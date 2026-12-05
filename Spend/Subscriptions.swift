@@ -705,7 +705,9 @@ struct SubsStatsSheet: View {
 
 // MARK: - Веер подписок
 
-/// Карточка для аналитики: подписки выглядывают снизу веером, сверху — сколько их и когда ближайшее списание.
+
+/// Подписки в аналитике: взлётная полоса на две недели — в какой день что спишется.
+/// Значки стоят на своих днях, сегодня выделено; снизу — сколько уйдёт за эти 14 дней.
 struct SubsFanCard: View {
     @Environment(SpendStore.self) private var store
     @State private var risen = false
@@ -713,56 +715,78 @@ struct SubsFanCard: View {
 
     var body: some View {
         let d = store.data
+        let cal = Cal.current
         let items = d.recurring.filter { $0.isActive && $0.kind == .expense }
-            .sorted { d.convert($0.amount, from: $0.currency, to: d.base) * $0.perMonthRate > d.convert($1.amount, from: $1.currency, to: d.base) * $1.perMonthRate }
-        let next = items.min { $0.nextDate < $1.nextDate }
+        let today = cal.startOfDay(for: Date())
+        let days: [Date] = (0..<14).compactMap { cal.date(byAdding: .day, value: $0, to: today) }
+        let span = DateInterval(start: today, end: cal.date(byAdding: .day, value: 14, to: today) ?? today)
+        // День → платежи этого дня.
+        let byDay: [Date: [RecurringPayment]] = items.reduce(into: [:]) { acc, r in
+            for date in d.occurrences(r, in: span) { acc[cal.startOfDay(for: date), default: []].append(r) }
+        }
+        let total = byDay.values.joined().reduce(0) { $0 + d.convert($1.amount, from: $1.currency, to: d.base) }
+        let next = byDay.keys.min()
         if !items.isEmpty {
             NavigationLink(value: HubPage.recurring) {
-                VStack(alignment: .leading, spacing: DS.s4) {
+                VStack(alignment: .leading, spacing: DS.s12) {
                     HStack(alignment: .firstTextBaseline) {
                         Text(String(localized: "Подписки")).font(.headline).foregroundStyle(Palette.ink)
                         Spacer()
                         if let next {
-                            let days = max(0, Cal.current.dateComponents([.day], from: Cal.current.startOfDay(for: Date()), to: Cal.current.startOfDay(for: next.nextDate)).day ?? 0)
-                            StatusPill(text: days == 0 ? String(localized: "Сегодня") : String(localized: "через \(days) дн."), tint: days <= 2 ? Palette.amber : Palette.violet)
+                            let n = max(0, cal.dateComponents([.day], from: today, to: next).day ?? 0)
+                            StatusPill(text: n == 0 ? String(localized: "Сегодня") : String(localized: "через \(n) дн."), tint: n <= 2 ? Palette.coral : Palette.amber, live: n == 0)
                         }
                     }
                     Text(String(localized: "Активных: \(items.count)") + " · " + Money.short(d.subscriptionsMonthly, d.base) + String(localized: "/мес"))
                         .font(.subheadline).foregroundStyle(Palette.muted).monospacedDigit().moneyPrivacy(store.hide)
-                    fan(Array(items.prefix(5)))
+                    HStack(alignment: .bottom, spacing: 3) {
+                        ForEach(Array(days.enumerated()), id: \.offset) { i, day in
+                            cell(day, byDay[day] ?? [], isToday: i == 0, index: i)
+                        }
+                    }
+                    .accessibilityHidden(true)
+                    HStack {
+                        Text(String(localized: "За 14 дней спишется")).font(.footnote).foregroundStyle(Palette.muted)
+                        Spacer()
+                        Text(Money.format(total, d.base)).font(.system(.subheadline, design: .rounded).weight(.bold)).monospacedDigit()
+                            .foregroundStyle(Palette.ink).moneyPrivacy(store.hide)
+                    }
                 }
-                .padding([.top, .horizontal], 18)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .background(Palette.card)
-                .clipShape(RoundedRectangle(cornerRadius: 28, style: .continuous))
-                .overlay(RoundedRectangle(cornerRadius: 28, style: .continuous).strokeBorder(Palette.ink.opacity(0.08), lineWidth: 1))
-                .shadow(color: .black.opacity(0.05), radius: 14, y: 6)
-                .contentShape(RoundedRectangle(cornerRadius: 28, style: .continuous))
+                .card(padding: DS.s16, radius: DS.rCard, tint: Palette.violet)
+                .contentShape(RoundedRectangle(cornerRadius: DS.rCard, style: .continuous))
             }
             .buttonStyle(PressStyle())
             .onAppear {
                 guard !risen else { return }
-                if reduceMotion { risen = true } else { withAnimation(.spring(duration: 0.7, bounce: 0.3).delay(0.15)) { risen = true } }
+                if reduceMotion { risen = true } else { withAnimation(.spring(duration: 0.6, bounce: 0.3).delay(0.15)) { risen = true } }
             }
         }
     }
 
-    private func fan(_ items: [RecurringPayment]) -> some View {
-        let size: CGFloat = 78
-        let n = items.count
-        return HStack(spacing: -size * 0.14) {
-            ForEach(Array(items.enumerated()), id: \.element.id) { i, r in
-                let t = n > 1 ? Double(i) / Double(n - 1) - 0.5 : 0
-                SubIcon(r, size: size)
-                    .shadow(color: .black.opacity(0.25), radius: 6, y: 2)
-                    .rotationEffect(.degrees(t * 22), anchor: .bottom)
-                    .offset(y: risen ? CGFloat(abs(t)) * 14 : size)
-                    .zIndex(Double(n) - abs(t) * 2)
+    private func cell(_ day: Date, _ items: [RecurringPayment], isToday: Bool, index: Int) -> some View {
+        let cal = Cal.current
+        return VStack(spacing: DS.s4) {
+            // Значок платежа «садится» на свой день; если их несколько — счётчик.
+            ZStack(alignment: .topTrailing) {
+                if let first = items.first {
+                    SubIcon(first, size: 22)
+                        .scaleEffect(risen ? 1 : 0.3).opacity(risen ? 1 : 0)
+                        .animation(reduceMotion ? nil : .spring(duration: 0.45, bounce: 0.4).delay(0.15 + Double(index) * 0.03), value: risen)
+                    if items.count > 1 {
+                        Text("+\(items.count - 1)").font(.system(size: DS.fixed(8), weight: .bold, design: .rounded)).foregroundStyle(Palette.onInk)
+                            .padding(.horizontal, 3).background(Capsule().fill(Palette.ink)).offset(x: 6, y: -5)
+                    }
+                }
             }
+            .frame(height: 24)
+            Capsule().fill(items.isEmpty ? Palette.ink.opacity(0.1) : Palette.violet)
+                .frame(width: 3, height: items.isEmpty ? 8 : 16)
+            Text("\(cal.component(.day, from: day))")
+                .font(.system(.caption2, design: .rounded).weight(isToday ? .bold : .medium)).monospacedDigit()
+                .foregroundStyle(isToday ? Palette.onInk : (items.isEmpty ? Palette.faint : Palette.ink))
+                .frame(width: 20, height: 20)
+                .background(Circle().fill(isToday ? Palette.ink : .clear))
         }
         .frame(maxWidth: .infinity)
-        .frame(height: size * 0.72, alignment: .top)
-        .padding(.top, DS.s14)
-        .accessibilityHidden(true)
     }
 }

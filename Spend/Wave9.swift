@@ -450,51 +450,6 @@ enum TxnReceipt {
 
 // MARK: - Список «что купить»
 
-struct ShoppingListCard: View {
-    @Environment(SpendStore.self) private var store
-    @State private var text = ""
-    @State private var done: Set<String> = []
-
-    var body: some View {
-        let list = store.settings.shoppingList
-        VStack(alignment: .leading, spacing: DS.s10) {
-            Label(String(localized: "Что купить"), systemImage: "checklist").font(.headline)
-            ForEach(list, id: \.self) { item in
-                HStack {
-                    Button { if done.contains(item) { done.remove(item) } else { done.insert(item) } } label: {
-                        Image(systemName: done.contains(item) ? "checkmark.circle.fill" : "circle").foregroundStyle(done.contains(item) ? Palette.control : Palette.muted)
-                    }
-                    .buttonStyle(.plain)
-                    Text(item).strikethrough(done.contains(item)).foregroundStyle(done.contains(item) ? Palette.muted : Palette.ink)
-                    Spacer()
-                    Button { store.updateSettings { $0.shoppingList.removeAll { $0 == item } } } label: { Image(systemName: "xmark").accessibilityLabel(Text("Удалить")).font(.caption).foregroundStyle(Palette.faint) }
-                        .buttonStyle(.plain)
-                }
-            }
-            HStack {
-                TextField(String(localized: "Молоко, хлеб…"), text: $text).onSubmit(add)
-                Button(action: add) { Image(systemName: "plus.circle.fill").font(.title3) }.disabled(text.trimmingCharacters(in: .whitespaces).isEmpty)
-            }
-            if !done.isEmpty {
-                Button(String(localized: "Убрать купленное")) {
-                    let d = done
-                    store.updateSettings { $0.shoppingList.removeAll { d.contains($0) } }
-                    done = []
-                }
-                .font(.caption.weight(.semibold)).foregroundStyle(Palette.control)
-            }
-        }
-        .card()
-    }
-
-    private func add() {
-        let parts = text.split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
-        guard !parts.isEmpty else { return }
-        store.updateSettings { s in for p in parts where !s.shoppingList.contains(p) { s.shoppingList.append(p) } }
-        text = ""
-    }
-}
-
 // MARK: - Семья на главной
 
 struct FamilyHomeCard: View {

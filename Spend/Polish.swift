@@ -181,19 +181,6 @@ extension CardHeader where Trailing == EmptyView {
     init(symbol: String, title: String, tint: Color) { self.init(symbol: symbol, title: title, tint: tint) { EmptyView() } }
 }
 
-/// Крупное число с мелкой единицей рядом: «496 мс», «97 %», «День 3 из 5».
-struct BigFigure: View {
-    var value: String
-    var unit: String = ""
-    var size: CGFloat = 44
-    var body: some View {
-        HStack(alignment: .firstTextBaseline, spacing: 6) {
-            Text(value).font(.system(size: size, weight: .bold, design: .rounded)).monospacedDigit()
-                .contentTransition(.numericText()).lineLimit(1).minimumScaleFactor(0.5)
-            if !unit.isEmpty { Text(unit).font(.subheadline.weight(.medium)).foregroundStyle(Palette.muted).lineLimit(1) }
-        }
-    }
-}
 
 // MARK: - Сегменты
 
@@ -298,9 +285,12 @@ struct PeriodPill: View {
 
 // MARK: - Линия-бюджет
 
-/// Тонкая линия с бегунком: сколько из лимита уже ушло. Для строк, где шкала с делениями слишком шумная.
-struct KnobLine: View {
+/// Полоса лимита с меткой темпа: заливка — сколько потрачено, засечка — где стоило бы быть сегодня.
+/// Тот же язык, что у кольца бюджета: видно не только «сколько», но и «быстро или медленно».
+struct PaceLine: View {
     var fraction: Double
+    /// Доля периода, которая уже прошла; nil — метку не показываем (прошлые периоды).
+    var expected: Double? = nil
     var tint: Color = Palette.ink
     @State private var shown = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -308,15 +298,20 @@ struct KnobLine: View {
     var body: some View {
         let f = CGFloat(max(0, min(1, fraction)))
         GeometryReader { g in
-            let w: CGFloat = shown ? max(7, g.size.width * f) : 7
             ZStack(alignment: .leading) {
-                Capsule().fill(Palette.ink.opacity(0.12)).frame(height: 2)
-                Capsule().fill(tint).frame(width: w, height: 3)
-                Circle().fill(tint).frame(width: 9, height: 9).offset(x: w - 7)
+                Capsule().fill(Palette.ink.opacity(0.1)).frame(height: 6)
+                Capsule().fill(LinearGradient(colors: [tint.opacity(0.65), tint], startPoint: .leading, endPoint: .trailing))
+                    .frame(width: shown ? max(6, g.size.width * f) : 6, height: 6)
+                if let e = expected {
+                    RoundedRectangle(cornerRadius: 1).fill(Palette.ink)
+                        .frame(width: 2, height: 14)
+                        .offset(x: max(0, min(g.size.width - 2, g.size.width * CGFloat(max(0, min(1, e))) - 1)))
+                        .opacity(shown ? 0.85 : 0)
+                }
             }
             .frame(height: g.size.height)
         }
-        .frame(height: 10)
+        .frame(height: 14)
         .animation(reduceMotion ? nil : .spring(duration: 0.6, bounce: 0.15), value: shown)
         .animation(reduceMotion ? nil : .snappy, value: fraction)
         .onAppear { shown = true }
@@ -510,7 +505,8 @@ struct FloatBar<Content: View>: View {
             .padding(.top, DS.s24).padding(.bottom, DS.s8)
             .frame(maxWidth: .infinity)
             .background {
-                LinearGradient(stops: [.init(color: Palette.bg.opacity(0), location: 0), .init(color: Palette.bg.opacity(0.94), location: 0.38), .init(color: Palette.bg, location: 1)],
+                // Плотная панель: под кнопкой ничего не просвечивает, список растворяется только у самой кромки.
+                LinearGradient(stops: [.init(color: Palette.bg.opacity(0), location: 0), .init(color: Palette.bg, location: 0.24), .init(color: Palette.bg, location: 1)],
                                startPoint: .top, endPoint: .bottom)
                     .ignoresSafeArea(edges: .bottom)
                     .allowsHitTesting(false)
