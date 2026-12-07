@@ -16,8 +16,22 @@ enum DataTransfer {
     // MARK: CSV экспорт
 
     /// Пример файла для импорта: заголовок и несколько строк.
+    /// Собран из обычных строк, а не из демо-данных: демо есть только в тестовой сборке.
     static var sampleCSV: String {
-        csv(DemoData.make()).split(separator: "\n").prefix(7).joined(separator: "\n")
+        let cal = Cal.current, now = Date()
+        func day(_ n: Int, _ h: Int) -> String {
+            let d = cal.date(byAdding: .day, value: -n, to: now) ?? now
+            return isoF.string(from: cal.date(bySettingHour: h, minute: 15, second: 0, of: d) ?? d)
+        }
+        let rows: [[String]] = [
+            [day(0, 9), "expense", "4.50", "EUR", String(localized: "Кафе и рестораны"), String(localized: "Кофе"), String(localized: "Карта"), "", "Starbucks", ""],
+            [day(0, 19), "expense", "38.00", "EUR", String(localized: "Продукты"), String(localized: "Супермаркет"), String(localized: "Карта"), "", "Lidl", ""],
+            [day(1, 8), "expense", "2.07", "EUR", String(localized: "Транспорт"), String(localized: "Общественный"), String(localized: "Карта"), String(localized: "Метро"), "", ""],
+            [day(2, 21), "expense", "86.50", "RON", String(localized: "Кафе и рестораны"), String(localized: "Бары"), String(localized: "Наличные"), "", "Beer Point", String(localized: "друзья")],
+            [day(4, 10), "income", "2900.00", "EUR", String(localized: "Зарплата"), "", String(localized: "Карта"), String(localized: "Зарплата"), "", ""],
+            [day(6, 13), "expense", "15.99", "EUR", String(localized: "Подписки"), "", String(localized: "Карта"), "", "Netflix", ""],
+        ]
+        return ([header] + rows).map { $0.map(escape).joined(separator: ",") }.joined(separator: "\n")
     }
 
     static func csv(_ d: AppData) -> String {

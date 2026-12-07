@@ -254,6 +254,8 @@ enum DemoData {
         d.templates = [
             TxnTemplate(name: String(localized: "Кофе"), kind: .expense, amount: 4.2, currency: "EUR", categoryID: "cafe.coffee", accountID: card),
             TxnTemplate(name: String(localized: "Обед"), kind: .expense, amount: 12.5, currency: "EUR", categoryID: "cafe", accountID: card),
+            TxnTemplate(name: String(localized: "Метро"), kind: .expense, amount: 2.07, currency: "EUR", categoryID: "transport.public", accountID: card),
+            TxnTemplate(name: String(localized: "Такси"), kind: .expense, amount: 9, currency: "EUR", categoryID: "transport.taxi", accountID: card),
         ]
         d.rules = [MerchantRule(contains: "Lidl", categoryID: "food.super"), MerchantRule(contains: "Uber", categoryID: "transport.taxi")]
         d.pinnedAccountIDs = accounts.prefix(2).map(\.id)
@@ -271,12 +273,18 @@ enum DemoData {
             Asset(name: "ETF S&P 500", kind: .stocks, value: 3240, currency: "EUR", invested: 2800),
             Asset(name: "Bitcoin", kind: .crypto, value: 860, currency: "EUR", invested: 1000),
         ]
-        d.business = BusinessInfo(taxRate: 10, clients: ["Studio Nord", "Café Luna"], tag: String(localized: "бизнес"))
+        d.business = BusinessInfo(taxRate: 10, clients: ["Studio Nord", "Café Luna"], tag: String(localized: "бизнес"), name: String(localized: "Дизайн-студия"))
         d.txns.append(Txn(kind: .income, amount: 1200, currency: "EUR", accountID: card, categoryID: nil, note: String(localized: "Сайт"), merchant: "Studio Nord",
                           tags: [String(localized: "бизнес")], date: cal.date(byAdding: .day, value: -4, to: now) ?? now, source: .manual))
         d.txns.append(Txn(kind: .income, amount: 450, currency: "EUR", accountID: card, categoryID: nil, note: String(localized: "Меню"), merchant: "Café Luna",
                           tags: [String(localized: "бизнес")], date: cal.date(byAdding: .day, value: -2, to: now) ?? now, source: .manual))
-        d.log(.added, type: String(localized: "Демо"), title: String(localized: "Примерные данные"), symbol: "sparkles", color: 0xA78BFA)
+        // Бизнес за прошлые месяцы — чтобы график дохода по месяцам был живым.
+        for (m, amt, client, note) in [(1, 980.0, "Studio Nord", String(localized: "Сайт")), (1, 320.0, "Café Luna", String(localized: "Меню")),
+                                       (2, 1450.0, "Studio Nord", String(localized: "Сайт")), (3, 760.0, "Café Luna", String(localized: "Меню"))] {
+            guard let date = cal.date(byAdding: .month, value: -m, to: now) else { continue }
+            d.txns.append(Txn(kind: .income, amount: amt, currency: "EUR", accountID: card, categoryID: nil, note: note, merchant: client,
+                              tags: [String(localized: "бизнес")], date: date, source: .manual))
+        }
         // Карты лояльности: покупки по ним со скидкой и магазин без карты — для подсказки.
         d.loyaltyCards = [
             LoyaltyCard(name: "Lidl", code: "4056489123457", format: "ean13", colorHex: 0x2563EB, merchants: ["Lidl"], note: String(localized: "Купоны в приложении магазина — по четвергам")),
@@ -346,6 +354,29 @@ enum DemoData {
                 d.debts[j].repaid = d.debts[j].amount; d.debts[j].closed = true
             }
         }
+        // Журнал изменений: как будто записи вносились по ходу месяца.
+        var events: [HistoryEvent] = []
+        let recent = d.txns.filter { $0.date > cal.date(byAdding: .day, value: -30, to: now) ?? now && $0.date <= now }.sorted { $0.date > $1.date }
+        for (i, t) in recent.prefix(80).enumerated() {
+            var e = HistoryEvent(action: .added, objectType: String(localized: "Транзакция"), title: d.title(of: t), amount: t.amount, currency: t.currency,
+                                 symbol: d.symbol(of: t), colorHex: d.color(of: t))
+            e.date = t.date.addingTimeInterval(Double(60 * (3 + i % 40)))
+            events.append(e)
+            if i % 9 == 4 {
+                var ed = e; ed.id = UUID(); ed.action = .edited; ed.date = e.date.addingTimeInterval(3_600 * 5)
+                events.append(ed)
+            }
+        }
+        if let t = recent.first(where: { $0.kind == .expense && $0.merchant.isEmpty == false }) {
+            var gone = t; gone.id = UUID(); gone.amount = (t.amount * 0.6).rounded()
+            var e = HistoryEvent(action: .deleted, objectType: String(localized: "Транзакция"), title: d.title(of: gone), amount: gone.amount, currency: gone.currency,
+                                 symbol: d.symbol(of: gone), colorHex: d.color(of: gone))
+            e.date = t.date.addingTimeInterval(1_800); e.txn = gone
+            events.append(e)
+        }
+        var start = HistoryEvent(action: .added, objectType: String(localized: "Демо"), title: String(localized: "Примерные данные"), symbol: "sparkles", colorHex: 0xA78BFA)
+        start.date = cal.date(byAdding: .day, value: -31, to: now) ?? now
+        d.history = (events + [start]).filter { $0.date <= now }.sorted { $0.date > $1.date }
         return d
     }
 }

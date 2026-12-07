@@ -16,7 +16,14 @@ import ActivityKit
         completer.resultTypes = .address
     }
 
-    func completerDidUpdateResults(_ c: MKLocalSearchCompleter) { results = Array(c.results.prefix(8)) }
+    func completerDidUpdateResults(_ c: MKLocalSearchCompleter) {
+        // Сначала города целиком («Лиссабон — Португалия»), потом тёзки с уточнением штата или округа («Lisbon, ME»).
+        let ranked = c.results.enumerated().sorted { a, b in
+            let ka = a.element.title.contains(","), kb = b.element.title.contains(",")
+            return ka == kb ? a.offset < b.offset : !ka
+        }.map(\.element)
+        results = Array(ranked.prefix(8))
+    }
     func completer(_ c: MKLocalSearchCompleter, didFailWithError error: Error) { results = [] }
 
     /// Выбранная подсказка → город, страна, точка на карте.

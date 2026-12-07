@@ -101,6 +101,13 @@ extension SpendStore {
             for i in d.recurring.indices where ids.contains(d.recurring[i].categoryID ?? "") { d.recurring[i].categoryID = target.id }
             for i in d.rules.indices where ids.contains(d.rules[i].categoryID ?? "") { d.rules[i].categoryID = target.id }
             d.categories.removeAll { ids.contains($0.id) }
+            for i in d.templates.indices where ids.contains(d.templates[i].categoryID ?? "") { d.templates[i].categoryID = target.id }
+            for i in d.settings.customBudgets.indices where d.settings.customBudgets[i].categoryIDs.contains(where: ids.contains) {
+                d.settings.customBudgets[i].categoryIDs.removeAll { ids.contains($0) }
+                if !d.settings.customBudgets[i].categoryIDs.contains(target.id) { d.settings.customBudgets[i].categoryIDs.append(target.id) }
+            }
+            // Лимит переходит к новой категории, если у неё своего нет.
+            if d.settings.categoryLimits[target.id] == nil, let l = d.settings.categoryLimits[c.id] { d.settings.categoryLimits[target.id] = l }
             for id in ids { d.settings.categoryLimits[id] = nil }
             d.log(.deleted, type: String(localized: "Категория"), title: "\(c.name) → \(target.name)", symbol: c.symbol, color: c.colorHex)
         }

@@ -19601,6 +19601,46 @@
         }
       }
     },
+    "Дизайн-студия": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Design studio"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estudio de diseño"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Studio de design"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Дизайн-студия"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Studio de design"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Дизайн-студія"
+          }
+        }
+      }
+    },
     "Для автоматизации Apple Pay — см. «Автоимпорт».": {
       "localizations": {
         "en": {
@@ -38841,7 +38881,7 @@
         }
       }
     },
-    "На %@ больше, чем неделей раньше": {
+    "На %@ больше, чем на прошлой неделе": {
       "localizations": {
         "en": {
           "stringUnit": {
@@ -38876,7 +38916,7 @@
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "На %@ більше, ніж тижнем раніше"
+            "value": "На %@ більше, ніж минулого тижня"
           }
         }
       }
@@ -38921,7 +38961,7 @@
         }
       }
     },
-    "На %@ меньше, чем неделей раньше": {
+    "На %@ меньше, чем на прошлой неделе": {
       "localizations": {
         "en": {
           "stringUnit": {
@@ -38956,7 +38996,7 @@
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "На %@ менше, ніж тижнем раніше"
+            "value": "На %@ менше, ніж минулого тижня"
           }
         }
       }
@@ -75881,6 +75921,46 @@
         }
       }
     },
+    "Траты останутся в истории, но без поездки.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The expenses stay in your history, just without the trip."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Los gastos se quedan en el historial, pero sin el viaje."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les dépenses restent dans l’historique, mais sans le voyage."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Шығындар тарихта қалады, бірақ сапарсыз."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cheltuielile rămân în istoric, dar fără călătorie."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Витрати залишаться в історії, але без поїздки."
+          }
+        }
+      }
+    },
     "Траты по категории": {
       "localizations": {
         "en": {
@@ -77437,6 +77517,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "Видалити все назавжди"
+          }
+        }
+      }
+    },
+    "Удалить долг «%@»?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete the debt with “%@”?"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Eliminar la deuda con «%@»?"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Supprimer la dette avec « %@ » ?"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«%@» қарызын жою керек пе?"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ștergi datoria cu „%@”?"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Видалити борг «%@»?"
           }
         }
       }

@@ -189,6 +189,14 @@ final class SpendStore {
                 if d.txns[i].accountID == a.id { d.txns[i].accountID = nil }
                 if d.txns[i].toAccountID == a.id { d.txns[i].toAccountID = nil }
             }
+            // Платежи, шаблоны, правила, цели, долги и бюджеты тоже отпускают удалённый счёт —
+            // иначе они молча пишут операции в никуда.
+            for i in d.recurring.indices where d.recurring[i].accountID == a.id { d.recurring[i].accountID = nil }
+            for i in d.templates.indices where d.templates[i].accountID == a.id { d.templates[i].accountID = nil }
+            for i in d.rules.indices where d.rules[i].accountID == a.id { d.rules[i].accountID = nil }
+            for i in d.goals.indices where d.goals[i].accountID == a.id { d.goals[i].accountID = nil }
+            for i in d.debts.indices where d.debts[i].accountID == a.id { d.debts[i].accountID = nil }
+            for i in d.settings.customBudgets.indices where d.settings.customBudgets[i].accountID == a.id { d.settings.customBudgets[i].accountID = nil }
             if !d.accounts.contains(where: { $0.isDefault }), !d.accounts.isEmpty { d.accounts[0].isDefault = true }
             d.log(.deleted, type: String(localized: "Счёт"), title: a.name, symbol: a.kind.symbol, color: a.colorHex)
         }
@@ -213,7 +221,12 @@ final class SpendStore {
             for i in d.txns.indices where ids.contains(d.txns[i].categoryID ?? "") {
                 d.txns[i].categoryID = c.parentID
             }
-            d.settings.categoryLimits[c.id] = nil
+            // Платежи, шаблоны и правила переходят к родителю, как и операции.
+            for i in d.recurring.indices where ids.contains(d.recurring[i].categoryID ?? "") { d.recurring[i].categoryID = c.parentID }
+            for i in d.templates.indices where ids.contains(d.templates[i].categoryID ?? "") { d.templates[i].categoryID = c.parentID }
+            for i in d.rules.indices where ids.contains(d.rules[i].categoryID ?? "") { d.rules[i].categoryID = c.parentID }
+            for i in d.settings.customBudgets.indices { d.settings.customBudgets[i].categoryIDs.removeAll { ids.contains($0) } }
+            for id in ids { d.settings.categoryLimits[id] = nil }
             d.log(.deleted, type: String(localized: "Категория"), title: c.name, symbol: c.symbol, color: c.colorHex)
         }
     }

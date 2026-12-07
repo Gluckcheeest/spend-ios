@@ -196,8 +196,8 @@ struct WeekStoriesView: View {
             big(Money.format(r.spent, d.base))
             if let c = r.change {
                 let diff = abs(c).formatted(.percent.precision(.fractionLength(0...1)))
-                Text(c > 0 ? String(localized: "На \(diff) больше, чем неделей раньше")
-                           : String(localized: "На \(diff) меньше, чем неделей раньше"))
+                Text(c > 0 ? String(localized: "На \(diff) больше, чем на прошлой неделе")
+                           : String(localized: "На \(diff) меньше, чем на прошлой неделе"))
                     .font(.title3.weight(.semibold))
                     .padding(.horizontal, DS.s14).padding(.vertical, DS.s8)
                     .background(Capsule().fill(.white.opacity(0.16)))

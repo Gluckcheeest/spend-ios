@@ -428,6 +428,7 @@ struct TripEditor: View {
     @State private var country: String?
 
     @State private var pastSpent: Double?
+    @State private var askDelete = false
 
     private let emojis = ["✈️", "🏖️", "🏔️", "🚗", "🚆", "🏙️", "🎿", "⛺️", "🗺️", "🎡"]
 
@@ -488,13 +489,19 @@ struct TripEditor: View {
                 }
                 if let trip {
                     Section {
-                        Button(String(localized: "Удалить поездку"), role: .destructive) {
-                            store.change { dd in
-                                dd.trips.removeAll { $0.id == trip.id }
-                                for i in dd.txns.indices where dd.txns[i].tripID == trip.id { dd.txns[i].tripID = nil }
+                        Button(String(localized: "Удалить поездку"), role: .destructive) { askDelete = true }
+                            .confirmationDialog(String(localized: "Удалить «\(trip.name)»?"), isPresented: $askDelete, titleVisibility: .visible) {
+                                Button(String(localized: "Удалить"), role: .destructive) {
+                                    store.change { dd in
+                                        dd.trips.removeAll { $0.id == trip.id }
+                                        for i in dd.txns.indices where dd.txns[i].tripID == trip.id { dd.txns[i].tripID = nil }
+                                        dd.log(.deleted, type: String(localized: "Поездка"), title: trip.name, symbol: "airplane", color: 0x38BDF8)
+                                    }
+                                    dismiss()
+                                }
+                            } message: {
+                                Text(String(localized: "Траты останутся в истории, но без поездки."))
                             }
-                            dismiss()
-                        }
                     }
                 }
             }
@@ -645,6 +652,7 @@ struct DebtEditor: View {
     @State private var adjust: Double?
     @State private var viaAccount: UUID?
     @State private var padOpen = false
+    @State private var askDelete = false
 
     /// Движение денег по счёту из-за долга: вне статистики, но баланс меняется.
     static func moveMoney(_ d: inout AppData, debt: Debt, amount: Double, giving: Bool) {
@@ -740,10 +748,17 @@ struct DebtEditor: View {
                 }
                 if let debt {
                     Section {
-                        Button(String(localized: "Удалить"), role: .destructive) {
-                            store.change { $0.debts.removeAll { $0.id == debt.id } }
-                            dismiss()
-                        }
+                        Button(String(localized: "Удалить"), role: .destructive) { askDelete = true }
+                            .confirmationDialog(String(localized: "Удалить долг «\(debt.person)»?"), isPresented: $askDelete, titleVisibility: .visible) {
+                                Button(String(localized: "Удалить"), role: .destructive) {
+                                    store.change { d in
+                                        d.debts.removeAll { $0.id == debt.id }
+                                        d.log(.deleted, type: String(localized: "Долг"), title: debt.person, amount: debt.amount, currency: debt.currency,
+                                              symbol: "person.2.fill", color: 0xFB7185)
+                                    }
+                                    dismiss()
+                                }
+                            }
                     }
                 }
             }

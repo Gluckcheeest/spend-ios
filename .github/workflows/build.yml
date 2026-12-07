@@ -61,6 +61,17 @@ jobs:
           cd "$(dirname "$APP")" && zip -qry "$GITHUB_WORKSPACE/Spend-simulator.zip" Spend.app
           ls -la "$GITHUB_WORKSPACE/Spend-simulator.zip"
 
+      - name: Release compile check
+        # Сборка для App Store: без отладочного кода и демо-данных. Дорогая, поэтому
+        # только по кнопке или когда в сообщении коммита есть [release].
+        if: success() && (github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[release]'))
+        run: |
+          set -o pipefail
+          xcodebuild -project Spend.xcodeproj -scheme Spend -configuration Release \
+            -destination 'generic/platform=iOS Simulator' -derivedDataPath dd-release \
+            CODE_SIGNING_ALLOWED=NO build 2>&1 | tee release.log | grep -E "error:|BUILD (SUCCEEDED|FAILED)" || true
+          grep -q "BUILD SUCCEEDED" release.log
+
       - name: Upload simulator app
         if: success()
         uses: actions/upload-artifact@v4
