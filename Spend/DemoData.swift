@@ -374,9 +374,9 @@ enum DemoData {
             e.date = t.date.addingTimeInterval(1_800); e.txn = gone
             events.append(e)
         }
-        var start = HistoryEvent(action: .added, objectType: String(localized: "Демо"), title: String(localized: "Примерные данные"), symbol: "sparkles", colorHex: 0xA78BFA)
-        start.date = cal.date(byAdding: .day, value: -31, to: now) ?? now
-        d.history = (events + [start]).filter { $0.date <= now }.sorted { $0.date > $1.date }
+        var demoStart = HistoryEvent(action: .added, objectType: String(localized: "Демо"), title: String(localized: "Примерные данные"), symbol: "sparkles", colorHex: 0xA78BFA)
+        demoStart.date = cal.date(byAdding: .day, value: -31, to: now) ?? now
+        d.history = (events + [demoStart]).filter { $0.date <= now }.sorted { $0.date > $1.date }
         return d
     }
 }
