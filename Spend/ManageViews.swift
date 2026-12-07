@@ -336,16 +336,19 @@ struct HistoryView: View {
                                     Text(e.title).lineLimit(1)
                                     Text("\(e.action.title) · \(e.objectType) · \(DayFormat.time(e.date))").font(.caption).foregroundStyle(Palette.muted)
                                 }
-                                Spacer()
-                                if e.action == .deleted, let t = e.txn, !d.txns.contains(where: { $0.id == t.id }) {
-                                    Button(String(localized: "Вернуть")) { store.restore(t) }
-                                        .font(.caption.weight(.bold)).buttonStyle(.bordered).tint(Palette.control)
-                                }
-                                if let a = e.amount, let c = e.currency {
-                                    Text(Money.format(a, c)).font(.subheadline.weight(.semibold))
-                                        .strikethrough(e.action == .deleted)
-                                        .foregroundStyle(e.action == .deleted ? Palette.muted : Palette.ink)
-                                        .moneyPrivacy(store.hide)
+                                Spacer(minLength: DS.s8)
+                                // Сумма и «Вернуть» друг под другом — подпись слева не сжимается в две строки.
+                                VStack(alignment: .trailing, spacing: DS.s4) {
+                                    if let a = e.amount, let c = e.currency {
+                                        Text(Money.format(a, c)).font(.subheadline.weight(.semibold))
+                                            .strikethrough(e.action == .deleted)
+                                            .foregroundStyle(e.action == .deleted ? Palette.muted : Palette.ink)
+                                            .moneyPrivacy(store.hide)
+                                    }
+                                    if e.action == .deleted, let t = e.txn, !d.txns.contains(where: { $0.id == t.id }) {
+                                        Button(String(localized: "Вернуть")) { store.restore(t) }
+                                            .font(.caption.weight(.bold)).buttonStyle(.bordered).controlSize(.mini).tint(Palette.control)
+                                    }
                                 }
                             }
                         }
