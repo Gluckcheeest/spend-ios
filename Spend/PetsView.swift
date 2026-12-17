@@ -55,6 +55,29 @@ enum PetStyle {
     static let emojis = ["🐶", "🐕", "🦮", "🐩", "🐱", "🐈", "🐈‍⬛", "🦜", "🐦", "🐹", "🐰", "🐭", "🐠", "🐢", "🦎", "🐍", "🐴", "🐷", "🦔", "🐾"]
 }
 
+// MARK: - Ссылка из другого приложения
+
+enum PetLink {
+    /// `spend://category/pets` → `.some(nil)` (все питомцы); `?pet=Имя` → `.some(id)`, если питомец с таким именем есть,
+    /// иначе тоже без фильтра. Другие категории → nil.
+    static func resolve(_ url: URL, pets: [Pet]) -> UUID?? {
+        guard url.scheme == "spend", url.host == "category", url.pathComponents.dropFirst().first?.lowercased() == "pets" else { return nil }
+        let name = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems?.first { $0.name == "pet" }?.value ?? ""
+        return .some(match(name, in: pets)?.id)
+    }
+
+    /// Имя без учёта регистра, ё/е и пробелов по краям; живые питомцы важнее архивных.
+    static func match(_ name: String, in pets: [Pet]) -> Pet? {
+        func norm(_ s: String) -> String {
+            s.trimmingCharacters(in: .whitespacesAndNewlines).folding(options: [.caseInsensitive, .diacriticInsensitive], locale: nil)
+                .replacingOccurrences(of: "ё", with: "е")
+        }
+        let key = norm(name)
+        guard !key.isEmpty else { return nil }
+        return pets.filter { norm($0.name) == key }.min { !$0.isArchived && $1.isArchived }
+    }
+}
+
 // MARK: - Аватар
 
 struct PetAvatar: View {
@@ -261,6 +284,17 @@ struct PetsView: View {
                 Text(String(localized: "Выберите категорию «Питомцы» при вводе траты — и укажите, для кого она."))
                     .font(.footnote).foregroundStyle(Palette.muted)
             }
+            NavigationLink { PetsStatsView() } label: {
+                HStack {
+                    Text(String(localized: "Аналитика по питомцам")).font(.subheadline.weight(.semibold))
+                    Spacer()
+                    Image(systemName: "chevron.right").font(.caption.weight(.bold))
+                }
+                .foregroundStyle(Palette.ink)
+                .padding(.top, DS.s4)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .card(tint: PetStyle.tint)
@@ -271,7 +305,7 @@ struct PetsView: View {
     private func row(_ d: AppData, _ p: Pet, month: DateInterval) -> some View {
         let spent = d.petSpend(p.id, in: month)
         let avg = d.petMonthlyAverage(p.id)
-        return Button { isNew = false; editing = p } label: {
+        return NavigationLink { PetsStatsView(petID: p.id) } label: {
             HStack(spacing: DS.s14) {
                 PetAvatar(pet: p, size: 52)
                 VStack(alignment: .leading, spacing: DS.s4) {

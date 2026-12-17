@@ -125,6 +125,11 @@ full() {
   shot p7-pets-ops -demo -tab transactions
   shot p8-pets-light -demo -light -route pets
   shot p9-entry-pets-light -demo -light -route entry-pets
+  shot p10-pets-stats -demo -route pets-stats
+  shot p11-pets-stats-mid -demo -route pets-stats -anchor center
+  shot p12-pet-stats -demo -route pet-stats
+  shot p13-pet-stats-end -demo -route pet-stats -anchor bottom
+  shot p14-pets-stats-light -demo -light -route pets-stats
   WAIT=9 shot 05b-split -demo -route entry-split -split-demo
   WAIT=9 shot 05c-tags -demo -route entry-amount -tags-demo
   shot 06-hub -demo -route hub

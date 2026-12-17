@@ -286,6 +286,9 @@ struct CategoryEditor: View {
                                 }
                             }
                         }
+                        NavigationLink { PetsStatsView() } label: {
+                            Label(String(localized: "Аналитика по питомцам"), systemImage: "chart.bar.fill")
+                        }
                     } footer: {
                         Text(String(localized: "В трате на питомцев можно выбрать, для кого она: одного, нескольких или «Общее»."))
                     }

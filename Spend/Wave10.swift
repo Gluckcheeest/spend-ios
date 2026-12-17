@@ -614,6 +614,8 @@ struct DeeplinksView: View {
         ("spend://hub/budgets", String(localized: "Бюджеты")),
         ("spend://hub/shopping", String(localized: "Поход в магазин")),
         ("spend://hub/forecast", String(localized: "Прогноз")),
+        ("spend://category/pets", String(localized: "Траты на питомцев")),
+        ("spend://category/pets?pet=Имя", String(localized: "Траты на одного питомца")),
     ]
 
     var body: some View {

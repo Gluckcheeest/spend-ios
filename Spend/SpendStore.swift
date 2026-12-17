@@ -68,6 +68,7 @@ final class SpendStore {
         WatchBridge.shared.push(data)
         LiveMoney.update(data)
         LiveTrip.update(data)
+        LifeOSBridge.push(data)
     }
 
     /// Подтянуть изменения с другого своего устройства.
