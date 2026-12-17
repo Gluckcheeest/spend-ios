@@ -20,6 +20,9 @@ struct EntrySheet: View {
     @State private var shared: Bool?
     @State private var tripID: UUID?
     @State private var tripTouched = false
+    /// Для кого трата на питомцев; пусто — «Общее».
+    @State private var petIDs: [UUID] = []
+    @State private var petsTouched = false
     @State private var date = Date()
     /// Сумма зачисления при переводе между валютами; nil — по курсу.
     @State private var toAmount: Double?
@@ -44,7 +47,7 @@ struct EntrySheet: View {
     @State private var ready = false
 
     private enum SubSheet: String, Identifiable {
-        case category, toAccount, note, tags, date, split, debt
+        case category, toAccount, note, tags, date, split, debt, newPet
         var id: String { rawValue }
     }
 
@@ -82,6 +85,10 @@ struct EntrySheet: View {
                 if kind != .transfer {
                     CategoryPlates(categories: d.recentCategories(kind, limit: 10), selection: $categoryID) {}
                 }
+                if kind == .expense, d.isPetCategory(categoryID) {
+                    PetPickerRow(selection: Binding(get: { petIDs }, set: { petIDs = $0; petsTouched = true })) { sheet = .newPet }
+                        .transition(.move(edge: .top).combined(with: .opacity))
+                }
                 keypad(d)
                 if store.settings.quickAdd {
                     Button { save() } label: {
@@ -105,7 +112,13 @@ struct EntrySheet: View {
                 SuccessBurst(tint: tint).transition(.opacity)
             }
         }
+        .animation(DS.Motion.move, value: kind == .expense && d.isPetCategory(categoryID))
         .onChange(of: categoryID) { _, new in
+            // Трата на питомцев: подставляем, для кого была прошлая — ввод быстрее.
+            if !isEditing, !petsTouched, store.data.isPetCategory(new) {
+                let active = Set(store.data.activePets.map(\.id))
+                petIDs = (store.settings.lastPetIDs ?? []).filter { active.contains($0) }
+            }
             guard !isEditing, let extra = store.data.category(new)?.defaultTags else { return }
             for t in extra where !tags.contains(t) { tags.append(t) }
         }
@@ -151,6 +164,7 @@ struct EntrySheet: View {
             photo = t.photo
             discount = t.loyaltySaved
             excluded = t.excluded == true
+            petIDs = t.petIDs ?? []
         } else {
             kind = config.kind
             if let a = config.amount { expr = Calc.string(a) }
@@ -164,6 +178,10 @@ struct EntrySheet: View {
             if kind == .transfer { toAccountID = config.toAccountID ?? d.visibleAccounts.first { $0.id != accountID }?.id }
             if categoryID == nil, !merchant.isEmpty {
                 categoryID = d.rule(for: merchant)?.categoryID ?? d.matchCategory(merchant)?.id
+            }
+            if d.isPetCategory(categoryID) {
+                let active = Set(d.activePets.map(\.id))
+                petIDs = (d.settings.lastPetIDs ?? []).filter { active.contains($0) }
             }
         }
     }
@@ -610,6 +628,10 @@ struct EntrySheet: View {
         case .split:
             SplitSheet(total: value, currency: currency, shares: $split, onlyMine: $splitMine, payer: $splitPayer)
                 .presentationDetents([.large])
+        case .newPet:
+            PetEditor(pet: Pet(name: "", species: .dog, colorHex: PetStyle.swatches[0]), isNew: true) { p in
+                petIDs.append(p.id); petsTouched = true
+            }
         case .debt:
             DebtEditor(debt: nil, presetAmount: value > 0 ? value : nil, presetCurrency: currency, presetNote: note)
                 .onDisappear { if store.data.debts.contains(where: { Date().timeIntervalSince($0.date) < 5 }) { dismiss() } }
@@ -641,6 +663,13 @@ struct EntrySheet: View {
             if !hint.isEmpty { cat = d.rule(for: hint)?.categoryID ?? d.matchCategory(hint, kind: kind)?.id }
         }
         t.categoryID = cat
+        // Питомцы — только у трат на питомцев; выбор запоминаем для следующей.
+        let isPet = kind == .expense && d.isPetCategory(cat)
+        t.petIDs = isPet && !petIDs.isEmpty ? petIDs : nil
+        if isPet, !isEditing, petsTouched || d.settings.lastPetIDs != petIDs {
+            let chosen = petIDs
+            store.updateSettings { $0.lastPetIDs = chosen }
+        }
         t.note = note.trimmingCharacters(in: .whitespacesAndNewlines)
         t.merchant = merchant.trimmingCharacters(in: .whitespacesAndNewlines)
         t.tags = tags

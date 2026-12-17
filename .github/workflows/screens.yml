@@ -47,6 +47,8 @@ jobs:
           BRANCH="${GITHUB_REF_NAME}"
           OUT=ci-screens
           case "${{ inputs.langs }}" in full:*) OUT="ci-screens-${{ inputs.langs }}"; OUT="${OUT/full:/}";; light:*) OUT="ci-screens-light";; esac
+          # Снимки рабочих веток — в свою ветку, чтобы не затирать основной набор.
+          case "$BRANCH" in main|stages-1-4) ;; *) OUT="${OUT}-${BRANCH//\//-}";; esac
           mkdir /tmp/pub && cp shots/* /tmp/pub/
           cd /tmp/pub
           git init -q -b "$OUT"

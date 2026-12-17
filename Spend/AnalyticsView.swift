@@ -459,7 +459,12 @@ struct AnalyticsView: View {
                             .buttonStyle(.plain)
                             .accessibilityLabel(off ? String(localized: "Показать «\(c.category.name)»") : String(localized: "Скрыть «\(c.category.name)»"))
                             NavigationLink {
-                                CategoryTxnsView(categoryID: c.category.id, interval: interval, kind: kind)
+                                // «Питомцы» — свой экран: по питомцам, подкатегориям и месяцам.
+                                if c.category.id == "pets", kind == .expense {
+                                    PetsStatsView(from: interval)
+                                } else {
+                                    CategoryTxnsView(categoryID: c.category.id, interval: interval, kind: kind)
+                                }
                             } label: {
                                 VStack(spacing: DS.s6) {
                                     HStack(spacing: DS.s12) {

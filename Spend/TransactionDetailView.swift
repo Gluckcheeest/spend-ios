@@ -113,6 +113,10 @@ struct TransactionDetailView: View {
                     if t.excluded == true { row("minus.circle", String(localized: "Статистика"), String(localized: "Не учитывается")) }
                     row("person.crop.circle", String(localized: "Добавлено"), t.source == .manual ? String(localized: "Вы, вручную") : t.source.title)
                     if t.shared == true { row("person.2.fill", String(localized: "Оплачено"), String(localized: "Общее, в семье")) }
+                    if t.kind == .expense, d.isPetCategory(t.categoryID) {
+                        let pets = d.pets(of: t)
+                        row("pawprint.fill", String(localized: "Для кого"), pets.isEmpty ? String(localized: "Общее") : pets.map { "\($0.face) \($0.name)" }.joined(separator: ", "))
+                    }
                     if !t.merchant.isEmpty { row("mappin.circle.fill", String(localized: "Где"), t.merchant) }
                     if !t.note.isEmpty { row("text.alignleft", String(localized: "Заметка"), t.note) }
                     if let c = t.comment, !c.isEmpty { row("text.bubble.fill", String(localized: "Комментарий"), c) }

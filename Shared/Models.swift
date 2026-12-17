@@ -166,6 +166,61 @@ struct Txn: Codable, Identifiable, Hashable {
     var shared: Bool? = nil
     /// Скидка по карте лояльности в этой покупке.
     var loyaltySaved: Double? = nil
+    /// Для кого трата на питомцев. Пусто или nil — «Общее», на всех.
+    var petIDs: [UUID]? = nil
+}
+
+// MARK: - Питомцы
+
+enum PetSpecies: String, Codable, CaseIterable, Hashable {
+    case dog, cat, bird, rodent, fish, reptile, other
+
+    /// Неизвестный вид из будущей версии читается как «другое», а не ломает питомца.
+    init(from decoder: Decoder) throws {
+        self = PetSpecies(rawValue: (try? decoder.singleValueContainer().decode(String.self)) ?? "") ?? .other
+    }
+
+    var title: String {
+        switch self {
+        case .dog: String(localized: "Собака")
+        case .cat: String(localized: "Кошка")
+        case .bird: String(localized: "Птица")
+        case .rodent: String(localized: "Грызун")
+        case .fish: String(localized: "Рыбы")
+        case .reptile: String(localized: "Рептилия")
+        case .other: String(localized: "Другое")
+        }
+    }
+
+    var emoji: String {
+        switch self {
+        case .dog: "🐶"
+        case .cat: "🐱"
+        case .bird: "🦜"
+        case .rodent: "🐹"
+        case .fish: "🐠"
+        case .reptile: "🦎"
+        case .other: "🐾"
+        }
+    }
+}
+
+struct Pet: Codable, Identifiable, Hashable {
+    var id = UUID()
+    var name: String
+    var species: PetSpecies = .dog
+    /// Свой эмодзи-аватар; nil — эмодзи вида.
+    var emoji: String? = nil
+    /// Есть фото (файл в общей папке приложения).
+    var hasPhoto: Bool? = nil
+    var colorHex: UInt32? = nil
+    /// В архиве: не предлагается при вводе, старые траты остаются.
+    var archived: Bool? = nil
+    var createdAt: Date? = nil
+
+    var face: String { emoji?.isEmpty == false ? emoji! : species.emoji }
+    var isArchived: Bool { archived == true }
+    var tint: UInt32 { colorHex ?? 0xD6A36A }
 }
 
 // MARK: - Поездки, долги, семья
@@ -699,6 +754,8 @@ struct AppSettings: Codable, Hashable {
     var walletCardTag = false
     /// Версия оформления: при обновлении один раз включаем новый облик.
     var designVersion = 2
+    /// Для кого была последняя трата на питомцев — подставляется в новую.
+    var lastPetIDs: [UUID]? = nil
 
     init() {}
 
@@ -747,6 +804,7 @@ struct AppSettings: Codable, Hashable {
         greetingStyle = v(.greetingStyle, 0)
         accentHex = v(.accentHex, 0x34D399)
         designVersion = v(.designVersion, 1)
+        lastPetIDs = (try? c.decodeIfPresent([UUID].self, forKey: .lastPetIDs)) ?? nil
         transfersAsExpense = v(.transfersAsExpense, false)
         showIncomeOnHome = v(.showIncomeOnHome, false)
         budgetExcluded = v(.budgetExcluded, [])
@@ -961,6 +1019,8 @@ struct AppData: Codable {
     var loyaltyCards: [LoyaltyCard] = []
     /// Цены товаров из чеков: как менялись и где дешевле.
     var prices: [PricePoint] = []
+    /// Мои питомцы — для разбивки трат по каждому.
+    var pets: [Pet] = []
 
     init() {}
 
@@ -993,6 +1053,7 @@ struct AppData: Codable {
         tagPlans = (try? c.decodeIfPresent([String: TagPlan].self, forKey: .tagPlans)) ?? [:]
         loyaltyCards = (try? c.decodeIfPresent([LoyaltyCard].self, forKey: .loyaltyCards)) ?? []
         prices = (try? c.decodeIfPresent([PricePoint].self, forKey: .prices)) ?? []
+        pets = (try? c.decodeIfPresent([Pet].self, forKey: .pets)) ?? []
     }
 }
 
@@ -1092,14 +1153,40 @@ enum DefaultData {
         cat("health.skincare", String(localized: "Уход за собой"), "drop.fill", 0xFB7185, parent: "health", 7),
         cat("health.spa", String(localized: "Спа и массаж"), "leaf.fill", 0xFB7185, parent: "health", 8),
         cat("pets.food", String(localized: "Корм"), "fork.knife", 0xD6A36A, parent: "pets", 0),
-        cat("pets.vet", String(localized: "Ветеринар"), "cross.case.fill", 0xD6A36A, parent: "pets", 1),
-        cat("pets.supplies", String(localized: "Товары для питомцев"), "cart.fill", 0xD6A36A, parent: "pets", 2),
+        cat("pets.treats", String(localized: "Лакомства"), "birthday.cake.fill", 0xD6A36A, parent: "pets", 1),
+        cat("pets.vet", String(localized: "Ветеринар"), "cross.case.fill", 0xD6A36A, parent: "pets", 2),
+        cat("pets.meds", String(localized: "Лекарства и обработки"), "pills.fill", 0xD6A36A, parent: "pets", 3),
+        cat("pets.grooming", String(localized: "Груминг"), "scissors", 0xD6A36A, parent: "pets", 4),
+        cat("pets.care", String(localized: "Уход и гигиена"), "drop.fill", 0xD6A36A, parent: "pets", 5),
+        cat("pets.litter", String(localized: "Наполнитель и пелёнки"), "square.stack.3d.down.right.fill", 0xD6A36A, parent: "pets", 6),
+        cat("pets.supplies", String(localized: "Аксессуары"), "bed.double.fill", 0xD6A36A, parent: "pets", 7),
+        cat("pets.toys", String(localized: "Игрушки"), "tennisball.fill", 0xD6A36A, parent: "pets", 8),
+        cat("pets.training", String(localized: "Дрессировка"), "figure.walk", 0xD6A36A, parent: "pets", 9),
+        cat("pets.boarding", String(localized: "Передержка и выгул"), "house.fill", 0xD6A36A, parent: "pets", 10),
+        cat("pets.insurance", String(localized: "Страховка"), "shield.lefthalf.filled", 0xD6A36A, parent: "pets", 11),
+        cat("pets.other", String(localized: "Другое"), "ellipsis.circle.fill", 0xD6A36A, parent: "pets", 12),
         cat("transport.rental", String(localized: "Аренда авто"), "car.fill", 0x60A5FA, parent: "transport", 8),
         cat("travel.vacation", String(localized: "Отдых"), "sun.max.fill", 0x22D3EE, parent: "travel", 2),
         cat("edu.tuition", String(localized: "Обучение"), "graduationcap.fill", 0x818CF8, parent: "edu", 1),
     ]
 
     /// Новые стандартные подкатегории для тех, кто начал раньше: добавляются один раз, если есть родитель.
+    /// Один раз при обновлении: новые подкатегории питомцев. «Товары для питомцев» становятся «Аксессуарами»,
+    /// только если человек не переименовал их сам; траты остаются на месте.
+    static func migratePets(_ cats: inout [SpendCategory]) {
+        guard cats.contains(where: { $0.id == "pets" }) else { return }
+        if let i = cats.firstIndex(where: { $0.id == "pets.supplies" }) {
+            let old: Set<String> = ["Товары для питомцев", String(localized: "Товары для питомцев")]
+            if old.contains(cats[i].name) { cats[i].name = String(localized: "Аксессуары") }
+            if cats[i].symbol == "cart.fill" { cats[i].symbol = "bed.double.fill" }
+        }
+        // Порядок старых трёх — под новый список, если его не меняли.
+        let oldOrder = ["pets.food": 0, "pets.vet": 1, "pets.supplies": 2]
+        let newOrder = Dictionary(uniqueKeysWithValues: categories.filter { $0.parentID == "pets" }.map { ($0.id, $0.order) })
+        for i in cats.indices where oldOrder[cats[i].id] == cats[i].order { cats[i].order = newOrder[cats[i].id] ?? cats[i].order }
+        addMissing(to: &cats)
+    }
+
     static func addMissing(to cats: inout [SpendCategory]) {
         let ids = Set(cats.map(\.id))
         for c in categories where !ids.contains(c.id) {

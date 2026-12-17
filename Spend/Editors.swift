@@ -269,6 +269,30 @@ struct CategoryEditor: View {
                 Section(String(localized: "Цвет")) { SwatchRow(hex: $category.colorHex) }
                 Section(String(localized: "Иконка")) { SymbolGrid(symbol: $category.symbol, color: Color(hex: category.colorHex), allowEmoji: true) }
                 DefaultTagsSection(tags: $category.defaultTags)
+                if !isNew, category.id == "pets" || category.parentID == "pets" {
+                    Section {
+                        NavigationLink { PetsView() } label: {
+                            HStack(spacing: DS.s12) {
+                                if d.activePets.isEmpty {
+                                    CategoryIcon(symbol: "pawprint.fill", color: PetStyle.tint, size: DS.iconM)
+                                } else {
+                                    PetFaces(pets: Array(d.activePets.prefix(3)), size: 28)
+                                }
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text(String(localized: "Мои питомцы"))
+                                    Text(d.activePets.isEmpty ? String(localized: "Добавьте, чтобы видеть расходы по каждому")
+                                                              : d.activePets.map(\.name).joined(separator: ", "))
+                                        .font(.caption).foregroundStyle(Palette.muted).lineLimit(1)
+                                }
+                            }
+                        }
+                        NavigationLink { PetsStatsView() } label: {
+                            Label(String(localized: "Аналитика по питомцам"), systemImage: "chart.bar.fill")
+                        }
+                    } footer: {
+                        Text(String(localized: "В трате на питомцев можно выбрать, для кого она: одного, нескольких или «Общее»."))
+                    }
+                }
                 if !isNew {
                     Section {
                         Menu {

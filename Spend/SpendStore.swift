@@ -42,6 +42,10 @@ final class SpendStore {
             UserDefaults.standard.set(true, forKey: "catsV10")
             change { DefaultData.addMissing(to: &$0.categories) }
         }
+        if !UserDefaults.standard.bool(forKey: "petsV1"), !data.categories.isEmpty {
+            UserDefaults.standard.set(true, forKey: "petsV1")
+            change { DefaultData.migratePets(&$0.categories) }
+        }
     }
 
     var settings: AppSettings { data.settings }
@@ -64,6 +68,7 @@ final class SpendStore {
         WatchBridge.shared.push(data)
         LiveMoney.update(data)
         LiveTrip.update(data)
+        LifeOSBridge.push(data)
     }
 
     /// Подтянуть изменения с другого своего устройства.

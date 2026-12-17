@@ -354,6 +354,33 @@ enum DemoData {
                 d.debts[j].repaid = d.debts[j].amount; d.debts[j].closed = true
             }
         }
+        // Питомцы: двое в списке и один в архиве; траты за 4 месяца по разным подкатегориям.
+        let dog = Pet(name: "Бублик", species: .dog, emoji: "🐕", colorHex: 0xD6A36A, createdAt: cal.date(byAdding: .month, value: -6, to: now))
+        let cat = Pet(name: "Мира", species: .cat, colorHex: 0xA78BFA, createdAt: cal.date(byAdding: .month, value: -6, to: now))
+        let bird = Pet(name: "Кеша", species: .bird, colorHex: 0x34D399, archived: true, createdAt: cal.date(byAdding: .year, value: -2, to: now))
+        d.pets = [dog, cat, bird]
+        d.settings.lastPetIDs = [dog.id]
+        func petTxn(_ m: Int, _ day: Int, _ amt: Double, _ cat: String, _ shop: String, _ who: [Pet], note: String = "") {
+            guard let base = cal.date(byAdding: .month, value: -m, to: now),
+                  let date = cal.date(byAdding: .day, value: -day, to: base), date <= now else { return }
+            var t = Txn(kind: .expense, amount: amt, currency: "EUR", accountID: card, categoryID: cat, note: note, merchant: shop, date: date)
+            t.petIDs = who.isEmpty ? nil : who.map(\.id)
+            d.txns.append(t)
+        }
+        for m in 0...3 {
+            petTxn(m, 2, 38.9, "pets.food", "Zooplus", [dog])
+            petTxn(m, 3, 21.5, "pets.food", "Zooplus", [cat])
+            petTxn(m, 9, 12.5, "pets.litter", "Fressnapf", [cat])
+            petTxn(m, 12, 7.9, "pets.treats", "Fressnapf", [dog, cat])
+            petTxn(m, 1, 11, "pets.insurance", "PetCare", [dog])
+        }
+        petTxn(0, 0, 24, "pets.meds", "Vet Plus", [dog], note: String(localized: "От клещей"))
+        petTxn(0, 4, 9.9, "pets.toys", "Fressnapf", [])
+        petTxn(1, 6, 65, "pets.vet", "Vet Plus", [cat], note: String(localized: "Осмотр"))
+        petTxn(2, 8, 35, "pets.grooming", "Pet Spa", [dog])
+        petTxn(2, 15, 54, "pets.supplies", "Fressnapf", [dog], note: String(localized: "Лежанка"))
+        petTxn(3, 10, 40, "pets.boarding", "Pet Hotel", [dog, cat])
+
         // Журнал изменений: как будто записи вносились по ходу месяца.
         var events: [HistoryEvent] = []
         let recent = d.txns.filter { $0.date > cal.date(byAdding: .day, value: -30, to: now) ?? now && $0.date <= now }.sorted { $0.date > $1.date }

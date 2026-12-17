@@ -10,6 +10,10 @@ enum Route: Identifiable, Hashable {
     case phrase
     case voice
     case card(UUID)
+    /// «Мои питомцы».
+    case pets
+    /// Аналитика «Питомцы», при желании сразу по одному питомцу.
+    case petsStats(UUID?)
 
     var id: String {
         switch self {
@@ -20,6 +24,8 @@ enum Route: Identifiable, Hashable {
         case .phrase: return "phrase"
         case .voice: return "voice"
         case .card(let id): return "card-\(id)"
+        case .pets: return "pets"
+        case .petsStats(let id): return "pets-stats-\(id?.uuidString ?? "all")"
         }
     }
 }
@@ -115,6 +121,7 @@ struct RootView: View {
                 store.reload()
                 store.pullCloud()
                 store.postDue()
+                LifeOSBridge.pull(into: store)
                 LiveTrials.sync(store.data)
                 if let p = PendingRoute.take() { open(p) }
                 Task { await store.refreshRates() }
@@ -223,6 +230,16 @@ struct RootView: View {
             // Карта лояльности с виджета или часов: сразу штрихкод.
             LoyaltyDetailSheet(id: id) { c in route = .hub(.loyalty) }
                 .presentationCornerRadius(DS.rSheet)
+        case .pets:
+            NavigationStack { PetsView() }
+                .presentationDetents([.large])
+                .presentationCornerRadius(DS.rSheet)
+                .presentationBackground(Palette.bg)
+        case .petsStats(let id):
+            NavigationStack { PetsStatsView(petID: id) }
+                .presentationDetents([.large])
+                .presentationCornerRadius(DS.rSheet)
+                .presentationBackground(Palette.bg)
         case .phrase, .voice:
             PhraseEntryView(startVoice: r == .voice)
                 .presentationDetents([.medium, .large])
@@ -236,7 +253,8 @@ struct RootView: View {
     private func handle(_ url: URL) {
         guard url.scheme == "spend" else { return }
         let comps = URLComponents(url: url, resolvingAgainstBaseURL: false)
-        let q = Dictionary(uniqueKeysWithValues: (comps?.queryItems ?? []).map { ($0.name, $0.value ?? "") })
+        // Повтор параметра в ссылке (?a=1&a=2) не должен ронять приложение — берём первый.
+        let q = Dictionary((comps?.queryItems ?? []).map { ($0.name, $0.value ?? "") }, uniquingKeysWith: { a, _ in a })
         switch url.host {
         case "add":
             var c = EntryConfig()
@@ -249,6 +267,9 @@ struct RootView: View {
         case "voice": route = .voice
         case "hub": route = .hub(HubPage(rawValue: url.lastPathComponent))
         case "card": if let id = UUID(uuidString: url.lastPathComponent) { route = .card(id) }
+        case "category":
+            // spend://category/pets[?pet=Имя] — аналитика «Питомцы», с фильтром по питомцу, если такой есть.
+            if let link = PetLink.resolve(url, pets: store.data.pets) { route = .petsStats(link) } else { route = .hub(.analytics) }
         default: break
         }
     }
@@ -302,6 +323,7 @@ struct RootView: View {
                 d.txns = [Txn(kind: .expense, amount: 12, currency: d.base, accountID: d.accounts.first?.id)]
             }
         }
+        if DebugFlags.args.contains("-no-pets") { store.change { $0.pets = [] } }
         if DebugFlags.args.contains("-empty") { store.change { $0 = AppData(); $0.settings.onboardingDone = true } }
         if DebugFlags.args.contains("-onboarding") { store.updateSettings { $0.onboardingDone = false } }
         if DebugFlags.args.contains("-light") { store.updateSettings { $0.theme = 2 } }
@@ -312,6 +334,10 @@ struct RootView: View {
             case "entry": route = .entry(EntryConfig())
             case "entry-amount": route = .entry(EntryConfig(amount: 12.5, categoryID: "cafe.coffee", merchant: "Starbucks"))
             case "entry-split": route = .entry(EntryConfig(amount: 84, categoryID: "cafe.coffee", merchant: "Bistro 9"))
+            case "entry-pets": route = .entry(EntryConfig(amount: 38.9, categoryID: "pets.food", merchant: "Zooplus"))
+            case "pets": route = .pets
+            case "pets-stats": route = .petsStats(nil)
+            case "pet-stats": route = .petsStats(store.data.activePets.first?.id)
             case "scan": route = .scan
             case "phrase": route = .phrase
             case "detail": if let t = store.data.txns.max(by: { $0.date < $1.date }) { route = .detail(t.id) }

@@ -770,6 +770,18 @@ extension AppData {
 
 enum Keywords {
     static let map: [(words: [String], category: String)] = [
+        // Питомцы — раньше общих слов («стрижка», «страховка», «лекарства»), чтобы трата на собаку не ушла в свою категорию.
+        (["груминг", "grooming", "toaletaj", "тримминг", "стрижка собак", "стрижка кош"], "pets.grooming"),
+        (["наполнител", "cat litter", "litter", "arena para gatos", "litière", "litieră", "litiera", "толтырғыш"], "pets.litter"),
+        (["лакомств", "pet treats", "dog treats", "cat treats", "snacks para perros", "friandises", "recompense caini", "смаколик"], "pets.treats"),
+        (["от блох", "от клещ", "антипаразит", "глистогон", "flea", "tick treatment", "dewormer", "antiparazitar", "bravecto", "simparica", "nexgard", "frontline"], "pets.meds"),
+        (["кинолог", "дрессировк", "dog training", "adiestramiento", "éducation canine", "dresaj", "дресирув"], "pets.training"),
+        (["зоогостиниц", "передержк", "догситтер", "dog sitter", "pet sitter", "pet hotel", "dog walker", "выгул собак", "guardería canina", "pension pour chien", "pensiune caini"], "pets.boarding"),
+        (["страховка питомц", "страховка собак", "страховка кош", "pet insurance", "seguro mascota", "assurance chien", "assurance chat", "asigurare animal"], "pets.insurance"),
+        (["игрушка для собак", "игрушка для кош", "dog toy", "cat toy", "juguete perro", "jouet chien", "jucarie caine", "jucărie câine"], "pets.toys"),
+        (["поводок", "ошейник", "лежанк", "переноск", "когтеточк", "leash", "collar", "pet bed", "cat tree", "correa", "laisse", "lesă", "lesa", "повідець", "нашийник"], "pets.supplies"),
+        (["корм", "pet food", "dog food", "cat food", "royal canin", "purina", "whiskas", "pedigree", "felix", "acana", "orijen", "pienso", "croquettes", "hrană pentru", "hrana pentru"], "pets.food"),
+        (["zooplus", "fressnapf", "animax", "petmart", "maxi pet", "зоомагазин", "зоотовар", "pet shop", "tienda de mascotas", "animalerie", "зоодүкен"], "pets"),
         (["аренда авто", "прокат авто", "car rental", "rent a car", "hertz", "avis", "sixt", "inchirieri auto"], "transport.rental"),
         (["кофе", "coffee", "латте", "капучино", "starbucks", "кофейня", "café", "cafe con", "latte", "espresso", "кава", "кавʼярня", "кофе", "кофе-", "капучіно", "cafea", "cafenea"], "cafe.coffee"),
         (["бар", "пиво", "вино", "коктейль", "beer", "pub", "bar", "cerveza", "bière", "biere", "vin ", "пиво", "сыра", "шарап", "bere", "vin"], "cafe.bar"),
