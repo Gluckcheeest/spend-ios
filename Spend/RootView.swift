@@ -10,6 +10,8 @@ enum Route: Identifiable, Hashable {
     case phrase
     case voice
     case card(UUID)
+    /// «Мои питомцы».
+    case pets
 
     var id: String {
         switch self {
@@ -20,6 +22,7 @@ enum Route: Identifiable, Hashable {
         case .phrase: return "phrase"
         case .voice: return "voice"
         case .card(let id): return "card-\(id)"
+        case .pets: return "pets"
         }
     }
 }
@@ -223,6 +226,11 @@ struct RootView: View {
             // Карта лояльности с виджета или часов: сразу штрихкод.
             LoyaltyDetailSheet(id: id) { c in route = .hub(.loyalty) }
                 .presentationCornerRadius(DS.rSheet)
+        case .pets:
+            NavigationStack { PetsView() }
+                .presentationDetents([.large])
+                .presentationCornerRadius(DS.rSheet)
+                .presentationBackground(Palette.bg)
         case .phrase, .voice:
             PhraseEntryView(startVoice: r == .voice)
                 .presentationDetents([.medium, .large])
@@ -302,6 +310,7 @@ struct RootView: View {
                 d.txns = [Txn(kind: .expense, amount: 12, currency: d.base, accountID: d.accounts.first?.id)]
             }
         }
+        if DebugFlags.args.contains("-no-pets") { store.change { $0.pets = [] } }
         if DebugFlags.args.contains("-empty") { store.change { $0 = AppData(); $0.settings.onboardingDone = true } }
         if DebugFlags.args.contains("-onboarding") { store.updateSettings { $0.onboardingDone = false } }
         if DebugFlags.args.contains("-light") { store.updateSettings { $0.theme = 2 } }
@@ -312,6 +321,8 @@ struct RootView: View {
             case "entry": route = .entry(EntryConfig())
             case "entry-amount": route = .entry(EntryConfig(amount: 12.5, categoryID: "cafe.coffee", merchant: "Starbucks"))
             case "entry-split": route = .entry(EntryConfig(amount: 84, categoryID: "cafe.coffee", merchant: "Bistro 9"))
+            case "entry-pets": route = .entry(EntryConfig(amount: 38.9, categoryID: "pets.food", merchant: "Zooplus"))
+            case "pets": route = .pets
             case "scan": route = .scan
             case "phrase": route = .phrase
             case "detail": if let t = store.data.txns.max(by: { $0.date < $1.date }) { route = .detail(t.id) }

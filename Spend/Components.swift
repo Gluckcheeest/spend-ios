@@ -368,7 +368,16 @@ struct TxnRow: View {
                          badge: txn.source.isAutomatic ? txn.source.symbol : nil)
             VStack(alignment: .leading, spacing: DS.s4) {
                 Text(d.title(of: txn)).font(.system(.body, design: .rounded).weight(.semibold)).lineLimit(1)
-                Text(subtitle(d)).font(.footnote).foregroundStyle(Palette.muted).lineLimit(1)
+                let pets = d.pets(of: txn)
+                if pets.isEmpty {
+                    Text(subtitle(d)).font(.footnote).foregroundStyle(Palette.muted).lineLimit(1)
+                } else {
+                    // Трата на питомца: маленький аватар перед подписью.
+                    HStack(spacing: DS.s6) {
+                        PetFaces(pets: pets, size: 18)
+                        Text(subtitle(d)).font(.footnote).foregroundStyle(Palette.muted).lineLimit(1)
+                    }
+                }
             }
             Spacer(minLength: 8)
             VStack(alignment: .trailing, spacing: DS.s4) {

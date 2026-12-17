@@ -4,7 +4,7 @@ import UniformTypeIdentifiers
 
 /// Экспорт и импорт: CSV (для таблиц и других приложений) и полная резервная копия JSON.
 enum DataTransfer {
-    static let header = ["date", "type", "amount", "currency", "category", "subcategory", "account", "note", "merchant", "tags"]
+    static let header = ["date", "type", "amount", "currency", "category", "subcategory", "account", "note", "merchant", "tags", "pets"]
 
     private static let isoF: DateFormatter = {
         let f = DateFormatter()
@@ -24,12 +24,12 @@ enum DataTransfer {
             return isoF.string(from: cal.date(bySettingHour: h, minute: 15, second: 0, of: d) ?? d)
         }
         let rows: [[String]] = [
-            [day(0, 9), "expense", "4.50", "EUR", String(localized: "Кафе и рестораны"), String(localized: "Кофе"), String(localized: "Карта"), "", "Starbucks", ""],
-            [day(0, 19), "expense", "38.00", "EUR", String(localized: "Продукты"), String(localized: "Супермаркет"), String(localized: "Карта"), "", "Lidl", ""],
-            [day(1, 8), "expense", "2.07", "EUR", String(localized: "Транспорт"), String(localized: "Общественный"), String(localized: "Карта"), String(localized: "Метро"), "", ""],
-            [day(2, 21), "expense", "86.50", "RON", String(localized: "Кафе и рестораны"), String(localized: "Бары"), String(localized: "Наличные"), "", "Beer Point", String(localized: "друзья")],
-            [day(4, 10), "income", "2900.00", "EUR", String(localized: "Зарплата"), "", String(localized: "Карта"), String(localized: "Зарплата"), "", ""],
-            [day(6, 13), "expense", "15.99", "EUR", String(localized: "Подписки"), "", String(localized: "Карта"), "", "Netflix", ""],
+            [day(0, 9), "expense", "4.50", "EUR", String(localized: "Кафе и рестораны"), String(localized: "Кофе"), String(localized: "Карта"), "", "Starbucks", "", ""],
+            [day(0, 19), "expense", "38.00", "EUR", String(localized: "Продукты"), String(localized: "Супермаркет"), String(localized: "Карта"), "", "Lidl", "", ""],
+            [day(1, 8), "expense", "2.07", "EUR", String(localized: "Транспорт"), String(localized: "Общественный"), String(localized: "Карта"), String(localized: "Метро"), "", "", ""],
+            [day(2, 21), "expense", "86.50", "RON", String(localized: "Кафе и рестораны"), String(localized: "Бары"), String(localized: "Наличные"), "", "Beer Point", String(localized: "друзья"), ""],
+            [day(4, 10), "income", "2900.00", "EUR", String(localized: "Зарплата"), "", String(localized: "Карта"), String(localized: "Зарплата"), "", "", ""],
+            [day(6, 13), "expense", "15.99", "EUR", String(localized: "Подписки"), "", String(localized: "Карта"), "", "Netflix", "", ""],
         ]
         return ([header] + rows).map { $0.map(escape).joined(separator: ",") }.joined(separator: "\n")
     }
@@ -51,6 +51,7 @@ enum DataTransfer {
                 t.note,
                 t.merchant,
                 t.tags.joined(separator: " "),
+                (t.petIDs ?? []).compactMap { id in d.pets.first { $0.id == id }?.name }.joined(separator: "; "),
             ]
             rows.append(fields.map(escape).joined(separator: ","))
         }
@@ -149,6 +150,7 @@ enum DataTransfer {
         let iNote = col(["note", "заметка", "description", "описание", "details", "детали"])
         let iMerchant = col(["merchant", "место", "payee", "получатель", "comerciant"])
         let iTags = col(["tags", "теги"])
+        let iPets = col(["pets", "питомц"])
         guard let iDate, let iAmount else { return ImportResult(txns: [], skipped: max(0, all.count - 1)) }
 
         let formats = ["yyyy-MM-dd HH:mm", "yyyy-MM-dd'T'HH:mm:ss", "yyyy-MM-dd", "dd.MM.yyyy HH:mm", "dd.MM.yyyy", "dd/MM/yyyy", "MM/dd/yyyy", "d MMM yyyy"]
@@ -185,8 +187,13 @@ enum DataTransfer {
             let accName = v(iAccount).lowercased()
             let accID = d.accounts.first { !accName.isEmpty && $0.name.lowercased() == accName }?.id ?? d.defaultAccount?.id
             let tags = v(iTags).split(separator: " ").map(String.init).filter { !$0.isEmpty }
-            out.append(Txn(kind: kind == .transfer ? .expense : kind, amount: amount, currency: currency, accountID: accID, categoryID: catID,
-                           note: note, merchant: merchant, tags: tags, date: dt, source: .importCSV))
+            var t = Txn(kind: kind == .transfer ? .expense : kind, amount: amount, currency: currency, accountID: accID, categoryID: catID,
+                        note: note, merchant: merchant, tags: tags, date: dt, source: .importCSV)
+            // Питомцы — по имени; незнакомые имена пропускаем.
+            let petNames = v(iPets).split(separator: ";").map { $0.trimmingCharacters(in: .whitespaces).lowercased() }
+            let petIDs = petNames.compactMap { n in d.pets.first { $0.name.lowercased() == n }?.id }
+            if !petIDs.isEmpty { t.petIDs = petIDs }
+            out.append(t)
         }
         return ImportResult(txns: out, skipped: skipped)
     }
