@@ -283,6 +283,15 @@ struct FamilyState: Codable, Hashable {
     /// Записывать новые траты в семью по умолчанию.
     var shareByDefault = false
     var lastSync: Date? = nil
+    // Новое — только необязательные поля: старая семья читается как была.
+    /// Как делить общие траты: 0 — поровну, 1 — по доходу, 2 — свои доли.
+    var shareMode: Int? = nil
+    /// Доход в месяц по участникам (основная валюта). Хранится только на этом iPhone.
+    var incomes: [String: Double]? = nil
+    /// Свои доли в процентах по участникам.
+    var percents: [String: Double]? = nil
+    /// Бюджет общих трат семьи в месяц.
+    var budget: Double? = nil
 }
 
 /// Операция другого участника семьи (приходит из iCloud, только для чтения).
@@ -354,6 +363,12 @@ enum RepeatInterval: String, Codable, CaseIterable, Identifiable, Hashable {
     }
 }
 
+/// Фактическая сумма плавающего платежа.
+struct PaidAmount: Codable, Hashable {
+    var date: Date
+    var amount: Double
+}
+
 struct RecurringPayment: Codable, Identifiable, Hashable {
     var id = UUID()
     var name: String
@@ -398,6 +413,11 @@ struct RecurringPayment: Codable, Identifiable, Hashable {
     var iconEmoji: String? = nil
     var iconSymbol: String? = nil
     var hasPhoto: Bool? = nil
+    /// Сумма каждый раз разная (коммуналка, свет): в день платежа Spend спрашивает сумму,
+    /// а в прогнозах и бюджетах — среднее последних трёх.
+    var variable: Bool? = nil
+    /// Фактические суммы плавающего платежа, последние 12.
+    var paidAmounts: [PaidAmount]? = nil
     var photoScale: Double? = nil
     /// Подписка отменена (не пауза): когда.
     var cancelledAt: Date? = nil
@@ -410,6 +430,23 @@ struct RecurringPayment: Codable, Identifiable, Hashable {
     var splitSince: Date? = nil
     var isInstallment: Bool { (installments ?? 0) > 0 }
     var paymentsLeft: Int? { installments.map { max(0, $0 - (paidCount ?? 0)) } }
+
+    var isVariable: Bool { variable == true }
+    /// Последняя фактическая сумма плавающего платежа.
+    var lastPaid: PaidAmount? { paidAmounts?.max { $0.date < $1.date } }
+    /// Оценка: среднее последних трёх фактических сумм, пока их нет — указанная сумма.
+    var estimate: Double {
+        let last = (paidAmounts ?? []).sorted { $0.date > $1.date }.prefix(3)
+        return last.isEmpty ? amount : last.reduce(0) { $0 + $1.amount } / Double(last.count)
+    }
+
+    /// Записать фактическую сумму: история + новая оценка в `amount`, чтобы прогнозы считали по среднему.
+    mutating func recordPaid(_ value: Double, on date: Date) {
+        var list = paidAmounts ?? []
+        list.append(PaidAmount(date: date, amount: value))
+        paidAmounts = Array(list.sorted { $0.date < $1.date }.suffix(12))
+        amount = (estimate * 100).rounded() / 100
+    }
 }
 
 // MARK: - Цели накоплений

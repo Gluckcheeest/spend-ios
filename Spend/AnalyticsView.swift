@@ -104,6 +104,10 @@ struct AnalyticsView: View {
         .navigationBarTitleDisplayMode(.inline)
         .haptic(.selection, trigger: anchor)
         .toolbar {
+            ToolbarItem(placement: .topBarLeading) {
+                NavigationLink { AskView() } label: { Image(systemName: "sparkles") }
+                    .accessibilityLabel(String(localized: "Спросить Spend"))
+            }
             ToolbarItem(placement: .primaryAction) {
                 ShareLink(item: report(d)) { Image(systemName: "square.and.arrow.up") }
                     .accessibilityLabel(String(localized: "Поделиться отчётом"))

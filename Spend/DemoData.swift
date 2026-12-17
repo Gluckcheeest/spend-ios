@@ -157,6 +157,15 @@ enum DemoData {
         sub("icloud", 2.99, day: 28, plan: "200 GB")
         sub("claude", 18, day: 11, plan: "Pro", list: String(localized: "Работа"))
         sub("duolingo", 59.99, day: 21, interval: .yearly)
+        // Плавающий платёж: свет — сумма каждый месяц разная, сегодня пришла квитанция.
+        var power = RecurringPayment(name: String(localized: "Электричество"), amount: 48, currency: "EUR", categoryID: "home.utilities", accountID: card,
+                                     nextDate: nextMonth(4), isSubscription: false, autoRecord: false, colorHex: 0xFBBF24)
+        power.variable = true
+        for (m, v) in [(5, 61.2), (4, 54.8), (3, 39.9), (2, 33.4), (1, 41.7)] {
+            if let day = cal.date(byAdding: .month, value: -m, to: now) { power.recordPaid(v, on: day) }
+        }
+        power.unconfirmed = cal.startOfDay(for: now)
+        d.recurring.append(power)
         if let i = d.recurring.firstIndex(where: { $0.categoryID == "bills.phone" }) {
             d.recurring[i].autoRecord = false
             d.recurring[i].unconfirmed = cal.date(byAdding: .day, value: -2, to: now)

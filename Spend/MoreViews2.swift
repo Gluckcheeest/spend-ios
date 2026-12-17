@@ -1110,6 +1110,7 @@ struct FamilyView: View {
             }
             .padding(.horizontal, DS.s16).padding(.bottom, DS.s32)
         }
+        .defaultScrollAnchor(DebugFlags.anchor)
         .navigationTitle(String(localized: "Семья"))
         .navigationBarTitleDisplayMode(.inline)
         .refreshable { await store.refreshFamily() }
@@ -1156,27 +1157,9 @@ struct FamilyView: View {
             }
         }
         .card()
-        if byPerson.count > 1, total > 0 {
-            let fair = total / Double(byPerson.count)
-            let balances = byPerson.map { ($0.key, $0.value - fair) }
-            VStack(alignment: .leading, spacing: DS.s10) {
-                Label(String(localized: "Поровну"), systemImage: "equal.circle.fill").font(.headline)
-                Text(String(localized: "Справедливая доля каждого — \(Money.format(fair, d.base))")).font(.caption).foregroundStyle(Palette.muted).moneyPrivacy(store.hide)
-                ForEach(FairShare.settle(balances), id: \.self) { s in
-                    HStack {
-                        Text(s.from).font(.subheadline.weight(.semibold))
-                        Image(systemName: "arrow.right").font(.caption).foregroundStyle(Palette.muted)
-                        Text(s.to).font(.subheadline.weight(.semibold))
-                        Spacer()
-                        Text(Money.format(s.amount, d.base)).font(.system(.subheadline, design: .rounded).weight(.bold)).foregroundStyle(Palette.amber).moneyPrivacy(store.hide)
-                    }
-                }
-                if FairShare.settle(balances).isEmpty {
-                    Text(String(localized: "Всё ровно — никто никому не должен")).font(.subheadline).foregroundStyle(Palette.income)
-                }
-            }
-            .card()
-        }
+        // Оценка семьи и честная доля: поровну, по доходу или свои доли.
+        FamilyScoreCard()
+        FamilyShareCard()
         HStack(spacing: DS.s10) {
             if d.family.isOwner {
                 Button { invite() } label: { Label(String(localized: "Пригласить"), systemImage: "person.badge.plus") }

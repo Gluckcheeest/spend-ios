@@ -144,6 +144,8 @@ struct RecurringView: View {
             case "detail": detail = d.recurring.first(where: { $0.serviceID != nil })?.id
             case "edit": if let r = d.recurring.first(where: { $0.serviceID != nil }) { editing = RecurringEdit(item: r, isNew: false) }
             case "detail-split": detail = d.recurring.first(where: { !($0.splitWith?.isEmpty ?? true) })?.id
+            case "detail-variable": detail = d.recurring.first(where: { $0.isVariable })?.id
+            case "edit-variable": if let r = d.recurring.first(where: { $0.isVariable }) { editing = RecurringEdit(item: r, isNew: false) }
             case "look": debugLook = d.recurring.first(where: { $0.serviceID != nil })
             default: break
             }

@@ -5,7 +5,7 @@ enum HubPage: String, Hashable, CaseIterable, Identifiable {
     case transactions, analytics, budgets, recurring, goals, trackers, accounts, categories,
          history, templates, rules, autoImport, siri, settings, currency, wishlist, reminders, general, homeEditor,
          shopping, trips, debts, merchants, bankImport, yearRecap, family, entrySettings,
-         warranties, loyalty, prices, week, spendMap, live, loan, work, business, assets, calendar, appearance, tags, forecast, score, help
+         warranties, loyalty, prices, week, spendMap, live, loan, work, business, assets, calendar, appearance, tags, forecast, score, help, ask
     var id: String { rawValue }
 
     var title: String {
@@ -53,6 +53,7 @@ enum HubPage: String, Hashable, CaseIterable, Identifiable {
         case .forecast: return String(localized: "Прогноз")
         case .score: return String(localized: "Ваш балл")
         case .help: return String(localized: "Справочник")
+        case .ask: return String(localized: "Спросить Spend")
         }
     }
 
@@ -101,6 +102,7 @@ enum HubPage: String, Hashable, CaseIterable, Identifiable {
         case .forecast: return "chart.line.uptrend.xyaxis.circle.fill"
         case .score: return "heart.fill"
         case .help: return "questionmark.circle.fill"
+        case .ask: return "sparkles"
         }
     }
 
@@ -149,6 +151,7 @@ enum HubPage: String, Hashable, CaseIterable, Identifiable {
         case .forecast: return Color(hex: 0x818CF8)
         case .score: return Palette.coral
         case .help: return Palette.blue
+        case .ask: return Palette.violet
         }
     }
 
@@ -211,6 +214,7 @@ enum HubPage: String, Hashable, CaseIterable, Identifiable {
         case .forecast: ForecastView()
         case .score: ScoreView()
         case .help: HelpView()
+        case .ask: AskView()
         }
     }
 }
@@ -395,7 +399,7 @@ struct HubSheet: View {
                 sectionView(c.title, c.pages.compactMap(HubPage.init(rawValue:)), kind: .custom(c.id))
             }
             listSection(String(localized: "Деньги"), [.transactions, .tags, .shopping, .trips, .debts, .merchants, .wishlist, .currency, .templates].filter { !embedded || $0 != .transactions }).edgeSoftening()
-            listSection(String(localized: "Учёт"), [.week, .spendMap, .loyalty, .prices, .live, .loan, .forecast, .score, .calendar, .assets, .work, .business, .warranties].filter { !embedded || $0 != .forecast }).edgeSoftening()
+            listSection(String(localized: "Учёт"), [.ask, .week, .spendMap, .loyalty, .prices, .live, .loan, .forecast, .score, .calendar, .assets, .work, .business, .warranties].filter { !embedded || $0 != .forecast }).edgeSoftening()
             listSection(String(localized: "Вместе"), [.family, .yearRecap]).edgeSoftening()
             listSection(String(localized: "Автоматизация"), [.autoImport, .bankImport, .siri, .rules]).edgeSoftening()
             listSection(String(localized: "Ещё"), [.history, .settings, .help]).edgeSoftening()
@@ -843,6 +847,22 @@ struct HubSheet: View {
                 || (amount != nil && abs(t.amount - (amount ?? 0)) < 0.005)
         }.sorted { $0.date > $1.date }.prefix(50)
         return VStack(alignment: .leading, spacing: DS.s12) {
+            // Похоже на вопрос — сразу предлагаем спросить Spend.
+            if q.count >= 6, q.contains(" ") {
+                NavigationLink { AskView(initial: query).environment(store) } label: {
+                    HStack(spacing: DS.s12) {
+                        Image(systemName: "sparkles").font(.headline).foregroundStyle(Palette.violet)
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(String(localized: "Спросить Spend")).font(.subheadline.weight(.semibold)).foregroundStyle(Palette.ink)
+                            Text("«\(query)»").font(.caption).foregroundStyle(Palette.muted).lineLimit(1)
+                        }
+                        Spacer()
+                        Image(systemName: "chevron.right").font(.caption.weight(.bold)).foregroundStyle(Palette.faint)
+                    }
+                    .padding(DS.s14).background(RoundedRectangle(cornerRadius: DS.rXL).fill(Palette.violet.opacity(0.12)))
+                }
+                .buttonStyle(.plain)
+            }
             if !pages.isEmpty {
                 Text(String(localized: "Разделы")).font(.footnote.weight(.semibold)).foregroundStyle(Palette.muted)
                 ForEach(pages) { p in
@@ -862,7 +882,7 @@ struct HubSheet: View {
                 }
                 .card()
             }
-            if pages.isEmpty && found.isEmpty {
+            if pages.isEmpty && found.isEmpty && !(q.count >= 6 && q.contains(" ")) {
                 EmptyState(symbol: "magnifyingglass", title: String(localized: "Ничего не нашлось"), subtitle: String(localized: "Попробуйте название, заметку, тег или сумму."))
             }
         }

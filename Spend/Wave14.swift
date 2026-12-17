@@ -187,38 +187,69 @@ struct HomeCapsule: View {
 struct UnconfirmedPaymentCard: View {
     @Environment(SpendStore.self) private var store
     let payment: RecurringPayment
+    /// Плавающая сумма: что вписал человек.
+    @State private var typed = ""
+    @FocusState private var focused: Bool
 
-    private func update(_ f: @escaping (inout RecurringPayment) -> Void, record: Bool = false) {
+    private var typedAmount: Double? { AmountParser.parse(typed).flatMap { $0 > 0 ? $0 : nil } }
+
+    private func update(_ f: @escaping (inout RecurringPayment) -> Void, record: Double? = nil) {
         let r = payment
         withAnimation(.snappy) {
             store.change { d in
-                if record {
-                    d.add(Txn(kind: r.kind, amount: r.amount, currency: r.currency, accountID: r.accountID ?? d.defaultAccount?.id,
-                              categoryID: r.categoryID, note: r.name, date: r.unconfirmed ?? Date(), source: .recurring))
+                let day = r.unconfirmed ?? Date()
+                if let value = record {
+                    d.add(Txn(kind: r.kind, amount: value, currency: r.currency, accountID: r.accountID ?? d.defaultAccount?.id,
+                              categoryID: r.categoryID, note: r.name, date: day, source: .recurring))
                 }
-                if let i = d.recurring.firstIndex(where: { $0.id == r.id }) { f(&d.recurring[i]) }
+                if let i = d.recurring.firstIndex(where: { $0.id == r.id }) {
+                    if let value = record, r.isVariable { d.recurring[i].recordPaid(value, on: day) }
+                    f(&d.recurring[i])
+                }
             }
         }
     }
 
     var body: some View {
+        let r = payment
         VStack(alignment: .leading, spacing: DS.s10) {
-            Label(String(localized: "Прошёл ли платёж?"), systemImage: "questionmark.circle")
+            Label(r.isVariable ? String(localized: "Сколько пришло?") : String(localized: "Прошёл ли платёж?"),
+                  systemImage: r.isVariable ? "doc.text.magnifyingglass" : "questionmark.circle")
                 .font(.caption.weight(.semibold)).foregroundStyle(Palette.amber)
             HStack(alignment: .firstTextBaseline) {
-                Text(payment.name).font(.headline).lineLimit(2)
+                Text(r.name).font(.headline).lineLimit(2)
                 Spacer()
-                Text(Money.format(payment.amount, payment.currency)).font(.system(.headline, design: .rounded)).monospacedDigit().moneyPrivacy(store.hide)
+                if !r.isVariable {
+                    Text(Money.format(r.amount, r.currency)).font(.system(.headline, design: .rounded)).monospacedDigit().moneyPrivacy(store.hide)
+                }
             }
-            if let day = payment.unconfirmed {
-                Text(String(localized: "Ожидался \(DayFormat.chip(day)) — записи о нём нет"))
+            if let day = r.unconfirmed {
+                Text(r.isVariable ? String(localized: "Счёт за \(DayFormat.chip(day)) — впишите сумму из квитанции")
+                                  : String(localized: "Ожидался \(DayFormat.chip(day)) — записи о нём нет"))
                     .font(.subheadline).foregroundStyle(Palette.muted)
             }
+            if r.isVariable {
+                HStack(spacing: DS.s10) {
+                    TextField(Money.format(r.estimate, r.currency), text: $typed)
+                        .keyboardType(.decimalPad).focused($focused)
+                        .font(.system(.title2, design: .rounded).weight(.semibold)).monospacedDigit()
+                        .padding(.horizontal, DS.s14).frame(height: 52)
+                        .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(Palette.ink.opacity(0.07)))
+                    Text(r.currency).font(.headline).foregroundStyle(Palette.muted)
+                }
+                VariableHint(payment: r)
+            }
             Button {
-                update({ $0.unconfirmed = nil }, record: true)
+                let value = r.isVariable ? (typedAmount ?? r.estimate) : r.amount
+                update({ $0.unconfirmed = nil }, record: value)
+                focused = false
                 store.show(String(localized: "Платёж записан"))
-            } label: { Text(String(localized: "Оплачено — записать")).font(.subheadline.weight(.semibold)).frame(maxWidth: .infinity) }
-                .buttonStyle(.borderedProminent).tint(Palette.control).foregroundStyle(Palette.onControl)
+            } label: {
+                Text(r.isVariable ? (typedAmount == nil ? String(localized: "Записать примерно \(Money.format(r.estimate, r.currency))") : String(localized: "Записать"))
+                                  : String(localized: "Оплачено — записать"))
+                    .font(.subheadline.weight(.semibold)).frame(maxWidth: .infinity)
+            }
+            .buttonStyle(.borderedProminent).tint(Palette.control).foregroundStyle(Palette.onControl)
             AdaptiveRow {
                 Button { update({ $0.unconfirmed = nil }) } label: {
                     Text(String(localized: "В этот раз не было")).font(.subheadline.weight(.semibold)).frame(maxWidth: .infinity)
@@ -231,6 +262,24 @@ struct UnconfirmedPaymentCard: View {
             }
         }
         .card()
+    }
+}
+
+/// «В среднем ~X · в прошлый раз Y» — подсказка у плавающего платежа.
+struct VariableHint: View {
+    @Environment(SpendStore.self) private var store
+    let payment: RecurringPayment
+    var body: some View {
+        let r = payment
+        HStack(spacing: DS.s6) {
+            Image(systemName: "waveform.path.ecg").font(.caption)
+            if let last = r.lastPaid {
+                Text(String(localized: "В среднем ~\(Money.format(r.estimate, r.currency)) · в прошлый раз \(Money.format(last.amount, r.currency))"))
+            } else {
+                Text(String(localized: "Сумма меняется — первое значение станет основой для среднего"))
+            }
+        }
+        .font(.caption).foregroundStyle(Palette.muted).monospacedDigit().moneyPrivacy(store.hide)
     }
 }
 

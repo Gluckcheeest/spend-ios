@@ -328,7 +328,7 @@ struct SubRow: View {
             }
             Spacer(minLength: DS.s8)
             VStack(alignment: .trailing, spacing: DS.s2) {
-                Text(Money.format(r.amount, r.currency)).font(.system(.body, design: .rounded).weight(.semibold)).monospacedDigit()
+                Text((r.isVariable ? "~" : "") + Money.format(r.amount, r.currency)).font(.system(.body, design: .rounded).weight(.semibold)).monospacedDigit()
                     .foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.7).moneyPrivacy(store.hide)
                 if r.isInstallment {
                     Text(String(localized: "\(r.paidCount ?? 0) из \(r.installments ?? 0)")).font(.caption2).foregroundStyle(Palette.violet)
@@ -355,6 +355,8 @@ struct SubDetailSheet: View {
     @Environment(\.dismiss) private var dismiss
     let id: UUID
     var onEdit: (RecurringPayment) -> Void
+    /// Плавающая сумма для «Записать оплату сейчас».
+    @State private var typed = ""
 
     var body: some View {
         let d = store.data
@@ -392,7 +394,18 @@ struct SubDetailSheet: View {
                         Text(n).font(.subheadline).foregroundStyle(Palette.muted)
                             .frame(maxWidth: .infinity, alignment: .leading).card(padding: 16, radius: 24)
                     }
+                    if r.isVariable { variableHistory(d, r) }
                     if r.isActive {
+                        if r.isVariable {
+                            HStack(spacing: DS.s10) {
+                                TextField(Money.format(r.estimate, r.currency), text: $typed)
+                                    .keyboardType(.decimalPad)
+                                    .font(.system(.title3, design: .rounded).weight(.semibold)).monospacedDigit()
+                                    .padding(.horizontal, DS.s14).frame(height: 52)
+                                    .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(Palette.ink.opacity(0.07)))
+                                Text(r.currency).font(.headline).foregroundStyle(Palette.muted)
+                            }
+                        }
                         PrimaryButton(title: String(localized: "Записать оплату сейчас")) { pay(r) }
                     }
                 }
@@ -404,8 +417,37 @@ struct SubDetailSheet: View {
         }
     }
 
+    /// Плавающий платёж: столбики последних сумм и среднее.
+    @ViewBuilder private func variableHistory(_ d: AppData, _ r: RecurringPayment) -> some View {
+        let list = (r.paidAmounts ?? []).sorted { $0.date < $1.date }
+        VStack(alignment: .leading, spacing: DS.s10) {
+            CardHeader(symbol: "waveform.path.ecg", title: String(localized: "Сумма меняется"), tint: Color(hex: r.colorHex)) { EmptyView() }
+            if list.count >= 2 {
+                Chart {
+                    ForEach(list, id: \.date) { p in
+                        BarMark(x: .value("d", p.date, unit: .month), y: .value("v", p.amount))
+                            .foregroundStyle(Color(hex: r.colorHex).gradient).cornerRadius(4)
+                            .annotation(position: .top, spacing: 2) {
+                                Text(Money.short(p.amount, r.currency)).font(.caption2).foregroundStyle(Palette.muted).monospacedDigit()
+                            }
+                    }
+                    RuleMark(y: .value("avg", r.estimate)).lineStyle(StrokeStyle(lineWidth: 1, dash: [4, 4])).foregroundStyle(Palette.muted)
+                }
+                .chartYAxis(.hidden)
+                .chartXAxis { AxisMarks(values: .stride(by: .month)) { _ in AxisValueLabel(format: .dateTime.month(.abbreviated)) } }
+                .frame(height: 110)
+                .moneyPrivacy(store.hide)
+            }
+            VariableHint(payment: r)
+            Text(String(localized: "В день платежа Spend спросит сумму из квитанции. В прогнозах и бюджетах — среднее последних трёх."))
+                .font(.caption).foregroundStyle(Palette.faint)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .card(padding: 16, radius: 24)
+    }
+
     private func subtitle(_ r: RecurringPayment) -> String {
-        let price = Money.format(r.amount, r.currency)
+        let price = (r.isVariable ? "~" : "") + Money.format(r.amount, r.currency)
         return r.oneTime == true ? String(localized: "Один раз · \(price)") : "\(r.scheduleTitle) · \(price)"
     }
 
@@ -492,10 +534,12 @@ struct SubDetailSheet: View {
     }
 
     private func pay(_ r: RecurringPayment) {
+        let value = r.isVariable ? (AmountParser.parse(typed).flatMap { $0 > 0 ? $0 : nil } ?? r.estimate) : r.amount
         store.change { d in
-            d.add(Txn(kind: r.kind, amount: r.amount, currency: r.currency, accountID: r.accountID ?? d.defaultAccount?.id,
+            d.add(Txn(kind: r.kind, amount: value, currency: r.currency, accountID: r.accountID ?? d.defaultAccount?.id,
                       categoryID: r.categoryID, note: r.name, source: .recurring))
             if let i = d.recurring.firstIndex(where: { $0.id == r.id }) {
+                if r.isVariable { d.recurring[i].recordPaid(value, on: Date()) }
                 d.recurring[i].nextDate = r.nextAfter(d.recurring[i].nextDate)
                 if r.oneTime == true { d.recurring[i].isActive = false }
             }

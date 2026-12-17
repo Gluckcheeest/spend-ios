@@ -245,9 +245,14 @@ struct RecurringEditor: View {
             }
             SubSplitSection(item: $item)
             Section {
-                Toggle(String(localized: "Записывать автоматически"), isOn: $item.autoRecord)
+                Toggle(String(localized: "Сумма меняется"), isOn: Binding(get: { item.isVariable }, set: { item.variable = $0 ? true : nil }))
+                if !item.isVariable {
+                    Toggle(String(localized: "Записывать автоматически"), isOn: $item.autoRecord)
+                }
             } footer: {
-                Text(String(localized: "С автозаписью трата появится сама в день платежа, когда вы откроете Spend. Без неё — только напоминание в прогнозе."))
+                Text(item.isVariable
+                     ? String(localized: "Для коммуналки, света, воды. В день платежа Spend спросит сумму из квитанции, а в прогнозах и бюджетах возьмёт среднее последних трёх.")
+                     : String(localized: "С автозаписью трата появится сама в день платежа, когда вы откроете Spend. Без неё — только напоминание в прогнозе."))
             }
             Section(String(localized: "Заметка")) {
                 TextField(String(localized: "Например, общий аккаунт с семьёй"), text: Binding(get: { item.note ?? "" }, set: { item.note = $0.isEmpty ? nil : $0 }), axis: .vertical)

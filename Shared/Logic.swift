@@ -179,7 +179,8 @@ extension AppData {
             var guardCounter = 0
             while recurring[i].nextDate <= now && guardCounter < 60 {
                 let r = recurring[i]
-                if r.autoRecord {
+                // Плавающую сумму не угадываем: ждём, пока человек впишет, сколько пришло.
+                if r.autoRecord && !r.isVariable {
                     add(Txn(kind: r.kind, amount: r.amount, currency: r.currency, accountID: r.accountID ?? defaultAccount?.id,
                             categoryID: r.categoryID, note: r.name, date: r.nextDate, source: .recurring))
                     count += 1

@@ -324,6 +324,27 @@ struct RootView: View {
             }
         }
         if DebugFlags.args.contains("-no-pets") { store.change { $0.pets = [] } }
+        if DebugFlags.args.contains("-family-demo") {
+            // Семья для снимков: мои общие траты — продукты и дом, вторая участница — свои за 4 месяца.
+            store.change { d in
+                let cal = Cal.current, now = Date()
+                d.family = FamilyState(enabled: true, name: String(localized: "Дом"), myName: "Алекс", isOwner: true, shareByDefault: false, lastSync: now)
+                d.family.shareMode = 1
+                d.family.incomes = ["Мария": 2100]
+                d.family.budget = 900
+                for i in d.txns.indices where d.txns[i].kind == .expense && ["food", "home"].contains(d.topCategory(d.txns[i].categoryID)?.id ?? "") {
+                    d.txns[i].shared = true
+                }
+                var feed: [FamilyTxn] = []
+                for m in 0...3 {
+                    for (day, amt, title, cat) in [(1, 64.3, "Lidl", "food.super"), (6, 38.0, "Kaufland", "food.super"), (11, 120.0, String(localized: "Коммуналка"), "home.utilities"), (17, 52.4, "Carrefour", "food.super"), (23, 29.9, "IKEA", "home")] {
+                        guard let base = cal.date(byAdding: .month, value: -m, to: now), let date = cal.date(byAdding: .day, value: -day, to: base), date <= now else { continue }
+                        feed.append(FamilyTxn(id: UUID(), author: "Мария", kind: .expense, amount: amt, currency: "EUR", categoryID: cat, title: title, date: date))
+                    }
+                }
+                d.familyFeed = feed
+            }
+        }
         if DebugFlags.args.contains("-empty") { store.change { $0 = AppData(); $0.settings.onboardingDone = true } }
         if DebugFlags.args.contains("-onboarding") { store.updateSettings { $0.onboardingDone = false } }
         if DebugFlags.args.contains("-light") { store.updateSettings { $0.theme = 2 } }

@@ -407,7 +407,9 @@ enum Reminder {
                       let fire = cal.date(bySettingHour: 10, minute: 0, second: 0, of: dayBefore), fire > Date() else { continue }
                 let content = UNMutableNotificationContent()
                 content.title = ahead == 1 ? String(localized: "Завтра: \(r.name)") : ahead == 0 ? String(localized: "Сегодня: \(r.name)") : String(localized: "Через \(ahead) дн.: \(r.name)")
-                content.body = String(localized: "Спишется \(Money.format(r.amount, r.currency))") + (r.autoRecord ? String(localized: " — Spend запишет сам.") : ".")
+                content.body = r.isVariable
+                    ? String(localized: "Обычно около \(Money.format(r.estimate, r.currency)). Пришла квитанция — впишите сумму в Spend.")
+                    : String(localized: "Спишется \(Money.format(r.amount, r.currency))") + (r.autoRecord ? String(localized: " — Spend запишет сам.") : ".")
                 content.sound = .default
                 let comps = cal.dateComponents([.year, .month, .day, .hour, .minute], from: fire)
                 center.add(UNNotificationRequest(identifier: "spend.pay.\(i)", content: content,
