@@ -48,9 +48,12 @@ struct RecurringView: View {
 
                 if monthly > 0 { yearStrip(d, monthly: monthly) }
 
-                ForEach(d.recurring.filter { $0.unconfirmed != nil && $0.isActive }) { r in
-                    UnconfirmedPaymentCard(payment: r)
+                VStack(spacing: DS.s16) {
+                    ForEach(d.recurring.filter { $0.unconfirmed != nil && $0.isActive }) { r in
+                        UnconfirmedPaymentCard(payment: r)
+                    }
                 }
+                .id("unconfirmed")
                 ForEach(d.priceChanges.prefix(2)) { c in
                     PriceChangeCard(change: c) { guessTick += 1 }
                 }
@@ -95,6 +98,7 @@ struct RecurringView: View {
         .task {
             #if DEBUG
             if DebugFlags.args.contains("-subsGroup") { try? await Task.sleep(for: .milliseconds(900)); withAnimation { proxy.scrollTo("subsList", anchor: .top) } }
+            if DebugFlags.args.contains("-subsAsk") { try? await Task.sleep(for: .milliseconds(900)); withAnimation { proxy.scrollTo("unconfirmed", anchor: .top) } }
             #endif
         }
         }

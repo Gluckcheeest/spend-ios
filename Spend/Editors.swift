@@ -20,6 +20,7 @@ struct SpendForm<Content: View>: View {
                 .listRowSeparator(.hidden)
         }
         .scrollContentBackground(.hidden)
+        .defaultScrollAnchor(DebugFlags.anchor)
         .listRowSpacing(DS.s6)
         .listSectionSpacing(DS.s24)
         // Строки выше и шрифт крупнее: форма читается как экран приложения, а не как системные настройки.

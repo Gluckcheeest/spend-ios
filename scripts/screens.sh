@@ -131,12 +131,13 @@ full() {
   shot p13-pet-stats-end -demo -route pet-stats -anchor bottom
   shot p14-pets-stats-light -demo -light -route pets-stats
   shot a1-ask -demo -route hub:ask
-  WAIT=10 shot a2-ask-answers -demo -route hub:ask -ask "Сколько я трачу на кафе по выходным?|На что уходит больше всего в этом месяце?"
+  WAIT=12 shot a2-ask-answers -demo -route hub:ask -ask "Сколько я трачу на кафе по выходным?"
+  WAIT=12 shot a2b-ask-top -demo -route hub:ask -ask "На что уходит больше всего в этом месяце?"
   WAIT=10 shot a3-ask-compare -demo -route hub:ask -ask "Сравни траты с прошлым месяцем"
   WAIT=10 shot a4-ask-shop -demo -route hub:ask -ask "Сколько раз я был в Lidl в этом месяце?"
   WAIT=10 shot a5-ask-saved -demo -light -route hub:ask -ask "Сколько я сэкономил в этом месяце?"
   WAIT=10 shot a6-ask-unknown -demo -route hub:ask -ask "Какая погода завтра"
-  shot v1-variable -demo -route hub:recurring
+  WAIT=9 shot v1-variable -demo -route hub:recurring -subsAsk
   WAIT=9 shot v2-variable-detail -demo -route hub:recurring -subs detail-variable
   WAIT=9 shot v3-variable-edit -demo -route hub:recurring -subs edit-variable -anchor center
   shot f1-family -demo -family-demo -route hub:family

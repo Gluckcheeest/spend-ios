@@ -288,6 +288,10 @@ final class SpendStore {
     /// Подтянуть общие операции семьи из iCloud.
     @MainActor
     func refreshFamily() async {
+        #if DEBUG
+        // Снимки: семья из демо, без iCloud (в неподписанной сборке контейнер CloudKit недоступен).
+        if DebugFlags.args.contains("-family-demo") { return }
+        #endif
         guard data.family.enabled, let feed = try? await FamilySync.shared.fetch() else { return }
         let myIDs = Set(data.txns.map(\.id))
         change { d in
