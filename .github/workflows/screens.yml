@@ -20,7 +20,7 @@ concurrency:
 
 jobs:
   screens:
-    runs-on: macos-15
+    runs-on: macos-15-intel
     timeout-minutes: 75
     steps:
       - uses: actions/checkout@v4
