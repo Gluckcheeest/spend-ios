@@ -233,7 +233,7 @@ struct PetsView: View {
             d.activePets.map { ($0.name, d.petSpend($0.id, in: month), Color(hex: $0.tint)) } + [(String(localized: "Общее"), d.petSpend(nil, in: month), Palette.muted)]
         let shown = parts.filter { $0.value > 0.005 }
         return VStack(alignment: .leading, spacing: DS.s12) {
-            CardHeader(symbol: "pawprint.fill", title: String(localized: "На питомцев в этом месяце"), tint: PetStyle.tint) {
+            CardHeader(symbol: "pawprint.fill", title: String(localized: "В этом месяце"), tint: PetStyle.tint) {
                 StatusPill(text: String(localized: "Питомцев: \(d.activePets.count)"), tint: PetStyle.tint)
             }
             BigAmount(value: total, currency: d.base, size: 40).moneyPrivacy(store.hide)
