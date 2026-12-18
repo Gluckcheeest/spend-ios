@@ -153,12 +153,12 @@ struct SheetGlow: View {
                     // Тёмная тема: цвет раздела заливает шапку и сочно гаснет к чёрному —
                     // без бурой мути от слабого цвета на чёрном.
                     ZStack {
-                        LinearGradient(stops: [.init(color: tint.opacity(0.46), location: 0),
-                                               .init(color: tint.opacity(0.2), location: 0.42),
+                        LinearGradient(stops: [.init(color: tint.opacity(0.38), location: 0),
+                                               .init(color: tint.opacity(0.16), location: 0.42),
                                                .init(color: tint.opacity(0.06), location: 0.72),
                                                .init(color: .clear, location: 1)],
                                        startPoint: .top, endPoint: .bottom)
-                        EllipticalGradient(colors: [tint.opacity(0.5), tint.opacity(0.12), .clear], center: .init(x: 0.62, y: -0.05),
+                        EllipticalGradient(colors: [tint.opacity(0.42), tint.opacity(0.1), .clear], center: .init(x: 0.62, y: -0.05),
                                            startRadiusFraction: 0, endRadiusFraction: 0.7)
                             .blendMode(.plusLighter)
                         EllipticalGradient(colors: [Palette.accent2.opacity(0.16), .clear], center: .init(x: 0.08, y: 0.02),
