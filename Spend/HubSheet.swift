@@ -231,7 +231,7 @@ struct TabStack<Content: View>: View {
                 .navigationDestination(for: HubPage.self) { page in
                     // У каждого раздела — свой свет в шапке; если у экрана свой фон, он закрывает этот.
                     page.destination.environment(store).environment(\.hideAmounts, store.hide)
-                        .backdrop(page.tint)
+                        .backdrop(page.color)
                 }
                 .navigationDestination(for: UUID.self) { id in
                     TransactionDetailView(id: id).environment(store)
@@ -315,7 +315,7 @@ struct HubSheet: View {
                 page.destination
                     .environment(store)
                     .environment(\.hideAmounts, store.hide)
-                    .backdrop(page.tint)
+                    .backdrop(page.color)
                     .navigationTransition(.zoom(sourceID: page, in: zoom))
             }
             .navigationDestination(for: UUID.self) { id in
