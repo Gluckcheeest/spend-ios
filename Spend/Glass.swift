@@ -58,6 +58,7 @@ struct LivingBackground: View {
     var tint2: Color = Palette.accent2
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.scenePhase) private var phase
+    @Environment(\.colorScheme) private var scheme
     /// Свет двигается только по событию (открытие экрана, запись траты) и затем замирает: без бесконечной пульсации.
     @State private var awakeUntil = Date.distantPast
     @State private var stamp = Date()
@@ -95,11 +96,14 @@ struct LivingBackground: View {
         let k = 1 + 0.55 * flash
         let bg = Palette.bg
         func m(_ c: Color, _ by: Double) -> Color { bg.mix(with: c, by: min(0.9, by * k)) }
-        let core = m(tint, 0.50)
-        let warm = m(tint, 0.26)
-        let rose = m(tint2, 0.36)
-        let rose2 = m(tint2, 0.15)
-        let edge = m(tint, 0.10)
+        let dark = scheme == .dark
+        // Тёмная тема: самый яркий свет — у верхнего края, второй тон (к розовому) держит цвет сочным,
+        // чтобы тёплый акцент на чёрном не уходил в бурый.
+        let core = m(tint, dark ? 0.62 : 0.50)
+        let warm = m(dark ? tint2 : tint, dark ? 0.44 : 0.26)
+        let rose = m(tint2, dark ? 0.5 : 0.36)
+        let rose2 = m(tint2, dark ? 0.24 : 0.15)
+        let edge = m(tint, dark ? 0.16 : 0.10)
         let f = Float(flash) * 0.05
         let points: [SIMD2<Float>] = [
             SIMD2(0, 0), SIMD2(0.5 + w(0.5, 0.13), 0), SIMD2(1, 0),
@@ -107,7 +111,12 @@ struct LivingBackground: View {
             SIMD2(0, 0.58 + w(4, 0.15) + f), SIMD2(0.42 + w(5, 0.20) - tx, 0.62 + w(6, 0.18) - ty + f), SIMD2(1, 0.56 + w(7, 0.22) + f),
             SIMD2(0, 1), SIMD2(0.5 + w(8, 0.11), 1), SIMD2(1, 1),
         ]
-        return MeshGradient(width: 3, height: 4, points: points, colors: [
+        return MeshGradient(width: 3, height: 4, points: points, colors: dark ? [
+            warm, core, rose,
+            rose2, warm, rose2,
+            edge, rose2, edge,
+            bg, bg, bg,
+        ] : [
             edge, warm, rose2,
             rose2, core, warm,
             rose, rose2, edge,
@@ -135,14 +144,35 @@ struct HomeAura: View {
 struct SheetGlow: View {
     var tint: Color = Palette.accent
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+    @Environment(\.colorScheme) private var scheme
 
     var body: some View {
         if !Prefs.solid && !reduceTransparency {
-            ZStack {
-                EllipticalGradient(colors: [tint.opacity(0.22), tint.opacity(0.05), .clear], center: .init(x: 0.6, y: 0), startRadiusFraction: 0, endRadiusFraction: 0.75)
-                EllipticalGradient(colors: [Palette.accent2.opacity(0.12), .clear], center: .init(x: 0.1, y: 0.05), startRadiusFraction: 0, endRadiusFraction: 0.55)
+            Group {
+                if scheme == .dark {
+                    // Тёмная тема: цвет раздела заливает шапку и сочно гаснет к чёрному —
+                    // без бурой мути от слабого цвета на чёрном.
+                    ZStack {
+                        LinearGradient(stops: [.init(color: tint.opacity(0.46), location: 0),
+                                               .init(color: tint.opacity(0.2), location: 0.42),
+                                               .init(color: tint.opacity(0.06), location: 0.72),
+                                               .init(color: .clear, location: 1)],
+                                       startPoint: .top, endPoint: .bottom)
+                        EllipticalGradient(colors: [tint.opacity(0.5), tint.opacity(0.12), .clear], center: .init(x: 0.62, y: -0.05),
+                                           startRadiusFraction: 0, endRadiusFraction: 0.7)
+                            .blendMode(.plusLighter)
+                        EllipticalGradient(colors: [Palette.accent2.opacity(0.16), .clear], center: .init(x: 0.08, y: 0.02),
+                                           startRadiusFraction: 0, endRadiusFraction: 0.5)
+                    }
+                    .frame(height: 480)
+                } else {
+                    ZStack {
+                        EllipticalGradient(colors: [tint.opacity(0.22), tint.opacity(0.05), .clear], center: .init(x: 0.6, y: 0), startRadiusFraction: 0, endRadiusFraction: 0.75)
+                        EllipticalGradient(colors: [Palette.accent2.opacity(0.12), .clear], center: .init(x: 0.1, y: 0.05), startRadiusFraction: 0, endRadiusFraction: 0.55)
+                    }
+                    .frame(height: 420)
+                }
             }
-            .frame(height: 420)
             .frame(maxHeight: .infinity, alignment: .top)
             .ignoresSafeArea()
             .allowsHitTesting(false)
