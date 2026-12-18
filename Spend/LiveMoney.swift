@@ -138,6 +138,7 @@ struct LiveMoneyView: View {
                 Text(String(localized: "Выбранная цифра держится на экране блокировки и в Dynamic Island и обновляется после каждой записи. Нажмите ещё раз, чтобы убрать."))
             }
         }
+        .scrollContentBackground(.hidden).backdrop(Palette.cyan)
         .navigationTitle(String(localized: "На экране блокировки"))
         .navigationBarTitleDisplayMode(.inline)
     }

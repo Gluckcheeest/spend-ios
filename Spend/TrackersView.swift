@@ -241,7 +241,7 @@ struct TrackerDetailView: View {
             }
             .padding(.horizontal, DS.s16).padding(.bottom, DS.s32)
         }
-        .background(RadialGradient(colors: [tint.opacity(0.22), .clear], center: .top, startRadius: 0, endRadius: 380).ignoresSafeArea())
+        .backdrop(tint)
         .toolbar { ToolbarItem(placement: .topBarTrailing) { Button { editing = true } label: { Image(systemName: "pencil").accessibilityLabel(Text("Изменить")) } } }
         .sheet(isPresented: $editing) { TrackerEditor(tracker: t, isNew: false).environment(store) }
         .confirmationDialog(String(localized: "Начать заново?"), isPresented: $confirmReset, titleVisibility: .visible) {

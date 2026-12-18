@@ -563,6 +563,7 @@ struct ExportOptionsView: View {
                     }
                 }
             }
+            .scrollContentBackground(.hidden).backdrop(Palette.income)
             .navigationTitle(String(localized: "Экспорт в CSV"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button(String(localized: "Готово")) { dismiss() } } }

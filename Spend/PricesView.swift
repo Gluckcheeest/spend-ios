@@ -269,7 +269,7 @@ struct PriceDetailSheet: View {
                 }
                 .padding(DS.s16)
             }
-            .background(Palette.bg.ignoresSafeArea())
+            .backdrop(Palette.coral)
             .navigationTitle(item.name)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

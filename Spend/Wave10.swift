@@ -664,6 +664,7 @@ struct DeeplinksView: View {
             .listRowBackground(Palette.card)
         }
         .scrollContentBackground(.hidden)
+        .scrollContentBackground(.hidden).backdrop(Palette.violet)
         .navigationTitle(String(localized: "Ссылки и касание сзади"))
         .navigationBarTitleDisplayMode(.inline)
     }

@@ -56,14 +56,8 @@ struct ShoppingView: View {
             suggestions(d)
             composer(d)
         }
-        .background {
-            // Тот же экран в обеих темах: бумага или чёрный, сверху — холодный свет магазина.
-            ZStack {
-                Palette.bg
-                LinearGradient(colors: [Palette.blue.opacity(0.16), .clear], startPoint: .top, endPoint: .center)
-            }
-            .ignoresSafeArea()
-        }
+        // Как у остальных разделов: холодный свет магазина в шапке.
+        .backdrop(Palette.blue)
         .toolbar(.hidden, for: .navigationBar)
         .onAppear(perform: load)
         .onChange(of: s.items) { _, list in

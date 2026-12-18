@@ -117,6 +117,7 @@ struct TagDetailView: View {
             }
             .padding(.horizontal, DS.s16).padding(.bottom, DS.s32)
         }
+        .backdrop(color)
         .navigationTitle("#\(tag)")
         .navigationBarTitleDisplayMode(.inline)
         .sheet(item: $detail) { t in NavigationStack { TransactionDetailView(id: t.id) }.environment(store) }

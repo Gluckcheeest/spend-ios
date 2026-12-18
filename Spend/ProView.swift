@@ -188,7 +188,7 @@ struct ProView: View {
 
     var body: some View {
         ZStack {
-            Palette.bg.ignoresSafeArea()
+            Color.clear.backdrop(Palette.amber)
             RadialGradient(colors: [Palette.amber.opacity(0.28), .clear], center: .top, startRadius: 0, endRadius: 420).ignoresSafeArea()
             ScrollView {
                 VStack(spacing: DS.s24) {
