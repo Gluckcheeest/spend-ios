@@ -13,7 +13,9 @@ struct SpendApp: App {
 
     var body: some Scene {
         WindowGroup {
-            RootView()
+            DebugGalleryOr {
+                RootView()
+            }
                 .environment(store)
                 .environment(\.hideAmounts, store.hide)
                 .environment(\.iconStyle, store.settings.iconStyle)
@@ -35,5 +37,23 @@ struct SpendApp: App {
                     Task { await store.refreshFamily() }
                 }
         }
+    }
+}
+
+/// Отладочные галереи для снимков: виджеты, живые активности и лист «Поделиться» — без домашнего экрана.
+private struct DebugGalleryOr<Content: View>: View {
+    @ViewBuilder var content: Content
+    var body: some View {
+        #if DEBUG
+        if DebugFlags.args.contains("-widgets") {
+            WidgetGallery()
+        } else if DebugFlags.args.contains("-share-demo") {
+            ShareView(model: ShareModel.demo).preferredColorScheme(.dark).tint(Palette.accent)
+        } else {
+            content
+        }
+        #else
+        content
+        #endif
     }
 }

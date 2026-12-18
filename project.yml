@@ -26,6 +26,9 @@ targets:
       - path: Spend
       - path: Shared
       - path: Receipt
+      # Только для отладочной галереи снимков: в релизе файлы пустые (#if WIDGET_EXT / SHARE_EXT || DEBUG).
+      - path: SpendWidget/SpendWidget.swift
+      - path: SpendShare/ShareViewController.swift
     scheme:
       testTargets:
         - SpendTests
@@ -102,6 +105,7 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.gluckcheeest.spend.widget
+        SWIFT_ACTIVE_COMPILATION_CONDITIONS: "$(inherited) WIDGET_EXT"
 
   SpendShare:
     type: app-extension
@@ -131,6 +135,7 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.gluckcheeest.spend.share
+        SWIFT_ACTIVE_COMPILATION_CONDITIONS: "$(inherited) SHARE_EXT"
 
   SpendWatch:
     type: application

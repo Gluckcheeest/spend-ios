@@ -4,6 +4,7 @@ import UIKit
 import UniformTypeIdentifiers
 
 /// «Поделиться → Spend»: фото чека, PDF или текст («кофе 4,50 и такси 12») → трата без открытия приложения.
+#if SHARE_EXT || DEBUG
 final class ShareViewController: UIViewController {
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -189,3 +190,16 @@ struct ShareView: View {
         .background(RoundedRectangle(cornerRadius: DS.rXL, style: .continuous).fill(Palette.card))
     }
 }
+
+#if DEBUG && !SHARE_EXT
+extension ShareModel {
+    /// Чек для снимка листа «Поделиться».
+    static var demo: ShareModel {
+        let m = ShareModel(context: nil)
+        m.loading = false
+        m.items = [ShareItem(amount: 35.08, currency: "EUR", title: "Lidl", merchant: "Lidl", categoryID: "food", date: Date())]
+        return m
+    }
+}
+#endif
+#endif

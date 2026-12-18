@@ -3,6 +3,8 @@ import AppIntents
 import SwiftUI
 import WidgetKit
 
+#if WIDGET_EXT || DEBUG
+#if WIDGET_EXT
 @main
 struct SpendWidgetBundle: WidgetBundle {
     var body: some Widget {
@@ -22,6 +24,7 @@ struct SpendWidgetBundle: WidgetBundle {
         TrialLiveActivity()
     }
 }
+#endif
 
 // MARK: - Данные для виджетов
 
@@ -206,7 +209,9 @@ struct SummaryWidget: Widget {
 }
 
 struct SummaryView: View {
-    @Environment(\.widgetFamily) private var family
+    @Environment(\.widgetFamily) private var envFamily
+    var forcedFamily: WidgetFamily? = nil
+    private var family: WidgetFamily { forcedFamily ?? envFamily }
     let entry: SpendEntry
 
     var body: some View {
@@ -322,7 +327,9 @@ struct QuickAddWidget: Widget {
 }
 
 struct QuickAddView: View {
-    @Environment(\.widgetFamily) private var family
+    @Environment(\.widgetFamily) private var envFamily
+    var forcedFamily: WidgetFamily? = nil
+    private var family: WidgetFamily { forcedFamily ?? envFamily }
     @Environment(\.widgetRenderingMode) private var mode
     let entry: SpendEntry
 
@@ -420,7 +427,9 @@ struct WaysWidget: Widget {
 }
 
 struct WaysView: View {
-    @Environment(\.widgetFamily) private var family
+    @Environment(\.widgetFamily) private var envFamily
+    var forcedFamily: WidgetFamily? = nil
+    private var family: WidgetFamily { forcedFamily ?? envFamily }
     let entry: SpendEntry
 
     var body: some View {
@@ -472,7 +481,9 @@ struct LockScreenWidget: Widget {
 }
 
 struct LockScreenView: View {
-    @Environment(\.widgetFamily) private var family
+    @Environment(\.widgetFamily) private var envFamily
+    var forcedFamily: WidgetFamily? = nil
+    private var family: WidgetFamily { forcedFamily ?? envFamily }
     let entry: SpendEntry
 
     var body: some View {
@@ -531,7 +542,9 @@ struct WeekendLockWidget: Widget {
 }
 
 struct WeekendLockView: View {
-    @Environment(\.widgetFamily) private var family
+    @Environment(\.widgetFamily) private var envFamily
+    var forcedFamily: WidgetFamily? = nil
+    private var family: WidgetFamily { forcedFamily ?? envFamily }
     let entry: SpendEntry
 
     private var isWeekend: Bool { (entry.weekendStart...entry.weekendEnd).contains(entry.date) }
@@ -626,27 +639,7 @@ struct ScanControl: ControlWidget {
 struct ShoppingLiveActivity: Widget {
     var body: some WidgetConfiguration {
         ActivityConfiguration(for: ShoppingActivityAttributes.self) { ctx in
-            let s = ctx.state
-            HStack(spacing: DS.s14) {
-                Image(systemName: "cart.fill").font(.title2).foregroundStyle(Palette.accent)
-                VStack(alignment: .leading, spacing: DS.s2) {
-                    Text(ctx.attributes.merchant.isEmpty ? String(localized: "В корзине") : ctx.attributes.merchant).font(.caption).foregroundStyle(.secondary)
-                    Text(Money.format(s.total, ctx.attributes.currency)).font(.system(.title, design: .rounded).weight(.bold))
-                }
-                Spacer()
-                if let l = s.limit, l > 0 {
-                    VStack(alignment: .trailing, spacing: DS.s2) {
-                        Text(l - s.total >= 0 ? String(localized: "До лимита") : String(localized: "Сверх лимита")).font(.caption2).foregroundStyle(.secondary)
-                        Text(Money.format(abs(l - s.total), ctx.attributes.currency)).font(.headline)
-                            .foregroundStyle(l - s.total >= 0 ? Palette.accent : Palette.coral)
-                    }
-                }
-            }
-            .padding(DS.s16)
-            // Живая активность следует теме системы: бумага днём, тёмная карточка ночью.
-            .activityBackgroundTint(Palette.card.opacity(0.94))
-            .activitySystemActionForegroundColor(Palette.ink)
-            .foregroundStyle(Palette.ink)
+            ShoppingActivityCard(state: ctx.state, attributes: ctx.attributes)
         } dynamicIsland: { ctx in
             DynamicIsland {
                 DynamicIslandExpandedRegion(.leading) {
@@ -676,24 +669,7 @@ struct ShoppingLiveActivity: Widget {
 struct TrialLiveActivity: Widget {
     var body: some WidgetConfiguration {
         ActivityConfiguration(for: TrialActivityAttributes.self) { ctx in
-            HStack(spacing: DS.s14) {
-                Image(systemName: "hourglass").font(.title2).foregroundStyle(Palette.amber)
-                VStack(alignment: .leading, spacing: DS.s2) {
-                    Text(ctx.attributes.name).font(.headline).lineLimit(1)
-                    Text(String(localized: "Пробный период закончится")).font(.caption).foregroundStyle(.secondary)
-                    Text(ctx.state.ends, style: .relative).font(.system(.title3, design: .rounded).weight(.bold)).foregroundStyle(Palette.amber)
-                }
-                Spacer()
-                VStack(alignment: .trailing, spacing: DS.s2) {
-                    Text(String(localized: "Спишут")).font(.caption2).foregroundStyle(.secondary)
-                    Text(Money.format(ctx.attributes.amount, ctx.attributes.currency)).font(.headline)
-                }
-            }
-            .padding(DS.s16)
-            // Живая активность следует теме системы: бумага днём, тёмная карточка ночью.
-            .activityBackgroundTint(Palette.card.opacity(0.94))
-            .activitySystemActionForegroundColor(Palette.ink)
-            .foregroundStyle(Palette.ink)
+            TrialActivityCard(state: ctx.state, attributes: ctx.attributes)
         } dynamicIsland: { ctx in
             DynamicIsland {
                 DynamicIslandExpandedRegion(.leading) {
@@ -775,7 +751,9 @@ struct PaymentsWidget: Widget {
 }
 
 struct PaymentsWidgetView: View {
-    @Environment(\.widgetFamily) private var family
+    @Environment(\.widgetFamily) private var envFamily
+    var forcedFamily: WidgetFamily? = nil
+    private var family: WidgetFamily { forcedFamily ?? envFamily }
     let entry: PaymentsEntry
 
     private func money(_ i: PaymentsEntry.Item) -> String { entry.hidden ? "•••" : Money.format(i.amount, i.currency) }
@@ -858,7 +836,9 @@ struct LoyaltyProvider: TimelineProvider {
 }
 
 struct LoyaltyWidgetView: View {
-    @Environment(\.widgetFamily) private var family
+    @Environment(\.widgetFamily) private var envFamily
+    var forcedFamily: WidgetFamily? = nil
+    private var family: WidgetFamily { forcedFamily ?? envFamily }
     var entry: LoyaltyEntry
 
     var body: some View {
@@ -914,30 +894,7 @@ struct LoyaltyWidget: Widget {
 struct MoneyLiveActivity: Widget {
     var body: some WidgetConfiguration {
         ActivityConfiguration(for: MoneyActivityAttributes.self) { ctx in
-            let s = ctx.state
-            VStack(alignment: .leading, spacing: DS.s8) {
-                HStack(spacing: DS.s10) {
-                    Image(systemName: ctx.attributes.symbol).font(.headline).foregroundStyle(Palette.accent)
-                    Text(ctx.attributes.title).font(.subheadline.weight(.semibold)).lineLimit(1)
-                    Spacer()
-                    Text(s.caption).font(.caption).foregroundStyle(.secondary).lineLimit(1)
-                }
-                HStack(alignment: .firstTextBaseline) {
-                    Text(Money.format(s.value, ctx.attributes.currency)).font(.system(.title, design: .rounded).weight(.bold)).monospacedDigit()
-                    if let sec = s.secondary {
-                        Text(ctx.attributes.kind == "today" ? "+" + Money.format(sec, ctx.attributes.currency) : "/ " + Money.format(sec, ctx.attributes.currency))
-                            .font(.subheadline.weight(.semibold)).foregroundStyle(ctx.attributes.kind == "today" ? Palette.income : .secondary)
-                    }
-                }
-                if let p = s.progress {
-                    ProgressView(value: p).tint(p > 0.999 && ctx.attributes.kind != "goal" && ctx.attributes.kind != "split" ? Palette.coral : Palette.accent)
-                }
-            }
-            .padding(DS.s16)
-            // Живая активность следует теме системы: бумага днём, тёмная карточка ночью.
-            .activityBackgroundTint(Palette.card.opacity(0.94))
-            .activitySystemActionForegroundColor(Palette.ink)
-            .foregroundStyle(Palette.ink)
+            MoneyActivityCard(state: ctx.state, attributes: ctx.attributes)
         } dynamicIsland: { ctx in
             DynamicIsland {
                 DynamicIslandExpandedRegion(.leading) {
@@ -969,33 +926,7 @@ struct MoneyLiveActivity: Widget {
 struct TripLiveActivity: Widget {
     var body: some WidgetConfiguration {
         ActivityConfiguration(for: TripActivityAttributes.self) { ctx in
-            let s = ctx.state, a = ctx.attributes
-            VStack(alignment: .leading, spacing: DS.s8) {
-                HStack(spacing: DS.s8) {
-                    Text(a.flag).font(.title3)
-                    Text(a.name).font(.subheadline.weight(.semibold)).lineLimit(1)
-                    Spacer()
-                    Text(s.paused ? String(localized: "Пауза") : String(localized: "День \(s.day) из \(s.days)"))
-                        .font(.caption.weight(.semibold)).foregroundStyle(s.paused ? Palette.amber : .secondary)
-                }
-                HStack(alignment: .firstTextBaseline) {
-                    Text(Money.format(s.spent, a.currency)).font(.system(.title, design: .rounded).weight(.bold)).monospacedDigit()
-                    if let b = a.budget { Text("/ " + Money.format(b, a.currency)).font(.subheadline).foregroundStyle(.secondary) }
-                    Spacer()
-                    VStack(alignment: .trailing, spacing: 0) {
-                        Text(String(localized: "Сегодня")).font(.caption2).foregroundStyle(.secondary)
-                        Text(Money.format(s.today, a.currency)).font(.subheadline.weight(.semibold)).monospacedDigit()
-                    }
-                }
-                if let b = a.budget, b > 0 {
-                    ProgressView(value: min(s.spent, b), total: b).tint(s.spent > b ? Palette.coral : Palette.sky)
-                }
-            }
-            .padding(DS.s16)
-            // Живая активность следует теме системы: бумага днём, тёмная карточка ночью.
-            .activityBackgroundTint(Palette.card.opacity(0.94))
-            .activitySystemActionForegroundColor(Palette.ink)
-            .foregroundStyle(Palette.ink)
+            TripActivityCard(state: ctx.state, attributes: ctx.attributes)
         } dynamicIsland: { ctx in
             DynamicIsland {
                 DynamicIslandExpandedRegion(.leading) {
@@ -1021,3 +952,174 @@ struct TripLiveActivity: Widget {
         }
     }
 }
+
+// MARK: - Экран блокировки живых активностей
+
+struct ShoppingActivityCard: View {
+    let state: ShoppingActivityAttributes.ContentState
+    let attributes: ShoppingActivityAttributes
+    var body: some View {
+        let s = state
+        HStack(spacing: DS.s14) {
+            Image(systemName: "cart.fill").font(.title2).foregroundStyle(Palette.accent)
+            VStack(alignment: .leading, spacing: DS.s2) {
+                Text(attributes.merchant.isEmpty ? String(localized: "В корзине") : attributes.merchant).font(.caption).foregroundStyle(.secondary)
+                Text(Money.format(s.total, attributes.currency)).font(.system(.title, design: .rounded).weight(.bold))
+            }
+            Spacer()
+            if let l = s.limit, l > 0 {
+                VStack(alignment: .trailing, spacing: DS.s2) {
+                    Text(l - s.total >= 0 ? String(localized: "До лимита") : String(localized: "Сверх лимита")).font(.caption2).foregroundStyle(.secondary)
+                    Text(Money.format(abs(l - s.total), attributes.currency)).font(.headline)
+                        .foregroundStyle(l - s.total >= 0 ? Palette.accent : Palette.coral)
+                }
+            }
+        }
+        .padding(DS.s16)
+        // Живая активность следует теме системы: бумага днём, тёмная карточка ночью.
+        .activityBackgroundTint(Palette.card.opacity(0.94))
+        .activitySystemActionForegroundColor(Palette.ink)
+        .foregroundStyle(Palette.ink)
+    }
+}
+
+struct TrialActivityCard: View {
+    let state: TrialActivityAttributes.ContentState
+    let attributes: TrialActivityAttributes
+    var body: some View {
+        HStack(spacing: DS.s14) {
+            Image(systemName: "hourglass").font(.title2).foregroundStyle(Palette.amber)
+            VStack(alignment: .leading, spacing: DS.s2) {
+                Text(attributes.name).font(.headline).lineLimit(1)
+                Text(String(localized: "Пробный период закончится")).font(.caption).foregroundStyle(.secondary)
+                Text(state.ends, style: .relative).font(.system(.title3, design: .rounded).weight(.bold)).foregroundStyle(Palette.amber)
+            }
+            Spacer()
+            VStack(alignment: .trailing, spacing: DS.s2) {
+                Text(String(localized: "Спишут")).font(.caption2).foregroundStyle(.secondary)
+                Text(Money.format(attributes.amount, attributes.currency)).font(.headline)
+            }
+        }
+        .padding(DS.s16)
+        // Живая активность следует теме системы: бумага днём, тёмная карточка ночью.
+        .activityBackgroundTint(Palette.card.opacity(0.94))
+        .activitySystemActionForegroundColor(Palette.ink)
+        .foregroundStyle(Palette.ink)
+    }
+}
+
+struct MoneyActivityCard: View {
+    let state: MoneyActivityAttributes.ContentState
+    let attributes: MoneyActivityAttributes
+    var body: some View {
+        let s = state
+        VStack(alignment: .leading, spacing: DS.s8) {
+            HStack(spacing: DS.s10) {
+                Image(systemName: attributes.symbol).font(.headline).foregroundStyle(Palette.accent)
+                Text(attributes.title).font(.subheadline.weight(.semibold)).lineLimit(1)
+                Spacer()
+                Text(s.caption).font(.caption).foregroundStyle(.secondary).lineLimit(1)
+            }
+            HStack(alignment: .firstTextBaseline) {
+                Text(Money.format(s.value, attributes.currency)).font(.system(.title, design: .rounded).weight(.bold)).monospacedDigit()
+                if let sec = s.secondary {
+                    Text(attributes.kind == "today" ? "+" + Money.format(sec, attributes.currency) : "/ " + Money.format(sec, attributes.currency))
+                        .font(.subheadline.weight(.semibold)).foregroundStyle(attributes.kind == "today" ? Palette.income : .secondary)
+                }
+            }
+            if let p = s.progress {
+                ProgressView(value: p).tint(p > 0.999 && attributes.kind != "goal" && attributes.kind != "split" ? Palette.coral : Palette.accent)
+            }
+        }
+        .padding(DS.s16)
+        // Живая активность следует теме системы: бумага днём, тёмная карточка ночью.
+        .activityBackgroundTint(Palette.card.opacity(0.94))
+        .activitySystemActionForegroundColor(Palette.ink)
+        .foregroundStyle(Palette.ink)
+    }
+}
+
+struct TripActivityCard: View {
+    let state: TripActivityAttributes.ContentState
+    let attributes: TripActivityAttributes
+    var body: some View {
+        let s = state, a = attributes
+        VStack(alignment: .leading, spacing: DS.s8) {
+            HStack(spacing: DS.s8) {
+                Text(a.flag).font(.title3)
+                Text(a.name).font(.subheadline.weight(.semibold)).lineLimit(1)
+                Spacer()
+                Text(s.paused ? String(localized: "Пауза") : String(localized: "День \(s.day) из \(s.days)"))
+                    .font(.caption.weight(.semibold)).foregroundStyle(s.paused ? Palette.amber : .secondary)
+            }
+            HStack(alignment: .firstTextBaseline) {
+                Text(Money.format(s.spent, a.currency)).font(.system(.title, design: .rounded).weight(.bold)).monospacedDigit()
+                if let b = a.budget { Text("/ " + Money.format(b, a.currency)).font(.subheadline).foregroundStyle(.secondary) }
+                Spacer()
+                VStack(alignment: .trailing, spacing: 0) {
+                    Text(String(localized: "Сегодня")).font(.caption2).foregroundStyle(.secondary)
+                    Text(Money.format(s.today, a.currency)).font(.subheadline.weight(.semibold)).monospacedDigit()
+                }
+            }
+            if let b = a.budget, b > 0 {
+                ProgressView(value: min(s.spent, b), total: b).tint(s.spent > b ? Palette.coral : Palette.sky)
+            }
+        }
+        .padding(DS.s16)
+        // Живая активность следует теме системы: бумага днём, тёмная карточка ночью.
+        .activityBackgroundTint(Palette.card.opacity(0.94))
+        .activitySystemActionForegroundColor(Palette.ink)
+        .foregroundStyle(Palette.ink)
+    }
+}
+
+// MARK: - Галерея для снимков (только отладочная сборка приложения)
+
+#if DEBUG && !WIDGET_EXT
+struct WidgetGallery: View {
+    private let small = CGSize(width: 170, height: 170)
+    private let medium = CGSize(width: 364, height: 170)
+
+    private func tile<V: View>(_ size: CGSize, _ tint: Color, @ViewBuilder _ v: () -> V) -> some View {
+        v().padding(DS.s16)
+            .frame(width: size.width, height: size.height)
+            .background(WidgetBackdrop(tint: tint))
+            .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+    }
+
+    private func activity<V: View>(@ViewBuilder _ v: () -> V) -> some View {
+        v().frame(width: 364)
+            .background(Palette.card.opacity(0.94))
+            .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+    }
+
+    var body: some View {
+        ScrollView {
+            VStack(spacing: DS.s14) {
+                HStack(spacing: DS.s14) {
+                    tile(small, Palette.accent) { SummaryView(forcedFamily: .systemSmall, entry: .sample) }
+                    tile(small, Palette.sky) { QuickAddView(forcedFamily: .systemSmall, entry: .sample) }
+                }
+                tile(medium, Palette.accent) { SummaryView(forcedFamily: .systemMedium, entry: .sample) }
+                tile(medium, Palette.sky) { QuickAddView(forcedFamily: .systemMedium, entry: .sample) }
+                HStack(spacing: DS.s14) {
+                    tile(small, Palette.violet) { WaysView(forcedFamily: .systemSmall, entry: .sample) }
+                    tile(small, Palette.violet) { PaymentsWidgetView(forcedFamily: .systemSmall, entry: .sample) }
+                }
+                tile(medium, Palette.violet) { PaymentsWidgetView(forcedFamily: .systemMedium, entry: .sample) }
+                tile(small, Palette.income) { LoyaltyWidgetView(forcedFamily: .systemSmall, entry: .sample) }
+                activity { MoneyActivityCard(state: .init(value: 41, secondary: 1500, progress: 0.54, caption: String(localized: "Сегодня")), attributes: .init(kind: "budget", title: String(localized: "Остаток бюджета"), symbol: "chart.pie.fill", currency: "EUR")) }
+                activity { TripActivityCard(state: .init(spent: 612, today: 48, day: 4, days: 7, paused: false), attributes: .init(tripID: UUID(), name: "Lisbon", flag: "🇵🇹", currency: "EUR", budget: 1200)) }
+                activity { ShoppingActivityCard(state: .init(total: 35.08, count: 4, limit: 100), attributes: .init(merchant: "Lidl", currency: "EUR")) }
+                activity { TrialActivityCard(state: .init(ends: Date().addingTimeInterval(3 * 86_400)), attributes: .init(subscriptionID: UUID(), name: "Netflix", amount: 12.99, currency: "EUR")) }
+            }
+            .padding(.vertical, DS.s16)
+            .frame(maxWidth: .infinity)
+        }
+        .defaultScrollAnchor(DebugFlags.anchor)
+        // Подложка как у домашнего экрана: тёмные обои ночью, светлые днём.
+        .background(Color(white: 0.5).opacity(0.25).ignoresSafeArea())
+    }
+}
+#endif
+#endif

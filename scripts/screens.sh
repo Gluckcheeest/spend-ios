@@ -84,6 +84,19 @@ full() {
   shot v11-large-starters -large -empty-sections -anchor center
   shot_contrast v11-contrast-home -demo
   shot_contrast v11-contrast-light-home -demo -light
+  # Повышенный контраст в тёмной теме: главные разделы и листы с подсветкой.
+  shot_contrast hc-analytics -demo -tab analytics
+  shot_contrast hc-transactions -demo -tab transactions
+  shot_contrast hc-hub -demo -tab more
+  shot_contrast hc-budgets -demo -route hub:budgets
+  shot_contrast hc-goals -demo -route hub:goals
+  shot_contrast hc-entry -demo -route entry
+  # Виджеты, экран блокировки живых активностей и лист «Поделиться» — отладочные галереи.
+  shot w1-widgets -demo -widgets
+  shot w2-widgets-end -demo -widgets -anchor bottom
+  shot w3-widgets-light -demo -widgets -light
+  shot w4-widgets-light-end -demo -widgets -light -anchor bottom
+  shot w5-share -demo -share-demo
   shot v12-rates-error -demo -route hub:currency -rates-error
   shot v13-hub-custom -demo -seed-custom -tab more -pinnedPages budgets,goals -tileSections pinned -wideTiles budgets
   shot v13-hub-custom-tiles -demo -seed-custom -tab more -pinnedPages budgets -tileSections c1 -wideTiles shopping
