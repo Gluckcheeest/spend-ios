@@ -161,11 +161,11 @@ enum HubPage: String, Hashable, CaseIterable, Identifiable {
         if let v = DebugFlags.value("-open"), [.tags, .trackers, .trips].contains(self) {
             DebugOpenDetail(page: self, value: v)
         } else {
-            pageView.background(Palette.bg.ignoresSafeArea())
+            pageView.backdrop(color)
         }
         #else
-        // У каждого раздела один фон: в светлой теме белые карточки лежат на тёплой бумаге, а не на белом.
-        pageView.background(Palette.bg.ignoresSafeArea())
+        // У каждого раздела один фон с его светом в шапке: на нём же лежат карточки (в светлой — на тёплой бумаге).
+        pageView.backdrop(color)
         #endif
     }
 
@@ -231,7 +231,6 @@ struct TabStack<Content: View>: View {
                 .navigationDestination(for: HubPage.self) { page in
                     // У каждого раздела — свой свет в шапке; если у экрана свой фон, он закрывает этот.
                     page.destination.environment(store).environment(\.hideAmounts, store.hide)
-                        .backdrop(page.color)
                 }
                 .navigationDestination(for: UUID.self) { id in
                     TransactionDetailView(id: id).environment(store)
@@ -315,7 +314,6 @@ struct HubSheet: View {
                 page.destination
                     .environment(store)
                     .environment(\.hideAmounts, store.hide)
-                    .backdrop(page.color)
                     .navigationTransition(.zoom(sourceID: page, in: zoom))
             }
             .navigationDestination(for: UUID.self) { id in
