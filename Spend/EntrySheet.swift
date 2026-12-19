@@ -55,7 +55,7 @@ struct EntrySheet: View {
     private var isEditing: Bool { config.existing != nil }
     private var tint: Color {
         switch kind {
-        case .expense: return Palette.accent
+        case .expense: return Palette.indigo
         case .income: return Palette.income
         case .transfer: return Palette.blue
         }

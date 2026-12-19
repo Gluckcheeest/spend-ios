@@ -584,7 +584,7 @@ struct SubsDaySheet: View {
         .padding(DS.s20)
         .presentationDetents([.medium])
         .presentationDragIndicator(.visible)
-        .backdrop()
+        .backdrop(Palette.indigo)
     }
 }
 
@@ -667,7 +667,7 @@ struct SubsStatsSheet: View {
                 }
                 .padding(DS.s16)
             }
-            .backdrop()
+            .backdrop(Palette.indigo)
             .navigationTitle(String(localized: "Статистика подписок"))
             .navigationBarTitleDisplayMode(.inline)
         }

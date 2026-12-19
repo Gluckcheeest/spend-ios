@@ -84,7 +84,7 @@ struct PetsStatsView: View {
             .padding(.horizontal, DS.s16).padding(.bottom, DS.s24)
         }
         .defaultScrollAnchor(DebugFlags.anchor)
-        .backdrop(pet.map { Color(hex: $0.tint) } ?? PetStyle.tint)
+        .backdrop(PetStyle.glow(pet?.tint))
         .animation(DS.Motion.move, value: interval)
         .haptic(.selection, trigger: glow)
         .navigationTitle(pet?.name ?? String(localized: "Питомцы"))

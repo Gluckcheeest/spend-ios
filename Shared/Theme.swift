@@ -73,6 +73,8 @@ enum Palette {
     static let slate = dyn(0x94A3B8, 0x64748B)
     static let blue = dyn(0x60A5FA, 0x3B82F6)
     static let violet = dyn(0xA78BFA, 0x8B5CF6)
+    /// Холодный второй свет шапок и фон главной — как в референсах тёмной темы.
+    static let indigo = dyn(0x818CF8, 0x6366F1)
     static let amber = dyn(0xFBBF24, 0xD08A00)
 
     /// Цвета для счетов, категорий и целей.

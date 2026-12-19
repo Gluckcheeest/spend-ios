@@ -99,7 +99,7 @@ struct AnalyticsView: View {
             .animation(.snappy, value: anchor)
         }
         .defaultScrollAnchor(DebugFlags.anchor)
-        .backdrop()
+        .backdrop(Palette.violet)
         .navigationTitle(String(localized: "Аналитика"))
         .navigationBarTitleDisplayMode(.inline)
         .haptic(.selection, trigger: anchor)

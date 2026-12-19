@@ -34,7 +34,7 @@ struct BudgetsView: View {
             .padding(.horizontal, DS.s16).padding(.bottom, DS.s32)
         }
         .defaultScrollAnchor(DebugFlags.anchor)
-        .backdrop()
+        .backdrop(Palette.income)
         .navigationTitle(String(localized: "Бюджеты"))
         .navigationBarTitleDisplayMode(.inline)
         .sheet(item: $editing) { e in LimitEditor(edit: e).environment(store).presentationDetents([.medium]) }
@@ -62,16 +62,17 @@ struct BudgetsView: View {
             if let b = d.budget {
                 let progress = spent / b
                 let left = b - spent
-                let tint = progress > 1 ? Palette.coral : progress > 0.85 ? Palette.amber : Palette.accent
                 // Ожидаемая доля бюджета к сегодняшнему дню.
                 let span = d.budgetSpan
                 let expected = min(1, max(0, Date().timeIntervalSince(span.start) / span.duration))
+                let ahead = progress > expected + 0.05
+                let tint = progress > 1 ? Palette.coral : ahead ? Palette.amber : Palette.income
                 CardHeader(symbol: "chart.pie.fill", title: String(localized: "Бюджет на месяц"), tint: tint) {
                     StatusPill(text: progress > 1 ? String(localized: "Перерасход") : progress > expected + 0.05 ? String(localized: "Быстрее плана") : String(localized: "В графике"),
                                tint: progress > 1 ? Palette.coral : progress > expected + 0.05 ? Palette.amber : Palette.income)
                 }
                 ZStack {
-                    ProgressRing(progress: min(progress, 1), lineWidth: 20, tint: tint, tint2: progress > 0.85 ? nil : Palette.accent3)
+                    ProgressRing(progress: min(progress, 1), lineWidth: 20, tint: tint, tint2: progress > 1 || ahead ? nil : Palette.cyan)
                     // Метка «где должны быть сегодня».
                     Circle()
                         .trim(from: max(0, expected - 0.003), to: min(1, expected + 0.003))
@@ -209,7 +210,7 @@ struct BudgetsView: View {
         let b = d.settings.monthlyBudget
         return VStack(spacing: DS.s12) {
             ZStack {
-                ProgressRing(progress: b.map { min(spent / max($0, 0.01), 1) } ?? 0, lineWidth: 18, tint: (b ?? .infinity) < spent ? Palette.coral : Palette.accent, tint2: (b ?? .infinity) < spent ? nil : Palette.accent3)
+                ProgressRing(progress: b.map { min(spent / max($0, 0.01), 1) } ?? 0, lineWidth: 18, tint: (b ?? .infinity) < spent ? Palette.coral : Palette.income, tint2: (b ?? .infinity) < spent ? nil : Palette.cyan)
                 VStack(spacing: DS.s4) {
                     Text(String(localized: "Потрачено")).font(.subheadline).foregroundStyle(Palette.muted)
                     BigAmount(value: spent, currency: d.base, size: 30).moneyPrivacy(store.hide)

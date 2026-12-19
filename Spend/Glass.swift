@@ -132,7 +132,7 @@ struct HomeAura: View {
 
     var body: some View {
         if !Prefs.solid && !reduceTransparency {
-            LivingBackground(tint: over ? Palette.coral : Palette.accent, tint2: over ? Palette.amber : Palette.accent2)
+            LivingBackground(tint: over ? Palette.coral : Palette.indigo, tint2: over ? Palette.amber : Palette.blue)
                 .mask(LinearGradient(stops: [.init(color: .black, location: 0), .init(color: .black.opacity(0.6), location: 0.32), .init(color: .clear, location: 0.66)],
                                      startPoint: .top, endPoint: .bottom).ignoresSafeArea())
                 .animation(.easeInOut(duration: 0.8), value: over)
@@ -161,14 +161,14 @@ struct SheetGlow: View {
                         EllipticalGradient(colors: [tint.opacity(0.42), tint.opacity(0.1), .clear], center: .init(x: 0.62, y: -0.05),
                                            startRadiusFraction: 0, endRadiusFraction: 0.7)
                             .blendMode(.plusLighter)
-                        EllipticalGradient(colors: [Palette.accent2.opacity(0.16), .clear], center: .init(x: 0.08, y: 0.02),
+                        EllipticalGradient(colors: [Palette.indigo.opacity(0.18), .clear], center: .init(x: 0.08, y: 0.02),
                                            startRadiusFraction: 0, endRadiusFraction: 0.5)
                     }
                     .frame(height: 480)
                 } else {
                     ZStack {
                         EllipticalGradient(colors: [tint.opacity(0.22), tint.opacity(0.05), .clear], center: .init(x: 0.6, y: 0), startRadiusFraction: 0, endRadiusFraction: 0.75)
-                        EllipticalGradient(colors: [Palette.accent2.opacity(0.12), .clear], center: .init(x: 0.1, y: 0.05), startRadiusFraction: 0, endRadiusFraction: 0.55)
+                        EllipticalGradient(colors: [Palette.indigo.opacity(0.10), .clear], center: .init(x: 0.1, y: 0.05), startRadiusFraction: 0, endRadiusFraction: 0.55)
                     }
                     .frame(height: 420)
                 }

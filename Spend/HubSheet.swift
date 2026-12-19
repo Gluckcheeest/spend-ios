@@ -109,9 +109,9 @@ enum HubPage: String, Hashable, CaseIterable, Identifiable {
     var color: Color {
         switch self {
         case .transactions: return Palette.blue
-        case .analytics: return Palette.orange
-        case .budgets: return Palette.lime
-        case .recurring: return Color(hex: 0x818CF8)
+        case .analytics: return Palette.violet
+        case .budgets: return Palette.income
+        case .recurring: return Palette.indigo
         case .goals: return Palette.coral
         case .trackers: return Palette.lime
         case .accounts: return Palette.blue
@@ -289,7 +289,7 @@ struct HubSheet: View {
                 .padding(.bottom, DS.s24)
             }
             .scrollDismissesKeyboard(.interactively)
-            .backdrop()
+            .backdrop(Palette.indigo)
             .alert(String(localized: "Название раздела"), isPresented: Binding(get: { naming != nil }, set: { if !$0 { naming = nil } })) {
                 TextField(String(localized: "Например, «Каждый день»"), text: $nameDraft)
                 Button(String(localized: "Готово")) {

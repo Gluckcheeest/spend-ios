@@ -58,7 +58,7 @@ struct AddSubscriptionSheet: View {
                 }
                 .padding(.horizontal, DS.s16).padding(.bottom, DS.s32)
             }
-            .backdrop()
+            .backdrop(Palette.indigo)
             .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: Text(String(localized: "Поиск сервисов")))
             .navigationTitle(String(localized: "Добавить подписку"))
             .navigationBarTitleDisplayMode(.inline)
