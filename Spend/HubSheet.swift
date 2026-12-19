@@ -118,31 +118,31 @@ enum HubPage: String, Hashable, CaseIterable, Identifiable {
         case .categories: return Palette.sky
         case .history: return Palette.violet
         case .templates: return Color(hex: 0x8B5CF6)
-        case .rules: return Palette.amber
+        case .rules: return Palette.cyan
         case .autoImport: return Palette.cyan
         case .siri: return Palette.magenta
         case .settings: return Palette.muted
-        case .currency: return Palette.accent
+        case .currency: return Palette.cyan
         case .wishlist: return Color(hex: 0xF472B6)
         case .reminders: return Palette.coral
         case .general: return Palette.blue
-        case .homeEditor: return Palette.accent
+        case .homeEditor: return Palette.indigo
         case .shopping: return Color(hex: 0x22C55E)
         case .trips: return Palette.sky
-        case .debts: return Palette.amber
+        case .debts: return Palette.coral
         case .merchants: return Palette.blue
         case .bankImport: return Palette.lime
         case .yearRecap: return Color(hex: 0xF472B6)
         case .family: return Palette.violet
-        case .entrySettings: return Palette.accent
+        case .entrySettings: return Palette.indigo
         case .warranties: return Palette.sky
-        case .loyalty: return Palette.amber
+        case .loyalty: return Palette.lime
         case .prices: return Palette.coral
         case .week: return Palette.violet
         case .spendMap: return Palette.income
         case .live: return Palette.blue
         case .loan: return Palette.sky
-        case .work: return Palette.amber
+        case .work: return Palette.sky
         case .business: return Color(hex: 0xA3A3A3)
         case .assets: return Palette.income
         case .calendar: return Palette.coral

@@ -53,7 +53,7 @@ enum PetStyle {
     static let tint = Color(hex: 0xD6A36A)
     /// Свет шапки: песочный на чёрном становится бурым, поэтому для него берём сочный тёплый.
     static func glow(_ hex: UInt32?) -> Color {
-        guard let hex, hex != 0xD6A36A else { return Palette.orange }
+        guard let hex, hex != 0xD6A36A else { return Palette.coral }
         return Color(hex: hex)
     }
     static let swatches: [UInt32] = [0xD6A36A, 0xF59E0B, 0xF97316, 0xFB7185, 0xA78BFA, 0x60A5FA, 0x22D3EE, 0x34D399, 0x94A3B8]

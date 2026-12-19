@@ -24,7 +24,7 @@ struct OnboardingView: View {
     private let slides: [Slide] = [
         Slide(symbol: "bolt.fill", title: String(localized: "Записывай\nза секунду"),
               text: String(localized: "Калькулятор, голос, скан чека или Apple Pay — трата появится сама."),
-              color: 0xFFB27A, chips: [String(localized: "☕️ Кофе 4,50"), String(localized: "🚕 Такси 25"), String(localized: "🛒 Продукты 82")].map(\.noEmoji)),
+              color: 0x818CF8, chips: [String(localized: "☕️ Кофе 4,50"), String(localized: "🚕 Такси 25"), String(localized: "🛒 Продукты 82")].map(\.noEmoji)),
         Slide(symbol: "chart.pie.fill", title: String(localized: "Видно, сколько\nможно тратить"),
               text: String(localized: "Бюджет на месяц, остаток на день, прогноз и понятная аналитика."),
               color: 0x60A5FA, chips: [String(localized: "Осталось 12 € в день"), String(localized: "−18% к обычному"), String(localized: "Тихих дней: 9")].map(\.noEmoji)),
@@ -34,7 +34,7 @@ struct OnboardingView: View {
     ]
 
     var body: some View {
-        let tint = Color(hex: page < slides.count ? slides[page].color : 0xFFB27A)
+        let tint = Color(hex: page < slides.count ? slides[page].color : 0x818CF8)
         ZStack {
             Palette.bg.ignoresSafeArea()
             RadialGradient(colors: [tint.opacity(0.45), .clear], center: .top, startRadius: 10, endRadius: 520)
