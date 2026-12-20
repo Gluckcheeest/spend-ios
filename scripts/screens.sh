@@ -294,6 +294,8 @@ case "${LANGS:-main}" in
   light:*)
     # Весь набор в светлой теме: light:ru → ветка ci-screens-light.
     L=${LANGS#light:} LOC=ru_RU EXTRA=-light PREFIX=lt-
+    # Система тоже светлая: листы, клавиатура и галерея виджетов следуют ей.
+    xcrun simctl ui "$UDID" appearance light || true
     [ "$L" = en ] && LOC=en_US
     full
     exit 0;;

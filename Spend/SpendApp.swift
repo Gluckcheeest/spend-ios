@@ -46,7 +46,7 @@ private struct DebugGalleryOr<Content: View>: View {
     var body: some View {
         #if DEBUG
         if DebugFlags.args.contains("-widgets") {
-            WidgetGallery()
+            WidgetGallery().preferredColorScheme(DebugFlags.args.contains("-light") ? .light : .dark)
         } else if DebugFlags.args.contains("-share-demo") {
             ShareView(model: ShareModel.demo).preferredColorScheme(.dark).tint(Palette.accent)
         } else {
