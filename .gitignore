@@ -4,3 +4,6 @@ DerivedData/
 *.xcuserstate
 .DS_Store
 build.log
+dd/
+shots/
+test.log
