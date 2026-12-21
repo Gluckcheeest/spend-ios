@@ -121,7 +121,7 @@ enum HubPage: String, Hashable, CaseIterable, Identifiable {
         case .rules: return Palette.cyan
         case .autoImport: return Palette.cyan
         case .siri: return Palette.magenta
-        case .settings: return Palette.muted
+        case .settings: return Palette.indigo
         case .currency: return Palette.cyan
         case .wishlist: return Color(hex: 0xF472B6)
         case .reminders: return Palette.coral
@@ -143,7 +143,7 @@ enum HubPage: String, Hashable, CaseIterable, Identifiable {
         case .live: return Palette.blue
         case .loan: return Palette.sky
         case .work: return Palette.sky
-        case .business: return Color(hex: 0xA3A3A3)
+        case .business: return Palette.income
         case .assets: return Palette.income
         case .calendar: return Palette.coral
         case .appearance: return Palette.coral
