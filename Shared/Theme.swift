@@ -1,7 +1,7 @@
 import SwiftUI
 import UIKit
 
-/// Цвета Spend: тёплый графит, абрикосовый акцент, коралл для перерасхода.
+/// Цвета Spend: чёрный и холодная белая бумага, абрикосовый акцент, коралл для перерасхода.
 enum Palette {
     /// Цвет, который сам меняется в светлой и тёмной теме.
     static func dyn(_ dark: UInt32, _ light: UInt32) -> Color {
@@ -35,20 +35,20 @@ enum Palette {
         let v = UserDefaults(suiteName: SharedStore.appGroup)?.integer(forKey: "accentHex") ?? 0
         return v > 0 ? UInt32(v) : defaultAccent
     }()
-    /// В светлой теме акцент темнее, чтобы текст и линии читались на бумаге.
+    /// В светлой теме акцент насыщеннее и чуть к красному: абрикос читается коралловым, а не горчичным.
     static var accent: Color {
         let hex = accentHex
-        return Color(UIColor { $0.userInterfaceStyle == .light ? shift(hex, hue: 0, sat: 1.18, bri: 0.80) : UIColor(Color(hex: hex)) })
+        return Color(UIColor { $0.userInterfaceStyle == .light ? shift(hex, hue: -0.03, sat: 1.3, bri: 0.92) : UIColor(Color(hex: hex)) })
     }
     /// Второй тон акцента (сдвиг к розовому): градиент кольца и живой свет.
     static var accent2: Color {
         let hex = accentHex
-        return Color(UIColor { $0.userInterfaceStyle == .light ? shift(hex, hue: -0.075, sat: 1.2, bri: 0.82) : shift(hex, hue: -0.075, sat: 1.08, bri: 1) })
+        return Color(UIColor { $0.userInterfaceStyle == .light ? shift(hex, hue: -0.09, sat: 1.25, bri: 0.92) : shift(hex, hue: -0.075, sat: 1.08, bri: 1) })
     }
-    /// Третий тон (сдвиг к золоту): начало дуги кольца — тёплый, но не тревожный.
+    /// Третий тон: начало дуги кольца. В тёмной — к золоту, в светлой — к розовому (золото на белом читается жёлтым).
     static var accent3: Color {
         let hex = accentHex
-        return Color(UIColor { $0.userInterfaceStyle == .light ? shift(hex, hue: 0.045, sat: 1.15, bri: 0.9) : shift(hex, hue: 0.05, sat: 0.95, bri: 1) })
+        return Color(UIColor { $0.userInterfaceStyle == .light ? shift(hex, hue: -0.06, sat: 1.1, bri: 0.98) : shift(hex, hue: 0.05, sat: 0.95, bri: 1) })
     }
     static func shift(_ hex: UInt32, hue: CGFloat, sat: CGFloat, bri: CGFloat) -> UIColor {
         var h: CGFloat = 0, s: CGFloat = 0, b: CGFloat = 0, a: CGFloat = 0
@@ -75,7 +75,7 @@ enum Palette {
     static let violet = dyn(0xA78BFA, 0x8B5CF6)
     /// Холодный второй свет шапок и фон главной — как в референсах тёмной темы.
     static let indigo = dyn(0x818CF8, 0x6366F1)
-    static let amber = dyn(0xFBBF24, 0xD08A00)
+    static let amber = dyn(0xFBBF24, 0xE58600)
 
     /// Цвета для счетов, категорий и целей.
     static let swatches: [UInt32] = [

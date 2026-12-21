@@ -13,12 +13,12 @@ struct CardStyle: ViewModifier {
         let shape = RoundedRectangle(cornerRadius: radius, style: .continuous)
         // Кромка светлее сверху: карточка читается как приподнятая плоскость, без тени и стекла.
         let rim = LinearGradient(colors: [Palette.ink.opacity(scheme == .dark ? 0.12 : 0.06), tint?.opacity(0.28) ?? Palette.ink.opacity(0.03)], startPoint: .top, endPoint: .bottom)
-        let glow = LinearGradient(colors: [.clear, (tint ?? .clear).opacity(scheme == .dark ? 0.24 : 0.2)], startPoint: UnitPoint(x: 0.5, y: 0.4), endPoint: .bottom)
+        let glow = LinearGradient(colors: [.clear, (tint ?? .clear).opacity(scheme == .dark ? 0.24 : 0.10)], startPoint: UnitPoint(x: 0.5, y: 0.4), endPoint: .bottom)
         content
             .padding(padding)
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(shape.fill(Palette.card).overlay(shape.fill(glow)).overlay(shape.strokeBorder(rim, lineWidth: 1))
-                .shadow(color: .black.opacity(scheme == .dark ? 0 : 0.05), radius: 14, y: 6))
+                .shadow(color: Color(hex: 0x1E2440).opacity(scheme == .dark ? 0 : 0.07), radius: 16, y: 6))
     }
 }
 

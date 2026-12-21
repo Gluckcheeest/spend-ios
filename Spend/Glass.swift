@@ -99,11 +99,11 @@ struct LivingBackground: View {
         let dark = scheme == .dark
         // Тёмная тема: самый яркий свет — у верхнего края, второй тон (к розовому) держит цвет сочным,
         // чтобы тёплый акцент на чёрном не уходил в бурый.
-        let core = m(tint, dark ? 0.62 : 0.50)
-        let warm = m(dark ? tint2 : tint, dark ? 0.44 : 0.26)
-        let rose = m(tint2, dark ? 0.5 : 0.36)
-        let rose2 = m(tint2, dark ? 0.24 : 0.15)
-        let edge = m(tint, dark ? 0.16 : 0.10)
+        let core = m(tint, dark ? 0.62 : 0.40)
+        let warm = m(tint2, dark ? 0.44 : 0.30)
+        let rose = m(tint2, dark ? 0.5 : 0.34)
+        let rose2 = m(tint2, dark ? 0.24 : 0.14)
+        let edge = m(tint, dark ? 0.16 : 0.08)
         let f = Float(flash) * 0.05
         let points: [SIMD2<Float>] = [
             SIMD2(0, 0), SIMD2(0.5 + w(0.5, 0.13), 0), SIMD2(1, 0),
@@ -117,9 +117,9 @@ struct LivingBackground: View {
             edge, rose2, edge,
             bg, bg, bg,
         ] : [
-            edge, warm, rose2,
-            rose2, core, warm,
-            rose, rose2, edge,
+            warm, core, rose,
+            rose2, warm, rose2,
+            edge, rose2, edge,
             bg, bg, bg,
         ])
     }
@@ -166,11 +166,20 @@ struct SheetGlow: View {
                     }
                     .frame(height: 480)
                 } else {
+                    // Светлая тема: чистая цветная заливка шапки на холодной белой бумаге —
+                    // ярко у верха, мягко тает к середине, без серой мути.
                     ZStack {
-                        EllipticalGradient(colors: [tint.opacity(0.22), tint.opacity(0.05), .clear], center: .init(x: 0.6, y: 0), startRadiusFraction: 0, endRadiusFraction: 0.75)
-                        EllipticalGradient(colors: [Palette.indigo.opacity(0.10), .clear], center: .init(x: 0.1, y: 0.05), startRadiusFraction: 0, endRadiusFraction: 0.55)
+                        LinearGradient(stops: [.init(color: tint.opacity(0.26), location: 0),
+                                               .init(color: tint.opacity(0.11), location: 0.45),
+                                               .init(color: tint.opacity(0.03), location: 0.75),
+                                               .init(color: .clear, location: 1)],
+                                       startPoint: .top, endPoint: .bottom)
+                        EllipticalGradient(colors: [tint.opacity(0.30), tint.opacity(0.06), .clear], center: .init(x: 0.66, y: -0.05),
+                                           startRadiusFraction: 0, endRadiusFraction: 0.7)
+                        EllipticalGradient(colors: [Palette.indigo.opacity(0.12), .clear], center: .init(x: 0.06, y: 0.02),
+                                           startRadiusFraction: 0, endRadiusFraction: 0.5)
                     }
-                    .frame(height: 420)
+                    .frame(height: 440)
                 }
             }
             .frame(maxHeight: .infinity, alignment: .top)

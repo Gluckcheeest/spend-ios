@@ -413,6 +413,13 @@ enum DemoData {
         var demoStart = HistoryEvent(action: .added, objectType: String(localized: "Демо"), title: String(localized: "Примерные данные"), symbol: "sparkles", colorHex: 0xA78BFA)
         demoStart.date = cal.date(byAdding: .day, value: -31, to: now) ?? now
         d.history = (events + [demoStart]).filter { $0.date <= now }.sorted { $0.date > $1.date }
+        // Бюджет демо — в графике в любой день месяца: спокойное состояние, а не вечное «быстрее плана».
+        // Перерасход показывает отдельное видео (-auto-add).
+        if !DebugFlags.args.contains("-auto-add") {
+            let span = d.budgetSpan
+            let expected = max(0.25, min(1, now.timeIntervalSince(span.start) / span.duration))
+            d.settings.monthlyBudget = max(1500, (d.spentThisMonth / expected / 0.9 / 100).rounded(.up) * 100)
+        }
         return d
     }
 }
