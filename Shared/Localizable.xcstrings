@@ -8481,6 +8481,46 @@
         }
       }
     },
+    "Бублик": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Biscuit"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Galleta"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Biscuit"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Бублик"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Covrig"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Бублик"
+          }
+        }
+      }
+    },
     "Будет повторяться каждый месяц": {
       "localizations": {
         "en": {
@@ -40601,6 +40641,46 @@
         }
       }
     },
+    "Мира": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mira"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mira"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mira"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Мира"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mira"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Міра"
+          }
+        }
+      }
+    },
     "Мне должны": {
       "localizations": {
         "en": {
@@ -52726,31 +52806,31 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Payday to payday"
+            "value": "Payday"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "De nómina a nómina"
+            "value": "Por nómina"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "De paie à paie"
+            "value": "Paie"
           }
         },
         "kk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Жалақыдан жалақыға"
+            "value": "Жалақы"
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "De la salariu la salariu"
+            "value": "Salariu"
           }
         },
         "uk": {

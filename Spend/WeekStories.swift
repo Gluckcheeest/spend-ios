@@ -96,7 +96,12 @@ struct WeekStoriesBanner: View {
     }
 
     private func subtitle(_ r: WeekRecap, _ cur: String) -> String {
-        let range = "\(DayFormat.dayMonth(r.interval.start)) – \(DayFormat.dayMonth(r.interval.end.addingTimeInterval(-1)))"
+        // Короткий диапазон: «13–19 дек.», через месяц — «29 дек. – 4 янв.» (длинные названия месяцев не влезали).
+        let start = r.interval.start, end = r.interval.end.addingTimeInterval(-1)
+        let sameMonth = Cal.current.isDate(start, equalTo: end, toGranularity: .month)
+        let range = sameMonth
+            ? "\(start.formatted(.dateTime.day()))–\(end.formatted(.dateTime.day().month(.abbreviated)))"
+            : "\(start.formatted(.dateTime.day().month(.abbreviated))) – \(end.formatted(.dateTime.day().month(.abbreviated)))"
         return "\(range) · \(Money.format(r.spent, cur))"
     }
 }

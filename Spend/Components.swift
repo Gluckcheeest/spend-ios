@@ -85,7 +85,7 @@ struct CategoryIcon: View {
 }
 
 /// Что услышит VoiceOver у кнопки-значка. Без подписи SwiftUI читает английское имя символа.
-enum SymbolLabel {
+enum SpokenSymbols {
     static func spoken(_ symbol: String) -> String? {
         switch symbol.replacingOccurrences(of: ".fill", with: "").replacingOccurrences(of: ".circle", with: "") {
         case "xmark": return String(localized: "Закрыть")
@@ -123,7 +123,7 @@ enum SymbolLabel {
 extension View {
     /// Подпись для VoiceOver по символу кнопки-значка (если он известен).
     @ViewBuilder func spokenSymbol(_ symbol: String) -> some View {
-        if let s = SymbolLabel.spoken(symbol) { accessibilityLabel(s) } else { self }
+        if let s = SpokenSymbols.spoken(symbol) { accessibilityLabel(s) } else { self }
     }
 }
 
@@ -135,7 +135,7 @@ struct GlassButton: View {
     var label: String? = nil
     var action: () -> Void
 
-    private var spoken: String { label ?? SymbolLabel.spoken(symbol) ?? "" }
+    private var spoken: String { label ?? SpokenSymbols.spoken(symbol) ?? "" }
 
     var body: some View {
         Button(action: action) {
