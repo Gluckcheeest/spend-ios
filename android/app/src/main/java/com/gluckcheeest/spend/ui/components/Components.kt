@@ -61,6 +61,9 @@ fun icon(name: String): ImageVector = when (name) {
     "chart" -> Icons.Rounded.BarChart; "pie" -> Icons.Rounded.PieChart; "people" -> Icons.Rounded.Groups
     "debt" -> Icons.Rounded.Handshake; "settings" -> Icons.Rounded.Settings; "folder" -> Icons.Rounded.Folder
     "bank" -> Icons.Rounded.AccountBalance; "sparkles" -> Icons.Rounded.AutoAwesome
+    "phone" -> Icons.Rounded.Smartphone; "laptop" -> Icons.Rounded.Laptop; "house" -> Icons.Rounded.House
+    "bike" -> Icons.Rounded.PedalBike; "camera" -> Icons.Rounded.PhotoCamera; "medical" -> Icons.Rounded.MedicalServices
+    "ring" -> Icons.Rounded.Diamond; "check" -> Icons.Rounded.CheckCircle
     else -> Icons.Rounded.Category
 }
 

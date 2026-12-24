@@ -69,7 +69,7 @@ final class WatchBridge: NSObject, WCSessionDelegate {
             let value: Double = r.isVariable ? r.estimate : r.amount
             return Payment(name: r.name, amount: d.convert(value, from: r.currency, to: d.base), date: r.nextDate, variable: r.isVariable)
         }
-        let goals: [GoalItem] = d.goals.prefix(4).map { (g: Goal) -> GoalItem in
+        let goals: [GoalItem] = d.goals.filter { $0.completedAt == nil }.prefix(4).map { (g: Goal) -> GoalItem in
             GoalItem(name: g.name, symbol: g.symbol, colorHex: g.colorHex, saved: d.convert(g.saved, from: g.currency, to: d.base), target: d.convert(g.target, from: g.currency, to: d.base))
         }
         let s = Summary(currency: d.base, today: d.spentToday, month: d.spentThisMonth, budget: d.budget, perDay: d.perDayAllowance, quick: Array(quick),

@@ -1224,7 +1224,7 @@ struct GoalEntry: TimelineEntry {
     static func current() -> GoalEntry {
         let d = SharedStore.load()
         // Ближайшая к завершению цель, которая ещё не достигнута.
-        let g = d.goals.filter { $0.saved < $0.target }.max { ($0.saved / max($0.target, 1)) < ($1.saved / max($1.target, 1)) } ?? d.goals.first
+        let g = d.goals.filter { $0.saved < $0.target && $0.completedAt == nil }.max { ($0.saved / max($0.target, 1)) < ($1.saved / max($1.target, 1)) } ?? d.goals.first
         guard let g else { return GoalEntry(date: Date(), name: nil, symbol: "target", color: 0x34D399, saved: 0, target: 0, currency: d.base, monthly: nil, hidden: false) }
         var monthly: Double?
         if let dl = g.deadline, dl > Date() {

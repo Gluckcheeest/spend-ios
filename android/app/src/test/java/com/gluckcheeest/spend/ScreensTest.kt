@@ -11,6 +11,7 @@ import com.github.takahirom.roborazzi.captureScreenRoboImage
 import com.gluckcheeest.spend.data.Demo
 import com.gluckcheeest.spend.data.SpendStore
 import com.gluckcheeest.spend.ui.SpendApp
+import com.gluckcheeest.spend.ui.screens.contribute
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -32,7 +33,9 @@ class ScreensTest(private val lang: String, private val theme: Int, private val 
             "year", "week", "warranties", "loyalty", "prices", "loan", "work", "business", "assets", "calendar", "forecast", "score", "currency",
             "appearance", "import", "help")
         /** Состояния, до которых не дойти без камеры: распознанный чек и открытая карта со штрихкодом. */
-        private val extra = listOf("scan-result", "loyalty-card")
+        /** Экраны в отдельном окне (Dialog): снимаем весь экран. */
+        private val dialogs = setOf("goal-new", "goal-pad", "goal-celebrate")
+        private val extra = listOf("scan-result", "loyalty-card", "goal-new", "goal-detail", "goal-pad", "goal-reached", "goal-celebrate", "goals-done")
 
         @JvmStatic
         @ParameterizedRobolectricTestRunner.Parameters(name = "{0}-{1}-{2}-{3}")
@@ -60,10 +63,25 @@ class ScreensTest(private val lang: String, private val theme: Int, private val 
         val store = SpendStore.memory(d.copy(settings = d.settings.copy(theme = theme)))
         val receipt = listOf("S.C. LIDL ROMANIA S.R.L.", "CIF RO1234567", "LAPTE 1,5% 1L 6,49", "PAINE FELIATA 3,20", "BANANE 0,812 KG 4,05",
             "Reducere Lidl Plus -1,00", "TOTAL 12,74", "CARD 12,74", "24.12.2026 14:05")
+        // Состояния цели готовим до показа: собранная цель, завершённая цель.
+        if (route in setOf("goal-reached", "goal-celebrate", "goals-done")) store.value.goals[1].let { g -> store.contribute(g.id, g.target - g.saved) }
+        if (route == "goals-done") store.change { d2 -> d2.copy(goals = d2.goals.mapIndexed { i, it -> if (i == 1) it.copy(completedAt = System.currentTimeMillis()) else it }) }
         compose.setContent {
             when (route) {
                 "scan-result" -> com.gluckcheeest.spend.ui.theme.SpendTheme(theme) { com.gluckcheeest.spend.ui.screens.ScanScreen(store, {}, demoLines = receipt) }
                 "loyalty-card" -> com.gluckcheeest.spend.ui.theme.SpendTheme(theme) { com.gluckcheeest.spend.ui.screens.LoyaltyScreen(store, {}, initialShown = 0) }
+                "goal-new" -> com.gluckcheeest.spend.ui.theme.SpendTheme(theme) {
+                    com.gluckcheeest.spend.ui.screens.GoalComposer(store, null, initialName = ctx.getString(R.string.goal_idea_trip)) {}
+                }
+                "goal-detail", "goal-pad", "goal-reached", "goal-celebrate" -> {
+                    val g = store.value.goals[1]
+                    com.gluckcheeest.spend.ui.theme.SpendTheme(theme) {
+                        com.gluckcheeest.spend.ui.screens.GoalDetailScreen(store, g.id, {}, startPad = route == "goal-pad", startCelebrate = route == "goal-celebrate")
+                    }
+                }
+                "goals-done" -> {
+                    com.gluckcheeest.spend.ui.theme.SpendTheme(theme) { com.gluckcheeest.spend.ui.screens.GoalsScreen(store, {}, {}) }
+                }
                 else -> SpendApp(store, startRoute = if (route == "onboarding") "home" else route, startEntry = entry, nav = rememberNavController())
             }
         }
@@ -71,6 +89,6 @@ class ScreensTest(private val lang: String, private val theme: Int, private val 
         val name = "$lang-${if (theme == 1) "dark" else "light"}-$route${if (entry) "-entry" else ""}"
         val path = "build/outputs/roborazzi/$name.png"
         // Лист ввода — отдельное окно поверх экрана: снимаем весь экран.
-        if (entry) captureScreenRoboImage(path) else compose.onRoot().captureRoboImage(path)
+        if (entry || route in dialogs) captureScreenRoboImage(path) else compose.onRoot().captureRoboImage(path)
     }
 }

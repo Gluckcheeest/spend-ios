@@ -68,6 +68,13 @@ full() {
   shot v6-win -demo -win
   shot v7-form-account -demo -route hub:accounts -form account
   shot v7-form-goal -demo -route hub:goals -form goal
+  shot g1-goal-new -demo -route hub:goals -form goalnew
+  shot g2-goal-detail -demo -route hub:goals -goal detail
+  shot g3-goal-pad -demo -route hub:goals -goal pad
+  shot g4-goal-reached -demo -route hub:goals -goal reached
+  WAIT=9 shot g5-goal-celebrate -demo -route hub:goals -goal celebrate
+  shot g6-goals-done -demo -route hub:goals -goal done
+  shot g7-goal-new-light -demo -light -route hub:goals -form goalnew
   shot v7-form-debt -demo -route hub:debts -form debt
   shot v8-debts -demo -route hub:debts
   shot v8-goal-light -demo -light -route hub:goals -form goal

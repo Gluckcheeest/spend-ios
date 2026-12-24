@@ -117,7 +117,7 @@ struct HomeView: View {
             if let tracker = d.trackers.first { trackerCard(tracker, d) }
             else { starter(.trackers, "leaf.fill", Palette.income, String(localized: "Отказ от привычки"), String(localized: "Бросьте привычку — посчитаем, сколько сэкономили")) }
         case .goal:
-            if let goal = d.goals.first(where: { !$0.isReached }) ?? d.goals.first { goalCard(goal) }
+            if let goal = d.goals.first(where: { !$0.isReached && $0.completedAt == nil }) ?? d.goals.first(where: { $0.completedAt == nil }) { goalCard(goal) }
             else { starter(.goals, "target", Palette.coral, String(localized: "Цель"), String(localized: "Поставьте цель — покажем, сколько откладывать")) }
         case .wishlist:
             if d.wishes.contains(where: { !$0.bought }) { wishlistCard(d) }

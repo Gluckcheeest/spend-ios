@@ -53,8 +53,10 @@ object Demo {
             RecurringPayment(name = "iCloud+", amount = 2.99, currency = "EUR", categoryID = "bills.subs", nextDate = at(today.plusDays(20), 9), colorHex = 0x60A5FA),
         )
         val goals = listOf(
-            Goal(name = ctx.getString(R.string.demo_goal_cushion), target = 6_000.0, saved = 3_000.0, currency = "EUR", icon = "shield", colorHex = 0x34D399),
-            Goal(name = ctx.getString(R.string.demo_goal_trip), target = 3_200.0, saved = 1_300.0, currency = "EUR", icon = "plane", colorHex = 0x38BDF8),
+            Goal(name = ctx.getString(R.string.demo_goal_cushion), target = 6_000.0, saved = 3_000.0, currency = "EUR", icon = "shield", colorHex = 0x34D399,
+                deadline = at(today.plusMonths(10), 9), steps = (1..5).map { GoalStep(600.0, at(today.minusMonths(it.toLong()), 10)) }),
+            Goal(name = ctx.getString(R.string.demo_goal_trip), target = 3_200.0, saved = 1_300.0, currency = "EUR", icon = "plane", colorHex = 0x38BDF8,
+                deadline = at(today.plusMonths(6), 9), steps = listOf(GoalStep(800.0, at(today.minusDays(40), 10)), GoalStep(500.0, at(today.minusDays(9), 10)))),
         )
         val debts = listOf(
             Debt(person = "Max", iOwe = false, amount = 50.0, currency = "EUR", note = ctx.getString(R.string.demo_debt_note)),

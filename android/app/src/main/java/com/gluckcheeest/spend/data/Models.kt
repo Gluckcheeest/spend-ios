@@ -89,7 +89,18 @@ data class Goal(
     val icon: String = "target",
     val colorHex: Long = 0x34D399,
     val deadline: Long? = null,
-)
+    /** Пополнения и снятия; saved — их сумма (поле сохранено для старых данных). */
+    val steps: List<GoalStep> = emptyList(),
+    /** Когда цель завершили удержанием кнопки; null — копим дальше. */
+    val completedAt: Long? = null,
+    val createdAt: Long = System.currentTimeMillis(),
+) {
+    val progress: Double get() = if (target > 0) (saved / target).coerceIn(0.0, 1.0) else 0.0
+    val isReached: Boolean get() = target > 0 && saved >= target - 0.005
+}
+
+@Serializable
+data class GoalStep(val amount: Double, val date: Long = System.currentTimeMillis())
 
 @Serializable
 data class Debt(
