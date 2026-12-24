@@ -276,7 +276,7 @@ full() {
   shot 87-large-entry -demo -large -route entry-amount
   shot 88-large-score -demo -large -route hub:score
   # Доступность: крупный шрифт на главных разделах.
-  shot 89-large-analytics -demo -large -tab analytics
+  WAIT=12 shot 89-large-analytics -demo -large -tab analytics
   shot 89b-large-transactions -demo -large -tab transactions
   shot 89c-large-hub -demo -large -tab more
   shot 89d-large-budgets -demo -large -route hub:budgets

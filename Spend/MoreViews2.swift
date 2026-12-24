@@ -1152,7 +1152,7 @@ struct FamilyView: View {
                     Text(p.key)
                     Spacer()
                     Text(Money.format(p.value, d.base)).font(.subheadline.weight(.semibold)).moneyPrivacy(store.hide)
-                    Text("\(total > 0 ? Int((p.value / total * 100).rounded()) : 0)%").font(.caption).foregroundStyle(Palette.muted).frame(width: 40, alignment: .trailing)
+                    Text("\(total > 0 ? Int((p.value / total * 100).rounded()) : 0)%").font(.caption).foregroundStyle(Palette.muted).lineLimit(1).fixedSize().frame(minWidth: 40, alignment: .trailing)
                 }
             }
         }
