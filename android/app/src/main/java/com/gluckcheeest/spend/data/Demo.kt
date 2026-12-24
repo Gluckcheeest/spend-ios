@@ -75,6 +75,7 @@ object Demo {
             Txn(amount = 14.5, currency = "EUR", accountID = card.id, categoryID = "transport.taxi", merchant = "Bolt", date = at(today, 9), tripID = trip.id),
             Txn(amount = 62.3, currency = "EUR", accountID = card.id, categoryID = "food.super", merchant = "Continente", date = at(today.minusDays(3), 18), shared = true),
             Txn(amount = 41.0, currency = "EUR", accountID = card.id, categoryID = "home.utilities", merchant = "EDP", date = at(today.minusDays(6), 11), shared = true, tags = listOf("дом")),
+            Txn(amount = 29.0, currency = "EUR", accountID = card.id, categoryID = "bills.subs", merchant = "Figma", date = at(today.minusDays(5), 10), tags = listOf("бизнес")),
         )
         val maria = ctx.getString(R.string.demo_family_name)
         val me = "Алекс"
@@ -98,9 +99,9 @@ object Demo {
             assets = listOf(Asset(name = ctx.getString(R.string.demo_asset1), kind = AssetKind.deposit, value = 5_240.0, invested = 5_000.0, currency = "EUR"),
                 Asset(name = ctx.getString(R.string.demo_asset2), kind = AssetKind.stocks, value = 3_870.0, invested = 3_400.0, currency = "EUR")),
             prices = (0 until 4).flatMap { m -> listOf(
-                PricePoint(ctx.getString(R.string.demo_shop1), "Lidl", 1.05 + m * 0.05, "EUR", at(today.minusDays((90 - m * 28).toLong()), 18)),
-                PricePoint(ctx.getString(R.string.demo_shop1), "Pingo Doce", 1.19 + m * 0.04, "EUR", at(today.minusDays((85 - m * 28).toLong()), 18)),
-                PricePoint(ctx.getString(R.string.demo_shop3), "Continente", 8.4 + m * 0.2, "EUR", at(today.minusDays((80 - m * 28).toLong()), 18)),
+                PricePoint(ctx.getString(R.string.demo_shop1), "Lidl", 1.05 + m * 0.05, "EUR", at(today.minusDays((95 - m * 28).toLong()), 18)),
+                PricePoint(ctx.getString(R.string.demo_shop1), "Pingo Doce", 1.19 + m * 0.04, "EUR", at(today.minusDays((92 - m * 28).toLong()), 18)),
+                PricePoint(ctx.getString(R.string.demo_shop3), "Continente", 8.4 + m * 0.2, "EUR", at(today.minusDays((89 - m * 28).toLong()), 18)),
             ) },
             history = tripTxns.map { HistoryEvent(date = it.date, action = "added", title = it.title, amount = it.amount, currency = it.currency) }.sortedByDescending { it.date },
             settings = d.settings.copy(activeTripID = trip.id, hourlyRate = 22.0),

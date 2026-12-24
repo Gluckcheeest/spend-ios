@@ -75,6 +75,7 @@ fun SpendCard(modifier: Modifier = Modifier, tint: Color? = null, padding: Dp = 
     val shape = RoundedCornerShape(DS.radius)
     Column(
         modifier
+            .fillMaxWidth()
             .then(if (c.dark) Modifier else Modifier.shadow(10.dp, shape, ambientColor = Palette.hex(0x1E2440).copy(alpha = 0.10f), spotColor = Palette.hex(0x1E2440).copy(alpha = 0.10f)))
             .clip(shape)
             .background(c.card)
