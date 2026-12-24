@@ -15,6 +15,8 @@ struct SpendWidgetBundle: WidgetBundle {
         WeekendLockWidget()
         PaymentsWidget()
         LoyaltyWidget()
+        MonthWidget()
+        GoalWidget()
         MoneyLiveActivity()
         TripLiveActivity()
         AddControl()
@@ -108,12 +110,19 @@ func dimmedMoney(_ s: String) -> Text {
 /// Фон виджета: бумага или чёрный — по теме системы — со свечением цвета раздела снизу — тот же приём, что у карточек приложения.
 struct WidgetBackdrop: View {
     var tint: Color
+    @Environment(\.colorScheme) private var scheme
     var body: some View {
+        // Как свет разделов в приложении: цвет сверху тает к середине, лёгкий отсвет снизу.
         ZStack {
             Palette.bg
-            LinearGradient(stops: [.init(color: .clear, location: 0.42), .init(color: tint.opacity(0.26), location: 1)], startPoint: .top, endPoint: .bottom)
+            LinearGradient(stops: [.init(color: tint.opacity(scheme == .dark ? 0.30 : 0.20), location: 0),
+                                   .init(color: tint.opacity(scheme == .dark ? 0.08 : 0.05), location: 0.5),
+                                   .init(color: .clear, location: 0.75),
+                                   .init(color: tint.opacity(scheme == .dark ? 0.12 : 0.08), location: 1)],
+                           startPoint: .top, endPoint: .bottom)
+            EllipticalGradient(colors: [tint.opacity(scheme == .dark ? 0.28 : 0.16), .clear], center: .init(x: 0.8, y: -0.05),
+                               startRadiusFraction: 0, endRadiusFraction: 0.7)
         }
-        
     }
 }
 
@@ -1073,6 +1082,225 @@ struct TripActivityCard: View {
     }
 }
 
+// MARK: - Месяц: на что уходят деньги
+
+struct MonthEntry: TimelineEntry {
+    struct Cat: Hashable { var name: String; var symbol: String; var color: UInt32; var amount: Double }
+    struct Recent: Hashable { var title: String; var amount: Double; var symbol: String; var color: UInt32 }
+    var date: Date
+    var currency: String
+    var month: Double
+    var previous: Double
+    var cats: [Cat]
+    var recent: [Recent]
+    var hidden: Bool
+
+    static func current() -> MonthEntry {
+        let d = SharedStore.load()
+        let span = d.budgetSpan
+        let prevStart = Cal.current.date(byAdding: .month, value: -1, to: span.start) ?? span.start
+        // Прошлый месяц — до того же дня, чтобы сравнение было честным.
+        let prev = DateInterval(start: prevStart, end: max(prevStart, prevStart.addingTimeInterval(Date().timeIntervalSince(span.start))))
+        let cats = d.byCategory(.expense, in: span).filter { $0.category.id != "__none" }.prefix(4)
+            .map { Cat(name: $0.category.name, symbol: $0.category.symbol, color: $0.category.colorHex, amount: $0.sum) }
+        let recent = d.txns.filter { $0.kind == .expense && $0.excluded != true }.sorted { $0.date > $1.date }.prefix(4).map { t -> Recent in
+            let c = d.category(t.categoryID)
+            return Recent(title: t.merchant.isEmpty ? (t.note.isEmpty ? (c?.name ?? "") : t.note) : t.merchant, amount: d.baseAmount(t),
+                          symbol: c?.symbol ?? "circle", color: c?.colorHex ?? 0x94A3B8)
+        }
+        return MonthEntry(date: Date(), currency: d.base, month: d.spentThisMonth, previous: d.spent(in: prev), cats: Array(cats),
+                          recent: Array(recent), hidden: d.settings.hideAmounts)
+    }
+
+    static var sample: MonthEntry {
+        MonthEntry(date: Date(), currency: "EUR", month: 1_332, previous: 1_510,
+                   cats: [Cat(name: String(localized: "Дом"), symbol: "house.fill", color: 0xA78BFA, amount: 950),
+                          Cat(name: String(localized: "Продукты"), symbol: "cart.fill", color: 0x4ADE80, amount: 412),
+                          Cat(name: String(localized: "Кафе и рестораны"), symbol: "fork.knife", color: 0xFB923C, amount: 203),
+                          Cat(name: String(localized: "Транспорт"), symbol: "car.fill", color: 0x60A5FA, amount: 102)],
+                   recent: [Recent(title: "Lidl", amount: 38, symbol: "basket.fill", color: 0x4ADE80),
+                            Recent(title: "Starbucks", amount: 4.5, symbol: "cup.and.saucer.fill", color: 0xFB923C),
+                            Recent(title: "Bolt", amount: 12.9, symbol: "car.side.fill", color: 0x60A5FA)],
+                   hidden: false)
+    }
+}
+
+struct MonthProvider: TimelineProvider {
+    func placeholder(in context: Context) -> MonthEntry { .sample }
+    func getSnapshot(in context: Context, completion: @escaping (MonthEntry) -> Void) { completion(context.isPreview ? .sample : .current()) }
+    func getTimeline(in context: Context, completion: @escaping (Timeline<MonthEntry>) -> Void) {
+        completion(Timeline(entries: [.current()], policy: .after(Cal.current.startOfDay(for: Date().addingTimeInterval(86_400)))))
+    }
+}
+
+struct MonthWidget: Widget {
+    var body: some WidgetConfiguration {
+        StaticConfiguration(kind: "SpendMonth", provider: MonthProvider()) { e in
+            MonthWidgetView(entry: e).containerBackground(for: .widget) { WidgetBackdrop(tint: Palette.violet) }
+        }
+        .configurationDisplayName(String(localized: "На что уходят деньги"))
+        .description(String(localized: "Траты месяца по категориям и сравнение с прошлым месяцем."))
+        .supportedFamilies([.systemMedium, .systemLarge])
+    }
+}
+
+struct MonthWidgetView: View {
+    @Environment(\.widgetFamily) private var envFamily
+    var forcedFamily: WidgetFamily? = nil
+    private var family: WidgetFamily { forcedFamily ?? envFamily }
+    let entry: MonthEntry
+
+    private func m(_ v: Double) -> String { entry.hidden ? "•••" : Money.format(v, entry.currency) }
+
+    var body: some View {
+        let total = max(entry.cats.reduce(0) { $0 + $1.amount }, 1)
+        let change = entry.previous > 0 ? Int(((entry.month - entry.previous) / entry.previous * 100).rounded()) : nil
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(alignment: .firstTextBaseline) {
+                VStack(alignment: .leading, spacing: 0) {
+                    Text(String(localized: "Этот месяц")).font(.caption.weight(.semibold)).foregroundStyle(Palette.violet)
+                    dimmedMoney(m(entry.month)).font(.system(.title2, design: .rounded).weight(.bold)).monospacedDigit()
+                        .minimumScaleFactor(0.7).lineLimit(1)
+                }
+                Spacer()
+                if let change, !entry.hidden {
+                    Text((change > 0 ? "↑ " : "↓ ") + "\(abs(change))%")
+                        .font(.caption.weight(.bold)).foregroundStyle(change > 0 ? Palette.coral : Palette.income)
+                        .padding(.horizontal, 7).padding(.vertical, 3)
+                        .background((change > 0 ? Palette.coral : Palette.income).opacity(0.15), in: Capsule())
+                        .accessibilityLabel(String(localized: "К прошлому месяцу") + " \(change)%")
+                }
+            }
+            if entry.cats.isEmpty {
+                Text(String(localized: "Трат в этом месяце пока нет")).font(.footnote).foregroundStyle(Palette.muted)
+            }
+            ForEach(entry.cats, id: \.self) { c in
+                HStack(spacing: 6) {
+                    Image(systemName: c.symbol).font(.caption2.weight(.bold)).foregroundStyle(Color(hex: c.color)).frame(width: 16)
+                    Text(c.name).font(.caption.weight(.semibold)).lineLimit(1)
+                    GeometryReader { g in
+                        Capsule().fill(Palette.ink.opacity(0.08))
+                            .overlay(alignment: .leading) { Capsule().fill(Color(hex: c.color)).frame(width: max(4, g.size.width * c.amount / total)) }
+                    }
+                    .frame(height: 6)
+                    .widgetAccentable()
+                    Text(entry.hidden ? "•••" : Money.short(c.amount, entry.currency)).font(.caption.weight(.bold)).monospacedDigit()
+                }
+                .accessibilityElement(children: .combine)
+            }
+            if family == .systemLarge, !entry.recent.isEmpty {
+                Divider().padding(.vertical, 2)
+                Text(String(localized: "Недавние")).font(.caption.weight(.semibold)).foregroundStyle(Palette.muted)
+                ForEach(entry.recent, id: \.self) { r in
+                    HStack(spacing: 8) {
+                        Image(systemName: r.symbol).font(.caption.weight(.bold)).foregroundStyle(Color(hex: r.color))
+                            .frame(width: 26, height: 26).background(Color(hex: r.color).opacity(0.16), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+                        Text(r.title).font(.footnote.weight(.semibold)).lineLimit(1)
+                        Spacer(minLength: 0)
+                        Text("−" + m(r.amount)).font(.footnote.weight(.semibold)).monospacedDigit()
+                    }
+                    .accessibilityElement(children: .combine)
+                }
+            }
+            Spacer(minLength: 0)
+        }
+        .widgetURL(URL(string: "spend://hub/analytics"))
+    }
+}
+
+// MARK: - Цель
+
+struct GoalEntry: TimelineEntry {
+    var date: Date
+    var name: String?
+    var symbol: String
+    var color: UInt32
+    var saved: Double
+    var target: Double
+    var currency: String
+    var monthly: Double?
+    var hidden: Bool
+
+    static func current() -> GoalEntry {
+        let d = SharedStore.load()
+        // Ближайшая к завершению цель, которая ещё не достигнута.
+        let g = d.goals.filter { $0.saved < $0.target }.max { ($0.saved / max($0.target, 1)) < ($1.saved / max($1.target, 1)) } ?? d.goals.first
+        guard let g else { return GoalEntry(date: Date(), name: nil, symbol: "target", color: 0x34D399, saved: 0, target: 0, currency: d.base, monthly: nil, hidden: false) }
+        var monthly: Double?
+        if let dl = g.deadline, dl > Date() {
+            let months = max(1, Cal.current.dateComponents([.month], from: Date(), to: dl).month ?? 1)
+            monthly = max(0, g.target - g.saved) / Double(months)
+        }
+        return GoalEntry(date: Date(), name: g.name, symbol: g.symbol, color: g.colorHex, saved: g.saved, target: g.target,
+                         currency: g.currency, monthly: monthly, hidden: d.settings.hideAmounts)
+    }
+
+    static var sample: GoalEntry {
+        GoalEntry(date: Date(), name: String(localized: "Подушка безопасности"), symbol: "shield.fill", color: 0x34D399, saved: 3_000, target: 6_000,
+                  currency: "EUR", monthly: 429, hidden: false)
+    }
+}
+
+struct GoalProvider: TimelineProvider {
+    func placeholder(in context: Context) -> GoalEntry { .sample }
+    func getSnapshot(in context: Context, completion: @escaping (GoalEntry) -> Void) { completion(context.isPreview ? .sample : .current()) }
+    func getTimeline(in context: Context, completion: @escaping (Timeline<GoalEntry>) -> Void) {
+        completion(Timeline(entries: [.current()], policy: .after(Cal.current.startOfDay(for: Date().addingTimeInterval(86_400)))))
+    }
+}
+
+struct GoalWidget: Widget {
+    var body: some WidgetConfiguration {
+        StaticConfiguration(kind: "SpendGoal", provider: GoalProvider()) { e in
+            GoalWidgetView(entry: e).containerBackground(for: .widget) { WidgetBackdrop(tint: Color(hex: e.color)) }
+        }
+        .configurationDisplayName(String(localized: "Цель"))
+        .description(String(localized: "Сколько уже отложено и сколько осталось до цели."))
+        .supportedFamilies([.systemSmall, .accessoryCircular])
+    }
+}
+
+struct GoalWidgetView: View {
+    @Environment(\.widgetFamily) private var envFamily
+    var forcedFamily: WidgetFamily? = nil
+    private var family: WidgetFamily { forcedFamily ?? envFamily }
+    let entry: GoalEntry
+
+    var body: some View {
+        let p = entry.target > 0 ? min(entry.saved / entry.target, 1) : 0
+        let tint = Color(hex: entry.color)
+        if family == .accessoryCircular {
+            Gauge(value: p) { Image(systemName: entry.symbol) } currentValueLabel: { Text("\(Int(p * 100))") }
+                .gaugeStyle(.accessoryCircularCapacity)
+                .widgetURL(URL(string: "spend://hub/goals"))
+        } else if let name = entry.name {
+            VStack(alignment: .leading, spacing: 6) {
+                ZStack {
+                    WidgetRing(progress: p, tint: tint, width: 8)
+                    Image(systemName: entry.symbol).font(.system(size: 17, weight: .bold)).foregroundStyle(tint).widgetAccentable()
+                }
+                .frame(width: 52, height: 52)
+                Spacer(minLength: 0)
+                Text(name).font(.footnote.weight(.bold)).lineLimit(2)
+                Text(entry.hidden ? "\(Int(p * 100))%" : "\(Int(p * 100))% · " + Money.short(entry.saved, entry.currency))
+                    .font(.caption.weight(.semibold)).foregroundStyle(tint).monospacedDigit()
+                if let m = entry.monthly, !entry.hidden {
+                    Text(String(localized: "В месяц") + " " + Money.short(m, entry.currency)).font(.caption2).foregroundStyle(Palette.muted)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .accessibilityElement(children: .combine)
+            .widgetURL(URL(string: "spend://hub/goals"))
+        } else {
+            VStack(spacing: 6) {
+                Image(systemName: "target").font(.title2).foregroundStyle(tint)
+                Text(String(localized: "Поставьте цель")).font(.footnote.weight(.semibold)).multilineTextAlignment(.center)
+            }
+            .widgetURL(URL(string: "spend://hub/goals"))
+        }
+    }
+}
+
 // MARK: - Галерея для снимков (только отладочная сборка приложения)
 
 #if DEBUG && !WIDGET_EXT
@@ -1107,7 +1335,12 @@ struct WidgetGallery: View {
                     tile(small, Palette.violet) { PaymentsWidgetView(forcedFamily: .systemSmall, entry: .sample) }
                 }
                 tile(medium, Palette.violet) { PaymentsWidgetView(forcedFamily: .systemMedium, entry: .sample) }
-                tile(small, Palette.income) { LoyaltyWidgetView(forcedFamily: .systemSmall, entry: .sample) }
+                HStack(spacing: DS.s14) {
+                    tile(small, Palette.income) { LoyaltyWidgetView(forcedFamily: .systemSmall, entry: .sample) }
+                    tile(small, Color(hex: 0x34D399)) { GoalWidgetView(forcedFamily: .systemSmall, entry: .sample) }
+                }
+                tile(medium, Palette.violet) { MonthWidgetView(forcedFamily: .systemMedium, entry: .sample) }
+                tile(CGSize(width: 364, height: 382), Palette.violet) { MonthWidgetView(forcedFamily: .systemLarge, entry: .sample) }
                 activity { MoneyActivityCard(state: .init(value: 41, secondary: 1500, progress: 0.54, caption: String(localized: "Сегодня")), attributes: .init(kind: "budget", title: String(localized: "Остаток бюджета"), symbol: "chart.pie.fill", currency: "EUR")) }
                 activity { TripActivityCard(state: .init(spent: 612, today: 48, day: 4, days: 7, paused: false), attributes: .init(tripID: UUID(), name: "Lisbon", flag: "🇵🇹", currency: "EUR", budget: 1200)) }
                 activity { ShoppingActivityCard(state: .init(total: 35.08, count: 4, limit: 100), attributes: .init(merchant: "Lidl", currency: "EUR")) }
