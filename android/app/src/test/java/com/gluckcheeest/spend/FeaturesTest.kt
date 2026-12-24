@@ -3,6 +3,8 @@ package com.gluckcheeest.spend
 import com.gluckcheeest.spend.data.*
 import com.gluckcheeest.spend.logic.*
 import com.gluckcheeest.spend.ui.screens.Csv
+import com.gluckcheeest.spend.ui.screens.GoalGuess
+import com.gluckcheeest.spend.ui.screens.contribute
 import org.junit.Assert.*
 import org.junit.Test
 import java.time.LocalDate
@@ -94,5 +96,26 @@ class FeaturesTest {
         assertNull(m["XYZ"])
         assertEquals(1.0, m["EUR"]!!, 0.0)
         assertNull(FXService.merge(null, null))
+    }
+
+    @Test fun goalIconGuess() {
+        assertEquals("plane", GoalGuess.guess("Отпуск в Японии")?.first)
+        assertEquals("shield", GoalGuess.guess("Emergency fund")?.first)
+        assertEquals("car", GoalGuess.guess("Mașină nouă")?.first)
+        assertEquals("house", GoalGuess.guess("Своё жильё")?.first)
+        assertNull(GoalGuess.guess("Синтезатор"))
+        assertEquals("С", GoalGuess.letter("  синтезатор"))
+    }
+
+    @Test fun goalContribute() {
+        val g = Goal(name = "x", target = 100.0, currency = "EUR")
+        val store = SpendStore.memory(data.copy(goals = listOf(g)))
+        store.contribute(g.id, 70.0)
+        store.contribute(g.id, -100.0)
+        store.contribute(g.id, 100.0)
+        val after = store.value.goals[0]
+        assertEquals(100.0, after.saved, 0.001)
+        assertEquals(listOf(70.0, -70.0, 100.0), after.steps.map { it.amount })
+        assertTrue(after.isReached)
     }
 }

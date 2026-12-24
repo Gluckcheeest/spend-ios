@@ -69,7 +69,8 @@ fun SpendApp(store: SpendStore, startRoute: String = "home", startEntry: Boolean
                 composable("budgets") { BudgetsScreen(store, goBack) }
                 composable("accounts") { AccountsScreen(store, goBack) }
                 composable("subscriptions") { SubscriptionsScreen(store, goBack) }
-                composable("goals") { GoalsScreen(store, goBack) }
+                composable("goals") { GoalsScreen(store, goBack, open) }
+                composable("goal/{id}") { GoalDetailScreen(store, it.arguments?.getString("id") ?: "", goBack) }
                 composable("debts") { DebtsScreen(store, goBack) }
                 composable("pets") { PetsScreen(store, goBack) }
                 composable("categories") { CategoriesScreen(store, goBack) }

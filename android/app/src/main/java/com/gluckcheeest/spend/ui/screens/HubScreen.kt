@@ -37,7 +37,7 @@ fun HubScreen(store: SpendStore, open: (String) -> Unit) {
     val tiles = listOf(
         Tile("budgets", stringResource(R.string.budgets), budget?.let { stringResource(R.string.spent_pct, (d.spentThisMonth / it * 100).toInt()) } ?: stringResource(R.string.not_set), Icons.Rounded.PieChart, Palette.income),
         Tile("analytics", stringResource(R.string.analytics), Money.format(d.spentThisMonth, base, false), Icons.Rounded.BarChart, Palette.violet),
-        Tile("goals", stringResource(R.string.goals), stringResource(R.string.n_items, d.goals.size), Icons.Rounded.TrackChanges, Palette.coral),
+        Tile("goals", stringResource(R.string.goals), stringResource(R.string.n_items, d.goals.count { it.completedAt == null }), Icons.Rounded.TrackChanges, Palette.coral),
         Tile("subscriptions", stringResource(R.string.subscriptions), Money.format(d.monthlySubscriptions, base, false) + stringResource(R.string.per_month_suffix), Icons.Rounded.Autorenew, Palette.indigo),
         Tile("accounts", stringResource(R.string.accounts), Money.format(d.netWorth, base, false), Icons.Rounded.AccountBalanceWallet, Palette.blue),
         Tile("debts", stringResource(R.string.debts), stringResource(R.string.n_items, d.debtNets().size), Icons.Rounded.Handshake, Palette.coral),

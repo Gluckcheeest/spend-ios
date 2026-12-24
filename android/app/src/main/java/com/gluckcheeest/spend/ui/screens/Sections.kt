@@ -129,50 +129,6 @@ fun SubscriptionsScreen(store: SpendStore, onBack: () -> Unit) {
 
 // MARK: - Цели
 
-@Composable
-fun GoalsScreen(store: SpendStore, onBack: () -> Unit) {
-    val d by store.data.collectAsState()
-    val c = LocalSpend.current
-    var adding by remember { mutableStateOf(false) }
-    var topUp by remember { mutableStateOf<Goal?>(null) }
-    val tint = Palette.coral
-    Page(stringResource(R.string.goals), tint, onBack, { AddAction(stringResource(R.string.add_goal)) { adding = true } }) {
-        SpendCard(tint = tint) {
-            Text(stringResource(R.string.saved_for_goals), color = c.secondary)
-            BigAmount(d.goals.sumOf { d.convert(it.saved, it.currency) }, d.settings.baseCurrency, 38.sp)
-        }
-        if (d.goals.isEmpty()) SpendCard { EmptyState(Icons.Rounded.TrackChanges, stringResource(R.string.no_goals_title), stringResource(R.string.no_goals_sub), tint, stringResource(R.string.add_goal)) { adding = true } }
-        d.goals.forEach { g ->
-            val p = if (g.target > 0) g.saved / g.target else 0.0
-            val color = Palette.hex(g.colorHex)
-            SpendCard(tint = color, onClick = { topUp = g }) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Box(Modifier.size(64.dp), contentAlignment = Alignment.Center) {
-                        ProgressRing(p, Modifier.fillMaxSize(), 7.dp, color)
-                        Icon(icon(g.icon), null, tint = color)
-                    }
-                    Spacer(Modifier.width(DS.s14))
-                    Column(Modifier.weight(1f)) {
-                        Text(g.name, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium)
-                        Text("${Money.format(g.saved, g.currency, false)} / ${Money.format(g.target, g.currency, false)}", color = c.secondary, style = NumberStyle)
-                        Text("${(p * 100).roundToInt()}%", color = color, fontWeight = FontWeight.SemiBold)
-                    }
-                }
-            }
-        }
-    }
-    if (adding) NameAmountDialog(stringResource(R.string.add_goal), stringResource(R.string.goal_target)) { name, amount ->
-        adding = false
-        if (name != null && amount != null) store.change { it.copy(goals = it.goals + Goal(name = name, target = amount, currency = it.settings.baseCurrency)) }
-    }
-    topUp?.let { g ->
-        AmountDialog(stringResource(R.string.top_up_goal, g.name), null) { v ->
-            topUp = null
-            if (v != null && v > 0) store.change { d2 -> d2.copy(goals = d2.goals.map { if (it.id == g.id) it.copy(saved = it.saved + v) else it }) }
-        }
-    }
-}
-
 // MARK: - Долги
 
 @Composable
