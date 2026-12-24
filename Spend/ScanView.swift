@@ -37,7 +37,7 @@ struct ScanView: View {
         if DebugFlags.args.contains("-scan-statement") {
             let lines = ["Вчера −129,40 €", "Pingo Doce", "Карта ·· 4417 · Продукты", "45,90 €", "Bolt", "Такси", "−12,50 €",
                          "Majestic Café 23,00 €", "Зарплата +3 200,00 €", "22 декабря", "Zara −59,99 €", "Netflix −15,99 €"]
-            rows = ScanRows.make(StatementParser.parse(lines), store.data)
+            rows = ScanRows.make(StatementParser.parse(lines, categories: store.data.categories.map(\.name)), store.data)
             images = [UIImage(), UIImage()]
             return
         }
@@ -330,7 +330,7 @@ struct ScanView: View {
             var found: [ScanRow] = []
             for img in list {
                 let lines = OCR.recognize(img)
-                let st = StatementParser.parse(lines)
+                let st = StatementParser.parse(lines, categories: d.categories.map(\.name))
                 if StatementParser.looksLikeStatement(lines, rows: st) {
                     found += ScanRows.make(st, d)
                 } else {

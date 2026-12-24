@@ -108,7 +108,7 @@ fun ScanScreen(store: SpendStore, onBack: () -> Unit, demoLines: List<String>? =
     val c = LocalSpend.current
     val scope = rememberCoroutineScope()
     var result by remember { mutableStateOf(demoLines?.let { ReceiptParser.parse(it) }) }
-    var rows by remember { mutableStateOf(demoStatement?.let { ScanRows.make(StatementParser.parse(it), store.value) } ?: emptyList()) }
+    var rows by remember { mutableStateOf(demoStatement?.let { ScanRows.make(StatementParser.parse(it, categories = store.value.categories.map { c -> c.name }), store.value) } ?: emptyList()) }
     var sources by remember { mutableIntStateOf(if (demoStatement != null) 2 else 0) }
     var busy by remember { mutableStateOf(demoProcessing) }
     var preview by remember { mutableStateOf<Bitmap?>(null) }
@@ -127,7 +127,7 @@ fun ScanScreen(store: SpendStore, onBack: () -> Unit, demoLines: List<String>? =
             val found = mutableListOf<ScanRow>()
             for (bmp in list) {
                 val lines = recognizeLines(bmp)
-                val st = withContext(Dispatchers.Default) { StatementParser.parse(lines) }
+                val st = withContext(Dispatchers.Default) { StatementParser.parse(lines, categories = d.categories.map { it.name }) }
                 if (StatementParser.looksLikeStatement(lines, st)) found += ScanRows.make(st, d)
                 else {
                     val r = ReceiptParser.parse(lines)

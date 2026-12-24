@@ -142,4 +142,11 @@ class FeaturesTest {
         val receipt = listOf("S.C. LIDL ROMANIA S.R.L.", "Lapte 6,49", "Paine 3,20", "TOTAL 9,69")
         assertFalse(StatementParser.looksLikeStatement(receipt, StatementParser.parse(receipt)))
     }
+
+    @Test fun statementSubtitles() {
+        val rows = StatementParser.parse(listOf("Вчера −58,40 €", "Pingo Doce", "Карта ·· 4417 · Продукты", "45,90 €", "Bolt", "Такси", "−12,50 €"),
+            LocalDate.of(2026, 12, 24), listOf("Такси", "Продукты"))
+        assertEquals(listOf("Pingo Doce", "Bolt"), rows.map { it.merchant })
+        assertEquals("Такси", rows[1].hint)
+    }
 }

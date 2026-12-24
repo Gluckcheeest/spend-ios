@@ -20,6 +20,7 @@ struct ScanRow: Identifiable, Equatable {
 enum ScanRows {
     /// Строки выписки → операции с категорией и меткой «уже записано».
     static func make(_ parsed: [StatementParser.Row], _ d: AppData) -> [ScanRow] {
+        // Подписи-категории не путаем с названием: см. StatementParser.parse(categories:).
         parsed.map { r in
             let currency = r.currency ?? d.defaultAccount?.currency ?? d.base
             let kind: TxKind = r.income ? .income : .expense

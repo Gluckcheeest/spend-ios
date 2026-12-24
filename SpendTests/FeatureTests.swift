@@ -183,4 +183,10 @@ final class StatementTests: XCTestCase {
         let lines = ["S.C. LIDL ROMANIA S.R.L.", "Lapte 6,49", "Paine 3,20", "TOTAL 9,69"]
         XCTAssertFalse(StatementParser.looksLikeStatement(lines, rows: StatementParser.parse(lines)))
     }
+
+    func testSubtitlesAreNotNames() {
+        let rows = StatementParser.parse(["Вчера −58,40 €", "Pingo Doce", "Карта ·· 4417 · Продукты", "45,90 €", "Bolt", "Такси", "−12,50 €"], categories: ["Такси", "Продукты"])
+        XCTAssertEqual(rows.map(\.merchant), ["Pingo Doce", "Bolt"])
+        XCTAssertEqual(rows.last?.hint, "Такси")
+    }
 }

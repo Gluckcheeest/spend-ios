@@ -87,7 +87,20 @@ enum StatementParser {
         }.count
     }
 
-    static func parse(_ lines: [String], now: Date = Date()) -> [Row] {
+    /// Подписи под операцией: банк, карта, категория. Название операции ими не бывает.
+    static let subtitleWords = ["bank", "банк", "card", "карта", "картка", "visa", "mastercard", "maestro", "··", "**", "•••",
+                                "restaurant", "groceries", "transport", "taxi", "shopping", "entertainment", "health", "travel", "subscriptions", "utilities",
+                                "продукты", "такси", "кафе", "рестораны", "транспорт", "покупки", "развлечения", "здоровье", "подписки", "коммуналка", "одежда",
+                                "supermercado", "restaurantes", "courses", "restaurants", "transports", "cumpărături", "restaurante", "продукти", "ресторани", "азық-түлік"]
+
+    static func isSubtitle(_ line: String, categories: [String]) -> Bool {
+        let l = line.lowercased()
+        if subtitleWords.contains(where: { l.contains($0) }) { return true }
+        return categories.contains { c in !c.isEmpty && (l == c || l.hasPrefix(c + " ") || l.hasSuffix(" " + c)) }
+    }
+
+    static func parse(_ lines: [String], now: Date = Date(), categories: [String] = []) -> [Row] {
+        let cats = categories.map { $0.lowercased() }
         var rows: [Row] = []
         var day: Date?
         var pending: [String] = []
@@ -113,11 +126,12 @@ enum StatementParser {
             var name = before
             var hint = ""
             if !isText(before) {
-                // Название в строке выше. Если строк несколько и перед ними уже была операция,
-                // верхние — подписи прошлой операции (банк, категория), название — последняя.
-                if !rows.isEmpty, pending.count >= 2 {
-                    attach(pending.dropLast(), to: &rows)
-                    name = pending.last ?? ""
+                // Название — в строках выше. Подписи (банк, карта, категория) до названия — прошлой операции, после — этой.
+                let names = pending.indices.filter { !isSubtitle(pending[$0], categories: cats) }
+                if let ni = rows.isEmpty ? names.first : names.last {
+                    attach(pending[..<ni], to: &rows)
+                    name = pending[ni]
+                    hint = pending[(ni + 1)...].joined(separator: " · ")
                 } else {
                     name = pending.first ?? ""
                     hint = pending.dropFirst().joined(separator: " · ")

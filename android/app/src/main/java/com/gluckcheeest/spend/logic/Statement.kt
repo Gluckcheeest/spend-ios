@@ -70,7 +70,19 @@ object StatementParser {
     private fun otherWords(s: String) = s.lowercase().split(Regex("""[^\p{L}\p{N}]+""")).filter { it.isNotEmpty() }
         .count { w -> w.toIntOrNull() == null && months.keys.none { w.startsWith(it) && w.length <= it.length + 6 } }
 
-    fun parse(lines: List<String>, now: LocalDate = LocalDate.now()): List<Row> {
+    /** Подписи под операцией: банк, карта, категория. Название операции ими не бывает. */
+    private val subtitleWords = listOf("bank", "банк", "card", "карта", "картка", "visa", "mastercard", "maestro", "··", "**", "•••",
+        "restaurant", "groceries", "transport", "taxi", "shopping", "entertainment", "health", "travel", "subscriptions", "utilities",
+        "продукты", "такси", "кафе", "рестораны", "транспорт", "покупки", "развлечения", "здоровье", "подписки", "коммуналка", "одежда",
+        "supermercado", "restaurantes", "courses", "restaurants", "transports", "cumpărături", "restaurante", "продукти", "ресторани", "азық-түлік")
+
+    fun isSubtitle(line: String, categories: List<String>): Boolean {
+        val l = line.lowercase()
+        return subtitleWords.any { l.contains(it) } || categories.any { c -> c.isNotEmpty() && (l == c || l.startsWith("$c ") || l.endsWith(" $c")) }
+    }
+
+    fun parse(lines: List<String>, now: LocalDate = LocalDate.now(), categories: List<String> = emptyList()): List<Row> {
+        val cats = categories.map { it.lowercase() }
         val rows = mutableListOf<Row>()
         var day: LocalDate? = null
         var pending = mutableListOf<String>()
@@ -96,7 +108,10 @@ object StatementParser {
             val before = line.substring(0, a.start).trim(' ', '·', '•', '-', '–', '—', ':')
             var name = before; var hint = ""
             if (!isText(before)) {
-                if (rows.isNotEmpty() && pending.size >= 2) { attach(pending.dropLast(1)); name = pending.last() }
+                // Название — в строках выше. Подписи до названия — прошлой операции, после — этой.
+                val names = pending.indices.filter { !isSubtitle(pending[it], cats) }
+                val ni = if (rows.isEmpty()) names.firstOrNull() else names.lastOrNull()
+                if (ni != null) { attach(pending.subList(0, ni)); name = pending[ni]; hint = pending.drop(ni + 1).joinToString(" · ") }
                 else { name = pending.firstOrNull() ?: ""; hint = pending.drop(1).joinToString(" · ") }
             } else if (rows.isNotEmpty()) attach(pending)
             pending = mutableListOf()
