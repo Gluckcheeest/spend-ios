@@ -269,10 +269,12 @@ private fun ScanRowsList(store: SpendStore, rows: List<ScanRow>, sources: Int, u
                         Spacer(Modifier.width(DS.s10))
                         Column(Modifier.weight(1f)) {
                             Text(r.merchant, fontWeight = FontWeight.SemiBold, maxLines = 1)
-                            Text((cat?.name ?: stringResource(R.string.scan_pick_category)) + if (r.duplicate) " · " + stringResource(R.string.scan_already) else "",
-                                color = if (r.duplicate || cat == null) Palette.amber else c.secondary, style = MaterialTheme.typography.bodySmall, maxLines = 1)
+                            Text(cat?.name ?: stringResource(R.string.scan_pick_category), color = if (cat == null) Palette.amber else c.secondary, style = MaterialTheme.typography.bodySmall, maxLines = 1)
                         }
-                        Text((if (r.income) "+" else "−") + Money.format(r.amount, r.currency), fontWeight = FontWeight.SemiBold, color = if (r.income) Palette.income else c.ink, style = NumberStyle)
+                        Column(horizontalAlignment = Alignment.End) {
+                            Text((if (r.income) "+" else "−") + Money.format(r.amount, r.currency), fontWeight = FontWeight.SemiBold, color = if (r.income) Palette.income else c.ink, style = NumberStyle)
+                            if (r.duplicate) Text(stringResource(R.string.scan_already), color = Palette.amber, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.SemiBold)
+                        }
                     }
                 }
             }
