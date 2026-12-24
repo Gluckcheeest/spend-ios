@@ -37,6 +37,7 @@ class ScreensTest(private val lang: String, private val theme: Int, private val 
                 if (lang == "en" && theme == 2) continue
                 routes.forEach { out += arrayOf(lang, theme, it, false) }
                 out += arrayOf(lang, theme, "home", true)
+                out += arrayOf(lang, theme, "onboarding", false)
             }
             return out
         }
@@ -48,9 +49,9 @@ class ScreensTest(private val lang: String, private val theme: Int, private val 
         // Числа, даты и месяцы — по языку снимка, как на телефоне.
         java.util.Locale.setDefault(java.util.Locale.forLanguageTag(lang))
         val ctx = ApplicationProvider.getApplicationContext<Application>()
-        val d = Demo.data(ctx)
+        val d = if (route == "onboarding") com.gluckcheeest.spend.data.Defaults.fresh(ctx) else Demo.data(ctx)
         val store = SpendStore.memory(d.copy(settings = d.settings.copy(theme = theme)))
-        compose.setContent { SpendApp(store, startRoute = route, startEntry = entry, nav = rememberNavController()) }
+        compose.setContent { SpendApp(store, startRoute = if (route == "onboarding") "home" else route, startEntry = entry, nav = rememberNavController()) }
         compose.waitForIdle()
         val name = "$lang-${if (theme == 1) "dark" else "light"}-$route${if (entry) "-entry" else ""}"
         val path = "build/outputs/roborazzi/$name.png"

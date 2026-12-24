@@ -20,6 +20,8 @@
     <string name="analytics">Талдау</string>
     <string name="balance">Қалдық</string>
     <string name="base_currency">Негізгі валюта</string>
+    <string name="budget_example">мысалы, 1500</string>
+    <string name="budget_hint">Бюджетпен басты экранда қанша қалғаны және күніне қанша жұмсауға болатыны көрінеді.</string>
     <string name="budgets">Бюджеттер</string>
     <string name="by_category">Ақша неге кетеді</string>
     <string name="cancel">Бас тарту</string>
@@ -111,8 +113,10 @@
     <string name="my_pets">Менің жануарларым</string>
     <string name="n_ops_month">Осы айдағы операциялар: %1$d</string>
     <string name="name">Атауы</string>
+    <string name="name_optional">Аты (міндетті емес)</string>
     <string name="name_placeholder">Есім, мысалы Алекс</string>
     <string name="net_worth">Шоттардағы барлығы</string>
+    <string name="next">Әрі қарай</string>
     <string name="no_budget_sub">Айлық соманы белгілеңіз — Spend күніне қанша жұмсауға болатынын көрсетеді.</string>
     <string name="no_budget_title">Бюджет жоқ</string>
     <string name="no_category">Санатсыз</string>
@@ -127,6 +131,12 @@
     <string name="note_placeholder">Жазба не дүкен</string>
     <string name="nothing_found">Ештеңе табылмады</string>
     <string name="nothing_found_sub">Басқа сұрау не айды байқап көріңіз.</string>
+    <string name="ob1_sub">Калькулятор, дауыс не чекті сканерлеу — шығын өзі пайда болады.</string>
+    <string name="ob1_title">Бір секундта\nжазыңыз</string>
+    <string name="ob2_sub">Айлық бюджет, күндік қалдық, болжам және түсінікті талдау.</string>
+    <string name="ob2_title">Қанша жұмсауға\nболатыны көрінеді</string>
+    <string name="ob3_sub">Тіркеусіз және банк құпиясөзінсіз. Деректер тек сізде.</string>
+    <string name="ob3_title">Бәрі\nтелефонда қалады</string>
     <string name="of_amount">%1$s ішінен</string>
     <string name="operation">Операция</string>
     <string name="owed_to_me">Маған қарыз</string>
@@ -142,6 +152,9 @@
     <string name="pet_name">Лақап аты</string>
     <string name="pets_common">Ортақ</string>
     <string name="pets_empty_sub">Әрқайсысына шығынды көру үшін жануар қосыңыз.</string>
+    <string name="phrase">Фразамен</string>
+    <string name="phrase_hint">кофе 4,50 және такси 12</string>
+    <string name="phrase_recorded">Жазылды: %1$d</string>
     <string name="previous_period">Алдыңғы кезең: %1$s</string>
     <string name="privacy_note">Деректер тек осы құрылғыда сақталады. Жарнамасыз, шығындар серверге жіберілмейді.</string>
     <string name="profile">Профиль</string>
@@ -160,6 +173,9 @@
     <string name="settings">Баптаулар</string>
     <string name="settings_sub">Валюта, тақырып, тіл</string>
     <string name="settle">Қарызды жабу</string>
+    <string name="setup_sub">Мұның бәрін кейін баптауларда өзгертуге болады.</string>
+    <string name="setup_title">Бірнеше баптау</string>
+    <string name="skip">Өткізіп жіберу</string>
     <string name="species_bird">Құс</string>
     <string name="species_cat">Мысық</string>
     <string name="species_dog">Ит</string>
@@ -173,6 +189,7 @@
     <string name="spent_this_month">Осы айда жұмсалды</string>
     <string name="split_bill">Шотты бөлу</string>
     <string name="split_sub">Кім кімге қанша</string>
+    <string name="start">Бастау</string>
     <string name="subscriptions">Жазылымдар мен төлемдер</string>
     <string name="tab_analytics">Талдау</string>
     <string name="tab_home">Басты бет</string>
@@ -206,6 +223,7 @@
     <string name="year">Жыл</string>
     <string name="yesterday">Кеше</string>
     <string name="you_owe">сіз қарызсыз</string>
+    <string name="your_name">Сізге қалай жүгінейік</string>
     <plurals name="charge_in_days">
         <item quantity="one">%1$s %2$d күннен кейін шегеріледі</item>
         <item quantity="other">%1$s %2$d күннен кейін шегеріледі</item>

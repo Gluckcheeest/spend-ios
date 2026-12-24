@@ -20,6 +20,8 @@
     <string name="analytics">Analyses</string>
     <string name="balance">Solde</string>
     <string name="base_currency">Devise principale</string>
+    <string name="budget_example">ex. : 1500</string>
+    <string name="budget_hint">Avec un budget, l’écran principal montre ce qu’il reste et combien dépenser par jour.</string>
     <string name="budgets">Budgets</string>
     <string name="by_category">Où va l\'argent</string>
     <string name="cancel">Annuler</string>
@@ -111,8 +113,10 @@
     <string name="my_pets">Mes animaux</string>
     <string name="n_ops_month">Opérations ce mois : %1$d</string>
     <string name="name">Nom</string>
+    <string name="name_optional">Prénom (facultatif)</string>
     <string name="name_placeholder">Nom, par ex. Alex</string>
     <string name="net_worth">Total des comptes</string>
+    <string name="next">Suivant</string>
     <string name="no_budget_sub">Fixez un montant mensuel — Spend affichera combien dépenser par jour.</string>
     <string name="no_budget_title">Pas de budget</string>
     <string name="no_category">Sans catégorie</string>
@@ -127,6 +131,12 @@
     <string name="note_placeholder">Note ou magasin</string>
     <string name="nothing_found">Aucun résultat</string>
     <string name="nothing_found_sub">Essayez une autre recherche ou un autre mois.</string>
+    <string name="ob1_sub">Calculatrice, voix ou scan du ticket — la dépense apparaît toute seule.</string>
+    <string name="ob1_title">Enregistrez\nen une seconde</string>
+    <string name="ob2_sub">Budget mensuel, reste par jour, prévision et analyses claires.</string>
+    <string name="ob2_title">Voyez combien\nvous pouvez dépenser</string>
+    <string name="ob3_sub">Sans inscription ni mots de passe bancaires. Vos données restent à vous.</string>
+    <string name="ob3_title">Tout reste\nsur votre téléphone</string>
     <string name="of_amount">sur %1$s</string>
     <string name="operation">Opération</string>
     <string name="owed_to_me">On me doit</string>
@@ -142,6 +152,9 @@
     <string name="pet_name">Nom</string>
     <string name="pets_common">Commun</string>
     <string name="pets_empty_sub">Ajoutez un animal pour voir les dépenses de chacun.</string>
+    <string name="phrase">Phrase</string>
+    <string name="phrase_hint">café 4,50 et taxi 12</string>
+    <string name="phrase_recorded">Enregistré : %1$d</string>
     <string name="previous_period">Période précédente : %1$s</string>
     <string name="privacy_note">Les données restent sur cet appareil. Sans publicité ni envoi de vos dépenses à des serveurs.</string>
     <string name="profile">Profil</string>
@@ -160,6 +173,9 @@
     <string name="settings">Réglages</string>
     <string name="settings_sub">Devise, thème, langue</string>
     <string name="settle">Solder la dette</string>
+    <string name="setup_sub">Vous pourrez tout modifier plus tard dans les réglages.</string>
+    <string name="setup_title">Quelques réglages</string>
+    <string name="skip">Passer</string>
     <string name="species_bird">Oiseau</string>
     <string name="species_cat">Chat</string>
     <string name="species_dog">Chien</string>
@@ -173,6 +189,7 @@
     <string name="spent_this_month">Dépensé ce mois</string>
     <string name="split_bill">Partager l’addition</string>
     <string name="split_sub">Qui doit à qui</string>
+    <string name="start">Commencer</string>
     <string name="subscriptions">Abonnements et paiements</string>
     <string name="tab_analytics">Analyses</string>
     <string name="tab_home">Accueil</string>
@@ -206,6 +223,7 @@
     <string name="year">Année</string>
     <string name="yesterday">Hier</string>
     <string name="you_owe">vous devez</string>
+    <string name="your_name">Comment vous appeler</string>
     <plurals name="charge_in_days">
         <item quantity="one">%1$s est débité dans %2$d jour</item>
         <item quantity="other">%1$s est débité dans %2$d jours</item>

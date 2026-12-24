@@ -21,6 +21,8 @@
     <string name="app_name" translatable="false">Spend</string>
     <string name="balance">Остаток</string>
     <string name="base_currency">Основная валюта</string>
+    <string name="budget_example">Например, 1500</string>
+    <string name="budget_hint">С бюджетом на главной будет видно, сколько осталось и сколько можно тратить в день.</string>
     <string name="budgets">Бюджеты</string>
     <string name="by_category">На что уходят деньги</string>
     <string name="cancel">Отмена</string>
@@ -120,8 +122,10 @@
     <string name="n_items" translatable="false">%1$d</string>
     <string name="n_ops_month">Операций за месяц: %1$d</string>
     <string name="name">Название</string>
+    <string name="name_optional">Имя (необязательно)</string>
     <string name="name_placeholder">Имя, например Миша</string>
     <string name="net_worth">Всего на счетах</string>
+    <string name="next">Дальше</string>
     <string name="no_budget_sub">Задайте сумму на месяц — Spend покажет, сколько можно тратить в день.</string>
     <string name="no_budget_title">Бюджет не задан</string>
     <string name="no_category">Без категории</string>
@@ -136,6 +140,12 @@
     <string name="note_placeholder">Заметка или магазин</string>
     <string name="nothing_found">Ничего не найдено</string>
     <string name="nothing_found_sub">Попробуйте другой запрос или месяц.</string>
+    <string name="ob1_sub">Калькулятор, голос, скан чека или Apple Pay — трата появится сама.</string>
+    <string name="ob1_title">Записывай\nза секунду</string>
+    <string name="ob2_sub">Бюджет на месяц, остаток на день, прогноз и понятная аналитика.</string>
+    <string name="ob2_title">Видно, сколько\nможно тратить</string>
+    <string name="ob3_sub">Без регистрации и банковских паролей. Данные — только у вас.</string>
+    <string name="ob3_title">Всё остаётся\nна телефоне</string>
     <string name="of_amount">из %1$s</string>
     <string name="operation">Операция</string>
     <string name="owed_to_me">Мне должны</string>
@@ -151,6 +161,9 @@
     <string name="pet_name">Кличка</string>
     <string name="pets_common">Общее</string>
     <string name="pets_empty_sub">Добавьте питомца, чтобы видеть расходы по каждому.</string>
+    <string name="phrase">Фразой</string>
+    <string name="phrase_hint">кофе 4,50 и такси 12</string>
+    <string name="phrase_recorded">Записано: %1$d</string>
     <string name="previous_period">Прошлый период: %1$s</string>
     <string name="privacy_note">Данные хранятся только на этом устройстве. Без рекламы и без отправки трат на серверы.</string>
     <string name="profile">Профиль</string>
@@ -169,6 +182,9 @@
     <string name="settings">Настройки</string>
     <string name="settings_sub">Валюта, тема, язык</string>
     <string name="settle">Закрыть долг</string>
+    <string name="setup_sub">Всё можно поменять позже в настройках.</string>
+    <string name="setup_title">Пара настроек</string>
+    <string name="skip">Пропустить</string>
     <string name="species_bird">Птица</string>
     <string name="species_cat">Кошка</string>
     <string name="species_dog">Собака</string>
@@ -182,6 +198,7 @@
     <string name="spent_this_month">Потрачено за месяц</string>
     <string name="split_bill">Разделить счёт</string>
     <string name="split_sub">Кто кому сколько</string>
+    <string name="start">Начать</string>
     <string name="subscriptions">Подписки и платежи</string>
     <string name="tab_analytics">Аналитика</string>
     <string name="tab_home">Главная</string>
@@ -215,6 +232,7 @@
     <string name="year">Год</string>
     <string name="yesterday">Вчера</string>
     <string name="you_owe">вы должны</string>
+    <string name="your_name">Как к вам обращаться</string>
     <plurals name="charge_in_days">
         <item quantity="one">%1$s спишется через %2$d день</item>
         <item quantity="few">%1$s спишется через %2$d дня</item>

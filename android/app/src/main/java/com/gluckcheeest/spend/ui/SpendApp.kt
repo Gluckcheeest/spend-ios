@@ -56,6 +56,10 @@ fun SpendApp(store: SpendStore, startRoute: String = "home", startEntry: Boolean
         val route = back?.destination?.route ?: startRoute
         val open: (String) -> Unit = { nav.navigate(it) { launchSingleTop = true } }
         val goBack: () -> Unit = { nav.popBackStack() }
+        if (!d.settings.onboarded) {
+            OnboardingScreen(store)
+            return@SpendTheme
+        }
         Box(Modifier.fillMaxSize().background(c.bg)) {
             NavHost(nav, startRoute, enterTransition = { fadeIn() + slideInHorizontally { it / 8 } }, exitTransition = { fadeOut() }) {
                 composable("home") { HomeScreen(store, open) { entry = true } }

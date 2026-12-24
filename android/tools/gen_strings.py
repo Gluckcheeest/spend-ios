@@ -22,7 +22,7 @@ def from_ios(text, ru):
     return out.replace("%", "%%").replace("%%1$", "%1$").replace("%%2$", "%2$").replace("%%3$", "%3$") if "%%" in ru else out
 
 def esc(s):
-    s = s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace("'", "\\'").replace('"', '\\"')
+    s = s.replace("\n", "\\n").replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace("'", "\\'").replace('"', '\\"')
     if s.startswith(" "): s = '"' + s.replace('\\"', '"') + '"'
     return s
 

@@ -20,6 +20,8 @@
     <string name="analytics">Analiză</string>
     <string name="balance">Sold</string>
     <string name="base_currency">Valuta principală</string>
+    <string name="budget_example">ex. 1500</string>
+    <string name="budget_hint">Cu un buget, ecranul principal arată ce a rămas și cât poți cheltui pe zi.</string>
     <string name="budgets">Bugete</string>
     <string name="by_category">Pe ce se duc banii</string>
     <string name="cancel">Anulează</string>
@@ -111,8 +113,10 @@
     <string name="my_pets">Animalele mele</string>
     <string name="n_ops_month">Tranzacții luna aceasta: %1$d</string>
     <string name="name">Nume</string>
+    <string name="name_optional">Nume (opțional)</string>
     <string name="name_placeholder">Nume, de ex. Alex</string>
     <string name="net_worth">Total în conturi</string>
+    <string name="next">Înainte</string>
     <string name="no_budget_sub">Setează o sumă lunară — Spend îți arată cât poți cheltui pe zi.</string>
     <string name="no_budget_title">Niciun buget</string>
     <string name="no_category">Fără categorie</string>
@@ -127,6 +131,12 @@
     <string name="note_placeholder">Notă sau magazin</string>
     <string name="nothing_found">Nu s-a găsit nimic</string>
     <string name="nothing_found_sub">Încearcă altă căutare sau altă lună.</string>
+    <string name="ob1_sub">Calculator, voce sau scanarea bonului — cheltuiala apare singură.</string>
+    <string name="ob1_title">Înregistreaz-o\nîntr-o secundă</string>
+    <string name="ob2_sub">Buget lunar, sumă pe zi, prognoză și analiză clară.</string>
+    <string name="ob2_title">Vezi cât\npoți cheltui</string>
+    <string name="ob3_sub">Fără înregistrare și fără parole bancare. Datele sunt doar ale tale.</string>
+    <string name="ob3_title">Totul rămâne\npe telefon</string>
     <string name="of_amount">din %1$s</string>
     <string name="operation">Tranzacție</string>
     <string name="owed_to_me">Mi se datorează</string>
@@ -142,6 +152,9 @@
     <string name="pet_name">Nume</string>
     <string name="pets_common">Comun</string>
     <string name="pets_empty_sub">Adaugă un animal ca să vezi cheltuielile pentru fiecare.</string>
+    <string name="phrase">Frază</string>
+    <string name="phrase_hint">cafea 4,50 și taxi 12</string>
+    <string name="phrase_recorded">Înregistrat: %1$d</string>
     <string name="previous_period">Perioada anterioară: %1$s</string>
     <string name="privacy_note">Datele rămân doar pe acest dispozitiv. Fără reclame și fără trimiterea cheltuielilor pe servere.</string>
     <string name="profile">Profil</string>
@@ -160,6 +173,9 @@
     <string name="settings">Configurări</string>
     <string name="settings_sub">Monedă, temă, limbă</string>
     <string name="settle">Închide datoria</string>
+    <string name="setup_sub">Poți schimba toate astea mai târziu în Configurări.</string>
+    <string name="setup_title">Câteva configurări</string>
+    <string name="skip">Omite</string>
     <string name="species_bird">Pasăre</string>
     <string name="species_cat">Pisică</string>
     <string name="species_dog">Câine</string>
@@ -173,6 +189,7 @@
     <string name="spent_this_month">Cheltuit luna aceasta</string>
     <string name="split_bill">Împarte nota</string>
     <string name="split_sub">Cine cui cât</string>
+    <string name="start">Start</string>
     <string name="subscriptions">Abonamente și plăți</string>
     <string name="tab_analytics">Analiză</string>
     <string name="tab_home">Acasă</string>
@@ -206,6 +223,7 @@
     <string name="year">An</string>
     <string name="yesterday">Ieri</string>
     <string name="you_owe">datorezi</string>
+    <string name="your_name">Cum să-ți spunem</string>
     <plurals name="charge_in_days">
         <item quantity="one">%1$s se debitează peste %2$d zi</item>
         <item quantity="few">%1$s se debitează peste %2$d zile</item>

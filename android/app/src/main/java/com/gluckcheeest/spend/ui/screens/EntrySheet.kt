@@ -46,6 +46,9 @@ fun EntryContent(store: SpendStore, editing: Txn? = null, initialKind: TxKind = 
     var toAccountID by remember { mutableStateOf(editing?.toAccountID ?: d.accounts.firstOrNull { it.id != d.defaultAccount?.id }?.id) }
     var note by remember { mutableStateOf(editing?.title ?: "") }
     var pets by remember { mutableStateOf(editing?.petIDs ?: emptyList()) }
+    var phraseMode by remember { mutableStateOf(false) }
+    var phrase by remember { mutableStateOf("") }
+    val recordedText = androidx.compose.ui.res.stringResource(R.string.phrase_recorded, 0).substringBefore("0")
     val amount = Calc.evaluate(expr.replace(',', '.')) ?: 0.0
     val account = d.account(accountID)
     val currency = account?.currency ?: d.settings.baseCurrency
@@ -151,10 +154,37 @@ fun EntryContent(store: SpendStore, editing: Txn? = null, initialKind: TxKind = 
         }
 
         Spacer(Modifier.height(DS.s10))
-        OutlinedTextField(note, { note = it }, Modifier.fillMaxWidth(), singleLine = true,
-            placeholder = { Text(stringResource(R.string.note_placeholder)) }, shape = RoundedCornerShape(16.dp),
-            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
-            colors = OutlinedTextFieldDefaults.colors(unfocusedContainerColor = c.card, focusedContainerColor = c.card, unfocusedBorderColor = Color0, focusedBorderColor = c.line))
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            if (phraseMode) {
+                // Фразой: «кофе 4,50 и такси 12» — несколько трат за раз.
+                OutlinedTextField(phrase, { phrase = it }, Modifier.weight(1f), singleLine = true,
+                    placeholder = { Text(stringResource(R.string.phrase_hint)) }, shape = RoundedCornerShape(16.dp),
+                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send),
+                    colors = OutlinedTextFieldDefaults.colors(unfocusedContainerColor = c.card, focusedContainerColor = c.card, unfocusedBorderColor = Color0, focusedBorderColor = c.line),
+                    trailingIcon = {
+                        IconButton(onClick = {
+                            val items = PhraseParser.parse(phrase)
+                            if (items.isNotEmpty()) {
+                                items.forEach { i ->
+                                    store.add(Txn(amount = i.amount, currency = i.currency ?: currency, accountID = accountID,
+                                        categoryID = Keywords.category(i.text) ?: "other", merchant = i.text.replaceFirstChar { it.titlecase() }))
+                                }
+                                store.show(recordedText + items.size)
+                                onDone()
+                            }
+                        }) { Icon(Icons.Rounded.Send, stringResource(R.string.record)) }
+                    })
+            } else {
+                OutlinedTextField(note, { note = it }, Modifier.weight(1f), singleLine = true,
+                    placeholder = { Text(stringResource(R.string.note_placeholder)) }, shape = RoundedCornerShape(16.dp),
+                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+                    colors = OutlinedTextFieldDefaults.colors(unfocusedContainerColor = c.card, focusedContainerColor = c.card, unfocusedBorderColor = Color0, focusedBorderColor = c.line))
+            }
+            if (editing == null && kind == TxKind.expense) {
+                Spacer(Modifier.width(DS.s8))
+                Chip(stringResource(R.string.phrase), phraseMode, Icons.Rounded.ChatBubble) { phraseMode = !phraseMode }
+            }
+        }
 
         // Клавиатура
         Spacer(Modifier.height(DS.s10))

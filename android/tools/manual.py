@@ -59,3 +59,11 @@ PLURALS = {"charge_in_days": {
   "uk": {"one": "%1$s спишеться через %2$d день", "few": "%1$s спишеться через %2$d дні", "many": "%1$s спишеться через %2$d днів", "other": "%1$s спишеться через %2$d дня"},
   "ro": {"one": "%1$s se debitează peste %2$d zi", "few": "%1$s se debitează peste %2$d zile", "other": "%1$s se debitează peste %2$d de zile"},
 }}
+
+M.update({
+ "ob1_sub": ["Calculator, voice or receipt scan — the expense appears by itself.", "Calculadora, voz o escaneo del ticket: el gasto aparece solo.", "Calculatrice, voix ou scan du ticket — la dépense apparaît toute seule.", "Калькулятор, дауыс не чекті сканерлеу — шығын өзі пайда болады.", "Калькулятор, голос або скан чека — витрата з’явиться сама.", "Calculator, voce sau scanarea bonului — cheltuiala apare singură."],
+ "ob3_title": ["Everything stays\non your phone", "Todo se queda\nen tu teléfono", "Tout reste\nsur votre téléphone", "Бәрі\nтелефонда қалады", "Усе лишається\nна телефоні", "Totul rămâne\npe telefon"],
+ "ob3_sub": ["No sign-up and no bank passwords. Your data is yours only.", "Sin registro ni contraseñas bancarias. Tus datos son solo tuyos.", "Sans inscription ni mots de passe bancaires. Vos données restent à vous.", "Тіркеусіз және банк құпиясөзінсіз. Деректер тек сізде.", "Без реєстрації й банківських паролів. Дані — лише у вас.", "Fără înregistrare și fără parole bancare. Datele sunt doar ale tale."],
+ "phrase_hint": ["coffee 4.50 and taxi 12", "café 4,50 y taxi 12", "café 4,50 et taxi 12", "кофе 4,50 және такси 12", "кава 4,50 і таксі 12", "cafea 4,50 și taxi 12"],
+ "phrase_recorded": ["Recorded: %1$d", "Registrado: %1$d", "Enregistré : %1$d", "Жазылды: %1$d", "Записано: %1$d", "Înregistrat: %1$d"],
+})
