@@ -300,7 +300,7 @@
     <string name="quit_habit">Quit a habit</string>
     <string name="quit_sub">Quit a habit — Spend counts how much you\'ve saved.</string>
     <string name="rate_year">Rate, % per year</string>
-    <string name="rates_note">Rates update when you\'re online.</string>
+    <string name="rates_note">Rates are built in and approximate — check with your bank for exact amounts.</string>
     <string name="recap_busiest">Priciest month</string>
     <string name="recap_calm">No-spend days</string>
     <string name="recap_ops">Transactions: %1$d</string>

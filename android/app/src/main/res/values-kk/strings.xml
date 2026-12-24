@@ -300,7 +300,7 @@
     <string name="quit_habit">Әдеттен бас тарту</string>
     <string name="quit_sub">Әдеттен бас тартыңыз — Spend қанша үнемдегеніңізді есептейді.</string>
     <string name="rate_year">Мөлшерлеме, жылдық %</string>
-    <string name="rates_note">Бағамдар интернетке қосылғанда жаңарады.</string>
+    <string name="rates_note">Бағамдар қолданбаға енгізілген және шамамен — нақты сома үшін банкпен тексеріңіз.</string>
     <string name="recap_busiest">Ең қымбат ай</string>
     <string name="recap_calm">Шығынсыз күндер</string>
     <string name="recap_ops">Операциялар: %1$d</string>

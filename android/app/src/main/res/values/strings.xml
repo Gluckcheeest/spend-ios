@@ -309,7 +309,7 @@
     <string name="quit_habit">Отказ от привычки</string>
     <string name="quit_sub">Бросьте привычку — Spend посчитает, сколько вы сэкономили.</string>
     <string name="rate_year">Ставка, % годовых</string>
-    <string name="rates_note">Курсы обновляются при подключении к интернету.</string>
+    <string name="rates_note">Курсы встроены в приложение и примерные — для точной суммы сверяйтесь с банком.</string>
     <string name="recap_busiest">Самый дорогой месяц</string>
     <string name="recap_calm">Дней без трат</string>
     <string name="recap_ops">Операций: %1$d</string>

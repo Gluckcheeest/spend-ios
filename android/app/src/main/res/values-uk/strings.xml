@@ -300,7 +300,7 @@
     <string name="quit_habit">Відмова від звички</string>
     <string name="quit_sub">Киньте звичку — Spend порахує, скільки ви заощадили.</string>
     <string name="rate_year">Ставка, % річних</string>
-    <string name="rates_note">Курси оновлюються при підключенні до інтернету.</string>
+    <string name="rates_note">Курси вбудовані й приблизні — точну суму звіряйте з банком.</string>
     <string name="recap_busiest">Найдорожчий місяць</string>
     <string name="recap_calm">Днів без витрат</string>
     <string name="recap_ops">Операцій: %1$d</string>

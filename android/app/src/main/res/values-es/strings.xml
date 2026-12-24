@@ -300,7 +300,7 @@
     <string name="quit_habit">Dejar un hábito</string>
     <string name="quit_sub">Deja un hábito: Spend cuenta cuánto has ahorrado.</string>
     <string name="rate_year">Interés, % anual</string>
-    <string name="rates_note">Los tipos se actualizan con conexión.</string>
+    <string name="rates_note">Los tipos vienen incluidos y son aproximados: consulta a tu banco para importes exactos.</string>
     <string name="recap_busiest">Mes más caro</string>
     <string name="recap_calm">Días sin gastos</string>
     <string name="recap_ops">Operaciones: %1$d</string>

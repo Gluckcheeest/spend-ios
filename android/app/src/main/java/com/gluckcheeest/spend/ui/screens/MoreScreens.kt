@@ -683,6 +683,8 @@ fun BusinessScreen(store: SpendStore, onBack: () -> Unit) {
     val c = LocalSpend.current
     val base = d.settings.baseCurrency
     val tag = d.settings.businessTag
+    var editTax by remember { mutableStateOf(false) }
+    var editTag by remember { mutableStateOf(false) }
     val s = d.budgetSpan
     val inc = d.items(s, TxKind.income).filter { tag in it.tags || it.categoryID == "in.business" || it.categoryID == "in.freelance" }.sumOf { d.base(it) }
     val exp = d.items(s).filter { tag in it.tags }.sumOf { d.base(it) }
@@ -696,10 +698,15 @@ fun BusinessScreen(store: SpendStore, onBack: () -> Unit) {
                 Column(Modifier.weight(1f)) { Text(stringResource(t), color = col, style = MaterialTheme.typography.labelSmall); Text(Money.format(v, base, false), fontWeight = FontWeight.Bold) } } }
         }
         SpendCard(padding = 0.dp) {
-            SettingRow(Icons.Rounded.Percent, Palette.amber, stringResource(R.string.tax_percent), "${fmtD(d.settings.businessTax)}%") {}
-            SettingRow(Icons.Rounded.Tag, Palette.blue, stringResource(R.string.ops_tag), tag) {}
+            SettingRow(Icons.Rounded.Percent, Palette.amber, stringResource(R.string.tax_percent), "${fmtD(d.settings.businessTax)}%") { editTax = true }
+            SettingRow(Icons.Rounded.Tag, Palette.blue, stringResource(R.string.ops_tag), tag) { editTag = true }
         }
         Text(stringResource(R.string.business_hint, tag), color = c.tertiary, style = MaterialTheme.typography.bodySmall)
+    }
+    if (editTax) AmountDialog(stringResource(R.string.tax_percent), d.settings.businessTax) { v -> editTax = false; if (v != null) store.settings { it.copy(businessTax = v.coerceIn(0.0, 100.0)) } }
+    if (editTag) NameAmountDialog(stringResource(R.string.ops_tag), null, namePlaceholder = tag) { name, _ ->
+        editTag = false
+        name?.trim()?.removePrefix("#")?.lowercase()?.takeIf { it.isNotBlank() }?.let { t -> store.settings { it.copy(businessTag = t) } }
     }
 }
 

@@ -300,7 +300,7 @@
     <string name="quit_habit">Renunță la un obicei</string>
     <string name="quit_sub">Renunță la un obicei — Spend numără cât ai economisit.</string>
     <string name="rate_year">Dobândă, % pe an</string>
-    <string name="rates_note">Cursurile se actualizează când ești online.</string>
+    <string name="rates_note">Cursurile sunt incluse și aproximative — verifică suma exactă la bancă.</string>
     <string name="recap_busiest">Cea mai scumpă lună</string>
     <string name="recap_calm">Zile fără cheltuieli</string>
     <string name="recap_ops">Tranzacții: %1$d</string>

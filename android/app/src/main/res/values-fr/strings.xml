@@ -300,7 +300,7 @@
     <string name="quit_habit">Arrêter une habitude</string>
     <string name="quit_sub">Arrêtez une habitude — Spend compte vos économies.</string>
     <string name="rate_year">Taux, % par an</string>
-    <string name="rates_note">Les taux se mettent à jour en ligne.</string>
+    <string name="rates_note">Les taux sont intégrés et approximatifs — vérifiez auprès de votre banque.</string>
     <string name="recap_busiest">Mois le plus cher</string>
     <string name="recap_calm">Jours sans dépenses</string>
     <string name="recap_ops">Opérations : %1$d</string>
