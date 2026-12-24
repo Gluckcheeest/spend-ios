@@ -254,7 +254,8 @@ object AmountParser {
 
     private val currencies = listOf(
         "RON" to listOf("lei", "лей", "ron"), "EUR" to listOf("€", "eur", "евро"), "USD" to listOf("$", "usd", "доллар"),
-        "UAH" to listOf("₴", "грн", "uah"), "KZT" to listOf("₸", "тенге", "kzt"), "GBP" to listOf("£", "gbp"), "RUB" to listOf("₽", "руб", "rub"),
+        "UAH" to listOf("₴", "грн", "uah"), "KZT" to listOf("₸", "тенге", "kzt", "тг"), "GBP" to listOf("£", "gbp"), "RUB" to listOf("₽", "руб", "rub", "р."),
+        "PLN" to listOf("zł", "zl", "pln"),
     )
 
     fun currency(text: String): String? {

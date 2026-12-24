@@ -69,6 +69,10 @@ full() {
   shot v7-form-account -demo -route hub:accounts -form account
   shot v7-form-goal -demo -route hub:goals -form goal
   shot g1-goal-new -demo -route hub:goals -form goalnew
+  shot s1-scan-processing -demo -route scan -scan-processing
+  shot s2-scan-statement -demo -route scan -scan-statement
+  shot s3-scan-statement-light -demo -light -route scan -scan-statement
+  shot s4-plus-fan -demo -plus-fan
   shot g2-goal-detail -demo -route hub:goals -goal detail
   shot g3-goal-pad -demo -route hub:goals -goal pad
   shot g4-goal-reached -demo -route hub:goals -goal reached
