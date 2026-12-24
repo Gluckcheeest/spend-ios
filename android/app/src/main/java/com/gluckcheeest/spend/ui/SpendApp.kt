@@ -4,6 +4,9 @@ import androidx.compose.animation.*
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
@@ -78,6 +81,7 @@ fun SpendApp(store: SpendStore, startRoute: String = "home", startEntry: Boolean
                 composable("settings") { SettingsScreen(store, goBack) }
                 composable("ask") { AskScreen(store, goBack) }
                 composable("scan") { ScanScreen(store, goBack) }
+                composable("scan/{src}") { ScanScreen(store, goBack, start = it.arguments?.getString("src")) }
                 composable("trips") { TripsScreen(store, goBack) }
                 composable("family") { FamilyScreen(store, goBack) }
                 composable("trackers") { TrackersScreen(store, goBack) }
@@ -108,7 +112,7 @@ fun SpendApp(store: SpendStore, startRoute: String = "home", startEntry: Boolean
                 composable("txn/{id}") { TxnDetail(store, it.arguments?.getString("id") ?: "", goBack) }
             }
             if (tabs.any { it.route == route }) {
-                BottomBar(route, { r -> nav.navigate(r) { popUpTo("home") { saveState = true }; launchSingleTop = true; restoreState = true } }) { entry = true }
+                BottomBar(route, { r -> nav.navigate(r) { popUpTo("home") { saveState = true }; launchSingleTop = true; restoreState = true } }, { src -> open("scan/$src") }) { entry = true }
             }
             toast?.let { t ->
                 LaunchedEffect(t) { kotlinx.coroutines.delay(4000); store.hideToast() }
@@ -124,8 +128,9 @@ fun SpendApp(store: SpendStore, startRoute: String = "home", startEntry: Boolean
     }
 }
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun BoxScope.BottomBar(route: String, select: (String) -> Unit, add: () -> Unit) {
+private fun BoxScope.BottomBar(route: String, select: (String) -> Unit, scan: (String) -> Unit, add: () -> Unit) {
     val c = LocalSpend.current
     Row(Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(horizontal = DS.s16, vertical = DS.s10), verticalAlignment = Alignment.CenterVertically) {
         Row(
@@ -145,8 +150,20 @@ private fun BoxScope.BottomBar(route: String, select: (String) -> Unit, add: () 
             }
         }
         Spacer(Modifier.width(DS.s10))
-        Box(Modifier.size(58.dp).shadow(16.dp, CircleShape).clip(CircleShape).background(c.card).clickable(role = Role.Button, onClick = add), contentAlignment = Alignment.Center) {
-            Icon(Icons.Rounded.Add, stringResource(R.string.add_expense), tint = c.ink, modifier = Modifier.size(28.dp))
+        // Касание — ввод траты, долгое нажатие — скан: камера, фото, файл.
+        var menu by remember { mutableStateOf(false) }
+        Box {
+            Box(Modifier.size(58.dp).shadow(16.dp, CircleShape).clip(CircleShape).background(c.card)
+                .combinedClickable(role = Role.Button, onLongClickLabel = stringResource(R.string.scan_menu), onLongClick = { menu = true }, onClick = add), contentAlignment = Alignment.Center) {
+                Icon(Icons.Rounded.Add, stringResource(R.string.add_expense), tint = c.ink, modifier = Modifier.size(28.dp))
+            }
+            DropdownMenu(menu, { menu = false }, shape = RoundedCornerShape(20.dp), containerColor = c.card) {
+                Text(stringResource(R.string.scan_menu), color = c.secondary, style = MaterialTheme.typography.labelMedium, modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp))
+                listOf(Triple("camera", R.string.take_photo, Icons.Rounded.PhotoCamera), Triple("photos", R.string.choose_photo, Icons.Rounded.PhotoLibrary),
+                    Triple("file", R.string.scan_file, Icons.Rounded.Description)).forEach { (src, title, ic) ->
+                    DropdownMenuItem({ Text(stringResource(title)) }, { menu = false; scan(src) }, leadingIcon = { Icon(ic, null) })
+                }
+            }
         }
     }
 }

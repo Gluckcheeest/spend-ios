@@ -152,3 +152,41 @@ final class BudgetTests: XCTestCase {
         XCTAssertTrue(d.budgetSpan.contains(Date()))
     }
 }
+
+/// Выписка и снимок банка: даты-заголовки, суммы со знаком, подписи под названием.
+final class StatementTests: XCTestCase {
+    func testBankScreenshot() {
+        let now = Calendar.current.date(from: DateComponents(year: 2026, month: 12, day: 24, hour: 12))!
+        let lines = ["Total spent in October", "$3 032,02", "Yesterday -456 zł", "DOZO Asia Food &...", "456 zł", "Bank of America", "Restaurants"]
+        let rows = StatementParser.parse(lines, now: now)
+        XCTAssertEqual(rows.count, 1)
+        XCTAssertEqual(rows[0].merchant, "DOZO Asia Food &")
+        XCTAssertEqual(rows[0].amount, 456, accuracy: 0.001)
+        XCTAssertEqual(rows[0].currency, "PLN")
+        XCTAssertFalse(rows[0].income)
+        XCTAssertTrue(Calendar.current.isDate(rows[0].date!, inSameDayAs: now.addingTimeInterval(-86_400)))
+        XCTAssertTrue(rows[0].hint.contains("Restaurants"))
+        XCTAssertTrue(StatementParser.looksLikeStatement(lines, rows: rows))
+    }
+
+    func testStatementRows() {
+        let now = Calendar.current.date(from: DateComponents(year: 2026, month: 12, day: 24, hour: 12))!
+        let lines = ["24 декабря", "Pingo Doce −45,90 €", "Зарплата +3 200,00 €", "22.12.2026", "Maison du café 12,50 €", "Bolt", "−12,50 €"]
+        let rows = StatementParser.parse(lines, now: now)
+        XCTAssertEqual(rows.map(\.merchant), ["Pingo Doce", "Зарплата", "Maison du café", "Bolt"])
+        XCTAssertEqual(rows[1].income, true)
+        XCTAssertEqual(rows[1].amount, 3200, accuracy: 0.001)
+        XCTAssertEqual(Calendar.current.component(.day, from: rows[2].date!), 22)
+    }
+
+    func testReceiptIsNotStatement() {
+        let lines = ["S.C. LIDL ROMANIA S.R.L.", "Lapte 6,49", "Paine 3,20", "TOTAL 9,69"]
+        XCTAssertFalse(StatementParser.looksLikeStatement(lines, rows: StatementParser.parse(lines)))
+    }
+
+    func testSubtitlesAreNotNames() {
+        let rows = StatementParser.parse(["Вчера −58,40 €", "Pingo Doce", "Карта ·· 4417 · Продукты", "45,90 €", "Bolt", "Такси", "−12,50 €"], categories: ["Такси", "Продукты"])
+        XCTAssertEqual(rows.map(\.merchant), ["Pingo Doce", "Bolt"])
+        XCTAssertEqual(rows.last?.hint, "Такси")
+    }
+}

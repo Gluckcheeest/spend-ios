@@ -568,7 +568,7 @@ struct PlusFan: View {
         [
             ("bookmark.fill", String(localized: "Шаблоны"), Palette.violet, .hub(.templates)),
             ("text.bubble.fill", String(localized: "Фразой"), Palette.sky, .phrase),
-            ("doc.viewfinder", String(localized: "Скан чека"), Palette.income, .scan),
+            ("doc.viewfinder", String(localized: "Чек или выписка"), Palette.income, .scan),
             ("mic.fill", String(localized: "Голос"), Palette.coral, .voice),
         ]
     }

@@ -6921,6 +6921,46 @@
         }
       }
     },
+    "Без даты": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No date"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sin fecha"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sans date"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Күнсіз"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fără dată"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Без дати"
+          }
+        }
+      }
+    },
     "Без категории": {
       "localizations": {
         "en": {
@@ -31201,6 +31241,46 @@
         }
       }
     },
+    "Из %lld файлов. Снимите галочку с лишнего, коснитесь категории, чтобы сменить.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "From %lld files. Untick what you don't need, tap a category to change it."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De %lld archivos. Desmarca lo que sobre y toca una categoría para cambiarla."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Depuis %lld fichiers. Décochez le superflu, touchez une catégorie pour la changer."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld файлдан. Артығын алып тастаңыз, санатты ауыстыру үшін оны түртіңіз."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Din %lld fișiere. Debifează ce nu trebuie, atinge o categorie ca s-o schimbi."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "З %lld файлів. Зніміть позначку з зайвого, торкніться категорії, щоб змінити."
+          }
+        }
+      }
+    },
     "Из Notion": {
       "localizations": {
         "en": {
@@ -32877,6 +32957,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "Підсумки року"
+          }
+        }
+      }
+    },
+    "Ищу суммы и даты…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Finding amounts and dates…"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buscando importes y fechas…"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recherche des montants et dates…"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сомалар мен күндерді іздеп жатырмын…"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Caut sume și date…"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Шукаю суми й дати…"
           }
         }
       }
@@ -43561,6 +43681,46 @@
         }
       }
     },
+    "Найденные операции": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Found transactions"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Operaciones encontradas"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opérations trouvées"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Табылған операциялар"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tranzacții găsite"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Знайдені операції"
+          }
+        }
+      }
+    },
     "Найдите город — Spend сам подставит страну, флаг и валюту, а траты в поездке соберутся отдельно.": {
       "localizations": {
         "en": {
@@ -45917,6 +46077,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "Знайшов у чеку"
+          }
+        }
+      }
+    },
+    "Нашёл операций: %lld": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Transactions found: %lld"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Operaciones encontradas: %lld"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opérations trouvées : %lld"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Табылған операциялар: %lld"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tranzacții găsite: %lld"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Знайдено операцій: %lld"
           }
         }
       }
@@ -67561,6 +67761,86 @@
         }
       }
     },
+    "Раскладываю по категориям…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sorting into categories…"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clasificando por categorías…"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Classement par catégorie…"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Санаттарға бөліп жатырмын…"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Împart pe categorii…"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Розкладаю за категоріями…"
+          }
+        }
+      }
+    },
+    "Распознавание идёт на телефоне — фото никуда не отправляется.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recognition runs on your phone — photos aren't sent anywhere."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El reconocimiento ocurre en el teléfono: las fotos no se envían."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La reconnaissance se fait sur le téléphone — les photos ne sont envoyées nulle part."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Тану телефонда жүреді — фото ешқайда жіберілмейді."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recunoașterea are loc pe telefon — pozele nu sunt trimise nicăieri."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Розпізнавання йде на телефоні — фото нікуди не надсилається."
+          }
+        }
+      }
+    },
     "Распознавание на iPhone": {
       "localizations": {
         "en": {
@@ -74597,6 +74877,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "Снеки й солодке"
+          }
+        }
+      }
+    },
+    "Снимите галочку с лишнего, коснитесь категории, чтобы сменить.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Untick what you don't need, tap a category to change it."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desmarca lo que sobre y toca una categoría para cambiarla."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Décochez le superflu, touchez une catégorie pour la changer."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Артығын алып тастаңыз, санатты ауыстыру үшін оны түртіңіз."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Debifează ce nu trebuie, atinge o categorie ca s-o schimbi."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Зніміть позначку з зайвого, торкніться категорії, щоб змінити."
           }
         }
       }
@@ -84681,6 +85001,46 @@
         }
       }
     },
+    "Уже записанные операции отмечены и сняты": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Already recorded transactions are marked and unticked"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las operaciones ya registradas están marcadas y desmarcadas"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les opérations déjà notées sont signalées et décochées"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Бұрын жазылған операциялар белгіленіп, алынып тасталды"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tranzacțiile deja înregistrate sunt marcate și debifate"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Уже записані операції позначено й знято"
+          }
+        }
+      }
+    },
     "Уже оплачено": {
       "localizations": {
         "en": {
@@ -88041,6 +88401,86 @@
         }
       }
     },
+    "Чек": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Receipt"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ticket"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ticket"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Чек"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bon"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Чек"
+          }
+        }
+      }
+    },
+    "Чек или выписка": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Receipt or statement"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ticket o extracto"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ticket ou relevé"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Чек немесе үзінді"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bon sau extras"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Чек або виписка"
+          }
+        }
+      }
+    },
     "Через %lld дн.: %@": {
       "localizations": {
         "en": {
@@ -88397,6 +88837,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "Чистими за місяць"
+          }
+        }
+      }
+    },
+    "Читаю текст…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reading the text…"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Leyendo el texto…"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lecture du texte…"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Мәтінді оқып жатырмын…"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Citesc textul…"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Читаю текст…"
           }
         }
       }
@@ -95437,6 +95917,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "витрати"
+          }
+        }
+      }
+    },
+    "уже записано": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "already recorded"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ya registrada"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "déjà notée"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "бұрын жазылған"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "deja înregistrată"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "уже записано"
           }
         }
       }

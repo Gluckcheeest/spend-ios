@@ -11,10 +11,18 @@ struct ScanView: View {
     @Environment(SpendStore.self) private var store
     @Environment(\.dismiss) private var dismiss
     var onResult: (EntryConfig) -> Void
+    /// Откуда начать сразу: camera, photos, file (из меню «+»).
+    var start: String? = nil
 
     @State private var showCamera = false
-    @State private var photoItem: PhotosPickerItem?
+    @State private var showPhotos = false
+    @State private var photoItems: [PhotosPickerItem] = []
     @State private var image: UIImage?
+    /// Всё, что выбрали за раз: несколько фото, страницы PDF.
+    @State private var images: [UIImage] = []
+    /// Найденные операции выписки или нескольких чеков.
+    @State private var rows: [ScanRow] = []
+    @State private var didStart = false
     @State private var working = false
     @State private var result: ReceiptParser.Result?
     @State private var failed = false
@@ -25,6 +33,14 @@ struct ScanView: View {
     #if DEBUG
     /// Снимок экрана «по позициям» в CI: `-route scan -scan-items`.
     private func debugSample() {
+        if DebugFlags.args.contains("-scan-processing") { working = true; images = [] ; return }
+        if DebugFlags.args.contains("-scan-statement") {
+            let lines = ["Вчера −129,40 €", "Pingo Doce", "Карта ·· 4417 · Продукты", "45,90 €", "Bolt", "Такси", "−12,50 €",
+                         "Majestic Café 23,00 €", "Зарплата +3 200,00 €", "22 декабря", "Zara −59,99 €", "Netflix −15,99 €"]
+            rows = ScanRows.make(StatementParser.parse(lines, categories: store.data.categories.map(\.name)), store.data)
+            images = [UIImage(), UIImage()]
+            return
+        }
         guard DebugFlags.args.contains("-scan-items"), result == nil else { return }
         result = ReceiptParser.parse(["S.C. LIDL ROMANIA S.R.L.", "Lapte 6,49", "Paine 3,20", "Mere 8,90", "Vitamine C 9,90", "TOTAL 28,49", "24.11.2026 21:48"])
         byItems = true
@@ -37,7 +53,11 @@ struct ScanView: View {
         NavigationStack {
             ScrollView {
                 VStack(spacing: DS.s20) {
-                    if let image {
+                    if working {
+                        ScanProcessing(image: images.first ?? image, count: images.count)
+                    } else if !rows.isEmpty {
+                        ScanRowsView(rows: $rows, sources: images.count) { saveRows() }
+                    } else if let image {
                         Image(uiImage: image)
                             .resizable().scaledToFill()
                             .frame(height: result == nil ? 360 : 180)
@@ -59,7 +79,7 @@ struct ScanView: View {
                         intro
                     }
 
-                    if let r = result { resultCard(r) }
+                    if let r = result, !working { resultCard(r) }
 
                     if failed {
                         Label(String(localized: "Не удалось найти сумму. Попробуйте снять ровнее и ближе или введите вручную."), systemImage: "exclamationmark.triangle.fill")
@@ -68,11 +88,12 @@ struct ScanView: View {
                             .background(RoundedRectangle(cornerRadius: DS.rXL).fill(Palette.amber.opacity(0.12)))
                     }
 
+                    if !working && rows.isEmpty {
                     VStack(spacing: DS.s10) {
                         if cameraAvailable {
                             PrimaryButton(title: image == nil ? String(localized: "Сфотографировать чек") : String(localized: "Переснять")) { showCamera = true }
                         }
-                        PhotosPicker(selection: $photoItem, matching: .images) {
+                        Button { showPhotos = true } label: {
                             Label(String(localized: "Выбрать из фото"), systemImage: "photo.on.rectangle")
                                 .font(.headline).frame(maxWidth: .infinity).frame(height: DS.controlL)
                                 .background(Capsule().fill(Palette.ink.opacity(0.08))).foregroundStyle(Palette.ink)
@@ -82,21 +103,33 @@ struct ScanView: View {
                                 .font(.headline).frame(maxWidth: .infinity).frame(height: DS.controlL)
                                 .background(Capsule().fill(Palette.ink.opacity(0.08))).foregroundStyle(Palette.ink)
                         }
-                        if failed || result != nil {
+                        if failed || result != nil || !rows.isEmpty {
                             Button(String(localized: "Ввести вручную")) { finish(nil) }
                                 .font(.subheadline.weight(.semibold)).foregroundStyle(Palette.muted).padding(.top, DS.s4)
                         }
+                    }
                     }
                 }
                 .padding(DS.s20)
             }
             .background(Palette.bg)
-            .navigationTitle(String(localized: "Скан чека"))
+            .navigationTitle(rows.isEmpty ? String(localized: "Скан чека") : String(localized: "Найденные операции"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button { dismiss() } label: { Image(systemName: "xmark").accessibilityLabel(Text("Закрыть")) } } }
             #if DEBUG
             .onAppear { debugSample() }
             #endif
+            .onAppear {
+                guard !didStart else { return }
+                didStart = true
+                switch start {
+                case "camera": if cameraAvailable { showCamera = true } else { showPhotos = true }
+                case "photos": showPhotos = true
+                case "file": importingFile = true
+                default: break
+                }
+            }
+            .photosPicker(isPresented: $showPhotos, selection: $photoItems, maxSelectionCount: 10, matching: .images)
             .fullScreenCover(isPresented: $showCamera) {
                 CameraPicker { img in
                     showCamera = false
@@ -104,20 +137,49 @@ struct ScanView: View {
                 }
                 .ignoresSafeArea()
             }
-            .fileImporter(isPresented: $importingFile, allowedContentTypes: [.pdf, .image]) { res in
-                guard case .success(let url) = res else { return }
-                let access = url.startAccessingSecurityScopedResource()
-                defer { if access { url.stopAccessingSecurityScopedResource() } }
-                if let img = Self.image(from: url) { process(img) } else { failed = true }
+            .fileImporter(isPresented: $importingFile, allowedContentTypes: [.pdf, .image], allowsMultipleSelection: true) { res in
+                guard case .success(let urls) = res else { return }
+                var all: [UIImage] = []
+                for url in urls.prefix(10) {
+                    let access = url.startAccessingSecurityScopedResource()
+                    defer { if access { url.stopAccessingSecurityScopedResource() } }
+                    all += Self.images(from: url)
+                }
+                if all.isEmpty { failed = true } else { process(Array(all.prefix(12))) }
             }
-            .onChange(of: photoItem) { _, item in
-                guard let item else { return }
+            .onChange(of: photoItems) { _, items in
+                guard !items.isEmpty else { return }
                 Task {
-                    if let data = try? await item.loadTransferable(type: Data.self), let img = UIImage(data: data) {
-                        await MainActor.run { process(img) }
+                    var all: [UIImage] = []
+                    for item in items {
+                        if let data = try? await item.loadTransferable(type: Data.self), let img = UIImage(data: data) { all.append(img) }
                     }
+                    await MainActor.run { photoItems = []; if !all.isEmpty { process(all) } }
                 }
             }
+        }
+    }
+
+    /// Все страницы PDF (до 10) или картинка — выписка обычно на нескольких страницах.
+    static func images(from url: URL) -> [UIImage] {
+        if url.pathExtension.lowercased() == "pdf", let doc = PDFDocument(url: url) {
+            return (0..<min(doc.pageCount, 10)).compactMap { render(doc.page(at: $0)) }
+        }
+        return image(from: url).map { [$0] } ?? []
+    }
+
+    private static func render(_ page: PDFPage?) -> UIImage? {
+        guard let page else { return nil }
+        let box = page.bounds(for: .mediaBox)
+        let scale: CGFloat = 2.5
+        let size = CGSize(width: box.width * scale, height: box.height * scale)
+        return UIGraphicsImageRenderer(size: size).image { ctx in
+            UIColor.white.setFill()
+            ctx.fill(CGRect(origin: .zero, size: size))
+            ctx.cgContext.translateBy(x: 0, y: size.height)
+            ctx.cgContext.scaleBy(x: scale, y: -scale)
+            ctx.cgContext.translateBy(x: -box.minX, y: -box.minY)
+            page.draw(with: .mediaBox, to: ctx.cgContext)
         }
     }
 
@@ -251,19 +313,61 @@ struct ScanView: View {
         dismiss()
     }
 
-    private func process(_ img: UIImage) {
-        image = img
+    private func process(_ img: UIImage) { process([img]) }
+
+    /// Одно фото чека — как раньше: сумма или позиции. Выписка, снимок банка, несколько фото — список операций.
+    private func process(_ list: [UIImage]) {
+        images = list
+        image = list.first
         result = nil
+        rows = []
         failed = false
-        working = true
+        withAnimation(.snappy) { working = true }
+        let d = store.data
         Task.detached(priority: .userInitiated) {
-            let lines = OCR.recognize(img)
-            let parsed = ReceiptParser.parse(lines)
+            let started = Date()
+            var receipt: ReceiptParser.Result?
+            var found: [ScanRow] = []
+            for img in list {
+                let lines = OCR.recognize(img)
+                let st = StatementParser.parse(lines, categories: d.categories.map(\.name))
+                if StatementParser.looksLikeStatement(lines, rows: st) {
+                    found += ScanRows.make(st, d)
+                } else {
+                    let r = ReceiptParser.parse(lines)
+                    if list.count == 1 { receipt = r } else if let row = ScanRows.make(receipt: r, d) { found.append(row) }
+                }
+            }
+            // Чтобы анимация успела показать, что происходит, — не меньше полутора секунд.
+            let wait = 1.5 - Date().timeIntervalSince(started)
+            if wait > 0 { try? await Task.sleep(for: .seconds(wait)) }
             await MainActor.run {
-                working = false
-                if parsed.total != nil { withAnimation(.snappy) { result = parsed } } else { failed = true }
+                withAnimation(.snappy) {
+                    working = false
+                    if !found.isEmpty { rows = found }
+                    else if let receipt, receipt.total != nil { result = receipt }
+                    else { failed = true }
+                }
             }
         }
+    }
+
+    private func saveRows() {
+        let d = store.data
+        let list = rows.filter(\.on)
+        guard !list.isEmpty else { return }
+        for r in list {
+            var t = Txn(kind: r.income ? .income : .expense, amount: r.amount, currency: r.currency, accountID: d.defaultAccount?.id)
+            t.merchant = r.merchant
+            t.categoryID = r.categoryID
+            t.date = r.date.map { Cal.current.date(bySettingHour: 12, minute: 0, second: 0, of: $0) ?? $0 } ?? Date()
+            t.source = .scan
+            if let disc = r.discount { t.loyaltySaved = disc }
+            store.save(t, isNew: true)
+        }
+        Haptic.success()
+        store.show(String(localized: "Записано \(list.count) \(plural(list.count, String(localized: "операция"), String(localized: "операции"), String(localized: "операций")))"))
+        dismiss()
     }
 
     private func finish(_ r: ReceiptParser.Result?) {

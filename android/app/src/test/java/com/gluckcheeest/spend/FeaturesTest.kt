@@ -118,4 +118,35 @@ class FeaturesTest {
         assertEquals(listOf(70.0, -70.0, 100.0), after.steps.map { it.amount })
         assertTrue(after.isReached)
     }
+
+    @Test fun statementScreenshot() {
+        val now = LocalDate.of(2026, 12, 24)
+        val lines = listOf("Total spent in October", "$3 032,02", "Yesterday -456 zł", "DOZO Asia Food &...", "456 zł", "Bank of America", "Restaurants")
+        val rows = StatementParser.parse(lines, now)
+        assertEquals(1, rows.size)
+        assertEquals("DOZO Asia Food &", rows[0].merchant)
+        assertEquals(456.0, rows[0].amount, 0.001)
+        assertEquals("PLN", rows[0].currency)
+        assertEquals(now.minusDays(1), rows[0].date)
+        assertTrue(rows[0].hint.contains("Restaurants"))
+        assertTrue(StatementParser.looksLikeStatement(lines, rows))
+    }
+
+    @Test fun statementRows() {
+        val now = LocalDate.of(2026, 12, 24)
+        val rows = StatementParser.parse(listOf("24 декабря", "Pingo Doce −45,90 €", "Зарплата +3 200,00 €", "22.12.2026", "Maison du café 12,50 €", "Bolt", "−12,50 €"), now)
+        assertEquals(listOf("Pingo Doce", "Зарплата", "Maison du café", "Bolt"), rows.map { it.merchant })
+        assertTrue(rows[1].income)
+        assertEquals(3200.0, rows[1].amount, 0.001)
+        assertEquals(22, rows[2].date?.dayOfMonth)
+        val receipt = listOf("S.C. LIDL ROMANIA S.R.L.", "Lapte 6,49", "Paine 3,20", "TOTAL 9,69")
+        assertFalse(StatementParser.looksLikeStatement(receipt, StatementParser.parse(receipt)))
+    }
+
+    @Test fun statementSubtitles() {
+        val rows = StatementParser.parse(listOf("Вчера −58,40 €", "Pingo Doce", "Карта ·· 4417 · Продукты", "45,90 €", "Bolt", "Такси", "−12,50 €"),
+            LocalDate.of(2026, 12, 24), listOf("Такси", "Продукты"))
+        assertEquals(listOf("Pingo Doce", "Bolt"), rows.map { it.merchant })
+        assertEquals("Такси", rows[1].hint)
+    }
 }
