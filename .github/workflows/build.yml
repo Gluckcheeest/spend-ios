@@ -3,7 +3,7 @@ name: Build
 on:
   push:
     branches: [main, stages-1-4]
-    paths-ignore: ["README.md", "scripts/screens.sh", ".github/workflows/screens.yml"]
+    paths-ignore: ["README.md", "scripts/screens.sh", ".github/workflows/screens.yml", "android/**", ".github/workflows/android.yml"]
   workflow_dispatch:
 
 concurrency:
