@@ -79,3 +79,11 @@ PLURALS["times"] = {
 }
 M.update({"demo_tag_home": ["home", "casa", "maison", "үй", "дім", "casă"]})
 M.update({"rates_updated": ["ECB rates, updated %1$s", "Tipos del BCE, actualizados %1$s", "Taux BCE, mis à jour le %1$s", "ЕОБ бағамдары, жаңартылды: %1$s", "Курси ЄЦБ, оновлено %1$s", "Cursuri BCE, actualizate %1$s"], "loading": ["Loading…", "Cargando…", "Chargement…", "Жүктелуде…", "Завантаження…", "Se încarcă…"]})
+PLURALS["years_short"] = {
+  "en": {"one": "%1$d yr", "other": "%1$d yrs"},
+  "es": {"one": "%1$d año", "other": "%1$d años"},
+  "fr": {"one": "%1$d an", "other": "%1$d ans"},
+  "kk": {"one": "%1$d жыл", "other": "%1$d жыл"},
+  "uk": {"one": "%1$d р.", "few": "%1$d р.", "many": "%1$d р.", "other": "%1$d р."},
+  "ro": {"one": "%1$d an", "few": "%1$d ani", "other": "%1$d de ani"},
+}

@@ -647,7 +647,7 @@ fun LoanScreen(onBack: () -> Unit, currency: String) {
             Slider(down, { down = (it / 5).roundToInt() * 5f }, valueRange = 0f..90f)
             OutlinedTextField(rate, { rate = it }, Modifier.fillMaxWidth(), singleLine = true, label = { Text(stringResource(R.string.rate_year)) }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal))
             Spacer(Modifier.height(DS.s8))
-            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(DS.s6)) { listOf(1, 2, 3, 5, 10, 20).forEach { y -> Chip(stringResource(R.string.years_n, y), years == y) { years = y } } }
+            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(DS.s6)) { listOf(1, 2, 3, 5, 10, 20).forEach { y -> Chip(androidx.compose.ui.res.pluralStringResource(R.plurals.years_short, y, y), years == y) { years = y } } }
             Spacer(Modifier.height(DS.s8))
             Segments(annuity, listOf(true to stringResource(R.string.annuity), false to stringResource(R.string.decreasing)), { annuity = it })
         }

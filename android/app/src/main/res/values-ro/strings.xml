@@ -449,4 +449,9 @@
         <item quantity="few">%1$d ori</item>
         <item quantity="other">%1$d de ori</item>
     </plurals>
+    <plurals name="years_short">
+        <item quantity="one">%1$d an</item>
+        <item quantity="few">%1$d ani</item>
+        <item quantity="other">%1$d de ani</item>
+    </plurals>
 </resources>

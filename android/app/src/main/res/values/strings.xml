@@ -460,4 +460,10 @@
         <item quantity="many">%1$d раз</item>
         <item quantity="other">%1$d раза</item>
     </plurals>
+    <plurals name="years_short">
+        <item quantity="one">%1$d г.</item>
+        <item quantity="few">%1$d г.</item>
+        <item quantity="many">%1$d л.</item>
+        <item quantity="other">%1$d г.</item>
+    </plurals>
 </resources>

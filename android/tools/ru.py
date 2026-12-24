@@ -75,3 +75,4 @@ RU.update({'accent': 'Акцент', 'add_member': 'Добавить участ�
 PLURALS_RU["times"] = {"one": "%1$d раз", "few": "%1$d раза", "many": "%1$d раз", "other": "%1$d раза"}
 RU.update({"demo_me": "Алекс", "demo_pet_dog": "Бублик", "demo_pet_cat": "Мира", "demo_tag_business": "бизнес", "demo_tag_home": "дом"})
 RU.update({"rates_updated": "Курсы ЕЦБ, обновлены %1$s", "refresh": "Обновить", "loading": "Загрузка…"})
+PLURALS_RU["years_short"] = {"one": "%1$d г.", "few": "%1$d г.", "many": "%1$d л.", "other": "%1$d г."}

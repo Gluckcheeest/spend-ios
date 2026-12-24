@@ -447,4 +447,8 @@
         <item quantity="one">%1$d рет</item>
         <item quantity="other">%1$d рет</item>
     </plurals>
+    <plurals name="years_short">
+        <item quantity="one">%1$d жыл</item>
+        <item quantity="other">%1$d жыл</item>
+    </plurals>
 </resources>

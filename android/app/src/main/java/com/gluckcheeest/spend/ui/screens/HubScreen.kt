@@ -101,14 +101,14 @@ fun HubScreen(store: SpendStore, open: (String) -> Unit) {
             }
         }
         tiles.chunked(2).forEach { row ->
-            Row(horizontalArrangement = Arrangement.spacedBy(DS.s12), modifier = Modifier.padding(bottom = DS.s12)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(DS.s12), modifier = Modifier.padding(bottom = DS.s12).height(IntrinsicSize.Min)) {
                 row.forEach { t ->
-                    SpendCard(Modifier.weight(1f), tint = t.tint, onClick = { open(t.route) }) {
+                    SpendCard(Modifier.weight(1f).fillMaxHeight(), tint = t.tint, onClick = { open(t.route) }) {
                         Box(Modifier.size(44.dp).clip(RoundedCornerShape(14.dp)).background(t.tint.copy(alpha = 0.18f)), contentAlignment = Alignment.Center) {
                             Icon(t.icon, null, tint = t.tint)
                         }
                         Spacer(Modifier.height(DS.s12))
-                        Text(t.title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(t.title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis, minLines = 1)
                         Text(t.sub, style = MaterialTheme.typography.bodySmall, color = c.secondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
                 }

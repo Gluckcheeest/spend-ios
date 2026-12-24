@@ -451,4 +451,10 @@
         <item quantity="many">%1$d разів</item>
         <item quantity="other">%1$d разу</item>
     </plurals>
+    <plurals name="years_short">
+        <item quantity="one">%1$d р.</item>
+        <item quantity="few">%1$d р.</item>
+        <item quantity="many">%1$d р.</item>
+        <item quantity="other">%1$d р.</item>
+    </plurals>
 </resources>
