@@ -83,7 +83,7 @@ fun AccountsScreen(store: SpendStore, onBack: () -> Unit) {
     if (adding) NameAmountDialog(stringResource(R.string.add_account), stringResource(R.string.balance)) { name, amount ->
         adding = false
         if (name != null) store.change { it.copy(accounts = it.accounts + Account(name = name, currency = it.settings.baseCurrency, initialBalance = amount ?: 0.0,
-            colorHex = listOf(0x60A5FA, 0x34D399, 0xA78BFA, 0xF472B6, 0x22D3EE).random())) }
+            colorHex = listOf(0x60A5FAL, 0x34D399L, 0xA78BFAL, 0xF472B6L, 0x22D3EEL).random())) }
     }
 }
 

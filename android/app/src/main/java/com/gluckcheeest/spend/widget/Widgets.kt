@@ -10,6 +10,7 @@ import androidx.compose.ui.unit.sp
 import androidx.glance.*
 import androidx.glance.action.actionStartActivity
 import androidx.glance.action.clickable
+import androidx.glance.appwidget.action.actionStartActivity as startIntent
 import androidx.glance.appwidget.*
 import androidx.glance.layout.*
 import androidx.glance.text.FontWeight
@@ -57,7 +58,7 @@ class QuickAddWidget : GlanceAppWidget() {
         val open = Intent(Intent.ACTION_VIEW, Uri.parse("spend://add"), context, MainActivity::class.java)
         provideContent {
             Column(
-                GlanceModifier.fillMaxSize().cornerRadius(22.dp).background(Color(0xFF0B0B10)).padding(14.dp).clickable(actionStartActivity(open)),
+                GlanceModifier.fillMaxSize().cornerRadius(22.dp).background(Color(0xFF0B0B10)).padding(14.dp).clickable(startIntent(open)),
                 verticalAlignment = Alignment.Vertical.CenterVertically, horizontalAlignment = Alignment.Horizontal.CenterHorizontally,
             ) {
                 Text("+", style = TextStyle(color = ink, fontSize = 40.sp, fontWeight = FontWeight.Bold))

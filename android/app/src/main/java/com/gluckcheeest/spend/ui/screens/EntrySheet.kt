@@ -134,7 +134,7 @@ fun EntryContent(store: SpendStore, editing: Txn? = null, initialKind: TxKind = 
             if (subs.isNotEmpty()) {
                 Spacer(Modifier.height(DS.s8))
                 Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(DS.s8)) {
-                    subs.forEach { s -> Chip(s.name, categoryID == s.id, icon(s.icon)) { categoryID = if (categoryID == s.id) top.id else s.id } }
+                    subs.forEach { s -> Chip(s.name, categoryID == s.id, icon(s.icon)) { categoryID = if (categoryID == s.id) (top?.id ?: s.id) else s.id } }
                 }
             }
             if (top?.id == "pets" && d.pets.any { !it.archived }) {
