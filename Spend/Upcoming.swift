@@ -20,7 +20,10 @@ struct UpcomingSheet: View {
     var body: some View {
         let d = store.data
         let today = cal.startOfDay(for: Date())
+        // Зарплата: из регулярных доходов, иначе через месяц после последней записанной.
         let payday = d.recurring.filter { $0.isActive && $0.kind == .income && $0.nextDate > Date() }.map(\.nextDate).min()
+            ?? d.txns.filter { $0.kind == .income && $0.categoryID == "in.salary" }.map(\.date).max()
+                .flatMap { cal.date(byAdding: .month, value: 1, to: $0) }.flatMap { $0 > Date() ? $0 : nil }
         let end: Date = {
             switch range {
             case 0: return cal.date(byAdding: .day, value: 7, to: today) ?? today
