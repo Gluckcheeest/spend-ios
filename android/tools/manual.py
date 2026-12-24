@@ -77,3 +77,4 @@ PLURALS["times"] = {
   "uk": {"one": "%1$d раз", "few": "%1$d рази", "many": "%1$d разів", "other": "%1$d разу"},
   "ro": {"one": "%1$d dată", "few": "%1$d ori", "other": "%1$d de ori"},
 }
+M.update({"demo_tag_home": ["home", "casa", "maison", "үй", "дім", "casă"]})

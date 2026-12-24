@@ -312,7 +312,8 @@ fun SplitScreen(store: SpendStore, onBack: () -> Unit) {
     val base = d.settings.baseCurrency
     var total by remember { mutableStateOf("84") }
     val me = stringResource(R.string.me)
-    var people by remember { mutableStateOf(listOf(PersonPaid(me, "84"), PersonPaid("Мария", "0"), PersonPaid("Max", "0"))) }
+    val other = stringResource(R.string.demo_family_name)
+    var people by remember { mutableStateOf(listOf(PersonPaid(me, "84"), PersonPaid(other, "0"), PersonPaid("Max", "0"))) }
     var newName by remember { mutableStateOf("") }
     val sum = AmountParser.parse(total) ?: 0.0
     val share = if (people.isNotEmpty()) sum / people.size else 0.0

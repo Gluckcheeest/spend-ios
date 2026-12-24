@@ -126,12 +126,17 @@
     <string name="demo_goal_cushion">Fond de urgență</string>
     <string name="demo_goal_trip">Călătorie în Japonia</string>
     <string name="demo_gym">Sală de sport</string>
+    <string name="demo_me">Alex</string>
     <string name="demo_metro">Metrou</string>
+    <string name="demo_pet_cat">Mira</string>
+    <string name="demo_pet_dog">Covrig</string>
     <string name="demo_power">Electricitate</string>
     <string name="demo_shop1">Lapte</string>
     <string name="demo_shop2">Pâine</string>
     <string name="demo_shop3">Cafea boabe</string>
     <string name="demo_shop4">Mere</string>
+    <string name="demo_tag_business">afaceri</string>
+    <string name="demo_tag_home">casă</string>
     <string name="demo_tpl_coffee">Cafea la pachet</string>
     <string name="demo_tracker">Țigări</string>
     <string name="demo_trip">Porto</string>

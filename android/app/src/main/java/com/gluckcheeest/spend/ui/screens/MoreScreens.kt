@@ -682,7 +682,7 @@ fun BusinessScreen(store: SpendStore, onBack: () -> Unit) {
     val d by store.data.collectAsState()
     val c = LocalSpend.current
     val base = d.settings.baseCurrency
-    val tag = d.settings.businessTag
+    val tag = d.settings.businessTag.ifBlank { stringResource(R.string.demo_tag_business) }
     var editTax by remember { mutableStateOf(false) }
     var editTag by remember { mutableStateOf(false) }
     val s = d.budgetSpan

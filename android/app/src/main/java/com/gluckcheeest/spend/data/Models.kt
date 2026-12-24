@@ -142,7 +142,7 @@ data class AppSettings(
     val activeTripID: String? = null,
     /** Бизнес: налог в процентах и тег операций. */
     val businessTax: Double = 10.0,
-    val businessTag: String = "бизнес",
+    val businessTag: String = "",
 )
 
 @Serializable

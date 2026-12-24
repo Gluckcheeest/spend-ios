@@ -126,12 +126,17 @@
     <string name="demo_goal_cushion">Fondo de emergencia</string>
     <string name="demo_goal_trip">Viaje a Japón</string>
     <string name="demo_gym">Gimnasio</string>
+    <string name="demo_me">Alex</string>
     <string name="demo_metro">Metro</string>
+    <string name="demo_pet_cat">Mira</string>
+    <string name="demo_pet_dog">Galleta</string>
     <string name="demo_power">Electricidad</string>
     <string name="demo_shop1">Leche</string>
     <string name="demo_shop2">Pan</string>
     <string name="demo_shop3">Café en grano</string>
     <string name="demo_shop4">Manzanas</string>
+    <string name="demo_tag_business">negocio</string>
+    <string name="demo_tag_home">casa</string>
     <string name="demo_tpl_coffee">Café para llevar</string>
     <string name="demo_tracker">Cigarrillos</string>
     <string name="demo_trip">Oporto</string>

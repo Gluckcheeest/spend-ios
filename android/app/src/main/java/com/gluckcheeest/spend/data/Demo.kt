@@ -20,8 +20,8 @@ object Demo {
         val zone = ZoneId.systemDefault()
         fun at(d: LocalDate, h: Int, m: Int = 0) = d.atTime(LocalTime.of(h, m)).atZone(zone).toInstant().toEpochMilli()
 
-        val dogPet = Pet(name = "Бублик", species = PetSpecies.dog)
-        val catPet = Pet(name = "Мира", species = PetSpecies.cat, colorHex = 0xA78BFA)
+        val dogPet = Pet(name = ctx.getString(R.string.demo_pet_dog), species = PetSpecies.dog)
+        val catPet = Pet(name = ctx.getString(R.string.demo_pet_cat), species = PetSpecies.cat, colorHex = 0xA78BFA)
         val dog = dogPet.id; val cat = catPet.id
         val txns = mutableListOf<Txn>()
         // 3 месяца истории
@@ -57,14 +57,14 @@ object Demo {
             Goal(name = ctx.getString(R.string.demo_goal_trip), target = 3_200.0, saved = 1_300.0, currency = "EUR", icon = "plane", colorHex = 0x38BDF8),
         )
         val debts = listOf(
-            Debt(person = "Алекс", iOwe = false, amount = 50.0, currency = "EUR", note = ctx.getString(R.string.demo_debt_note)),
-            Debt(person = "Мария", iOwe = true, amount = 20.0, currency = "EUR"),
+            Debt(person = "Max", iOwe = false, amount = 50.0, currency = "EUR", note = ctx.getString(R.string.demo_debt_note)),
+            Debt(person = ctx.getString(R.string.demo_family_name), iOwe = true, amount = 20.0, currency = "EUR"),
         )
         val pets = listOf(dogPet, catPet)
 
         var d = base.copy(
             accounts = listOf(card, cash, savings), txns = txns, recurring = recurring, goals = goals, debts = debts, pets = pets,
-            settings = base.settings.copy(userName = "Алекс", onboarded = true,
+            settings = base.settings.copy(userName = ctx.getString(R.string.demo_me), onboarded = true,
                 categoryLimits = mapOf("cafe" to 220.0, "transport" to 180.0, "food" to 450.0)),
         )
         // Остальные разделы: поездка, семья, привычка, шаблоны, правила, хотелки, покупки, гарантии, карты, активы, цены.
@@ -74,11 +74,11 @@ object Demo {
             Txn(amount = 96.0, currency = "EUR", accountID = card.id, categoryID = "travel", merchant = "Airbnb", date = at(today.minusDays(2), 15), tripID = trip.id, tags = listOf("porto")),
             Txn(amount = 14.5, currency = "EUR", accountID = card.id, categoryID = "transport.taxi", merchant = "Bolt", date = at(today, 9), tripID = trip.id),
             Txn(amount = 62.3, currency = "EUR", accountID = card.id, categoryID = "food.super", merchant = "Continente", date = at(today.minusDays(3), 18), shared = true),
-            Txn(amount = 41.0, currency = "EUR", accountID = card.id, categoryID = "home.utilities", merchant = "EDP", date = at(today.minusDays(6), 11), shared = true, tags = listOf("дом")),
-            Txn(amount = 29.0, currency = "EUR", accountID = card.id, categoryID = "bills.subs", merchant = "Figma", date = at(today.minusDays(5), 10), tags = listOf("бизнес")),
+            Txn(amount = 41.0, currency = "EUR", accountID = card.id, categoryID = "home.utilities", merchant = "EDP", date = at(today.minusDays(6), 11), shared = true, tags = listOf(ctx.getString(R.string.demo_tag_home))),
+            Txn(amount = 29.0, currency = "EUR", accountID = card.id, categoryID = "bills.subs", merchant = "Figma", date = at(today.minusDays(5), 10), tags = listOf(ctx.getString(R.string.demo_tag_business))),
         )
         val maria = ctx.getString(R.string.demo_family_name)
-        val me = "Алекс"
+        val me = ctx.getString(R.string.demo_me)
         d = d.copy(
             txns = d.txns + tripTxns, trips = listOf(trip),
             family = FamilyState(enabled = true, name = "Spend", myName = me, members = listOf(maria), incomes = mapOf(me to 3_650.0, maria to 2_900.0),
@@ -104,7 +104,7 @@ object Demo {
                 PricePoint(ctx.getString(R.string.demo_shop3), "Continente", 8.4 + m * 0.2, "EUR", at(today.minusDays((89 - m * 28).toLong()), 18)),
             ) },
             history = tripTxns.map { HistoryEvent(date = it.date, action = "added", title = it.title, amount = it.amount, currency = it.currency) }.sortedByDescending { it.date },
-            settings = d.settings.copy(activeTripID = trip.id, hourlyRate = 22.0),
+            settings = d.settings.copy(activeTripID = trip.id, hourlyRate = 22.0, businessTag = ctx.getString(R.string.demo_tag_business)),
         )
         // Бюджет демо всегда в графике — спокойное состояние на любую дату.
         val expected = d.expectedShare.coerceAtLeast(0.25)
