@@ -56,7 +56,7 @@ final class WatchBridge: NSObject, WCSessionDelegate {
         // Для ввода на часах — категории, которыми пользуются чаще всего, остальные по порядку.
         var counts: [String: Int] = [:]
         for t in d.txns.suffix(300) where t.kind == .expense { if let top = d.topCategory(t.categoryID)?.id { counts[top, default: 0] += 1 } }
-        let tops: [SpendCategory] = d.categories.filter { $0.kind == .expense && $0.parentID == nil && !$0.isHidden }
+        let tops: [SpendCategory] = d.categories.filter { $0.kind == .expense && $0.parentID == nil }
         let ranked: [SpendCategory] = tops.sorted { (a: SpendCategory, b: SpendCategory) -> Bool in
             let ca = counts[a.id] ?? 0, cb = counts[b.id] ?? 0
             return ca != cb ? ca > cb : a.order < b.order
