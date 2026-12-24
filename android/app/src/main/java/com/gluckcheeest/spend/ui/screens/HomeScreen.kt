@@ -94,7 +94,7 @@ fun HomeScreen(store: SpendStore, open: (String) -> Unit, add: () -> Unit) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.Rounded.Autorenew, null, tint = Palette.indigo)
                     Spacer(Modifier.width(DS.s10))
-                    val days = ((next.nextDate - System.currentTimeMillis()) / 86_400_000L).toInt().coerceAtLeast(0)
+                    val days = java.time.temporal.ChronoUnit.DAYS.between(java.time.LocalDate.now(), next.nextDate.toDate()).toInt().coerceAtLeast(0)
                     Text(pluralStringResource(R.plurals.charge_in_days, days, next.name, days) + " · " + Money.format(next.amount, next.currency),
                         style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
                 }
