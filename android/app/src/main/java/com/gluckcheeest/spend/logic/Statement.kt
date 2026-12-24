@@ -114,7 +114,9 @@ object StatementParser {
     private val totalWords = listOf("итого", "итог", "к оплате", "всего", "сумма", "total", "amount due", "to pay", "total de plata", "suma", "summe", "montant", "importe", "razem")
 
     fun looksLikeStatement(lines: List<String>, rows: List<Row>): Boolean {
-        val low = lines.joinToString("\n").lowercase()
+        // «Total spent in October» в банке — не итог чека.
+        val spent = listOf("spent", "потрачено", "витрачено", "cheltuit", "gastado", "dépensé", "жұмсалды", "расходы за")
+        val low = lines.map { it.lowercase() }.filter { l -> spent.none { l.contains(it) } }.joinToString("\n")
         val receipt = totalWords.any { low.contains(it) } || low.contains("cif") || low.contains("инн") || low.contains("bon fiscal")
         if (rows.size >= 2) return !receipt || rows.size >= 4
         return rows.size == 1 && !receipt && rows[0].date != null

@@ -149,7 +149,9 @@ enum StatementParser {
 
     /// Похоже ли на выписку, а не на чек: нет «Итого», и операций хотя бы одна с названием.
     static func looksLikeStatement(_ lines: [String], rows: [Row]) -> Bool {
-        let low = lines.joined(separator: "\n").lowercased()
+        // «Total spent in October» в банке — не итог чека.
+        let spent = ["spent", "потрачено", "витрачено", "cheltuit", "gastado", "dépensé", "жұмсалды", "расходы за"]
+        let low = lines.map { $0.lowercased() }.filter { l in !spent.contains { l.contains($0) } }.joined(separator: "\n")
         let receiptMarks = ReceiptParser.totalWords.contains { low.contains($0) } || low.contains("cif") || low.contains("инн") || low.contains("фн ") || low.contains("bon fiscal")
         if rows.count >= 2 { return !receiptMarks || rows.count >= 4 }
         return rows.count == 1 && !receiptMarks && rows[0].date != nil
