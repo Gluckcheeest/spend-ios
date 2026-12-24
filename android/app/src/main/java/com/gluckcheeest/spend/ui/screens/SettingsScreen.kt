@@ -108,4 +108,51 @@ object Csv {
         }
         return sb.toString()
     }
+
+    private fun cells(line: String, sep: Char): List<String> {
+        val out = mutableListOf<String>(); val cur = StringBuilder(); var quoted = false; var i = 0
+        while (i < line.length) {
+            val ch = line[i]
+            when {
+                ch == '"' && quoted && line.getOrNull(i + 1) == '"' -> { cur.append('"'); i++ }
+                ch == '"' -> quoted = !quoted
+                ch == sep && !quoted -> { out += cur.toString(); cur.clear() }
+                else -> cur.append(ch)
+            }
+            i++
+        }
+        out += cur.toString()
+        return out.map { it.trim() }
+    }
+
+    /** Импорт своего CSV или выписки банка: ищем колонки даты, суммы, валюты, описания по заголовку; разделитель ; , или таб. */
+    fun import(text: String, d: AppData): List<Txn> {
+        val lines = text.lines().filter { it.isNotBlank() }
+        if (lines.size < 2) return emptyList()
+        val sep = listOf(';', '\t', ',').maxByOrNull { s -> lines.first().count { it == s } } ?: ';'
+        val head = cells(lines.first(), sep).map { it.lowercase() }
+        fun col(vararg names: String) = head.indexOfFirst { h -> names.any { h.contains(it) } }
+        val iDate = col("date", "дата", "data", "fecha"); val iAmount = col("amount", "сумма", "suma", "importe", "montant", "sum")
+        val iCur = col("currency", "валют", "moneda", "devise", "valuta"); val iCat = col("category", "категор")
+        val iShop = col("merchant", "магазин", "description", "описан", "descriere", "payee", "beneficiar")
+        val iNote = col("note", "замет", "comment"); val iKind = col("kind", "тип", "type")
+        if (iAmount < 0) return emptyList()
+        val known = d.txns.map { Triple(it.date.toDate(), it.amount, it.merchant) }.toSet()
+        return lines.drop(1).mapNotNull { l ->
+            val c = cells(l, sep)
+            val raw = c.getOrNull(iAmount) ?: return@mapNotNull null
+            val v = AmountParser.parse(raw.replace("−", "-")) ?: return@mapNotNull null
+            val negative = raw.trim().startsWith("-") || raw.trim().startsWith("−")
+            val date = c.getOrNull(iDate)?.let { s ->
+                runCatching { java.time.LocalDate.parse(s.take(10)) }.getOrNull()
+                    ?: Regex("""(\d{1,2})[./](\d{1,2})[./](\d{2,4})""").find(s)?.let { m -> runCatching { java.time.LocalDate.of(m.groupValues[3].toInt().let { y -> if (y < 100) 2000 + y else y }, m.groupValues[2].toInt(), m.groupValues[1].toInt()) }.getOrNull() }
+            } ?: java.time.LocalDate.now()
+            val shop = c.getOrNull(iShop).orEmpty()
+            val kind = c.getOrNull(iKind)?.let { k -> TxKind.entries.firstOrNull { it.name == k } } ?: if (iKind < 0 && !negative && head.none { it.contains("kind") } && raw.trim().startsWith("+")) TxKind.income else TxKind.expense
+            val cat = c.getOrNull(iCat)?.takeIf { id -> d.categories.any { it.id == id } } ?: if (kind == TxKind.income) "in.other" else Keywords.category(shop) ?: "other"
+            if (Triple(date, kotlin.math.abs(v), shop) in known) return@mapNotNull null
+            Txn(kind = kind, amount = kotlin.math.abs(v), currency = c.getOrNull(iCur)?.uppercase()?.takeIf { it.length == 3 } ?: d.settings.baseCurrency,
+                accountID = d.defaultAccount?.id, categoryID = cat, merchant = shop, note = c.getOrNull(iNote).orEmpty(), date = date.startMillis() + 12 * 3_600_000L, source = "csv")
+        }
+    }
 }

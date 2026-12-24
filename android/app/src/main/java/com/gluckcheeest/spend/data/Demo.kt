@@ -67,6 +67,44 @@ object Demo {
             settings = base.settings.copy(userName = "Алекс", onboarded = true,
                 categoryLimits = mapOf("cafe" to 220.0, "transport" to 180.0, "food" to 450.0)),
         )
+        // Остальные разделы: поездка, семья, привычка, шаблоны, правила, хотелки, покупки, гарантии, карты, активы, цены.
+        val trip = Trip(name = ctx.getString(R.string.demo_trip), flag = "🇵🇹", currency = "EUR", budget = 600.0, start = at(today.minusDays(2), 8), end = at(today.plusDays(3), 20))
+        val tripTxns = listOf(
+            Txn(amount = 38.0, currency = "EUR", accountID = card.id, categoryID = "cafe", merchant = "Majestic Café", date = at(today.minusDays(1), 13), tripID = trip.id, tags = listOf("porto")),
+            Txn(amount = 96.0, currency = "EUR", accountID = card.id, categoryID = "travel", merchant = "Airbnb", date = at(today.minusDays(2), 15), tripID = trip.id, tags = listOf("porto")),
+            Txn(amount = 14.5, currency = "EUR", accountID = card.id, categoryID = "transport.taxi", merchant = "Bolt", date = at(today, 9), tripID = trip.id),
+            Txn(amount = 62.3, currency = "EUR", accountID = card.id, categoryID = "food.super", merchant = "Continente", date = at(today.minusDays(3), 18), shared = true),
+            Txn(amount = 41.0, currency = "EUR", accountID = card.id, categoryID = "home.utilities", merchant = "EDP", date = at(today.minusDays(6), 11), shared = true, tags = listOf("дом")),
+        )
+        val maria = ctx.getString(R.string.demo_family_name)
+        val me = "Алекс"
+        d = d.copy(
+            txns = d.txns + tripTxns, trips = listOf(trip),
+            family = FamilyState(enabled = true, name = "Spend", myName = me, members = listOf(maria), incomes = mapOf(me to 3_650.0, maria to 2_900.0),
+                feed = listOf(FamilyTxn(author = maria, title = ctx.getString(R.string.demo_family_txn), amount = 78.4, currency = "EUR", date = at(today.minusDays(1), 19)),
+                    FamilyTxn(author = maria, title = "Pingo Doce", amount = 23.9, currency = "EUR", date = at(today.minusDays(4), 18)))),
+            trackers = listOf(Tracker(name = ctx.getString(R.string.demo_tracker), dailyCost = 6.0, currency = "EUR", start = at(today.minusDays(23), 9))),
+            templates = listOf(Template(name = ctx.getString(R.string.demo_tpl_coffee), amount = 3.9, currency = "EUR", categoryID = "cafe.coffee"),
+                Template(name = ctx.getString(R.string.demo_metro), amount = 2.07, currency = "EUR", categoryID = "transport.public")),
+            rules = listOf(Rule(contains = "Bolt", categoryID = "transport.taxi"), Rule(contains = "Zooplus", categoryID = "pets"), Rule(contains = "Revolut", ignore = true)),
+            wishlist = listOf(WishItem(name = ctx.getString(R.string.demo_wish1), price = 249.0, currency = "EUR", added = at(today.minusDays(12), 10)),
+                WishItem(name = ctx.getString(R.string.demo_wish2), price = 420.0, currency = "EUR", added = at(today.minusDays(33), 10))),
+            shopping = listOf(ShopItem(name = ctx.getString(R.string.demo_shop1), price = 1.19, checked = true), ShopItem(name = ctx.getString(R.string.demo_shop2), price = 1.6, checked = true),
+                ShopItem(name = ctx.getString(R.string.demo_shop3), price = 8.9), ShopItem(name = ctx.getString(R.string.demo_shop4), price = 2.4, qty = 2)),
+            warranties = listOf(Warranty(name = ctx.getString(R.string.demo_warranty1), shop = "Worten", bought = at(today.minusMonths(7), 12), price = 1_190.0),
+                Warranty(name = ctx.getString(R.string.demo_warranty2), shop = "Fnac", bought = at(today.minusMonths(23), 12), price = 199.0)),
+            loyalty = listOf(LoyaltyCard(name = "Pingo Doce", code = "2900123456785", format = "EAN_13", colorHex = 0x34D399),
+                LoyaltyCard(name = "Continente", code = "4006381333931", format = "EAN_13", colorHex = 0xF87171), LoyaltyCard(name = "Fnac", code = "FNC77120034", colorHex = 0xFBBF24)),
+            assets = listOf(Asset(name = ctx.getString(R.string.demo_asset1), kind = AssetKind.deposit, value = 5_240.0, invested = 5_000.0, currency = "EUR"),
+                Asset(name = ctx.getString(R.string.demo_asset2), kind = AssetKind.stocks, value = 3_870.0, invested = 3_400.0, currency = "EUR")),
+            prices = (0 until 4).flatMap { m -> listOf(
+                PricePoint(ctx.getString(R.string.demo_shop1), "Lidl", 1.05 + m * 0.05, "EUR", at(today.minusDays((90 - m * 28).toLong()), 18)),
+                PricePoint(ctx.getString(R.string.demo_shop1), "Pingo Doce", 1.19 + m * 0.04, "EUR", at(today.minusDays((85 - m * 28).toLong()), 18)),
+                PricePoint(ctx.getString(R.string.demo_shop3), "Continente", 8.4 + m * 0.2, "EUR", at(today.minusDays((80 - m * 28).toLong()), 18)),
+            ) },
+            history = tripTxns.map { HistoryEvent(date = it.date, action = "added", title = it.title, amount = it.amount, currency = it.currency) }.sortedByDescending { it.date },
+            settings = d.settings.copy(activeTripID = trip.id, hourlyRate = 22.0),
+        )
         // Бюджет демо всегда в графике — спокойное состояние на любую дату.
         val expected = d.expectedShare.coerceAtLeast(0.25)
         val budget = maxOf(1500.0, kotlin.math.ceil(d.spentThisMonth / expected / 0.9 / 100) * 100)

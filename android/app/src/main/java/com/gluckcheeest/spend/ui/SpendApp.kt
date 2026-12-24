@@ -75,6 +75,35 @@ fun SpendApp(store: SpendStore, startRoute: String = "home", startEntry: Boolean
                 composable("categories") { CategoriesScreen(store, goBack) }
                 composable("split") { SplitScreen(store, goBack) }
                 composable("settings") { SettingsScreen(store, goBack) }
+                composable("ask") { AskScreen(store, goBack) }
+                composable("scan") { ScanScreen(store, goBack) }
+                composable("trips") { TripsScreen(store, goBack) }
+                composable("family") { FamilyScreen(store, goBack) }
+                composable("trackers") { TrackersScreen(store, goBack) }
+                composable("templates") { TemplatesScreen(store, goBack) }
+                composable("rules") { RulesScreen(store, goBack) }
+                composable("history") { HistoryScreen(store, goBack) }
+                composable("wishlist") { WishlistScreen(store, goBack) }
+                composable("shopping") { ShoppingScreen(store, goBack) }
+                composable("merchants") { MerchantsScreen(store, goBack) }
+                composable("tags") { TagsScreen(store, goBack) }
+                composable("sms") { BankSmsScreen(store, goBack) }
+                composable("year") { YearRecapScreen(store, goBack) }
+                composable("week") { WeekStoriesScreen(store, goBack) }
+                composable("warranties") { WarrantiesScreen(store, goBack) }
+                composable("loyalty") { LoyaltyScreen(store, goBack) }
+                composable("prices") { PricesScreen(store, goBack) }
+                composable("loan") { LoanScreen(goBack, store.value.settings.baseCurrency) }
+                composable("work") { WorkScreen(store, goBack) }
+                composable("business") { BusinessScreen(store, goBack) }
+                composable("assets") { AssetsScreen(store, goBack) }
+                composable("calendar") { PaymentsCalendarScreen(store, goBack) }
+                composable("forecast") { ForecastScreen(store, goBack) }
+                composable("score") { ScoreScreen(store, goBack) }
+                composable("currency") { CurrencyScreen(store, goBack) }
+                composable("appearance") { AppearanceScreen(store, goBack) }
+                composable("import") { ImportScreen(store, goBack) }
+                composable("help") { HelpScreen(goBack) }
                 composable("txn/{id}") { TxnDetail(store, it.arguments?.getString("id") ?: "", goBack) }
             }
             if (tabs.any { it.route == route }) {

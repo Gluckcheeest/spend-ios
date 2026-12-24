@@ -32,11 +32,25 @@ class SpendStore private constructor(private val file: File?, initial: AppData) 
 
     // MARK: Операции
 
-    fun add(t: Txn) = change { it.copy(txns = it.txns + t) }
-    fun update(t: Txn) = change { d -> d.copy(txns = d.txns.map { if (it.id == t.id) t else it }) }
+    /** Запись: правила (категория или «не записывать»), активная поездка, журнал. */
+    fun add(t: Txn) = change { d ->
+        val text = (t.merchant + " " + t.note).lowercase()
+        val rule = d.rules.firstOrNull { it.contains.isNotBlank() && text.contains(it.contains.lowercase()) }
+        if (rule?.ignore == true) return@change d
+        var x = t
+        if (rule?.categoryID != null && (t.categoryID == null || t.categoryID == "other")) x = x.copy(categoryID = rule.categoryID)
+        val trip = d.trips.firstOrNull { it.id == d.settings.activeTripID && t.date in it.start..it.end }
+        if (trip != null && x.tripID == null && x.kind == TxKind.expense) x = x.copy(tripID = trip.id)
+        d.copy(txns = d.txns + x, history = (listOf(HistoryEvent(action = "added", title = x.title.ifBlank { d.categories.firstOrNull { it.id == x.categoryID }?.name ?: "" }, amount = x.amount, currency = x.currency)) + d.history).take(300))
+    }
+    fun update(t: Txn) = change { d ->
+        d.copy(txns = d.txns.map { if (it.id == t.id) t else it },
+            history = (listOf(HistoryEvent(action = "edited", title = t.title, amount = t.amount, currency = t.currency)) + d.history).take(300))
+    }
     fun delete(t: Txn, message: String) {
         val before = value
-        change { d -> d.copy(txns = d.txns.filterNot { it.id == t.id }) }
+        change { d -> d.copy(txns = d.txns.filterNot { it.id == t.id },
+            history = (listOf(HistoryEvent(action = "deleted", title = t.title, amount = t.amount, currency = t.currency)) + d.history).take(300)) }
         show(message, before)
     }
 

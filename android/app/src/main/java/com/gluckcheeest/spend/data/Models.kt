@@ -27,6 +27,12 @@ data class Txn(
     val date: Long = System.currentTimeMillis(),
     val excluded: Boolean = false,
     val petIDs: List<String> = emptyList(),
+    /** Поездка, к которой относится трата. */
+    val tripID: String? = null,
+    /** Общая трата семьи. */
+    val shared: Boolean = false,
+    /** Откуда запись: вручную, фразой, чек, шаблон, SMS банка, импорт. */
+    val source: String = "manual",
 ) {
     /** Заголовок строки: магазин, иначе заметка. */
     val title: String get() = merchant.ifBlank { note }
@@ -130,6 +136,13 @@ data class AppSettings(
     val monthStartDay: Int = 1,
     /** Перенос остатка бюджета на следующий месяц. */
     val rollover: Boolean = false,
+    /** Стоимость часа работы — цена покупок в часах. */
+    val hourlyRate: Double? = null,
+    /** Активная поездка: траты сами попадают в неё. */
+    val activeTripID: String? = null,
+    /** Бизнес: налог в процентах и тег операций. */
+    val businessTax: Double = 10.0,
+    val businessTag: String = "бизнес",
 )
 
 @Serializable
@@ -144,6 +157,18 @@ data class AppData(
     val settings: AppSettings = AppSettings(),
     /** Курсы к евро: 1 EUR = rates[code]. */
     val rates: Map<String, Double> = DefaultRates,
+    val trips: List<Trip> = emptyList(),
+    val trackers: List<Tracker> = emptyList(),
+    val templates: List<Template> = emptyList(),
+    val rules: List<Rule> = emptyList(),
+    val wishlist: List<WishItem> = emptyList(),
+    val shopping: List<ShopItem> = emptyList(),
+    val warranties: List<Warranty> = emptyList(),
+    val loyalty: List<LoyaltyCard> = emptyList(),
+    val assets: List<Asset> = emptyList(),
+    val prices: List<PricePoint> = emptyList(),
+    val family: FamilyState = FamilyState(),
+    val history: List<HistoryEvent> = emptyList(),
 )
 
 val DefaultRates = mapOf(

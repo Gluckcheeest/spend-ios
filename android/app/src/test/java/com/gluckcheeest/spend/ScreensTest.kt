@@ -27,7 +27,10 @@ class ScreensTest(private val lang: String, private val theme: Int, private val 
     @get:Rule val compose = createComposeRule()
 
     companion object {
-        private val routes = listOf("home", "transactions", "analytics", "hub", "budgets", "accounts", "subscriptions", "goals", "debts", "pets", "categories", "split", "settings")
+        private val routes = listOf("home", "transactions", "analytics", "hub", "budgets", "accounts", "subscriptions", "goals", "debts", "pets", "categories", "split", "settings",
+            "ask", "scan", "trips", "family", "trackers", "templates", "rules", "history", "wishlist", "shopping", "merchants", "tags", "sms",
+            "year", "week", "warranties", "loyalty", "prices", "loan", "work", "business", "assets", "calendar", "forecast", "score", "currency",
+            "appearance", "import", "help")
 
         @JvmStatic
         @ParameterizedRobolectricTestRunner.Parameters(name = "{0}-{1}-{2}-{3}")

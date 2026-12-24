@@ -32,10 +32,10 @@ import java.time.format.FormatStyle
 import kotlin.math.abs
 import kotlin.math.roundToInt
 
-private fun Long.dateLabel(): String = toDate().format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM))
+internal fun Long.dateLabel(): String = toDate().format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM))
 
 @Composable
-private fun Page(title: String, tint: Color, onBack: () -> Unit, action: (@Composable RowScope.() -> Unit)? = null, content: @Composable ColumnScope.() -> Unit) {
+internal fun Page(title: String, tint: Color, onBack: () -> Unit, action: (@Composable RowScope.() -> Unit)? = null, content: @Composable ColumnScope.() -> Unit) {
     Column(Modifier.fillMaxSize().backdrop(tint).verticalScroll(rememberScrollState()).padding(bottom = 60.dp)) {
         PageTop(title, onBack) { action?.invoke(this) }
         Column(Modifier.padding(horizontal = DS.s16), verticalArrangement = Arrangement.spacedBy(DS.s12), content = content)
@@ -43,7 +43,7 @@ private fun Page(title: String, tint: Color, onBack: () -> Unit, action: (@Compo
 }
 
 @Composable
-private fun AddAction(label: String, onClick: () -> Unit) {
+internal fun AddAction(label: String, onClick: () -> Unit) {
     val c = LocalSpend.current
     Box(Modifier.size(44.dp).clip(CircleShape).background(c.card.copy(alpha = if (c.dark) 0.6f else 0.85f)).clickable(onClick = onClick), contentAlignment = Alignment.Center) {
         Icon(Icons.Rounded.Add, label, tint = c.ink)
@@ -395,7 +395,7 @@ fun TxnDetail(store: SpendStore, id: String, onBack: () -> Unit) {
 }
 
 @Composable
-private fun DetailRow(title: String, value: String) {
+internal fun DetailRow(title: String, value: String) {
     Row(Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
         Text(title, color = LocalSpend.current.secondary, modifier = Modifier.weight(1f))
         Text(value, fontWeight = FontWeight.SemiBold)
