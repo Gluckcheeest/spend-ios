@@ -117,6 +117,10 @@ struct RecurringView: View {
         .navigationTitle(String(localized: "Подписки и платежи"))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
+            // Длинный заголовок (kk, fr) ужимается, а не обрезается многоточием между кнопками.
+            ToolbarItem(placement: .principal) {
+                Text(String(localized: "Подписки и платежи")).font(.headline).lineLimit(1).minimumScaleFactor(0.65)
+            }
             ToolbarItem(placement: .topBarLeading) { listMenu(d) }
             ToolbarItem(placement: .topBarTrailing) {
                 Button { stats = true } label: { Image(systemName: "chart.pie").accessibilityLabel(Text(String(localized: "Статистика подписок"))) }

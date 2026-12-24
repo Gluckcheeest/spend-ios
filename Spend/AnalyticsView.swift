@@ -636,7 +636,7 @@ struct AnalyticsView: View {
     private func insight(_ title: String, _ sub: String, _ value: String, _ tint: Color, glow: Color? = nil) -> some View {
         VStack(alignment: .leading, spacing: DS.s6) {
             Text(title).font(.subheadline.weight(.semibold)).foregroundStyle(Palette.ink).lineLimit(2)
-            Text(sub).font(.caption).foregroundStyle(Palette.muted).lineLimit(1)
+            Text(sub).font(.caption).foregroundStyle(Palette.muted).lineLimit(2).fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 6)
             HStack {
                 Spacer()
