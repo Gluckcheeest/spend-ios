@@ -40,28 +40,41 @@ final class WatchBridge: NSObject, WCSessionDelegate {
             Card(id: $0.id.uuidString, name: $0.name, code: $0.code, colorHex: $0.colorHex, png: Barcode.uiImage($0.code, format: $0.format)?.pngData())
         }
         let span = d.budgetSpan
-        let expected = min(1, max(0, Date().timeIntervalSince(span.start) / span.duration))
-        let recent = d.txns.filter { $0.kind != .transfer && $0.excluded != true }.sorted { $0.date > $1.date }.prefix(10).map { t -> Recent in
+        let elapsed: Double = Date().timeIntervalSince(span.start) / span.duration
+        let expected: Double = min(1, max(0, elapsed))
+        let shown: [Txn] = d.txns.filter { $0.kind != .transfer && $0.excluded != true }.sorted { $0.date > $1.date }
+        let recent: [Recent] = shown.prefix(10).map { (t: Txn) -> Recent in
             let c = d.category(t.categoryID)
-            return Recent(title: t.merchant.isEmpty ? (t.note.isEmpty ? (c?.name ?? "") : t.note) : t.merchant, amount: d.baseAmount(t),
+            let title: String = !t.merchant.isEmpty ? t.merchant : (!t.note.isEmpty ? t.note : (c?.name ?? ""))
+            return Recent(title: title, amount: d.baseAmount(t),
                           income: t.kind == .income, symbol: c?.symbol ?? "circle", colorHex: c?.colorHex ?? 0x94A3B8, date: t.date)
         }
-        let cats = d.byCategory(.expense, in: span).filter { $0.category.id != "__none" }.prefix(6).map {
-            Cat(id: $0.category.id, name: $0.category.name, symbol: $0.category.symbol, colorHex: $0.category.colorHex, amount: $0.sum)
+        let sums: [CategorySum] = d.byCategory(.expense, in: span).filter { $0.category.id != "__none" }
+        let cats: [Cat] = sums.prefix(6).map { (x: CategorySum) -> Cat in
+            Cat(id: x.category.id, name: x.category.name, symbol: x.category.symbol, colorHex: x.category.colorHex, amount: x.sum)
         }
         // Для ввода на часах — категории, которыми пользуются чаще всего, остальные по порядку.
         var counts: [String: Int] = [:]
         for t in d.txns.suffix(300) where t.kind == .expense { if let top = d.topCategory(t.categoryID)?.id { counts[top, default: 0] += 1 } }
-        let entry = d.categories.filter { $0.kind == .expense && $0.parentID == nil && !$0.isHidden }
-            .sorted { (counts[$0.id] ?? 0, -$0.order) > (counts[$1.id] ?? 0, -$1.order) }.prefix(8)
-            .map { Cat(id: $0.id, name: $0.name, symbol: $0.symbol, colorHex: $0.colorHex, amount: 0) }
-        let payments = d.upcomingPayments(until: Date().addingTimeInterval(30 * 86_400)).filter { $0.kind == .expense }
-            .sorted { $0.nextDate < $1.nextDate }.prefix(5)
-            .map { Payment(name: $0.name, amount: d.convert($0.isVariable ? $0.estimate : $0.amount, from: $0.currency, to: d.base), date: $0.nextDate, variable: $0.isVariable) }
-        let goals = d.goals.prefix(4).map { GoalItem(name: $0.name, symbol: $0.symbol, colorHex: $0.colorHex, saved: d.convert($0.saved, from: $0.currency, to: d.base), target: d.convert($0.target, from: $0.currency, to: d.base)) }
+        let tops: [SpendCategory] = d.categories.filter { $0.kind == .expense && $0.parentID == nil && !$0.isHidden }
+        let ranked: [SpendCategory] = tops.sorted { (a: SpendCategory, b: SpendCategory) -> Bool in
+            let ca = counts[a.id] ?? 0, cb = counts[b.id] ?? 0
+            return ca != cb ? ca > cb : a.order < b.order
+        }
+        let entry: [Cat] = ranked.prefix(8).map { (c: SpendCategory) -> Cat in
+            Cat(id: c.id, name: c.name, symbol: c.symbol, colorHex: c.colorHex, amount: 0)
+        }
+        let due: [RecurringPayment] = d.upcomingPayments(until: Date().addingTimeInterval(30 * 86_400)).filter { $0.kind == .expense }
+        let payments: [Payment] = due.sorted { $0.nextDate < $1.nextDate }.prefix(5).map { (r: RecurringPayment) -> Payment in
+            let value: Double = r.isVariable ? r.estimate : r.amount
+            return Payment(name: r.name, amount: d.convert(value, from: r.currency, to: d.base), date: r.nextDate, variable: r.isVariable)
+        }
+        let goals: [GoalItem] = d.goals.prefix(4).map { (g: Goal) -> GoalItem in
+            GoalItem(name: g.name, symbol: g.symbol, colorHex: g.colorHex, saved: d.convert(g.saved, from: g.currency, to: d.base), target: d.convert(g.target, from: g.currency, to: d.base))
+        }
         let s = Summary(currency: d.base, today: d.spentToday, month: d.spentThisMonth, budget: d.budget, perDay: d.perDayAllowance, quick: Array(quick),
-                        cards: cards.isEmpty ? nil : Array(cards), expected: expected, recent: Array(recent), categories: Array(cats), entry: Array(entry),
-                        payments: Array(payments), goals: Array(goals), income: d.earned(in: span))
+                        cards: cards.isEmpty ? nil : Array(cards), expected: expected, recent: recent, categories: cats, entry: entry,
+                        payments: payments, goals: goals, income: d.earned(in: span))
         guard let data = try? JSONEncoder().encode(s) else { return }
         try? WCSession.default.updateApplicationContext(["summary": data])
     }
