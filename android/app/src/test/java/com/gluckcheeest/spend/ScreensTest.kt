@@ -1,0 +1,53 @@
+package com.gluckcheeest.spend
+
+import android.app.Application
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onRoot
+import androidx.navigation.compose.rememberNavController
+import androidx.test.core.app.ApplicationProvider
+import com.github.takahirom.roborazzi.captureRoboImage
+import com.gluckcheeest.spend.data.Demo
+import com.gluckcheeest.spend.data.SpendStore
+import com.gluckcheeest.spend.ui.SpendApp
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.ParameterizedRobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+
+/** Снимки экранов без эмулятора (Robolectric + Roborazzi): тёмная и светлая тема, русский и английский. */
+@RunWith(ParameterizedRobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(sdk = [34], qualifiers = "w393dp-h852dp-xxhdpi")
+class ScreensTest(private val lang: String, private val theme: Int, private val route: String, private val entry: Boolean) {
+    @get:Rule val compose = createComposeRule()
+
+    companion object {
+        private val routes = listOf("home", "transactions", "analytics", "hub", "budgets", "accounts", "subscriptions", "goals", "debts", "pets", "categories", "split", "settings")
+
+        @JvmStatic
+        @ParameterizedRobolectricTestRunner.Parameters(name = "{0}-{1}-{2}-{3}")
+        fun params(): List<Array<Any>> {
+            val out = mutableListOf<Array<Any>>()
+            for (lang in listOf("ru", "en")) for (theme in listOf(1, 2)) {
+                if (lang == "en" && theme == 2) continue
+                routes.forEach { out += arrayOf(lang, theme, it, false) }
+                out += arrayOf(lang, theme, "home", true)
+            }
+            return out
+        }
+    }
+
+    @Test fun shoot() {
+        RuntimeEnvironment.setQualifiers("$lang-w393dp-h852dp-xxhdpi")
+        val ctx = ApplicationProvider.getApplicationContext<Application>()
+        val d = Demo.data(ctx)
+        val store = SpendStore.memory(d.copy(settings = d.settings.copy(theme = theme)))
+        compose.setContent { SpendApp(store, startRoute = route, startEntry = entry, nav = rememberNavController()) }
+        compose.waitForIdle()
+        val name = "$lang-${if (theme == 1) "dark" else "light"}-$route${if (entry) "-entry" else ""}"
+        compose.onRoot().captureRoboImage("build/outputs/roborazzi/$name.png")
+    }
+}
