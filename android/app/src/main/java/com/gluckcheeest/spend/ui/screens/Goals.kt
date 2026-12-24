@@ -404,7 +404,7 @@ fun GoalDetailScreen(store: SpendStore, id: String, onBack: () -> Unit, startPad
             }
         }
         if (g.steps.isNotEmpty()) SpendCard {
-            CardHeader(Icons.Rounded.History, stringResource(R.string.history), tint)
+            CardHeader(Icons.Rounded.History, stringResource(R.string.goal_history), tint)
             g.steps.sortedByDescending { it.date }.take(30).forEach { s ->
                 Row(Modifier.padding(vertical = 5.dp), verticalAlignment = Alignment.CenterVertically) {
                     Icon(if (s.amount >= 0) Icons.Rounded.ArrowCircleDown else Icons.Rounded.ArrowCircleUp, null, tint = if (s.amount >= 0) Palette.income else Palette.coral, modifier = Modifier.size(20.dp))
