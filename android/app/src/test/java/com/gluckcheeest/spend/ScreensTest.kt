@@ -5,7 +5,9 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onRoot
 import androidx.navigation.compose.rememberNavController
 import androidx.test.core.app.ApplicationProvider
+import com.github.takahirom.roborazzi.ExperimentalRoborazziApi
 import com.github.takahirom.roborazzi.captureRoboImage
+import com.github.takahirom.roborazzi.captureScreenRoboImage
 import com.gluckcheeest.spend.data.Demo
 import com.gluckcheeest.spend.data.SpendStore
 import com.gluckcheeest.spend.ui.SpendApp
@@ -40,6 +42,7 @@ class ScreensTest(private val lang: String, private val theme: Int, private val 
         }
     }
 
+    @OptIn(ExperimentalRoborazziApi::class)
     @Test fun shoot() {
         RuntimeEnvironment.setQualifiers("$lang-w393dp-h852dp-xxhdpi")
         val ctx = ApplicationProvider.getApplicationContext<Application>()
@@ -48,6 +51,8 @@ class ScreensTest(private val lang: String, private val theme: Int, private val 
         compose.setContent { SpendApp(store, startRoute = route, startEntry = entry, nav = rememberNavController()) }
         compose.waitForIdle()
         val name = "$lang-${if (theme == 1) "dark" else "light"}-$route${if (entry) "-entry" else ""}"
-        compose.onRoot().captureRoboImage("build/outputs/roborazzi/$name.png")
+        val path = "build/outputs/roborazzi/$name.png"
+        // Лист ввода — отдельное окно поверх экрана: снимаем весь экран.
+        if (entry) captureScreenRoboImage(path) else compose.onRoot().captureRoboImage(path)
     }
 }
