@@ -88,7 +88,7 @@ struct ScanView: View {
                             .background(RoundedRectangle(cornerRadius: DS.rXL).fill(Palette.amber.opacity(0.12)))
                     }
 
-                    if !working {
+                    if !working && rows.isEmpty {
                     VStack(spacing: DS.s10) {
                         if cameraAvailable {
                             PrimaryButton(title: image == nil ? String(localized: "Сфотографировать чек") : String(localized: "Переснять")) { showCamera = true }

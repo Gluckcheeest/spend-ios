@@ -113,16 +113,16 @@ struct ScanRowsView: View {
                     CategoryIcon(symbol: cat?.symbol ?? "questionmark", color: Color(hex: cat?.colorHex ?? 0x94A3B8), size: DS.iconM)
                     VStack(alignment: .leading, spacing: 2) {
                         Text(r.merchant).font(.subheadline.weight(.semibold)).foregroundStyle(Palette.ink).lineLimit(1)
-                        HStack(spacing: DS.s4) {
-                            Text(cat?.name ?? String(localized: "Выбрать категорию")).foregroundStyle(cat == nil ? Palette.amber : Palette.muted)
-                            if r.duplicate { Text("· " + String(localized: "уже записано")).foregroundStyle(Palette.amber) }
-                        }
-                        .font(.caption).lineLimit(1)
+                        Text(cat?.name ?? String(localized: "Выбрать категорию")).foregroundStyle(cat == nil ? Palette.amber : Palette.muted)
+                            .font(.caption).lineLimit(1)
                     }
                     Spacer(minLength: DS.s6)
-                    Text((r.income ? "+" : "−") + Money.format(r.amount, r.currency))
-                        .font(.system(.subheadline, design: .rounded).weight(.semibold)).monospacedDigit()
-                        .foregroundStyle(r.income ? Palette.income : Palette.ink)
+                    VStack(alignment: .trailing, spacing: 2) {
+                        Text((r.income ? "+" : "−") + Money.format(r.amount, r.currency))
+                            .font(.system(.subheadline, design: .rounded).weight(.semibold)).monospacedDigit()
+                            .foregroundStyle(r.income ? Palette.income : Palette.ink)
+                        if r.duplicate { Text(String(localized: "уже записано")).font(.caption2.weight(.semibold)).foregroundStyle(Palette.amber) }
+                    }
                 }
             }
             .buttonStyle(.plain)
