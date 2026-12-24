@@ -14,6 +14,8 @@ enum Route: Identifiable, Hashable {
     case pets
     /// Аналитика «Питомцы», при желании сразу по одному питомцу.
     case petsStats(UUID?)
+    /// Ближайшие списания: календарь-лента и список по дням.
+    case upcoming
 
     var id: String {
         switch self {
@@ -25,6 +27,7 @@ enum Route: Identifiable, Hashable {
         case .voice: return "voice"
         case .card(let id): return "card-\(id)"
         case .pets: return "pets"
+        case .upcoming: return "upcoming"
         case .petsStats(let id): return "pets-stats-\(id?.uuidString ?? "all")"
         }
     }
@@ -230,6 +233,10 @@ struct RootView: View {
             // Карта лояльности с виджета или часов: сразу штрихкод.
             LoyaltyDetailSheet(id: id) { c in route = .hub(.loyalty) }
                 .presentationCornerRadius(DS.rSheet)
+        case .upcoming:
+            UpcomingSheet { route = .hub(.recurring) }
+                .presentationDetents([.large])
+                .presentationCornerRadius(DS.rSheet)
         case .pets:
             NavigationStack { PetsView() }
                 .presentationDetents([.large])
@@ -263,6 +270,7 @@ struct RootView: View {
             c.source = q["source"] == "widget" ? .widget : .manual
             route = .entry(c)
         case "scan": route = .scan
+        case "upcoming": route = .upcoming
         case "phrase": route = .phrase
         case "voice": route = .voice
         case "hub": route = .hub(HubPage(rawValue: url.lastPathComponent))
@@ -360,6 +368,7 @@ struct RootView: View {
             case "pets-stats": route = .petsStats(nil)
             case "pet-stats": route = .petsStats(store.data.activePets.first?.id)
             case "scan": route = .scan
+            case "upcoming": route = .upcoming
             case "phrase": route = .phrase
             case "detail": if let t = store.data.txns.max(by: { $0.date < $1.date }) { route = .detail(t.id) }
             case "hub": route = .hub(nil)

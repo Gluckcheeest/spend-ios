@@ -70,6 +70,9 @@ full() {
   shot v7-form-goal -demo -route hub:goals -form goal
   shot g1-goal-new -demo -route hub:goals -form goalnew
   shot s1-scan-processing -demo -route scan -scan-processing
+  shot u1-upcoming -demo -route upcoming
+  shot u2-upcoming-month -demo -route upcoming -upcoming-month
+  shot u3-upcoming-light -demo -light -route upcoming
   shot s2-scan-statement -demo -route scan -scan-statement
   shot s3-scan-statement-light -demo -light -route scan -scan-statement
   shot s4-plus-fan -demo -plus-fan

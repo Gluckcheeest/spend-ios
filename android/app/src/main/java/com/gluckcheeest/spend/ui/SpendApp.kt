@@ -103,6 +103,7 @@ fun SpendApp(store: SpendStore, startRoute: String = "home", startEntry: Boolean
                 composable("business") { BusinessScreen(store, goBack) }
                 composable("assets") { AssetsScreen(store, goBack) }
                 composable("calendar") { PaymentsCalendarScreen(store, goBack) }
+                composable("upcoming") { UpcomingScreen(store, goBack, open) }
                 composable("forecast") { ForecastScreen(store, goBack) }
                 composable("score") { ScoreScreen(store, goBack) }
                 composable("currency") { CurrencyScreen(store, goBack) }

@@ -461,6 +461,23 @@
     <string name="trip_where">Қайда барасыз</string>
     <string name="trips">Сапарлар</string>
     <string name="undo">Болдырмау</string>
+    <string name="up_30">30 күн</string>
+    <string name="up_7">7 күн</string>
+    <string name="up_after">Есептен шығарудан кейін шоттарда: %1$s</string>
+    <string name="up_all">Барлық жазылымдар мен төлемдер</string>
+    <string name="up_month">Ай</string>
+    <string name="up_monthly">Ай сайын</string>
+    <string name="up_none">Есептен шығару жоқ</string>
+    <string name="up_none_sub">Бұл кезеңде ештеңе есептен шықпайды.</string>
+    <string name="up_pay_now">Төлемді қазір жазу</string>
+    <string name="up_payday">Жалақыға дейін</string>
+    <string name="up_short">%1$s бастап жетпеуі мүмкін</string>
+    <string name="up_skip">Бұл жолы өткізу</string>
+    <string name="up_skipped">Өткізілді</string>
+    <string name="up_title">Жақын есептен шығарулар</string>
+    <string name="up_tomorrow">Ертең</string>
+    <string name="up_week">Апта</string>
+    <string name="up_will_charge">Есептен шығады</string>
     <string name="upcoming_payments">Әлі есептен шығады</string>
     <string name="usual_month">Әдеттегі ай</string>
     <string name="vs_previous">Осы кезең алдыңғымен салыстырғанда</string>
@@ -504,5 +521,13 @@
     <plurals name="years_short">
         <item quantity="one">%1$d жыл</item>
         <item quantity="other">%1$d жыл</item>
+    </plurals>
+    <plurals name="payments_n">
+        <item quantity="one">%1$d төлем</item>
+        <item quantity="other">%1$d төлем</item>
+    </plurals>
+    <plurals name="up_every_months">
+        <item quantity="one">%1$d айда бір</item>
+        <item quantity="other">%1$d айда бір</item>
     </plurals>
 </resources>
