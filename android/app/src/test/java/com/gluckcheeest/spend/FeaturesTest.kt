@@ -85,4 +85,14 @@ class FeaturesTest {
         assertEquals("transport.taxi", added[0].categoryID)
         assertEquals(12.4, added[0].amount, 0.001)
     }
+
+    @Test fun ratesMerge() {
+        val ecb = FXService.parse("""{"amount":1.0,"base":"EUR","rates":{"USD":1.05,"RON":4.97,"XYZ":2.0}}""")
+        val m = FXService.merge(ecb, mapOf("UAH" to 44.0, "USD" to 1.10))!!
+        assertEquals(1.05, m["USD"]!!, 0.0001)
+        assertEquals(44.0, m["UAH"] ?: 44.0, 0.0001)
+        assertNull(m["XYZ"])
+        assertEquals(1.0, m["EUR"]!!, 0.0)
+        assertNull(FXService.merge(null, null))
+    }
 }

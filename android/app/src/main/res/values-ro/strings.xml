@@ -224,6 +224,7 @@
     <string name="last_year">Anul trecut</string>
     <string name="left">Rămas</string>
     <string name="less_than_usual">Cu %1$s mai puțin decât de obicei</string>
+    <string name="loading">Se încarcă…</string>
     <string name="loan">Credit</string>
     <string name="loyalty">Carduri de fidelitate</string>
     <string name="loyalty_sub">Adaugă numărul cardului de magazin — codul de bare e mereu la îndemână.</string>
@@ -305,7 +306,8 @@
     <string name="quit_habit">Renunță la un obicei</string>
     <string name="quit_sub">Renunță la un obicei — Spend numără cât ai economisit.</string>
     <string name="rate_year">Dobândă, % pe an</string>
-    <string name="rates_note">Cursurile sunt incluse și aproximative — verifică suma exactă la bancă.</string>
+    <string name="rates_note">Cursuri incluse, aproximative. Apasă Actualizează pentru cursurile BCE.</string>
+    <string name="rates_updated">Cursuri BCE, actualizate %1$s</string>
     <string name="recap_busiest">Cea mai scumpă lună</string>
     <string name="recap_calm">Zile fără cheltuieli</string>
     <string name="recap_ops">Tranzacții: %1$d</string>
@@ -317,6 +319,7 @@
     <string name="recent">Recente</string>
     <string name="record">Înregistrează</string>
     <string name="recorded">Înregistrat</string>
+    <string name="refresh">Actualizează</string>
     <string name="remove">Elimină</string>
     <string name="rule_ignore">Nu număra</string>
     <string name="rule_placeholder">Dacă descrierea conține…</string>

@@ -224,6 +224,7 @@
     <string name="last_year">Өткен жыл</string>
     <string name="left">Қалды</string>
     <string name="less_than_usual">Әдеттегіден %1$s аз</string>
+    <string name="loading">Жүктелуде…</string>
     <string name="loan">Несие</string>
     <string name="loyalty">Адалдық карталары</string>
     <string name="loyalty_sub">Дүкен картасының нөмірін қосыңыз — штрихкод әрдайым қолда.</string>
@@ -305,7 +306,8 @@
     <string name="quit_habit">Әдеттен бас тарту</string>
     <string name="quit_sub">Әдеттен бас тартыңыз — Spend қанша үнемдегеніңізді есептейді.</string>
     <string name="rate_year">Мөлшерлеме, жылдық %</string>
-    <string name="rates_note">Бағамдар қолданбаға енгізілген және шамамен — нақты сома үшін банкпен тексеріңіз.</string>
+    <string name="rates_note">Бағамдар кірістірілген, шамамен. ЕОБ бағамдарын жүктеу үшін «Жаңарту» түймесін басыңыз.</string>
+    <string name="rates_updated">ЕОБ бағамдары, жаңартылды: %1$s</string>
     <string name="recap_busiest">Ең қымбат ай</string>
     <string name="recap_calm">Шығынсыз күндер</string>
     <string name="recap_ops">Операциялар: %1$d</string>
@@ -317,6 +319,7 @@
     <string name="recent">Соңғылар</string>
     <string name="record">Жазу</string>
     <string name="recorded">Жазылды</string>
+    <string name="refresh">Жаңарту</string>
     <string name="remove">Алып тастау</string>
     <string name="rule_ignore">Есептемеу</string>
     <string name="rule_placeholder">Сипаттамада болса…</string>

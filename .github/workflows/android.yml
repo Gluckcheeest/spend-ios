@@ -9,6 +9,9 @@ on:
       shots:
         description: "Снимки экранов (Roborazzi): yes/no"
         default: "yes"
+      langs:
+        description: "Языки снимков: ru-en или all"
+        default: "ru-en"
 
 concurrency:
   group: android-${{ github.ref }}
@@ -20,7 +23,7 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 70
     defaults:
       run:
         working-directory: android
@@ -42,6 +45,8 @@ jobs:
 
       - name: Screenshots (Roborazzi, без эмулятора)
         if: success() && (github.event_name == 'push' || inputs.shots == 'yes')
+        env:
+          SHOT_LANGS: ${{ inputs.langs == 'all' && 'all' || '' }}
         run: gradle --no-daemon recordRoborazziDebug
 
       - name: Upload APK

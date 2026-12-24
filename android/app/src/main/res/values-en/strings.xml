@@ -224,6 +224,7 @@
     <string name="last_year">Last year</string>
     <string name="left">Left</string>
     <string name="less_than_usual">%1$s less than usual</string>
+    <string name="loading">Loading…</string>
     <string name="loan">Loan</string>
     <string name="loyalty">Loyalty cards</string>
     <string name="loyalty_sub">Add a store card number — the barcode is always at hand.</string>
@@ -305,7 +306,8 @@
     <string name="quit_habit">Quit a habit</string>
     <string name="quit_sub">Quit a habit — Spend counts how much you\'ve saved.</string>
     <string name="rate_year">Rate, % per year</string>
-    <string name="rates_note">Rates are built in and approximate — check with your bank for exact amounts.</string>
+    <string name="rates_note">Built-in approximate rates. Tap Refresh to load ECB rates.</string>
+    <string name="rates_updated">ECB rates, updated %1$s</string>
     <string name="recap_busiest">Priciest month</string>
     <string name="recap_calm">No-spend days</string>
     <string name="recap_ops">Transactions: %1$d</string>
@@ -317,6 +319,7 @@
     <string name="recent">Recent</string>
     <string name="record">Log</string>
     <string name="recorded">Logged</string>
+    <string name="refresh">Refresh</string>
     <string name="remove">Remove</string>
     <string name="rule_ignore">Don\'t count</string>
     <string name="rule_placeholder">If the description contains…</string>

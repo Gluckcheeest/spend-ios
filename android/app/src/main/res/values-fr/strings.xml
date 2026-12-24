@@ -224,6 +224,7 @@
     <string name="last_year">Année dernière</string>
     <string name="left">Reste</string>
     <string name="less_than_usual">%1$s de moins que d’habitude</string>
+    <string name="loading">Chargement…</string>
     <string name="loan">Prêt</string>
     <string name="loyalty">Cartes de fidélité</string>
     <string name="loyalty_sub">Ajoutez le numéro d\'une carte de magasin — le code-barres toujours sous la main.</string>
@@ -305,7 +306,8 @@
     <string name="quit_habit">Arrêter une habitude</string>
     <string name="quit_sub">Arrêtez une habitude — Spend compte vos économies.</string>
     <string name="rate_year">Taux, % par an</string>
-    <string name="rates_note">Les taux sont intégrés et approximatifs — vérifiez auprès de votre banque.</string>
+    <string name="rates_note">Taux intégrés et approximatifs. Touchez Actualiser pour charger ceux de la BCE.</string>
+    <string name="rates_updated">Taux BCE, mis à jour le %1$s</string>
     <string name="recap_busiest">Mois le plus cher</string>
     <string name="recap_calm">Jours sans dépenses</string>
     <string name="recap_ops">Opérations : %1$d</string>
@@ -317,6 +319,7 @@
     <string name="recent">Récentes</string>
     <string name="record">Enregistrer</string>
     <string name="recorded">Enregistré</string>
+    <string name="refresh">Actualiser</string>
     <string name="remove">Retirer</string>
     <string name="rule_ignore">Ne pas compter</string>
     <string name="rule_placeholder">Si la description contient…</string>

@@ -157,6 +157,8 @@ data class AppData(
     val settings: AppSettings = AppSettings(),
     /** Курсы к евро: 1 EUR = rates[code]. */
     val rates: Map<String, Double> = DefaultRates,
+    /** Когда курсы последний раз обновлены из сети; null — встроенные. */
+    val ratesUpdated: Long? = null,
     val trips: List<Trip> = emptyList(),
     val trackers: List<Tracker> = emptyList(),
     val templates: List<Template> = emptyList(),

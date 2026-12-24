@@ -49,6 +49,7 @@ import java.time.format.TextStyle
 import java.util.Locale
 import kotlin.math.abs
 import kotlin.math.roundToInt
+import kotlinx.coroutines.launch
 
 private fun fmtD(v: Double) = if (v % 1.0 == 0.0) v.toLong().toString() else "%.2f".format(v)
 
@@ -552,11 +553,11 @@ fun barcode(code: String, format: String, w: Int = 900, h: Int = 300): ImageBitm
 }.getOrNull()
 
 @Composable
-fun LoyaltyScreen(store: SpendStore, onBack: () -> Unit) {
+fun LoyaltyScreen(store: SpendStore, onBack: () -> Unit, initialShown: Int? = null) {
     val d by store.data.collectAsState()
     val c = LocalSpend.current
     var adding by remember { mutableStateOf(false) }
-    var shown by remember { mutableStateOf<LoyaltyCard?>(null) }
+    var shown by remember { mutableStateOf(initialShown?.let { d.loyalty.getOrNull(it) }) }
     Page(shown?.name ?: stringResource(R.string.loyalty), Palette.lime, { if (shown != null) shown = null else onBack() }, { if (shown == null) AddAction(stringResource(R.string.add)) { adding = true } }) {
         val s = shown
         if (s != null) {
@@ -854,7 +855,12 @@ fun CurrencyScreen(store: SpendStore, onBack: () -> Unit) {
             Text(Money.format(d.convert(v, from, to), to), fontSize = 34.sp, fontWeight = FontWeight.Bold)
             Text("1 $from = ${"%.4f".format(d.convert(1.0, from, to))} $to", color = c.secondary)
         }
-        Text(stringResource(R.string.rates_note), color = c.tertiary, style = MaterialTheme.typography.bodySmall)
+        val scope = rememberCoroutineScope()
+        var loading by remember { mutableStateOf(false) }
+        Text(d.ratesUpdated?.let { stringResource(R.string.rates_updated, it.dateLabel()) } ?: stringResource(R.string.rates_note), color = c.tertiary, style = MaterialTheme.typography.bodySmall)
+        SecondaryButton(stringResource(if (loading) R.string.loading else R.string.refresh), Modifier.fillMaxWidth()) {
+            if (!loading) { loading = true; scope.launch { FXService.refresh(store, force = true); loading = false } }
+        }
     }
 }
 

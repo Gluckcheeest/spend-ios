@@ -232,6 +232,7 @@
     <string name="last_year">Прошлый год</string>
     <string name="left">Осталось</string>
     <string name="less_than_usual">На %1$s меньше обычного</string>
+    <string name="loading">Загрузка…</string>
     <string name="loan">Кредит</string>
     <string name="loyalty">Карты лояльности</string>
     <string name="loyalty_sub">Добавьте номер карты магазина — штрихкод будет всегда под рукой.</string>
@@ -314,7 +315,8 @@
     <string name="quit_habit">Отказ от привычки</string>
     <string name="quit_sub">Бросьте привычку — Spend посчитает, сколько вы сэкономили.</string>
     <string name="rate_year">Ставка, % годовых</string>
-    <string name="rates_note">Курсы встроены в приложение и примерные — для точной суммы сверяйтесь с банком.</string>
+    <string name="rates_note">Курсы встроенные, примерные. Нажмите «Обновить», чтобы загрузить курсы ЕЦБ.</string>
+    <string name="rates_updated">Курсы ЕЦБ, обновлены %1$s</string>
     <string name="recap_busiest">Самый дорогой месяц</string>
     <string name="recap_calm">Дней без трат</string>
     <string name="recap_ops">Операций: %1$d</string>
@@ -326,6 +328,7 @@
     <string name="recent">Недавние</string>
     <string name="record">Записать</string>
     <string name="recorded">Записано</string>
+    <string name="refresh">Обновить</string>
     <string name="remove">Убрать</string>
     <string name="rule_ignore">Не учитывать</string>
     <string name="rule_placeholder">Если в описании есть…</string>

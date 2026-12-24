@@ -224,6 +224,7 @@
     <string name="last_year">Año pasado</string>
     <string name="left">Queda</string>
     <string name="less_than_usual">%1$s menos de lo habitual</string>
+    <string name="loading">Cargando…</string>
     <string name="loan">Préstamo</string>
     <string name="loyalty">Tarjetas de fidelidad</string>
     <string name="loyalty_sub">Añade el número de una tarjeta de tienda: el código siempre a mano.</string>
@@ -305,7 +306,8 @@
     <string name="quit_habit">Dejar un hábito</string>
     <string name="quit_sub">Deja un hábito: Spend cuenta cuánto has ahorrado.</string>
     <string name="rate_year">Interés, % anual</string>
-    <string name="rates_note">Los tipos vienen incluidos y son aproximados: consulta a tu banco para importes exactos.</string>
+    <string name="rates_note">Tipos integrados y aproximados. Pulsa Actualizar para cargar los del BCE.</string>
+    <string name="rates_updated">Tipos del BCE, actualizados %1$s</string>
     <string name="recap_busiest">Mes más caro</string>
     <string name="recap_calm">Días sin gastos</string>
     <string name="recap_ops">Operaciones: %1$d</string>
@@ -317,6 +319,7 @@
     <string name="recent">Recientes</string>
     <string name="record">Registrar</string>
     <string name="recorded">Registrado</string>
+    <string name="refresh">Actualizar</string>
     <string name="remove">Quitar</string>
     <string name="rule_ignore">No contar</string>
     <string name="rule_placeholder">Si la descripción contiene…</string>
