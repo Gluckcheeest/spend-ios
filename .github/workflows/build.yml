@@ -16,7 +16,7 @@ permissions:
 jobs:
   build:
     runs-on: macos-15
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
 
@@ -113,9 +113,24 @@ jobs:
           git add -A && git commit -qm "Strings @ $SRC_SHA"
           git push -qf "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" ci-loc
 
+      - name: Unit tests
+        # Логика: суммы, чеки, бюджеты, долги, CSV, семья, платежи, питомцы, вопросы к Spend.
+        # Идёт после упаковки приложения: красный тест не мешает превью, но красит сборку.
+        if: success()
+        run: |
+          set -o pipefail
+          SIM=$(xcrun simctl list devices available | grep -oE "iPhone 1[5-7][^(]*\(" | head -1 | sed 's/ *($//')
+          echo "Simulator: $SIM"
+          xcodebuild -project Spend.xcodeproj -scheme Spend -destination "platform=iOS Simulator,name=$SIM" \
+            -derivedDataPath dd-test CODE_SIGNING_ALLOWED=NO test 2>&1 | tee test.log \
+            | grep -E "error:|Test Case .*(passed|failed)|Executed [0-9]+ tests|TEST (SUCCEEDED|FAILED)" || true
+          grep -q "TEST SUCCEEDED" test.log
+
       - name: Upload log
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: build-log
-          path: build.log
+          path: |
+            build.log
+            test.log
