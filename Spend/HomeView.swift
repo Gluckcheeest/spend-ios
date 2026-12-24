@@ -665,7 +665,7 @@ struct HomeView: View {
                     Text("\(s.value)").font(.system(.title2, design: .rounded, weight: .bold)).foregroundStyle(tint)
                 }
                 .frame(width: DS.iconXXL, height: DS.iconXXL)
-                Text(s.title).font(.subheadline.weight(.semibold)).lineLimit(2).minimumScaleFactor(0.75)
+                Text(s.title).font(.subheadline.weight(.semibold)).lineLimit(3).minimumScaleFactor(0.7).fixedSize(horizontal: false, vertical: true)
                     .fixedSize(horizontal: false, vertical: true)
             }
             Text(s.next).font(.caption).foregroundStyle(Palette.muted).lineLimit(3).fixedSize(horizontal: false, vertical: true)
