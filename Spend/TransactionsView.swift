@@ -110,14 +110,13 @@ struct TransactionsView: View {
         return HStack(alignment: .center) {
             VStack(alignment: .leading, spacing: DS.s4) {
                 Text(DayFormat.month(month)).font(.system(.title, design: .rounded, weight: .bold))
-                HStack(spacing: DS.s4) {
-                    Text(Money.format(spent, d.base)).foregroundStyle(Palette.ink)
-                    Text(String(localized: "потрачено ·")).foregroundStyle(Palette.muted)
-                    Text(Money.format(got, d.base)).foregroundStyle(Palette.income)
-                    Text(String(localized: "получено")).foregroundStyle(Palette.muted)
-                }
+                // Одна строка текста: на крупном шрифте переносится по словам, а не обрезает суммы.
+                (Text(Money.format(spent, d.base)).foregroundStyle(Palette.ink)
+                 + Text(" " + String(localized: "потрачено ·") + " ").foregroundStyle(Palette.muted)
+                 + Text(Money.format(got, d.base)).foregroundStyle(Palette.income)
+                 + Text(" " + String(localized: "получено")).foregroundStyle(Palette.muted))
                 .font(.footnote.weight(.semibold))
-                .lineLimit(1).minimumScaleFactor(0.7)
+                .lineLimit(3).fixedSize(horizontal: false, vertical: true)
                 .moneyPrivacy(store.hide)
                 if hasFilter {
                     Button(String(localized: "Сбросить фильтры")) {

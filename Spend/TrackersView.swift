@@ -403,10 +403,13 @@ struct Confetti: View {
         var color = Int.random(in: 0..<5)
     }
 
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
     var body: some View {
-        TimelineView(.animation) { tl in
+        TimelineView(.animation(paused: reduceMotion)) { tl in
             Canvas { ctx, size in
                 let t = tl.date.timeIntervalSince(start)
+                if reduceMotion { return }
                 for p in pieces {
                     let life = t - p.delay
                     guard life > 0 else { continue }

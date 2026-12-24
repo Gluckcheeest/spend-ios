@@ -364,8 +364,8 @@ enum DemoData {
             }
         }
         // Питомцы: двое в списке и один в архиве; траты за 4 месяца по разным подкатегориям.
-        let dog = Pet(name: "Бублик", species: .dog, emoji: "🐕", colorHex: 0xD6A36A, createdAt: cal.date(byAdding: .month, value: -6, to: now))
-        let cat = Pet(name: "Мира", species: .cat, colorHex: 0xA78BFA, createdAt: cal.date(byAdding: .month, value: -6, to: now))
+        let dog = Pet(name: String(localized: "Бублик"), species: .dog, emoji: "🐕", colorHex: 0xD6A36A, createdAt: cal.date(byAdding: .month, value: -6, to: now))
+        let cat = Pet(name: String(localized: "Мира"), species: .cat, colorHex: 0xA78BFA, createdAt: cal.date(byAdding: .month, value: -6, to: now))
         let bird = Pet(name: "Кеша", species: .bird, colorHex: 0x34D399, archived: true, createdAt: cal.date(byAdding: .year, value: -2, to: now))
         d.pets = [dog, cat, bird]
         d.settings.lastPetIDs = [dog.id]

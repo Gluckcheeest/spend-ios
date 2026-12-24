@@ -262,12 +262,13 @@ struct AskAnswerCard: View {
 
 struct ThinkingCard: View {
     let question: String
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var phase = false
     var body: some View {
         VStack(alignment: .leading, spacing: DS.s10) {
             Text(question).font(.subheadline).foregroundStyle(Palette.muted)
             HStack(spacing: DS.s8) {
-                Image(systemName: "sparkles").symbolEffect(.pulse, options: .repeating)
+                Image(systemName: "sparkles").symbolEffect(.pulse, options: .repeating, isActive: !reduceMotion)
                 Text(String(localized: "Считаю по вашим операциям…"))
             }
             .font(.subheadline.weight(.semibold)).foregroundStyle(Palette.ink)
@@ -276,7 +277,7 @@ struct ThinkingCard: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .card()
-        .onAppear { phase = true }
+        .onAppear { phase = !reduceMotion }
     }
 }
 

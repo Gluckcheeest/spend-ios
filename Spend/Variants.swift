@@ -74,7 +74,7 @@ struct CategoryPlates: View {
                                 .overlay(Squircle().stroke(on ? Palette.ink : .clear, lineWidth: 2).padding(-3))
                                 .shadow(color: Color(hex: c.colorHex).opacity(on ? 0.45 : 0), radius: DS.s10)
                                 .scaleEffect(on ? 1.06 : 1)
-                            Text(c.name).font(.caption2.weight(.semibold)).lineLimit(1)
+                            Text(c.name).font(.caption2.weight(.semibold)).lineLimit(2).multilineTextAlignment(.center).minimumScaleFactor(0.85).fixedSize(horizontal: false, vertical: true)
                                 .foregroundStyle(on ? Palette.ink : Palette.muted)
                         }
                         .frame(width: 64)

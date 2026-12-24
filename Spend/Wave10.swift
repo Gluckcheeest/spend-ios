@@ -52,9 +52,10 @@ struct HeroGlow: View {
     var tint: Color
     /// Пульсирует при перерасходе.
     var pulse = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
-        if pulse {
+        if pulse && !reduceMotion {
             glow.phaseAnimator([0.55, 1.0]) { v, o in v.opacity(o).scaleEffect(0.94 + o * 0.08) } animation: { _ in .easeInOut(duration: 1.1) }
         } else {
             glow
@@ -553,7 +554,7 @@ struct HelpView: View {
                     Image(systemName: "magnifyingglass").foregroundStyle(Palette.muted)
                     TextField(String(localized: "Поиск по справочнику"), text: $query).submitLabel(.search)
                     if !query.isEmpty {
-                        Button { query = "" } label: { Image(systemName: "xmark.circle.fill").foregroundStyle(Palette.faint) }
+                        Button { query = "" } label: { Image(systemName: "xmark.circle.fill").accessibilityLabel(String(localized: "Очистить")).foregroundStyle(Palette.faint) }
                             .accessibilityLabel(Text(String(localized: "Очистить")))
                     }
                 }
@@ -632,7 +633,7 @@ struct DeeplinksView: View {
                         Button {
                             UIPasteboard.general.string = l.0
                             store.show(String(localized: "Скопировано"), symbol: "doc.on.doc.fill")
-                        } label: { Image(systemName: "doc.on.doc").foregroundStyle(Palette.control) }
+                        } label: { Image(systemName: "doc.on.doc").spokenSymbol("doc.on.doc").foregroundStyle(Palette.control) }
                         .buttonStyle(.plain)
                         .accessibilityLabel(String(localized: "Копировать"))
                     }

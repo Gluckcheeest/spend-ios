@@ -105,7 +105,7 @@ struct AnalyticsView: View {
         .haptic(.selection, trigger: anchor)
         .toolbar {
             ToolbarItem(placement: .topBarLeading) {
-                NavigationLink { AskView() } label: { Image(systemName: "sparkles") }
+                NavigationLink { AskView() } label: { Image(systemName: "sparkles").spokenSymbol("sparkles") }
                     .accessibilityLabel(String(localized: "Спросить Spend"))
             }
             ToolbarItem(placement: .primaryAction) {
@@ -182,7 +182,7 @@ struct AnalyticsView: View {
                 }
                 Spacer()
                 if period == .custom || period == .last7 || period == .last30 {
-                    Button { naming = true } label: { Image(systemName: "bookmark").font(.subheadline.weight(.semibold)) }
+                    Button { naming = true } label: { Image(systemName: "bookmark").spokenSymbol("bookmark").font(.subheadline.weight(.semibold)) }
                         .buttonStyle(.plain).foregroundStyle(Palette.muted)
                         .accessibilityLabel(String(localized: "Сохранить период"))
                 }
@@ -636,7 +636,7 @@ struct AnalyticsView: View {
     private func insight(_ title: String, _ sub: String, _ value: String, _ tint: Color, glow: Color? = nil) -> some View {
         VStack(alignment: .leading, spacing: DS.s6) {
             Text(title).font(.subheadline.weight(.semibold)).foregroundStyle(Palette.ink).lineLimit(2)
-            Text(sub).font(.caption).foregroundStyle(Palette.muted).lineLimit(1)
+            Text(sub).font(.caption).foregroundStyle(Palette.muted).lineLimit(2).fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 6)
             HStack {
                 Spacer()

@@ -100,7 +100,7 @@ struct WalletCard: View {
             }
             Spacer(minLength: DS.s12)
             Text(Money.format(balance, account.currency))
-                .font(.system(size: 38, weight: .bold, design: .rounded)).monospacedDigit()
+                .font(.system(size: DS.fixed(38), weight: .bold, design: .rounded)).monospacedDigit()
                 .lineLimit(1).minimumScaleFactor(0.5)
                 .contentTransition(.numericText())
                 .moneyPrivacy(store.hide)

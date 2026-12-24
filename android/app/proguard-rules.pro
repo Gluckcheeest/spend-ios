@@ -1,0 +1,4 @@
+-keepattributes *Annotation*, InnerClasses
+-keep,includedescriptorclasses class com.gluckcheeest.spend.**$$serializer { *; }
+-keepclassmembers class com.gluckcheeest.spend.** { *** Companion; }
+-keepclasseswithmembers class com.gluckcheeest.spend.** { kotlinx.serialization.KSerializer serializer(...); }

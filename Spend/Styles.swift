@@ -5,6 +5,7 @@ import SwiftUI
 
 /// Визуал вокруг главной суммы: кольцо, объектив, аура, орбита или циферблат.
 struct HeroVisual: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     var style: HeroStyle
     var progress: Double
     var tint: Color
@@ -45,8 +46,8 @@ struct HeroVisual: View {
 
     /// Аура: мягкое свечение, которое растёт вместе с тратами.
     private var aura: some View {
-        TimelineView(.animation(minimumInterval: 1 / 20)) { t in
-            let phase = t.date.timeIntervalSinceReferenceDate
+        TimelineView(.animation(minimumInterval: 1 / 20, paused: reduceMotion)) { t in
+            let phase = reduceMotion ? 0 : t.date.timeIntervalSinceReferenceDate
             ZStack {
                 ForEach(0..<3, id: \.self) { i in
                     Circle()

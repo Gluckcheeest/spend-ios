@@ -137,9 +137,9 @@ private struct TravelPanel: View {
                 Text(trip?.name ?? picked?.name ?? String(localized: "Режим путешествия"))
                     .font(.headline).lineLimit(1).frame(maxWidth: .infinity)
                 HStack(spacing: 0) {
-                    Button { history = true } label: { Image(systemName: "suitcase.fill").frame(width: 44, height: 44) }
+                    Button { history = true } label: { Image(systemName: "suitcase.fill").spokenSymbol("suitcase.fill").frame(width: 44, height: 44) }
                         .accessibilityLabel(Text(String(localized: "Все поездки")))
-                    Button { editing = trip ?? d.trips.sorted { $0.start > $1.start }.first } label: { Image(systemName: "gearshape").frame(width: 44, height: 44) }
+                    Button { editing = trip ?? d.trips.sorted { $0.start > $1.start }.first } label: { Image(systemName: "gearshape").spokenSymbol("gearshape").frame(width: 44, height: 44) }
                         .accessibilityLabel(Text(String(localized: "Настройки поездки")))
                         .disabled(d.trips.isEmpty)
                 }
@@ -184,7 +184,7 @@ private struct TravelPanel: View {
                 .textInputAutocapitalization(.words).autocorrectionDisabled()
                 .onTapGesture { detent = .large }
             if !search.query.isEmpty {
-                Button { search.query = "" } label: { Image(systemName: "xmark.circle.fill").foregroundStyle(Palette.faint) }
+                Button { search.query = "" } label: { Image(systemName: "xmark.circle.fill").accessibilityLabel(String(localized: "Очистить")).foregroundStyle(Palette.faint) }
                     .accessibilityLabel(Text(String(localized: "Очистить")))
             }
         }

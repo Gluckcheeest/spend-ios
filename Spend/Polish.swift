@@ -152,7 +152,7 @@ struct Eyebrow: View {
     var tint: Color = Palette.muted
     init(_ text: String, tint: Color = Palette.muted) { self.text = text; self.tint = tint }
     var body: some View {
-        Text(text.uppercased(with: .current)).font(.caption2.weight(.semibold)).tracking(1.1).foregroundStyle(tint).lineLimit(1)
+        Text(text.uppercased(with: .current)).font(.caption2.weight(.semibold)).tracking(1.1).foregroundStyle(tint).lineLimit(2)
     }
 }
 
@@ -170,7 +170,7 @@ struct CardHeader<Trailing: View>: View {
     var body: some View {
         HStack(spacing: DS.s8) {
             Image(systemName: symbol).font(.subheadline.weight(.semibold)).foregroundStyle(tint)
-            Text(title).font(.subheadline.weight(.semibold)).lineLimit(1)
+            Text(title).font(.subheadline.weight(.semibold)).lineLimit(2)
             Spacer(minLength: DS.s8)
             trailing
         }
