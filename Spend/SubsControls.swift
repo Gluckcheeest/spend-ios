@@ -79,7 +79,7 @@ struct SubAmountPad: View {
         VStack(spacing: DS.s16) {
             VStack(spacing: DS.s4) {
                 Text(Money.format(value, currency))
-                    .font(.system(size: 52, weight: .bold, design: .rounded)).monospacedDigit()
+                    .font(.system(size: DS.fixed(52), weight: .bold, design: .rounded)).monospacedDigit()
                     .lineLimit(1).minimumScaleFactor(0.4)
                     .contentTransition(.numericText())
                     .animation(.snappy(duration: 0.2), value: text)

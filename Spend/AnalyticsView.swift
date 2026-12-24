@@ -105,7 +105,7 @@ struct AnalyticsView: View {
         .haptic(.selection, trigger: anchor)
         .toolbar {
             ToolbarItem(placement: .topBarLeading) {
-                NavigationLink { AskView() } label: { Image(systemName: "sparkles") }
+                NavigationLink { AskView() } label: { Image(systemName: "sparkles").spokenSymbol("sparkles") }
                     .accessibilityLabel(String(localized: "Спросить Spend"))
             }
             ToolbarItem(placement: .primaryAction) {
@@ -182,7 +182,7 @@ struct AnalyticsView: View {
                 }
                 Spacer()
                 if period == .custom || period == .last7 || period == .last30 {
-                    Button { naming = true } label: { Image(systemName: "bookmark").font(.subheadline.weight(.semibold)) }
+                    Button { naming = true } label: { Image(systemName: "bookmark").spokenSymbol("bookmark").font(.subheadline.weight(.semibold)) }
                         .buttonStyle(.plain).foregroundStyle(Palette.muted)
                         .accessibilityLabel(String(localized: "Сохранить период"))
                 }

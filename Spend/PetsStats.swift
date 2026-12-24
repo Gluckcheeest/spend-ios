@@ -92,10 +92,10 @@ struct PetsStatsView: View {
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 if let pet {
-                    Button { editing = pet } label: { Image(systemName: "pencil") }
+                    Button { editing = pet } label: { Image(systemName: "pencil").spokenSymbol("pencil") }
                         .accessibilityLabel(String(localized: "Изменить"))
                 } else {
-                    NavigationLink { PetsView() } label: { Image(systemName: "pawprint") }
+                    NavigationLink { PetsView() } label: { Image(systemName: "pawprint").spokenSymbol("pawprint") }
                         .accessibilityLabel(String(localized: "Мои питомцы"))
                 }
             }

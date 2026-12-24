@@ -84,6 +84,49 @@ struct CategoryIcon: View {
     }
 }
 
+/// Что услышит VoiceOver у кнопки-значка. Без подписи SwiftUI читает английское имя символа.
+enum SymbolLabel {
+    static func spoken(_ symbol: String) -> String? {
+        switch symbol.replacingOccurrences(of: ".fill", with: "").replacingOccurrences(of: ".circle", with: "") {
+        case "xmark": return String(localized: "Закрыть")
+        case "plus": return String(localized: "Добавить")
+        case "minus": return String(localized: "Убрать")
+        case "chevron.left", "arrow.left": return String(localized: "Назад")
+        case "chevron.right", "arrow.right": return String(localized: "Вперёд")
+        case "gearshape": return String(localized: "Настройки")
+        case "eye": return String(localized: "Показать суммы")
+        case "eye.slash": return String(localized: "Скрыть суммы")
+        case "ellipsis": return String(localized: "Ещё")
+        case "trash": return String(localized: "Удалить")
+        case "pencil", "square.and.pencil": return String(localized: "Изменить")
+        case "square.and.arrow.up": return String(localized: "Поделиться")
+        case "sparkles": return String(localized: "Спросить Spend")
+        case "magnifyingglass": return String(localized: "Поиск")
+        case "line.3.horizontal.decrease", "slider.horizontal.3": return String(localized: "Фильтр")
+        case "list.bullet": return String(localized: "Список")
+        case "calendar": return String(localized: "Календарь")
+        case "checkmark": return String(localized: "Готово")
+        case "doc.on.doc": return String(localized: "Копировать")
+        case "bookmark": return String(localized: "Шаблоны")
+        case "suitcase", "airplane": return String(localized: "Режим путешествия")
+        case "pawprint": return String(localized: "Мои питомцы")
+        case "doc.viewfinder", "camera.viewfinder": return String(localized: "Сканировать чек")
+        case "mic": return String(localized: "Голос")
+        case "text.bubble", "bubble.left": return String(localized: "Фразой")
+        case "flashlight.on", "flashlight.off": return String(localized: "Фонарик")
+        case "arrow.uturn.backward": return String(localized: "Отменить")
+        default: return nil
+        }
+    }
+}
+
+extension View {
+    /// Подпись для VoiceOver по символу кнопки-значка (если он известен).
+    @ViewBuilder func spokenSymbol(_ symbol: String) -> some View {
+        if let s = SymbolLabel.spoken(symbol) { accessibilityLabel(s) } else { self }
+    }
+}
+
 struct GlassButton: View {
     var symbol: String
     var size: CGFloat = 44
@@ -92,18 +135,7 @@ struct GlassButton: View {
     var label: String? = nil
     var action: () -> Void
 
-    private var spoken: String {
-        if let label { return label }
-        switch symbol {
-        case "xmark": return String(localized: "Закрыть")
-        case "plus": return String(localized: "Добавить")
-        case "chevron.left": return String(localized: "Назад")
-        case "gearshape.fill": return String(localized: "Настройки")
-        case "eye", "eye.fill", "eye.slash", "eye.slash.fill": return String(localized: "Скрыть суммы")
-        case "ellipsis": return String(localized: "Ещё")
-        default: return symbol
-        }
-    }
+    private var spoken: String { label ?? SymbolLabel.spoken(symbol) ?? "" }
 
     var body: some View {
         Button(action: action) {
@@ -420,6 +452,7 @@ struct SwipeToConfirm: View {
 
     @State private var offset: CGFloat = 0
     @State private var done = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var shimmer = false
 
     var body: some View {
@@ -471,7 +504,7 @@ struct SwipeToConfirm: View {
         .frame(height: 68)
         .haptic(.success, trigger: done)
         .onAppear {
-            withAnimation(.easeInOut(duration: 1.1).repeatForever()) { shimmer = true }
+            if reduceMotion { shimmer = true } else { withAnimation(.easeInOut(duration: 1.1).repeatForever()) { shimmer = true } }
         }
     }
 }

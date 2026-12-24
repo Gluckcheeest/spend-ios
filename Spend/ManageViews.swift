@@ -97,7 +97,7 @@ struct AccountsView: View {
                             editing = AccountEdit(account: Account(name: "", kind: k, currency: store.data.base, colorHex: Palette.swatches.randomElement() ?? 0x60A5FA), isNew: true)
                         } label: { Label(k.title, systemImage: k.symbol) }
                     }
-                } label: { Image(systemName: "plus") }
+                } label: { Image(systemName: "plus").spokenSymbol("plus") }
                 .accessibilityLabel(String(localized: "Добавить счёт"))
             }
         }
@@ -363,7 +363,7 @@ struct HistoryView: View {
         .toolbar {
             if !store.data.history.isEmpty {
                 ToolbarItem(placement: .primaryAction) {
-                    Button(role: .destructive) { confirmClear = true } label: { Image(systemName: "trash") }
+                    Button(role: .destructive) { confirmClear = true } label: { Image(systemName: "trash").spokenSymbol("trash") }
                         .accessibilityLabel(String(localized: "Очистить историю"))
                 }
             }
@@ -422,6 +422,7 @@ struct TemplatesView: View {
                         Image(systemName: "plus.circle.fill").font(.title2).foregroundStyle(Palette.control)
                     }
                     .buttonStyle(.borderless)
+                    .accessibilityLabel(Text(String(localized: "Записать")) + Text(" " + t.name))
                 }
                 .contentShape(Rectangle())
                 .onTapGesture {

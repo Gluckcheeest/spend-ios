@@ -275,6 +275,17 @@ full() {
   shot 86-large-debts -demo -large -route hub:debts
   shot 87-large-entry -demo -large -route entry-amount
   shot 88-large-score -demo -large -route hub:score
+  # Доступность: крупный шрифт на главных разделах.
+  shot 89-large-analytics -demo -large -tab analytics
+  shot 89b-large-transactions -demo -large -tab transactions
+  shot 89c-large-hub -demo -large -tab more
+  shot 89d-large-budgets -demo -large -route hub:budgets
+  shot 89e-large-goals -demo -large -route hub:goals
+  shot 89f-large-pets -demo -large -route hub:pets
+  shot 89g-large-family -demo -large -family-demo -route hub:family
+  shot 89h-large-ask -demo -large -route hub:ask
+  shot 89i-large-accounts -demo -large -route hub:accounts
+  shot 89j-large-settings -demo -large -route hub:settings
 }
 
 short() {

@@ -253,7 +253,7 @@ struct SubImportFlow: View {
         ScrollView {
             VStack(spacing: DS.s16) {
                 ZStack(alignment: .bottomTrailing) {
-                    Image(systemName: source.symbol).font(.system(size: 54, weight: .semibold)).foregroundStyle(.white)
+                    Image(systemName: source.symbol).font(.system(size: DS.fixed(54), weight: .semibold)).foregroundStyle(.white)
                         .frame(width: 128, height: 128)
                         .background(Squircle().fill(LinearGradient(colors: [Color(hex: source.tint).mix(with: .white, by: 0.2), Color(hex: source.tint)], startPoint: .top, endPoint: .bottom)))
                     Image(systemName: "arrow.triangle.2.circlepath").font(.headline.weight(.bold)).foregroundStyle(Palette.onControl)

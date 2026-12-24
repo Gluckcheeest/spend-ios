@@ -273,7 +273,7 @@ struct DefaultTagsSection: View {
                 HStack {
                     Text("#\(t)")
                     Spacer()
-                    Button { tags = (tags ?? []).filter { $0 != t } } label: { Image(systemName: "minus.circle.fill").foregroundStyle(Palette.coral) }
+                    Button { tags = (tags ?? []).filter { $0 != t } } label: { Image(systemName: "minus.circle.fill").spokenSymbol("minus.circle.fill").foregroundStyle(Palette.coral) }
                         .buttonStyle(.plain).accessibilityLabel(String(localized: "Удалить"))
                 }
             }

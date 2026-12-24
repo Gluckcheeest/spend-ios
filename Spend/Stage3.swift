@@ -134,14 +134,15 @@ extension AppData {
 // MARK: - Празднование «месяц в бюджете»
 
 struct ConfettiBurst: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var start = Date()
     private let colors: [Color] = [Palette.accent, Palette.accent3, Palette.accent2, Palette.ink]
 
     var body: some View {
-        TimelineView(.animation) { tl in
+        TimelineView(.animation(paused: reduceMotion)) { tl in
             Canvas { ctx, size in
                 let t = tl.date.timeIntervalSince(start)
-                guard t < 1.3 else { return }
+                guard !reduceMotion, t < 1.3 else { return }
                 let fade = max(0, 1 - t / 1.3)
                 for i in 0..<80 {
                     let a = Double(i) * 2.399963

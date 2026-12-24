@@ -275,7 +275,7 @@ struct SubsMonthCard: View {
                     ZStack(alignment: .topTrailing) {
                         SubIcon(first, size: 26)
                         if items.count > 1 {
-                            Text("+\(items.count - 1)").font(.system(size: 9, weight: .bold, design: .rounded))
+                            Text("+\(items.count - 1)").font(.system(size: DS.fixed(9), weight: .bold, design: .rounded))
                                 .foregroundStyle(Palette.bg).padding(.horizontal, 3)
                                 .background(Capsule().fill(Palette.ink)).offset(x: 6, y: -4)
                         }
@@ -283,7 +283,7 @@ struct SubsMonthCard: View {
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                     .padding(.bottom, 6)
                 }
-                Text("\(n)").font(.system(size: 11, weight: today ? .heavy : .semibold, design: .rounded)).monospacedDigit()
+                Text("\(n)").font(.system(size: DS.fixed(11), weight: today ? .heavy : .semibold, design: .rounded)).monospacedDigit()
                     .foregroundStyle(items.isEmpty ? Palette.muted : Palette.ink.opacity(0.7))
                     .padding(.trailing, 5).padding(.bottom, 3)
             }
