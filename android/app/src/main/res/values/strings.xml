@@ -470,6 +470,23 @@
     <string name="trip_where">Куда едете</string>
     <string name="trips">Поездки</string>
     <string name="undo">Отменить</string>
+    <string name="up_30">30 дней</string>
+    <string name="up_7">7 дней</string>
+    <string name="up_after">После списаний на счетах: %1$s</string>
+    <string name="up_all">Все подписки и платежи</string>
+    <string name="up_month">Месяц</string>
+    <string name="up_monthly">Ежемесячно</string>
+    <string name="up_none">Списаний нет</string>
+    <string name="up_none_sub">В этот период ничего не спишется.</string>
+    <string name="up_pay_now">Записать оплату сейчас</string>
+    <string name="up_payday">До зарплаты</string>
+    <string name="up_short">Может не хватить с %1$s</string>
+    <string name="up_skip">Пропустить этот раз</string>
+    <string name="up_skipped">Пропущено</string>
+    <string name="up_title">Ближайшие списания</string>
+    <string name="up_tomorrow">Завтра</string>
+    <string name="up_week">Неделя</string>
+    <string name="up_will_charge">Спишется</string>
     <string name="upcoming_payments">Ещё спишется</string>
     <string name="usual_month">Обычный месяц</string>
     <string name="vs_previous">Этот период против прошлого</string>
@@ -519,5 +536,17 @@
         <item quantity="few">%1$d г.</item>
         <item quantity="many">%1$d л.</item>
         <item quantity="other">%1$d г.</item>
+    </plurals>
+    <plurals name="payments_n">
+        <item quantity="one">%1$d платёж</item>
+        <item quantity="few">%1$d платежа</item>
+        <item quantity="many">%1$d платежей</item>
+        <item quantity="other">%1$d платежа</item>
+    </plurals>
+    <plurals name="up_every_months">
+        <item quantity="one">Раз в %1$d месяц</item>
+        <item quantity="few">Раз в %1$d месяца</item>
+        <item quantity="many">Раз в %1$d месяцев</item>
+        <item quantity="other">Раз в %1$d месяца</item>
     </plurals>
 </resources>

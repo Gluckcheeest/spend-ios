@@ -461,6 +461,23 @@
     <string name="trip_where">Où allez-vous</string>
     <string name="trips">Voyages</string>
     <string name="undo">Annuler</string>
+    <string name="up_30">30 jours</string>
+    <string name="up_7">7 jours</string>
+    <string name="up_after">Sur les comptes après débits : %1$s</string>
+    <string name="up_all">Tous les abonnements et paiements</string>
+    <string name="up_month">Mois</string>
+    <string name="up_monthly">Mensuel</string>
+    <string name="up_none">Aucun débit</string>
+    <string name="up_none_sub">Rien ne sera débité sur cette période.</string>
+    <string name="up_pay_now">Enregistrer le paiement</string>
+    <string name="up_payday">Jusqu\'à la paie</string>
+    <string name="up_short">Risque de manque dès le %1$s</string>
+    <string name="up_skip">Sauter cette fois</string>
+    <string name="up_skipped">Sauté</string>
+    <string name="up_title">Prochains débits</string>
+    <string name="up_tomorrow">Demain</string>
+    <string name="up_week">Semaine</string>
+    <string name="up_will_charge">Sera débité</string>
     <string name="upcoming_payments">Encore à débiter</string>
     <string name="usual_month">Un mois normal</string>
     <string name="vs_previous">Cette période vs la précédente</string>
@@ -504,5 +521,13 @@
     <plurals name="years_short">
         <item quantity="one">%1$d an</item>
         <item quantity="other">%1$d ans</item>
+    </plurals>
+    <plurals name="payments_n">
+        <item quantity="one">%1$d paiement</item>
+        <item quantity="other">%1$d paiements</item>
+    </plurals>
+    <plurals name="up_every_months">
+        <item quantity="one">Tous les %1$d mois</item>
+        <item quantity="other">Tous les %1$d mois</item>
     </plurals>
 </resources>

@@ -35,7 +35,7 @@ class ScreensTest(private val lang: String, private val theme: Int, private val 
         /** Состояния, до которых не дойти без камеры: распознанный чек и открытая карта со штрихкодом. */
         /** Экраны в отдельном окне (Dialog): снимаем весь экран. */
         private val dialogs = setOf("goal-new", "goal-pad", "goal-celebrate")
-        private val extra = listOf("scan-result", "loyalty-card", "goal-new", "goal-detail", "goal-pad", "goal-reached", "goal-celebrate", "goals-done", "scan-statement", "scan-processing")
+        private val extra = listOf("scan-result", "loyalty-card", "goal-new", "goal-detail", "goal-pad", "goal-reached", "goal-celebrate", "goals-done", "scan-statement", "scan-processing", "upcoming", "upcoming-month")
 
         @JvmStatic
         @ParameterizedRobolectricTestRunner.Parameters(name = "{0}-{1}-{2}-{3}")
@@ -64,7 +64,7 @@ class ScreensTest(private val lang: String, private val theme: Int, private val 
         val receipt = listOf("S.C. LIDL ROMANIA S.R.L.", "CIF RO1234567", "LAPTE 1,5% 1L 6,49", "PAINE FELIATA 3,20", "BANANE 0,812 KG 4,05",
             "Reducere Lidl Plus -1,00", "TOTAL 12,74", "CARD 12,74", "24.12.2026 14:05")
         // Состояния цели готовим до показа: собранная цель, завершённая цель.
-        if (route in setOf("goal-reached", "goal-celebrate", "goals-done", "scan-statement", "scan-processing")) store.value.goals[1].let { g -> store.contribute(g.id, g.target - g.saved) }
+        if (route in setOf("goal-reached", "goal-celebrate", "goals-done", "scan-statement", "scan-processing", "upcoming", "upcoming-month")) store.value.goals[1].let { g -> store.contribute(g.id, g.target - g.saved) }
         if (route == "goals-done") store.change { d2 -> d2.copy(goals = d2.goals.mapIndexed { i, it -> if (i == 1) it.copy(completedAt = System.currentTimeMillis()) else it }) }
         compose.setContent {
             when (route) {
@@ -73,6 +73,9 @@ class ScreensTest(private val lang: String, private val theme: Int, private val 
                 "scan-statement" -> com.gluckcheeest.spend.ui.theme.SpendTheme(theme) {
                     com.gluckcheeest.spend.ui.screens.ScanScreen(store, {}, demoStatement = listOf("Вчера −129,40 €", "Pingo Doce", "Карта ·· 4417 · Продукты", "45,90 €", "Bolt", "Такси", "−12,50 €",
                         "Majestic Café 23,00 €", "Зарплата +3 200,00 €", "22.12.2026", "Zara −59,99 €", "Netflix −15,99 €"))
+                }
+                "upcoming", "upcoming-month" -> com.gluckcheeest.spend.ui.theme.SpendTheme(theme) {
+                    com.gluckcheeest.spend.ui.screens.UpcomingScreen(store, {}, {}, startExpanded = route == "upcoming-month")
                 }
                 "scan-processing" -> com.gluckcheeest.spend.ui.theme.SpendTheme(theme) { com.gluckcheeest.spend.ui.screens.ScanScreen(store, {}, demoProcessing = true) }
                 "goal-new" -> com.gluckcheeest.spend.ui.theme.SpendTheme(theme) {

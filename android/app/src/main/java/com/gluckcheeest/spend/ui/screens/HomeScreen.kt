@@ -90,7 +90,7 @@ fun HomeScreen(store: SpendStore, open: (String) -> Unit, add: () -> Unit) {
         val next = d.upcoming(7).firstOrNull()
         if (next != null) {
             Spacer(Modifier.height(DS.s12))
-            SpendCard(onClick = { open("subscriptions") }, padding = DS.s14) {
+            SpendCard(onClick = { open("upcoming") }, padding = DS.s14) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.Rounded.Autorenew, null, tint = Palette.indigo)
                     Spacer(Modifier.width(DS.s10))

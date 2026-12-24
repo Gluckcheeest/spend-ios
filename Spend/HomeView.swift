@@ -706,7 +706,7 @@ struct HomeView: View {
         }
         .frame(maxHeight: .infinity, alignment: .top)
         .card(padding: 16, radius: 22)
-        .onTapGesture { route = .hub(.recurring) }
+        .onTapGesture { route = .upcoming }
     }
 
     // MARK: Недавние

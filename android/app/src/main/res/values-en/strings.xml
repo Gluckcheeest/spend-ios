@@ -461,6 +461,23 @@
     <string name="trip_where">Where are you going</string>
     <string name="trips">Trips</string>
     <string name="undo">Undo</string>
+    <string name="up_30">30 days</string>
+    <string name="up_7">7 days</string>
+    <string name="up_after">Left in accounts after charges: %1$s</string>
+    <string name="up_all">All subscriptions and bills</string>
+    <string name="up_month">Month</string>
+    <string name="up_monthly">Monthly</string>
+    <string name="up_none">No charges</string>
+    <string name="up_none_sub">Nothing will be charged in this period.</string>
+    <string name="up_pay_now">Record payment now</string>
+    <string name="up_payday">Until payday</string>
+    <string name="up_short">May run short from %1$s</string>
+    <string name="up_skip">Skip this time</string>
+    <string name="up_skipped">Skipped</string>
+    <string name="up_title">Upcoming charges</string>
+    <string name="up_tomorrow">Tomorrow</string>
+    <string name="up_week">Week</string>
+    <string name="up_will_charge">Will be charged</string>
     <string name="upcoming_payments">Still to be charged</string>
     <string name="usual_month">A usual month</string>
     <string name="vs_previous">This period vs previous</string>
@@ -504,5 +521,13 @@
     <plurals name="years_short">
         <item quantity="one">%1$d yr</item>
         <item quantity="other">%1$d yrs</item>
+    </plurals>
+    <plurals name="payments_n">
+        <item quantity="one">%1$d payment</item>
+        <item quantity="other">%1$d payments</item>
+    </plurals>
+    <plurals name="up_every_months">
+        <item quantity="one">Every %1$d month</item>
+        <item quantity="other">Every %1$d months</item>
     </plurals>
 </resources>
