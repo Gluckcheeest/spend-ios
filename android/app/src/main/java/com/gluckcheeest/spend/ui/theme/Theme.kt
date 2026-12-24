@@ -100,7 +100,10 @@ fun SpendTheme(themeSetting: Int = 0, accentHex: Long = 0xFFB27A, content: @Comp
         titleMedium = base.titleMedium.copy(fontWeight = FontWeight.SemiBold),
     )
     CompositionLocalProvider(LocalSpend provides c) {
-        MaterialTheme(colorScheme = scheme, typography = type, content = content)
+        MaterialTheme(colorScheme = scheme, typography = type) {
+            // Текст без явного цвета — цвет чернил темы (иначе Compose берёт чёрный и в тёмной теме).
+            CompositionLocalProvider(LocalContentColor provides c.ink, content = content)
+        }
     }
 }
 

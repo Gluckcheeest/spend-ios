@@ -45,6 +45,8 @@ class ScreensTest(private val lang: String, private val theme: Int, private val 
     @OptIn(ExperimentalRoborazziApi::class)
     @Test fun shoot() {
         RuntimeEnvironment.setQualifiers("$lang-w393dp-h852dp-xxhdpi")
+        // Числа, даты и месяцы — по языку снимка, как на телефоне.
+        java.util.Locale.setDefault(java.util.Locale.forLanguageTag(lang))
         val ctx = ApplicationProvider.getApplicationContext<Application>()
         val d = Demo.data(ctx)
         val store = SpendStore.memory(d.copy(settings = d.settings.copy(theme = theme)))

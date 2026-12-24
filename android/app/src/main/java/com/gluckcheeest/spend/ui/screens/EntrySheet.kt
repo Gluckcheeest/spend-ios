@@ -125,7 +125,8 @@ fun EntryContent(store: SpendStore, editing: Txn? = null, initialKind: TxKind = 
                         horizontalAlignment = Alignment.CenterHorizontally,
                     ) {
                         CategoryIcon(cat, 44.dp)
-                        Text(cat.name, style = MaterialTheme.typography.labelSmall, maxLines = 1, color = if (on) c.ink else c.secondary)
+                        Text(cat.name, style = MaterialTheme.typography.labelSmall, maxLines = 2, minLines = 2, lineHeight = 13.sp,
+                            textAlign = androidx.compose.ui.text.style.TextAlign.Center, color = if (on) c.ink else c.secondary)
                     }
                 }
             }

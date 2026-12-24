@@ -20,6 +20,9 @@ object Demo {
         val zone = ZoneId.systemDefault()
         fun at(d: LocalDate, h: Int, m: Int = 0) = d.atTime(LocalTime.of(h, m)).atZone(zone).toInstant().toEpochMilli()
 
+        val dogPet = Pet(name = "Бублик", species = PetSpecies.dog)
+        val catPet = Pet(name = "Мира", species = PetSpecies.cat, colorHex = 0xA78BFA)
+        val dog = dogPet.id; val cat = catPet.id
         val txns = mutableListOf<Txn>()
         // 3 месяца истории
         for (back in 0 until 92) {
@@ -28,7 +31,8 @@ object Demo {
             if (d.dayOfWeek.value in listOf(2, 5, 6)) txns += Txn(amount = (25..70).random(rnd) + 0.45, currency = "EUR", accountID = card.id, categoryID = "food.super", merchant = listOf("Pingo Doce", "Lidl", "Continente").random(rnd), date = at(d, 18, 20))
             if (rnd.nextInt(10) < 3) txns += Txn(amount = (8..18).random(rnd) + 0.9, currency = "EUR", accountID = card.id, categoryID = "transport.taxi", merchant = "Bolt", date = at(d, 21, 10))
             if (rnd.nextInt(10) < 3) txns += Txn(amount = (14..46).random(rnd) + 0.5, currency = "EUR", accountID = card.id, categoryID = "cafe", merchant = listOf("Café Luna", "Bistro 9", "Time Out Market").random(rnd), date = at(d, 13, 30))
-            if (rnd.nextInt(14) == 0) txns += Txn(amount = (9..40).random(rnd) + 0.99, currency = "EUR", accountID = card.id, categoryID = "pets", merchant = "Zooplus", date = at(d, 11))
+            if (rnd.nextInt(12) == 0) txns += Txn(amount = (9..40).random(rnd) + 0.99, currency = "EUR", accountID = card.id, categoryID = "pets", merchant = listOf("Zooplus", "Fressnapf").random(rnd), date = at(d, 11),
+                petIDs = listOf(listOf(dog), listOf(cat), listOf(dog, cat), emptyList()).random(rnd))
             if (rnd.nextInt(20) == 0) txns += Txn(amount = (30..120).random(rnd).toDouble(), currency = "EUR", accountID = card.id, categoryID = "shopping.clothes", merchant = "Zara", date = at(d, 16))
             if (rnd.nextInt(6) == 0) txns += Txn(amount = 2.07, currency = "EUR", accountID = cash.id, categoryID = "transport.public", merchant = ctx.getString(R.string.demo_metro), date = at(d, 8, 40))
             if (d.dayOfMonth == 1) {
@@ -39,7 +43,7 @@ object Demo {
             if (d.dayOfMonth == 10) txns += Txn(kind = TxKind.transfer, amount = 300.0, currency = "EUR", accountID = card.id, toAccountID = savings.id, date = at(d, 12))
         }
         // Сегодня — пара свежих трат
-        txns += Txn(amount = 24.0, currency = "EUR", accountID = card.id, categoryID = "pets", merchant = "Vet Plus", date = at(today, 10, 5))
+        txns += Txn(amount = 24.0, currency = "EUR", accountID = card.id, categoryID = "pets", merchant = "Vet Plus", date = at(today, 10, 5), petIDs = listOf(dog))
 
         val recurring = listOf(
             RecurringPayment(name = "Netflix", amount = 15.99, currency = "EUR", nextDate = at(today.plusDays(3), 9), colorHex = 0xE50914),
@@ -56,7 +60,7 @@ object Demo {
             Debt(person = "Алекс", iOwe = false, amount = 50.0, currency = "EUR", note = ctx.getString(R.string.demo_debt_note)),
             Debt(person = "Мария", iOwe = true, amount = 20.0, currency = "EUR"),
         )
-        val pets = listOf(Pet(name = "Бублик", species = PetSpecies.dog), Pet(name = "Мира", species = PetSpecies.cat, colorHex = 0xA78BFA))
+        val pets = listOf(dogPet, catPet)
 
         var d = base.copy(
             accounts = listOf(card, cash, savings), txns = txns, recurring = recurring, goals = goals, debts = debts, pets = pets,
