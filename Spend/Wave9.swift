@@ -220,15 +220,20 @@ struct CustomBudgetsSection: View {
     var body: some View {
         let d = store.data
         VStack(alignment: .leading, spacing: DS.s12) {
-            HStack {
-                Text(String(localized: "Свои бюджеты")).font(.headline)
-                Spacer()
-                Button { editing = CustomBudget(name: "", amount: 0) } label: { Image(systemName: "plus.circle.fill").accessibilityLabel(Text("Добавить")).font(.title3) }
-                    .foregroundStyle(Palette.control)
+            TileHeader(symbol: "square.stack.3d.up.fill", title: String(localized: "Свои бюджеты"), tint: Palette.violet) {
+                Button { editing = CustomBudget(name: "", amount: 0) } label: {
+                    Image(systemName: "plus").font(.headline).foregroundStyle(Palette.ink)
+                        .frame(width: 36, height: 36).background(Circle().fill(Palette.ink.opacity(0.08)))
+                }
+                .buttonStyle(PressStyle())
+                .accessibilityLabel(Text("Добавить"))
             }
             if d.settings.customBudgets.isEmpty {
-                Text(String(localized: "Например, «Ребёнок» из нескольких категорий или «Кафе с карты»."))
-                    .font(.caption).foregroundStyle(Palette.muted)
+                EmptyIdeas(text: String(localized: "Например, «Ребёнок» из нескольких категорий или «Кафе с карты»."),
+                           ideas: [("figure.and.child.holdinghands", Palette.magenta), ("cup.and.saucer.fill", Palette.amber), ("creditcard.fill", Palette.blue), ("airplane", Palette.cyan)],
+                           button: String(localized: "Создать бюджет"), tint: Palette.violet) {
+                    editing = CustomBudget(name: "", amount: 0)
+                }
             }
             ForEach(d.settings.customBudgets) { b in
                 let spent = d.spent(on: b)

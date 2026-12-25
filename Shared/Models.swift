@@ -782,8 +782,8 @@ struct AppSettings: Codable, Hashable {
     /// Последние операции: 0 — список, 1 — компактно.
     var recentStyle = 0
     /// Кнопки на нижней панели главной.
-    var homeScanButton = false
-    var homeVoiceButton = false
+    var homeScanButton = true
+    var homeVoiceButton = true
     /// Главная цифра: 0 — остаток бюджета, 1 — доступный баланс счетов.
     var heroValue = 0
     /// Градиент фона: 0 — нет, 1 — тёплый, 2 — холодный, 3 — лесной, 4 — закат.
@@ -792,7 +792,7 @@ struct AppSettings: Codable, Hashable {
     var walletMerchantNote = false
     var walletCardTag = false
     /// Версия оформления: при обновлении один раз включаем новый облик.
-    var designVersion = 2
+    var designVersion = 3
     /// Для кого была последняя трата на питомцев — подставляется в новую.
     var lastPetIDs: [UUID]? = nil
 
@@ -878,8 +878,8 @@ struct AppSettings: Codable, Hashable {
         accountsStyle = v(.accountsStyle, 0)
         accountsHidden = v(.accountsHidden, [])
         recentStyle = v(.recentStyle, 0)
-        homeScanButton = v(.homeScanButton, false)
-        homeVoiceButton = v(.homeVoiceButton, false)
+        homeScanButton = v(.homeScanButton, true)
+        homeVoiceButton = v(.homeVoiceButton, true)
         heroValue = v(.heroValue, 0)
         bgGradient = v(.bgGradient, 0)
         walletMerchantNote = v(.walletMerchantNote, false)

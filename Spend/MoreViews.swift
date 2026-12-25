@@ -67,6 +67,8 @@ enum HomeCard: String, CaseIterable, Identifiable {
 struct HomeEditorView: View {
     @Environment(SpendStore.self) private var store
     @State private var cards: [HomeCard] = []
+    @State private var openMetrics = false
+    @State private var openLook = false
 
     var body: some View {
         let hidden = Set(store.settings.homeHidden)
@@ -98,8 +100,9 @@ struct HomeEditorView: View {
             .listRowBackground(Palette.card)
             HomeLookSection()
             Section {
-                NavigationLink { MetricsEditor() } label: { Label(String(localized: "Пузыри показателей"), systemImage: "circle.grid.2x1.fill") }
-                NavigationLink { AppearanceView() } label: { Label(String(localized: "Оформление"), systemImage: "paintpalette.fill") }
+                // В режиме перестановки ссылки списка неактивны — открываем экраны кнопками.
+                linkRow(String(localized: "Пузыри показателей"), "circle.grid.2x1.fill", Palette.blue) { openMetrics = true }
+                linkRow(String(localized: "Оформление"), "paintpalette.fill", Palette.magenta) { openLook = true }
             }
             .listRowBackground(Palette.card)
             Section {
@@ -111,10 +114,27 @@ struct HomeEditorView: View {
             .listRowBackground(Palette.card)
         }
         .environment(\.editMode, .constant(.active))
-        .scrollContentBackground(.hidden)
+        .themedList(Palette.violet)
         .navigationTitle(String(localized: "Главный экран"))
         .navigationBarTitleDisplayMode(.inline)
+        .navigationDestination(isPresented: $openMetrics) { MetricsEditor() }
+        .navigationDestination(isPresented: $openLook) { AppearanceView() }
         .onAppear { cards = HomeCard.ordered(store.settings) }
+    }
+
+    private func linkRow(_ title: String, _ symbol: String, _ color: Color, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            HStack(spacing: DS.s12) {
+                Image(systemName: symbol).font(.system(.subheadline, weight: .semibold)).foregroundStyle(.white)
+                    .frame(width: DS.iconS, height: DS.iconS)
+                    .background(RoundedRectangle(cornerRadius: DS.rS, style: .continuous).fill(color))
+                Text(title).foregroundStyle(Palette.ink)
+                Spacer()
+                Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(Palette.faint)
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
     }
 }
 

@@ -34,6 +34,15 @@ final class SpendStore {
                 return d
             }
         }
+        // Кнопки «Сканировать» и «Голосом» внизу главной теперь включены у всех; выключить можно в настройках.
+        if data.settings.designVersion < 3 {
+            data = SharedStore.mutate { d in
+                d.settings.homeScanButton = true
+                d.settings.homeVoiceButton = true
+                d.settings.designVersion = 3
+                return d
+            }
+        }
         Palette.setAccent(data.settings.accentHex)
         Palette.setPureBlack(data.settings.pureBlack)
         Prefs.sync(data.settings)

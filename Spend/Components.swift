@@ -592,3 +592,73 @@ struct AmountField: View {
         }
     }
 }
+
+/// Заголовок блока: цветная плитка со значком, название и подпись.
+struct TileHeader<Trailing: View>: View {
+    var symbol: String
+    var title: String
+    var subtitle: String? = nil
+    var tint: Color
+    @ViewBuilder var trailing: () -> Trailing
+
+    var body: some View {
+        HStack(spacing: DS.s12) {
+            Image(systemName: symbol).font(.system(.subheadline, weight: .bold)).foregroundStyle(.white)
+                .frame(width: DS.iconM, height: DS.iconM)
+                .background(RoundedRectangle(cornerRadius: DS.rM, style: .continuous)
+                    .fill(LinearGradient(colors: [tint, tint.opacity(0.7)], startPoint: .topLeading, endPoint: .bottomTrailing)))
+                .shadow(color: tint.opacity(0.35), radius: 8, y: 3)
+            VStack(alignment: .leading, spacing: 1) {
+                Text(title).font(.headline).foregroundStyle(Palette.ink)
+                if let subtitle { Text(subtitle).font(.caption).foregroundStyle(Palette.muted).lineLimit(2) }
+            }
+            Spacer(minLength: DS.s8)
+            trailing()
+        }
+    }
+}
+
+extension TileHeader where Trailing == EmptyView {
+    init(symbol: String, title: String, subtitle: String? = nil, tint: Color) {
+        self.init(symbol: symbol, title: title, subtitle: subtitle, tint: tint) { EmptyView() }
+    }
+}
+
+/// Пустой блок: подсказка с примерами-чипами и кнопкой, вместо голого серого текста.
+struct EmptyIdeas: View {
+    var text: String
+    var ideas: [(String, Color)]
+    var button: String
+    var tint: Color
+    var action: () -> Void
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: DS.s12) {
+            Text(text).font(.subheadline).foregroundStyle(Palette.muted).fixedSize(horizontal: false, vertical: true)
+            if !ideas.isEmpty {
+                HStack(spacing: -DS.s8) {
+                    ForEach(ideas.indices, id: \.self) { i in
+                        Image(systemName: ideas[i].0).font(.system(.footnote, weight: .bold)).foregroundStyle(ideas[i].1)
+                            .frame(width: 34, height: 34)
+                            .background(Circle().fill(Palette.card))
+                            .background(Circle().fill(ideas[i].1.opacity(0.2)).padding(-1))
+                            .overlay(Circle().strokeBorder(Palette.bg, lineWidth: 2))
+                    }
+                }
+                .accessibilityHidden(true)
+            }
+            Button(action: action) {
+                Label(button, systemImage: "plus")
+                    .font(.subheadline.weight(.semibold)).foregroundStyle(Palette.onInk)
+                    .frame(maxWidth: .infinity).frame(minHeight: 44)
+                    .background(Capsule().fill(Palette.ink))
+            }
+            .buttonStyle(PressStyle())
+        }
+        .padding(DS.s16)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(RoundedRectangle(cornerRadius: DS.r2XL, style: .continuous)
+            .fill(LinearGradient(colors: [tint.opacity(0.14), Palette.card], startPoint: .topLeading, endPoint: .bottom)))
+        .overlay(RoundedRectangle(cornerRadius: DS.r2XL, style: .continuous).strokeBorder(tint.opacity(0.18)))
+    }
+}
