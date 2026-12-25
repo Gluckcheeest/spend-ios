@@ -22,6 +22,9 @@ final class VoiceInput {
         let rest = Set(all).subtracting(top).sorted { name($0) < name($1) }
         return (top.filter { all.isEmpty || all.contains($0) } + rest).map { ($0, name($0)) }
     }()
+    static func locale(for lang: String) -> String {
+        ["ru": "ru-RU", "en": "en-US", "es": "es-ES", "fr": "fr-FR", "uk": "uk-UA", "kk": "kk-KZ", "ro": "ro-RO"][lang] ?? "ru-RU"
+    }
     static var defaultLanguage: String { ["en": "en-US", "es": "es-ES", "fr": "fr-FR", "uk": "uk-UA", "kk": "kk-KZ", "ro": "ro-RO"][AppLocale.language] ?? "ru-RU" }
     private let recognizer = SFSpeechRecognizer(locale: Locale(identifier: Prefs.voiceLanguage ?? VoiceInput.defaultLanguage))
         ?? SFSpeechRecognizer()

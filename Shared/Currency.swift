@@ -33,13 +33,16 @@ enum Currencies {
     static var all: [String] { FXRates.fallback.keys.sorted() }
 
     static func flag(_ code: String) -> String {
-        let special: [String: String] = ["EUR": "🇪🇺", "USD": "🇺🇸", "GBP": "🇬🇧", "CHF": "🇨🇭"]
+        // Валюты, у которых первые две буквы — не код страны (или страны больше нет).
+        let special: [String: String] = ["EUR": "🇪🇺", "USD": "🇺🇸", "GBP": "🇬🇧", "CHF": "🇨🇭",
+                                         "ANG": "🇨🇼", "XCD": "🇦🇬", "XOF": "🇸🇳", "XAF": "🇨🇲", "XPF": "🇵🇫",
+                                         "BTC": "₿", "XAU": "🥇", "XAG": "🥈", "XPT": "⚪️", "XPD": "⚪️"]
         if let f = special[code] { return f }
-        if code == "XAU" { return "🥇" }
-        if code == "XAG" { return "🥈" }
         if FXRates.crypto.contains(code) { return "🪙" }
         if code.hasPrefix("X") { return "💱" }
         let region = String(code.prefix(2))
+        // Код, которого нет среди стран, дал бы две буквы в рамке вместо флага.
+        guard Locale.Region.isoRegions.contains(where: { $0.identifier == region }) else { return "💱" }
         var s = ""
         for u in region.unicodeScalars {
             guard let scalar = UnicodeScalar(127_397 + u.value) else { return "💱" }

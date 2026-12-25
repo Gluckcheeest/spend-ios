@@ -539,7 +539,7 @@ struct HubSheet: View {
         // С крупным шрифтом карточка шире и выше — текст не обрезается многоточием.
         .frame(width: largeType ? 300 : 236, height: largeType ? 168 : 128, alignment: .topLeading)
         .background(RoundedRectangle(cornerRadius: DS.r2XL, style: .continuous)
-            .fill(LinearGradient(colors: [it.tint.opacity(0.20), Palette.card], startPoint: .topLeading, endPoint: .bottomTrailing)))
+            .fill(SurfaceGradient(colors: [it.tint.opacity(0.20)], startPoint: .topLeading, endPoint: .bottomTrailing)))
         .overlay(RoundedRectangle(cornerRadius: DS.r2XL, style: .continuous).strokeBorder(it.tint.opacity(0.22)))
     }
 
@@ -635,7 +635,7 @@ struct HubSheet: View {
 
     private func bentoFill(_ tint: Color) -> some View {
         RoundedRectangle(cornerRadius: DS.rCard, style: .continuous)
-            .fill(LinearGradient(colors: [tint.opacity(0.18), Palette.card, Palette.card], startPoint: .topLeading, endPoint: .bottomTrailing))
+            .fill(SurfaceGradient(colors: [tint.opacity(0.18)], startPoint: .topLeading, endPoint: .bottomTrailing))
             .overlay(RoundedRectangle(cornerRadius: DS.rCard, style: .continuous).strokeBorder(tint.opacity(0.18)))
     }
 

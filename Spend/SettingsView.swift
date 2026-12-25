@@ -119,9 +119,9 @@ struct SettingsView: View {
                 NavigationLink { HomeEditorView() } label: { row("square.grid.2x2.fill", Palette.accent, String(localized: "Карточки на главной")) }
                 NavigationLink { AppearanceView() } label: { row("paintpalette.fill", Palette.coral, String(localized: "Оформление"), value: nil) }
                 NavigationLink { EntrySettingsView() } label: { row("keyboard", Palette.accent, String(localized: "Ввод операции"), value: nil) }
-                Button {
-                    if let u = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(u) }
-                } label: { row("globe", Palette.violet, String(localized: "Язык приложения"), value: Locale.current.localizedString(forLanguageCode: AppLocale.language)?.capitalizedFirst) }
+                NavigationLink { AppLanguageView() } label: {
+                    row("globe", Palette.violet, String(localized: "Язык приложения"), value: AppLanguages.all.first { $0.code == AppLocale.language }?.native)
+                }
                 NavigationLink { GeneralSettingsView() } label: { row("slider.horizontal.3", Palette.blue, String(localized: "Общие"), value: nil) }
                 AppIconPicker()
             } header: { Text(String(localized: "Вид")) } footer: {
@@ -567,6 +567,7 @@ struct ExportOptionsView: View {
                         Text(String(localized: "Все счета")).tag(UUID?.none)
                         ForEach(store.data.accounts) { a in Label(a.name, systemImage: a.kind.symbol).tag(Optional(a.id)) }
                     }
+                    .pickerValueOnly()
                 } footer: {
                     Text(String(localized: "Записей: \(d.txns.count). В файл входят дата, тип, сумма, валюта, категория, счёт, заметка и теги."))
                 }

@@ -215,7 +215,7 @@ struct CategoriesView: View {
                 }
                 .listRowBackground(
                     ZStack {
-                        Palette.card
+                        Rectangle().fill(.surface)
                         LinearGradient(colors: [Color(hex: top.colorHex).opacity(0.10), .clear], startPoint: .topLeading, endPoint: .bottomTrailing)
                     }
                 )
@@ -273,8 +273,17 @@ struct CategoriesView: View {
                 }
                 Spacer(minLength: DS.s8)
                 if spent > 0 {
-                    Text(Money.format(spent, d.base)).font(isTop ? .subheadline.weight(.semibold) : .footnote).monospacedDigit()
-                        .foregroundStyle(isTop ? Palette.ink : Palette.muted).moneyPrivacy(store.hide)
+                    VStack(alignment: .trailing, spacing: 1) {
+                        Text(Money.format(spent, d.base)).font(isTop ? .subheadline.weight(.semibold) : .footnote).monospacedDigit()
+                            .foregroundStyle(isTop ? Palette.ink : Palette.muted).moneyPrivacy(store.hide)
+                        if isTop {
+                            let total = max(0.01, d.items(in: month, kind: kind).reduce(0) { $0 + d.baseAmount($1) })
+                            Text(verbatim: "\(Int((spent / total * 100).rounded()))%").font(.caption2.weight(.semibold)).monospacedDigit()
+                                .foregroundStyle(Color(hex: c.colorHex))
+                        }
+                    }
+                } else if !isTop {
+                    Text(verbatim: "—").font(.footnote).foregroundStyle(Palette.faint)
                 }
             }
         }
@@ -284,11 +293,12 @@ struct CategoriesView: View {
     private func summary(_ d: AppData, month: DateInterval, expCount: Int, incCount: Int) -> some View {
         let items = d.items(in: month, kind: kind)
         let total = items.reduce(0) { $0 + d.baseAmount($1) }
-        let shares: [(Color, Double)] = d.topCategories(kind).compactMap { c in
+        let named: [(Color, Double, String)] = d.topCategories(kind).compactMap { c in
             let v = items.filter { d.topCategory($0.categoryID)?.id == c.id }.reduce(0) { $0 + d.baseAmount($1) }
-            return v > 0 ? (Color(hex: c.colorHex), v) : nil
+            return v > 0 ? (Color(hex: c.colorHex), v, c.name) : nil
         }
         .sorted { $0.1 > $1.1 }
+        let shares = named.map { ($0.0, $0.1) }
         let tint = kind == .income ? Palette.income : Palette.blue
         return VStack(alignment: .leading, spacing: DS.s12) {
             HStack(alignment: .firstTextBaseline) {
@@ -299,7 +309,20 @@ struct CategoriesView: View {
                         .contentTransition(.numericText()).moneyPrivacy(store.hide)
                 }
                 Spacer()
-                Text(DayFormat.month(month.start)).font(.caption.weight(.semibold)).foregroundStyle(Palette.muted)
+                // Кольцо долей: каждая категория — своей дугой.
+                ZStack {
+                    Circle().stroke(Palette.ink.opacity(0.08), lineWidth: 9)
+                    ForEach(shares.indices, id: \.self) { i in
+                        let start = shares.prefix(i).reduce(0) { $0 + $1.1 } / max(total, 0.01)
+                        let end = start + shares[i].1 / max(total, 0.01)
+                        Circle().trim(from: start + 0.004, to: max(start + 0.006, end - 0.004))
+                            .stroke(shares[i].0, style: StrokeStyle(lineWidth: 9, lineCap: .round))
+                            .rotationEffect(.degrees(-90))
+                    }
+                    Text(DayFormat.month(month.start).prefix(3)).font(.caption2.weight(.bold)).foregroundStyle(Palette.muted)
+                }
+                .frame(width: 64, height: 64)
+                .animation(.snappy, value: kind)
             }
             GeometryReader { g in
                 HStack(spacing: 2) {
@@ -316,14 +339,28 @@ struct CategoriesView: View {
             .frame(height: 10)
             .animation(.snappy, value: kind)
             .accessibilityHidden(true)
-            HStack(spacing: DS.s14) {
+            // Топ-3 категории: точка цвета, название и доля.
+            if named.isEmpty {
                 Label(String(localized: "Расходных: \(expCount) · доходных: \(incCount)"), systemImage: "square.grid.2x2.fill")
                     .font(.caption).foregroundStyle(Palette.muted)
+            } else {
+                HStack(spacing: DS.s12) {
+                    ForEach(Array(named.prefix(3).enumerated()), id: \.offset) { _, n in
+                        HStack(spacing: DS.s4) {
+                            Circle().fill(n.0).frame(width: 8, height: 8)
+                            Text(n.2).lineLimit(1)
+                            Text(verbatim: "\(Int((n.1 / max(total, 0.01) * 100).rounded()))%").foregroundStyle(Palette.muted).monospacedDigit()
+                        }
+                        .font(.caption.weight(.medium))
+                    }
+                    Spacer(minLength: 0)
+                }
             }
         }
         .padding(DS.s16)
+        .background(RoundedRectangle(cornerRadius: DS.r2XL, style: .continuous).fill(.surface))
         .background(RoundedRectangle(cornerRadius: DS.r2XL, style: .continuous)
-            .fill(LinearGradient(colors: [tint.opacity(0.18), Palette.card], startPoint: .topLeading, endPoint: .bottomTrailing)))
+            .fill(LinearGradient(colors: [tint.opacity(0.18), .clear], startPoint: .topLeading, endPoint: .bottomTrailing)))
         .overlay(RoundedRectangle(cornerRadius: DS.r2XL, style: .continuous).strokeBorder(tint.opacity(0.2)))
     }
 
@@ -702,10 +739,13 @@ struct CurrencyView: View {
                                 ForEach(list, id: \.self) { c in rateRow(d, c) }
                             } label: {
                                 HStack(spacing: DS.s12) {
-                                    Image(systemName: ["globe.europe.africa.fill", "globe.americas.fill", "globe.asia.australia.fill", "globe.central.south.asia.fill", "bitcoinsign.circle.fill"][r])
-                                        .font(.system(.subheadline, weight: .semibold)).foregroundStyle(.white)
+                                    // Флаг-символ региона: сразу понятно, что внутри.
+                                    Text(verbatim: ["🇪🇺", "🌎", "🌏", "🌍", "₿"][r])
+                                        .font(.system(size: 24))
+                                        .foregroundStyle(Palette.amber)
                                         .frame(width: DS.iconML, height: DS.iconML)
-                                        .background(RoundedRectangle(cornerRadius: DS.rM, style: .continuous).fill([Palette.blue, Palette.coral, Palette.violet, Palette.amber, Palette.lime][r]))
+                                        .background(RoundedRectangle(cornerRadius: DS.rM, style: .continuous).fill([Palette.blue, Palette.coral, Palette.violet, Palette.amber, Palette.lime][r].opacity(0.22)))
+                                        .overlay(RoundedRectangle(cornerRadius: DS.rM, style: .continuous).strokeBorder([Palette.blue, Palette.coral, Palette.violet, Palette.amber, Palette.lime][r].opacity(0.35)))
                                     VStack(alignment: .leading, spacing: DS.s2) {
                                         Text(Currencies.regionTitle(r)).font(.body.weight(.semibold)).foregroundStyle(Palette.ink)
                                         Text(verbatim: list.prefix(5).map(Currencies.flag).joined(separator: " ") + "  · \(list.count)")
@@ -784,7 +824,7 @@ struct CurrencyView: View {
                     Image(systemName: "arrow.up.arrow.down").font(.headline.weight(.bold)).foregroundStyle(Palette.onInk)
                         .frame(width: 46, height: 46)
                         .background(Circle().fill(Palette.ink))
-                        .overlay(Circle().strokeBorder(Palette.bg, lineWidth: 4))
+                        .overlay(Circle().strokeBorder(.cutout, lineWidth: 4))
                         .rotationEffect(.degrees(Double(swapTurns) * 180))
                 }
                 .buttonStyle(PressStyle())
@@ -811,7 +851,7 @@ struct CurrencyView: View {
             .padding(.top, DS.s8)
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(RoundedRectangle(cornerRadius: DS.r2XL, style: .continuous)
-                .fill(LinearGradient(colors: [Palette.cyan.opacity(0.22), Palette.card], startPoint: .topLeading, endPoint: .bottomTrailing)))
+                .fill(SurfaceGradient(colors: [Palette.cyan.opacity(0.22)], startPoint: .topLeading, endPoint: .bottomTrailing)))
             .overlay(RoundedRectangle(cornerRadius: DS.r2XL, style: .continuous).strokeBorder(Palette.cyan.opacity(0.25)))
             .padding(.top, DS.s6)
         }
@@ -829,17 +869,31 @@ struct CurrencyView: View {
         .background(Capsule().fill(Palette.ink.opacity(0.08)))
     }
 
+    /// Число курса: крупные — без копеек, средние — два знака, мелкие — четыре; разделитель по языку.
+    static func rateText(_ v: Double) -> String {
+        let s = String(format: v >= 100 ? "%.0f" : (v >= 1 ? "%.2f" : "%.4f"), v)
+        return s.replacingOccurrences(of: ".", with: AppLocale.decimalSeparator)
+    }
+
     private func rateRow(_ d: AppData, _ c: String) -> some View {
-        HStack {
+        HStack(spacing: DS.s12) {
             Text(Currencies.flag(c)).font(.title3)
+                .frame(width: 32)
             VStack(alignment: .leading, spacing: 1) {
                 Text(c).font(.body.weight(.semibold))
-                Text(Currencies.name(c)).font(.caption).foregroundStyle(Palette.muted)
+                Text(Currencies.name(c)).font(.caption).foregroundStyle(Palette.muted).lineLimit(1).minimumScaleFactor(0.85)
             }
-            Spacer()
+            Spacer(minLength: DS.s8)
+            // Курс — ровной колонкой справа: крупно число, под ним мелко, за что оно.
             let r = d.convert(1, from: d.base, to: c)
-            Text(r < 0.01 ? "1 \(c) = \(Money.format(d.convert(1, from: c, to: d.base), d.base))" : "1 \(d.base) = \(String(format: r > 100 ? "%.0f" : "%.4f", r)) \(c)")
-                .font(.subheadline.monospacedDigit()).foregroundStyle(Palette.muted)
+            let inverse = r < 0.01
+            let v = inverse ? d.convert(1, from: c, to: d.base) : r
+            VStack(alignment: .trailing, spacing: 1) {
+                Text(Self.rateText(v)).font(.system(.body, design: .rounded).weight(.semibold).monospacedDigit()).foregroundStyle(Palette.ink)
+                Text(inverse ? "\(d.base) · 1 \(c)" : "\(c) · 1 \(d.base)").font(.caption2.monospacedDigit()).foregroundStyle(Palette.muted)
+            }
+            .lineLimit(1)
+            .layoutPriority(1)
             Button { toggleFavorite(c) } label: {
                 Image(systemName: store.settings.favoriteCurrencies.contains(c) ? "heart.fill" : "heart").foregroundStyle(Palette.coral)
             }

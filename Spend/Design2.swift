@@ -207,6 +207,7 @@ private struct ThemedSheet: ViewModifier {
         if #available(iOS 26.0, *), !reduceTransparency, !Prefs.solid {
             content
                 .environment(\.inGlassSheet, true)
+                .clipToSheet()
                 .txnDetailHost()
         } else {
             content
@@ -222,12 +223,11 @@ struct GlassSheetTint: View {
     @Environment(\.colorScheme) private var scheme
     var body: some View {
         ZStack(alignment: .top) {
-            LinearGradient(stops: [.init(color: tint.opacity(scheme == .dark ? 0.22 : 0.12), location: 0),
-                                   .init(color: tint.opacity(scheme == .dark ? 0.06 : 0.03), location: 0.45),
-                                   .init(color: .clear, location: 0.8)],
+            // Только намёк на цвет у шапки: сильнее — и стекло с полупрозрачными карточками смешиваются в мутный тон.
+            LinearGradient(stops: [.init(color: tint.opacity(scheme == .dark ? 0.12 : 0.07), location: 0),
+                                   .init(color: tint.opacity(scheme == .dark ? 0.03 : 0.015), location: 0.22),
+                                   .init(color: .clear, location: 0.4)],
                            startPoint: .top, endPoint: .bottom)
-            EllipticalGradient(colors: [tint.opacity(scheme == .dark ? 0.20 : 0.10), .clear], center: .init(x: 0.7, y: 0),
-                               startRadiusFraction: 0, endRadiusFraction: 0.6)
         }
         .allowsHitTesting(false)
         .accessibilityHidden(true)
@@ -289,4 +289,43 @@ struct GlassList<Content: View>: View {
 struct GlassForm<Content: View>: View {
     @ViewBuilder var content: Content
     var body: some View { Form { content.modifier(GlassRows()) } }
+}
+
+/// Цвет «выреза» вокруг значка или бейджа: на обычном экране — фон, в стеклянном листе — тонкая светлая кромка,
+/// а не чёрное кольцо.
+struct CutoutStyle: ShapeStyle {
+    func resolve(in environment: EnvironmentValues) -> Color {
+        guard environment.inGlassSheet else { return Palette.bg }
+        return environment.colorScheme == .dark ? Color.white.opacity(0.14) : Color.white.opacity(0.8)
+    }
+}
+
+extension ShapeStyle where Self == CutoutStyle {
+    static var cutout: CutoutStyle { CutoutStyle() }
+}
+
+extension View {
+    /// Пикер в форме показывает выбранное значение только текстом: на iOS 26 значок встаёт вплотную к названию.
+    /// В раскрытом меню значки остаются.
+    func pickerValueOnly() -> some View { labelStyle(.titleOnly) }
+}
+
+extension View {
+    /// Содержимое не вылезает ниже листа: на iOS 26 лист «парит» над краем экрана, а прокрутка
+    /// без обрезки рисовалась и под ним. Сверху не режем — там шапка и свет раздела.
+    func clipToSheet() -> some View {
+        mask(alignment: .top) { Rectangle().ignoresSafeArea(edges: .top) }
+    }
+}
+
+/// Градиент «цвет → поверхность карточки»: в стеклянном листе поверхность полупрозрачная,
+/// поэтому карточка не получает чёрную половину.
+struct SurfaceGradient: ShapeStyle {
+    var colors: [Color]
+    var startPoint: UnitPoint
+    var endPoint: UnitPoint
+    func resolve(in environment: EnvironmentValues) -> LinearGradient {
+        let surface = environment.inGlassSheet ? Palette.surfaceOnGlass(environment.colorScheme) : Palette.card
+        return LinearGradient(colors: colors + [surface], startPoint: startPoint, endPoint: endPoint)
+    }
 }

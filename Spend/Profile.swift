@@ -75,7 +75,7 @@ struct ProfileEditor: View {
                             PhotosPicker(selection: $item, matching: .images) {
                                 Image(systemName: "camera.fill").font(.subheadline.weight(.bold)).foregroundStyle(Palette.onInk)
                                     .frame(width: 38, height: 38).background(Circle().fill(Palette.ink))
-                                    .overlay(Circle().strokeBorder(Palette.bg, lineWidth: 3))
+                                    .overlay(Circle().strokeBorder(.cutout, lineWidth: 3))
                             }
                             .accessibilityLabel(Text(String(localized: "Выбрать фото")))
                         }

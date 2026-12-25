@@ -56,7 +56,8 @@ struct EntrySheet: View {
     private var isEditing: Bool { config.existing != nil }
     private var tint: Color {
         switch kind {
-        case .expense: return Palette.indigo
+        // Свет экрана — цвета выбранной категории: выбрали «Кофе» — экран теплеет, «Такси» — синеет.
+        case .expense: return store.data.category(categoryID).map { Color(hex: $0.colorHex) } ?? Palette.indigo
         case .income: return Palette.income
         case .transfer: return Palette.blue
         }
@@ -76,11 +77,20 @@ struct EntrySheet: View {
             Palette.bg.ignoresSafeArea()
             SheetGlow(tint: tint)
                 .animation(.easeInOut(duration: 0.5), value: kind)
+                .animation(.easeInOut(duration: 0.6), value: categoryID)
 
             VStack(spacing: DS.s14) {
                 topBar
                 Spacer(minLength: 0)
                 amountDisplay(d)
+                    // Сумма лежит на мягком пятне света цвета категории — «уголёк» под цифрами.
+                    .background {
+                        Ellipse().fill(RadialGradient(colors: [tint.opacity(0.28), tint.opacity(0.06), .clear], center: .center, startRadius: 4, endRadius: 170))
+                            .frame(width: 340, height: 180)
+                            .blur(radius: 10)
+                            .animation(.easeInOut(duration: 0.6), value: categoryID)
+                            .allowsHitTesting(false)
+                    }
                 accountPicker(d)
                 optionsStrip(d)
                 if kind != .transfer {
@@ -91,9 +101,9 @@ struct EntrySheet: View {
                         .transition(.move(edge: .top).combined(with: .opacity))
                 }
                 keypad(d)
-                if store.settings.quickAdd {
+                if store.settings.quickAdd || isEditing {
                     Button { save() } label: {
-                        Text(isEditing ? String(localized: "Сохранить") : String(localized: "Записать"))
+                        Text(isEditing ? String(localized: "Сохранить изменения") : String(localized: "Записать"))
                             .font(.headline).foregroundStyle(Palette.onControl)
                             .frame(maxWidth: .infinity).frame(height: 60)
                             .background(Capsule().fill(Palette.control.opacity(canSave ? 1 : 0.35)))
@@ -194,10 +204,20 @@ struct EntrySheet: View {
         HStack {
             GlassButton(symbol: "xmark", size: 44) { dismiss() }
             Spacer()
-            // Вид операции — сразу в шапке: одно касание вместо меню.
-            Segments(selection: Binding(get: { kind }, set: { setKind($0) }),
-                     items: TxKind.allCases.map { ($0, $0.title) }, height: 40)
-                .frame(maxWidth: 250)
+            if isEditing {
+                // Правка: сразу видно, что меняется существующая запись, а не создаётся новая.
+                VStack(spacing: 2) {
+                    Text(String(localized: "Изменение операции")).font(.headline).foregroundStyle(Palette.ink)
+                    if let t = config.existing {
+                        Text(DayFormat.full(t.date)).font(.caption).foregroundStyle(Palette.muted).lineLimit(1)
+                    }
+                }
+            } else {
+                // Вид операции — сразу в шапке: одно касание вместо меню.
+                Segments(selection: Binding(get: { kind }, set: { setKind($0) }),
+                         items: TxKind.allCases.map { ($0, $0.title) }, height: 40)
+                    .frame(maxWidth: 250)
+            }
             Spacer()
             Menu {
                 if value > 0 {
@@ -278,6 +298,16 @@ struct EntrySheet: View {
                         .contentTransition(.numericText())
                 }
                 .animation(.snappy(duration: 0.2), value: expr)
+            }
+            // Цена в часах работы: трата становится ощутимой, пока её ещё можно передумать.
+            if kind == .expense, value > 0, let h = d.workHours(value, currency) {
+                Label(h, systemImage: "clock.fill")
+                    .font(.caption.weight(.semibold)).foregroundStyle(Palette.amber)
+                    .padding(.horizontal, DS.s10).padding(.vertical, DS.s4)
+                    .background(Capsule().fill(Palette.amber.opacity(0.12)))
+                    .transition(.scale(scale: 0.8).combined(with: .opacity))
+                    .contentTransition(.numericText())
+                    .animation(.snappy(duration: 0.2), value: expr)
             }
             if kind == .transfer, !isEditing, let to = d.account(toAccountID), value > 0 {
                 let got = to.currency == currency ? value : (toAmount ?? d.convert(value, from: currency, to: to.currency))
@@ -554,7 +584,8 @@ struct EntrySheet: View {
             .foregroundStyle(color)
             .frame(maxWidth: .infinity)
             .frame(height: DS.controlL)
-            .background(RoundedRectangle(cornerRadius: store.settings.squareKeys ? 10 : 20, style: .continuous).fill(Palette.ink.opacity(0.08)))
+            // Клавиши — стекло: под ними просвечивает свет категории.
+            .glassTrack(RoundedRectangle(cornerRadius: store.settings.squareKeys ? 10 : 20, style: .continuous))
         }
         .buttonStyle(KeyStyle())
         .simultaneousGesture(LongPressGesture(minimumDuration: 0.5).onEnded { _ in if k == "⌫" { press("C") } })

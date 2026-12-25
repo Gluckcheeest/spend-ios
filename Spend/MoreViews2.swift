@@ -729,6 +729,7 @@ struct DebtEditor: View {
                             Text(String(localized: "Не проводить")).tag(UUID?.none)
                             ForEach(store.data.accounts) { a in Label(a.name, systemImage: a.kind.symbol).tag(Optional(a.id)) }
                         }
+                        .pickerValueOnly()
                     }
                 }
                 if let debt, !debt.closed {

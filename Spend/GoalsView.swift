@@ -148,7 +148,7 @@ struct GoalsView: View {
                     ProgressRing(progress: g.progress, lineWidth: 6, tint: tint)
                     Image(systemName: g.isReached ? "checkmark" : g.symbol).font(.system(.title3, weight: .bold)).foregroundStyle(tint)
                 }
-                .frame(width: 58, height: 58)
+                .frame(width: 46, height: 46)
                 Spacer(minLength: 0)
                 Text(verbatim: "\(pct)%").font(.system(.subheadline, design: .rounded).weight(.bold)).monospacedDigit()
                     .foregroundStyle(tint)
@@ -180,7 +180,7 @@ struct GoalsView: View {
             }
             .font(.caption.weight(.semibold)).lineLimit(1).minimumScaleFactor(0.8)
         }
-        .frame(maxWidth: .infinity, minHeight: 196, alignment: .topLeading)
+        .frame(maxWidth: .infinity, minHeight: 150, alignment: .topLeading)
         .card(padding: DS.s16, radius: DS.rCard, tint: tint)
     }
 }
@@ -639,6 +639,7 @@ struct GoalEditor: View {
                         Text(String(localized: "Без счёта")).tag(UUID?.none)
                         ForEach(store.data.accounts) { a in Label(a.name, systemImage: a.kind.symbol).tag(Optional(a.id)) }
                     }
+                    .pickerValueOnly()
                     Toggle(String(localized: "Пополнения — это расход"), isOn: Binding(get: { goal.countsAsExpense == true }, set: { goal.countsAsExpense = $0 ? true : nil }))
                 } footer: {
                     Text(String(localized: "Со счётом цели пополнение станет переводом с основного счёта. Если пополнения — расход, они попадут в траты месяца."))

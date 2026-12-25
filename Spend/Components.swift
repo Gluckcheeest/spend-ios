@@ -16,7 +16,7 @@ struct CardStyle: ViewModifier {
         let fill: Color = inGlass ? Palette.surfaceOnGlass(scheme) : Palette.card
         // Кромка светлее сверху: карточка читается как приподнятая плоскость, без тени и стекла.
         let rim = LinearGradient(colors: [Palette.ink.opacity(scheme == .dark ? 0.12 : 0.06), tint?.opacity(0.28) ?? Palette.ink.opacity(0.03)], startPoint: .top, endPoint: .bottom)
-        let glow = LinearGradient(colors: [.clear, (tint ?? .clear).opacity(scheme == .dark ? 0.24 : 0.10)], startPoint: UnitPoint(x: 0.5, y: 0.4), endPoint: .bottom)
+        let glow = LinearGradient(colors: [.clear, (tint ?? .clear).opacity(inGlass ? (scheme == .dark ? 0.12 : 0.06) : (scheme == .dark ? 0.24 : 0.10))], startPoint: UnitPoint(x: 0.5, y: 0.4), endPoint: .bottom)
         content
             .padding(padding)
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -80,7 +80,7 @@ struct CategoryIcon: View {
                     .foregroundStyle(Palette.ink)
                     .frame(width: size * 0.4, height: size * 0.4)
                     .background(Circle().fill(Palette.cardHi))
-                    .overlay(Circle().strokeBorder(Palette.bg, lineWidth: 2))
+                    .overlay(Circle().strokeBorder(.cutout, lineWidth: 2))
                     .offset(x: 3, y: 3)
             }
         }
@@ -147,9 +147,11 @@ struct GlassButton: View {
                 .foregroundStyle(tint)
                 .contentTransition(.symbolEffect(.replace))
                 .frame(width: size, height: size)
-                .glass(Circle())
+                .contentShape(Circle())
         }
         .buttonStyle(PressStyle())
+        // Стекло — снаружи кнопки: интерактивное стекло внутри метки на iOS 26 перехватывает касание.
+        .glass(Circle())
         .accessibilityLabel(spoken)
     }
 }
@@ -659,7 +661,7 @@ struct EmptyIdeas: View {
                             .frame(width: 34, height: 34)
                             .background(Circle().fill(.surface))
                             .background(Circle().fill(ideas[i].1.opacity(0.2)).padding(-1))
-                            .overlay(Circle().strokeBorder(Palette.bg, lineWidth: 2))
+                            .overlay(Circle().strokeBorder(.cutout, lineWidth: 2))
                     }
                 }
                 .accessibilityHidden(true)
@@ -674,8 +676,9 @@ struct EmptyIdeas: View {
         }
         .padding(DS.s16)
         .frame(maxWidth: .infinity, alignment: .leading)
+        .background(RoundedRectangle(cornerRadius: DS.r2XL, style: .continuous).fill(.surface))
         .background(RoundedRectangle(cornerRadius: DS.r2XL, style: .continuous)
-            .fill(LinearGradient(colors: [tint.opacity(0.14), Palette.card], startPoint: .topLeading, endPoint: .bottom)))
+            .fill(LinearGradient(colors: [tint.opacity(0.14), .clear], startPoint: .topLeading, endPoint: .bottom)))
         .overlay(RoundedRectangle(cornerRadius: DS.r2XL, style: .continuous).strokeBorder(tint.opacity(0.18)))
     }
 }

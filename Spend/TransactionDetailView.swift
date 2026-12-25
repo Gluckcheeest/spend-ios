@@ -9,6 +9,10 @@ struct TransactionDetailView: View {
     var sheet = false
     /// Сообщает высоту содержимого, чтобы лист был ровно по нему.
     var onHeight: ((CGFloat) -> Void)? = nil
+    /// Закрыть лист. Явное действие надёжнее `dismiss` для листа, открытого из маршрута приложения.
+    var onClose: (() -> Void)? = nil
+    /// Только что удалённая отсюда операция: на её месте — «Вернуть».
+    @State private var deleted: Txn?
     @Environment(\.inGlassSheet) private var inGlass
     @Environment(\.colorScheme) private var scheme
     @State private var editing = false
@@ -29,8 +33,20 @@ struct TransactionDetailView: View {
             if let t = d.txns.first(where: { $0.id == id }) {
                 content(d, t)
             } else {
-                EmptyState(symbol: "trash", title: String(localized: "Операция удалена"), subtitle: String(localized: "Её больше нет в списке."))
-                    .onAppear { onHeight?(320) }
+                VStack(spacing: DS.s16) {
+                    EmptyState(symbol: "trash", title: String(localized: "Операция удалена"), subtitle: String(localized: "Её больше нет в списке."))
+                    if let t = deleted {
+                        Button { store.restore(t); deleted = nil } label: {
+                            Label(String(localized: "Вернуть операцию"), systemImage: "arrow.uturn.backward")
+                                .font(.headline).foregroundStyle(Palette.onInk)
+                                .frame(maxWidth: .infinity).frame(height: DS.controlM)
+                                .primaryFill(Palette.ink)
+                        }
+                        .buttonStyle(PressStyle())
+                        .padding(.horizontal, DS.s24)
+                    }
+                }
+                .onAppear { onHeight?(420) }
             }
         }
         .navigationBarTitleDisplayMode(.inline)
@@ -199,8 +215,9 @@ struct TransactionDetailView: View {
                                edit: { editing = true }, delete: { confirmDelete = true }))
         .confirmationDialog(String(localized: "Удалить операцию?"), isPresented: $confirmDelete, titleVisibility: .visible) {
             Button(String(localized: "Удалить"), role: .destructive) {
+                deleted = t
                 store.delete(t)
-                dismiss()
+                close()
             }
         }
         .sheet(item: $receipt) { r in ShareSheet(items: [r.url]).presentationDetents([.medium, .large]) }
@@ -232,6 +249,10 @@ struct TransactionDetailView: View {
         .sheet(isPresented: $editing) {
             EntrySheet(config: EntryConfig(existing: t)).environment(store)
         }
+    }
+
+    private func close() {
+        if let onClose { onClose() } else { dismiss() }
     }
 
     private var cardFill: Color { inGlass ? Palette.surfaceOnGlass(scheme) : Palette.card }
@@ -268,7 +289,10 @@ struct TransactionDetailView: View {
     /// Шапка листа: закрыть слева, действия — одной стеклянной капсулой справа.
     private func sheetHeader(_ t: Txn, _ d: AppData) -> some View {
         HStack {
-            GlassButton(symbol: "xmark", size: 44) { dismiss() }
+            Button { close() } label: { headerIcon("xmark") }
+                .buttonStyle(PressStyle())
+                .glass(Circle())
+                .accessibilityLabel(Text(String(localized: "Закрыть")))
             Spacer()
             HStack(spacing: 0) {
                 Menu { moreMenu(t, d) } label: { headerIcon("ellipsis") }

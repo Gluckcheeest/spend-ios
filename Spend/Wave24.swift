@@ -73,27 +73,38 @@ struct CapitalInsightsCard: View {
                     .font(.footnote.weight(.semibold)).foregroundStyle(Palette.amber)
             }
             if positive > 0, shares.count > 1 {
-                VStack(alignment: .leading, spacing: DS.s6) {
+                // Где лежат деньги: одна полоса долей и подписи с цветной точкой.
+                let colors: [Color] = [Palette.accent, Palette.sky, Palette.violet, Palette.lime, Palette.amber]
+                VStack(alignment: .leading, spacing: DS.s8) {
                     Text(String(localized: "Где лежат деньги")).font(.caption.weight(.semibold)).foregroundStyle(Palette.muted)
-                    ForEach(shares.prefix(3), id: \.name) { s in
-                        HStack {
+                    GeometryReader { g in
+                        HStack(spacing: 2) {
+                            ForEach(Array(shares.prefix(5).enumerated()), id: \.offset) { i, s in
+                                Capsule().fill(colors[i % colors.count])
+                                    .frame(width: max(6, (g.size.width - 8) * s.value / positive))
+                            }
+                        }
+                    }
+                    .frame(height: 8)
+                    ForEach(Array(shares.prefix(3).enumerated()), id: \.offset) { i, s in
+                        HStack(spacing: DS.s8) {
+                            Circle().fill(colors[i % colors.count]).frame(width: 8, height: 8)
                             Text(s.name).font(.footnote).lineLimit(1)
                             Spacer()
+                            Text(Money.short(s.value, d.base)).font(.footnote).foregroundStyle(Palette.muted).monospacedDigit().moneyPrivacy(store.hide)
                             Text("\(Int((s.value / positive * 100).rounded()))%").font(.footnote.weight(.semibold)).monospacedDigit()
+                                .frame(minWidth: 40, alignment: .trailing)
                         }
                     }
                 }
+                .padding(DS.s12)
+                .background(RoundedRectangle(cornerRadius: DS.rL, style: .continuous).fill(Palette.ink.opacity(0.05)))
             }
-            Button { showMirror = true } label: {
-                Label(String(localized: "Сколько это будет стоить потом"), systemImage: "hourglass")
-                    .font(.footnote.weight(.semibold)).frame(maxWidth: .infinity, alignment: .leading)
+            // Действия — стеклянными плашками в ряд, а не голым текстом.
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: DS.s8) { mirrorButton; goalButton(d) }
+                VStack(alignment: .leading, spacing: DS.s8) { mirrorButton; goalButton(d) }
             }
-            .buttonStyle(.plain).foregroundStyle(Palette.control)
-            Button { goalDraft = goal > 0 ? goal : nil; askGoal = true } label: {
-                Label(goal > 0 ? String(localized: "Цель по капиталу: \(Money.short(goal, d.base))") : String(localized: "Поставить цель по капиталу"), systemImage: "flag")
-                    .font(.footnote.weight(.semibold)).frame(maxWidth: .infinity, alignment: .leading)
-            }
-            .buttonStyle(.plain).foregroundStyle(Palette.control)
         }
         .card()
         .alert(String(localized: "Цель по капиталу"), isPresented: $askGoal) {
@@ -103,6 +114,26 @@ struct CapitalInsightsCard: View {
         } message: { Text(String(localized: "Пустое поле убирает цель.")) }
         .sheet(isPresented: $showMirror) { InflationMirror(amount: max(0, now), currency: d.base).presentationDetents([.medium, .large]) }
     }
+    private var mirrorButton: some View {
+        Button { showMirror = true } label: {
+            Label(String(localized: "Сколько это будет стоить потом"), systemImage: "hourglass")
+                .font(.footnote.weight(.semibold)).lineLimit(1)
+                .padding(.horizontal, DS.s12).frame(minHeight: 36)
+        }
+        .buttonStyle(.plain).foregroundStyle(Palette.control)
+        .glassTrack(Capsule())
+    }
+
+    private func goalButton(_ d: AppData) -> some View {
+        Button { goalDraft = goal > 0 ? goal : nil; askGoal = true } label: {
+            Label(goal > 0 ? String(localized: "Цель по капиталу: \(Money.short(goal, d.base))") : String(localized: "Поставить цель по капиталу"), systemImage: "flag")
+                .font(.footnote.weight(.semibold)).lineLimit(1)
+                .padding(.horizontal, DS.s12).frame(minHeight: 36)
+        }
+        .buttonStyle(.plain).foregroundStyle(Palette.control)
+        .glassTrack(Capsule())
+    }
+
 }
 
 /// Покупательная способность накоплений через N месяцев при заданной инфляции.
