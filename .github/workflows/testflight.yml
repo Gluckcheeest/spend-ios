@@ -73,7 +73,7 @@ jobs:
           pip3 install --quiet --break-system-packages pyjwt cryptography
           python3 .github/scripts/ensure_device.py
           # Одноразовые сертификаты разработчика от прошлых сборок — иначе упираемся в лимит Apple.
-          python3 .github/scripts/cleanup_certs.py
+          python3 .github/scripts/cleanup_certs.py --older-than 120
 
       - name: Archive (signed, automatic profiles)
         run: |
@@ -126,7 +126,12 @@ jobs:
         if: always()
         run: |
           pip3 install --quiet --break-system-packages pyjwt cryptography
-          python3 .github/scripts/cleanup_certs.py || true
+          # Только свой сертификат: серийные номера «Apple Development» из связки ключей этого раннера.
+          SERIALS=$(security find-certificate -a -c "Apple Development" -p 2>/dev/null \
+            | awk '/BEGIN CERT/{c=""} {c=c $0 "\n"} /END CERT/{printf "%s", c | "openssl x509 -noout -serial"; close("openssl x509 -noout -serial")}' \
+            | sed 's/serial=//' | paste -sd, -)
+          echo "serials: $SERIALS"
+          [ -n "$SERIALS" ] && python3 .github/scripts/cleanup_certs.py --serials "$SERIALS" || true
 
       - name: Logs
         if: always()
