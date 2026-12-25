@@ -36,6 +36,7 @@ private struct BackdropModifier: ViewModifier {
             .onPreferenceChange(BackdropKey.self) { v in covered = v }
             .scrollIndicators(.hidden)
             .toolbarBackground(.hidden, for: .navigationBar)
+            .modifier(SoftTopEdge())
             .overlay(alignment: .top) { if !covered { TopGlass(tint: tint) } }
             .background {
                 if !covered {
@@ -47,6 +48,17 @@ private struct BackdropModifier: ViewModifier {
                 }
             }
             .preference(key: BackdropKey.self, value: true)
+    }
+}
+
+/// iOS 26: контент мягко растворяется под шапкой, как в приложениях Apple (без резкой полосы стекла).
+private struct SoftTopEdge: ViewModifier {
+    func body(content: Content) -> some View {
+        if #available(iOS 26.0, *) {
+            content.scrollEdgeEffectStyle(.soft, for: .top)
+        } else {
+            content
+        }
     }
 }
 
@@ -110,6 +122,23 @@ struct TopGlass: View {
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
 
     var body: some View {
+        if #available(iOS 26.0, *) {
+            // Размытие под шапкой делает сама система (мягкий край прокрутки). Здесь — только цвет раздела,
+            // который плавно гаснет вниз, без матовой плашки и без границы.
+            LinearGradient(stops: [.init(color: tint.opacity(scheme == .dark ? 0.30 : 0.18), location: 0),
+                                   .init(color: tint.opacity(scheme == .dark ? 0.14 : 0.08), location: 0.55),
+                                   .init(color: .clear, location: 1)],
+                           startPoint: .top, endPoint: .bottom)
+                .frame(height: 56)
+                .ignoresSafeArea(edges: .top)
+                .allowsHitTesting(false)
+                .accessibilityHidden(true)
+        } else {
+            legacy
+        }
+    }
+
+    private var legacy: some View {
         GeometryReader { geo in
             let h = max(geo.size.height, 1)
             let solid = max(0, (h - fade) / h)

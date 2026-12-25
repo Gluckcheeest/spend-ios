@@ -149,12 +149,13 @@ struct EditorHeader: View {
                 if !reduceTransparency {
                     Ellipse()
                         .fill(RadialGradient(colors: [color.opacity(0.42), color.opacity(0.1), .clear], center: .center, startRadius: 4, endRadius: 120))
-                        .frame(width: 260, height: 180)
+                        .frame(width: 280, height: 150)
                         .blur(radius: DS.s8)
                 }
                 if card { cardPreview } else { plate }
             }
-            .frame(height: card ? 150 : 132)
+            // Свечение целиком внутри строки: строка списка обрезает всё, что за её краем, — отсюда была резкая граница.
+            .frame(height: card ? 172 : 168)
             .animation(DS.Motion.move, value: color)
             if !card {
                 Text(title.isEmpty ? String(localized: "Без названия") : title)
