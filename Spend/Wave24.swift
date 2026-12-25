@@ -143,7 +143,7 @@ struct InflationMirror: View {
                 }
                 .padding(DS.s16)
             }
-            .background(Palette.bg.ignoresSafeArea())
+            .backdrop(Palette.amber)
             .navigationTitle(String(localized: "Деньги во времени")).navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button(String(localized: "Готово")) { dismiss() } } }
         }

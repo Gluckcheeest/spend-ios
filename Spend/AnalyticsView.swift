@@ -836,6 +836,7 @@ struct CategoryTxnsView: View {
             }
             .padding(.horizontal, DS.s16).padding(.bottom, DS.s32)
         }
+        .backdrop(Palette.blue)
         .navigationTitle(d.category(categoryID)?.name ?? "")
         .navigationBarTitleDisplayMode(.inline)
     }

@@ -331,7 +331,7 @@ struct TagsSheet: View {
                 .padding(.horizontal, DS.s16).padding(.top, DS.s8).padding(.bottom, DS.s32)
             }
             .scrollDismissesKeyboard(.interactively)
-            .background(Palette.bg.ignoresSafeArea())
+            .backdrop(Palette.blue)
             .navigationTitle(String(localized: "Теги"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button(String(localized: "Готово")) { add(); dismiss() }.bold() } }

@@ -246,7 +246,7 @@ struct TransactionDetailView: View {
             }
             Button(String(localized: "Отмена"), role: .cancel) {}
         } message: { Text(String(localized: "Сколько сэкономили в этой покупке")) }
-        .sheet(isPresented: $showRules) { NavigationStack { RulesView() }.environment(store).presentationBackground(Palette.bg) }
+        .sheet(isPresented: $showRules) { NavigationStack { RulesView() }.environment(store).themedSheet(Palette.violet) }
         .sheet(isPresented: $pinning) {
             MapPinSheet(title: d.title(of: t), initial: t.latitude.flatMap { la in t.longitude.map { CLLocationCoordinate2D(latitude: la, longitude: $0) } }) { c in
                 var x = t; x.latitude = c.latitude; x.longitude = c.longitude

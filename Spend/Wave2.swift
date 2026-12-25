@@ -97,7 +97,7 @@ struct SplitSheet: View {
                 .padding(.horizontal, DS.s16).padding(.bottom, DS.s32)
             }
             .scrollDismissesKeyboard(.interactively)
-            .background(Palette.bg.ignoresSafeArea())
+            .backdrop(Palette.cyan)
             .navigationTitle(String(localized: "Разделить счёт"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -453,6 +453,7 @@ struct EntrySettingsView: View {
         }
         .environment(\.editMode, .constant(.active))
         .scrollContentBackground(.hidden)
+        .themedList(Palette.indigo)
         .navigationTitle(String(localized: "Ввод операции"))
         .navigationBarTitleDisplayMode(.inline)
         .onAppear { order = EntryChips.ordered(store.settings) }

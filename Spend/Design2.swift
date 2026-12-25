@@ -19,21 +19,42 @@ struct IconPlate: View {
     }
 }
 
+/// Есть ли фон экрана глубже по дереву: тогда внешний не рисует второе стекло поверх.
+private struct BackdropKey: PreferenceKey {
+    static let defaultValue = false
+    static func reduce(value: inout Bool, nextValue: () -> Bool) { value = value || nextValue() }
+}
+
+/// Фон раздела с его цветом и стеклом шапки. Если экран внутри уже задал свой фон (свой цвет),
+/// внешний — например, общий фон раздела из «Разделов» — уступает ему, а не кладёт второе стекло.
+private struct BackdropModifier: ViewModifier {
+    var tint: Color
+    @State private var covered = false
+
+    func body(content: Content) -> some View {
+        content
+            .onPreferenceChange(BackdropKey.self) { v in covered = v }
+            .scrollIndicators(.hidden)
+            .toolbarBackground(.hidden, for: .navigationBar)
+            .overlay(alignment: .top) { if !covered { TopGlass(tint: tint) } }
+            .background {
+                if !covered {
+                    ZStack {
+                        Palette.bg
+                        SheetGlow(tint: tint)
+                    }
+                    .ignoresSafeArea()
+                }
+            }
+            .preference(key: BackdropKey.self, value: true)
+    }
+}
+
 extension View {
     /// Фон экрана: сплошной цвет и тихий тёплый свет в шапке.
     /// Контент при прокрутке уходит под стекло шапки, а цвет раздела остаётся сверху.
     func backdrop(_ tint: Color = Palette.accent) -> some View {
-        self
-            .scrollIndicators(.hidden)
-            .toolbarBackground(.hidden, for: .navigationBar)
-            .overlay(alignment: .top) { TopGlass(tint: tint) }
-            .background {
-                ZStack {
-                    Palette.bg
-                    SheetGlow(tint: tint)
-                }
-                .ignoresSafeArea()
-            }
+        modifier(BackdropModifier(tint: tint))
     }
 
     /// Полоса прогресса «наливается» слева при первом показе.

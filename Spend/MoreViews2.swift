@@ -165,6 +165,7 @@ struct MerchantsView: View {
                 }
             }
         }
+        .backdrop(Palette.amber)
         .navigationTitle(String(localized: "Магазины"))
         .navigationBarTitleDisplayMode(.inline)
     }
@@ -210,6 +211,7 @@ struct MerchantDetailView: View {
             }
             .padding(.horizontal, DS.s16).padding(.bottom, DS.s32)
         }
+        .backdrop(Palette.amber)
         .navigationTitle(name)
         .navigationBarTitleDisplayMode(.inline)
     }
@@ -255,6 +257,7 @@ struct TripsView: View {
             }
             .padding(.horizontal, DS.s16).padding(.bottom, DS.s32)
         }
+        .backdrop(Palette.cyan)
         .navigationTitle(String(localized: "Поездки"))
         .navigationBarTitleDisplayMode(.inline)
         .sheet(isPresented: $adding) { TripEditor(trip: nil).environment(store) }
@@ -403,6 +406,7 @@ struct TripDetailView: View {
                 }
                 .padding(.horizontal, DS.s16).padding(.bottom, DS.s32)
             }
+            .backdrop(Palette.cyan)
             .navigationTitle(trip.name)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .primaryAction) { Button(String(localized: "Изменить")) { editing = true } } }
@@ -590,6 +594,7 @@ struct DebtsView: View {
             }
             .padding(.horizontal, DS.s16).padding(.bottom, DS.s32)
         }
+        .backdrop(Palette.coral)
         .navigationTitle(String(localized: "Долги"))
         .navigationBarTitleDisplayMode(.inline)
         .sheet(isPresented: $adding) { DebtEditor(debt: nil).environment(store) }
@@ -872,6 +877,7 @@ struct BankImportView: View {
             }
             .padding(.horizontal, DS.s16).padding(.bottom, DS.s32)
         }
+        .backdrop(Palette.blue)
         .navigationTitle(String(localized: "SMS банка"))
         .navigationBarTitleDisplayMode(.inline)
         #if DEBUG
@@ -924,6 +930,7 @@ struct YearRecapView: View {
             }
             .padding(.horizontal, DS.s16).padding(.bottom, DS.s12)
         }
+        .backdrop(Palette.violet)
         .navigationTitle(String(localized: "Итоги года"))
         .navigationBarTitleDisplayMode(.inline)
     }
@@ -1115,6 +1122,7 @@ struct FamilyView: View {
             .padding(.horizontal, DS.s16).padding(.bottom, DS.s32)
         }
         .defaultScrollAnchor(DebugFlags.anchor)
+        .backdrop(Palette.magenta)
         .navigationTitle(String(localized: "Семья"))
         .navigationBarTitleDisplayMode(.inline)
         .refreshable { await store.refreshFamily() }

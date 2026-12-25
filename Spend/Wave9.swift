@@ -69,6 +69,7 @@ struct TagsView: View {
                 .padding(DS.s16)
             }
         }
+        .backdrop(Palette.blue)
         .navigationTitle(String(localized: "Теги"))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
@@ -428,6 +429,7 @@ struct MetricsEditor: View {
         }
         .environment(\.editMode, .constant(.active))
         .scrollContentBackground(.hidden)
+        .themedList(Palette.blue)
         .navigationTitle(String(localized: "Пузыри показателей"))
         .navigationBarTitleDisplayMode(.inline)
         .onAppear { on = store.settings.metrics }

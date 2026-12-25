@@ -376,7 +376,7 @@ struct BudgetsView: View {
             BudgetMoveSheet(move: m).environment(store)
                 .presentationDetents([.height(430)])
                 .presentationCornerRadius(DS.rSheet)
-                .presentationBackground(Palette.bg)
+                .themedSheet(Palette.income)
         }
         .onAppear {
             // `-budget-move` открывает перенос между первыми двумя лимитами — для снимков.
@@ -657,7 +657,7 @@ struct AmountPromptSheet: View {
                 }
             }
             .padding(DS.s20)
-            .background(Palette.bg)
+            .backdrop(Palette.income)
             .navigationTitle(title)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button(String(localized: "Отмена")) { dismiss() } } }
@@ -690,6 +690,7 @@ struct BudgetCategoriesView: View {
             .listRowBackground(Palette.card)
         }
         .scrollContentBackground(.hidden)
+        .themedList(Palette.income)
         .navigationTitle(String(localized: "Категории в бюджете"))
         .navigationBarTitleDisplayMode(.inline)
     }

@@ -68,6 +68,7 @@ struct GoalsView: View {
             }
             .padding(.horizontal, DS.s16).padding(.bottom, DS.s32)
         }
+        .backdrop(Palette.coral)
         .navigationTitle(String(localized: "Цели"))
         .navigationBarTitleDisplayMode(.inline)
         .navigationDestination(for: GoalRoute.self) { r in GoalDetailView(id: r.id).navigationTransition(.zoom(sourceID: r.id, in: zoom)) }

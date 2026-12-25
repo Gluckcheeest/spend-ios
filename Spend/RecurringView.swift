@@ -115,6 +115,7 @@ struct RecurringView: View {
                 .buttonStyle(PressStyle())
             }
         }
+        .backdrop(Palette.indigo)
         .navigationTitle(String(localized: "Подписки и платежи"))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {

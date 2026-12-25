@@ -217,6 +217,7 @@ struct SettingsView: View {
                 .presentationCornerRadius(DS.rSheet)
                 .themedSheet(Palette.accent)
         }
+        .themedList(Palette.indigo)
         .navigationTitle(String(localized: "Настройки"))
         .navigationBarTitleDisplayMode(.inline)
         .sheet(item: $pending) { p in ImportPreview(pending: p) { commitImport(p) }.environment(store) }

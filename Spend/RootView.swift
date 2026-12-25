@@ -248,7 +248,7 @@ struct RootView: View {
             NavigationStack { TransactionDetailView(id: id) }
                 .presentationDetents([.large])
                 .presentationCornerRadius(DS.rSheet)
-                .presentationBackground(Palette.bg)
+                .themedSheet(Palette.indigo)
         case .scan:
             ScanView { result in
                 route = .entry(result)

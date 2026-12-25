@@ -458,7 +458,7 @@ struct DebtPad: View {
                 .opacity(value > 0 ? 1 : 0.4).disabled(value <= 0)
         }
         .padding(DS.s16)
-        .background(Palette.bg.ignoresSafeArea())
+        .backdrop(Palette.accent)
         .presentationDetents([.large])
     }
 

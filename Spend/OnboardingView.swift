@@ -282,6 +282,7 @@ struct CurrencyChooser: View {
                 }
             }
             .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: String(localized: "Найти валюту"))
+            .themedList(Palette.cyan)
             .navigationTitle(String(localized: "Валюта"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

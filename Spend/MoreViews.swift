@@ -235,6 +235,7 @@ struct ReminderSettingsView: View {
             }
         }
         .scrollContentBackground(.hidden)
+        .themedList(Palette.amber)
         .navigationTitle(String(localized: "Напоминания"))
         .navigationBarTitleDisplayMode(.inline)
         .onDisappear { Reminder.schedule(store.data) }
@@ -334,6 +335,7 @@ struct GeneralSettingsView: View {
             .listRowBackground(Palette.card)
         }
         .scrollContentBackground(.hidden)
+        .themedList(Palette.slate)
         .navigationTitle(String(localized: "Общие"))
         .navigationDestination(isPresented: $showLinks) { DeeplinksView() }
         .navigationBarTitleDisplayMode(.inline)
@@ -507,6 +509,7 @@ struct WishlistView: View {
             }
             .padding(.horizontal, DS.s16).padding(.bottom, DS.s32)
         }
+        .backdrop(Palette.magenta)
         .navigationTitle(String(localized: "Хотелки"))
         .navigationBarTitleDisplayMode(.inline)
         .searchable(text: $query, prompt: String(localized: "Поиск хотелок"))
@@ -902,6 +905,7 @@ struct PrivacyView: View {
             }
             .padding(DS.s16)
         }
+        .backdrop(Palette.income)
         .navigationTitle(String(localized: "Конфиденциальность"))
         .navigationBarTitleDisplayMode(.inline)
     }

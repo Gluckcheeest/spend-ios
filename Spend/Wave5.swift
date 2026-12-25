@@ -26,6 +26,7 @@ struct WarrantiesView: View {
             }
             .padding(.horizontal, DS.s16).padding(.bottom, DS.s32)
         }
+        .backdrop(Palette.income)
         .navigationTitle(String(localized: "Гарантии"))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar { ToolbarItem(placement: .primaryAction) { Button { adding = true } label: { Image(systemName: "plus").accessibilityLabel(Text("Добавить")) } } }
@@ -163,6 +164,7 @@ struct WorkView: View {
             }
             .padding(.horizontal, DS.s16).padding(.bottom, DS.s32)
         }
+        .backdrop(Palette.amber)
         .navigationTitle(String(localized: "Работа и смены"))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar { ToolbarItem(placement: .primaryAction) { Button { adding = true } label: { Image(systemName: "plus").accessibilityLabel(Text("Добавить")) } } }
@@ -423,6 +425,7 @@ struct BusinessView: View {
             .listRowBackground(Palette.card)
         }
         .scrollContentBackground(.hidden)
+        .themedList(Palette.blue)
         .navigationTitle(String(localized: "Бизнес"))
         .navigationBarTitleDisplayMode(.inline)
         .confirmationDialog(String(localized: "Сбросить бизнес-профиль?"), isPresented: $confirmReset, titleVisibility: .visible) {
@@ -505,6 +508,7 @@ struct AssetsView: View {
             }
             .padding(.horizontal, DS.s16).padding(.bottom, DS.s32)
         }
+        .backdrop(Palette.income)
         .navigationTitle(String(localized: "Активы"))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar { ToolbarItem(placement: .primaryAction) { Button { adding = true } label: { Image(systemName: "plus").accessibilityLabel(Text("Добавить")) } } }
@@ -714,6 +718,7 @@ struct PaymentsCalendarView: View {
             }
             .padding(.horizontal, DS.s16).padding(.bottom, DS.s32)
         }
+        .backdrop(Palette.indigo)
         .navigationTitle(String(localized: "Календарь платежей"))
         .navigationBarTitleDisplayMode(.inline)
     }

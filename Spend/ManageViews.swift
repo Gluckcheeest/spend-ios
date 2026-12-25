@@ -87,6 +87,7 @@ struct AccountsView: View {
             }
             .padding(.horizontal, DS.s16).padding(.bottom, DS.s32)
         }
+        .backdrop(Palette.blue)
         .navigationTitle(String(localized: "Счета"))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
@@ -418,6 +419,7 @@ struct HistoryView: View {
             }
             .padding(.horizontal, DS.s16).padding(.bottom, DS.s32)
         }
+        .backdrop(Palette.violet)
         .navigationTitle(String(localized: "История"))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
@@ -494,6 +496,7 @@ struct TemplatesView: View {
             .onMove { from, to in store.change { $0.templates.move(fromOffsets: from, toOffset: to) } }
         }
         .scrollContentBackground(.hidden)
+        .themedList(Palette.violet)
         .navigationTitle(String(localized: "Шаблоны"))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar { if !d.templates.isEmpty { EditButton() } }
@@ -604,6 +607,7 @@ struct RulesView: View {
             .listRowBackground(Palette.card)
         }
         .scrollContentBackground(.hidden)
+        .themedList(Palette.violet)
         .navigationTitle(String(localized: "Правила"))
         .navigationBarTitleDisplayMode(.inline)
         .sheet(isPresented: $picking) {

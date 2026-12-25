@@ -37,6 +37,7 @@ struct TrackersView: View {
             }
             .padding(.horizontal, DS.s16).padding(.bottom, DS.s32)
         }
+        .backdrop(Palette.magenta)
         .navigationTitle(String(localized: "Отказ от привычки"))
         .navigationBarTitleDisplayMode(.inline)
         .navigationDestination(for: TrackerRoute.self) { r in TrackerDetailView(id: r.id) }

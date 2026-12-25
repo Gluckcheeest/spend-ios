@@ -162,6 +162,7 @@ struct LoanCalculatorView: View {
             .padding(.horizontal, DS.s16).padding(.bottom, DS.s24)
         }
         .scrollDismissesKeyboard(.interactively)
+        .backdrop(Palette.blue)
         .navigationTitle(String(localized: "Калькулятор кредита"))
         .navigationBarTitleDisplayMode(.inline)
     }
