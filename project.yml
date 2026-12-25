@@ -155,6 +155,7 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.gluckcheeest.spend.watchkitapp
         TARGETED_DEVICE_FAMILY: "4"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
 
   SpendTests:
     type: bundle.unit-test
