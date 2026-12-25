@@ -589,8 +589,13 @@ struct DebtsView: View {
                         .font(.subheadline.weight(.semibold)).foregroundStyle(Palette.muted).padding(.top, DS.s6)
                     if showClosed { ForEach(closed) { debt in Button { editing = debt } label: { row(debt, d).opacity(0.5) }.buttonStyle(.plain) } }
                 }
-                Button { adding = true } label: { Label(String(localized: "Новый долг"), systemImage: "plus") }
-                    .buttonStyle(.bordered).tint(Palette.control).frame(maxWidth: .infinity).padding(.top, DS.s6)
+                Button { adding = true } label: {
+                    Label(String(localized: "Новый долг"), systemImage: "plus")
+                        .font(.headline).foregroundStyle(Palette.onInk)
+                        .frame(maxWidth: .infinity).frame(minHeight: 52)
+                        .background(Capsule().fill(Palette.ink))
+                }
+                .buttonStyle(PressStyle()).padding(.top, DS.s6)
             }
             .padding(.horizontal, DS.s16).padding(.bottom, DS.s32)
         }
@@ -614,9 +619,19 @@ struct DebtsView: View {
 
     private func row(_ debt: Debt, _ d: AppData) -> some View {
         HStack(spacing: DS.s12) {
-            Text(String(debt.person.prefix(1)).uppercased())
-                .font(.headline).foregroundStyle(.black).frame(width: 42, height: 42)
-                .background(Circle().fill(debt.iOwe ? Palette.coral : Palette.income))
+            // Кольцо вокруг буквы — сколько уже вернули.
+            ZStack {
+                Circle().fill((debt.iOwe ? Palette.coral : Palette.income).opacity(0.18))
+                ProgressRing(progress: debt.amount > 0 ? debt.repaid / debt.amount : 0, lineWidth: 3, tint: debt.iOwe ? Palette.coral : Palette.income)
+                Text(String(debt.person.prefix(1)).uppercased())
+                    .font(.headline).foregroundStyle(debt.iOwe ? Palette.coral : Palette.income)
+                Image(systemName: debt.iOwe ? "arrow.up.right" : "arrow.down.left")
+                    .font(.system(size: 9, weight: .heavy)).foregroundStyle(.white)
+                    .frame(width: 18, height: 18).background(Circle().fill(debt.iOwe ? Palette.coral : Palette.income))
+                    .overlay(Circle().strokeBorder(Palette.card, lineWidth: 2))
+                    .offset(x: 16, y: 16)
+            }
+            .frame(width: 44, height: 44)
             VStack(alignment: .leading, spacing: DS.s2) {
                 Text(debt.person).font(.subheadline.weight(.semibold)).foregroundStyle(Palette.ink)
                 Text([debt.iOwe ? String(localized: "я должен") : String(localized: "должен мне"),
