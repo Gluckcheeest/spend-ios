@@ -437,28 +437,38 @@ private struct PrivacyScene: View {
 
     private let badges = ["icloud.fill", "faceid", "tablecells.fill"]
 
+    /// Волны защиты и бейджи на орбите — отдельно, чтобы компилятор быстро разбирал выражение.
+    private func orbit(_ t: Double) -> some View {
+        ZStack {
+            wave(t, 0)
+            wave(t, 1)
+            Circle()
+                .stroke(Palette.ink.opacity(0.10), style: StrokeStyle(lineWidth: 1, dash: [3, 7]))
+                .frame(width: 250, height: 250)
+            ForEach(badges.indices, id: \.self) { i in
+                badge(t, i)
+            }
+        }
+    }
+
+    private func wave(_ t: Double, _ k: Int) -> some View {
+        let ph: Double = (t / 3.2 + Double(k) * 0.5).truncatingRemainder(dividingBy: 1)
+        let size: CGFloat = 150 + 140 * CGFloat(ph)
+        let alpha: Double = reduceMotion ? 0 : 0.35 * (1 - ph)
+        return Circle().stroke(tint.opacity(alpha), lineWidth: 2).frame(width: size, height: size)
+    }
+
+    private func badge(_ t: Double, _ i: Int) -> some View {
+        let a: Double = t * 0.18 + Double(i) * 2 * .pi / 3 - .pi / 2
+        let x: CGFloat = CGFloat(cos(a) * 125)
+        let y: CGFloat = CGFloat(sin(a) * 125)
+        return OrbitBadge(symbol: badges[i], tint: tint, on: unlocked && i == 1).offset(x: x, y: y)
+    }
+
     var body: some View {
         ZStack {
             TimelineView(.animation(minimumInterval: 1 / 30, paused: reduceMotion || !active)) { ctx in
-                let t = reduceMotion ? 0 : ctx.date.timeIntervalSinceReferenceDate
-                ZStack {
-                    // Волны защиты расходятся от центра.
-                    ForEach(0..<2, id: \.self) { k in
-                        let ph = (t / 3.2 + Double(k) * 0.5).truncatingRemainder(dividingBy: 1)
-                        Circle()
-                            .stroke(tint.opacity(reduceMotion ? 0 : 0.35 * (1 - ph)), lineWidth: 2)
-                            .frame(width: 150 + 140 * ph, height: 150 + 140 * ph)
-                    }
-                    Circle()
-                        .stroke(Palette.ink.opacity(0.10), style: StrokeStyle(lineWidth: 1, dash: [3, 7]))
-                        .frame(width: 250, height: 250)
-                    // Что остаётся у вас: iCloud, Face ID, свой файл.
-                    ForEach(badges.indices, id: \.self) { i in
-                        let a = t * 0.18 + Double(i) * 2 * .pi / 3 - .pi / 2
-                        OrbitBadge(symbol: badges[i], tint: tint, on: unlocked && i == 1)
-                            .offset(x: cos(a) * 125, y: sin(a) * 125)
-                    }
-                }
+                orbit(reduceMotion ? 0 : ctx.date.timeIntervalSinceReferenceDate)
             }
 
             ZStack {

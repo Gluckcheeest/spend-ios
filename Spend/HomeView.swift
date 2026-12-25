@@ -304,7 +304,7 @@ struct HomeView: View {
             switch iconMode {
             case 1: return c
             case 2: return Palette.muted
-            default: return colorScheme == .light ? c : Palette.ink.opacity(0.85)
+            default: return c
             }
         }
         return Group {
@@ -335,15 +335,19 @@ struct HomeView: View {
                         ForEach(Array(bubbles.enumerated()), id: \.offset) { _, b in
                             Button { overview = true } label: {
                                 HStack(spacing: DS.s8) {
+                                    // Круглый значок повторяет форму капсулы и не упирается в её край.
                                     Image(systemName: b.0).font(.system(.footnote, weight: .bold)).foregroundStyle(iconTint(b.3))
-                                        .frame(width: DS.iconS, height: DS.iconS).background(IconPlate(tint: iconTint(b.3)))
+                                        .frame(width: 34, height: 34)
+                                        .background(Circle().fill(iconTint(b.3).opacity(0.18)))
+                                        .overlay(Circle().strokeBorder(iconTint(b.3).opacity(0.25), lineWidth: 1))
                                     VStack(alignment: .leading, spacing: 0) {
                                         Text(b.2).font(.system(.subheadline, design: .rounded).weight(.bold)).moneyPrivacy(store.hide)
                                         Text(b.1).font(.caption2).foregroundStyle(Palette.muted).lineLimit(1)
                                     }
                                 }
-                                .padding(.leading, DS.s6).padding(.trailing, DS.s14).padding(.vertical, DS.s6)
+                                .padding(.leading, DS.s6).padding(.trailing, DS.s16).padding(.vertical, DS.s6)
                                 .background(Capsule().fill(Palette.card))
+                                .overlay(Capsule().strokeBorder(Palette.ink.opacity(0.06), lineWidth: 1))
                             }
                             .buttonStyle(PressStyle())
                             .foregroundStyle(Palette.ink)

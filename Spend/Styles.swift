@@ -26,6 +26,12 @@ struct HeroVisual: View {
 
     private var t2: Color { tint2 ?? tint }
 
+    /// Точка на окружности радиуса r в месте, докуда дошёл прогресс.
+    private func tip(_ r: CGFloat) -> CGSize {
+        let a: Double = p * 2 * .pi
+        return CGSize(width: r * CGFloat(sin(a)), height: -r * CGFloat(cos(a)))
+    }
+
     /// Объектив: оправа с делениями, толстая дуга с переливом и стеклянная линза внутри.
     private var lens: some View {
         GeometryReader { g in
@@ -77,28 +83,27 @@ struct HeroVisual: View {
                     // Мягкое облако — дышит и растёт вместе с тратами.
                     Circle()
                         .fill(RadialGradient(colors: [tint.opacity(0.35), t2.opacity(0.12), .clear], center: .center, startRadius: 0, endRadius: side * 0.5))
-                        .scaleEffect(0.85 + 0.15 * p + 0.03 * sin(phase * 1.2))
+                        .scaleEffect(CGFloat(0.85 + 0.15 * p + 0.03 * sin(phase * 1.2)))
                     // Световое кольцо.
                     Circle()
                         .stroke(AngularGradient(colors: [tint, t2, Palette.violet, tint], center: .center), lineWidth: side * 0.07)
                         .padding(side * 0.07)
                         .blur(radius: side * 0.06)
                         .opacity(0.55 + 0.35 * p)
-                        .rotationEffect(.radians(phase * 0.35))
+                        .rotationEffect(Angle.radians(phase * 0.35))
                     Circle()
                         .stroke(AngularGradient(colors: [tint.opacity(0.9), t2.opacity(0.4), tint.opacity(0.9)], center: .center), lineWidth: 1.2)
                         .padding(side * 0.07)
-                        .rotationEffect(.radians(-phase * 0.2))
+                        .rotationEffect(Angle.radians(-phase * 0.2))
                     // Сколько прошло — тонкой линией с огоньком на конце.
                     Circle().trim(from: 0, to: max(0.001, p))
                         .stroke(Palette.ink.opacity(0.85), style: StrokeStyle(lineWidth: 2.5, lineCap: .round))
                         .rotationEffect(.degrees(-90))
                         .padding(side * 0.07)
-                    let rr = side / 2 - side * 0.07
                     Circle().fill(Palette.ink)
                         .frame(width: 7, height: 7)
                         .shadow(color: tint, radius: 8)
-                        .offset(x: rr * sin(p * 2 * .pi), y: -rr * cos(p * 2 * .pi))
+                        .offset(tip(side / 2 - side * 0.07))
                 }
                 .frame(width: g.size.width, height: g.size.height)
             }
@@ -134,7 +139,7 @@ struct HeroVisual: View {
                         }
                     }
                     .padding(12 + side * 0.12)
-                    .rotationEffect(.radians(phase * 0.25))
+                    .rotationEffect(Angle.radians(phase * 0.25))
                     // Метки четвертей.
                     ForEach(0..<4, id: \.self) { i in
                         Capsule().fill(Palette.ink.opacity(0.3)).frame(width: 2, height: 8)
@@ -145,12 +150,12 @@ struct HeroVisual: View {
                     ZStack {
                         Circle().fill(tint.opacity(0.25))
                             .frame(width: 26, height: 26)
-                            .scaleEffect(1 + 0.18 * sin(phase * 2.4))
+                            .scaleEffect(CGFloat(1 + 0.18 * sin(phase * 2.4)))
                         Circle().fill(tint).frame(width: 14, height: 14)
                             .overlay(Circle().fill(Color.white.opacity(0.7)).frame(width: 5, height: 5).offset(x: -2, y: -2))
                             .shadow(color: tint, radius: 10)
                     }
-                    .offset(x: r * sin(p * 2 * .pi), y: -r * cos(p * 2 * .pi))
+                    .offset(tip(r))
                 }
                 .frame(width: g.size.width, height: g.size.height)
             }
