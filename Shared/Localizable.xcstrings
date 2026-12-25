@@ -4081,166 +4081,6 @@
         }
       }
     },
-    "Excel, Word, ODT, ODS, RTF, PDF, CSV или TXT. Embera найдёт таблицу: название сервиса и сумму, а если есть — дату, валюту и период.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Excel, Word, ODT, ODS, RTF, PDF, CSV or TXT. Embera finds the table: service name and amount, plus date, currency and period if present."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Excel, Word, ODT, ODS, RTF, PDF, CSV o TXT. Embera encontrará la tabla: nombre del servicio e importe y, si los hay, fecha, moneda y periodo."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Excel, Word, ODT, ODS, RTF, PDF, CSV ou TXT. Embera trouve le tableau : nom du service et montant, plus date, devise et période s'ils y sont."
-          }
-        },
-        "kk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Excel, Word, ODT, ODS, RTF, PDF, CSV немесе TXT. Embera кестені табады: қызмет атауы мен сомасы, бар болса — күні, валютасы және кезеңі."
-          }
-        },
-        "ro": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Excel, Word, ODT, ODS, RTF, PDF, CSV sau TXT. Embera găsește tabelul: numele serviciului și suma, plus data, moneda și perioada dacă există."
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Excel, Word, ODT, ODS, RTF, PDF, CSV або TXT. Embera знайде таблицю: назву сервісу й суму, а якщо є — дату, валюту й період."
-          }
-        }
-      }
-    },
-    "Google Таблица": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Google Sheets"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Hojas de cálculo de Google"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Google Sheets"
-          }
-        },
-        "kk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Google Кесте"
-          }
-        },
-        "ro": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Google Sheets"
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Google Таблиця"
-          }
-        }
-      }
-    },
-    "SMS банка": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bank SMS"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "SMS del banco"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "SMS de la banque"
-          }
-        },
-        "kk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Банк SMS-і"
-          }
-        },
-        "ro": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "SMS de la bancă"
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "SMS банку"
-          }
-        }
-      }
-    },
-    "Siri и Команды": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Siri & Shortcuts"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Siri y Atajos"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Siri et Raccourcis"
-          }
-        },
-        "kk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Siri және Жылдам пәрмендер"
-          }
-        },
-        "ro": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Siri și Comenzi rapide"
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Siri і Швидкі команди"
-          }
-        }
-      }
-    },
     "Embera · месяц": {
       "localizations": {
         "en": {
@@ -4677,6 +4517,166 @@
           "stringUnit": {
             "state": "translated",
             "value": "Embera: цю оплату вже записано."
+          }
+        }
+      }
+    },
+    "Excel, Word, ODT, ODS, RTF, PDF, CSV или TXT. Embera найдёт таблицу: название сервиса и сумму, а если есть — дату, валюту и период.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Excel, Word, ODT, ODS, RTF, PDF, CSV or TXT. Embera finds the table: service name and amount, plus date, currency and period if present."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Excel, Word, ODT, ODS, RTF, PDF, CSV o TXT. Embera encontrará la tabla: nombre del servicio e importe y, si los hay, fecha, moneda y periodo."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Excel, Word, ODT, ODS, RTF, PDF, CSV ou TXT. Embera trouve le tableau : nom du service et montant, plus date, devise et période s'ils y sont."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Excel, Word, ODT, ODS, RTF, PDF, CSV немесе TXT. Embera кестені табады: қызмет атауы мен сомасы, бар болса — күні, валютасы және кезеңі."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Excel, Word, ODT, ODS, RTF, PDF, CSV sau TXT. Embera găsește tabelul: numele serviciului și suma, plus data, moneda și perioada dacă există."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Excel, Word, ODT, ODS, RTF, PDF, CSV або TXT. Embera знайде таблицю: назву сервісу й суму, а якщо є — дату, валюту й період."
+          }
+        }
+      }
+    },
+    "Google Таблица": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Google Sheets"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hojas de cálculo de Google"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Google Sheets"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Google Кесте"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Google Sheets"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Google Таблиця"
+          }
+        }
+      }
+    },
+    "SMS банка": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bank SMS"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SMS del banco"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SMS de la banque"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Банк SMS-і"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SMS de la bancă"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SMS банку"
+          }
+        }
+      }
+    },
+    "Siri и Команды": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Siri & Shortcuts"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Siri y Atajos"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Siri et Raccourcis"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Siri және Жылдам пәрмендер"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Siri și Comenzi rapide"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Siri і Швидкі команди"
           }
         }
       }
@@ -29921,42 +29921,42 @@
         }
       }
     },
-    "Записывает оплату Apple Pay. Используется в автоматизации «Когда я касаюсь любой карты» в приложении «Команды».": {
+    "Записывает оплату телефоном или часами. Используется в автоматизации «Когда я касаюсь любой карты» в приложении «Команды».": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Logs an Apple Pay payment. Used in the “When I tap any card” automation in the Shortcuts app."
+            "value": "Logs a payment made with your phone or watch. Used in the “When I tap any card” automation in the Shortcuts app."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Registra un pago con Apple Pay. Se usa en la automatización «Cuando acerco cualquier tarjeta» de la app Atajos."
+            "value": "Registra un pago hecho con el teléfono o el reloj. Se usa en la automatización «Cuando acerco cualquier tarjeta» de la app Atajos."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Enregistre un paiement Apple Pay. Utilisé dans l’automatisation « Quand j’utilise une carte » de l’app Raccourcis."
+            "value": "Enregistre un paiement fait avec le téléphone ou la montre. Utilisé dans l’automatisation « Quand j’utilise une carte » de l’app Raccourcis."
           }
         },
         "kk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Apple Pay төлемін жазады. «Жылдам пәрмендер» қолданбасындағы «Кез келген картаны тигізгенде» автоматтандыруында қолданылады."
+            "value": "Телефонмен немесе сағатпен төлемді жазады. «Жылдам пәрмендер» қолданбасындағы «Кез келген картаны тигізгенде» автоматтандыруында қолданылады."
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Înregistrează o plată Apple Pay. Folosit în automatizarea „Când ating orice card” din aplicația Comenzi rapide."
+            "value": "Înregistrează o plată făcută cu telefonul sau ceasul. Folosit în automatizarea „Când ating orice card” din aplicația Comenzi rapide."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Записує оплату Apple Pay. Використовується в автоматизації «Коли я торкаюся будь-якої картки» у застосунку «Швидкі команди»."
+            "value": "Записує оплату телефоном або годинником. Використовується в автоматизації «Коли я торкаюся будь-якої картки» у застосунку «Швидкі команди»."
           }
         }
       }

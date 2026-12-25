@@ -22,3 +22,20 @@ for a in apps["data"]:
     u = get(f"/v1/apps/{aid}/buildUploads?limit=10")
     for x in (u or {}).get("data", []):
         print("UPLOAD", json.dumps(x["attributes"], ensure_ascii=False)[:1500])
+
+# --wait: poll the newest upload until Apple finishes with it, fail with Apple's errors.
+if "--wait" in sys.argv and apps["data"]:
+    aid = apps["data"][0]["id"]; want = os.environ.get("BUILD_NUMBER")
+    for _ in range(40):
+        u = get(f"/v1/apps/{aid}/buildUploads?limit=10") or {"data": []}
+        mine = [x for x in u["data"] if not want or x["attributes"].get("cfBundleVersion") == want]
+        if mine:
+            st = mine[0]["attributes"]["state"]
+            print("state:", st.get("state"))
+            if st.get("state") == "FAILED":
+                for e in st.get("errors", []): print(f"::error::Apple отклонил сборку: {e.get('code')} {e.get('description')}")
+                sys.exit(1)
+            if st.get("state") == "COMPLETE":
+                print("Сборка обработана Apple и видна в TestFlight"); sys.exit(0)
+        time.sleep(30)
+    print("::warning::Apple ещё обрабатывает сборку — проверьте TestFlight позже")

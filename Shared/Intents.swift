@@ -186,7 +186,7 @@ enum PhraseParser {
 
 struct WalletImportIntent: AppIntent {
     static var title: LocalizedStringResource = "Wallet Import"
-    static var description = IntentDescription("Записывает оплату Apple Pay. Используется в автоматизации «Когда я касаюсь любой карты» в приложении «Команды».")
+    static var description = IntentDescription("Записывает оплату телефоном или часами. Используется в автоматизации «Когда я касаюсь любой карты» в приложении «Команды».")
     static var openAppWhenRun = false
 
     @Parameter(title: "Сумма")
