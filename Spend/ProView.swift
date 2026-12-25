@@ -374,7 +374,7 @@ struct ProView: View {
                 }
             }
             .padding(DS.s16)
-            .background(RoundedRectangle(cornerRadius: DS.rXL, style: .continuous).fill(Palette.card))
+            .background(RoundedRectangle(cornerRadius: DS.rXL, style: .continuous).fill(.surface))
             .overlay(RoundedRectangle(cornerRadius: DS.rXL, style: .continuous).strokeBorder(on ? Palette.amber : Palette.ink.opacity(0.06), lineWidth: on ? 2 : 1))
         }
         .buttonStyle(PressStyle())

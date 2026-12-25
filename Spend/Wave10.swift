@@ -625,7 +625,7 @@ struct DeeplinksView: View {
     ]
 
     var body: some View {
-        List {
+        GlassList {
             ListIntro(symbol: "link", title: String(localized: "Embera из любой точки"), text: String(localized: "Ссылки открывают нужный экран из Команд и ярлыков."), tint: Palette.violet)
             Section {
                 ForEach(links, id: \.0) { l in
@@ -646,7 +646,7 @@ struct DeeplinksView: View {
             } header: { Text(String(localized: "Ссылки")) } footer: {
                 Text(String(localized: "В «Командах» добавьте действие «Открыть URL» с этой ссылкой. Для траты в категории добавьте ?category=cafe."))
             }
-            .listRowBackground(Palette.card)
+            .listRowBackground(Rectangle().fill(.surface))
             Section {
                 step("1", String(localized: "Настройки → Универсальный доступ → Касание → Касание сзади."))
                 step("2", String(localized: "Выберите «Двойное касание» или «Тройное касание»."))
@@ -654,20 +654,20 @@ struct DeeplinksView: View {
             } header: { Text(String(localized: "Касание сзади")) } footer: {
                 Text(String(localized: "Теперь достаточно дважды постучать по задней крышке iPhone, чтобы записать трату."))
             }
-            .listRowBackground(Palette.card)
+            .listRowBackground(Rectangle().fill(.surface))
             Section {
                 step("1", String(localized: "Настройки → Кнопка «Действие» → Команда."))
                 step("2", String(localized: "Выберите «Добавить расход» (Embera)."))
             } header: { Text(String(localized: "Кнопка «Действие»")) } footer: {
                 Text(String(localized: "Нужен iPhone 15 Pro или новее."))
             }
-            .listRowBackground(Palette.card)
+            .listRowBackground(Rectangle().fill(.surface))
             Section {
                 Button(String(localized: "Открыть «Команды»")) {
                     if let u = URL(string: "shortcuts://") { UIApplication.shared.open(u) }
                 }
             }
-            .listRowBackground(Palette.card)
+            .listRowBackground(Rectangle().fill(.surface))
         }
         .scrollContentBackground(.hidden)
         .scrollContentBackground(.hidden).backdrop(Palette.violet)
@@ -844,7 +844,7 @@ struct HomeLookSection: View {
         } header: { Text(String(localized: "Вид")) } footer: {
             Text(String(localized: "Нажмите на показатель на главной — откроется обзор бюджета. Быстрые действия: Добавить, Сканировать, Перевести и Аналитика."))
         }
-        .listRowBackground(Palette.card)
+        .listRowBackground(Rectangle().fill(.surface))
         Section {
             Picker(String(localized: "Макет"), selection: Binding(get: { s.accountsLayout }, set: { v in store.updateSettings { $0.accountsLayout = v } })) {
                 Text(String(localized: "Кошелёк")).tag(0)
@@ -866,14 +866,14 @@ struct HomeLookSection: View {
                 }
             }
         } header: { Text(String(localized: "Денежные счета")) }
-        .listRowBackground(Palette.card)
+        .listRowBackground(Rectangle().fill(.surface))
         Section {
             Toggle(String(localized: "Кнопка «Сканировать»"), isOn: Binding(get: { s.homeScanButton }, set: { v in store.updateSettings { $0.homeScanButton = v } }))
             Toggle(String(localized: "Кнопка «Голосом»"), isOn: Binding(get: { s.homeVoiceButton }, set: { v in store.updateSettings { $0.homeVoiceButton = v } }))
         } header: { Text(String(localized: "Нижняя панель")) } footer: {
             Text(String(localized: "Кнопки появятся рядом с «+» внизу главного экрана."))
         }
-        .listRowBackground(Palette.card)
+        .listRowBackground(Rectangle().fill(.surface))
     }
 }
 

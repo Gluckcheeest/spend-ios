@@ -107,7 +107,7 @@ private struct SceneCard: ViewModifier {
     func body(content: Content) -> some View {
         content.background(
             RoundedRectangle(cornerRadius: radius, style: .continuous)
-                .fill(Palette.card)
+                .fill(.surface)
                 .overlay(RoundedRectangle(cornerRadius: radius, style: .continuous).stroke(Palette.ink.opacity(scheme == .light ? 0.05 : 0.08), lineWidth: 1))
                 .shadow(color: .black.opacity(scheme == .light ? 0.10 : 0.35), radius: scheme == .light ? 14 : 18, y: 6)
         )
@@ -473,7 +473,7 @@ private struct PrivacyScene: View {
 
             ZStack {
                 Circle().fill(tint.opacity(0.16)).frame(width: 128, height: 128)
-                Circle().fill(Palette.card).frame(width: 104, height: 104)
+                Circle().fill(.surface).frame(width: 104, height: 104)
                     .shadow(color: tint.opacity(0.35), radius: 18)
                 Image(systemName: unlocked ? "checkmark.shield.fill" : "lock.shield.fill")
                     .font(.system(size: 46, weight: .semibold))

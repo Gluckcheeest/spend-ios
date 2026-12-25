@@ -30,6 +30,7 @@ private struct BackdropKey: PreferenceKey {
 private struct BackdropModifier: ViewModifier {
     var tint: Color
     @State private var covered = false
+    @Environment(\.inGlassSheet) private var inGlass
 
     func body(content: Content) -> some View {
         content
@@ -37,14 +38,19 @@ private struct BackdropModifier: ViewModifier {
             .scrollIndicators(.hidden)
             .toolbarBackground(.hidden, for: .navigationBar)
             .modifier(SoftTopEdge())
-            .overlay(alignment: .top) { if !covered { TopGlass(tint: tint) } }
+            .overlay(alignment: .top) { if !covered && !inGlass { TopGlass(tint: tint) } }
             .background {
                 if !covered {
-                    ZStack {
-                        Palette.bg
-                        SheetGlow(tint: tint)
+                    if inGlass {
+                        // Лист из стекла: под ним виден размытый экран, сверху — только цвет раздела.
+                        GlassSheetTint(tint: tint).ignoresSafeArea()
+                    } else {
+                        ZStack {
+                            Palette.bg
+                            SheetGlow(tint: tint)
+                        }
+                        .ignoresSafeArea()
                     }
-                    .ignoresSafeArea()
                 }
             }
             .preference(key: BackdropKey.self, value: true)
@@ -176,8 +182,111 @@ extension View {
         scrollContentBackground(.hidden).backdrop(tint)
     }
 
-    /// Подложка листа в стиле приложения: фон и цветной свет раздела сверху, а не голый чёрный.
+    /// Подложка листа в стиле приложения. На iOS 26 — системное стекло (сквозь него виден размытый экран)
+    /// с цветом раздела сверху; на старых версиях и при «Понижении прозрачности» — фон и свет раздела.
+    /// Внутри листа операции открываются своим листом.
     func themedSheet(_ tint: Color = Palette.indigo) -> some View {
-        presentationBackground { ZStack(alignment: .top) { Palette.bg; SheetGlow(tint: tint) }.ignoresSafeArea() }
+        modifier(ThemedSheet(tint: tint))
     }
+}
+
+/// Мы внутри стеклянного листа: фон экрана не закрашиваем сплошным, карточки — полупрозрачные.
+private struct InGlassSheetKey: EnvironmentKey { static let defaultValue = false }
+extension EnvironmentValues {
+    var inGlassSheet: Bool {
+        get { self[InGlassSheetKey.self] }
+        set { self[InGlassSheetKey.self] = newValue }
+    }
+}
+
+private struct ThemedSheet: ViewModifier {
+    var tint: Color
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+
+    func body(content: Content) -> some View {
+        if #available(iOS 26.0, *), !reduceTransparency, !Prefs.solid {
+            content
+                .environment(\.inGlassSheet, true)
+                .txnDetailHost()
+        } else {
+            content
+                .txnDetailHost()
+                .presentationBackground { ZStack(alignment: .top) { Palette.bg; SheetGlow(tint: tint) }.ignoresSafeArea() }
+        }
+    }
+}
+
+/// Цвет раздела поверх стекла листа: мягкое пятно сверху, которое гаснет к середине.
+struct GlassSheetTint: View {
+    var tint: Color
+    @Environment(\.colorScheme) private var scheme
+    var body: some View {
+        ZStack(alignment: .top) {
+            LinearGradient(stops: [.init(color: tint.opacity(scheme == .dark ? 0.22 : 0.12), location: 0),
+                                   .init(color: tint.opacity(scheme == .dark ? 0.06 : 0.03), location: 0.45),
+                                   .init(color: .clear, location: 0.8)],
+                           startPoint: .top, endPoint: .bottom)
+            EllipticalGradient(colors: [tint.opacity(scheme == .dark ? 0.20 : 0.10), .clear], center: .init(x: 0.7, y: 0),
+                               startRadiusFraction: 0, endRadiusFraction: 0.6)
+        }
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+    }
+}
+
+/// Поверхность карточки: на обычном экране — сплошная `Palette.card`,
+/// в стеклянном листе — полупрозрачная, чтобы сквозь неё проступали стекло и цвет раздела.
+struct SurfaceStyle: ShapeStyle {
+    func resolve(in environment: EnvironmentValues) -> Color {
+        environment.inGlassSheet ? Palette.surfaceOnGlass(environment.colorScheme) : Palette.card
+    }
+}
+
+extension ShapeStyle where Self == SurfaceStyle {
+    static var surface: SurfaceStyle { SurfaceStyle() }
+}
+
+/// Дорожка под переключателем или неактивный чип: на iOS 26 — стекло, иначе тихая заливка.
+private struct GlassTrack<S: Shape>: ViewModifier {
+    var shape: S
+    func body(content: Content) -> some View {
+        if #available(iOS 26.0, *), !Prefs.solid {
+            content.glassEffect(.regular, in: shape)
+        } else {
+            content
+                .background(shape.fill(Palette.ink.opacity(0.07)))
+                .overlay(shape.stroke(Palette.ink.opacity(0.06), lineWidth: 1))
+        }
+    }
+}
+
+struct GlassIfInactive: ViewModifier {
+    var active: Bool
+    func body(content: Content) -> some View {
+        if active { content } else { content.glassTrack(Capsule()) }
+    }
+}
+
+extension View {
+    func glassTrack<S: Shape>(_ shape: S) -> some View { modifier(GlassTrack(shape: shape)) }
+}
+
+/// Строки списка в стеклянном листе — полупрозрачные (как карточки), на обычном экране — системные.
+struct GlassRows: ViewModifier {
+    @Environment(\.inGlassSheet) private var inGlass
+    func body(content: Content) -> some View {
+        if inGlass { content.listRowBackground(Rectangle().fill(.surface)) } else { content }
+    }
+}
+
+/// Список, строки которого становятся стеклом внутри стеклянного листа.
+struct GlassList<Content: View>: View {
+    @ViewBuilder var content: Content
+    var body: some View { List { content.modifier(GlassRows()) } }
+}
+
+/// Форма, строки которой становятся стеклом внутри стеклянного листа.
+struct GlassForm<Content: View>: View {
+    @ViewBuilder var content: Content
+    var body: some View { Form { content.modifier(GlassRows()) } }
 }

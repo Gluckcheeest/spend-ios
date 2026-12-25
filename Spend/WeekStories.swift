@@ -89,7 +89,7 @@ struct WeekStoriesBanner: View {
                 Image(systemName: "chevron.right").foregroundStyle(Palette.faint)
             }
             .padding(DS.s14)
-            .background(RoundedRectangle(cornerRadius: DS.r2XL, style: .continuous).fill(Palette.card))
+            .background(RoundedRectangle(cornerRadius: DS.r2XL, style: .continuous).fill(.surface))
         }
         .buttonStyle(PressStyle())
         .fullScreenCover(isPresented: $open) { WeekStoriesView(back: 0).environment(store) }
@@ -368,7 +368,7 @@ struct WeekStoriesList: View {
 
     var body: some View {
         let d = store.data
-        List {
+        GlassList {
             ForEach(0..<12, id: \.self) { back in
                 let r = d.weekRecap(d.weekInterval(back: back))
                 if r.count > 0 {

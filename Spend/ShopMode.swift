@@ -332,7 +332,7 @@ struct ShoppingView: View {
             .accessibilityLabel(Text(String(localized: "Добавить")))
         }
         .padding(.leading, DS.s12).padding(.trailing, 6).padding(.vertical, 6)
-        .background(Capsule().fill(Palette.card).shadow(color: .black.opacity(0.12), radius: 12, y: 4))
+        .background(Capsule().fill(.surface).shadow(color: .black.opacity(0.12), radius: 12, y: 4))
         .overlay(Capsule().strokeBorder(Palette.ink.opacity(0.08), lineWidth: 1))
         .padding(.horizontal, DS.s16).padding(.bottom, DS.s8)
     }

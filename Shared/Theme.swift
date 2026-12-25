@@ -19,6 +19,10 @@ enum Palette {
     static var bg: Color { pureBlack ? Color("Background") : Color("BackgroundSoft") }
     static let card = Color("Surface")
     static let cardHi = Color("SurfaceRaised")
+    /// Карточка поверх стеклянного листа: полупрозрачная, светлее стекла.
+    static func surfaceOnGlass(_ scheme: ColorScheme) -> Color {
+        scheme == .dark ? Color.white.opacity(0.07) : Color.white.opacity(0.55)
+    }
     static let ink = Color("TextPrimary")
     /// Текст и значки поверх заливки цветом `ink` (основные кнопки, активные чипы).
     static let onInk = Color("TextOnPrimary")

@@ -262,7 +262,7 @@ struct CurrencyChooser: View {
 
     var body: some View {
         NavigationStack {
-            List {
+            GlassList {
                 if query.isEmpty {
                     Section(String(localized: "Популярные")) { ForEach(popular, id: \.self, content: row) }
                     ForEach(0..<4, id: \.self) { r in

@@ -353,7 +353,7 @@ struct PetsStatsView: View {
                     VStack(alignment: .leading, spacing: DS.s10) {
                         Text(DayFormat.label(g.day)).font(.subheadline.weight(.semibold)).foregroundStyle(Palette.muted)
                         ForEach(g.items) { t in
-                            NavigationLink { TransactionDetailView(id: t.id) } label: { TxnRow(txn: t) }
+                            TxnLink(id: t.id) { TxnRow(txn: t) }
                                 .buttonStyle(.plain).txnMenu(t)
                         }
                     }

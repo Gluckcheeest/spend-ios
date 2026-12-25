@@ -218,6 +218,7 @@ full() {
   shot 18-siri -demo -route hub:siri
   shot 19-currency -demo -route hub:currency
   shot 20-detail -demo -route detail
+  shot 20-detail-light -demo -light -route detail
   shot 21-phrase -demo -route phrase
   shot 22-scan -demo -route scan
   shot 23-history -demo -route hub:history

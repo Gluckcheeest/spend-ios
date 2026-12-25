@@ -187,7 +187,7 @@ struct CategoriesView: View {
         let month = d.thisMonth
         let expCount = d.categories.filter { $0.kind == .expense && $0.parentID == nil }.count
         let incCount = d.categories.filter { $0.kind == .income && $0.parentID == nil }.count
-        List {
+        GlassList {
             Section {
                 VStack(spacing: DS.s14) {
                     summary(d, month: month, expCount: expCount, incCount: incCount)
@@ -236,7 +236,7 @@ struct CategoriesView: View {
                     }
                 }
             }
-            .listRowBackground(Palette.card)
+            .listRowBackground(Rectangle().fill(.surface))
         }
         .themedList(Palette.blue)
         .navigationTitle(String(localized: "Категории"))
@@ -450,7 +450,7 @@ struct TemplatesView: View {
 
     var body: some View {
         let d = store.data
-        List {
+        GlassList {
             if d.templates.isEmpty {
                 EmptyState(symbol: "bookmark", title: String(localized: "Шаблонов пока нет"), subtitle: String(localized: "Сохраните частую трату как шаблон из экрана ввода или из карточки операции — потом её можно записать в одно касание."))
                     .listRowBackground(Color.clear)
@@ -490,7 +490,7 @@ struct TemplatesView: View {
                 .onTapGesture {
                     entry = EntryConfig(kind: t.kind, amount: t.amount, currency: t.currency, categoryID: t.categoryID, accountID: t.accountID, note: t.note, source: .template)
                 }
-                .listRowBackground(Palette.card)
+                .listRowBackground(Rectangle().fill(.surface))
             }
             .onDelete { idx in store.change { $0.templates.remove(atOffsets: idx) } }
             .onMove { from, to in store.change { $0.templates.move(fromOffsets: from, toOffset: to) } }
@@ -526,7 +526,7 @@ struct RulesView: View {
 
     var body: some View {
         let d = store.data
-        List {
+        GlassList {
             Section {
                 let ignored = d.rules.filter(\.ignore).count
                 VStack(alignment: .leading, spacing: DS.s10) {
@@ -566,7 +566,7 @@ struct RulesView: View {
             } footer: {
                 Text(String(localized: "Правило создаётся само, когда вы меняете категорию у операции с местом покупки. Кнопка «Игнор» — такие покупки Apple Pay не записываются (например, пополнение своей же карты). Смахните влево, чтобы удалить."))
             }
-            .listRowBackground(Palette.card)
+            .listRowBackground(Rectangle().fill(.surface))
 
             Section(String(localized: "Новое правило")) {
                 TextField(String(localized: "Место содержит… (например, Lidl)"), text: $newText)
@@ -604,7 +604,7 @@ struct RulesView: View {
                 }
                 .disabled(newText.trimmingCharacters(in: .whitespaces).isEmpty || newCategory == nil)
             }
-            .listRowBackground(Palette.card)
+            .listRowBackground(Rectangle().fill(.surface))
         }
         .scrollContentBackground(.hidden)
         .themedList(Palette.violet)
@@ -632,7 +632,7 @@ struct CurrencyView: View {
     var body: some View {
         let d = store.data
         let favourites = Array((d.settings.favoriteCurrencies + d.accounts.map(\.currency) + d.txns.suffix(200).map(\.currency) + [d.base]).uniqued())
-        List {
+        GlassList {
             Section {
                 converter(d)
                     .listRowInsets(EdgeInsets())
@@ -678,7 +678,7 @@ struct CurrencyView: View {
             } footer: {
                 Text(String(localized: "Смена основной валюты ничего не пересчитывает в записях: каждая операция хранит свою валюту, меняются только итоги.") + " " + String(localized: "Все суммы в отчётах пересчитываются в основную валюту. Курсы — Европейский центральный банк, обновляются раз в день."))
             }
-            .listRowBackground(Palette.card)
+            .listRowBackground(Rectangle().fill(.surface))
 
             if store.ratesFailed {
                 Section {
@@ -720,7 +720,7 @@ struct CurrencyView: View {
                     ForEach(Currencies.all.filter { $0.localizedCaseInsensitiveContains(query) || Currencies.name($0).localizedCaseInsensitiveContains(query) }, id: \.self) { c in rateRow(d, c) }
                 }
             }
-            .listRowBackground(Palette.card)
+            .listRowBackground(Rectangle().fill(.surface))
         }
         .themedList(Palette.cyan)
         .sheet(isPresented: $choosingBase) {
@@ -776,7 +776,7 @@ struct CurrencyView: View {
             }
             .padding(DS.s16)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(RoundedRectangle(cornerRadius: DS.r2XL, style: .continuous).fill(Palette.card))
+            .background(RoundedRectangle(cornerRadius: DS.r2XL, style: .continuous).fill(.surface))
             .overlay(alignment: .bottom) {
                 Button {
                     withAnimation(.spring(duration: 0.4, bounce: 0.3)) { swap(&from, &to); swapTurns += 1 }

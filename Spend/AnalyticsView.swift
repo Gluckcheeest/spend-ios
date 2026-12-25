@@ -248,7 +248,7 @@ struct AnalyticsView: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(DS.s14)
-            .background(RoundedRectangle(cornerRadius: DS.r2XL, style: .continuous).fill(Palette.card))
+            .background(RoundedRectangle(cornerRadius: DS.r2XL, style: .continuous).fill(.surface))
             .overlay(RoundedRectangle(cornerRadius: DS.r2XL, style: .continuous).strokeBorder(active ? tint.opacity(0.7) : .clear, lineWidth: 1.5))
         }
         .buttonStyle(PressStyle())
@@ -647,7 +647,7 @@ struct AnalyticsView: View {
         .padding(DS.s14)
         .frame(maxWidth: .infinity, minHeight: 118, alignment: .topLeading)
         .background(
-            RoundedRectangle(cornerRadius: DS.r2XL, style: .continuous).fill(Palette.card)
+            RoundedRectangle(cornerRadius: DS.r2XL, style: .continuous).fill(.surface)
                 .overlay(alignment: .bottom) {
                     if let glow { Ellipse().fill(glow.opacity(0.35)).frame(height: 40).blur(radius: 24).offset(y: 18) }
                 }
@@ -829,7 +829,7 @@ struct CategoryTxnsView: View {
                 ForEach(DayGroup.make(list)) { g in
                     VStack(alignment: .leading, spacing: DS.s12) {
                         Text(DayFormat.label(g.day)).font(.subheadline.weight(.semibold))
-                        ForEach(g.items) { t in NavigationLink(value: t.id) { TxnRow(txn: t) }.buttonStyle(.plain).txnMenu(t) }
+                        ForEach(g.items) { t in TxnLink(id: t.id) { TxnRow(txn: t) }.buttonStyle(.plain).txnMenu(t) }
                     }
                     .card()
                 }

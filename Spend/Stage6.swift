@@ -358,7 +358,7 @@ struct FlightLayer: View {
             Text(item.amount).font(.system(.headline, design: .rounded)).monospacedDigit()
         }
         .padding(.leading, DS.s6).padding(.trailing, DS.s14).padding(.vertical, DS.s6)
-        .background(Capsule().fill(Palette.card).shadow(color: .black.opacity(0.35), radius: DS.s12, y: DS.s6))
+        .background(Capsule().fill(.surface).shadow(color: .black.opacity(0.35), radius: DS.s12, y: DS.s6))
         .overlay(Capsule().strokeBorder(Palette.ink.opacity(0.1)))
     }
 }

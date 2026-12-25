@@ -182,7 +182,7 @@ struct AskAnswerCard: View {
                 Text(a.detail).font(.subheadline).foregroundStyle(Palette.muted).moneyPrivacy(store.hide)
                 if !a.rows.isEmpty { rows(a, d) }
                 if let t = a.biggest {
-                    NavigationLink { TransactionDetailView(id: t.id) } label: { TxnRow(txn: t) }.buttonStyle(.plain)
+                    TxnLink(id: t.id) { TxnRow(txn: t) }.buttonStyle(.plain)
                 }
                 if a.series.count > 1, a.series.contains(where: { $0.1 > 0 }) { chart(a, tint: tint) }
                 if a.txns.count > 1 {
@@ -292,7 +292,7 @@ struct AskTxnsView: View {
                     VStack(alignment: .leading, spacing: DS.s10) {
                         Text(DayFormat.label(g.day)).font(.subheadline.weight(.semibold))
                         ForEach(g.items) { t in
-                            NavigationLink { TransactionDetailView(id: t.id) } label: { TxnRow(txn: t) }.buttonStyle(.plain).txnMenu(t)
+                            TxnLink(id: t.id) { TxnRow(txn: t) }.buttonStyle(.plain).txnMenu(t)
                         }
                     }
                 }

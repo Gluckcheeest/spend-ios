@@ -121,7 +121,7 @@ struct TagDetailView: View {
         .backdrop(Color(hex: color))
         .navigationTitle("#\(tag)")
         .navigationBarTitleDisplayMode(.inline)
-        .sheet(item: $detail) { t in NavigationStack { TransactionDetailView(id: t.id) }.environment(store) }
+        .sheet(item: $detail) { t in TxnDetailSheet(id: t.id).environment(store) }
     }
 }
 
@@ -212,7 +212,7 @@ struct AccountDetailView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .primaryAction) { Button(String(localized: "Изменить")) { editing = true } } }
             .sheet(isPresented: $editing) { AccountEditor(account: a, isNew: false, balance: bal).environment(store) }
-            .sheet(item: $detail) { t in NavigationStack { TransactionDetailView(id: t.id) }.environment(store) }
+            .sheet(item: $detail) { t in TxnDetailSheet(id: t.id).environment(store) }
         }
     }
 }
@@ -402,7 +402,7 @@ struct MetricsEditor: View {
     @State private var on: [String] = []
 
     var body: some View {
-        List {
+        GlassList {
             Section {
                 ForEach(on, id: \.self) { id in
                     if let m = HomeMetric(rawValue: id) {
@@ -415,7 +415,7 @@ struct MetricsEditor: View {
                 }
                 .onMove { on.move(fromOffsets: $0, toOffset: $1); save() }
             } header: { Text(String(localized: "Показываются")) }
-            .listRowBackground(Palette.card)
+            .listRowBackground(Rectangle().fill(.surface))
             Section {
                 ForEach(HomeMetric.allCases.filter { !on.contains($0.rawValue) }) { m in
                     HStack {
@@ -425,7 +425,7 @@ struct MetricsEditor: View {
                     }
                 }
             } header: { Text(String(localized: "Можно добавить")) }
-            .listRowBackground(Palette.card)
+            .listRowBackground(Rectangle().fill(.surface))
         }
         .environment(\.editMode, .constant(.active))
         .scrollContentBackground(.hidden)

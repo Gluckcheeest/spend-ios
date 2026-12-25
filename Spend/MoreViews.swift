@@ -72,7 +72,7 @@ struct HomeEditorView: View {
 
     var body: some View {
         let hidden = Set(store.settings.homeHidden)
-        List {
+        GlassList {
             ListIntro(symbol: "square.grid.2x2.fill", title: String(localized: "Главная под вас"), text: String(localized: "Включайте только нужные карточки и тяните их в свой порядок."), tint: Palette.accent)
             Section {
                 ForEach(cards) { c in
@@ -97,21 +97,21 @@ struct HomeEditorView: View {
             } footer: {
                 Text(String(localized: "Перетащите, чтобы поменять порядок. Выключенные карточки не показываются на главном экране."))
             }
-            .listRowBackground(Palette.card)
+            .listRowBackground(Rectangle().fill(.surface))
             HomeLookSection()
             Section {
                 // В режиме перестановки ссылки списка неактивны — открываем экраны кнопками.
                 linkRow(String(localized: "Пузыри показателей"), "circle.grid.2x1.fill", Palette.blue) { openMetrics = true }
                 linkRow(String(localized: "Оформление"), "paintpalette.fill", Palette.magenta) { openLook = true }
             }
-            .listRowBackground(Palette.card)
+            .listRowBackground(Rectangle().fill(.surface))
             Section {
                 Button(String(localized: "Вернуть как было")) {
                     store.updateSettings { $0.homeOrder = []; $0.homeHidden = [] }
                     cards = HomeCard.allCases
                 }
             }
-            .listRowBackground(Palette.card)
+            .listRowBackground(Rectangle().fill(.surface))
         }
         .environment(\.editMode, .constant(.active))
         .themedList(Palette.violet)
@@ -175,7 +175,7 @@ struct ReminderSettingsView: View {
         let s = store.settings
         let symbols = Cal.current.veryShortWeekdaySymbols
         let order = (0..<7).map { (($0 + Cal.current.firstWeekday - 1) % 7) + 1 }
-        List {
+        GlassList {
             ListIntro(symbol: "bell.badge.fill", title: String(localized: "Только полезные сигналы"), text: String(localized: "Выберите, о чём Embera напоминает, а о чём молчит."), tint: Palette.coral)
             Section {
                 Toggle(String(localized: "Уведомления Embera"), isOn: Binding(get: { !s.notificationsOff }, set: { v in
@@ -185,7 +185,7 @@ struct ReminderSettingsView: View {
             } footer: {
                 Text(String(localized: "Общий выключатель: напоминания, платежи, пробные периоды, гарантии и долги."))
             }
-            .listRowBackground(Palette.card)
+            .listRowBackground(Rectangle().fill(.surface))
             Section {
                 Toggle(String(localized: "Ежедневное напоминание"), isOn: Binding(get: { s.dailyReminder }, set: { v in
                     Task { @MainActor in
@@ -196,7 +196,7 @@ struct ReminderSettingsView: View {
                     }
                 }))
             }
-            .listRowBackground(Palette.card)
+            .listRowBackground(Rectangle().fill(.surface))
             if s.dailyReminder {
                 Section {
                     HStack(spacing: DS.s6) {
@@ -231,7 +231,7 @@ struct ReminderSettingsView: View {
                 } header: { Text(String(localized: "Когда и что")) } footer: {
                     Text(String(localized: "Напомним, только если в этот день ещё ничего не записано."))
                 }
-                .listRowBackground(Palette.card)
+                .listRowBackground(Rectangle().fill(.surface))
             }
         }
         .scrollContentBackground(.hidden)
@@ -253,7 +253,7 @@ struct GeneralSettingsView: View {
 
     var body: some View {
         let s = store.settings
-        List {
+        GlassList {
             ListIntro(symbol: "slider.horizontal.3", title: String(localized: "Как ведёт себя приложение"), text: String(localized: "Язык голоса и мелочи, которые делают запись быстрее."), tint: Palette.sky)
             Section {
                 Picker(String(localized: "Язык голоса"), selection: Binding(get: { s.voiceLanguage ?? "" }, set: { v in
@@ -275,7 +275,7 @@ struct GeneralSettingsView: View {
             } footer: {
                 Text(String(localized: "Округление убирает копейки во всех суммах на экране; в данных они остаются."))
             }
-            .listRowBackground(Palette.card)
+            .listRowBackground(Rectangle().fill(.surface))
             Section {
                 NavigationLink { AppearanceView() } label: { Label(String(localized: "Оформление"), systemImage: "paintpalette.fill") }
                 Picker(String(localized: "Тема"), selection: Binding(get: { s.theme }, set: { v in store.updateSettings { $0.theme = v } })) {
@@ -312,7 +312,7 @@ struct GeneralSettingsView: View {
             } header: { Text(String(localized: "Главная")) } footer: {
                 Text(String(localized: "Перевод на счёт, который не входит в капитал (например, вклад у родителей), будет считаться тратой. Корректировка остатка и движение по долгам по умолчанию не попадают в статистику."))
             }
-            .listRowBackground(Palette.card)
+            .listRowBackground(Rectangle().fill(.surface))
             Section {
                 NavigationLink { HelpView() } label: { Label(String(localized: "Справочник"), systemImage: "questionmark.circle.fill") }
                 NavigationLink { DeeplinksView() } label: { Label(String(localized: "Ссылки и касание сзади"), systemImage: "link") }
@@ -332,7 +332,7 @@ struct GeneralSettingsView: View {
             } header: { Text(String(localized: "Поддержка")) } footer: {
                 Text(String(localized: "Заполните пример своими операциями и загрузите через «Импорт из CSV» в настройках."))
             }
-            .listRowBackground(Palette.card)
+            .listRowBackground(Rectangle().fill(.surface))
         }
         .scrollContentBackground(.hidden)
         .themedList(Palette.slate)
@@ -561,7 +561,7 @@ struct WishCard: View {
             }
         }
         .padding(DS.s10)
-        .background(RoundedRectangle(cornerRadius: DS.r2XL, style: .continuous).fill(Palette.card))
+        .background(RoundedRectangle(cornerRadius: DS.r2XL, style: .continuous).fill(.surface))
     }
 }
 

@@ -912,7 +912,7 @@ struct HubSheet: View {
             }
             .padding(DS.s14)
             .background(
-                RoundedRectangle(cornerRadius: DS.r2XL, style: .continuous).fill(Palette.card)
+                RoundedRectangle(cornerRadius: DS.r2XL, style: .continuous).fill(.surface)
                     .overlay(alignment: .topTrailing) {
                         if wide {
                             Circle().fill(p.color.opacity(0.16)).frame(width: 120).blur(radius: DS.s24).offset(x: 30, y: -50)
@@ -996,7 +996,7 @@ struct HubSheet: View {
                     if i < pages.count - 1 { Divider().padding(.leading, 62).opacity(0.4) }
                 }
             }
-            .background(RoundedRectangle(cornerRadius: DS.r2XL, style: .continuous).fill(Palette.card))
+            .background(RoundedRectangle(cornerRadius: DS.r2XL, style: .continuous).fill(.surface))
         }
         }
     }
@@ -1044,7 +1044,7 @@ struct HubSheet: View {
                 Text(String(localized: "Операции · \(found.count)")).font(.footnote.weight(.semibold)).foregroundStyle(Palette.muted).padding(.top, DS.s6)
                 VStack(spacing: DS.s12) {
                     ForEach(Array(found)) { t in
-                        NavigationLink(value: t.id) { TxnRow(txn: t, showDate: true) }.buttonStyle(.plain).txnMenu(t)
+                        TxnLink(id: t.id) { TxnRow(txn: t, showDate: true) }.buttonStyle(.plain).txnMenu(t)
                     }
                 }
                 .card()
