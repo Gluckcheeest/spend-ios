@@ -31,6 +31,8 @@ struct SubAmountRow: View {
             SubAmountPad(amount: $item.amount, currency: $item.currency, rate: item.oneTime == true ? 0 : item.perMonthRate)
                 .environment(store)
                 .presentationDetents([.height(600), .large])
+                .presentationCornerRadius(DS.rSheet)
+                .themedSheet(Color(hex: item.colorHex))
         }
         .task {
             #if DEBUG
@@ -142,7 +144,7 @@ struct SubAmountPad: View {
             .padding(.horizontal, DS.s16)
             .padding(.bottom, DS.s8)
         }
-        .background(Palette.bg.ignoresSafeArea())
+        .padding(.top, DS.s12)
     }
 
     /// Подсказка под суммой: пересчёт в основную валюту и сколько это в год.
@@ -251,6 +253,11 @@ struct SubScheduleRow: View {
                     }
                 }
             }
+            // Чипы уходят под край карточки целиком, а не обрезаются посреди слова.
+            .contentMargins(.horizontal, DS.s20, for: .scrollContent)
+            .scrollClipDisabled()
+            .padding(.horizontal, -DS.s20)
+            .mask(Rectangle().padding(.horizontal, -DS.s4))
             if mode == .custom {
                 HStack(spacing: DS.s12) {
                     Stepper(value: Binding(get: { custom.n }, set: { item.everyN = $0; item.everyUnit = custom.unit }), in: 1...99) {

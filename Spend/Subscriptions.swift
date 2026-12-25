@@ -267,7 +267,8 @@ struct SubsMonthCard: View {
     private func dayCell(n: Int, day: Date, items: [RecurringPayment]) -> some View {
         let today = Cal.current.isDateInToday(day)
         let tint = items.first.map { Color(hex: $0.colorHex) }
-        return Button { if !items.isEmpty { onDay(day, items) } } label: {
+        // Любой день нажимается: пустой — чтобы сразу добавить платёж на эту дату.
+        return Button { onDay(day, items) } label: {
             ZStack(alignment: .bottomTrailing) {
                 RoundedRectangle(cornerRadius: DS.rM, style: .continuous)
                     .fill(tint.map { $0.opacity(0.22) } ?? Palette.ink.opacity(0.045))
@@ -291,7 +292,6 @@ struct SubsMonthCard: View {
             .overlay(RoundedRectangle(cornerRadius: DS.rM, style: .continuous).stroke(Palette.ink.opacity(today ? 0.8 : 0), lineWidth: 2))
         }
         .buttonStyle(PressStyle())
-        .disabled(items.isEmpty)
         .accessibilityLabel(Text(items.isEmpty ? "\(n)" : "\(n): " + items.map(\.name).joined(separator: ", ")))
     }
 }
@@ -412,7 +412,7 @@ struct SubDetailSheet: View {
                 .padding(DS.s16)
             }
             .background(LinearGradient(colors: [Color(hex: r.colorHex).opacity(0.28), Palette.bg], startPoint: .top, endPoint: .center).ignoresSafeArea())
-            .presentationDetents([.medium, .large])
+            .presentationDetents([.large])
             .presentationDragIndicator(.visible)
         }
     }
@@ -563,6 +563,7 @@ struct SubsDaySheet: View {
     @Environment(SpendStore.self) private var store
     let day: Date
     let items: [RecurringPayment]
+    var onAdd: (() -> Void)? = nil
     var onOpen: (RecurringPayment) -> Void
 
     var body: some View {
@@ -571,14 +572,21 @@ struct SubsDaySheet: View {
         VStack(alignment: .leading, spacing: DS.s14) {
             VStack(alignment: .leading, spacing: DS.s2) {
                 Text(DayFormat.label(day)).font(.title3.weight(.bold))
-                Text(String(localized: "Спишется \(Money.format(total, d.base))")).foregroundStyle(Palette.muted).moneyPrivacy(store.hide)
+                Text(items.isEmpty ? String(localized: "В этот день платежей нет") : String(localized: "Спишется \(Money.format(total, d.base))"))
+                    .foregroundStyle(Palette.muted).moneyPrivacy(store.hide)
             }
-            VStack(spacing: DS.s14) {
-                ForEach(items) { r in
-                    Button { onOpen(r) } label: { SubRow(r: r) }.buttonStyle(.plain)
+            if items.isEmpty {
+                EmptyIdeas(text: String(localized: "Добавьте подписку или регулярный платёж с первым списанием в этот день."),
+                           ideas: [("play.tv.fill", Palette.coral), ("music.note", Palette.magenta), ("icloud.fill", Palette.blue), ("house.fill", Palette.amber)],
+                           button: String(localized: "Добавить подписку"), tint: Palette.indigo) { onAdd?() }
+            } else {
+                VStack(spacing: DS.s14) {
+                    ForEach(items) { r in
+                        Button { onOpen(r) } label: { SubRow(r: r) }.buttonStyle(.plain)
+                    }
                 }
+                .card(padding: 16, radius: 24)
             }
-            .card(padding: 16, radius: 24)
             Spacer(minLength: 0)
         }
         .padding(DS.s20)

@@ -12201,6 +12201,46 @@
         }
       }
     },
+    "В этот день платежей нет": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No payments on this day"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No hay pagos este día"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucun paiement ce jour-là"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Бұл күні төлем жоқ"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nicio plată în această zi"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Цього дня платежів немає"
+          }
+        }
+      }
+    },
     "В этот период ничего не спишется.": {
       "localizations": {
         "en": {
@@ -23837,6 +23877,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "Додайте підписки, оренду, зв’язок — Embera запише їх у потрібний день і врахує в прогнозі."
+          }
+        }
+      }
+    },
+    "Добавьте подписку или регулярный платёж с первым списанием в этот день.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add a subscription or recurring payment with its first charge on this day."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Añade una suscripción o un pago periódico con el primer cargo este día."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajoutez un abonnement ou un paiement récurrent avec un premier prélèvement ce jour-là."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Алғашқы төлемі осы күні болатын жазылым не тұрақты төлем қосыңыз."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adaugă un abonament sau o plată recurentă cu prima debitare în această zi."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Додайте підписку або регулярний платіж із першим списанням цього дня."
           }
         }
       }

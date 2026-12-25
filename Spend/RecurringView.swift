@@ -11,6 +11,7 @@ struct RecurringView: View {
     @State private var month = Date()
     @State private var list: String?
     @State private var adding = false
+    @State private var addDate: Date?
     @State private var stats = false
     @State private var debugLook: RecurringPayment?
     @State private var detail: UUID?
@@ -126,10 +127,14 @@ struct RecurringView: View {
                 Button { stats = true } label: { Image(systemName: "chart.pie").accessibilityLabel(Text(String(localized: "Статистика подписок"))) }
             }
         }
-        .sheet(isPresented: $adding) { AddSubscriptionSheet().environment(store) }
+        .sheet(isPresented: $adding, onDismiss: { addDate = nil }) { AddSubscriptionSheet(startDate: addDate).environment(store) }
         .sheet(isPresented: $stats) { SubsStatsSheet().environment(store) }
         .sheet(item: $day) { p in
-            SubsDaySheet(day: p.day, items: p.items) { r in
+            SubsDaySheet(day: p.day, items: p.items, onAdd: {
+                let date = p.day
+                day = nil
+                Task { try? await Task.sleep(for: .milliseconds(350)); addDate = date; adding = true }
+            }) { r in
                 day = nil
                 Task { try? await Task.sleep(for: .milliseconds(350)); detail = r.id }
             }
