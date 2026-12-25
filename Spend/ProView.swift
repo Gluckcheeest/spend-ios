@@ -183,76 +183,122 @@ struct ProView: View {
                         Spacer()
                         Text("\(min(r.1, lim)) / \(lim)").font(.subheadline.monospacedDigit()).foregroundStyle(r.1 >= lim ? Palette.amber : Palette.muted)
                     }
-                    RulerBar(fraction: (Double(min(r.1, lim))) / max(Double(lim), 0.0001)).tint(r.1 >= lim ? Palette.amber : Palette.accent)
+                    RulerBar(fraction: (Double(min(r.1, lim))) / max(Double(lim), 0.0001)).tint(r.1 >= lim ? Self.ember[1] : Self.ember[0])
                 }
             }
         }
         .card()
     }
 
+    /// Цвета Pro: тёплый градиент «углей» — от золота к кораллу и фиолетовому.
+    static let ember: [Color] = [Color(hex: 0xFFC56B), Color(hex: 0xFF7A59), Color(hex: 0xC86BFA)]
+
+    private let tiles: [(String, String, String, UInt32)] = [
+        ("infinity", String(localized: "Без ограничений"), String(localized: "Счета, цели, трекеры и шаблоны — сколько угодно"), 0xFFB45A),
+        ("apple.logo", String(localized: "Apple Pay автоимпорт"), String(localized: "Покупки записываются сами, с категориями по правилам"), 0x8FA3FF),
+        ("square.grid.2x2.fill", String(localized: "Все виджеты"), String(localized: "Экран «Домой», блокировки и Пункт управления"), 0x4FD1C5),
+        ("chart.bar.xaxis", String(localized: "Глубокая аналитика"), String(localized: "Прогноз, сравнение периодов, оценка финансов"), 0xFF7A8A),
+        ("person.2.fill", String(localized: "Семейный доступ"), String(localized: "Одна покупка — до 6 человек в семье"), 0x7DD87D),
+        ("lock.shield.fill", String(localized: "Ваши данные — ваши"), String(localized: "Без рекламы и без отправки трат на серверы"), 0xC86BFA),
+    ]
+
     var body: some View {
-        ZStack {
-            Color.clear.backdrop(Palette.amber)
-            RadialGradient(colors: [Palette.amber.opacity(0.28), .clear], center: .top, startRadius: 0, endRadius: 420).ignoresSafeArea()
-            ScrollView {
-                VStack(spacing: DS.s24) {
-                    HStack {
-                        Spacer()
-                        GlassButton(symbol: "xmark", size: 40) { dismiss() }
-                    }
-                    Image(systemName: "crown.fill").font(.system(size: DS.fixed(54))).foregroundStyle(Palette.amber)
-                        .shadow(color: Palette.amber.opacity(0.6), radius: 20)
-                    VStack(spacing: DS.s6) {
-                        Text("Embera Pro").font(.system(.largeTitle, design: .rounded, weight: .bold))
-                        Text(pro.isPro ? String(localized: "У вас Pro. Спасибо, что поддерживаете Embera!") : String(localized: "Всё, чтобы деньги считались сами"))
-                            .font(.body).foregroundStyle(Palette.muted).multilineTextAlignment(.center)
-                        if let end = pro.trialEnds {
-                            Label(String(localized: "Пробный период до \(DayFormat.dayMonth(end))"), systemImage: "gift.fill")
-                                .font(.subheadline.weight(.semibold)).foregroundStyle(Palette.amber).padding(.top, DS.s4)
-                        }
-                    }
-                    if let reason {
-                        Label(reason, systemImage: "lock.fill")
-                            .font(.subheadline.weight(.semibold)).foregroundStyle(Palette.amber)
-                            .padding(DS.s12).frame(maxWidth: .infinity)
-                            .background(RoundedRectangle(cornerRadius: DS.rL, style: .continuous).fill(Palette.amber.opacity(0.12)))
-                    }
-                    FeatureMarquee(items: capsules).padding(.horizontal, -20)
-                    VStack(alignment: .leading, spacing: DS.s16) {
-                        ForEach(features.indices, id: \.self) { i in
-                            HStack(alignment: .top, spacing: DS.s14) {
-                                Image(systemName: features[i].0).font(.system(.body, weight: .semibold)).foregroundStyle(Palette.amber)
-                                    .frame(width: DS.iconM, height: DS.iconM).background(IconPlate(tint: Palette.amber))
-                                VStack(alignment: .leading, spacing: DS.s2) {
-                                    Text(features[i].1).font(.headline)
-                                    Text(features[i].2).font(.subheadline).foregroundStyle(Palette.muted)
-                                }
-                            }
-                        }
-                    }
-                    .card()
-
-                    if !pro.isPro { usage }
-                    if !pro.isPro { plans }
-                    if let a = pro.activeProductID, ProStore.subscriptionIDs.contains(a) {
-                        Button(String(localized: "Управлять подпиской")) { manage = true }
-                            .font(.subheadline.weight(.semibold)).foregroundStyle(Palette.control)
-                    }
-
-                    if let m = pro.message {
-                        Text(m).font(.subheadline.weight(.semibold)).foregroundStyle(Palette.control).multilineTextAlignment(.center)
-                    }
-                    HStack(spacing: DS.s20) {
-                        Button(String(localized: "Восстановить покупки")) { Task { await pro.restore() } }
-                        Link(String(localized: "Условия"), destination: URL(string: "https://www.apple.com/legal/internet-services/itunes/dev/stdeula/")!)
-                    }
-                    .font(.caption).foregroundStyle(Palette.muted)
+        ScrollView {
+            VStack(spacing: DS.s24) {
+                ProHero(isPro: pro.isPro, trialEnds: pro.trialEnds)
+                if let reason {
+                    Label(reason, systemImage: "lock.fill")
+                        .font(.subheadline.weight(.semibold)).foregroundStyle(Palette.ink)
+                        .padding(DS.s12).frame(maxWidth: .infinity)
+                        .background(RoundedRectangle(cornerRadius: DS.rL, style: .continuous).fill(Self.ember[1].opacity(0.16)))
+                        .overlay(RoundedRectangle(cornerRadius: DS.rL, style: .continuous).strokeBorder(Self.ember[1].opacity(0.35)))
                 }
-                .padding(DS.s20)
+                FeatureMarquee(items: capsules).padding(.horizontal, -20)
+                if !pro.isPro { plans }
+                featureGrid
+                if !pro.isPro { usage }
+                if let a = pro.activeProductID, ProStore.subscriptionIDs.contains(a) {
+                    Button(String(localized: "Управлять подпиской")) { manage = true }
+                        .font(.subheadline.weight(.semibold)).foregroundStyle(Palette.control)
+                }
+                if let m = pro.message {
+                    Text(m).font(.subheadline.weight(.semibold)).foregroundStyle(Palette.control).multilineTextAlignment(.center)
+                }
+                HStack(spacing: DS.s20) {
+                    Button(String(localized: "Восстановить покупки")) { Task { await pro.restore() } }
+                    Link(String(localized: "Условия"), destination: URL(string: "https://www.apple.com/legal/internet-services/itunes/dev/stdeula/")!)
+                }
+                .font(.caption).foregroundStyle(Palette.muted)
             }
+            .padding(.horizontal, DS.s20)
+            .padding(.bottom, DS.s20)
         }
+        .scrollIndicators(.hidden)
+        // Кнопка покупки всегда под пальцем; список уходит под неё.
+        .safeAreaInset(edge: .bottom, spacing: 0) { if !pro.isPro { buyBar } }
+        .overlay(alignment: .topTrailing) {
+            GlassButton(symbol: "xmark", size: 40) { dismiss() }.padding(DS.s16)
+        }
+        .background { ProBackdrop().ignoresSafeArea() }
+        .presentationBackground(Palette.bg)
         .task { await pro.load() }
         .manageSubscriptionsSheet(isPresented: $manage)
+    }
+
+    /// Возможности плитками: у каждой свой цвет, а не одна жёлтая колонка.
+    private var featureGrid: some View {
+        LazyVGrid(columns: [GridItem(.flexible(), spacing: DS.s10), GridItem(.flexible(), spacing: DS.s10)], spacing: DS.s10) {
+            ForEach(tiles.indices, id: \.self) { i in
+                let c = Color(hex: tiles[i].3)
+                VStack(alignment: .leading, spacing: DS.s10) {
+                    Image(systemName: tiles[i].0).font(.system(size: 18, weight: .semibold)).foregroundStyle(.white)
+                        .frame(width: 40, height: 40)
+                        .background(Squircle().fill(LinearGradient(colors: [c.mix(with: .white, by: 0.12), c.mix(with: .black, by: 0.25)], startPoint: .top, endPoint: .bottom)))
+                        .shadow(color: c.opacity(0.45), radius: 10, y: 4)
+                    Text(tiles[i].1).font(.subheadline.weight(.bold)).foregroundStyle(Palette.ink)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Text(tiles[i].2).font(.caption).foregroundStyle(Palette.muted)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Spacer(minLength: 0)
+                }
+                .padding(DS.s14)
+                .frame(maxWidth: .infinity, minHeight: 150, alignment: .topLeading)
+                .background(RoundedRectangle(cornerRadius: DS.rXL, style: .continuous).fill(.surface))
+                .background(RoundedRectangle(cornerRadius: DS.rXL, style: .continuous)
+                    .fill(LinearGradient(colors: [c.opacity(0.16), .clear], startPoint: .topLeading, endPoint: .center)))
+                .overlay(RoundedRectangle(cornerRadius: DS.rXL, style: .continuous).strokeBorder(c.opacity(0.18)))
+            }
+        }
+    }
+
+    /// Нижняя панель: кнопка с градиентом «углей» и честная строка под ней.
+    private var buyBar: some View {
+        let product = pro.products.first { $0.id == selected }
+        let title = product == nil ? (pro.loading ? String(localized: "Загрузка…") : String(localized: "Скоро в App Store"))
+            : (selected == ProStore.lifetimeID ? String(localized: "Купить навсегда")
+               : (trialDays != nil ? String(localized: "Попробовать бесплатно") : String(localized: "Оформить подписку")))
+        return VStack(spacing: DS.s8) {
+            Button { if let product { Task { await pro.buy(product) } } } label: {
+                Text(title).font(.system(.headline, design: .rounded)).foregroundStyle(.white)
+                    .frame(maxWidth: .infinity).frame(height: DS.controlL)
+                    .background(Capsule().fill(LinearGradient(colors: Self.ember, startPoint: .leading, endPoint: .trailing)))
+                    .overlay(Capsule().strokeBorder(.white.opacity(0.25), lineWidth: 1))
+                    .shadow(color: Self.ember[1].opacity(0.5), radius: 18, y: 6)
+            }
+            .buttonStyle(PressStyle())
+            .opacity(product == nil ? 0.55 : 1)
+            .disabled(product == nil)
+            Text(pro.products.isEmpty && !pro.loading
+                 ? String(localized: "Покупки станут доступны после публикации приложения в App Store.")
+                 : (selected == ProStore.lifetimeID ? String(localized: "Одна оплата · выгоднее всего") : String(localized: "Отмена в любой момент")))
+                .font(.caption).foregroundStyle(Palette.muted).multilineTextAlignment(.center)
+        }
+        .padding(.horizontal, DS.s20).padding(.top, DS.s16).padding(.bottom, DS.s8)
+        .background {
+            LinearGradient(stops: [.init(color: Palette.bg.opacity(0), location: 0), .init(color: Palette.bg, location: 0.3)],
+                           startPoint: .top, endPoint: .bottom)
+                .ignoresSafeArea(edges: .bottom)
+        }
     }
 
     /// Пробный период: из App Store, а пока продуктов нет — 7 дней, как будет настроено.
@@ -298,20 +344,8 @@ struct ProView: View {
                 TrialReminder.enabled = v
                 if !v { TrialReminder.cancel() } else if let end = pro.trialEnds { TrialReminder.schedule(ends: end) }
             }))
-            .font(.subheadline).tint(Palette.amber)
+            .font(.subheadline)
             .padding(.horizontal, DS.s4)
-        }
-        let product = pro.products.first { $0.id == selected }
-        PrimaryButton(title: product == nil ? (pro.loading ? String(localized: "Загрузка…") : String(localized: "Скоро в App Store"))
-                      : (selected == ProStore.lifetimeID ? String(localized: "Купить навсегда")
-                         : (trialDays != nil ? String(localized: "Попробовать бесплатно") : String(localized: "Оформить подписку"))),
-                      tint: Palette.amber) {
-            if let product { Task { await pro.buy(product) } }
-        }
-        .opacity(product == nil ? 0.5 : 1)
-        .disabled(product == nil)
-        if pro.products.isEmpty && !pro.loading {
-            Text(String(localized: "Покупки станут доступны после публикации приложения в App Store.")).font(.caption).foregroundStyle(Palette.faint).multilineTextAlignment(.center)
         }
     }
 
@@ -356,13 +390,14 @@ struct ProView: View {
         let on = selected == id
         return Button { withAnimation(.snappy) { selected = id } } label: {
             HStack(spacing: DS.s14) {
-                Image(systemName: on ? "checkmark.circle.fill" : "circle").font(.title2).foregroundStyle(on ? Palette.amber : Palette.faint)
+                Image(systemName: on ? "checkmark.circle.fill" : "circle").font(.title2)
+                    .foregroundStyle(on ? AnyShapeStyle(LinearGradient(colors: Self.ember, startPoint: .topLeading, endPoint: .bottomTrailing)) : AnyShapeStyle(Palette.faint))
                 VStack(alignment: .leading, spacing: DS.s2) {
                     HStack(spacing: DS.s8) {
                         Text(title).font(.headline).foregroundStyle(Palette.ink)
                         if let badge {
                             Text(badge).font(.caption2.weight(.bold)).padding(.horizontal, DS.s8).padding(.vertical, DS.s4)
-                                .background(Capsule().fill(Palette.amber)).foregroundStyle(.black)
+                                .background(Capsule().fill(LinearGradient(colors: Self.ember, startPoint: .leading, endPoint: .trailing))).foregroundStyle(.white)
                         }
                     }
                     Text(note).font(.caption).foregroundStyle(Palette.muted)
@@ -375,7 +410,11 @@ struct ProView: View {
             }
             .padding(DS.s16)
             .background(RoundedRectangle(cornerRadius: DS.rXL, style: .continuous).fill(.surface))
-            .overlay(RoundedRectangle(cornerRadius: DS.rXL, style: .continuous).strokeBorder(on ? Palette.amber : Palette.ink.opacity(0.06), lineWidth: on ? 2 : 1))
+            .background(RoundedRectangle(cornerRadius: DS.rXL, style: .continuous)
+                .fill(LinearGradient(colors: [Self.ember[1].opacity(on ? 0.18 : 0), .clear], startPoint: .leading, endPoint: .trailing)))
+            .overlay(RoundedRectangle(cornerRadius: DS.rXL, style: .continuous)
+                .strokeBorder(on ? AnyShapeStyle(AngularGradient(colors: Self.ember + [Self.ember[0]], center: .center)) : AnyShapeStyle(Palette.ink.opacity(0.06)), lineWidth: on ? 2 : 1))
+            .shadow(color: Self.ember[1].opacity(on ? 0.28 : 0), radius: 16, y: 6)
         }
         .buttonStyle(PressStyle())
     }
@@ -415,7 +454,7 @@ private struct MarqueeRow: View {
                     .foregroundStyle(Palette.ink)
                     .padding(.horizontal, DS.s14).padding(.vertical, DS.s10)
                     .background(Capsule().fill(Palette.ink.opacity(0.07)))
-                    .overlay(Capsule().strokeBorder(Palette.amber.opacity(0.25)))
+                    .overlay(Capsule().strokeBorder(LinearGradient(colors: ProView.ember.map { $0.opacity(0.4) }, startPoint: .leading, endPoint: .trailing)))
                     .fixedSize()
             }
         }
@@ -440,5 +479,71 @@ private struct MarqueeRow: View {
         }
         .frame(height: 40)
         .clipped()
+    }
+}
+
+
+/// Шапка Pro: живой «уголёк» — светящийся шар, вокруг медленно вращается кольцо, над ним корона.
+private struct ProHero: View {
+    var isPro: Bool
+    var trialEnds: Date?
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        VStack(spacing: DS.s14) {
+            TimelineView(.animation(paused: reduceMotion)) { ctx in
+                let t = ctx.date.timeIntervalSinceReferenceDate
+                let breathe = reduceMotion ? 1 : 1 + 0.04 * sin(t * 1.4)
+                ZStack {
+                    Circle().fill(RadialGradient(colors: [ProView.ember[1].opacity(0.55), .clear], center: .center, startRadius: 10, endRadius: 110))
+                        .frame(width: 220, height: 220).scaleEffect(breathe)
+                    Circle()
+                        .strokeBorder(AngularGradient(colors: ProView.ember + [ProView.ember[0]], center: .center, angle: .degrees(reduceMotion ? 0 : t * 40)), lineWidth: 3)
+                        .frame(width: 128, height: 128)
+                        .blur(radius: 0.5)
+                    Circle().fill(LinearGradient(colors: [ProView.ember[0], ProView.ember[1], ProView.ember[2].opacity(0.9)], startPoint: .topLeading, endPoint: .bottomTrailing))
+                        .frame(width: 104, height: 104)
+                        .overlay(Circle().fill(LinearGradient(colors: [.white.opacity(0.45), .clear], startPoint: .top, endPoint: .center)).padding(6))
+                        .shadow(color: ProView.ember[1].opacity(0.6), radius: 24, y: 8)
+                        .scaleEffect(breathe)
+                    Image(systemName: isPro ? "checkmark.seal.fill" : "crown.fill")
+                        .font(.system(size: 42, weight: .bold)).foregroundStyle(.white)
+                        .shadow(color: .black.opacity(0.2), radius: 4, y: 2)
+                    ForEach(0..<6, id: \.self) { i in
+                        let a = Double(i) / 6 * 2 * .pi + (reduceMotion ? 0 : t * 0.5)
+                        Circle().fill(ProView.ember[i % 3]).frame(width: i % 2 == 0 ? 6 : 4)
+                            .offset(x: cos(a) * 82, y: sin(a) * 82)
+                            .opacity(0.8)
+                    }
+                }
+            }
+            .frame(height: 200)
+            .accessibilityHidden(true)
+            Text(verbatim: "Embera Pro")
+                .font(.system(.largeTitle, design: .rounded, weight: .heavy))
+                .foregroundStyle(LinearGradient(colors: [Palette.ink, ProView.ember[0]], startPoint: .top, endPoint: .bottom))
+            Text(isPro ? String(localized: "У вас Pro. Спасибо, что поддерживаете Embera!") : String(localized: "Всё, чтобы деньги считались сами"))
+                .font(.body).foregroundStyle(Palette.muted).multilineTextAlignment(.center)
+            if let end = trialEnds {
+                Label(String(localized: "Пробный период до \(DayFormat.dayMonth(end))"), systemImage: "gift.fill")
+                    .font(.subheadline.weight(.semibold)).foregroundStyle(ProView.ember[0])
+            }
+        }
+        .padding(.top, DS.s24)
+    }
+}
+
+/// Фон Pro: тёмный, с тремя тихими пятнами тёплого света — без мутной жёлтой заливки.
+private struct ProBackdrop: View {
+    @Environment(\.colorScheme) private var scheme
+    var body: some View {
+        ZStack {
+            Palette.bg
+            Circle().fill(ProView.ember[0].opacity(scheme == .dark ? 0.22 : 0.18)).frame(width: 360).blur(radius: 90).offset(x: -120, y: -320)
+            Circle().fill(ProView.ember[1].opacity(scheme == .dark ? 0.20 : 0.14)).frame(width: 320).blur(radius: 90).offset(x: 140, y: -220)
+            Circle().fill(ProView.ember[2].opacity(scheme == .dark ? 0.16 : 0.10)).frame(width: 300).blur(radius: 100).offset(x: 60, y: 260)
+        }
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
     }
 }

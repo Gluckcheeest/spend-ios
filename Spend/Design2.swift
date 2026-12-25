@@ -317,3 +317,15 @@ extension View {
         mask(alignment: .top) { Rectangle().ignoresSafeArea(edges: .top) }
     }
 }
+
+/// Градиент «цвет → поверхность карточки»: в стеклянном листе поверхность полупрозрачная,
+/// поэтому карточка не получает чёрную половину.
+struct SurfaceGradient: ShapeStyle {
+    var colors: [Color]
+    var startPoint: UnitPoint
+    var endPoint: UnitPoint
+    func resolve(in environment: EnvironmentValues) -> LinearGradient {
+        let surface = environment.inGlassSheet ? Palette.surfaceOnGlass(environment.colorScheme) : Palette.card
+        return LinearGradient(colors: colors + [surface], startPoint: startPoint, endPoint: endPoint)
+    }
+}

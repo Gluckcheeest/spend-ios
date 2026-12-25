@@ -415,7 +415,7 @@ private struct SiriDemo: View {
         }
         .padding(DS.s16)
         .background(RoundedRectangle(cornerRadius: DS.rCard, style: .continuous)
-            .fill(LinearGradient(colors: [Palette.magenta.opacity(0.2), Palette.violet.opacity(0.1), Palette.card], startPoint: .topLeading, endPoint: .bottomTrailing)))
+            .fill(SurfaceGradient(colors: [Palette.magenta.opacity(0.2), Palette.violet.opacity(0.1)], startPoint: .topLeading, endPoint: .bottomTrailing)))
         .overlay(RoundedRectangle(cornerRadius: DS.rCard, style: .continuous).strokeBorder(Palette.magenta.opacity(0.2)))
         .animation(.spring(duration: 0.45, bounce: 0.25), value: recorded)
         .task { await loop() }

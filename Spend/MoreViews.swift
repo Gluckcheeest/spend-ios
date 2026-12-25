@@ -34,6 +34,29 @@ enum HomeCard: String, CaseIterable, Identifiable {
         }
     }
 
+    /// Цвет плитки карточки — по смыслу, как на главной.
+    var tint: Color {
+        switch self {
+        case .stats: return Palette.amber
+        case .metrics: return Palette.sky
+        case .streak: return Palette.coral
+        case .week: return Palette.blue
+        case .scoreUpcoming: return Palette.magenta
+        case .subscriptions: return Palette.indigo
+        case .recent: return Palette.muted
+        case .tracker: return Palette.lime
+        case .goal: return Palette.income
+        case .wishlist: return Palette.magenta
+        case .accounts: return Palette.blue
+        case .credit: return Palette.violet
+        case .debts: return Palette.coral
+        case .work: return Palette.amber
+        case .family: return Palette.indigo
+        case .trends: return Palette.violet
+        case .catBudgets: return Palette.cyan
+        }
+    }
+
     var symbol: String {
         switch self {
         case .stats: return "calendar"
@@ -76,10 +99,15 @@ struct HomeEditorView: View {
             ListIntro(symbol: "square.grid.2x2.fill", title: String(localized: "Главная под вас"), text: String(localized: "Включайте только нужные карточки и тяните их в свой порядок."), tint: Palette.accent)
             Section {
                 ForEach(cards) { c in
+                    let on = !hidden.contains(c.rawValue)
                     HStack(spacing: DS.s12) {
-                        Image(systemName: c.symbol).font(.system(.subheadline, weight: .semibold)).foregroundStyle(Palette.ink)
-                            .frame(width: DS.iconS, height: DS.iconS).background(RoundedRectangle(cornerRadius: DS.rS, style: .continuous).fill(Palette.violet))
-                        Text(c.title)
+                        Image(systemName: c.symbol).font(.system(.subheadline, weight: .semibold)).foregroundStyle(.white)
+                            .frame(width: DS.iconS, height: DS.iconS)
+                            .background(RoundedRectangle(cornerRadius: DS.rS, style: .continuous)
+                                .fill(LinearGradient(colors: [c.tint.mix(with: .white, by: 0.1), c.tint.mix(with: .black, by: 0.2)], startPoint: .top, endPoint: .bottom)))
+                            .saturation(on ? 1 : 0)
+                            .opacity(on ? 1 : 0.5)
+                        Text(c.title).foregroundStyle(on ? Palette.ink : Palette.muted)
                         Spacer()
                         Toggle("", isOn: Binding(get: { !hidden.contains(c.rawValue) }, set: { on in
                             store.updateSettings { s in
@@ -260,7 +288,8 @@ struct GeneralSettingsView: View {
                     store.updateSettings { $0.voiceLanguage = v.isEmpty ? nil : v }
                 })) {
                     Text(String(localized: "Как в приложении")).tag("")
-                    ForEach(VoiceInput.languages, id: \.id) { l in Text(l.title).tag(l.id) }
+                    // Те же языки, что у приложения, — названия на своём языке.
+                    ForEach(AppLanguages.all, id: \.code) { l in Text(l.native).tag(VoiceInput.locale(for: l.code)) }
                 }
                 Picker(String(localized: "Первый день недели"), selection: Binding(get: { s.firstWeekday }, set: { v in
                     store.updateSettings { $0.firstWeekday = v }
@@ -285,14 +314,21 @@ struct GeneralSettingsView: View {
                 }
                 VStack(alignment: .leading, spacing: DS.s10) {
                     Text(String(localized: "Цвет акцента"))
+                    // Выбранный цвет виден всегда — даже если его выбрали в «Оформлении» из большой палитры.
+                    let current = Palette.accentHex
+                    let swatches = Palette.accents.contains(current) ? Palette.accents : [current] + Array(Palette.accents.prefix(Palette.accents.count - 1))
                     HStack(spacing: DS.s10) {
-                        ForEach(Palette.accents, id: \.self) { h in
+                        ForEach(swatches, id: \.self) { h in
+                            let on = current == h
                             Button {
                                 Palette.setAccent(h)
                                 store.updateSettings { $0.accentHex = h }
                             } label: {
                                 Circle().fill(Color(hex: h)).frame(width: DS.iconS, height: DS.iconS)
-                                    .overlay(Circle().strokeBorder(Palette.ink, lineWidth: s.accentHex == h ? 3 : 0).padding(-4))
+                                    .overlay { if on { Image(systemName: "checkmark").font(.caption.weight(.heavy)).foregroundStyle(.black.opacity(0.75)) } }
+                                    .padding(4)
+                                    .overlay(Circle().strokeBorder(Palette.ink, lineWidth: on ? 2 : 0))
+                                    .animation(.snappy, value: on)
                             }
                             .buttonStyle(.plain)
                             .accessibilityLabel(h == 0xF5F5F5 ? String(localized: "Монохром") : String(localized: "Цвет"))
