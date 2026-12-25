@@ -23,6 +23,12 @@ for a in apps["data"]:
     for x in (u or {}).get("data", []):
         print("UPLOAD", json.dumps(x["attributes"], ensure_ascii=False)[:1500])
 
+# Сертификаты: Apple разрешает ограниченное число, CI создаёт по одному на сборку.
+c = get("/v1/certificates?limit=200&fields[certificates]=name,displayName,certificateType,expirationDate,platform")
+for x in (c or {}).get("data", []):
+    at = x["attributes"]
+    print("CERT", x["id"], at.get("certificateType"), at.get("displayName") or at.get("name"), at.get("expirationDate"))
+
 # --wait: poll the newest upload until Apple finishes with it, fail with Apple's errors.
 if "--wait" in sys.argv and apps["data"]:
     aid = apps["data"][0]["id"]; want = os.environ.get("BUILD_NUMBER")
