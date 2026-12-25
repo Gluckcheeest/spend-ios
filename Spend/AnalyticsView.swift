@@ -157,14 +157,19 @@ struct AnalyticsView: View {
                 }
             }
             .scrollIndicators(.hidden)
+            // Лента периодов доходит до краёв экрана: чипы уезжают за край, а не обрезаются на полуслове.
+            .contentMargins(.horizontal, DS.s16, for: .scrollContent)
+            .scrollClipDisabled()
+            .padding(.horizontal, -DS.s16)
             HStack(spacing: DS.s8) {
                 Menu {
-                    Button { accountFilter = nil } label: { if accountFilter == nil { Label(String(localized: "Все счета"), systemImage: "checkmark") } else { Text(String(localized: "Все счета")) } }
-                    ForEach(store.data.accounts) { a in
-                        Button { accountFilter = a.id } label: { if accountFilter == a.id { Label(a.name, systemImage: "checkmark") } else { Text(a.name) } }
+                    // Пункты со значками счетов; отметку выбранного ставит сам Picker.
+                    Picker(String(localized: "Счёт"), selection: $accountFilter) {
+                        Label(String(localized: "Все счета"), systemImage: "rectangle.stack.fill").tag(UUID?.none)
+                        ForEach(store.data.accounts) { a in Label(a.name, systemImage: a.kind.symbol).tag(UUID?.some(a.id)) }
                     }
                 } label: {
-                    Chip(title: store.data.account(accountFilter)?.name ?? String(localized: "Все счета"), symbol: "creditcard", active: accountFilter != nil, tint: Palette.blue)
+                    Chip(title: store.data.account(accountFilter)?.name ?? String(localized: "Все счета"), symbol: store.data.account(accountFilter)?.kind.symbol ?? "creditcard", active: accountFilter != nil, tint: Palette.blue)
                 }
                 if store.data.family.enabled {
                     Menu {

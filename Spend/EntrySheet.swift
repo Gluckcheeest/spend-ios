@@ -44,6 +44,7 @@ struct EntrySheet: View {
     @State private var keyTick = 0
     @State private var errorTick = 0
     @State private var saved = false
+    @State private var savedCard: SuccessBurst.Card?
     @State private var ready = false
 
     private enum SubSheet: String, Identifiable {
@@ -109,7 +110,7 @@ struct EntrySheet: View {
             .padding(.bottom, DS.s8)
 
             if saved {
-                SuccessBurst(tint: tint).transition(.opacity)
+                SuccessBurst(tint: tint, card: savedCard).transition(.opacity)
             }
         }
         .animation(DS.Motion.move, value: kind == .expense && d.isPetCategory(categoryID))
@@ -612,7 +613,6 @@ struct EntrySheet: View {
         switch s {
         case .category:
             CategoryPickerSheet(kind: kind, selection: $categoryID)
-                .presentationDetents([.medium, .large])
         case .toAccount:
             AccountPickerSheet(exclude: accountID, selection: $toAccountID)
                 .presentationDetents([.medium])
@@ -723,8 +723,15 @@ struct EntrySheet: View {
                 }
             }
         }
-        withAnimation(.spring(duration: 0.35)) { saved = true }
         let name = d.category(cat)?.name ?? kind.title
+        let c = d.category(cat)
+        savedCard = SuccessBurst.Card(
+            symbol: c?.symbol ?? (kind == .income ? "arrow.down.circle.fill" : kind == .transfer ? "arrow.left.arrow.right" : "creditcard.fill"),
+            color: c.map { Color(hex: $0.colorHex) } ?? tint,
+            title: name,
+            amount: (kind == .income ? "+" : kind == .expense ? "−" : "") + Money.format(value, currency),
+            amountColor: kind == .income ? Palette.income : Palette.ink)
+        withAnimation(.spring(duration: 0.35)) { saved = true }
         if twin != nil {
             let id = t.id
             store.show(String(localized: "Похоже на дубль: такая операция сегодня уже есть"), symbol: "doc.on.doc.fill", tint: 0xFBBF24,
@@ -732,7 +739,7 @@ struct EntrySheet: View {
         } else {
             store.show(isEditing ? String(localized: "Сохранено") : String(localized: "Записано · \(name) · \(Money.format(value, currency))"))
         }
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.55) { dismiss() }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.05) { dismiss() }
     }
 
     private func saveTemplate() {
@@ -891,24 +898,104 @@ struct Shake: GeometryEffect {
     }
 }
 
-/// Вспышка успеха после сохранения.
+/// Сохранение: карточка операции выпрыгивает над размытым экраном, из значка разлетаются искры цвета категории,
+/// по кругу проходит волна, отмечается галочка — и карточка «уезжает» вверх, в ленту.
 struct SuccessBurst: View {
+    struct Card {
+        var symbol: String
+        var color: Color
+        var title: String
+        var amount: String
+        var amountColor: Color
+    }
     var tint: Color
-    @State private var scale: CGFloat = 0.4
-    @State private var ring: CGFloat = 0.6
+    var card: Card?
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.colorScheme) private var scheme
+    @State private var shown = false
+    @State private var burst = false
+    @State private var checked = false
+    @State private var leaving = false
+
+    private let sparks = 16
 
     var body: some View {
+        let color = card?.color ?? tint
         ZStack {
-            Color.black.opacity(0.35).ignoresSafeArea()
-            Circle().stroke(tint.opacity(0.5), lineWidth: 3).frame(width: 160, height: 160).scaleEffect(ring).opacity(2 - ring)
-            Circle().fill(tint).frame(width: 110, height: 110)
-                .shadow(color: tint.opacity(0.7), radius: 30)
-                .overlay(Image(systemName: "checkmark").font(.system(size: DS.fixed(48), weight: .bold)).foregroundStyle(.black))
-                .scaleEffect(scale)
+            Rectangle().fill(.ultraThinMaterial).ignoresSafeArea()
+                .opacity(shown ? 1 : 0)
+            Palette.bg.opacity(scheme == .dark ? 0.35 : 0.2).ignoresSafeArea().opacity(shown ? 1 : 0)
+            RadialGradient(colors: [color.opacity(0.45), .clear], center: .center, startRadius: 10, endRadius: 320)
+                .ignoresSafeArea()
+                .opacity(shown ? 1 : 0)
+                .scaleEffect(burst ? 1.2 : 0.6)
+
+            ZStack {
+                // Волна.
+                Circle().stroke(color.opacity(0.55), lineWidth: 3)
+                    .frame(width: 120, height: 120)
+                    .scaleEffect(burst ? 2.6 : 0.8)
+                    .opacity(burst ? 0 : 0.9)
+                // Искры.
+                ForEach(0..<sparks, id: \.self) { i in
+                    let a = Double(i) / Double(sparks) * 2 * .pi
+                    let r: CGFloat = i.isMultiple(of: 2) ? 130 : 100
+                    Capsule()
+                        .fill(i.isMultiple(of: 3) ? Palette.ink : color)
+                        .frame(width: i.isMultiple(of: 2) ? 5 : 4, height: i.isMultiple(of: 2) ? 14 : 9)
+                        .rotationEffect(.radians(a + .pi / 2))
+                        .offset(x: burst ? cos(a) * r : 0, y: burst ? sin(a) * r : 0)
+                        .opacity(burst ? 0 : 1)
+                        .scaleEffect(burst ? 0.4 : 1)
+                }
+                VStack(spacing: DS.s14) {
+                    CategoryIcon(symbol: card?.symbol ?? "checkmark", color: color, size: 76)
+                        .shadow(color: color.opacity(0.6), radius: 24)
+                        .overlay(alignment: .bottomTrailing) {
+                            Image(systemName: "checkmark.circle.fill")
+                                .font(.system(size: 28, weight: .bold))
+                                .foregroundStyle(Palette.onInk, Palette.income)
+                                .background(Circle().fill(Palette.onInk).padding(3))
+                                .offset(x: 8, y: 8)
+                                .scaleEffect(checked ? 1 : 0.01)
+                                .symbolEffect(.bounce, value: checked)
+                        }
+                    if let card {
+                        VStack(spacing: DS.s4) {
+                            Text(card.amount)
+                                .font(.system(size: 34, weight: .bold, design: .rounded)).monospacedDigit()
+                                .foregroundStyle(card.amountColor)
+                                .lineLimit(1).minimumScaleFactor(0.5)
+                            Text(card.title).font(.subheadline.weight(.semibold)).foregroundStyle(Palette.muted).lineLimit(1)
+                        }
+                    }
+                }
+                .padding(.horizontal, DS.s32).padding(.vertical, DS.s24)
+                .frame(minWidth: 220)
+                .background(
+                    RoundedRectangle(cornerRadius: DS.rSheet, style: .continuous)
+                        .fill(Palette.card)
+                        .overlay(RoundedRectangle(cornerRadius: DS.rSheet, style: .continuous).fill(LinearGradient(colors: [color.opacity(0.22), .clear], startPoint: .top, endPoint: .bottom)))
+                        .overlay(RoundedRectangle(cornerRadius: DS.rSheet, style: .continuous).stroke(Palette.ink.opacity(0.08), lineWidth: 1))
+                        .shadow(color: .black.opacity(0.3), radius: 30, y: 12)
+                )
+                .scaleEffect(shown ? (leaving ? 0.7 : 1) : 0.5)
+                .offset(y: leaving ? -260 : 0)
+                .opacity(leaving ? 0 : 1)
+                .blur(radius: leaving ? 6 : 0)
+            }
+            .opacity(shown ? 1 : 0)
         }
-        .onAppear {
-            withAnimation(.spring(duration: 0.4, bounce: 0.45)) { scale = 1 }
-            withAnimation(.easeOut(duration: 0.6)) { ring = 1.8 }
-        }
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel(Text(card.map { "\($0.title), \($0.amount)" } ?? ""))
+        .onAppear(perform: play)
+    }
+
+    private func play() {
+        if reduceMotion { shown = true; checked = true; return }
+        withAnimation(.spring(duration: 0.42, bounce: 0.45)) { shown = true }
+        withAnimation(.easeOut(duration: 0.7).delay(0.08)) { burst = true }
+        withAnimation(.spring(duration: 0.4, bounce: 0.6).delay(0.22)) { checked = true }
+        withAnimation(.spring(duration: 0.38, bounce: 0).delay(0.72)) { leaving = true }
     }
 }

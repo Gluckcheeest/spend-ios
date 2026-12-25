@@ -229,7 +229,7 @@ struct RecurringEditor: View {
                 }
                 Picker(selection: $item.accountID) {
                     Text(String(localized: "Основной")).tag(UUID?.none)
-                    ForEach(d.accounts) { a in Text(a.name).tag(UUID?.some(a.id)) }
+                    ForEach(d.accounts) { a in Label(a.name, systemImage: a.kind.symbol).tag(UUID?.some(a.id)) }
                 } label: { Label(String(localized: "Оплата"), systemImage: "creditcard") }
                 Picker(selection: Binding(get: { item.listName }, set: { v in
                     if v == "__new" { listDraft = ""; newList = true } else { item.list = v }

@@ -16,6 +16,8 @@ struct SpendApp: App {
             DebugGalleryOr {
                 RootView()
             }
+                .dismissKeyboardOnTapOutside()
+                .scrollIndicators(.hidden)
                 .environment(store)
                 .environment(\.hideAmounts, store.hide)
                 .environment(\.iconStyle, store.settings.iconStyle)

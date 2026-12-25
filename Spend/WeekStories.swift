@@ -392,6 +392,7 @@ struct WeekStoriesList: View {
                 }
             }
         }
+        .themedList(Palette.violet)
         .navigationTitle(String(localized: "Неделя в историях"))
         .navigationBarTitleDisplayMode(.inline)
         .fullScreenCover(item: Binding(get: { open.map { IDInt(id: $0) } }, set: { open = $0?.id })) { b in

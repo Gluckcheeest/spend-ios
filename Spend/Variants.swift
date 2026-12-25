@@ -58,6 +58,7 @@ struct CategoryPlates: View {
     var categories: [SpendCategory]
     @Binding var selection: String?
     var onPick: () -> Void
+    @Environment(\.squareIcons) private var squareIcons
 
     var body: some View {
         ScrollView(.horizontal) {
@@ -71,7 +72,7 @@ struct CategoryPlates: View {
                         VStack(spacing: DS.s6) {
                             CategoryIcon(symbol: c.symbol, color: Color(hex: c.colorHex), size: DS.iconL)
                                 .symbolEffect(.bounce, value: on)
-                                .overlay(Squircle().stroke(on ? Palette.ink : .clear, lineWidth: 2).padding(-3))
+                                .overlay((squareIcons ? AnyShape(Squircle()) : AnyShape(Circle())).stroke(on ? Palette.ink : .clear, lineWidth: 2).padding(-3))
                                 .shadow(color: Color(hex: c.colorHex).opacity(on ? 0.45 : 0), radius: DS.s10)
                                 .scaleEffect(on ? 1.06 : 1)
                             Text(c.name).font(.caption2.weight(.semibold)).lineLimit(2).multilineTextAlignment(.center).minimumScaleFactor(0.85).fixedSize(horizontal: false, vertical: true)
@@ -82,9 +83,13 @@ struct CategoryPlates: View {
                     .buttonStyle(PressStyle())
                 }
             }
-            .padding(.vertical, DS.s4)
+            // Запас под рамку, увеличение и свечение выбранной плитки: иначе их обрезает край ленты.
+            .padding(.vertical, DS.s12)
+            .padding(.horizontal, DS.s6)
         }
         .scrollIndicators(.hidden)
+        .scrollClipDisabled()
+        .padding(.vertical, -DS.s8)
         .haptic(.selection, trigger: selection)
     }
 }

@@ -504,6 +504,7 @@ struct ImportPreview: View {
                     }
                 }
             }
+            .themedList(Palette.slate)
             .navigationTitle(String(localized: "Проверьте импорт"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -552,7 +553,7 @@ struct ExportOptionsView: View {
                     }
                     Picker(String(localized: "Счёт"), selection: $account) {
                         Text(String(localized: "Все счета")).tag(UUID?.none)
-                        ForEach(store.data.accounts) { a in Text(a.name).tag(Optional(a.id)) }
+                        ForEach(store.data.accounts) { a in Label(a.name, systemImage: a.kind.symbol).tag(Optional(a.id)) }
                     }
                 } footer: {
                     Text(String(localized: "Записей: \(d.txns.count). В файл входят дата, тип, сумма, валюта, категория, счёт, заметка и теги."))

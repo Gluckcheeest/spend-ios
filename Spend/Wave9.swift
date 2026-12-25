@@ -274,7 +274,7 @@ struct CustomBudgetEditor: View {
                     AmountField(placeholder: String(localized: "Сумма на период"), value: $amount, currency: d.base)
                     Picker(String(localized: "Счёт"), selection: $budget.accountID) {
                         Text(String(localized: "Все счета")).tag(UUID?.none)
-                        ForEach(d.accounts) { a in Text(a.name).tag(Optional(a.id)) }
+                        ForEach(d.accounts) { a in Label(a.name, systemImage: a.kind.symbol).tag(Optional(a.id)) }
                     }
                     Picker(String(localized: "Период"), selection: $budget.period) {
                         Text(String(localized: "Как общий бюджет")).tag(BudgetPeriod?.none)

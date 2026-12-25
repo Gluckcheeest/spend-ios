@@ -9,7 +9,7 @@ final class ShareViewController: UIViewController {
     override func viewDidLoad() {
         super.viewDidLoad()
         let model = ShareModel(context: extensionContext)
-        let host = UIHostingController(rootView: ShareView(model: model).preferredColorScheme(.dark).tint(Palette.accent))
+        let host = UIHostingController(rootView: ShareView(model: model).dismissKeyboardOnTapOutside().preferredColorScheme(.dark).tint(Palette.accent))
         addChild(host)
         host.view.frame = view.bounds
         host.view.autoresizingMask = [.flexibleWidth, .flexibleHeight]

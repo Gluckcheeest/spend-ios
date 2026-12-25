@@ -5,6 +5,7 @@ import SwiftUI
 struct CategoryPickerSheet: View {
     @Environment(SpendStore.self) private var store
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.squareIcons) private var squareIcons
     var kind: TxKind
     @Binding var selection: String?
     @State private var parent: SpendCategory?
@@ -31,7 +32,14 @@ struct CategoryPickerSheet: View {
                     }
                 } else if expanded && parent == nil {
                     VStack(alignment: .leading, spacing: DS.s20) {
-                        ForEach(d.topCategories(kind)) { top in
+                        // Категории без подкатегорий — одной сеткой, а не по одной в ряд под своим же названием.
+                        let leaves = d.topCategories(kind).filter { d.children(of: $0.id).isEmpty }
+                        if !leaves.isEmpty {
+                            LazyVGrid(columns: columns, spacing: DS.s14) {
+                                ForEach(leaves) { c in cell(c, title: c.name, selected: selection == c.id) { pick(c.id) } }
+                            }
+                        }
+                        ForEach(d.topCategories(kind).filter { !d.children(of: $0.id).isEmpty }) { top in
                             VStack(alignment: .leading, spacing: DS.s10) {
                                 Text(top.name).font(.subheadline.weight(.semibold)).foregroundStyle(Palette.muted)
                                 LazyVGrid(columns: columns, spacing: DS.s14) {
@@ -71,6 +79,7 @@ struct CategoryPickerSheet: View {
                     }
                 }
             }
+            .backdrop(tint)
             .navigationTitle(parent?.name ?? String(localized: "Категория"))
             .navigationBarTitleDisplayMode(.inline)
             .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: String(localized: "Поиск категории"))
@@ -92,10 +101,20 @@ struct CategoryPickerSheet: View {
                 }
             }
         }
+        // Сразу видно всю сетку и «Без категории»; во весь экран — тот же цветной фон, без тёмного провала.
+        .presentationDetents([.fraction(0.78), .large])
+        .presentationBackground { ZStack { Palette.bg; SheetGlow(tint: tint) } }
         .sheet(item: $editing) { c in
             CategoryEditor(category: c, isNew: true) { saved in pick(saved.id) }
                 .environment(store)
         }
+    }
+
+    private var tint: Color { kind == .income ? Palette.income : Palette.indigo }
+
+    /// Форма плитки значка — круг или скруглённый квадрат, как выбрано в настройках.
+    private var plateShape: AnyShape {
+        squareIcons ? AnyShape(RoundedRectangle(cornerRadius: DS.iconXL * 0.3, style: .continuous)) : AnyShape(Circle())
     }
 
     private func pick(_ id: String?) {
@@ -106,16 +125,19 @@ struct CategoryPickerSheet: View {
     private func cell(_ c: SpendCategory, title: String, selected: Bool, more: Bool = false, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             VStack(spacing: DS.s8) {
+                // Выбор — та же рамка, что в ленте категорий: по форме плитки, с отступом и свечением.
                 CategoryIcon(symbol: c.symbol, color: Color(hex: c.colorHex), size: DS.iconXL)
-                    .overlay(Circle().strokeBorder(selected ? Color(hex: c.colorHex) : .clear, lineWidth: 2.5))
+                    .overlay(plateShape.stroke(selected ? Palette.ink : .clear, lineWidth: 2).padding(-4))
+                    .shadow(color: Color(hex: c.colorHex).opacity(selected ? 0.45 : 0), radius: DS.s10)
+                    .scaleEffect(selected ? 1.05 : 1)
                     .overlay(alignment: .topTrailing) {
                         if more {
                             Image(systemName: "ellipsis.circle.fill").font(.system(.subheadline)).foregroundStyle(Palette.muted)
                                 .background(Circle().fill(Palette.bg))
                         }
                     }
-                Text(title).font(.caption.weight(.medium)).lineLimit(2).multilineTextAlignment(.center)
-                    .foregroundStyle(.white.opacity(0.9))
+                Text(title).font(.caption.weight(selected ? .semibold : .medium)).lineLimit(2).multilineTextAlignment(.center)
+                    .foregroundStyle(selected ? Palette.ink : Palette.ink.opacity(0.85))
                     .frame(height: 32, alignment: .top)
             }
         }
@@ -127,7 +149,7 @@ struct CategoryPickerSheet: View {
             VStack(spacing: DS.s8) {
                 Image(systemName: "plus").font(.system(.title2, weight: .semibold)).foregroundStyle(Palette.muted)
                     .frame(width: DS.iconXL, height: DS.iconXL)
-                    .background(Circle().strokeBorder(style: StrokeStyle(lineWidth: 1.5, dash: [5])).foregroundStyle(Palette.faint))
+                    .background(plateShape.stroke(Palette.faint, style: StrokeStyle(lineWidth: 1.5, dash: [5])))
                 Text(String(localized: "Новая")).font(.caption.weight(.medium)).foregroundStyle(Palette.muted).frame(height: 32, alignment: .top)
             }
         }
@@ -164,6 +186,7 @@ struct AccountPickerSheet: View {
                     }
                 }
             }
+            .themedList(Palette.indigo)
             .navigationTitle(String(localized: "Куда"))
             .navigationBarTitleDisplayMode(.inline)
         }
@@ -203,6 +226,7 @@ struct NoteSheet: View {
                     Text(String(localized: "По названию продавца Embera запомнит категорию и подставит её в следующий раз."))
                 }
             }
+            .themedList(Palette.indigo)
             .navigationTitle(String(localized: "Заметка"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button(String(localized: "Готово")) { dismiss() }.bold() } }
@@ -347,28 +371,44 @@ struct TagsSheet: View {
 
 struct DateSheet: View {
     @Environment(\.dismiss) private var dismiss
+    @Environment(SpendStore.self) private var store
     @Binding var date: Date
 
     var body: some View {
         NavigationStack {
-            VStack(spacing: DS.s16) {
-                HStack(spacing: DS.s10) {
-                    quick(String(localized: "Сегодня"), 0)
-                    quick(String(localized: "Вчера"), -1)
-                    quick(String(localized: "Позавчера"), -2)
+            ScrollView {
+                VStack(spacing: DS.s16) {
+                    HStack(spacing: DS.s10) {
+                        quick(String(localized: "Сегодня"), 0)
+                        quick(String(localized: "Вчера"), -1)
+                        quick(String(localized: "Позавчера"), -2)
+                    }
+                    MonthCalendar(date: $date, marked: markedDays)
+                        .padding(DS.s16)
+                        .card(padding: 0, radius: DS.rCard)
+                    HStack {
+                        Label(String(localized: "Время"), systemImage: "clock").font(.body.weight(.semibold))
+                        Spacer()
+                        DatePicker(String(localized: "Время"), selection: $date, displayedComponents: [.hourAndMinute])
+                            .labelsHidden()
+                    }
+                    .padding(.horizontal, DS.s16).frame(minHeight: 56)
+                    .card(padding: 0, radius: DS.rXL)
                 }
-                DatePicker(String(localized: "Дата"), selection: $date, in: ...Date().addingTimeInterval(365 * 86_400), displayedComponents: [.date])
-                    .datePickerStyle(.graphical)
-                    .tint(Palette.accent)
-                DatePicker(String(localized: "Время"), selection: $date, displayedComponents: [.hourAndMinute])
-                    .padding(.horizontal, DS.s4)
-                Spacer()
+                .padding(DS.s20)
             }
-            .padding(DS.s20)
+            .backdrop(Palette.amber)
             .navigationTitle(String(localized: "Дата"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button(String(localized: "Готово")) { dismiss() }.bold() } }
         }
+        .presentationBackground { ZStack { Palette.bg; SheetGlow(tint: Palette.amber) } }
+    }
+
+    /// Дни, в которые уже есть операции: под числом точка.
+    private var markedDays: Set<Date> {
+        let cal = Cal.current
+        return Set(store.data.txns.suffix(2000).map { cal.startOfDay(for: $0.date) })
     }
 
     private func quick(_ title: String, _ offset: Int) -> some View {
@@ -377,10 +417,133 @@ struct DateSheet: View {
         let active = cal.isDate(date, inSameDayAs: target)
         return Button {
             let time = cal.dateComponents([.hour, .minute], from: date)
-            date = cal.date(bySettingHour: time.hour ?? 12, minute: time.minute ?? 0, second: 0, of: target) ?? target
+            withAnimation(.snappy) { date = cal.date(bySettingHour: time.hour ?? 12, minute: time.minute ?? 0, second: 0, of: target) ?? target }
         } label: {
             Chip(title: title, active: active)
         }
         .buttonStyle(.plain)
+    }
+}
+
+/// Свой календарь месяца: листается свайпом и стрелками, выбранный день — чернильный круг со свечением,
+/// сегодня — кольцо, дни с операциями отмечены точкой. Время выбранного дня сохраняется.
+struct MonthCalendar: View {
+    @Binding var date: Date
+    var marked: Set<Date> = []
+    var maxDate: Date = Date().addingTimeInterval(365 * 86_400)
+    @State private var month: Date = Date()
+    @State private var forward = true
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    private var cal: Calendar { Cal.current }
+    private let cols = Array(repeating: GridItem(.flexible(), spacing: 0), count: 7)
+
+    var body: some View {
+        VStack(spacing: DS.s12) {
+            HStack {
+                Text(DayFormat.month(month))
+                    .font(.system(.title3, design: .rounded).weight(.bold))
+                    .contentTransition(.numericText(countsDown: !forward))
+                Spacer()
+                arrow("chevron.left", -1)
+                arrow("chevron.right", 1)
+            }
+            HStack(spacing: 0) {
+                ForEach(weekdays, id: \.self) { w in
+                    Text(w).font(.caption2.weight(.bold)).foregroundStyle(Palette.faint).frame(maxWidth: .infinity)
+                }
+            }
+            LazyVGrid(columns: cols, spacing: DS.s6) {
+                ForEach(Array(cells.enumerated()), id: \.offset) { _, d in
+                    if let d { day(d) } else { Color.clear.frame(height: 44) }
+                }
+            }
+            .id(month)
+            .transition(reduceMotion ? .opacity : .asymmetric(insertion: .move(edge: forward ? .trailing : .leading).combined(with: .opacity),
+                                                             removal: .move(edge: forward ? .leading : .trailing).combined(with: .opacity)))
+            .clipped()
+        }
+        .contentShape(Rectangle())
+        .gesture(DragGesture(minimumDistance: 24).onEnded { v in
+            if v.translation.width < -40 { shift(1) } else if v.translation.width > 40 { shift(-1) }
+        })
+        .onAppear { month = startOfMonth(date) }
+        .onChange(of: date) { _, d in
+            let m = startOfMonth(d)
+            if m != month { forward = m > month; withAnimation(.snappy(duration: 0.3)) { month = m } }
+        }
+        .sensoryFeedback(.selection, trigger: cal.startOfDay(for: date))
+    }
+
+    private func arrow(_ symbol: String, _ step: Int) -> some View {
+        Button { shift(step) } label: {
+            Image(systemName: symbol).font(.system(.subheadline, weight: .bold)).foregroundStyle(Palette.ink)
+                .frame(width: 36, height: 36)
+                .background(Circle().fill(Palette.ink.opacity(0.08)))
+        }
+        .buttonStyle(PressStyle())
+        .accessibilityLabel(Text(step < 0 ? String(localized: "Назад") : String(localized: "Дальше")))
+    }
+
+    private func day(_ d: Date) -> some View {
+        let selected = cal.isDate(d, inSameDayAs: date)
+        let today = cal.isDateInToday(d)
+        let disabled = d > maxDate
+        let weekend = cal.isDateInWeekend(d)
+        return Button {
+            let t = cal.dateComponents([.hour, .minute], from: date)
+            withAnimation(.spring(duration: 0.32, bounce: 0.35)) {
+                date = cal.date(bySettingHour: t.hour ?? 12, minute: t.minute ?? 0, second: 0, of: d) ?? d
+            }
+        } label: {
+            ZStack {
+                if selected {
+                    Circle().fill(Palette.ink)
+                        .shadow(color: Palette.amber.opacity(0.45), radius: 10)
+                        .transition(.scale(scale: 0.4).combined(with: .opacity))
+                } else if today {
+                    Circle().strokeBorder(Palette.amber, lineWidth: 2)
+                }
+                VStack(spacing: 2) {
+                    Text(verbatim: "\(cal.component(.day, from: d))")
+                        .font(.system(.body, design: .rounded).weight(selected || today ? .bold : .medium)).monospacedDigit()
+                        .foregroundStyle(selected ? Palette.onInk : disabled ? Palette.faint : weekend ? Palette.muted : Palette.ink)
+                    Circle().fill(selected ? Palette.onInk : Palette.amber)
+                        .frame(width: 4, height: 4)
+                        .opacity(marked.contains(cal.startOfDay(for: d)) ? 1 : 0)
+                }
+            }
+            .frame(width: 44, height: 44)
+            .frame(maxWidth: .infinity)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(KeyStyle())
+        .disabled(disabled)
+        .accessibilityLabel(Text(DayFormat.dayMonth(d)))
+        .accessibilityAddTraits(selected ? .isSelected : [])
+    }
+
+    private func shift(_ step: Int) {
+        guard let m = cal.date(byAdding: .month, value: step, to: month) else { return }
+        forward = step > 0
+        withAnimation(reduceMotion ? nil : .snappy(duration: 0.3)) { month = m }
+    }
+
+    private func startOfMonth(_ d: Date) -> Date { cal.date(from: cal.dateComponents([.year, .month], from: d)) ?? d }
+
+    private var weekdays: [String] {
+        let s = cal.shortStandaloneWeekdaySymbols
+        let first = cal.firstWeekday - 1
+        return (0..<7).map { s[(first + $0) % 7].uppercased() }
+    }
+
+    private var cells: [Date?] {
+        let first = startOfMonth(month)
+        let count = cal.range(of: .day, in: .month, for: first)?.count ?? 30
+        let lead = (cal.component(.weekday, from: first) - cal.firstWeekday + 7) % 7
+        var out: [Date?] = Array(repeating: nil, count: lead)
+        for i in 0..<count { out.append(cal.date(byAdding: .day, value: i, to: first)) }
+        while out.count % 7 != 0 { out.append(nil) }
+        return out
     }
 }

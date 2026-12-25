@@ -565,14 +565,26 @@ struct AmountField: View {
     var placeholder: String
     @Binding var value: Double?
     var currency: String
+    /// Поле само получает фокус, когда `focus` становится true (страница показана), и отпускает его, когда false.
+    var focus: Bool? = nil
 
     @State private var text = ""
+    @FocusState private var focused: Bool
 
     var body: some View {
         HStack {
             TextField(placeholder, text: $text)
                 .keyboardType(.decimalPad)
+                .focused($focused)
                 .onChange(of: text) { _, new in value = AmountParser.parse(new) }
+                .task(id: focus) {
+                    guard let f = focus else { return }
+                    if f {
+                        // Ждём, пока страница доедет: фокус во время перелистывания теряется.
+                        try? await Task.sleep(nanoseconds: 450_000_000)
+                        if !Task.isCancelled { focused = true }
+                    } else { focused = false }
+                }
             Text(Money.symbol(currency)).foregroundStyle(Palette.muted)
         }
         .onAppear {

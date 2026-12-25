@@ -11,6 +11,8 @@ extension Binding where Value == Double {
 
 /// Тёмная форма в стиле приложения.
 struct SpendForm<Content: View>: View {
+    /// Цвет света раздела в шапке формы.
+    var tint: Color = Palette.indigo
     @ViewBuilder var content: Content
     var body: some View {
         Form {
@@ -27,7 +29,7 @@ struct SpendForm<Content: View>: View {
         .environment(\.defaultMinListRowHeight, 52)
         .font(.body.weight(.medium))
         .tint(Palette.control)
-        .background(Palette.bg)
+        .backdrop(tint)
     }
 }
 

@@ -47,6 +47,7 @@ targets:
     info:
       path: Spend/Info.plist
       properties:
+        CFBundleName: Embera   # так приложение подписано в Настройках iOS (язык, разрешения)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleDisplayName: Embera

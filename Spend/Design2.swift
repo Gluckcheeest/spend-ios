@@ -21,14 +21,19 @@ struct IconPlate: View {
 
 extension View {
     /// Фон экрана: сплошной цвет и тихий тёплый свет в шапке.
+    /// Контент при прокрутке уходит под стекло шапки, а цвет раздела остаётся сверху.
     func backdrop(_ tint: Color = Palette.accent) -> some View {
-        background {
-            ZStack {
-                Palette.bg
-                SheetGlow(tint: tint)
+        self
+            .scrollIndicators(.hidden)
+            .toolbarBackground(.hidden, for: .navigationBar)
+            .overlay(alignment: .top) { TopGlass(tint: tint) }
+            .background {
+                ZStack {
+                    Palette.bg
+                    SheetGlow(tint: tint)
+                }
+                .ignoresSafeArea()
             }
-            .ignoresSafeArea()
-        }
     }
 
     /// Полоса прогресса «наливается» слева при первом показе.
@@ -70,5 +75,54 @@ struct NeutralToggleStyle: ToggleStyle {
         .onTapGesture { configuration.isOn.toggle() }
         .haptic(.selection, trigger: configuration.isOn)
         .accessibilityRepresentation { Toggle(isOn: configuration.$isOn) { configuration.label } }
+    }
+}
+
+
+/// Стекло над шапкой экрана: под ним размывается всё, что уехало вверх, а сверху светится цвет раздела.
+/// Край мягкий — контент не обрезается линией, а тает под заголовком, как в системных приложениях.
+struct TopGlass: View {
+    var tint: Color
+    /// Насколько ниже шапки тянется мягкий край.
+    var fade: CGFloat = 34
+    @Environment(\.colorScheme) private var scheme
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+
+    var body: some View {
+        GeometryReader { geo in
+            let h = max(geo.size.height, 1)
+            let solid = max(0, (h - fade) / h)
+            let mask = LinearGradient(stops: [.init(color: .black, location: 0),
+                                              .init(color: .black, location: solid * 0.75),
+                                              .init(color: .black.opacity(0.7), location: solid),
+                                              .init(color: .clear, location: 1)],
+                                      startPoint: .top, endPoint: .bottom)
+            ZStack {
+                if reduceTransparency || Prefs.solid {
+                    Palette.bg
+                } else {
+                    Rectangle().fill(.ultraThinMaterial)
+                    Palette.bg.opacity(scheme == .dark ? 0.55 : 0.45)
+                }
+                // Цвет раздела сверху — тот же свет, что у шапки, только поверх контента.
+                LinearGradient(colors: [tint.opacity(scheme == .dark ? 0.34 : 0.22), tint.opacity(scheme == .dark ? 0.12 : 0.08)],
+                               startPoint: .top, endPoint: .bottom)
+                EllipticalGradient(colors: [tint.opacity(scheme == .dark ? 0.30 : 0.18), .clear], center: .init(x: 0.66, y: -0.2),
+                                   startRadiusFraction: 0, endRadiusFraction: 0.9)
+            }
+            .mask(mask)
+        }
+        .frame(height: fade)
+        .ignoresSafeArea(edges: .top)
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+    }
+}
+
+extension View {
+    /// Форма или список в стиле приложения: без серой системной подложки, с цветным светом раздела сверху
+    /// и стеклом шапки. Строки остаются системными карточками.
+    func themedList(_ tint: Color = Palette.indigo) -> some View {
+        scrollContentBackground(.hidden).backdrop(tint)
     }
 }

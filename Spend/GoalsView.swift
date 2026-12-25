@@ -387,7 +387,7 @@ struct GoalEditor: View {
 
     var body: some View {
         NavigationStack {
-            SpendForm {
+            SpendForm(tint: Color(hex: goal.colorHex)) {
                 VStack(spacing: DS.s8) {
                     GoalBadge(symbol: goal.symbol, letter: GoalIconGuess.letter(goal.name), color: Color(hex: goal.colorHex))
                     Text(goal.name.isEmpty ? String(localized: "Название цели") : goal.name)
@@ -400,9 +400,11 @@ struct GoalEditor: View {
                     }
                 }
                 .frame(maxWidth: .infinity)
+                // Запас сверху под свечение значка: строка формы обрезает всё, что за её краем.
+                .padding(.top, DS.s32)
+                .padding(.bottom, DS.s4)
                 .listRowBackground(Color.clear)
                 .listRowInsets(EdgeInsets())
-                .padding(.bottom, DS.s4)
                 .animation(.snappy, value: goal.target)
                 Section {
                     TextField(String(localized: "Название"), text: $goal.name)
@@ -465,7 +467,7 @@ struct GoalEditor: View {
                 Section {
                     Picker(String(localized: "Счёт цели"), selection: $goal.accountID) {
                         Text(String(localized: "Без счёта")).tag(UUID?.none)
-                        ForEach(store.data.accounts) { a in Text(a.name).tag(Optional(a.id)) }
+                        ForEach(store.data.accounts) { a in Label(a.name, systemImage: a.kind.symbol).tag(Optional(a.id)) }
                     }
                     Toggle(String(localized: "Пополнения — это расход"), isOn: Binding(get: { goal.countsAsExpense == true }, set: { goal.countsAsExpense = $0 ? true : nil }))
                 } footer: {

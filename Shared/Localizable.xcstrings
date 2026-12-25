@@ -44081,6 +44081,46 @@
         }
       }
     },
+    "Найти валюту": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Find a currency"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buscar moneda"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rechercher une devise"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Валютаны табу"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Caută o monedă"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Знайти валюту"
+          }
+        }
+      }
+    },
     "Найти магазин": {
       "localizations": {
         "en": {
@@ -95521,6 +95561,46 @@
         }
       }
     },
+    "продукты 82": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "groceries 82"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "súper 82"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "courses 82"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "азық-түлік 82"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "cumpărături 82"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "продукти 82"
+          }
+        }
+      }
+    },
     "просрочено: %lld": {
       "localizations": {
         "en": {
@@ -96197,6 +96277,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "таксі 12 і обід 18"
+          }
+        }
+      }
+    },
+    "такси 25": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "taxi 25"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "taxi 25"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "taxi 25"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "такси 25"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "taxi 25"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "таксі 25"
           }
         }
       }

@@ -148,6 +148,8 @@ struct FirstExpenseStep: View {
     var currency: String
     @Binding var amount: Double?
     @Binding var categoryID: String?
+    /// Страница сейчас на экране: поле суммы сразу готово к вводу.
+    var active: Bool = false
 
     var body: some View {
         ScrollView {
@@ -157,7 +159,7 @@ struct FirstExpenseStep: View {
                     .padding(.top, DS.s40)
                 Text(String(localized: "Запишите то, что купили сегодня, — так вы сразу увидите, как всё работает. Можно пропустить."))
                     .foregroundStyle(Palette.muted)
-                AmountField(placeholder: "0", value: $amount, currency: currency)
+                AmountField(placeholder: "0", value: $amount, currency: currency, focus: active)
                     .font(.system(size: DS.fixed(48), weight: .bold, design: .rounded))
                     .card(padding: DS.s20, radius: DS.rCard)
                 CategoryPlates(categories: store.data.recentCategories(.expense, limit: 12), selection: $categoryID) {}

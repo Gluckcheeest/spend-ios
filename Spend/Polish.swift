@@ -189,7 +189,6 @@ struct Segments<T: Hashable>: View {
     @Binding var selection: T
     var items: [(T, String)]
     var height: CGFloat = 38
-    @Namespace private var ns
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     init(selection: Binding<T>, items: [(T, String)], height: CGFloat = 38) {
@@ -199,32 +198,36 @@ struct Segments<T: Hashable>: View {
     }
 
     var body: some View {
+        let index = items.firstIndex { $0.0 == selection } ?? 0
         HStack(spacing: 0) {
             ForEach(Array(items.enumerated()), id: \.offset) { _, item in
                 let on = item.0 == selection
                 Button {
                     guard !on else { return }
-                    if reduceMotion { selection = item.0 } else { withAnimation(.spring(duration: 0.32, bounce: 0.18)) { selection = item.0 } }
+                    if reduceMotion { selection = item.0 } else { withAnimation(.snappy(duration: 0.28)) { selection = item.0 } }
                 } label: {
                     Text(item.1)
-                        .font(.system(.footnote, design: .rounded).weight(on ? .semibold : .medium))
+                        .font(.system(.footnote, design: .rounded).weight(.semibold))
                         .lineLimit(1).minimumScaleFactor(0.7)
                         // Все подписи одного размера: при крупном шрифте капсула не растёт.
                         .dynamicTypeSize(...DynamicTypeSize.xLarge)
                         .foregroundStyle(on ? Palette.onInk : Palette.muted)
                         .padding(.horizontal, DS.s6)
                         .frame(maxWidth: .infinity).frame(height: height - 6)
-                        .background {
-                            if on {
-                                Capsule().fill(Palette.ink)
-                                    .shadow(color: .black.opacity(0.14), radius: 4, y: 2)
-                                    .matchedGeometryEffect(id: "pill", in: ns)
-                            }
-                        }
                         .contentShape(Capsule())
                 }
                 .buttonStyle(.plain)
                 .accessibilityAddTraits(on ? .isSelected : [])
+            }
+        }
+        // Одна плашка, которая переезжает под выбранный пункт: без двойного силуэта и мигания подписей.
+        .background(alignment: .leading) {
+            GeometryReader { geo in
+                let w = geo.size.width / CGFloat(max(items.count, 1))
+                Capsule().fill(Palette.ink)
+                    .shadow(color: .black.opacity(0.14), radius: 4, y: 2)
+                    .frame(width: w, height: geo.size.height)
+                    .offset(x: w * CGFloat(index))
             }
         }
         .padding(3)
