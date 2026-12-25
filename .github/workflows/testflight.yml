@@ -68,6 +68,11 @@ jobs:
           brew install xcodegen
           xcodegen generate
 
+      - name: Make sure the team has a device
+        run: |
+          pip3 install --quiet --break-system-packages pyjwt cryptography
+          python3 .github/scripts/ensure_device.py
+
       - name: Archive (signed, automatic profiles)
         run: |
           set -o pipefail
