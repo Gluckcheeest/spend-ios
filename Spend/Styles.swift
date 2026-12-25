@@ -259,7 +259,7 @@ struct AppearanceView: View {
 
     var body: some View {
         let s = store.settings
-        List {
+        GlassList {
             LooksSection()
             Section {
                 ScrollView(.horizontal) {
@@ -307,7 +307,7 @@ struct AppearanceView: View {
                 .lineLimit(nil)
                 .fixedSize(horizontal: false, vertical: true)
             }
-            .listRowBackground(Palette.card)
+            .listRowBackground(Rectangle().fill(.surface))
 
             Section {
                 Toggle(String(localized: "Тема по времени суток"), isOn: Binding(get: { s.themeByTime }, set: { v in store.updateSettings { $0.themeByTime = v } }))
@@ -317,7 +317,7 @@ struct AppearanceView: View {
             } footer: {
                 Text(String(localized: "По времени суток: с 7 до 20 светлая тема, вечером и ночью — тёмная. Чистый чёрный — самый тёмный фон; монохромный убирает все цвета."))
             }
-            .listRowBackground(Palette.card)
+            .listRowBackground(Rectangle().fill(.surface))
             Section {
                 Picker(String(localized: "Фон главной"), selection: Binding(get: { s.homeBackground }, set: { v in store.updateSettings { $0.homeBackground = v } })) {
                     Text(String(localized: "Точки")).tag(0)
@@ -352,7 +352,7 @@ struct AppearanceView: View {
                     Text(String(localized: "Без приветствия")).tag(4)
                 }
             }
-            .listRowBackground(Palette.card)
+            .listRowBackground(Rectangle().fill(.surface))
 
             Section {
                 Picker(String(localized: "Шрифт"), selection: Binding(get: { s.fontStyle }, set: { v in store.updateSettings { $0.fontStyle = v } })) {
@@ -363,7 +363,7 @@ struct AppearanceView: View {
                 }
                 Text("1 234,56 €").font(.system(.largeTitle, design: Prefs.fontDesign, weight: .bold)).frame(maxWidth: .infinity)
             }
-            .listRowBackground(Palette.card)
+            .listRowBackground(Rectangle().fill(.surface))
 
             Section {
                 let samples: [(String, UInt32)] = [("cart.fill", 0x4ADE80), ("cup.and.saucer.fill", 0xFB923C), ("car.fill", 0x60A5FA), ("house.fill", 0xA78BFA), ("heart.fill", 0xFB7185)]
@@ -383,7 +383,7 @@ struct AppearanceView: View {
                 }
                 Toggle(String(localized: "Квадратные значки"), isOn: Binding(get: { s.squareIcons }, set: { v in store.updateSettings { $0.squareIcons = v } }))
             } header: { Text(String(localized: "Значки категорий")) }
-            .listRowBackground(Palette.card)
+            .listRowBackground(Rectangle().fill(.surface))
         }
         // Превью закреплено сверху: цвет и вид главной суммы видны сразу при любом выборе ниже.
         .safeAreaInset(edge: .top, spacing: 0) {

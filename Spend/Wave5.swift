@@ -311,7 +311,7 @@ struct BusinessView: View {
         let income = tagged.filter { $0.kind == .income }.reduce(0) { $0 + d.baseAmount($1) }
         let expense = tagged.filter { $0.kind == .expense }.reduce(0) { $0 + d.baseAmount($1) }
         let tax = max(0, income - expense) * b.taxRate / 100
-        List {
+        GlassList {
             Section {
                 BusinessHero(income: income, expense: expense, tax: tax, base: d.base)
             } footer: {
@@ -337,7 +337,7 @@ struct BusinessView: View {
             } footer: {
                 Text(String(localized: "У каждого бизнеса свой тег, клиенты и налог."))
             }
-            .listRowBackground(Palette.card)
+            .listRowBackground(Rectangle().fill(.surface))
             Section {
                 let cal = Cal.current
                 let year = cal.component(.year, from: Date())
@@ -368,7 +368,7 @@ struct BusinessView: View {
                 }
                 .padding(.vertical, DS.s4)
             }
-            .listRowBackground(Palette.card)
+            .listRowBackground(Rectangle().fill(.surface))
             Section {
                 HStack {
                     Text(String(localized: "Налог в процентах"))
@@ -385,7 +385,7 @@ struct BusinessView: View {
             } footer: {
                 Text(String(localized: "Сюда попадают операции с этим тегом или с клиентом в поле «Где»."))
             }
-            .listRowBackground(Palette.card)
+            .listRowBackground(Rectangle().fill(.surface))
             Section {
                 ForEach(b.clients, id: \.self) { c in
                     let sum = tagged.filter { $0.kind == .income && $0.merchant.localizedCaseInsensitiveContains(c) }.reduce(0) { $0 + d.baseAmount($1) }
@@ -403,7 +403,7 @@ struct BusinessView: View {
                     Button(action: addClient) { Image(systemName: "plus.circle.fill").font(.title3) }.disabled(newClient.trimmingCharacters(in: .whitespaces).isEmpty)
                 }
             } header: { Text(String(localized: "Клиенты")) }
-            .listRowBackground(Palette.card)
+            .listRowBackground(Rectangle().fill(.surface))
             if !tagged.isEmpty {
                 Section(String(localized: "Операции месяца")) {
                     ForEach(tagged.sorted { $0.date > $1.date }.prefix(30)) { t in
@@ -415,14 +415,14 @@ struct BusinessView: View {
                         .font(.subheadline)
                     }
                 }
-                .listRowBackground(Palette.card)
+                .listRowBackground(Rectangle().fill(.surface))
             }
             Section {
                 Button(sel == 0 ? String(localized: "Сбросить бизнес-профиль") : String(localized: "Удалить этот бизнес"), role: .destructive) { confirmReset = true }
             } footer: {
                 Text(String(localized: "Удаляет клиентов, налог и тег бизнеса. Сами операции остаются в истории."))
             }
-            .listRowBackground(Palette.card)
+            .listRowBackground(Rectangle().fill(.surface))
         }
         .scrollContentBackground(.hidden)
         .themedList(Palette.blue)

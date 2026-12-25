@@ -168,7 +168,7 @@ struct AccountPickerSheet: View {
     var body: some View {
         let d = store.data
         NavigationStack {
-            List {
+            GlassList {
                 ForEach(d.visibleAccounts.filter { $0.id != exclude }) { a in
                     Button {
                         selection = a.id
@@ -208,7 +208,7 @@ struct NoteSheet: View {
         let recentNotes = Array(sorted.map(\.note).filter { !$0.isEmpty }.uniqued().prefix(8))
         let recentPlaces = Array(sorted.map(\.merchant).filter { !$0.isEmpty }.uniqued().prefix(8))
         NavigationStack {
-            Form {
+            GlassForm {
                 Section {
                     TextField(String(localized: "Заметка"), text: $note, axis: .vertical).focused($focus)
                     if !recentNotes.isEmpty { chips(recentNotes) { note = $0 } }

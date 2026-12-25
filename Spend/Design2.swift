@@ -270,3 +270,23 @@ struct GlassIfInactive: ViewModifier {
 extension View {
     func glassTrack<S: Shape>(_ shape: S) -> some View { modifier(GlassTrack(shape: shape)) }
 }
+
+/// Строки списка в стеклянном листе — полупрозрачные (как карточки), на обычном экране — системные.
+struct GlassRows: ViewModifier {
+    @Environment(\.inGlassSheet) private var inGlass
+    func body(content: Content) -> some View {
+        if inGlass { content.listRowBackground(Rectangle().fill(.surface)) } else { content }
+    }
+}
+
+/// Список, строки которого становятся стеклом внутри стеклянного листа.
+struct GlassList<Content: View>: View {
+    @ViewBuilder var content: Content
+    var body: some View { List { content.modifier(GlassRows()) } }
+}
+
+/// Форма, строки которой становятся стеклом внутри стеклянного листа.
+struct GlassForm<Content: View>: View {
+    @ViewBuilder var content: Content
+    var body: some View { Form { content.modifier(GlassRows()) } }
+}

@@ -405,7 +405,7 @@ struct EntrySettingsView: View {
 
     var body: some View {
         let s = store.settings
-        List {
+        GlassList {
             ListIntro(symbol: "keyboard.fill", title: String(localized: "Ввод под вашу руку"), text: String(localized: "Оставьте в ленте ввода только то, чем пользуетесь, и расставьте по порядку."), tint: Palette.amber)
             Section {
                 ForEach(order, id: \.self) { c in
@@ -427,7 +427,7 @@ struct EntrySettingsView: View {
             } header: { Text(String(localized: "Чипы над клавиатурой")) } footer: {
                 Text(String(localized: "Перетащите, чтобы поменять порядок. Тип и валюта всегда первые."))
             }
-            .listRowBackground(Palette.card)
+            .listRowBackground(Rectangle().fill(.surface))
             Section {
                 ForEach([("scan", "Скан", "doc.viewfinder"), ("voice", "Голос", "mic.fill"), ("phrase", "Фразой", "text.bubble.fill"), ("templates", "Шаблоны", "bookmark.fill")], id: \.0) { b in
                     Toggle(isOn: Binding(get: { s.entryBottom.contains(b.0) }, set: { on in
@@ -435,21 +435,21 @@ struct EntrySettingsView: View {
                     })) { Label(String(localized: String.LocalizationValue(b.1)), systemImage: b.2) }
                 }
             } header: { Text(String(localized: "Кнопки под клавиатурой")) }
-            .listRowBackground(Palette.card)
+            .listRowBackground(Rectangle().fill(.surface))
             Section {
                 Toggle(String(localized: "Быстрое добавление"), isOn: Binding(get: { s.quickAdd }, set: { v in store.updateSettings { $0.quickAdd = v } }))
                 Toggle(String(localized: "Квадратные клавиши"), isOn: Binding(get: { s.squareKeys }, set: { v in store.updateSettings { $0.squareKeys = v } }))
             } footer: {
                 Text(String(localized: "Быстрое добавление записывает кнопкой, без смахивания."))
             }
-            .listRowBackground(Palette.card)
+            .listRowBackground(Rectangle().fill(.surface))
             Section {
                 Button(String(localized: "Сбросить по умолчанию")) {
                     store.updateSettings { st in st.entryChipOrder = []; st.entryHidden = []; st.entryBottom = ["scan", "voice", "phrase", "templates"]; st.quickAdd = false; st.squareKeys = false }
                     order = EntryChips.all
                 }
             }
-            .listRowBackground(Palette.card)
+            .listRowBackground(Rectangle().fill(.surface))
         }
         .environment(\.editMode, .constant(.active))
         .scrollContentBackground(.hidden)

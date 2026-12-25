@@ -675,7 +675,7 @@ struct BudgetCategoriesView: View {
     var body: some View {
         let d = store.data
         let ex = Set(d.settings.budgetExcluded)
-        List {
+        GlassList {
             Section {
                 ForEach(d.topCategories(.expense)) { c in
                     Toggle(isOn: Binding(get: { !ex.contains(c.id) }, set: { on in
@@ -690,7 +690,7 @@ struct BudgetCategoriesView: View {
             } footer: {
                 Text(String(localized: "Выключенные категории не тратят общий бюджет — например, аренда или крупные покупки."))
             }
-            .listRowBackground(Palette.card)
+            .listRowBackground(Rectangle().fill(.surface))
         }
         .scrollContentBackground(.hidden)
         .themedList(Palette.income)

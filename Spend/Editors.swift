@@ -15,9 +15,9 @@ struct SpendForm<Content: View>: View {
     var tint: Color = Palette.indigo
     @ViewBuilder var content: Content
     var body: some View {
-        Form {
+        GlassForm {
             content
-                .listRowBackground(Palette.card)
+                .listRowBackground(Rectangle().fill(.surface))
                 // Каждое поле — своя плитка без линий: форма читается как экран приложения, а не как системные настройки.
                 .listRowSeparator(.hidden)
         }

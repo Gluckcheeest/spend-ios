@@ -68,7 +68,7 @@ struct SettingsView: View {
     var body: some View {
         let d = store.data
         let s = d.settings
-        List {
+        GlassList {
             Section {
                 Button { showPro = true } label: { proBanner }
                     .listRowInsets(EdgeInsets())
@@ -95,7 +95,7 @@ struct SettingsView: View {
             } header: { Text(String(localized: "Профиль")) } footer: {
                 Text(String(localized: "Зная, сколько стоит ваш час, Embera покажет цену покупок и целей в часах работы: «кроссовки = 9 ч»."))
             }
-            .listRowBackground(Palette.card)
+            .listRowBackground(Rectangle().fill(.surface))
 
             Section {
                 NavigationLink(value: HubPage.currency) {
@@ -107,7 +107,7 @@ struct SettingsView: View {
                 NavigationLink(value: HubPage.categories) { row("folder.fill", Palette.sky, String(localized: "Категории")) }
                 NavigationLink(value: HubPage.accounts) { row("building.columns.fill", Palette.blue, String(localized: "Счета")) }
             } header: { Text(String(localized: "Основное")) }
-            .listRowBackground(Palette.card)
+            .listRowBackground(Rectangle().fill(.surface))
 
             Section {
                 Picker(selection: Binding(get: { s.heroStyle }, set: { v in store.updateSettings { $0.heroStyle = v } })) {
@@ -127,7 +127,7 @@ struct SettingsView: View {
             } header: { Text(String(localized: "Вид")) } footer: {
                 Text(String(localized: "Суммы можно быстро скрыть и долгим нажатием на главную цифру — удобно в метро."))
             }
-            .listRowBackground(Palette.card)
+            .listRowBackground(Rectangle().fill(.surface))
 
             Section {
                 Toggle(isOn: Binding(get: { s.lockWithFaceID }, set: { v in toggleLock(v) })) {
@@ -149,7 +149,7 @@ struct SettingsView: View {
             } header: { Text(String(localized: "Безопасность и напоминания")) } footer: {
                 Text(String(localized: "Напомним записать траты, только если за день ничего не добавлено, и накануне регулярных платежей. В поиск iPhone попадают название, место и дата — без сумм."))
             }
-            .listRowBackground(Palette.card)
+            .listRowBackground(Rectangle().fill(.surface))
 
             Section {
                 Button { exporting = true } label: { row("tablecells.fill", Palette.accent, String(localized: "Экспорт в CSV"), value: "\(d.txns.count)") }
@@ -184,21 +184,21 @@ struct SettingsView: View {
                 Text(String(localized: "Все данные хранятся только на этом iPhone. Раз в сутки Embera кладёт копию в папку «Embera» в iCloud Drive (хранятся 7 последних) — из неё можно восстановиться на новом телефоне. Embera не отправляет ваши траты на свои серверы."))
                 }
             }
-            .listRowBackground(Palette.card)
+            .listRowBackground(Rectangle().fill(.surface))
 
             Section {
                 NavigationLink(value: HubPage.siri) { row("waveform", Palette.magenta, String(localized: "Siri и Команды")) }
                 NavigationLink(value: HubPage.autoImport) { row("apple.logo", .white, String(localized: "Apple Pay автоимпорт")) }
                 NavigationLink(value: HubPage.history) { row("clock.arrow.circlepath", Palette.violet, String(localized: "История изменений")) }
             }
-            .listRowBackground(Palette.card)
+            .listRowBackground(Rectangle().fill(.surface))
 
             Section {
                 Button(role: .destructive) { confirmWipe = true } label: {
                     Label(String(localized: "Удалить все данные"), systemImage: "trash").foregroundStyle(Palette.coral)
                 }
             }
-            .listRowBackground(Palette.card)
+            .listRowBackground(Rectangle().fill(.surface))
 
             Section {
                 VStack(spacing: DS.s6) {
@@ -496,7 +496,7 @@ struct ImportPreview: View {
         let d = store.data
         let total = pending.txns.filter { $0.kind == .expense }.reduce(0) { $0 + d.baseAmount($1) }
         NavigationStack {
-            List {
+            GlassList {
                 Section {
                     LabeledContent(String(localized: "Операций"), value: "\(pending.txns.count)")
                     LabeledContent(String(localized: "Расходы"), value: Money.format(total, d.base))
@@ -554,7 +554,7 @@ struct ExportOptionsView: View {
     var body: some View {
         let d = data()
         NavigationStack {
-            List {
+            GlassList {
                 ListIntro(symbol: "square.and.arrow.up.fill", title: String(localized: "Данные остаются вашими"), text: String(localized: "Выгрузите операции за нужный период в файл — для таблицы, бухгалтера или архива."), tint: Palette.income)
                 Section {
                     Picker(String(localized: "Период"), selection: $period) {

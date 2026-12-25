@@ -368,7 +368,7 @@ struct WeekStoriesList: View {
 
     var body: some View {
         let d = store.data
-        List {
+        GlassList {
             ForEach(0..<12, id: \.self) { back in
                 let r = d.weekRecap(d.weekInterval(back: back))
                 if r.count > 0 {

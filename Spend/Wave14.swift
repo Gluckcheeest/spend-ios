@@ -551,7 +551,7 @@ struct LooksSection: View {
         } footer: {
             Text(String(localized: "Облик меняет акцентный цвет и вид главного показателя разом. Ниже всё можно настроить по отдельности."))
         }
-        .listRowBackground(Palette.card)
+        .listRowBackground(Rectangle().fill(.surface))
     }
 }
 
