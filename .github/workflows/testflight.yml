@@ -88,6 +88,7 @@ jobs:
             archive 2>&1 | tee archive.log | grep -E "error:|warning: .*(sign|provision|entitle)|ARCHIVE (SUCCEEDED|FAILED)" || true
           grep -q "ARCHIVE SUCCEEDED" archive.log
           echo "Build number: $BUILD"
+          echo "BUILD_NUMBER=$BUILD" >> "$GITHUB_ENV"
 
       - name: Export and upload to App Store Connect
         run: |
@@ -113,6 +114,11 @@ jobs:
             -authenticationKeyPath "$KEY_PATH" -authenticationKeyID "$KEY_ID" -authenticationKeyIssuerID "$ISSUER" \
             2>&1 | tee export.log | grep -E "error|Upload|EXPORT (SUCCEEDED|FAILED)" || true
           grep -q "EXPORT SUCCEEDED\|Upload succeeded" export.log
+
+      - name: Wait for Apple processing
+        run: |
+          pip3 install --quiet --break-system-packages pyjwt cryptography
+          BUILD_NUMBER="$BUILD_NUMBER" python3 .github/scripts/asc_status.py --wait
 
       - name: Logs
         if: always()

@@ -47,6 +47,8 @@ targets:
     info:
       path: Spend/Info.plist
       properties:
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleDisplayName: Embera
         UILaunchScreen:
           UIColorName: LaunchBackground
@@ -99,6 +101,8 @@ targets:
     info:
       path: SpendWidget/Info.plist
       properties:
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleDisplayName: Embera
         ITSAppUsesNonExemptEncryption: false
         NSExtension:
@@ -124,6 +128,8 @@ targets:
     info:
       path: SpendShare/Info.plist
       properties:
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleDisplayName: Embera
         ITSAppUsesNonExemptEncryption: false
         NSExtension:
@@ -150,6 +156,8 @@ targets:
     info:
       path: SpendWatch/Info.plist
       properties:
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleDisplayName: Embera
         WKApplication: true
         WKCompanionAppBundleIdentifier: com.gluckcheeest.spend
