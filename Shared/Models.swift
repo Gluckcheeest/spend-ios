@@ -733,7 +733,8 @@ struct AppSettings: Codable, Hashable {
     /// Категории, которые не входят в общий бюджет.
     var budgetExcluded: [String] = []
     /// 0 — тёмная, 1 — как в системе, 2 — светлая.
-    var theme = 0
+    /// Тема: 0 — тёмная, 1 — как в системе (по умолчанию), 2 — светлая.
+    var theme = 1
     /// Синхронизация между своими устройствами через iCloud.
     var iCloudSync = false
     /// Шрифт: 0 — округлый, 1 — системный, 2 — с засечками, 3 — моноширинный.
@@ -792,7 +793,7 @@ struct AppSettings: Codable, Hashable {
     var walletMerchantNote = false
     var walletCardTag = false
     /// Версия оформления: при обновлении один раз включаем новый облик.
-    var designVersion = 3
+    var designVersion = 4
     /// Для кого была последняя трата на питомцев — подставляется в новую.
     var lastPetIDs: [UUID]? = nil
 
@@ -847,7 +848,7 @@ struct AppSettings: Codable, Hashable {
         transfersAsExpense = v(.transfersAsExpense, false)
         showIncomeOnHome = v(.showIncomeOnHome, false)
         budgetExcluded = v(.budgetExcluded, [])
-        theme = v(.theme, 0)
+        theme = v(.theme, 1)
         iCloudSync = v(.iCloudSync, false)
         fontStyle = v(.fontStyle, 0)
         iconStyle = v(.iconStyle, 0)

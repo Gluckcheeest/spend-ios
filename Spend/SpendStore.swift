@@ -43,6 +43,14 @@ final class SpendStore {
                 return d
             }
         }
+        // Тема по умолчанию — как в системе: светлый iPhone — светлое приложение, тёмный — тёмное.
+        if data.settings.designVersion < 4 {
+            data = SharedStore.mutate { d in
+                if d.settings.theme == 0 { d.settings.theme = 1 }
+                d.settings.designVersion = 4
+                return d
+            }
+        }
         Palette.setAccent(data.settings.accentHex)
         Palette.setPureBlack(data.settings.pureBlack)
         Prefs.sync(data.settings)
