@@ -931,10 +931,13 @@ struct AccountsGoalsView: View {
     @State var tab: Int
 
     var body: some View {
-        VStack(spacing: 0) {
-            Segments(selection: $tab, items: [(0, String(localized: "Счета")), (1, String(localized: "Цели"))])
-            .padding(.horizontal, DS.s16).padding(.vertical, DS.s8)
+        // Переключатель висит над контентом: список уходит под него за стекло, а не обрезается резко.
+        Group {
             if tab == 0 { AccountsView() } else { GoalsView() }
+        }
+        .safeAreaInset(edge: .top, spacing: 0) {
+            Segments(selection: $tab, items: [(0, String(localized: "Счета")), (1, String(localized: "Цели"))])
+                .padding(.horizontal, DS.s16).padding(.vertical, DS.s8)
         }
     }
 }

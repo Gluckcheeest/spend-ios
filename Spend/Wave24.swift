@@ -372,9 +372,11 @@ extension SpendStore {
 // MARK: - Долг одной фразой
 
 enum DebtPhrase {
-    struct Result { var person: String; var iOwe: Bool; var amount: Double? }
+    /// iOwe — nil, если во фразе не сказано, кто кому должен: тогда выбор переключателя не трогаем.
+    struct Result { var person: String; var iOwe: Bool?; var amount: Double? }
 
-    private static let mine = ["я должен", "я должна", "я винен", "я винна", "i owe", "debo", "je dois", "datorez", "мен қарыз"]
+    private static let mine = ["я долж", "я винен", "я винна", "я задолжал", "i owe", "debo", "je dois", "datorez", "мен қарыз"]
+    private static let theirs = ["мне", "мені", "owes me", "me debe", "me doit", "îmi dator", "маған"]
     private static let stop: Set<String> = ["я", "мне", "мені", "должен", "должна", "винен", "винна", "i", "owe", "owes", "me", "debo", "debe", "je", "dois", "doit", "datorez", "datorează", "îmi", "мен", "маған", "қарыз", "to", "à", "lui"]
 
     /// Разбирает «Андрей должен мне 50» или «я должен Маше 300». Возвращает nil, пока в фразе нет ни имени, ни суммы.
@@ -389,6 +391,8 @@ enum DebtPhrase {
             if w.first?.isLetter == true, Currencies.all.contains(w.uppercased()) == false { names.append(w) }
         }
         guard amount != nil || !names.isEmpty else { return nil }
-        return Result(person: names.prefix(2).joined(separator: " "), iOwe: mine.contains { low.contains($0) }, amount: amount)
+        let direction: Bool? = mine.contains { low.contains($0) } ? true
+            : theirs.contains { low.contains($0) } ? false : nil
+        return Result(person: names.prefix(2).joined(separator: " "), iOwe: direction, amount: amount)
     }
 }

@@ -605,9 +605,12 @@ struct WishEditor: View {
                 Section {
                     TextField(String(localized: "Что хочется"), text: $name)
                     HStack {
-                        AmountField(placeholder: String(localized: "Цена"), value: $price, currency: currency)
+                        // Валюта одна — в выборе справа; знак в самом поле не дублируем.
+                        AmountField(placeholder: String(localized: "Цена"), value: $price, currency: currency, showsSymbol: false)
                         Picker("", selection: $currency) {
-                            ForEach(Array(Set([d.base, currency] + d.accounts.map(\.currency))).filter { !$0.isEmpty }.sorted(), id: \.self) { Text($0).tag($0) }
+                            ForEach(Array(Set([d.base, currency] + d.accounts.map(\.currency))).filter { !$0.isEmpty }.sorted(), id: \.self) { c in
+                                Text(verbatim: "\(Currencies.flag(c)) \(c) · \(Money.symbol(c))").tag(c)
+                            }
                         }
                         .labelsHidden().fixedSize()
                     }

@@ -147,11 +147,21 @@ struct AccountDetailView: View {
                     ZStack(alignment: .bottomLeading) {
                         RoundedRectangle(cornerRadius: DS.r2XL, style: .continuous)
                             .fill(LinearGradient(colors: [Color(hex: a.colorHex), Color(hex: a.colorHex).opacity(0.45)], startPoint: .topLeading, endPoint: .bottomTrailing))
+                        // Узор карты: мягкие круги и блик — как у настоящей карты.
+                        ZStack {
+                            Circle().fill(.white.opacity(0.12)).frame(width: 220).offset(x: 150, y: -70)
+                            Circle().fill(.white.opacity(0.08)).frame(width: 160).offset(x: 190, y: 40)
+                            LinearGradient(colors: [.white.opacity(0.22), .clear], startPoint: .topLeading, endPoint: .center)
+                        }
+                        .clipShape(RoundedRectangle(cornerRadius: DS.r2XL, style: .continuous))
+                        .allowsHitTesting(false)
                         VStack(alignment: .leading, spacing: DS.s6) {
                             HStack {
+                                Image(systemName: a.kind.symbol).font(.subheadline.weight(.bold))
+                                    .frame(width: 32, height: 32).background(Circle().fill(.white.opacity(0.2)))
                                 Text(a.name).font(.headline)
                                 Spacer()
-                                Text(CardSystem.label(a.cardSystem)).font(.system(.subheadline, weight: .heavy))
+                                Text(verbatim: CardSystem.label(a.cardSystem)).font(.system(.subheadline, weight: .heavy))
                             }
                             Spacer()
                             Text(Money.format(bal, a.currency)).font(.system(.largeTitle, design: Prefs.fontDesign, weight: .bold)).moneyPrivacy(store.hide)
@@ -166,6 +176,7 @@ struct AccountDetailView: View {
                         .padding(DS.s20)
                     }
                     .frame(height: 190)
+                    .shadow(color: Color(hex: a.colorHex).opacity(0.35), radius: 20, y: 10)
                     if let note = a.note, !note.isEmpty {
                         Text(note).font(.subheadline).foregroundStyle(Palette.muted).padding(.horizontal, DS.s4)
                     }
@@ -180,13 +191,22 @@ struct AccountDetailView: View {
                     .font(.subheadline.weight(.semibold)).moneyPrivacy(store.hide)
                     .padding(.horizontal, DS.s4)
                     VStack(spacing: 0) {
-                        if shown.isEmpty { Text(String(localized: "Нет операций за период")).foregroundStyle(Palette.muted).padding() }
-                        ForEach(shown) { t in Button { detail = t } label: { TxnRow(txn: t) }.buttonStyle(.plain) }
+                        if shown.isEmpty {
+                            Label(String(localized: "Нет операций за период"), systemImage: "tray").foregroundStyle(Palette.muted)
+                                .frame(maxWidth: .infinity).padding(.vertical, DS.s24)
+                        }
+                        // Строки с воздухом и разделителями: значки не налезают друг на друга.
+                        ForEach(Array(shown.enumerated()), id: \.element.id) { i, t in
+                            Button { detail = t } label: { TxnRow(txn: t).padding(.vertical, DS.s6) }.buttonStyle(.plain)
+                            if i < shown.count - 1 { Divider().opacity(0.3).padding(.leading, 60) }
+                        }
                     }
+                    .padding(.horizontal, DS.s6)
                     .card(padding: 10)
                 }
                 .padding(.horizontal, DS.s16).padding(.bottom, DS.s32)
             }
+            .backdrop(Color(hex: a.colorHex))
             .navigationTitle(a.name)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .primaryAction) { Button(String(localized: "Изменить")) { editing = true } } }

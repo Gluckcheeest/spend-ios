@@ -567,6 +567,8 @@ struct AmountField: View {
     var currency: String
     /// Поле само получает фокус, когда `focus` становится true (страница показана), и отпускает его, когда false.
     var focus: Bool? = nil
+    /// Знак валюты справа. Выключают, когда рядом уже стоит выбор валюты.
+    var showsSymbol = true
 
     @State private var text = ""
     @FocusState private var focused: Bool
@@ -585,7 +587,7 @@ struct AmountField: View {
                         if !Task.isCancelled { focused = true }
                     } else { focused = false }
                 }
-            Text(Money.symbol(currency)).foregroundStyle(Palette.muted)
+            if showsSymbol { Text(Money.symbol(currency)).foregroundStyle(Palette.muted) }
         }
         .onAppear {
             if let v = value, text.isEmpty { text = v == v.rounded() ? String(Int(v)) : String(format: "%.2f", v).replacingOccurrences(of: ".", with: AppLocale.decimalSeparator) }

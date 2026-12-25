@@ -460,7 +460,7 @@ struct TripEditor: View {
                 }
                 Section {
                     HStack {
-                        AmountField(placeholder: String(localized: "Бюджет (необязательно)"), value: $budget, currency: currency)
+                        AmountField(placeholder: String(localized: "Бюджет (необязательно)"), value: $budget, currency: currency, showsSymbol: false)
                         if store.data.goals.contains(where: { $0.saved > 0 }) {
                             Menu {
                                 ForEach(store.data.goals.filter { $0.saved > 0 }) { g in
@@ -471,7 +471,9 @@ struct TripEditor: View {
                             } label: { Label(String(localized: "Взять из цели"), systemImage: "target").font(.subheadline) }
                         }
                         Picker("", selection: $currency) {
-                            ForEach(Array(Set([d.base, currency, "EUR", "USD", "RON", "GBP"] + d.accounts.map(\.currency))).sorted(), id: \.self) { Text($0).tag($0) }
+                            ForEach(Array(Set([d.base, currency, "EUR", "USD", "RON", "GBP"] + d.accounts.map(\.currency))).sorted(), id: \.self) { c in
+                                Text(verbatim: "\(Currencies.flag(c)) \(c) · \(Money.symbol(c))").tag(c)
+                            }
                         }
                         .labelsHidden().fixedSize()
                     }
@@ -684,16 +686,18 @@ struct DebtEditor: View {
                         TextField(String(localized: "Одной фразой: «Андрей должен мне 50»"), text: $phrase)
                             .onChange(of: phrase) { _, text in
                                 guard let p = DebtPhrase.parse(text) else { return }
-                                iOwe = p.iOwe
+                                if let dir = p.iOwe { iOwe = dir }
                                 if !p.person.isEmpty { person = p.person }
                                 if let a = p.amount { amount = a }
                             }
                     }
                     TextField(String(localized: "Кто"), text: $person)
                     HStack {
-                        AmountField(placeholder: String(localized: "Сумма"), value: $amount, currency: currency)
+                        AmountField(placeholder: String(localized: "Сумма"), value: $amount, currency: currency, showsSymbol: false)
                         Picker("", selection: $currency) {
-                            ForEach(Array(Set([d.base, currency] + d.accounts.map(\.currency))).sorted(), id: \.self) { Text($0).tag($0) }
+                            ForEach(Array(Set([d.base, currency] + d.accounts.map(\.currency))).sorted(), id: \.self) { c in
+                                Text(verbatim: "\(Currencies.flag(c)) \(c) · \(Money.symbol(c))").tag(c)
+                            }
                         }
                         .labelsHidden().fixedSize()
                     }
@@ -703,7 +707,7 @@ struct DebtEditor: View {
                     if debt == nil {
                         Picker(String(localized: "Провести через счёт"), selection: $viaAccount) {
                             Text(String(localized: "Не проводить")).tag(UUID?.none)
-                            ForEach(store.data.accounts) { a in Text(a.name).tag(Optional(a.id)) }
+                            ForEach(store.data.accounts) { a in Label(a.name, systemImage: a.kind.symbol).tag(Optional(a.id)) }
                         }
                     }
                 }

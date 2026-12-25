@@ -678,6 +678,9 @@ struct AppSettings: Codable, Hashable {
     var lockWithFaceID = false
     var pureBlack = true
     var userName: String = ""
+    /// Аватар: эмодзи вместо буквы (пусто — первая буква имени) и цвет фона. Фото лежит отдельным файлом.
+    var avatarEmoji: String = ""
+    var avatarColor: UInt32 = 0
     var dailyReminder = false
     /// Сколько зарабатываете в час (в основной валюте) — для «цены в часах работы».
     var hourlyRate: Double? = nil
@@ -813,6 +816,8 @@ struct AppSettings: Codable, Hashable {
         lockWithFaceID = v(.lockWithFaceID, false)
         pureBlack = v(.pureBlack, true)
         userName = v(.userName, "")
+        avatarEmoji = v(.avatarEmoji, "")
+        avatarColor = v(.avatarColor, 0)
         dailyReminder = v(.dailyReminder, false)
         hourlyRate = (try? c.decodeIfPresent(Double.self, forKey: .hourlyRate)) ?? nil
         paymentReminders = v(.paymentReminders, true)

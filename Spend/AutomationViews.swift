@@ -206,7 +206,8 @@ struct AutoImportView: View {
         return VStack(alignment: .leading, spacing: DS.s12) {
             TileHeader(symbol: "square.grid.3x3.fill", title: String(localized: "Все способы записи"), tint: Palette.amber)
             ForEach(list.indices, id: \.self) { i in
-                let (s, c) = list[i]
+                let s = list[i].0
+                let c = list[i].1
                 HStack(spacing: DS.s12) {
                     Image(systemName: s.symbol).font(.system(.subheadline, weight: .semibold)).foregroundStyle(c == Palette.ink ? Palette.onInk : .white)
                         .frame(width: DS.iconS, height: DS.iconS)
