@@ -72,6 +72,8 @@ jobs:
         run: |
           pip3 install --quiet --break-system-packages pyjwt cryptography
           python3 .github/scripts/ensure_device.py
+          # Одноразовые сертификаты разработчика от прошлых сборок — иначе упираемся в лимит Apple.
+          python3 .github/scripts/cleanup_certs.py
 
       - name: Archive (signed, automatic profiles)
         run: |
@@ -119,6 +121,12 @@ jobs:
         run: |
           pip3 install --quiet --break-system-packages pyjwt cryptography
           BUILD_NUMBER="$BUILD_NUMBER" python3 .github/scripts/asc_status.py --wait
+
+      - name: Remove this run's development certificate
+        if: always()
+        run: |
+          pip3 install --quiet --break-system-packages pyjwt cryptography
+          python3 .github/scripts/cleanup_certs.py || true
 
       - name: Logs
         if: always()
