@@ -8,6 +8,8 @@ struct HomeView: View {
     @Binding var route: Route?
     @State private var collapsed = false
     @State private var newCredit = false
+    @State private var openAccount: AccountRef?
+    @State private var editAccount: AccountRef?
     @State private var scrolled = false
     @State private var hideTrigger = false
     @State private var overview = false
@@ -95,6 +97,17 @@ struct HomeView: View {
             BudgetOverviewSheet().environment(store).presentationDetents([.medium, .large]).presentationCornerRadius(DS.rSheet)
         }
         // «+» на карточке кредиток сразу открывает новую кредитную карту, а не общий список счетов.
+        .sheet(item: $openAccount) { b in
+            NavigationStack { AccountDetailView(accountID: b.id) }
+                .environment(store)
+                .presentationDetents([.large])
+                .presentationCornerRadius(DS.rSheet)
+        }
+        .sheet(item: $editAccount) { b in
+            if let a = store.data.account(b.id) {
+                AccountEditor(account: a, isNew: false, balance: store.data.balance(of: a)).environment(store)
+            }
+        }
         .sheet(isPresented: $newCredit) {
             AccountEditor(account: Account(name: "", kind: .credit, currency: store.data.base, colorHex: 0x60A5FA), isNew: true)
                 .environment(store)
@@ -175,20 +188,57 @@ struct HomeView: View {
         let cards = d.accounts.filter { Self.isCredit($0) }
         if !cards.isEmpty {
             VStack(alignment: .leading, spacing: DS.s12) {
-                Label(String(localized: "Кредитные карты"), systemImage: "creditcard.and.123").font(.headline)
+                HStack {
+                    // Заголовок ведёт в «Счета», «+» добавляет ещё одну кредитку.
+                    Button { route = .hub(.accounts) } label: {
+                        HStack(spacing: DS.s6) {
+                            Label(String(localized: "Кредитные карты"), systemImage: "creditcard.and.123").font(.headline).foregroundStyle(Palette.ink)
+                            Image(systemName: "chevron.right").font(.caption.weight(.bold)).foregroundStyle(Palette.faint)
+                        }
+                    }
+                    .buttonStyle(.plain)
+                    Spacer()
+                    Button { newCredit = true } label: {
+                        Image(systemName: "plus").font(.subheadline.weight(.bold)).foregroundStyle(Palette.ink)
+                            .frame(width: 32, height: 32).background(Circle().fill(Palette.ink.opacity(0.08)))
+                    }
+                    .buttonStyle(PressStyle())
+                    .accessibilityLabel(Text(String(localized: "Добавить")))
+                }
                 ForEach(cards) { a in
                     let bal = d.balance(of: a), lim = a.creditLimit ?? 0
                     let used = max(0, -bal)
-                    VStack(alignment: .leading, spacing: DS.s6) {
-                        HStack {
-                            Text(a.name).font(.subheadline.weight(.semibold))
-                            Spacer()
-                            Text(Money.format(used, a.currency)).font(.system(.subheadline, design: .rounded).weight(.bold)).moneyPrivacy(store.hide)
+                    Button { openAccount = AccountRef(id: a.id) } label: {
+                        HStack(spacing: DS.s12) {
+                            Image(systemName: "creditcard.fill").font(.subheadline.weight(.bold)).foregroundStyle(.white)
+                                .frame(width: 40, height: 28)
+                                .background(RoundedRectangle(cornerRadius: 6, style: .continuous)
+                                    .fill(LinearGradient(colors: [Color(hex: a.colorHex), Color(hex: a.colorHex).opacity(0.6)], startPoint: .topLeading, endPoint: .bottomTrailing)))
+                            VStack(alignment: .leading, spacing: DS.s6) {
+                                HStack {
+                                    Text(a.name).font(.subheadline.weight(.semibold)).foregroundStyle(Palette.ink)
+                                    Spacer()
+                                    Text(Money.format(used, a.currency)).font(.system(.subheadline, design: .rounded).weight(.bold))
+                                        .foregroundStyle(used > 0 ? Palette.coral : Palette.ink).moneyPrivacy(store.hide)
+                                }
+                                if lim > 0 {
+                                    RulerBar(fraction: (min(used, lim)) / max(lim, 0.0001)).tint(used / lim > 0.8 ? Palette.coral : Palette.accent)
+                                    Text(String(localized: "доступно \(Money.short(lim - used, a.currency))")).font(.caption2).foregroundStyle(Palette.muted).moneyPrivacy(store.hide)
+                                } else {
+                                    Text(String(localized: "Укажите лимит — покажем, сколько доступно")).font(.caption2).foregroundStyle(Palette.muted)
+                                }
+                            }
+                            Image(systemName: "chevron.right").font(.caption.weight(.bold)).foregroundStyle(Palette.faint)
                         }
-                        if lim > 0 {
-                            RulerBar(fraction: (min(used, lim)) / max(lim, 0.0001)).tint(used / lim > 0.8 ? Palette.coral : Palette.accent)
-                            Text(String(localized: "доступно \(Money.short(lim - used, a.currency))")).font(.caption2).foregroundStyle(Palette.muted).moneyPrivacy(store.hide)
-                        }
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .contextMenu {
+                        Button { editAccount = AccountRef(id: a.id) } label: { Label(String(localized: "Изменить"), systemImage: "pencil") }
+                        Button(role: .destructive) {
+                            store.change { dd in if let i = dd.accounts.firstIndex(where: { $0.id == a.id }) { dd.accounts[i].isHidden = true } }
+                            store.show(String(localized: "Карта скрыта"), symbol: "eye.slash")
+                        } label: { Label(String(localized: "Скрыть"), systemImage: "eye.slash") }
                     }
                 }
             }
@@ -964,3 +1014,7 @@ struct DotGrid: View {
         }
     }
 }
+
+
+/// Ссылка на счёт для листов на главной.
+struct AccountRef: Identifiable { var id: UUID }

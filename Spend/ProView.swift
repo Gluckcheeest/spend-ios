@@ -280,15 +280,15 @@ struct ProView: View {
     @ViewBuilder private var plans: some View {
         if let days = trialDays, selectedIsSub { trialTimeline(days) }
         VStack(spacing: DS.s10) {
+            plan(id: ProStore.monthlyID, title: String(localized: "Месяц"), price: price(ProStore.monthlyID, fallback: "3,99 €"),
+                 priceNote: String(localized: "в месяц"),
+                 note: trialDays.map { String(localized: "\($0) дней бесплатно, потом помесячно") } ?? String(localized: "Отмена в любой момент"),
+                 badge: nil)
             let y = yearly
             plan(id: ProStore.yearlyID, title: String(localized: "Год"), price: y.perMonth,
                  priceNote: String(localized: "в месяц"),
                  note: String(localized: "\(price(ProStore.yearlyID, fallback: "19,99 €")) в год · дешевле помесячной"),
                  badge: String(localized: "−\(y.saving)%"))
-            plan(id: ProStore.monthlyID, title: String(localized: "Месяц"), price: price(ProStore.monthlyID, fallback: "3,99 €"),
-                 priceNote: String(localized: "в месяц"),
-                 note: trialDays.map { String(localized: "\($0) дней бесплатно, потом помесячно") } ?? String(localized: "Отмена в любой момент"),
-                 badge: nil)
             plan(id: ProStore.lifetimeID, title: String(localized: "Навсегда"), price: price(ProStore.lifetimeID, fallback: "24,99 €"),
                  note: String(localized: "Одна оплата · выгоднее всего"), badge: String(localized: "Лучшая цена"))
         }
