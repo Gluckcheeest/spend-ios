@@ -277,6 +277,8 @@ struct HubSheet: View {
         }
     }
     @FocusState private var searching: Bool
+    @Environment(\.dynamicTypeSize) private var typeSize
+    private var largeType: Bool { typeSize >= .xxLarge }
 
     var body: some View {
         NavigationStack(path: $path) {
@@ -518,7 +520,7 @@ struct HubSheet: View {
             HStack(spacing: DS.s8) {
                 Image(systemName: it.symbol).font(.footnote.weight(.bold)).foregroundStyle(.white)
                     .frame(width: 28, height: 28).background(Circle().fill(it.tint))
-                Text(it.title).font(.subheadline.weight(.semibold)).foregroundStyle(Palette.ink).lineLimit(1)
+                Text(it.title).font(.subheadline.weight(.semibold)).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.7)
                 Spacer(minLength: 0)
                 Image(systemName: "chevron.right").font(.caption2.weight(.bold)).foregroundStyle(Palette.faint)
             }
@@ -534,7 +536,8 @@ struct HubSheet: View {
             Text(it.note).font(.caption).foregroundStyle(Palette.muted).lineLimit(1).minimumScaleFactor(0.8).moneyPrivacy(store.hide)
         }
         .padding(DS.s14)
-        .frame(width: 236, height: 128, alignment: .topLeading)
+        // С крупным шрифтом карточка шире и выше — текст не обрезается многоточием.
+        .frame(width: largeType ? 300 : 236, height: largeType ? 168 : 128, alignment: .topLeading)
         .background(RoundedRectangle(cornerRadius: DS.r2XL, style: .continuous)
             .fill(LinearGradient(colors: [it.tint.opacity(0.20), Palette.card], startPoint: .topLeading, endPoint: .bottomTrailing)))
         .overlay(RoundedRectangle(cornerRadius: DS.r2XL, style: .continuous).strokeBorder(it.tint.opacity(0.22)))
@@ -581,6 +584,7 @@ struct HubSheet: View {
                     VStack(alignment: .leading, spacing: DS.s10) {
                         HStack {
                             Text(String(localized: "Бюджеты")).font(.headline).foregroundStyle(Palette.ink)
+                                .lineLimit(1).minimumScaleFactor(0.6)
                             Spacer(minLength: 0)
                             Image(systemName: "chart.pie.fill").foregroundStyle(Palette.lime)
                         }
@@ -589,8 +593,11 @@ struct HubSheet: View {
                             VStack(spacing: 0) {
                                 Text(verbatim: budget == nil ? "—" : "\(Int((share * 100).rounded()))%")
                                     .font(.system(.title3, design: .rounded).weight(.bold)).monospacedDigit()
+                                    .lineLimit(1).minimumScaleFactor(0.5)
                                 Text(String(localized: "потрачено")).font(.caption2).foregroundStyle(Palette.muted)
+                                    .lineLimit(1).minimumScaleFactor(0.5)
                             }
+                            .padding(.horizontal, 14)
                         }
                         .frame(width: 104, height: 104)
                         .frame(maxWidth: .infinity)
@@ -611,18 +618,18 @@ struct HubSheet: View {
                                d.goals.isEmpty ? String(localized: "Начать") : String(localized: "\(d.goals.count) \(plural(d.goals.count, String(localized: "цель"), String(localized: "цели"), String(localized: "целей")))"))
                 }
             }
-            .frame(height: 216)
+            .frame(height: largeType ? 260 : 216)
             HStack(spacing: DS.s10) {
                 bentoSmall(.categories, String(localized: "Категории"), "square.grid.2x2.fill", Palette.blue, top.map { $0.category.name } ?? String(localized: "Все категории"))
                 bentoSmall(.autoImport, "Apple Pay", "wave.3.right", Palette.ink, lastWallet == nil ? String(localized: "Настроить") : String(localized: "Работает"))
                     .popoverTip(lastWallet == nil ? ApplePayTip() : nil)
             }
-            .frame(height: 66)
+            .frame(height: largeType ? 84 : 66)
             HStack(spacing: DS.s10) {
                 bentoSmall(embedded ? .forecast : .analytics, embedded ? HubPage.forecast.title : String(localized: "Аналитика"), embedded ? HubPage.forecast.symbol : "chart.bar.fill", Palette.orange, String(localized: "Куда идут деньги"))
                 bentoSmall(.trackers, String(localized: "Отказ"), "leaf.fill", Palette.income, d.trackers.first.map { String(localized: "\($0.days()) дн. без") } ?? String(localized: "Начать"))
             }
-            .frame(height: 66)
+            .frame(height: largeType ? 84 : 66)
         }
     }
 
