@@ -37,7 +37,7 @@ struct BudgetsView: View {
         .backdrop(Palette.income)
         .navigationTitle(String(localized: "Бюджеты"))
         .navigationBarTitleDisplayMode(.inline)
-        .sheet(item: $editing) { e in LimitEditor(edit: e).environment(store).presentationDetents([.medium]) }
+        .sheet(item: $editing) { e in LimitEditor(edit: e).environment(store).presentationDetents([.large]) }
         .sheet(isPresented: $editingMonthly) {
             AmountPromptSheet(title: d.settings.budgetPeriod == .month ? String(localized: "Бюджет на месяц") : String(localized: "Бюджет на период"), subtitle: String(localized: "Сколько вы готовы тратить в месяц, не считая переводов."),
                               value: d.settings.monthlyBudget, currency: d.base, allowRemove: d.budget != nil) { v in
@@ -657,6 +657,7 @@ struct AmountPromptSheet: View {
                 }
             }
             .padding(DS.s20)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
             .backdrop(Palette.income)
             .navigationTitle(title)
             .navigationBarTitleDisplayMode(.inline)

@@ -945,6 +945,7 @@ struct YearRecapView: View {
             }
             .padding(.horizontal, DS.s16).padding(.bottom, DS.s12)
         }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .backdrop(Palette.violet)
         .navigationTitle(String(localized: "Итоги года"))
         .navigationBarTitleDisplayMode(.inline)

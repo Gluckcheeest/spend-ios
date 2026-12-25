@@ -507,6 +507,7 @@ struct BudgetOverviewSheet: View {
                 Spacer()
             }
             .padding(DS.s20)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
             .backdrop(Palette.income)
             .navigationTitle(String(localized: "Обзор бюджета"))
             .navigationBarTitleDisplayMode(.inline)
