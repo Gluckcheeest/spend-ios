@@ -196,7 +196,7 @@ struct MonthWin: ViewModifier {
                 }
                 .presentationDetents([.medium])
                 .presentationCornerRadius(DS.rSheet)
-                .presentationBackground(Palette.bg)
+                .themedSheet(Palette.indigo)
                 .onAppear {
                     withAnimation(.spring(duration: 0.8, bounce: 0.35).delay(0.3)) { burst = true }
                 }

@@ -5,6 +5,8 @@ import UserNotifications
 // MARK: - Каталог: добавить подписку
 
 struct AddSubscriptionSheet: View {
+    /// День из календаря: первое списание — в этот день.
+    var startDate: Date? = nil
     @Environment(SpendStore.self) private var store
     @Environment(\.dismiss) private var dismiss
     @State private var query = ""
@@ -156,10 +158,10 @@ struct AddSubscriptionSheet: View {
         let d = store.data
         var r = RecurringPayment(name: s?.name ?? (query.isEmpty ? "" : query), amount: 0, currency: d.base,
                                  categoryID: "bills.subs", accountID: d.defaultAccount?.id,
-                                 nextDate: Date(), colorHex: s?.color ?? (Palette.swatches.randomElement() ?? 0x818CF8))
+                                 nextDate: startDate ?? Date(), colorHex: s?.color ?? (Palette.swatches.randomElement() ?? 0x818CF8))
         r.serviceID = s?.id
         r.subCat = s?.cat.rawValue
-        r.startDate = Cal.current.startOfDay(for: Date())
+        r.startDate = Cal.current.startOfDay(for: min(startDate ?? Date(), Date()))
         editing = r
     }
 }
@@ -229,7 +231,7 @@ struct RecurringEditor: View {
                 }
                 Picker(selection: $item.accountID) {
                     Text(String(localized: "Основной")).tag(UUID?.none)
-                    ForEach(d.accounts) { a in Text(a.name).tag(UUID?.some(a.id)) }
+                    ForEach(d.accounts) { a in Label(a.name, systemImage: a.kind.symbol).tag(UUID?.some(a.id)) }
                 } label: { Label(String(localized: "Оплата"), systemImage: "creditcard") }
                 Picker(selection: Binding(get: { item.listName }, set: { v in
                     if v == "__new" { listDraft = ""; newList = true } else { item.list = v }

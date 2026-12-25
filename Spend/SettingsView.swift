@@ -4,6 +4,7 @@ import UniformTypeIdentifiers
 
 struct SettingsView: View {
     @Environment(SpendStore.self) private var store
+    @State private var editingProfile = false
     @State private var importing = false
     @State private var importMode: ImportMode = .csv
 
@@ -31,11 +32,13 @@ struct SettingsView: View {
         let days = first.map { max(1, (Cal.current.dateComponents([.day], from: $0, to: Date()).day ?? 0) + 1) } ?? 0
         return VStack(alignment: .leading, spacing: DS.s14) {
             HStack(spacing: DS.s12) {
-                Text(name.isEmpty ? "?" : String(name.prefix(1)).uppercased())
-                    .font(.system(.title2, design: .rounded).weight(.bold)).foregroundStyle(Palette.onInk)
-                    .frame(width: DS.iconXL, height: DS.iconXL)
-                    .background(Circle().fill(LinearGradient(colors: [Palette.accent, Palette.accent.mix(with: Palette.coral, by: 0.45)], startPoint: .topLeading, endPoint: .bottomTrailing)))
-                    .accessibilityHidden(true)
+                AvatarView(size: DS.iconXL)
+                    .overlay(alignment: .bottomTrailing) {
+                        Image(systemName: "pencil").font(.caption2.weight(.bold)).foregroundStyle(Palette.onInk)
+                            .frame(width: 22, height: 22).background(Circle().fill(Palette.ink))
+                            .overlay(Circle().strokeBorder(Palette.card, lineWidth: 2))
+                            .offset(x: 2, y: 2)
+                    }
                 VStack(alignment: .leading, spacing: 2) {
                     Text(name.isEmpty ? String(localized: "Ваше имя") : name).font(.title3.weight(.semibold)).foregroundStyle(name.isEmpty ? Palette.muted : Palette.ink).lineLimit(1)
                     Text(first.map { String(localized: "Ведёте учёт с \(DayFormat.dayMonth($0))") } ?? String(localized: "Первая запись ещё впереди"))
@@ -73,7 +76,9 @@ struct SettingsView: View {
             }
 
             Section {
-                profileHero(d)
+                // Касание по карточке — редактор профиля: фото, эмодзи, цвет, имя.
+                Button { editingProfile = true } label: { profileHero(d) }
+                    .buttonStyle(PressStyle())
                     .listRowInsets(EdgeInsets())
                     .listRowBackground(Color.clear)
             }
@@ -206,6 +211,13 @@ struct SettingsView: View {
             }
         }
         .scrollContentBackground(.hidden)
+        .sheet(isPresented: $editingProfile) {
+            ProfileEditor().environment(store)
+                .presentationDetents([.large])
+                .presentationCornerRadius(DS.rSheet)
+                .themedSheet(Palette.accent)
+        }
+        .themedList(Palette.indigo)
         .navigationTitle(String(localized: "Настройки"))
         .navigationBarTitleDisplayMode(.inline)
         .sheet(item: $pending) { p in ImportPreview(pending: p) { commitImport(p) }.environment(store) }
@@ -504,6 +516,7 @@ struct ImportPreview: View {
                     }
                 }
             }
+            .themedList(Palette.slate)
             .navigationTitle(String(localized: "Проверьте импорт"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -552,7 +565,7 @@ struct ExportOptionsView: View {
                     }
                     Picker(String(localized: "Счёт"), selection: $account) {
                         Text(String(localized: "Все счета")).tag(UUID?.none)
-                        ForEach(store.data.accounts) { a in Text(a.name).tag(Optional(a.id)) }
+                        ForEach(store.data.accounts) { a in Label(a.name, systemImage: a.kind.symbol).tag(Optional(a.id)) }
                     }
                 } footer: {
                     Text(String(localized: "Записей: \(d.txns.count). В файл входят дата, тип, сумма, валюта, категория, счёт, заметка и теги."))

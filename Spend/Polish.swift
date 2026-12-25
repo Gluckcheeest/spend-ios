@@ -189,7 +189,6 @@ struct Segments<T: Hashable>: View {
     @Binding var selection: T
     var items: [(T, String)]
     var height: CGFloat = 38
-    @Namespace private var ns
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     init(selection: Binding<T>, items: [(T, String)], height: CGFloat = 38) {
@@ -199,32 +198,36 @@ struct Segments<T: Hashable>: View {
     }
 
     var body: some View {
+        let index = items.firstIndex { $0.0 == selection } ?? 0
         HStack(spacing: 0) {
             ForEach(Array(items.enumerated()), id: \.offset) { _, item in
                 let on = item.0 == selection
                 Button {
                     guard !on else { return }
-                    if reduceMotion { selection = item.0 } else { withAnimation(.spring(duration: 0.32, bounce: 0.18)) { selection = item.0 } }
+                    if reduceMotion { selection = item.0 } else { withAnimation(.snappy(duration: 0.28)) { selection = item.0 } }
                 } label: {
                     Text(item.1)
-                        .font(.system(.footnote, design: .rounded).weight(on ? .semibold : .medium))
+                        .font(.system(.footnote, design: .rounded).weight(.semibold))
                         .lineLimit(1).minimumScaleFactor(0.7)
                         // Все подписи одного размера: при крупном шрифте капсула не растёт.
                         .dynamicTypeSize(...DynamicTypeSize.xLarge)
                         .foregroundStyle(on ? Palette.onInk : Palette.muted)
                         .padding(.horizontal, DS.s6)
                         .frame(maxWidth: .infinity).frame(height: height - 6)
-                        .background {
-                            if on {
-                                Capsule().fill(Palette.ink)
-                                    .shadow(color: .black.opacity(0.14), radius: 4, y: 2)
-                                    .matchedGeometryEffect(id: "pill", in: ns)
-                            }
-                        }
                         .contentShape(Capsule())
                 }
                 .buttonStyle(.plain)
                 .accessibilityAddTraits(on ? .isSelected : [])
+            }
+        }
+        // Одна плашка, которая переезжает под выбранный пункт: без двойного силуэта и мигания подписей.
+        .background(alignment: .leading) {
+            GeometryReader { geo in
+                let w = geo.size.width / CGFloat(max(items.count, 1))
+                Capsule().fill(Palette.ink)
+                    .shadow(color: .black.opacity(0.14), radius: 4, y: 2)
+                    .frame(width: w, height: geo.size.height)
+                    .offset(x: w * CGFloat(index))
             }
         }
         .padding(3)
@@ -455,7 +458,7 @@ struct DebtPad: View {
                 .opacity(value > 0 ? 1 : 0.4).disabled(value <= 0)
         }
         .padding(DS.s16)
-        .background(Palette.bg.ignoresSafeArea())
+        .backdrop(Palette.accent)
         .presentationDetents([.large])
     }
 
@@ -558,13 +561,25 @@ struct ScrubCallout: View {
 // MARK: - Быстрые действия над «+»
 
 /// Долгое нажатие на «+»: способы записи поднимаются столбиком над кнопкой. Обычное касание по-прежнему открывает ввод суммы.
+/// Где лежат пункты веера и какой сейчас под пальцем: зажали «+» и, не отпуская, ведёте к пункту.
+@Observable
+final class FanTracker {
+    var frames: [Int: CGRect] = [:]
+    var highlight: Int?
+
+    func item(at p: CGPoint) -> Int? {
+        frames.first { $0.value.insetBy(dx: -16, dy: -8).contains(p) }?.key
+    }
+}
+
 struct PlusFan: View {
+    var tracker: FanTracker? = nil
     var close: () -> Void
     var pick: (Route) -> Void
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var shown = false
 
-    private var items: [(String, String, Color, Route)] {
+    static var items: [(String, String, Color, Route)] {
         [
             ("bookmark.fill", String(localized: "Шаблоны"), Palette.violet, .hub(.templates)),
             ("text.bubble.fill", String(localized: "Фразой"), Palette.sky, .phrase),
@@ -574,6 +589,8 @@ struct PlusFan: View {
     }
 
     var body: some View {
+        let items = Self.items
+        let hi = tracker?.highlight
         ZStack(alignment: .bottomTrailing) {
             Rectangle().fill(.black.opacity(shown ? 0.38 : 0))
                 .background(.ultraThinMaterial.opacity(shown ? 0.6 : 0))
@@ -584,19 +601,25 @@ struct PlusFan: View {
             VStack(alignment: .trailing, spacing: DS.s12) {
                 ForEach(Array(items.enumerated()), id: \.offset) { i, item in
                     let delay = Double(items.count - 1 - i) * 0.04
+                    let on = hi == i
                     Button { pick(item.3) } label: {
                         HStack(spacing: DS.s10) {
-                            Text(item.1).font(.system(.subheadline, design: .rounded).weight(.semibold)).foregroundStyle(Palette.ink)
+                            Text(item.1).font(.system(.subheadline, design: .rounded).weight(.semibold))
+                                .foregroundStyle(on ? Palette.onInk : Palette.ink)
                                 .padding(.horizontal, DS.s14).frame(minHeight: 40)
-                                .background(Capsule().fill(Palette.card))
-                            Image(systemName: item.0).font(.system(.headline)).foregroundStyle(item.2)
+                                .background(Capsule().fill(on ? Palette.ink : Palette.card))
+                            Image(systemName: item.0).font(.system(.headline)).foregroundStyle(on ? .white : item.2)
                                 .frame(width: 54, height: 54)
-                                .background(Circle().fill(Palette.card))
-                                .overlay(Circle().strokeBorder(item.2.opacity(0.35), lineWidth: 1))
+                                .background(Circle().fill(on ? item.2 : Palette.card))
+                                .overlay(Circle().strokeBorder(item.2.opacity(on ? 0 : 0.35), lineWidth: 1))
+                                .shadow(color: item.2.opacity(on ? 0.6 : 0), radius: 14)
                         }
+                        .scaleEffect(on ? 1.08 : 1, anchor: .trailing)
                         .shadow(color: .black.opacity(0.18), radius: 12, y: 4)
+                        .animation(.spring(duration: 0.25, bounce: 0.4), value: on)
                     }
                     .buttonStyle(PressStyle())
+                    .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { tracker?.frames[i] = $0 }
                     .opacity(shown ? 1 : 0)
                     .offset(y: shown ? 0 : 26)
                     .scaleEffect(shown ? 1 : 0.8, anchor: .bottomTrailing)
@@ -606,6 +629,7 @@ struct PlusFan: View {
             .padding(.trailing, 9).padding(.bottom, 62)
         }
         .onAppear { withAnimation(.easeOut(duration: 0.2)) { shown = true } }
+        .sensoryFeedback(.selection, trigger: hi)
         .accessibilityAction(.escape, close)
     }
 }

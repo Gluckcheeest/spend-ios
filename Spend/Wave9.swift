@@ -69,6 +69,7 @@ struct TagsView: View {
                 .padding(DS.s16)
             }
         }
+        .backdrop(Palette.blue)
         .navigationTitle(String(localized: "Теги"))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
@@ -147,11 +148,21 @@ struct AccountDetailView: View {
                     ZStack(alignment: .bottomLeading) {
                         RoundedRectangle(cornerRadius: DS.r2XL, style: .continuous)
                             .fill(LinearGradient(colors: [Color(hex: a.colorHex), Color(hex: a.colorHex).opacity(0.45)], startPoint: .topLeading, endPoint: .bottomTrailing))
+                        // Узор карты: мягкие круги и блик — как у настоящей карты.
+                        ZStack {
+                            Circle().fill(.white.opacity(0.12)).frame(width: 220).offset(x: 150, y: -70)
+                            Circle().fill(.white.opacity(0.08)).frame(width: 160).offset(x: 190, y: 40)
+                            LinearGradient(colors: [.white.opacity(0.22), .clear], startPoint: .topLeading, endPoint: .center)
+                        }
+                        .clipShape(RoundedRectangle(cornerRadius: DS.r2XL, style: .continuous))
+                        .allowsHitTesting(false)
                         VStack(alignment: .leading, spacing: DS.s6) {
                             HStack {
+                                Image(systemName: a.kind.symbol).font(.subheadline.weight(.bold))
+                                    .frame(width: 32, height: 32).background(Circle().fill(.white.opacity(0.2)))
                                 Text(a.name).font(.headline)
                                 Spacer()
-                                Text(CardSystem.label(a.cardSystem)).font(.system(.subheadline, weight: .heavy))
+                                Text(verbatim: CardSystem.label(a.cardSystem)).font(.system(.subheadline, weight: .heavy))
                             }
                             Spacer()
                             Text(Money.format(bal, a.currency)).font(.system(.largeTitle, design: Prefs.fontDesign, weight: .bold)).moneyPrivacy(store.hide)
@@ -166,6 +177,7 @@ struct AccountDetailView: View {
                         .padding(DS.s20)
                     }
                     .frame(height: 190)
+                    .shadow(color: Color(hex: a.colorHex).opacity(0.35), radius: 20, y: 10)
                     if let note = a.note, !note.isEmpty {
                         Text(note).font(.subheadline).foregroundStyle(Palette.muted).padding(.horizontal, DS.s4)
                     }
@@ -180,13 +192,22 @@ struct AccountDetailView: View {
                     .font(.subheadline.weight(.semibold)).moneyPrivacy(store.hide)
                     .padding(.horizontal, DS.s4)
                     VStack(spacing: 0) {
-                        if shown.isEmpty { Text(String(localized: "Нет операций за период")).foregroundStyle(Palette.muted).padding() }
-                        ForEach(shown) { t in Button { detail = t } label: { TxnRow(txn: t) }.buttonStyle(.plain) }
+                        if shown.isEmpty {
+                            Label(String(localized: "Нет операций за период"), systemImage: "tray").foregroundStyle(Palette.muted)
+                                .frame(maxWidth: .infinity).padding(.vertical, DS.s24)
+                        }
+                        // Строки с воздухом и разделителями: значки не налезают друг на друга.
+                        ForEach(Array(shown.enumerated()), id: \.element.id) { i, t in
+                            Button { detail = t } label: { TxnRow(txn: t).padding(.vertical, DS.s6) }.buttonStyle(.plain)
+                            if i < shown.count - 1 { Divider().opacity(0.3).padding(.leading, 60) }
+                        }
                     }
+                    .padding(.horizontal, DS.s6)
                     .card(padding: 10)
                 }
                 .padding(.horizontal, DS.s16).padding(.bottom, DS.s32)
             }
+            .backdrop(Color(hex: a.colorHex))
             .navigationTitle(a.name)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .primaryAction) { Button(String(localized: "Изменить")) { editing = true } } }
@@ -220,15 +241,20 @@ struct CustomBudgetsSection: View {
     var body: some View {
         let d = store.data
         VStack(alignment: .leading, spacing: DS.s12) {
-            HStack {
-                Text(String(localized: "Свои бюджеты")).font(.headline)
-                Spacer()
-                Button { editing = CustomBudget(name: "", amount: 0) } label: { Image(systemName: "plus.circle.fill").accessibilityLabel(Text("Добавить")).font(.title3) }
-                    .foregroundStyle(Palette.control)
+            TileHeader(symbol: "square.stack.3d.up.fill", title: String(localized: "Свои бюджеты"), tint: Palette.violet) {
+                Button { editing = CustomBudget(name: "", amount: 0) } label: {
+                    Image(systemName: "plus").font(.headline).foregroundStyle(Palette.ink)
+                        .frame(width: 36, height: 36).background(Circle().fill(Palette.ink.opacity(0.08)))
+                }
+                .buttonStyle(PressStyle())
+                .accessibilityLabel(Text("Добавить"))
             }
             if d.settings.customBudgets.isEmpty {
-                Text(String(localized: "Например, «Ребёнок» из нескольких категорий или «Кафе с карты»."))
-                    .font(.caption).foregroundStyle(Palette.muted)
+                EmptyIdeas(text: String(localized: "Например, «Ребёнок» из нескольких категорий или «Кафе с карты»."),
+                           ideas: [("figure.and.child.holdinghands", Palette.magenta), ("cup.and.saucer.fill", Palette.amber), ("creditcard.fill", Palette.blue), ("airplane", Palette.cyan)],
+                           button: String(localized: "Создать бюджет"), tint: Palette.violet) {
+                    editing = CustomBudget(name: "", amount: 0)
+                }
             }
             ForEach(d.settings.customBudgets) { b in
                 let spent = d.spent(on: b)
@@ -274,7 +300,7 @@ struct CustomBudgetEditor: View {
                     AmountField(placeholder: String(localized: "Сумма на период"), value: $amount, currency: d.base)
                     Picker(String(localized: "Счёт"), selection: $budget.accountID) {
                         Text(String(localized: "Все счета")).tag(UUID?.none)
-                        ForEach(d.accounts) { a in Text(a.name).tag(Optional(a.id)) }
+                        ForEach(d.accounts) { a in Label(a.name, systemImage: a.kind.symbol).tag(Optional(a.id)) }
                     }
                     Picker(String(localized: "Период"), selection: $budget.period) {
                         Text(String(localized: "Как общий бюджет")).tag(BudgetPeriod?.none)
@@ -403,6 +429,7 @@ struct MetricsEditor: View {
         }
         .environment(\.editMode, .constant(.active))
         .scrollContentBackground(.hidden)
+        .themedList(Palette.blue)
         .navigationTitle(String(localized: "Пузыри показателей"))
         .navigationBarTitleDisplayMode(.inline)
         .onAppear { on = store.settings.metrics }

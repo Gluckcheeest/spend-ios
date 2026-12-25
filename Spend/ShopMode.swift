@@ -486,7 +486,7 @@ private struct ShopBudgetSheet: View {
             NumberPad(text: $text, keyHeight: 58)
         }
         .padding(DS.s16)
-        .background(Palette.bg.ignoresSafeArea())
+        .backdrop(Palette.amber)
         .onAppear { text = value > 0 ? plain(value) : "" }
     }
 

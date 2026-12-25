@@ -112,7 +112,7 @@ struct ScanView: View {
                 }
                 .padding(DS.s20)
             }
-            .background(Palette.bg)
+            .backdrop(Palette.income)
             .navigationTitle(rows.isEmpty ? String(localized: "Скан чека") : String(localized: "Найденные операции"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button { dismiss() } label: { Image(systemName: "xmark").accessibilityLabel(Text("Закрыть")) } } }

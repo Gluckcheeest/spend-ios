@@ -529,8 +529,6 @@ struct LooksSection: View {
     var body: some View {
         let s = store.settings
         Section {
-            LookPreview(accent: s.accentHex)
-                .listRowInsets(EdgeInsets(top: DS.s16, leading: DS.s16, bottom: DS.s8, trailing: DS.s16))
             HStack(spacing: DS.s10) {
                 ForEach(looks) { l in
                     let on = s.accentHex == l.accent && s.heroStyle == l.hero
@@ -913,34 +911,47 @@ struct DebugTypeSize: ViewModifier {
 
 
 /// Живой образец главной: меняешь облик — кольцо и свет перекрашиваются на глазах.
-private struct LookPreview: View {
+/// Живое превью главной суммы: текущий вид (кольцо, орбита, частицы…) и акцентный цвет.
+/// Меняется сразу, как только выбираете цвет или вид, — не нужно выходить на главную.
+struct LookPreview: View {
     var accent: UInt32
     @Environment(SpendStore.self) private var store
 
     var body: some View {
         let tint = Color(hex: accent)
+        let style = store.settings.heroStyle
         HStack(spacing: DS.s16) {
             ZStack {
-                Circle().stroke(Palette.ink.opacity(0.08), lineWidth: DS.s8)
-                Circle().trim(from: 0, to: 0.62)
-                    .stroke(AngularGradient(colors: [Color(uiColor: Palette.shift(accent, hue: 0.05, sat: 0.95, bri: 1)), tint], center: .center),
-                            style: StrokeStyle(lineWidth: DS.s8, lineCap: .round))
-                    .rotationEffect(.degrees(-90))
-                    .shadow(color: tint.opacity(0.5), radius: DS.s8)
+                Circle().fill(tint.opacity(0.22)).blur(radius: 18)
+                if style == .number {
+                    Image(systemName: "textformat.123").font(.title.weight(.bold)).foregroundStyle(tint)
+                } else if style == .ring {
+                    ProgressRing(progress: 0.62, lineWidth: 9, tint: tint, tint2: Color(uiColor: Palette.shift(accent, hue: 0.05, sat: 0.95, bri: 1)))
+                        .padding(DS.s6)
+                } else {
+                    HeroVisual(style: style, progress: 0.62, tint: tint, tint2: Color(uiColor: Palette.shift(accent, hue: 0.05, sat: 0.95, bri: 1)))
+                }
             }
-            .frame(width: DS.iconXXL, height: DS.iconXXL)
+            .frame(width: 96, height: 96)
+            .id(style)
+            .transition(.scale(scale: 0.8).combined(with: .opacity))
             VStack(alignment: .leading, spacing: DS.s4) {
                 Text(String(localized: "Осталось")).font(.caption).foregroundStyle(Palette.muted)
-                Text(Money.format(1240, store.data.base)).font(.system(.title2, design: .rounded, weight: .bold)).monospacedDigit()
+                Text(Money.format(1240, store.data.base)).font(.system(.title2, design: Prefs.fontDesign, weight: .bold)).monospacedDigit()
+                    .lineLimit(1).minimumScaleFactor(0.7)
+                Text(style.title).font(.caption.weight(.semibold)).foregroundStyle(tint)
+                    .contentTransition(.opacity)
             }
-            Spacer()
+            Spacer(minLength: 0)
         }
-        .padding(DS.s16)
+        .padding(DS.s14)
         .background(
             RoundedRectangle(cornerRadius: DS.r2XL, style: .continuous)
-                .fill(EllipticalGradient(colors: [tint.opacity(0.3), Palette.bg], center: .topTrailing, startRadiusFraction: 0, endRadiusFraction: 1))
+                .fill(EllipticalGradient(colors: [tint.opacity(0.3), Palette.card], center: .topTrailing, startRadiusFraction: 0, endRadiusFraction: 1))
         )
+        .overlay(RoundedRectangle(cornerRadius: DS.r2XL, style: .continuous).strokeBorder(tint.opacity(0.25)))
         .animation(DS.Motion.move, value: accent)
+        .animation(.spring(duration: 0.4, bounce: 0.2), value: style)
         .accessibilityHidden(true)
     }
 }

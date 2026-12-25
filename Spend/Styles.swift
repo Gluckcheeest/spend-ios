@@ -19,90 +19,199 @@ struct HeroVisual: View {
         case .aura: aura
         case .orbit: orbit
         case .dial: dial
-        case .particles: ParticleRing(progress: p, tint: tint)
+        case .particles: ParticleRing(progress: p, tint: tint, tint2: tint2)
         default: ProgressRing(progress: progress, lineWidth: 18, tint: tint, tint2: tint2)
         }
     }
 
-    /// Объектив: кольца разной толщины, как оправа линзы.
+    private var t2: Color { tint2 ?? tint }
+
+    /// Точка на окружности радиуса r в месте, докуда дошёл прогресс.
+    private func tip(_ r: CGFloat) -> CGSize {
+        let a: Double = p * 2 * .pi
+        return CGSize(width: r * CGFloat(sin(a)), height: -r * CGFloat(cos(a)))
+    }
+
+    /// Объектив: оправа с делениями, толстая дуга с переливом и стеклянная линза внутри.
     private var lens: some View {
-        ZStack {
-            Circle().fill(RadialGradient(colors: [tint.opacity(0.18), .clear], center: .center, startRadius: 10, endRadius: 120))
-            Circle().stroke(Palette.ink.opacity(0.06), lineWidth: 26)
-            Circle().trim(from: 0, to: max(0.001, p))
-                .stroke(tint, style: StrokeStyle(lineWidth: 26, lineCap: .butt))
-                .rotationEffect(.degrees(-90))
-            Circle().stroke(Palette.ink.opacity(0.12), lineWidth: 1).padding(DS.s24)
-            Circle().stroke(Palette.ink.opacity(0.08), lineWidth: 1).padding(DS.s32)
-            ForEach(0..<60, id: \.self) { i in
-                Capsule().fill(Palette.ink.opacity(i % 5 == 0 ? 0.35 : 0.12))
-                    .frame(width: 1.5, height: i % 5 == 0 ? 8 : 4)
-                    .offset(y: -100)
-                    .rotationEffect(.degrees(Double(i) * 6))
+        GeometryReader { g in
+            let side = min(g.size.width, g.size.height)
+            let r = side / 2
+            let w = side * 0.09
+            ZStack {
+                // Стекло линзы: глубина и блик сверху слева.
+                Circle()
+                    .fill(RadialGradient(colors: [tint.opacity(0.22), tint.opacity(0.05), .clear], center: .center, startRadius: 0, endRadius: r))
+                Circle()
+                    .fill(LinearGradient(colors: [Palette.ink.opacity(0.10), .clear], startPoint: .topLeading, endPoint: .center))
+                    .padding(w * 1.9)
+                    .blur(radius: 2)
+                // Дорожка и дуга прогресса.
+                Circle().stroke(Palette.ink.opacity(0.06), lineWidth: w).padding(w)
+                Circle().trim(from: 0, to: max(0.001, p))
+                    .stroke(AngularGradient(colors: [t2, tint], center: .center, startAngle: .degrees(0), endAngle: .degrees(360 * max(p, 0.01))),
+                            style: StrokeStyle(lineWidth: w, lineCap: .round))
+                    .rotationEffect(.degrees(-90))
+                    .padding(w)
+                    .shadow(color: tint.opacity(0.45), radius: 12)
+                // Внутренние кольца оправы.
+                Circle().stroke(Palette.ink.opacity(0.14), lineWidth: 1).padding(w * 1.75)
+                Circle().stroke(Palette.ink.opacity(0.07), lineWidth: 1).padding(w * 2.15)
+                // Деления по внешнему краю: пройденные подсвечены.
+                ForEach(0..<60, id: \.self) { i in
+                    let major = i % 5 == 0
+                    let lit = Double(i) / 60 < p
+                    Capsule()
+                        .fill(lit ? tint.opacity(major ? 0.9 : 0.55) : Palette.ink.opacity(major ? 0.32 : 0.12))
+                        .frame(width: major ? 2 : 1.2, height: major ? side * 0.04 : side * 0.022)
+                        .offset(y: -(r - side * 0.025))
+                        .rotationEffect(.degrees(Double(i) * 6))
+                }
             }
+            .frame(width: g.size.width, height: g.size.height)
         }
         .animation(.spring(duration: 0.9), value: p)
     }
 
-    /// Аура: мягкое свечение, которое растёт вместе с тратами.
+    /// Аура: переливающееся кольцо света медленно вращается, поверх — тонкая дуга прогресса.
     private var aura: some View {
-        TimelineView(.animation(minimumInterval: 1 / 20, paused: reduceMotion)) { t in
-            let phase = reduceMotion ? 0 : t.date.timeIntervalSinceReferenceDate
-            ZStack {
-                ForEach(0..<3, id: \.self) { i in
+        GeometryReader { g in
+            let side = min(g.size.width, g.size.height)
+            TimelineView(.animation(minimumInterval: 1 / 30, paused: reduceMotion)) { t in
+                let phase = reduceMotion ? 0 : t.date.timeIntervalSinceReferenceDate
+                ZStack {
+                    // Мягкое облако — дышит и растёт вместе с тратами.
                     Circle()
-                        .fill(tint.opacity(0.35 - Double(i) * 0.08))
-                        .frame(width: 120 + CGFloat(p) * 90 + CGFloat(i) * 30)
-                        .offset(x: cos(phase * 0.6 + Double(i) * 2) * 14, y: sin(phase * 0.5 + Double(i)) * 12)
-                        .blur(radius: 30 + CGFloat(i) * 10)
+                        .fill(RadialGradient(colors: [tint.opacity(0.35), t2.opacity(0.12), .clear], center: .center, startRadius: 0, endRadius: side * 0.5))
+                        .scaleEffect(CGFloat(0.85 + 0.15 * p + 0.03 * sin(phase * 1.2)))
+                    // Световое кольцо.
+                    Circle()
+                        .stroke(AngularGradient(colors: [tint, t2, Palette.violet, tint], center: .center), lineWidth: side * 0.07)
+                        .padding(side * 0.07)
+                        .blur(radius: side * 0.06)
+                        .opacity(0.55 + 0.35 * p)
+                        .rotationEffect(Angle.radians(phase * 0.35))
+                    Circle()
+                        .stroke(AngularGradient(colors: [tint.opacity(0.9), t2.opacity(0.4), tint.opacity(0.9)], center: .center), lineWidth: 1.2)
+                        .padding(side * 0.07)
+                        .rotationEffect(Angle.radians(-phase * 0.2))
+                    // Сколько прошло — тонкой линией с огоньком на конце.
+                    Circle().trim(from: 0, to: max(0.001, p))
+                        .stroke(Palette.ink.opacity(0.85), style: StrokeStyle(lineWidth: 2.5, lineCap: .round))
+                        .rotationEffect(.degrees(-90))
+                        .padding(side * 0.07)
+                    Circle().fill(Palette.ink)
+                        .frame(width: 7, height: 7)
+                        .shadow(color: tint, radius: 8)
+                        .offset(tip(side / 2 - side * 0.07))
                 }
-                Circle().stroke(tint.opacity(0.25), lineWidth: 1)
+                .frame(width: g.size.width, height: g.size.height)
             }
         }
+        .animation(.spring(duration: 1), value: p)
     }
 
-    /// Орбита: точка-спутник показывает, сколько прошло.
+    /// Орбита: спутник со шлейфом идёт по пунктирной орбите, внутри медленно вращается вторая.
     private var orbit: some View {
         GeometryReader { g in
-            let r = min(g.size.width, g.size.height) / 2 - 10
-            ZStack {
-                Circle().stroke(Palette.ink.opacity(0.1), style: StrokeStyle(lineWidth: 1.5, dash: [2, 6]))
-                Circle().trim(from: 0, to: max(0.001, p))
-                    .stroke(tint.opacity(0.7), style: StrokeStyle(lineWidth: 2, lineCap: .round))
-                    .rotationEffect(.degrees(-90))
-                Circle().stroke(Palette.ink.opacity(0.06), lineWidth: 1).padding(DS.s32)
-                Circle().fill(tint)
-                    .frame(width: DS.iconXS, height: DS.iconXS)
-                    .shadow(color: tint, radius: 10)
-                    .offset(x: r * sin(p * 2 * .pi), y: -r * cos(p * 2 * .pi))
+            let side = min(g.size.width, g.size.height)
+            let r = side / 2 - 12
+            TimelineView(.animation(minimumInterval: 1 / 30, paused: reduceMotion)) { t in
+                let phase = reduceMotion ? 0 : t.date.timeIntervalSinceReferenceDate
+                ZStack {
+                    Circle().fill(RadialGradient(colors: [tint.opacity(0.14), .clear], center: .center, startRadius: 0, endRadius: side * 0.5))
+                    // Внешняя орбита и пройденный путь.
+                    Circle().stroke(Palette.ink.opacity(0.12), style: StrokeStyle(lineWidth: 1.5, dash: [2, 7]))
+                        .padding(12)
+                    Circle().trim(from: 0, to: max(0.001, p))
+                        .stroke(AngularGradient(colors: [t2.opacity(0.2), tint], center: .center, startAngle: .degrees(0), endAngle: .degrees(360 * max(p, 0.01))),
+                                style: StrokeStyle(lineWidth: 3, lineCap: .round))
+                        .rotationEffect(.degrees(-90))
+                        .padding(12)
+                    // Внутренняя орбита с двумя «лунами».
+                    ZStack {
+                        Circle().stroke(Palette.ink.opacity(0.07), lineWidth: 1)
+                        ForEach(0..<2, id: \.self) { i in
+                            Circle().fill(i == 0 ? t2.opacity(0.8) : Palette.ink.opacity(0.35))
+                                .frame(width: i == 0 ? 6 : 4, height: i == 0 ? 6 : 4)
+                                .offset(y: -(r - side * 0.12))
+                                .rotationEffect(.degrees(Double(i) * 160))
+                        }
+                    }
+                    .padding(12 + side * 0.12)
+                    .rotationEffect(Angle.radians(phase * 0.25))
+                    // Метки четвертей.
+                    ForEach(0..<4, id: \.self) { i in
+                        Capsule().fill(Palette.ink.opacity(0.3)).frame(width: 2, height: 8)
+                            .offset(y: -(side / 2 - 4))
+                            .rotationEffect(.degrees(Double(i) * 90))
+                    }
+                    // Спутник с ореолом.
+                    ZStack {
+                        Circle().fill(tint.opacity(0.25))
+                            .frame(width: 26, height: 26)
+                            .scaleEffect(CGFloat(1 + 0.18 * sin(phase * 2.4)))
+                        Circle().fill(tint).frame(width: 14, height: 14)
+                            .overlay(Circle().fill(Color.white.opacity(0.7)).frame(width: 5, height: 5).offset(x: -2, y: -2))
+                            .shadow(color: tint, radius: 10)
+                    }
+                    .offset(tip(r))
+                }
+                .frame(width: g.size.width, height: g.size.height)
             }
-            .frame(width: g.size.width, height: g.size.height)
         }
         .animation(.spring(duration: 1.1), value: p)
     }
 
-    /// Циферблат: полукруглый спидометр со стрелкой.
+    /// Циферблат: шкала в три четверти круга с цветом от спокойного к тревожному и указателем на дуге.
     private var dial: some View {
-        ZStack {
-            Circle().trim(from: 0.125, to: 0.875)
-                .stroke(Palette.ink.opacity(0.07), style: StrokeStyle(lineWidth: 16, lineCap: .round))
-                .rotationEffect(.degrees(90))
-            Circle().trim(from: 0.125, to: 0.125 + 0.75 * max(0.001, p))
-                .stroke(AngularGradient(colors: [Palette.income, Palette.amber, Palette.coral], center: .center, startAngle: .degrees(135), endAngle: .degrees(405)),
-                        style: StrokeStyle(lineWidth: 16, lineCap: .round))
-                .rotationEffect(.degrees(90))
-            ForEach(0..<11, id: \.self) { i in
-                Capsule().fill(Palette.ink.opacity(0.3)).frame(width: 2, height: 9)
-                    .offset(y: -86)
-                    .rotationEffect(.degrees(-135 + Double(i) * 27))
+        GeometryReader { g in
+            let side = min(g.size.width, g.size.height)
+            let r = side / 2
+            let w = side * 0.065
+            ZStack {
+                Circle().fill(RadialGradient(colors: [tint.opacity(0.12), .clear], center: .center, startRadius: 0, endRadius: r))
+                Circle().trim(from: 0.125, to: 0.875)
+                    .stroke(Palette.ink.opacity(0.07), style: StrokeStyle(lineWidth: w, lineCap: .round))
+                    .rotationEffect(.degrees(90))
+                    .padding(w * 1.6)
+                Circle().trim(from: 0.125, to: 0.125 + 0.75 * max(0.001, p))
+                    .stroke(AngularGradient(colors: [Palette.income, Palette.amber, Palette.coral], center: .center, startAngle: .degrees(135), endAngle: .degrees(405)),
+                            style: StrokeStyle(lineWidth: w, lineCap: .round))
+                    .rotationEffect(.degrees(90))
+                    .padding(w * 1.6)
+                    .shadow(color: tint.opacity(0.35), radius: 10)
+                // Шкала снаружи дуги.
+                ForEach(0...30, id: \.self) { i in
+                    let major = i % 5 == 0
+                    Capsule().fill(Palette.ink.opacity(major ? 0.4 : 0.15))
+                        .frame(width: major ? 2 : 1, height: major ? side * 0.045 : side * 0.025)
+                        .offset(y: -(r - side * 0.03))
+                        .rotationEffect(.degrees(-135 + Double(i) * 9))
+                }
+                // Указатель — треугольник на внешнем краю, не заслоняет сумму в центре.
+                Triangle()
+                    .fill(Palette.ink)
+                    .frame(width: side * 0.06, height: side * 0.055)
+                    .rotationEffect(.degrees(180))
+                    .offset(y: -(r - w * 1.6 - w / 2 - side * 0.065))
+                    .shadow(color: tint.opacity(0.6), radius: 6)
+                    .rotationEffect(.degrees(-135 + 270 * p))
             }
-            Capsule().fill(tint).frame(width: 4, height: 70)
-                .offset(y: -35)
-                .rotationEffect(.degrees(-135 + 270 * p))
-                .shadow(color: tint.opacity(0.6), radius: 6)
-                .opacity(0.35)
+            .frame(width: g.size.width, height: g.size.height)
         }
-        .animation(.spring(duration: 1), value: p)
+        .animation(.spring(duration: 1, bounce: 0.25), value: p)
+    }
+}
+
+private struct Triangle: Shape {
+    func path(in r: CGRect) -> Path {
+        Path { p in
+            p.move(to: CGPoint(x: r.midX, y: r.minY))
+            p.addLine(to: CGPoint(x: r.maxX, y: r.maxY))
+            p.addLine(to: CGPoint(x: r.minX, y: r.maxY))
+            p.closeSubpath()
+        }
     }
 }
 
@@ -162,9 +271,7 @@ struct AppearanceView: View {
                                         if h == .number {
                                             Text("492").font(.system(.title, design: Prefs.fontDesign, weight: .bold)).foregroundStyle(Palette.ink)
                                         } else {
-                                            HeroVisual(style: h, progress: 0.68, tint: Palette.accent).frame(width: 74, height: 74)
-                                                .scaleEffect(h == .lens || h == .dial ? 0.36 : 0.9)
-                                                .frame(width: 80, height: 80)
+                                            HeroVisual(style: h, progress: 0.68, tint: Palette.accent, tint2: Palette.accent3).frame(width: 70, height: 70)
                                         }
                                     }
                                     .frame(width: 86, height: 86)
@@ -180,6 +287,7 @@ struct AppearanceView: View {
                     .padding(.vertical, DS.s6)
                 }
                 .scrollIndicators(.hidden)
+                .scrollClipDisabled()
                 Picker(String(localized: "Что показывать"), selection: Binding(get: { s.heroValue }, set: { v in store.updateSettings { $0.heroValue = v } })) {
                     Text(String(localized: "Остаток бюджета")).tag(0)
                     Text(String(localized: "Доступный баланс")).tag(1)
@@ -277,7 +385,12 @@ struct AppearanceView: View {
             } header: { Text(String(localized: "Значки категорий")) }
             .listRowBackground(Palette.card)
         }
-        .scrollContentBackground(.hidden)
+        // Превью закреплено сверху: цвет и вид главной суммы видны сразу при любом выборе ниже.
+        .safeAreaInset(edge: .top, spacing: 0) {
+            LookPreview(accent: store.settings.accentHex)
+                .padding(.horizontal, DS.s16).padding(.top, DS.s6).padding(.bottom, DS.s10)
+        }
+        .themedList(Color(hex: store.settings.accentHex))
         .navigationTitle(String(localized: "Оформление"))
         .navigationBarTitleDisplayMode(.inline)
     }
@@ -287,6 +400,7 @@ struct AppearanceView: View {
 struct ParticleRing: View {
     var progress: Double
     var tint: Color
+    var tint2: Color? = nil
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private struct Seed { var angle: Double; var radius: Double; var speed: Double; var size: Double; var phase: Double }
@@ -310,9 +424,16 @@ struct ParticleRing: View {
                     let rr = r + s.radius + sin(t * 1.3 + s.phase) * 3
                     let p = CGPoint(x: c.x + rr * cos(a), y: c.y + rr * sin(a))
                     let on = i < lit
-                    let alpha = on ? 0.55 + 0.45 * (0.5 + 0.5 * sin(t * 2 + s.phase)) : 0.16
-                    let rect = CGRect(x: p.x - s.size / 2, y: p.y - s.size / 2, width: s.size, height: s.size)
-                    ctx.fill(Path(ellipseIn: rect), with: .color(on ? tint.opacity(alpha) : Palette.ink.opacity(alpha)))
+                    let alpha = on ? 0.55 + 0.45 * (0.5 + 0.5 * sin(t * 2 + s.phase)) : 0.14
+                    let col = on ? (i % 3 == 0 ? (tint2 ?? tint) : tint) : Palette.ink
+                    let dot = s.size * (min(size.width, size.height) / 236)
+                    if on {
+                        // Мягкий ореол у горящих частиц.
+                        let halo = CGRect(x: p.x - dot * 1.6, y: p.y - dot * 1.6, width: dot * 3.2, height: dot * 3.2)
+                        ctx.fill(Path(ellipseIn: halo), with: .color(col.opacity(alpha * 0.18)))
+                    }
+                    let rect = CGRect(x: p.x - dot / 2, y: p.y - dot / 2, width: dot, height: dot)
+                    ctx.fill(Path(ellipseIn: rect), with: .color(col.opacity(alpha)))
                 }
             }
         }

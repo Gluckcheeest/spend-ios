@@ -165,6 +165,7 @@ struct MerchantsView: View {
                 }
             }
         }
+        .backdrop(Palette.amber)
         .navigationTitle(String(localized: "Магазины"))
         .navigationBarTitleDisplayMode(.inline)
     }
@@ -210,6 +211,7 @@ struct MerchantDetailView: View {
             }
             .padding(.horizontal, DS.s16).padding(.bottom, DS.s32)
         }
+        .backdrop(Palette.amber)
         .navigationTitle(name)
         .navigationBarTitleDisplayMode(.inline)
     }
@@ -255,6 +257,7 @@ struct TripsView: View {
             }
             .padding(.horizontal, DS.s16).padding(.bottom, DS.s32)
         }
+        .backdrop(Palette.cyan)
         .navigationTitle(String(localized: "Поездки"))
         .navigationBarTitleDisplayMode(.inline)
         .sheet(isPresented: $adding) { TripEditor(trip: nil).environment(store) }
@@ -403,6 +406,7 @@ struct TripDetailView: View {
                 }
                 .padding(.horizontal, DS.s16).padding(.bottom, DS.s32)
             }
+            .backdrop(Palette.cyan)
             .navigationTitle(trip.name)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .primaryAction) { Button(String(localized: "Изменить")) { editing = true } } }
@@ -460,7 +464,7 @@ struct TripEditor: View {
                 }
                 Section {
                     HStack {
-                        AmountField(placeholder: String(localized: "Бюджет (необязательно)"), value: $budget, currency: currency)
+                        AmountField(placeholder: String(localized: "Бюджет (необязательно)"), value: $budget, currency: currency, showsSymbol: false)
                         if store.data.goals.contains(where: { $0.saved > 0 }) {
                             Menu {
                                 ForEach(store.data.goals.filter { $0.saved > 0 }) { g in
@@ -471,7 +475,9 @@ struct TripEditor: View {
                             } label: { Label(String(localized: "Взять из цели"), systemImage: "target").font(.subheadline) }
                         }
                         Picker("", selection: $currency) {
-                            ForEach(Array(Set([d.base, currency, "EUR", "USD", "RON", "GBP"] + d.accounts.map(\.currency))).sorted(), id: \.self) { Text($0).tag($0) }
+                            ForEach(Array(Set([d.base, currency, "EUR", "USD", "RON", "GBP"] + d.accounts.map(\.currency))).sorted(), id: \.self) { c in
+                                Text(verbatim: "\(Currencies.flag(c)) \(c) · \(Money.symbol(c))").tag(c)
+                            }
                         }
                         .labelsHidden().fixedSize()
                     }
@@ -583,11 +589,17 @@ struct DebtsView: View {
                         .font(.subheadline.weight(.semibold)).foregroundStyle(Palette.muted).padding(.top, DS.s6)
                     if showClosed { ForEach(closed) { debt in Button { editing = debt } label: { row(debt, d).opacity(0.5) }.buttonStyle(.plain) } }
                 }
-                Button { adding = true } label: { Label(String(localized: "Новый долг"), systemImage: "plus") }
-                    .buttonStyle(.bordered).tint(Palette.control).frame(maxWidth: .infinity).padding(.top, DS.s6)
+                Button { adding = true } label: {
+                    Label(String(localized: "Новый долг"), systemImage: "plus")
+                        .font(.headline).foregroundStyle(Palette.onInk)
+                        .frame(maxWidth: .infinity).frame(minHeight: 52)
+                        .background(Capsule().fill(Palette.ink))
+                }
+                .buttonStyle(PressStyle()).padding(.top, DS.s6)
             }
             .padding(.horizontal, DS.s16).padding(.bottom, DS.s32)
         }
+        .backdrop(Palette.coral)
         .navigationTitle(String(localized: "Долги"))
         .navigationBarTitleDisplayMode(.inline)
         .sheet(isPresented: $adding) { DebtEditor(debt: nil).environment(store) }
@@ -607,9 +619,19 @@ struct DebtsView: View {
 
     private func row(_ debt: Debt, _ d: AppData) -> some View {
         HStack(spacing: DS.s12) {
-            Text(String(debt.person.prefix(1)).uppercased())
-                .font(.headline).foregroundStyle(.black).frame(width: 42, height: 42)
-                .background(Circle().fill(debt.iOwe ? Palette.coral : Palette.income))
+            // Кольцо вокруг буквы — сколько уже вернули.
+            ZStack {
+                Circle().fill((debt.iOwe ? Palette.coral : Palette.income).opacity(0.18))
+                ProgressRing(progress: debt.amount > 0 ? debt.repaid / debt.amount : 0, lineWidth: 3, tint: debt.iOwe ? Palette.coral : Palette.income)
+                Text(String(debt.person.prefix(1)).uppercased())
+                    .font(.headline).foregroundStyle(debt.iOwe ? Palette.coral : Palette.income)
+                Image(systemName: debt.iOwe ? "arrow.up.right" : "arrow.down.left")
+                    .font(.system(size: 9, weight: .heavy)).foregroundStyle(.white)
+                    .frame(width: 18, height: 18).background(Circle().fill(debt.iOwe ? Palette.coral : Palette.income))
+                    .overlay(Circle().strokeBorder(Palette.card, lineWidth: 2))
+                    .offset(x: 16, y: 16)
+            }
+            .frame(width: 44, height: 44)
             VStack(alignment: .leading, spacing: DS.s2) {
                 Text(debt.person).font(.subheadline.weight(.semibold)).foregroundStyle(Palette.ink)
                 Text([debt.iOwe ? String(localized: "я должен") : String(localized: "должен мне"),
@@ -684,16 +706,18 @@ struct DebtEditor: View {
                         TextField(String(localized: "Одной фразой: «Андрей должен мне 50»"), text: $phrase)
                             .onChange(of: phrase) { _, text in
                                 guard let p = DebtPhrase.parse(text) else { return }
-                                iOwe = p.iOwe
+                                if let dir = p.iOwe { iOwe = dir }
                                 if !p.person.isEmpty { person = p.person }
                                 if let a = p.amount { amount = a }
                             }
                     }
                     TextField(String(localized: "Кто"), text: $person)
                     HStack {
-                        AmountField(placeholder: String(localized: "Сумма"), value: $amount, currency: currency)
+                        AmountField(placeholder: String(localized: "Сумма"), value: $amount, currency: currency, showsSymbol: false)
                         Picker("", selection: $currency) {
-                            ForEach(Array(Set([d.base, currency] + d.accounts.map(\.currency))).sorted(), id: \.self) { Text($0).tag($0) }
+                            ForEach(Array(Set([d.base, currency] + d.accounts.map(\.currency))).sorted(), id: \.self) { c in
+                                Text(verbatim: "\(Currencies.flag(c)) \(c) · \(Money.symbol(c))").tag(c)
+                            }
                         }
                         .labelsHidden().fixedSize()
                     }
@@ -703,7 +727,7 @@ struct DebtEditor: View {
                     if debt == nil {
                         Picker(String(localized: "Провести через счёт"), selection: $viaAccount) {
                             Text(String(localized: "Не проводить")).tag(UUID?.none)
-                            ForEach(store.data.accounts) { a in Text(a.name).tag(Optional(a.id)) }
+                            ForEach(store.data.accounts) { a in Label(a.name, systemImage: a.kind.symbol).tag(Optional(a.id)) }
                         }
                     }
                 }
@@ -868,6 +892,7 @@ struct BankImportView: View {
             }
             .padding(.horizontal, DS.s16).padding(.bottom, DS.s32)
         }
+        .backdrop(Palette.blue)
         .navigationTitle(String(localized: "SMS банка"))
         .navigationBarTitleDisplayMode(.inline)
         #if DEBUG
@@ -920,6 +945,7 @@ struct YearRecapView: View {
             }
             .padding(.horizontal, DS.s16).padding(.bottom, DS.s12)
         }
+        .backdrop(Palette.violet)
         .navigationTitle(String(localized: "Итоги года"))
         .navigationBarTitleDisplayMode(.inline)
     }
@@ -1111,6 +1137,7 @@ struct FamilyView: View {
             .padding(.horizontal, DS.s16).padding(.bottom, DS.s32)
         }
         .defaultScrollAnchor(DebugFlags.anchor)
+        .backdrop(Palette.magenta)
         .navigationTitle(String(localized: "Семья"))
         .navigationBarTitleDisplayMode(.inline)
         .refreshable { await store.refreshFamily() }

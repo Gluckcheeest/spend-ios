@@ -60,7 +60,9 @@ struct RootView: View {
     @Environment(\.scenePhase) private var scenePhase
     @State private var showPro = false
     /// Быстрые действия по долгому нажатию на «+».
+    @State private var keyboardShown = false
     @State private var fan = false
+    @State private var fanTracker = FanTracker()
     @State private var pro = ProStore()
     @State private var route: Route?
     @State private var locked = false
@@ -181,18 +183,40 @@ struct RootView: View {
         // «+» — системная вкладка, жест на неё не вешается. Поверх лежит невидимая зона того же размера:
         // касание делает то же, что и вкладка, долгое нажатие раскрывает быстрые действия.
         .overlay(alignment: .bottomTrailing) {
+            // Пока открыта клавиатура, зоны нет: иначе она ложится на кнопку «Отправить» над клавиатурой
+            // (например, в «Спросить Embera») и вместо отправки открывает ввод траты.
+            if !keyboardShown {
             Color.clear
                 .frame(width: 64, height: 64)
                 .contentShape(Circle())
                 .onTapGesture { route = .entry(EntryConfig()) }
-                .onLongPressGesture(minimumDuration: 0.32) { withAnimation(.spring(duration: 0.4, bounce: 0.3)) { fan = true } }
+                // Зажали — раскрылся веер; не отпуская, ведём палец к пункту (с вибрацией) и отпускаем — он открывается.
+                .simultaneousGesture(
+                    LongPressGesture(minimumDuration: 0.32)
+                        .sequenced(before: DragGesture(minimumDistance: 0, coordinateSpace: .global))
+                        .onChanged { v in
+                            guard case .second(true, let drag) = v else { return }
+                            if !fan { withAnimation(.spring(duration: 0.4, bounce: 0.3)) { fan = true } }
+                            if let p = drag?.location { fanTracker.highlight = fanTracker.item(at: p) }
+                        }
+                        .onEnded { _ in
+                            if let h = fanTracker.highlight, PlusFan.items.indices.contains(h) {
+                                fan = false
+                                route = PlusFan.items[h].3
+                            }
+                            fanTracker.highlight = nil
+                        }
+                )
                 .padding(.trailing, 4).padding(.bottom, -14)
                 .accessibilityHidden(true)
                 .ignoresSafeArea(.keyboard)
+            }
         }
+        .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillShowNotification)) { _ in keyboardShown = true }
+        .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillHideNotification)) { _ in keyboardShown = false }
         .overlay {
             if fan {
-                PlusFan(close: { withAnimation(.snappy) { fan = false } }) { r in
+                PlusFan(tracker: fanTracker, close: { withAnimation(.snappy) { fan = false } }) { r in
                     fan = false
                     route = r
                 }
@@ -219,12 +243,12 @@ struct RootView: View {
             HubSheet(initial: page) { r in route = r }
                 .presentationDetents(page == nil ? [.medium, .large] : [.large])
                 .presentationCornerRadius(DS.rSheet)
-                .presentationBackground(Palette.bg)
+                .themedSheet(Palette.indigo)
         case .detail(let id):
             NavigationStack { TransactionDetailView(id: id) }
-                .presentationDetents([.medium, .large])
+                .presentationDetents([.large])
                 .presentationCornerRadius(DS.rSheet)
-                .presentationBackground(Palette.bg)
+                .themedSheet(Palette.indigo)
         case .scan:
             ScanView { result in
                 route = .entry(result)
@@ -241,17 +265,17 @@ struct RootView: View {
             NavigationStack { PetsView() }
                 .presentationDetents([.large])
                 .presentationCornerRadius(DS.rSheet)
-                .presentationBackground(Palette.bg)
+                .themedSheet(Palette.amber)
         case .petsStats(let id):
             NavigationStack { PetsStatsView(petID: id) }
                 .presentationDetents([.large])
                 .presentationCornerRadius(DS.rSheet)
-                .presentationBackground(Palette.bg)
+                .themedSheet(Palette.amber)
         case .phrase, .voice:
             PhraseEntryView(startVoice: r == .voice)
-                .presentationDetents([.medium, .large])
+                .presentationDetents([.large])
                 .presentationCornerRadius(DS.rSheet)
-                .presentationBackground(Palette.bg)
+                .themedSheet(Palette.violet)
         }
     }
 

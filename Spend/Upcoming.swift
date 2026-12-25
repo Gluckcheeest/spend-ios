@@ -79,7 +79,7 @@ struct UpcomingSheet: View {
                     .padding(.horizontal, DS.s16).padding(.bottom, DS.s32)
                 }
             }
-            .background(Palette.bg)
+            .backdrop(Palette.indigo)
             .backdrop(Palette.indigo)
             .navigationTitle(String(localized: "Ближайшие списания"))
             .navigationBarTitleDisplayMode(.inline)

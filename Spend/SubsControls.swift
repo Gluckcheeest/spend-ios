@@ -31,6 +31,8 @@ struct SubAmountRow: View {
             SubAmountPad(amount: $item.amount, currency: $item.currency, rate: item.oneTime == true ? 0 : item.perMonthRate)
                 .environment(store)
                 .presentationDetents([.height(600), .large])
+                .presentationCornerRadius(DS.rSheet)
+                .themedSheet(Color(hex: item.colorHex))
         }
         .task {
             #if DEBUG
@@ -142,7 +144,7 @@ struct SubAmountPad: View {
             .padding(.horizontal, DS.s16)
             .padding(.bottom, DS.s8)
         }
-        .background(Palette.bg.ignoresSafeArea())
+        .padding(.top, DS.s12)
     }
 
     /// Подсказка под суммой: пересчёт в основную валюту и сколько это в год.
@@ -236,8 +238,8 @@ struct SubScheduleRow: View {
     var body: some View {
         VStack(alignment: .leading, spacing: DS.s12) {
             Text(String(localized: "Как платите")).font(.subheadline).foregroundStyle(Palette.muted)
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: DS.s8) {
+            // Чипы переносятся на следующую строку — ни одно слово не обрезается краем.
+            FlowLayout(spacing: DS.s8) {
                     ForEach(Mode.allCases, id: \.self) { m in
                         chip(title(m), on: mode == m) { set(m) }
                     }
@@ -249,7 +251,6 @@ struct SubScheduleRow: View {
                             } else { item.trialEnds = nil }
                         }
                     }
-                }
             }
             if mode == .custom {
                 HStack(spacing: DS.s12) {

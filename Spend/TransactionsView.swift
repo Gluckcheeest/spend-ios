@@ -142,7 +142,7 @@ struct TransactionsView: View {
             }
             Menu {
                 Picker(String(localized: "Категория"), selection: $categoryFilter) {
-                    Text(String(localized: "Все")).tag(String?.none)
+                    Label(String(localized: "Все"), systemImage: "square.grid.2x2").tag(String?.none)
                     ForEach(d.categories.filter { $0.parentID == nil }.sorted { ($0.kind.rawValue, $0.order) < ($1.kind.rawValue, $1.order) }) { c in
                         SymbolLabel(c.name, c.symbol).tag(String?.some(c.id))
                     }
@@ -150,7 +150,7 @@ struct TransactionsView: View {
             } label: { Label(String(localized: "Категории"), systemImage: "square.grid.2x2") }
             Menu {
                 Picker(String(localized: "Счёт"), selection: $accountFilter) {
-                    Text(String(localized: "Все")).tag(UUID?.none)
+                    Label(String(localized: "Все"), systemImage: "rectangle.stack.fill").tag(UUID?.none)
                     ForEach(d.accounts) { a in Label(a.name, systemImage: a.kind.symbol).tag(UUID?.some(a.id)) }
                 }
             } label: { Label(String(localized: "Счета"), systemImage: "building.columns") }
@@ -158,8 +158,8 @@ struct TransactionsView: View {
             if !tags.isEmpty {
                 Menu {
                     Picker(String(localized: "Тег"), selection: $tagFilter) {
-                        Text(String(localized: "Все")).tag(String?.none)
-                        ForEach(tags, id: \.self) { t in Text("#\(t)").tag(String?.some(t)) }
+                        Label(String(localized: "Все"), systemImage: "tag").tag(String?.none)
+                        ForEach(tags, id: \.self) { t in Label(t, systemImage: "number").tag(String?.some(t)) }
                     }
                 } label: { Label(String(localized: "Теги"), systemImage: "tag") }
             }

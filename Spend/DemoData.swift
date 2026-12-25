@@ -48,7 +48,8 @@ enum DemoData {
         d.settings.userName = String(localized: "Алекс")
         d.settings.hourlyRate = 18
         d.settings.onboardingDone = true
-        if DebugFlags.args.contains("-light") { d.settings.theme = 2 }
+        // Снимки экранов: тёмная тема, если явно не попросили светлую.
+        d.settings.theme = DebugFlags.args.contains("-light") ? 2 : 0
         if let h = DebugFlags.value("-hero").flatMap(HeroStyle.init(rawValue:)) { d.settings.heroStyle = h }
         if DebugFlags.args.contains("-wallet-top") { d.settings.homeOrder = ["accounts"] + d.settings.homeOrder.filter { $0 != "accounts" } }
         if let b = DebugFlags.value("-bg").flatMap(Int.init) { d.settings.homeBackground = b }

@@ -87,6 +87,7 @@ struct AccountsView: View {
             }
             .padding(.horizontal, DS.s16).padding(.bottom, DS.s32)
         }
+        .backdrop(Palette.blue)
         .navigationTitle(String(localized: "Счета"))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
@@ -187,10 +188,11 @@ struct CategoriesView: View {
         let expCount = d.categories.filter { $0.kind == .expense && $0.parentID == nil }.count
         let incCount = d.categories.filter { $0.kind == .income && $0.parentID == nil }.count
         List {
-            ListIntro(symbol: "square.grid.2x2.fill", title: String(localized: "Куда уходят и откуда приходят"),
-                      text: String(localized: "Расходных: \(expCount) · доходных: \(incCount)"), tint: Palette.income)
             Section {
-                Segments(selection: $kind, items: [(TxKind.expense, String(localized: "Расходы")), (TxKind.income, String(localized: "Доходы"))])
+                VStack(spacing: DS.s14) {
+                    summary(d, month: month, expCount: expCount, incCount: incCount)
+                    Segments(selection: $kind, items: [(TxKind.expense, String(localized: "Расходы")), (TxKind.income, String(localized: "Доходы"))])
+                }
                 .listRowBackground(Color.clear)
                 .listRowInsets(EdgeInsets())
             }
@@ -202,10 +204,21 @@ struct CategoriesView: View {
                     Button {
                         editing = CategoryEdit(category: SpendCategory(id: UUID().uuidString, name: "", symbol: top.symbol, colorHex: top.colorHex, parentID: top.id, kind: kind, order: d.children(of: top.id).count), isNew: true)
                     } label: {
-                        Label(String(localized: "Подкатегория"), systemImage: "plus").font(.subheadline).foregroundStyle(Palette.muted)
+                        HStack(spacing: DS.s12) {
+                            Image(systemName: "plus").font(.system(.footnote, weight: .bold)).foregroundStyle(Color(hex: top.colorHex))
+                                .frame(width: 32, height: 32)
+                                .background(Circle().strokeBorder(Color(hex: top.colorHex).opacity(0.5), style: StrokeStyle(lineWidth: 1.5, dash: [3, 3])))
+                                .padding(.leading, 18)
+                            Text(String(localized: "Подкатегория")).font(.subheadline.weight(.medium)).foregroundStyle(Palette.muted)
+                        }
                     }
                 }
-                .listRowBackground(Palette.card)
+                .listRowBackground(
+                    ZStack {
+                        Palette.card
+                        LinearGradient(colors: [Color(hex: top.colorHex).opacity(0.10), .clear], startPoint: .topLeading, endPoint: .bottomTrailing)
+                    }
+                )
             }
             Section {
                 Button {
@@ -225,7 +238,7 @@ struct CategoriesView: View {
             }
             .listRowBackground(Palette.card)
         }
-        .scrollContentBackground(.hidden)
+        .themedList(Palette.blue)
         .navigationTitle(String(localized: "Категории"))
         .navigationBarTitleDisplayMode(.inline)
         .searchable(text: $query, prompt: String(localized: "Поиск категории"))
@@ -242,10 +255,10 @@ struct CategoriesView: View {
         let spent = d.items(in: month, kind: kind).filter { isTop ? d.topCategory($0.categoryID)?.id == c.id : $0.categoryID == c.id }.reduce(0) { $0 + d.baseAmount($1) }
         return Button { editing = CategoryEdit(category: c, isNew: false) } label: {
             HStack(spacing: DS.s12) {
-                CategoryIcon(symbol: c.symbol, color: Color(hex: c.colorHex), size: isTop ? 40 : 32)
+                CategoryIcon(symbol: c.symbol, color: Color(hex: c.colorHex), size: isTop ? 44 : 32)
                     .padding(.leading, isTop ? 0 : 18)
                 VStack(alignment: .leading, spacing: DS.s6) {
-                    Text(c.name).font(isTop ? .body.weight(.semibold) : .body).foregroundStyle(Palette.ink)
+                    Text(c.name).font(isTop ? .system(.body, design: .rounded).weight(.bold) : .subheadline).foregroundStyle(Palette.ink)
                     if isTop, spent > 0 {
                         let total = max(0.01, d.items(in: month, kind: kind).reduce(0) { $0 + d.baseAmount($1) })
                         GeometryReader { g in
@@ -260,10 +273,58 @@ struct CategoriesView: View {
                 }
                 Spacer(minLength: DS.s8)
                 if spent > 0 {
-                    Text(Money.format(spent, d.base)).font(.subheadline).monospacedDigit().foregroundStyle(Palette.muted).moneyPrivacy(store.hide)
+                    Text(Money.format(spent, d.base)).font(isTop ? .subheadline.weight(.semibold) : .footnote).monospacedDigit()
+                        .foregroundStyle(isTop ? Palette.ink : Palette.muted).moneyPrivacy(store.hide)
                 }
             }
         }
+    }
+
+    /// Сводка сверху: сколько ушло за месяц и полоса долей по категориям.
+    private func summary(_ d: AppData, month: DateInterval, expCount: Int, incCount: Int) -> some View {
+        let items = d.items(in: month, kind: kind)
+        let total = items.reduce(0) { $0 + d.baseAmount($1) }
+        let shares: [(Color, Double)] = d.topCategories(kind).compactMap { c in
+            let v = items.filter { d.topCategory($0.categoryID)?.id == c.id }.reduce(0) { $0 + d.baseAmount($1) }
+            return v > 0 ? (Color(hex: c.colorHex), v) : nil
+        }
+        .sorted { $0.1 > $1.1 }
+        let tint = kind == .income ? Palette.income : Palette.blue
+        return VStack(alignment: .leading, spacing: DS.s12) {
+            HStack(alignment: .firstTextBaseline) {
+                VStack(alignment: .leading, spacing: DS.s2) {
+                    Text(kind == .income ? String(localized: "Доходы") : String(localized: "Расходы"))
+                        .font(.caption.weight(.semibold)).foregroundStyle(tint)
+                    Text(Money.format(total, d.base)).font(.system(.title, design: .rounded).weight(.bold))
+                        .contentTransition(.numericText()).moneyPrivacy(store.hide)
+                }
+                Spacer()
+                Text(DayFormat.month(month.start)).font(.caption.weight(.semibold)).foregroundStyle(Palette.muted)
+            }
+            GeometryReader { g in
+                HStack(spacing: 2) {
+                    if shares.isEmpty {
+                        Capsule().fill(Palette.ink.opacity(0.08))
+                    } else {
+                        ForEach(shares.indices, id: \.self) { i in
+                            Capsule().fill(shares[i].0)
+                                .frame(width: max(4, (g.size.width - CGFloat(shares.count - 1) * 2) * shares[i].1 / max(total, 0.01)))
+                        }
+                    }
+                }
+            }
+            .frame(height: 10)
+            .animation(.snappy, value: kind)
+            .accessibilityHidden(true)
+            HStack(spacing: DS.s14) {
+                Label(String(localized: "Расходных: \(expCount) · доходных: \(incCount)"), systemImage: "square.grid.2x2.fill")
+                    .font(.caption).foregroundStyle(Palette.muted)
+            }
+        }
+        .padding(DS.s16)
+        .background(RoundedRectangle(cornerRadius: DS.r2XL, style: .continuous)
+            .fill(LinearGradient(colors: [tint.opacity(0.18), Palette.card], startPoint: .topLeading, endPoint: .bottomTrailing)))
+        .overlay(RoundedRectangle(cornerRadius: DS.r2XL, style: .continuous).strokeBorder(tint.opacity(0.2)))
     }
 
     private func move(parent: String, from: IndexSet, to: Int) {
@@ -358,6 +419,7 @@ struct HistoryView: View {
             }
             .padding(.horizontal, DS.s16).padding(.bottom, DS.s32)
         }
+        .backdrop(Palette.violet)
         .navigationTitle(String(localized: "История"))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
@@ -434,6 +496,7 @@ struct TemplatesView: View {
             .onMove { from, to in store.change { $0.templates.move(fromOffsets: from, toOffset: to) } }
         }
         .scrollContentBackground(.hidden)
+        .themedList(Palette.violet)
         .navigationTitle(String(localized: "Шаблоны"))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar { if !d.templates.isEmpty { EditButton() } }
@@ -544,6 +607,7 @@ struct RulesView: View {
             .listRowBackground(Palette.card)
         }
         .scrollContentBackground(.hidden)
+        .themedList(Palette.violet)
         .navigationTitle(String(localized: "Правила"))
         .navigationBarTitleDisplayMode(.inline)
         .sheet(isPresented: $picking) {
@@ -562,58 +626,57 @@ struct CurrencyView: View {
     @State private var query = ""
     @State private var symbolFor: String?
     @State private var symbolText = ""
+    @State private var choosingBase = false
+    @State private var swapTurns = 0
 
     var body: some View {
         let d = store.data
         let favourites = Array((d.settings.favoriteCurrencies + d.accounts.map(\.currency) + d.txns.suffix(200).map(\.currency) + [d.base]).uniqued())
         List {
             Section {
-                VStack(alignment: .leading, spacing: DS.s14) {
-                    HStack {
-                        AmountField(placeholder: String(localized: "Сумма"), value: $amount, currency: from)
-                            .font(.system(.title, design: .rounded, weight: .bold))
-                    }
-                    HStack(spacing: DS.s10) {
-                        Menu { picker($from) } label: { currencyChip(from) }
-                        Button {
-                            withAnimation(.snappy) { swap(&from, &to) }
-                        } label: {
-                            Image(systemName: "arrow.left.arrow.right").font(.headline).foregroundStyle(Palette.control)
-                                .frame(width: DS.iconML, height: DS.iconML).background(IconPlate(tint: Palette.muted))
-                        }
-                        .buttonStyle(.plain)
-                        Menu { picker($to) } label: { currencyChip(to) }
-                    }
-                    Text(Money.format(d.convert(amount ?? 0, from: from, to: to), to))
-                        .font(.system(.largeTitle, design: .rounded, weight: .bold))
-                        .contentTransition(.numericText())
-                        .animation(.snappy, value: to)
-                    Text("1 \(from) = \(String(format: "%.4f", d.convert(1, from: from, to: to))) \(to)")
-                        .font(.caption).foregroundStyle(Palette.muted)
-                }
-                .padding(.vertical, DS.s6)
-            } header: { Text(String(localized: "Конвертер")) }
-            .listRowBackground(Palette.card)
+                converter(d)
+                    .listRowInsets(EdgeInsets())
+                    .listRowBackground(Color.clear)
+            }
 
             Section {
-                Picker(String(localized: "Основная валюта"), selection: Binding(get: { d.base }, set: { v in store.updateSettings { $0.baseCurrency = v } })) {
-                    ForEach(Currencies.all, id: \.self) { c in Text("\(Currencies.flag(c)) \(c) · \(Currencies.name(c))").tag(c) }
+                Button { choosingBase = true } label: {
+                    HStack(spacing: DS.s12) {
+                        Text(Currencies.flag(d.base)).font(.title2)
+                            .frame(width: DS.iconML, height: DS.iconML)
+                            .background(RoundedRectangle(cornerRadius: DS.rM, style: .continuous).fill(Palette.ink.opacity(0.07)))
+                        VStack(alignment: .leading, spacing: DS.s2) {
+                            Text(String(localized: "Основная валюта")).font(.caption).foregroundStyle(Palette.muted)
+                            Text(verbatim: "\(d.base) · \(Currencies.name(d.base))").font(.body.weight(.semibold)).foregroundStyle(Palette.ink)
+                        }
+                        Spacer()
+                        Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(Palette.faint)
+                    }
+                    .contentShape(Rectangle())
                 }
-                Text(String(localized: "Смена основной валюты ничего не пересчитывает в записях: каждая операция хранит свою валюту, меняются только итоги."))
-                    .font(.caption).foregroundStyle(Palette.muted)
-                HStack {
+                .buttonStyle(.plain)
+                HStack(spacing: DS.s12) {
+                    Image(systemName: store.ratesFailed ? "exclamationmark.arrow.triangle.2.circlepath" : "arrow.triangle.2.circlepath")
+                        .font(.system(.subheadline, weight: .semibold)).foregroundStyle(.white)
+                        .frame(width: DS.iconML, height: DS.iconML)
+                        .background(RoundedRectangle(cornerRadius: DS.rM, style: .continuous).fill(store.ratesFailed ? Palette.coral : Palette.cyan))
+                        .symbolEffect(.rotate, isActive: store.isRefreshingRates)
                     VStack(alignment: .leading, spacing: DS.s2) {
-                        Text(String(localized: "Курсы обновлены"))
+                        Text(String(localized: "Курсы обновлены")).font(.body.weight(.semibold))
                         Text(d.rates.updatedAt.map { DayFormat.relative($0) } ?? String(localized: "используются примерные курсы"))
                             .font(.caption).foregroundStyle(Palette.muted)
                     }
                     Spacer()
-                    if store.isRefreshingRates { ProgressView() } else {
-                        Button(String(localized: "Обновить")) { Task { await store.refreshRates(force: true) } }
+                    Button { Task { await store.refreshRates(force: true) } } label: {
+                        Text(String(localized: "Обновить")).font(.subheadline.weight(.semibold)).foregroundStyle(Palette.ink)
+                            .padding(.horizontal, DS.s14).padding(.vertical, DS.s8)
+                            .background(Capsule().fill(Palette.ink.opacity(0.08)))
                     }
+                    .buttonStyle(PressStyle())
+                    .disabled(store.isRefreshingRates)
                 }
-            } header: { Text(String(localized: "Настройки")) } footer: {
-                Text(String(localized: "Все суммы в отчётах пересчитываются в основную валюту. Курсы — Европейский центральный банк, обновляются раз в день."))
+            } footer: {
+                Text(String(localized: "Смена основной валюты ничего не пересчитывает в записях: каждая операция хранит свою валюту, меняются только итоги.") + " " + String(localized: "Все суммы в отчётах пересчитываются в основную валюту. Курсы — Европейский центральный банк, обновляются раз в день."))
             }
             .listRowBackground(Palette.card)
 
@@ -635,9 +698,22 @@ struct CurrencyView: View {
                     ForEach(0..<5, id: \.self) { r in
                         let list = Currencies.all.filter { $0 != d.base && !favourites.contains($0) && Currencies.region($0) == r }
                         if !list.isEmpty {
-                            DisclosureGroup("\(Currencies.regionTitle(r)) · \(list.count)") {
+                            DisclosureGroup {
                                 ForEach(list, id: \.self) { c in rateRow(d, c) }
+                            } label: {
+                                HStack(spacing: DS.s12) {
+                                    Image(systemName: ["globe.europe.africa.fill", "globe.americas.fill", "globe.asia.australia.fill", "globe.central.south.asia.fill", "bitcoinsign.circle.fill"][r])
+                                        .font(.system(.subheadline, weight: .semibold)).foregroundStyle(.white)
+                                        .frame(width: DS.iconML, height: DS.iconML)
+                                        .background(RoundedRectangle(cornerRadius: DS.rM, style: .continuous).fill([Palette.blue, Palette.coral, Palette.violet, Palette.amber, Palette.lime][r]))
+                                    VStack(alignment: .leading, spacing: DS.s2) {
+                                        Text(Currencies.regionTitle(r)).font(.body.weight(.semibold)).foregroundStyle(Palette.ink)
+                                        Text(verbatim: list.prefix(5).map(Currencies.flag).joined(separator: " ") + "  · \(list.count)")
+                                            .font(.caption).foregroundStyle(Palette.muted)
+                                    }
+                                }
                             }
+                            .tint(Palette.muted)
                         }
                     }
                 } else {
@@ -646,7 +722,12 @@ struct CurrencyView: View {
             }
             .listRowBackground(Palette.card)
         }
-        .scrollContentBackground(.hidden)
+        .themedList(Palette.cyan)
+        .sheet(isPresented: $choosingBase) {
+            CurrencyChooser(selection: Binding(get: { store.data.base }, set: { v in store.updateSettings { $0.baseCurrency = v } }))
+                .presentationDetents([.large])
+                .themedSheet(Palette.cyan)
+        }
         .navigationTitle(String(localized: "Валюта"))
         .navigationBarTitleDisplayMode(.inline)
         .searchable(text: $query, prompt: String(localized: "Поиск валюты"))
@@ -679,6 +760,62 @@ struct CurrencyView: View {
         store.updateSettings { s in
             if let i = s.favoriteCurrencies.firstIndex(of: c) { s.favoriteCurrencies.remove(at: i) } else { s.favoriteCurrencies.append(c) }
         }
+    }
+
+    /// Конвертер: две строки «отдаю / получаю» с флагами и круглая кнопка обмена между ними.
+    private func converter(_ d: AppData) -> some View {
+        let result = d.convert(amount ?? 0, from: from, to: to)
+        return VStack(spacing: 0) {
+            VStack(alignment: .leading, spacing: DS.s10) {
+                HStack {
+                    Menu { picker($from) } label: { currencyChip(from) }
+                    Spacer()
+                }
+                AmountField(placeholder: String(localized: "Сумма"), value: $amount, currency: from)
+                    .font(.system(.largeTitle, design: .rounded, weight: .bold))
+            }
+            .padding(DS.s16)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(RoundedRectangle(cornerRadius: DS.r2XL, style: .continuous).fill(Palette.card))
+            .overlay(alignment: .bottom) {
+                Button {
+                    withAnimation(.spring(duration: 0.4, bounce: 0.3)) { swap(&from, &to); swapTurns += 1 }
+                } label: {
+                    Image(systemName: "arrow.up.arrow.down").font(.headline.weight(.bold)).foregroundStyle(Palette.onInk)
+                        .frame(width: 46, height: 46)
+                        .background(Circle().fill(Palette.ink))
+                        .overlay(Circle().strokeBorder(Palette.bg, lineWidth: 4))
+                        .rotationEffect(.degrees(Double(swapTurns) * 180))
+                }
+                .buttonStyle(PressStyle())
+                .offset(y: 26)
+                .zIndex(1)
+                .accessibilityLabel(Text(String(localized: "Поменять местами")))
+            }
+            .zIndex(1)
+            VStack(alignment: .leading, spacing: DS.s10) {
+                HStack {
+                    Menu { picker($to) } label: { currencyChip(to) }
+                    Spacer()
+                }
+                Text(Money.format(result, to))
+                    .font(.system(.largeTitle, design: .rounded, weight: .bold))
+                    .foregroundStyle(Palette.ink)
+                    .lineLimit(1).minimumScaleFactor(0.5)
+                    .contentTransition(.numericText())
+                    .animation(.snappy, value: result)
+                Text(verbatim: "1 \(from) = \(String(format: "%.4f", d.convert(1, from: from, to: to)).replacingOccurrences(of: ".", with: AppLocale.decimalSeparator)) \(to)")
+                    .font(.caption.weight(.semibold)).foregroundStyle(Palette.cyan)
+            }
+            .padding(DS.s16)
+            .padding(.top, DS.s8)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(RoundedRectangle(cornerRadius: DS.r2XL, style: .continuous)
+                .fill(LinearGradient(colors: [Palette.cyan.opacity(0.22), Palette.card], startPoint: .topLeading, endPoint: .bottomTrailing)))
+            .overlay(RoundedRectangle(cornerRadius: DS.r2XL, style: .continuous).strokeBorder(Palette.cyan.opacity(0.25)))
+            .padding(.top, DS.s6)
+        }
+        .sensoryFeedback(.selection, trigger: swapTurns)
     }
 
     private func currencyChip(_ c: String) -> some View {

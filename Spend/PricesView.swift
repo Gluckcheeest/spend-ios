@@ -86,6 +86,7 @@ struct PricesView: View {
             .padding(.horizontal, DS.s16).padding(.bottom, DS.s24)
         }
         .searchable(text: $query, prompt: Text(String(localized: "Найти товар")))
+        .backdrop(Palette.amber)
         .navigationTitle(String(localized: "Цены товаров"))
         .navigationBarTitleDisplayMode(.inline)
         .sheet(item: $open) { i in PriceDetailSheet(item: i, currency: d.base) }

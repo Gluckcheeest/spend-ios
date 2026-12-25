@@ -34,6 +34,23 @@ final class SpendStore {
                 return d
             }
         }
+        // Кнопки «Сканировать» и «Голосом» внизу главной теперь включены у всех; выключить можно в настройках.
+        if data.settings.designVersion < 3 {
+            data = SharedStore.mutate { d in
+                d.settings.homeScanButton = true
+                d.settings.homeVoiceButton = true
+                d.settings.designVersion = 3
+                return d
+            }
+        }
+        // Тема по умолчанию — как в системе: светлый iPhone — светлое приложение, тёмный — тёмное.
+        if data.settings.designVersion < 4 {
+            data = SharedStore.mutate { d in
+                if d.settings.theme == 0 { d.settings.theme = 1 }
+                d.settings.designVersion = 4
+                return d
+            }
+        }
         Palette.setAccent(data.settings.accentHex)
         Palette.setPureBlack(data.settings.pureBlack)
         Prefs.sync(data.settings)
@@ -41,6 +58,13 @@ final class SpendStore {
         if !UserDefaults.standard.bool(forKey: "catsV10"), !data.categories.isEmpty {
             UserDefaults.standard.set(true, forKey: "catsV10")
             change { DefaultData.addMissing(to: &$0.categories) }
+        }
+        // Язык приложения сменился — стандартные категории переименовываются вслед за ним.
+        let lang = Bundle.main.preferredLocalizations.first ?? ""
+        if UserDefaults.standard.string(forKey: "catNamesLang") != lang, !data.categories.isEmpty {
+            UserDefaults.standard.set(lang, forKey: "catNamesLang")
+            var cats = data.categories
+            if DefaultData.relocalizeNames(&cats) { change { $0.categories = cats } }
         }
         if !UserDefaults.standard.bool(forKey: "petsV1"), !data.categories.isEmpty {
             UserDefaults.standard.set(true, forKey: "petsV1")

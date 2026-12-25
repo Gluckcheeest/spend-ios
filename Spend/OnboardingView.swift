@@ -12,34 +12,34 @@ struct OnboardingView: View {
     @State private var appeared = false
     @State private var firstAmount: Double?
     @State private var firstCategory: String?
+    @State private var showCurrencies = false
 
     private struct Slide {
         var symbol: String
         var title: String
         var text: String
-        var color: UInt32
+        var color: Color
+        var color2: Color
         var chips: [String]
     }
 
     private let slides: [Slide] = [
         Slide(symbol: "bolt.fill", title: String(localized: "Записывай\nза секунду"),
               text: String(localized: "Калькулятор, голос, скан чека или Apple Pay — трата появится сама."),
-              color: 0x818CF8, chips: [String(localized: "☕️ Кофе 4,50"), String(localized: "🚕 Такси 25"), String(localized: "🛒 Продукты 82")].map(\.noEmoji)),
+              color: Palette.indigo, color2: Palette.magenta, chips: [String(localized: "☕️ Кофе 4,50"), String(localized: "🚕 Такси 25"), String(localized: "🛒 Продукты 82")].map(\.noEmoji)),
         Slide(symbol: "chart.pie.fill", title: String(localized: "Видно, сколько\nможно тратить"),
               text: String(localized: "Бюджет на месяц, остаток на день, прогноз и понятная аналитика."),
-              color: 0x60A5FA, chips: [String(localized: "Осталось 12 € в день"), String(localized: "−18% к обычному"), String(localized: "Тихих дней: 9")].map(\.noEmoji)),
+              color: Palette.sky, color2: Palette.violet, chips: [String(localized: "Осталось 12 € в день"), String(localized: "−18% к обычному"), String(localized: "Тихих дней: 9")].map(\.noEmoji)),
         Slide(symbol: "lock.shield.fill", title: String(localized: "Всё остаётся\nна iPhone"),
               text: String(localized: "Без регистрации и банковских паролей. Данные — только у вас и в вашем iCloud."),
-              color: 0xA78BFA, chips: ["Face ID", String(localized: "Без аккаунта"), String(localized: "Экспорт в CSV")].map(\.noEmoji)),
+              color: Palette.violet, color2: Palette.cyan, chips: ["Face ID", String(localized: "Без аккаунта"), String(localized: "Экспорт в CSV")].map(\.noEmoji)),
     ]
 
     var body: some View {
-        let tint = Color(hex: page < slides.count ? slides[page].color : 0x818CF8)
+        let tint = page < slides.count ? slides[page].color : Palette.indigo
+        let tint2 = page < slides.count ? slides[page].color2 : Palette.blue
         ZStack {
-            Palette.bg.ignoresSafeArea()
-            RadialGradient(colors: [tint.opacity(0.45), .clear], center: .top, startRadius: 10, endRadius: 520)
-                .ignoresSafeArea()
-                .animation(.easeInOut(duration: 0.6), value: page)
+            OnboardingBackdrop(tint: tint, tint2: tint2)
 
             VStack(spacing: 0) {
                 HStack {
@@ -64,7 +64,7 @@ struct OnboardingView: View {
                         slide(slides[i], index: i).tag(i)
                     }
                     setup.tag(slides.count)
-                    FirstExpenseStep(currency: currency, amount: $firstAmount, categoryID: $firstCategory).tag(slides.count + 1)
+                    FirstExpenseStep(currency: currency, amount: $firstAmount, categoryID: $firstCategory, active: page == slides.count + 1).tag(slides.count + 1)
                 }
                 .tabViewStyle(.page(indexDisplayMode: .never))
 
@@ -97,6 +97,10 @@ struct OnboardingView: View {
             }
         }
         .haptic(.selection, trigger: page)
+        // Клавиатура не переезжает со страницы на страницу: иначе ввод уходит в поле, которого уже не видно.
+        .onChange(of: page) { _, _ in
+            UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
+        }
     }
 
     private func finish() {
@@ -114,23 +118,26 @@ struct OnboardingView: View {
             Spacer()
             // При крупном шрифте пример уходит совсем: текст и подсказки важнее.
             if !typeSize.isAccessibilitySize && typeSize < .xxLarge {
-                OnboardingDemo(index: index, color: Color(hex: s.color), active: page == index)
+                OnboardingStage(index: index, tint: s.color, tint2: s.color2, currency: currency, active: page == index)
                     .frame(maxWidth: .infinity)
                     .layoutPriority(-1)
                 Spacer(minLength: DS.s8)
             }
+            let on = page == index
             Text(s.title)
                 .font(.system(.largeTitle, design: .rounded, weight: .bold))
                 .multilineTextAlignment(.leading)
                 .minimumScaleFactor(0.7)
                 .fixedSize(horizontal: false, vertical: true)
+                .onboardingReveal(on, 0)
             Text(s.text)
                 .font(.body)
                 .foregroundStyle(Palette.muted)
                 .fixedSize(horizontal: false, vertical: true)
+                .onboardingReveal(on, 1)
             ViewThatFits(in: .horizontal) {
-                HStack(spacing: DS.s8) { chips(s) }
-                VStack(alignment: .leading, spacing: DS.s8) { chips(s) }
+                HStack(spacing: DS.s8) { chips(s, on) }
+                VStack(alignment: .leading, spacing: DS.s8) { chips(s, on) }
             }
             .padding(.bottom, DS.s8)
         }
@@ -138,23 +145,29 @@ struct OnboardingView: View {
     }
 
     @ViewBuilder
-    private func chips(_ s: Slide) -> some View {
+    private func chips(_ s: Slide, _ on: Bool) -> some View {
         ForEach(Array(s.chips.enumerated()), id: \.element) { i, c in
             Text(c)
                 .font(.system(.footnote, design: .rounded).weight(.semibold))
                 .lineLimit(1)
                 .padding(.horizontal, DS.s12).padding(.vertical, DS.s8)
-                .background(Capsule().fill(Palette.ink.opacity(0.08)))
-                .entrance(i + 2)
+                .background(Capsule().fill(s.color.opacity(0.14)))
+                .overlay(Capsule().stroke(s.color.opacity(0.25), lineWidth: 1))
+                .onboardingReveal(on, i + 2)
         }
     }
 
 
-    /// Круглые суммы в масштабе выбранной валюты.
+    /// Круглые суммы в масштабе выбранной валюты: 500 / 1000 / 1500 / 2500 € в пересчёте, до двух значащих цифр.
     private var budgetPresets: [Double] {
-        let scale: [String: Double] = ["RON": 5, "UAH": 40, "KZT": 500, "PLN": 4, "CZK": 25, "HUF": 400, "TRY": 40, "SEK": 10, "NOK": 10, "DKK": 7, "JPY": 150, "CNY": 7, "ILS": 4, "BGN": 2]
-        let k = scale[currency] ?? 1
-        return [500, 1000, 1500, 2500].map { $0 * k }
+        let rate = FXRates.fallback[currency] ?? 1
+        return [500, 1000, 1500, 2500].map { Self.round2($0 * rate) }
+    }
+
+    static func round2(_ x: Double) -> Double {
+        guard x > 0 else { return x }
+        let m = pow(10, floor(log10(x)) - 1)
+        return (x / m).rounded() * m
     }
 
     private var setup: some View {
@@ -179,11 +192,7 @@ struct OnboardingView: View {
 
                 VStack(alignment: .leading, spacing: DS.s8) {
                     Text(String(localized: "Основная валюта")).font(.footnote.weight(.semibold)).foregroundStyle(Palette.muted)
-                    Menu {
-                        ForEach(DefaultData.currencies, id: \.self) { c in
-                            Button("\(Currencies.flag(c)) \(c) — \(Currencies.name(c))") { currency = c }
-                        }
-                    } label: {
+                    Button { showCurrencies = true } label: {
                         HStack {
                             Text(Currencies.flag(currency)).font(.title2)
                             VStack(alignment: .leading) {
@@ -195,6 +204,7 @@ struct OnboardingView: View {
                         }
                         .card(padding: DS.s16, radius: DS.rXL)
                     }
+                    .buttonStyle(PressStyle())
                 }
 
                 VStack(alignment: .leading, spacing: DS.s8) {
@@ -227,6 +237,78 @@ struct OnboardingView: View {
         .mask(LinearGradient(stops: [.init(color: .black, location: 0), .init(color: .black, location: 0.93), .init(color: .clear, location: 1)],
                              startPoint: .top, endPoint: .bottom))
         .scrollDismissesKeyboard(.interactively)
+        .sheet(isPresented: $showCurrencies) {
+            CurrencyChooser(selection: $currency)
+                .presentationDetents([.large])
+                .presentationDragIndicator(.visible)
+        }
+    }
+}
+
+// MARK: - Выбор валюты
+
+/// Все валюты мира с поиском: сначала валюта телефона и популярные, дальше — по частям света.
+struct CurrencyChooser: View {
+    @Binding var selection: String
+    @Environment(\.dismiss) private var dismiss
+    @State private var query = ""
+
+    private var popular: [String] {
+        var list = [DefaultData.regionCurrency]
+        for c in DefaultData.currencies where !list.contains(c) { list.append(c) }
+        return list
+    }
+    private var fiat: [String] { Currencies.all.filter { !FXRates.crypto.contains($0) } }
+
+    var body: some View {
+        NavigationStack {
+            List {
+                if query.isEmpty {
+                    Section(String(localized: "Популярные")) { ForEach(popular, id: \.self, content: row) }
+                    ForEach(0..<4, id: \.self) { r in
+                        let list = fiat.filter { Currencies.region($0) == r && !popular.contains($0) }
+                            .sorted { Currencies.name($0).localizedCompare(Currencies.name($1)) == .orderedAscending }
+                        if !list.isEmpty {
+                            Section(Currencies.regionTitle(r)) { ForEach(list, id: \.self, content: row) }
+                        }
+                    }
+                } else {
+                    let found = fiat.filter { $0.localizedCaseInsensitiveContains(query) || Currencies.name($0).localizedCaseInsensitiveContains(query) }
+                    if found.isEmpty {
+                        Text(String(localized: "Ничего не найдено")).foregroundStyle(Palette.muted)
+                    } else {
+                        ForEach(found, id: \.self, content: row)
+                    }
+                }
+            }
+            .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: String(localized: "Найти валюту"))
+            .themedList(Palette.cyan)
+            .navigationTitle(String(localized: "Валюта"))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) { Button(String(localized: "Готово")) { dismiss() } }
+            }
+        }
+    }
+
+    private func row(_ c: String) -> some View {
+        Button {
+            selection = c
+            dismiss()
+        } label: {
+            HStack(spacing: DS.s12) {
+                Text(Currencies.flag(c)).font(.title2)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(Currencies.name(c)).font(.body).foregroundStyle(Palette.ink)
+                    Text(verbatim: "\(c) · \(Money.symbol(c))").font(.footnote).foregroundStyle(Palette.muted)
+                }
+                Spacer()
+                if c == selection { Image(systemName: "checkmark").font(.body.weight(.semibold)).foregroundStyle(Palette.ink) }
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(c == selection ? .isSelected : [])
     }
 }
 

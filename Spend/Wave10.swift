@@ -269,6 +269,7 @@ struct ScoreView: View {
             }
             .padding(.horizontal, DS.s16).padding(.bottom, DS.s32)
         }
+        .backdrop(Palette.coral)
         .navigationTitle(String(localized: "Ваш балл"))
         .navigationBarTitleDisplayMode(.inline)
     }
@@ -297,6 +298,7 @@ struct ForecastView: View {
             }
             .padding(.horizontal, DS.s16).padding(.bottom, DS.s32)
         }
+        .backdrop(Palette.violet)
         .navigationTitle(String(localized: "Прогноз"))
         .navigationBarTitleDisplayMode(.inline)
     }
@@ -505,6 +507,7 @@ struct BudgetOverviewSheet: View {
                 Spacer()
             }
             .padding(DS.s20)
+            .backdrop(Palette.income)
             .navigationTitle(String(localized: "Обзор бюджета"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button(String(localized: "Закрыть")) { dismiss() } } }
@@ -594,6 +597,7 @@ struct HelpView: View {
             .padding(.horizontal, DS.s16).padding(.bottom, DS.s32)
         }
         .scrollDismissesKeyboard(.interactively)
+        .backdrop(Palette.blue)
         .navigationTitle(String(localized: "Справочник"))
         .navigationBarTitleDisplayMode(.inline)
     }
@@ -931,10 +935,13 @@ struct AccountsGoalsView: View {
     @State var tab: Int
 
     var body: some View {
-        VStack(spacing: 0) {
-            Segments(selection: $tab, items: [(0, String(localized: "Счета")), (1, String(localized: "Цели"))])
-            .padding(.horizontal, DS.s16).padding(.vertical, DS.s8)
+        // Переключатель висит над контентом: список уходит под него за стекло, а не обрезается резко.
+        Group {
             if tab == 0 { AccountsView() } else { GoalsView() }
+        }
+        .safeAreaInset(edge: .top, spacing: 0) {
+            Segments(selection: $tab, items: [(0, String(localized: "Счета")), (1, String(localized: "Цели"))])
+                .padding(.horizontal, DS.s16).padding(.vertical, DS.s8)
         }
     }
 }

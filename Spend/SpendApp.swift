@@ -16,12 +16,15 @@ struct SpendApp: App {
             DebugGalleryOr {
                 RootView()
             }
+                .dismissKeyboardOnTapOutside()
+                .scrollIndicators(.hidden)
                 .environment(store)
                 .environment(\.hideAmounts, store.hide)
                 .environment(\.iconStyle, store.settings.iconStyle)
                 .environment(\.squareIcons, store.settings.squareIcons)
                 .fontDesign(Prefs.fontDesign)
-                .preferredColorScheme(store.settings.themeByTime ? ((7..<20).contains(Cal.current.component(.hour, from: Date())) ? .light : .dark) : store.settings.theme == 1 ? nil : store.settings.theme == 2 ? .light : .dark)
+                .preferredColorScheme(DebugFlags.args.contains("-light") ? .light : DebugFlags.args.contains("-onboarding") ? .dark
+                    : store.settings.themeByTime ? ((7..<20).contains(Cal.current.component(.hour, from: Date())) ? .light : .dark) : store.settings.theme == 1 ? nil : store.settings.theme == 2 ? .light : .dark)
                 .tint(Palette.control)
                 .toggleStyle(NeutralToggleStyle())
                 .progressViewStyle(RulerProgressStyle())

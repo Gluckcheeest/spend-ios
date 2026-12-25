@@ -7,6 +7,7 @@ struct HomeView: View {
     @Environment(\.colorScheme) private var colorScheme
     @Binding var route: Route?
     @State private var collapsed = false
+    @State private var newCredit = false
     @State private var scrolled = false
     @State private var hideTrigger = false
     @State private var overview = false
@@ -93,6 +94,11 @@ struct HomeView: View {
         .sheet(isPresented: $overview) {
             BudgetOverviewSheet().environment(store).presentationDetents([.medium, .large]).presentationCornerRadius(DS.rSheet)
         }
+        // «+» на карточке кредиток сразу открывает новую кредитную карту, а не общий список счетов.
+        .sheet(isPresented: $newCredit) {
+            AccountEditor(account: Account(name: "", kind: .credit, currency: store.data.base, colorHex: 0x60A5FA), isNew: true)
+                .environment(store)
+        }
     }
 
     @ViewBuilder
@@ -124,8 +130,9 @@ struct HomeView: View {
             else { starter(.wishlist, "gift.fill", Palette.magenta, String(localized: "Хотелки"), String(localized: "Сохраните желание — покажем цену в часах работы")) }
         case .accounts: accountsCard(d)
         case .credit:
-            if d.accounts.contains(where: { $0.kind == .credit }) { creditCard(d) }
-            else { starter(.accounts, "creditcard.and.123", Palette.blue, String(localized: "Кредитные карты"), String(localized: "Добавьте кредитную карту — покажем долг и лимит")) }
+            // Кредитка — счёт вида «Кредитная карта» или любая карта с кредитным лимитом.
+            if d.accounts.contains(where: { Self.isCredit($0) }) { creditCard(d) }
+            else { starter(.accounts, "creditcard.and.123", Palette.blue, String(localized: "Кредитные карты"), String(localized: "Добавьте кредитную карту — покажем долг и лимит")) { newCredit = true } }
         case .debts:
             if d.debts.contains(where: { !$0.closed }) { debtsCard(d) }
             else { starter(.debts, "arrow.left.arrow.right", Palette.amber, String(localized: "Долги"), String(localized: "Запишите, кто кому должен, — напомним вовремя")) }
@@ -142,8 +149,10 @@ struct HomeView: View {
     }
 
     /// Карточка включена, а данных в разделе ещё нет: вместо пустоты — приглашение с переходом в раздел.
-    private func starter(_ page: HubPage, _ symbol: String, _ tint: Color, _ title: String, _ text: String) -> some View {
-        Button { route = .hub(page) } label: {
+    static func isCredit(_ a: Account) -> Bool { !a.isHidden && (a.kind == .credit || (a.creditLimit ?? 0) > 0) }
+
+    private func starter(_ page: HubPage, _ symbol: String, _ tint: Color, _ title: String, _ text: String, action: (() -> Void)? = nil) -> some View {
+        Button { if let action { action() } else { route = .hub(page) } } label: {
             HStack(spacing: DS.s14) {
                 CategoryIcon(symbol: symbol, color: tint, size: DS.iconL)
                 VStack(alignment: .leading, spacing: DS.s2) {
@@ -163,7 +172,7 @@ struct HomeView: View {
 
     @ViewBuilder
     private func creditCard(_ d: AppData) -> some View {
-        let cards = d.accounts.filter { $0.kind == .credit }
+        let cards = d.accounts.filter { Self.isCredit($0) }
         if !cards.isEmpty {
             VStack(alignment: .leading, spacing: DS.s12) {
                 Label(String(localized: "Кредитные карты"), systemImage: "creditcard.and.123").font(.headline)
@@ -304,7 +313,7 @@ struct HomeView: View {
             switch iconMode {
             case 1: return c
             case 2: return Palette.muted
-            default: return colorScheme == .light ? c : Palette.ink.opacity(0.85)
+            default: return c
             }
         }
         return Group {
@@ -335,15 +344,19 @@ struct HomeView: View {
                         ForEach(Array(bubbles.enumerated()), id: \.offset) { _, b in
                             Button { overview = true } label: {
                                 HStack(spacing: DS.s8) {
+                                    // Круглый значок повторяет форму капсулы и не упирается в её край.
                                     Image(systemName: b.0).font(.system(.footnote, weight: .bold)).foregroundStyle(iconTint(b.3))
-                                        .frame(width: DS.iconS, height: DS.iconS).background(IconPlate(tint: iconTint(b.3)))
+                                        .frame(width: 34, height: 34)
+                                        .background(Circle().fill(iconTint(b.3).opacity(0.18)))
+                                        .overlay(Circle().strokeBorder(iconTint(b.3).opacity(0.25), lineWidth: 1))
                                     VStack(alignment: .leading, spacing: 0) {
                                         Text(b.2).font(.system(.subheadline, design: .rounded).weight(.bold)).moneyPrivacy(store.hide)
                                         Text(b.1).font(.caption2).foregroundStyle(Palette.muted).lineLimit(1)
                                     }
                                 }
-                                .padding(.leading, DS.s6).padding(.trailing, DS.s14).padding(.vertical, DS.s6)
+                                .padding(.leading, DS.s6).padding(.trailing, DS.s16).padding(.vertical, DS.s6)
                                 .background(Capsule().fill(Palette.card))
+                                .overlay(Capsule().strokeBorder(Palette.ink.opacity(0.06), lineWidth: 1))
                             }
                             .buttonStyle(PressStyle())
                             .foregroundStyle(Palette.ink)
@@ -855,8 +868,7 @@ struct HomeView: View {
         let spent = d.spentThisMonth
         let value = budget.map { $0 - spent } ?? spent
         return HStack(spacing: DS.s12) {
-            Text(String((store.settings.userName.first ?? "S"))).font(.headline)
-                .frame(width: DS.iconM, height: DS.iconM).background(Circle().fill(Palette.accent.opacity(0.25)))
+            AvatarView(size: DS.iconM)
             if let b = budget {
                 GeometryReader { g in
                     ZStack(alignment: .leading) {

@@ -153,6 +153,7 @@ struct LoyaltyView: View {
                     }
             }
         }
+        .backdrop(Palette.magenta)
         .navigationTitle(String(localized: "Карты лояльности"))
         .navigationBarTitleDisplayMode(.inline)
         .sheet(item: $open) { c in

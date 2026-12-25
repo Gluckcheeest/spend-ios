@@ -678,6 +678,9 @@ struct AppSettings: Codable, Hashable {
     var lockWithFaceID = false
     var pureBlack = true
     var userName: String = ""
+    /// Аватар: эмодзи вместо буквы (пусто — первая буква имени) и цвет фона. Фото лежит отдельным файлом.
+    var avatarEmoji: String = ""
+    var avatarColor: UInt32 = 0
     var dailyReminder = false
     /// Сколько зарабатываете в час (в основной валюте) — для «цены в часах работы».
     var hourlyRate: Double? = nil
@@ -733,7 +736,8 @@ struct AppSettings: Codable, Hashable {
     /// Категории, которые не входят в общий бюджет.
     var budgetExcluded: [String] = []
     /// 0 — тёмная, 1 — как в системе, 2 — светлая.
-    var theme = 0
+    /// Тема: 0 — тёмная, 1 — как в системе (по умолчанию), 2 — светлая.
+    var theme = 1
     /// Синхронизация между своими устройствами через iCloud.
     var iCloudSync = false
     /// Шрифт: 0 — округлый, 1 — системный, 2 — с засечками, 3 — моноширинный.
@@ -782,8 +786,8 @@ struct AppSettings: Codable, Hashable {
     /// Последние операции: 0 — список, 1 — компактно.
     var recentStyle = 0
     /// Кнопки на нижней панели главной.
-    var homeScanButton = false
-    var homeVoiceButton = false
+    var homeScanButton = true
+    var homeVoiceButton = true
     /// Главная цифра: 0 — остаток бюджета, 1 — доступный баланс счетов.
     var heroValue = 0
     /// Градиент фона: 0 — нет, 1 — тёплый, 2 — холодный, 3 — лесной, 4 — закат.
@@ -792,7 +796,7 @@ struct AppSettings: Codable, Hashable {
     var walletMerchantNote = false
     var walletCardTag = false
     /// Версия оформления: при обновлении один раз включаем новый облик.
-    var designVersion = 2
+    var designVersion = 4
     /// Для кого была последняя трата на питомцев — подставляется в новую.
     var lastPetIDs: [UUID]? = nil
 
@@ -812,6 +816,8 @@ struct AppSettings: Codable, Hashable {
         lockWithFaceID = v(.lockWithFaceID, false)
         pureBlack = v(.pureBlack, true)
         userName = v(.userName, "")
+        avatarEmoji = v(.avatarEmoji, "")
+        avatarColor = v(.avatarColor, 0)
         dailyReminder = v(.dailyReminder, false)
         hourlyRate = (try? c.decodeIfPresent(Double.self, forKey: .hourlyRate)) ?? nil
         paymentReminders = v(.paymentReminders, true)
@@ -847,7 +853,7 @@ struct AppSettings: Codable, Hashable {
         transfersAsExpense = v(.transfersAsExpense, false)
         showIncomeOnHome = v(.showIncomeOnHome, false)
         budgetExcluded = v(.budgetExcluded, [])
-        theme = v(.theme, 0)
+        theme = v(.theme, 1)
         iCloudSync = v(.iCloudSync, false)
         fontStyle = v(.fontStyle, 0)
         iconStyle = v(.iconStyle, 0)
@@ -878,8 +884,8 @@ struct AppSettings: Codable, Hashable {
         accountsStyle = v(.accountsStyle, 0)
         accountsHidden = v(.accountsHidden, [])
         recentStyle = v(.recentStyle, 0)
-        homeScanButton = v(.homeScanButton, false)
-        homeVoiceButton = v(.homeVoiceButton, false)
+        homeScanButton = v(.homeScanButton, true)
+        homeVoiceButton = v(.homeVoiceButton, true)
         heroValue = v(.heroValue, 0)
         bgGradient = v(.bgGradient, 0)
         walletMerchantNote = v(.walletMerchantNote, false)
@@ -1099,6 +1105,125 @@ struct AppData: Codable {
 // MARK: - Данные по умолчанию
 
 enum DefaultData {
+    /// Ключи названий стандартных категорий: по ним название меняется вместе с языком приложения.
+    static let categoryKeys: [String: String] = [
+        "food": "Продукты",
+        "food.super": "Супермаркет",
+        "food.market": "Рынок",
+        "cafe": "Кафе и рестораны",
+        "cafe.coffee": "Кофе",
+        "cafe.bar": "Бары",
+        "cafe.delivery": "Доставка",
+        "transport": "Транспорт",
+        "transport.taxi": "Такси",
+        "transport.fuel": "Топливо",
+        "transport.public": "Общественный",
+        "transport.parking": "Парковка",
+        "home": "Дом",
+        "home.rent": "Аренда",
+        "home.utilities": "Коммуналка",
+        "home.repair": "Ремонт и уют",
+        "bills": "Связь и подписки",
+        "bills.phone": "Связь и интернет",
+        "bills.subs": "Подписки",
+        "shopping": "Покупки",
+        "shopping.clothes": "Одежда",
+        "shopping.tech": "Техника",
+        "health": "Здоровье",
+        "health.pharmacy": "Аптека",
+        "health.sport": "Спорт",
+        "health.beauty": "Красота",
+        "fun": "Развлечения",
+        "travel": "Путешествия",
+        "edu": "Образование",
+        "gifts": "Подарки",
+        "pets": "Питомцы",
+        "kids": "Дети",
+        "fees": "Комиссии и налоги",
+        "other": "Другое",
+        "in.salary": "Зарплата",
+        "in.freelance": "Подработка",
+        "in.business": "Бизнес",
+        "in.gift": "Подарки",
+        "in.refund": "Возвраты",
+        "in.other": "Другое",
+        "food.snacks": "Снеки и сладкое",
+        "transport.train": "Поезда",
+        "transport.flights": "Авиабилеты",
+        "transport.bike": "Велосипед и самокат",
+        "transport.service": "Автосервис",
+        "home.furniture": "Мебель",
+        "home.cleaning": "Уборка",
+        "home.services": "Услуги",
+        "home.insurance": "Страховка жилья",
+        "bills.tv": "ТВ",
+        "bills.software": "Софт и облако",
+        "bills.music": "Музыка",
+        "shopping.homegarden": "Дом и сад",
+        "shopping.books": "Книги",
+        "health.dentist": "Стоматология",
+        "health.doctor": "Врачи",
+        "fun.games": "Игры",
+        "fun.events": "Кино и концерты",
+        "fun.hobby": "Хобби",
+        "travel.hotel": "Жильё в поездке",
+        "travel.tours": "Экскурсии",
+        "edu.courses": "Курсы",
+        "kids.nanny": "Няня",
+        "kids.school": "Школа и кружки",
+        "kids.toys": "Игрушки",
+        "fees.tax": "Налоги",
+        "fees.bank": "Комиссии банка",
+        "fees.insurance": "Страхование",
+        "charity": "Благотворительность",
+        "in.bonus": "Бонусы",
+        "in.invest": "Инвестиции",
+        "in.sale": "Продажа вещей",
+        "in.payouts": "Выплаты и пособия",
+        "in.cashback": "Кэшбэк",
+        "health.mental": "Психолог",
+        "health.haircut": "Стрижка",
+        "health.skincare": "Уход за собой",
+        "health.spa": "Спа и массаж",
+        "pets.food": "Корм",
+        "pets.treats": "Лакомства",
+        "pets.vet": "Ветеринар",
+        "pets.meds": "Лекарства и обработки",
+        "pets.grooming": "Груминг",
+        "pets.care": "Уход и гигиена",
+        "pets.litter": "Наполнитель и пелёнки",
+        "pets.supplies": "Аксессуары",
+        "pets.toys": "Игрушки",
+        "pets.training": "Дрессировка",
+        "pets.boarding": "Передержка и выгул",
+        "pets.insurance": "Страховка",
+        "pets.other": "Другое",
+        "transport.rental": "Аренда авто",
+        "travel.vacation": "Отдых",
+        "edu.tuition": "Обучение",
+    ]
+
+    /// Стандартные категории, которые человек не переименовывал, получают название на текущем языке.
+    /// Название считается «не тронутым», если совпадает с переводом своего ключа на любой из языков приложения.
+    @discardableResult
+    static func relocalizeNames(_ cats: inout [SpendCategory]) -> Bool {
+        let bundles: [Bundle] = Bundle.main.localizations.compactMap { l in
+            Bundle.main.path(forResource: l, ofType: "lproj").flatMap(Bundle.init(path:))
+        }
+        var changed = false
+        for i in cats.indices {
+            guard let key = categoryKeys[cats[i].id] else { continue }
+            var variants: Set<String> = [key]
+            for b in bundles { variants.insert(b.localizedString(forKey: key, value: key, table: nil)) }
+            let now = String(localized: String.LocalizationValue(key))
+            if cats[i].name != now, variants.contains(cats[i].name) {
+                cats[i].name = now
+                changed = true
+            }
+        }
+        return changed
+    }
+
     static func cat(_ id: String, _ name: String, _ symbol: String, _ color: UInt32, parent: String? = nil, kind: TxKind = .expense, _ order: Int) -> SpendCategory {
         SpendCategory(id: id, name: name, symbol: symbol, colorHex: color, parentID: parent, kind: kind, order: order)
     }

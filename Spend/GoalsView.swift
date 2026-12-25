@@ -26,13 +26,27 @@ struct GoalsView: View {
                                tint: Palette.coral, button: String(localized: "Создать цель")) { editing = newGoal(d) }
                     ideas(d)
                 } else {
-                    VStack(alignment: .leading, spacing: DS.s4) {
-                        Text(String(localized: "Отложено на цели")).font(.subheadline).foregroundStyle(Palette.muted)
-                            .explained(String(localized: "Сколько уже отложено на все цели вместе, в основной валюте. Под каждой целью — сколько откладывать в месяц, чтобы успеть к сроку."))
-                        BigAmount(value: total, currency: d.base, size: 38).moneyPrivacy(store.hide)
+                    let target = d.goals.filter { $0.completedAt == nil }.reduce(0) { $0 + d.convert($1.target, from: $1.currency, to: d.base) }
+                    let savedActive = d.goals.filter { $0.completedAt == nil }.reduce(0) { $0 + d.convert(min($1.saved, $1.target), from: $1.currency, to: d.base) }
+                    let share = target > 0 ? savedActive / target : 0
+                    HStack(alignment: .center, spacing: DS.s16) {
+                        VStack(alignment: .leading, spacing: DS.s6) {
+                            Text(String(localized: "Отложено на цели")).font(.subheadline).foregroundStyle(Palette.muted)
+                                .explained(String(localized: "Сколько уже отложено на все цели вместе, в основной валюте. Под каждой целью — сколько откладывать в месяц, чтобы успеть к сроку."))
+                            BigAmount(value: total, currency: d.base, size: 38).moneyPrivacy(store.hide)
+                            if target > 0 {
+                                Text(String(localized: "из \(Money.short(target, d.base))")).font(.caption).foregroundStyle(Palette.muted).moneyPrivacy(store.hide)
+                            }
+                        }
+                        Spacer(minLength: 0)
+                        ZStack {
+                            ProgressRing(progress: share, lineWidth: 8, tint: Palette.coral, tint2: Palette.amber)
+                            Text(verbatim: "\(Int((share * 100).rounded()))%").font(.system(.headline, design: .rounded).weight(.bold)).monospacedDigit()
+                        }
+                        .frame(width: 76, height: 76)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .card()
+                    .card(tint: Palette.coral)
                     let active = d.goals.filter { $0.completedAt == nil }.sorted { ($0.isReached ? 0 : 1, $0.createdAt) < ($1.isReached ? 0 : 1, $1.createdAt) }
                     let done = d.goals.filter { $0.completedAt != nil }.sorted { ($0.completedAt ?? .distantPast) > ($1.completedAt ?? .distantPast) }
                     LazyVGrid(columns: [GridItem(.flexible(), spacing: DS.s12), GridItem(.flexible(), spacing: DS.s12)], spacing: DS.s12) {
@@ -54,6 +68,7 @@ struct GoalsView: View {
             }
             .padding(.horizontal, DS.s16).padding(.bottom, DS.s32)
         }
+        .backdrop(Palette.coral)
         .navigationTitle(String(localized: "Цели"))
         .navigationBarTitleDisplayMode(.inline)
         .navigationDestination(for: GoalRoute.self) { r in GoalDetailView(id: r.id).navigationTransition(.zoom(sourceID: r.id, in: zoom)) }
@@ -125,27 +140,47 @@ struct GoalsView: View {
 
     private func tile(_ d: AppData, _ g: Goal) -> some View {
         let tint = Color(hex: g.colorHex)
-        return VStack(alignment: .leading, spacing: DS.s12) {
-            ZStack {
-                ProgressRing(progress: g.progress, lineWidth: 9, tint: tint)
-                Image(systemName: g.isReached ? "checkmark" : g.symbol).font(.system(.title2, weight: .bold)).foregroundStyle(tint)
-            }
-            .frame(width: DS.iconXXL, height: DS.iconXXL)
-            VStack(alignment: .leading, spacing: DS.s4) {
-                Text(g.name).font(.system(.headline, design: .rounded)).foregroundStyle(Palette.ink).lineLimit(2)
-                Text(String(localized: "\(Money.short(g.saved, g.currency)) из \(Money.short(g.target, g.currency))"))
-                    .font(.caption).foregroundStyle(Palette.muted).moneyPrivacy(store.hide)
-                if !g.isReached, let h = d.workHours(g.target, g.currency) {
-                    Text(h).font(.caption2).foregroundStyle(Palette.amber)
+        let pct = Int((min(g.progress, 1) * 100).rounded())
+        return VStack(alignment: .leading, spacing: DS.s10) {
+            HStack(alignment: .top) {
+                ZStack {
+                    Circle().fill(tint.opacity(0.14))
+                    ProgressRing(progress: g.progress, lineWidth: 6, tint: tint)
+                    Image(systemName: g.isReached ? "checkmark" : g.symbol).font(.system(.title3, weight: .bold)).foregroundStyle(tint)
                 }
+                .frame(width: 58, height: 58)
+                Spacer(minLength: 0)
+                Text(verbatim: "\(pct)%").font(.system(.subheadline, design: .rounded).weight(.bold)).monospacedDigit()
+                    .foregroundStyle(tint)
+                    .padding(.horizontal, DS.s8).padding(.vertical, DS.s4)
+                    .background(Capsule().fill(tint.opacity(0.15)))
+            }
+            Text(g.name).font(.system(.headline, design: .rounded)).foregroundStyle(Palette.ink).lineLimit(2)
+            Text(String(localized: "\(Money.short(g.saved, g.currency)) из \(Money.short(g.target, g.currency))"))
+                .font(.caption).foregroundStyle(Palette.muted).moneyPrivacy(store.hide)
+            Spacer(minLength: 0)
+            // Полоса прогресса и подсказка — внизу карточки, чтобы не оставалось пустоты.
+            GeometryReader { geo in
+                Capsule().fill(Palette.ink.opacity(0.08))
+                    .overlay(alignment: .leading) {
+                        Capsule().fill(LinearGradient(colors: [tint.opacity(0.7), tint], startPoint: .leading, endPoint: .trailing))
+                            .frame(width: max(6, geo.size.width * min(g.progress, 1)))
+                            .growIn()
+                    }
+            }
+            .frame(height: 6)
+            Group {
                 if g.isReached {
-                    Text(String(localized: "Цель достигнута 🎉")).font(.caption.weight(.semibold)).foregroundStyle(Palette.income)
+                    Label(String(localized: "Цель достигнута 🎉"), systemImage: "party.popper.fill").foregroundStyle(Palette.income)
                 } else if let m = GoalMath.perMonth(g) {
-                    Text(String(localized: "\(Money.short(m, g.currency)) / мес")).font(.caption.weight(.semibold)).foregroundStyle(tint).moneyPrivacy(store.hide)
+                    Label(String(localized: "\(Money.short(m, g.currency)) / мес"), systemImage: "calendar").foregroundStyle(tint).moneyPrivacy(store.hide)
+                } else if let h = d.workHours(g.target - g.saved, g.currency) {
+                    Label(h, systemImage: "clock.fill").foregroundStyle(Palette.amber)
                 }
             }
+            .font(.caption.weight(.semibold)).lineLimit(1).minimumScaleFactor(0.8)
         }
-        .frame(maxWidth: .infinity, minHeight: 170, alignment: .topLeading)
+        .frame(maxWidth: .infinity, minHeight: 196, alignment: .topLeading)
         .card(padding: DS.s16, radius: DS.rCard, tint: tint)
     }
 }
@@ -206,7 +241,11 @@ struct GoalDetailView: View {
         return ScrollView {
             VStack(spacing: DS.s20) {
                 ZStack {
+                    // Мягкое свечение цвета цели за кольцом.
+                    Circle().fill(RadialGradient(colors: [tint.opacity(0.28), .clear], center: .center, startRadius: 10, endRadius: 150))
+                        .frame(width: 300, height: 300)
                     TickRing(progress: g.progress, ticks: 72, tint: tint, length: 20)
+                    GoalSpark(progress: g.progress, tint: tint).frame(width: 230, height: 230)
                     VStack(spacing: DS.s4) {
                         Image(systemName: g.symbol).font(.system(.title, weight: .bold)).foregroundStyle(tint)
                         Text("\(Int((g.progress * 100).rounded()))%").font(.system(size: DS.fixed(40), weight: .bold, design: .rounded))
@@ -216,7 +255,7 @@ struct GoalDetailView: View {
                     }
                 }
                 .frame(width: 230, height: 230)
-                .padding(.top, DS.s10)
+                .padding(.top, DS.s10).padding(.bottom, DS.s16)
                 .animation(.spring(duration: 0.6), value: g.saved)
 
                 Text(g.name).font(.system(.title2, design: .rounded).weight(.bold))
@@ -226,16 +265,17 @@ struct GoalDetailView: View {
                 }
 
                 HStack(spacing: DS.s10) {
-                    infoTile(String(localized: "Осталось"), Money.format(max(0, g.target - g.saved), g.currency))
+                    infoTile(String(localized: "Осталось"), Money.format(max(0, g.target - g.saved), g.currency), "flag.checkered", tint)
                     if let m = GoalMath.perMonth(g) {
-                        infoTile(String(localized: "В месяц"), Money.format(m, g.currency))
+                        infoTile(String(localized: "В месяц"), Money.format(m, g.currency), "calendar", Palette.blue)
                     }
                     if let dl = g.deadline {
-                        infoTile(String(localized: "Срок"), DayFormat.dayMonth(dl))
+                        infoTile(String(localized: "Срок"), DayFormat.dayMonth(dl), "hourglass", Palette.amber)
                     } else if let eta = GoalMath.eta(g) {
-                        infoTile(String(localized: "При текущем темпе"), DayFormat.chip(eta))
+                        infoTile(String(localized: "При текущем темпе"), DayFormat.chip(eta), "speedometer", Palette.violet)
                     }
                 }
+                milestones(g, tint)
                 GoalPaceLine(goal: g)
                 GoalPathCard(goal: g)
 
@@ -253,6 +293,9 @@ struct GoalDetailView: View {
                         HoldToConfirm(title: String(localized: "Удерживайте, чтобы завершить")) { complete(g) }
                     }
                 }
+                if g.completedAt == nil, !g.isReached {
+                    quickAdd(g, tint)
+                }
                 if g.completedAt == nil {
                 HStack(spacing: DS.s12) {
                     PrimaryButton(title: String(localized: "Пополнить")) { adding = true }
@@ -266,13 +309,35 @@ struct GoalDetailView: View {
                 }
                 }
 
+                if g.deadline == nil, g.completedAt == nil, !g.isReached {
+                    Button { editing = true } label: {
+                        HStack(spacing: DS.s12) {
+                            Image(systemName: "lightbulb.max.fill").font(.subheadline.weight(.bold)).foregroundStyle(Palette.amber)
+                                .frame(width: 36, height: 36).background(Circle().fill(Palette.amber.opacity(0.16)))
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(String(localized: "Поставьте срок")).font(.subheadline.weight(.semibold)).foregroundStyle(Palette.ink)
+                                Text(String(localized: "Посчитаем, сколько откладывать в месяц, чтобы успеть.")).font(.caption).foregroundStyle(Palette.muted)
+                                    .multilineTextAlignment(.leading)
+                            }
+                            Spacer(minLength: 0)
+                            Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(Palette.faint)
+                        }
+                        .card(padding: DS.s14, radius: DS.r2XL, tint: Palette.amber)
+                    }
+                    .buttonStyle(PressStyle())
+                }
+
                 if !g.contributions.isEmpty {
                     VStack(alignment: .leading, spacing: DS.s12) {
-                        Text(String(localized: "История")).font(.headline)
+                        TileHeader(symbol: "clock.arrow.circlepath", title: String(localized: "История"),
+                                   subtitle: String(localized: "Пополнений: \(g.contributions.filter { $0.amount > 0 }.count)"), tint: tint)
+                        historyBars(g, tint)
                         ForEach(g.contributions.sorted { $0.date > $1.date }) { c in
-                            HStack {
-                                Image(systemName: c.amount >= 0 ? "arrow.down.circle.fill" : "arrow.up.circle.fill")
-                                    .foregroundStyle(c.amount >= 0 ? Palette.income : Palette.coral)
+                            HStack(spacing: DS.s12) {
+                                Image(systemName: c.amount >= 0 ? "arrow.down" : "arrow.up")
+                                    .font(.footnote.weight(.bold)).foregroundStyle(.white)
+                                    .frame(width: 30, height: 30)
+                                    .background(Circle().fill(c.amount >= 0 ? Palette.income : Palette.coral))
                                 Text(DayFormat.label(c.date))
                                 Spacer()
                                 Text((c.amount >= 0 ? "+" : "−") + Money.format(abs(c.amount), g.currency))
@@ -288,7 +353,8 @@ struct GoalDetailView: View {
             }
             .padding(.horizontal, DS.s16).padding(.bottom, DS.s32)
         }
-        .background(RadialGradient(colors: [tint.opacity(0.22), .clear], center: .top, startRadius: 0, endRadius: 380).ignoresSafeArea())
+        .backdrop(tint)
+        .sensoryFeedback(.success, trigger: g.saved)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) { Button { editing = true } label: { Image(systemName: "pencil").accessibilityLabel(Text("Изменить")) } }
         }
@@ -303,13 +369,117 @@ struct GoalDetailView: View {
         }
     }
 
-    private func infoTile(_ title: String, _ value: String) -> some View {
-        VStack(spacing: DS.s4) {
+    private func infoTile(_ title: String, _ value: String, _ symbol: String, _ color: Color) -> some View {
+        VStack(spacing: DS.s6) {
+            Image(systemName: symbol).font(.footnote.weight(.bold)).foregroundStyle(color)
+                .frame(width: 28, height: 28).background(Circle().fill(color.opacity(0.15)))
             Text(value).font(.system(.headline, design: .rounded)).lineLimit(1).minimumScaleFactor(0.6).moneyPrivacy(store.hide)
-            Text(title).font(.caption2).foregroundStyle(Palette.muted).lineLimit(1)
+                .contentTransition(.numericText())
+            Text(title).font(.caption2).foregroundStyle(Palette.muted).lineLimit(1).minimumScaleFactor(0.8)
         }
-        .frame(maxWidth: .infinity).padding(.vertical, DS.s12)
-        .background(RoundedRectangle(cornerRadius: DS.rL, style: .continuous).fill(Palette.card))
+        .frame(maxWidth: .infinity).padding(.vertical, DS.s12).padding(.horizontal, DS.s6)
+        .background(RoundedRectangle(cornerRadius: DS.rXL, style: .continuous).fill(Palette.card))
+        .overlay(RoundedRectangle(cornerRadius: DS.rXL, style: .continuous).strokeBorder(color.opacity(0.15)))
+    }
+
+    /// Этапы пути: четверть, половина, три четверти, вся цель.
+    private func milestones(_ g: Goal, _ tint: Color) -> some View {
+        let steps: [(Double, String)] = [(0.25, "¼"), (0.5, "½"), (0.75, "¾"), (1, "🏁")]
+        return VStack(alignment: .leading, spacing: DS.s12) {
+            TileHeader(symbol: "flag.2.crossed.fill", title: String(localized: "Этапы"), tint: tint)
+            HStack(spacing: 0) {
+                ForEach(steps.indices, id: \.self) { i in
+                    let f = steps[i].0
+                    let label = steps[i].1
+                    let done = g.progress >= f
+                    VStack(spacing: DS.s6) {
+                        ZStack {
+                            Circle().fill(done ? tint : Palette.ink.opacity(0.07))
+                            if done {
+                                Image(systemName: "checkmark").font(.footnote.weight(.heavy)).foregroundStyle(.white)
+                                    .transition(.scale.combined(with: .opacity))
+                            } else {
+                                Text(verbatim: label).font(.subheadline.weight(.bold)).foregroundStyle(Palette.muted)
+                            }
+                        }
+                        .frame(width: 38, height: 38)
+                        .shadow(color: done ? tint.opacity(0.5) : .clear, radius: 8)
+                        Text(Money.short(g.target * f, g.currency)).font(.caption2.weight(.semibold)).monospacedDigit()
+                            .foregroundStyle(done ? Palette.ink : Palette.muted).lineLimit(1).minimumScaleFactor(0.7)
+                            .moneyPrivacy(store.hide)
+                    }
+                    .frame(maxWidth: .infinity)
+                    if i < steps.count - 1 {
+                        Capsule().fill(g.progress >= steps[i + 1].0 ? tint : Palette.ink.opacity(0.1))
+                            .frame(height: 3).frame(maxWidth: 28).padding(.bottom, 22)
+                    }
+                }
+            }
+            .animation(.spring(duration: 0.5, bounce: 0.3), value: g.progress)
+        }
+        .card()
+    }
+
+    /// Быстрые суммы: одно касание — и отложено.
+    private func quickAdd(_ g: Goal, _ tint: Color) -> some View {
+        let left = max(0, g.target - g.saved)
+        let raw = [g.target * 0.01, g.target * 0.05, g.target * 0.1].map { Self.nice($0) }
+        let amounts = Array(Set(raw.filter { $0 > 0 && $0 <= left })).sorted()
+        return Group {
+            if !amounts.isEmpty {
+                HStack(spacing: DS.s8) {
+                    ForEach(amounts, id: \.self) { a in
+                        Button { contribute(g, a) } label: {
+                            Text(verbatim: "+" + Money.short(a, g.currency))
+                                .font(.subheadline.weight(.semibold)).foregroundStyle(Palette.ink)
+                                .lineLimit(1).minimumScaleFactor(0.7)
+                                .frame(maxWidth: .infinity).frame(minHeight: 44)
+                                .background(Capsule().fill(tint.opacity(0.16)))
+                                .overlay(Capsule().strokeBorder(tint.opacity(0.3)))
+                        }
+                        .buttonStyle(PressStyle())
+                    }
+                    if left > 0 {
+                        Button { contribute(g, left) } label: {
+                            Label(String(localized: "Всё"), systemImage: "checkmark")
+                                .font(.subheadline.weight(.semibold)).foregroundStyle(Palette.ink)
+                                .frame(maxWidth: .infinity).frame(minHeight: 44)
+                                .background(Capsule().fill(Palette.ink.opacity(0.08)))
+                        }
+                        .buttonStyle(PressStyle())
+                    }
+                }
+            }
+        }
+    }
+
+    /// Круглая сумма: 97 → 100, 480 → 500.
+    static func nice(_ v: Double) -> Double {
+        guard v > 0 else { return 0 }
+        let p = pow(10, floor(log10(v)))
+        let n = v / p
+        let r: Double = n < 1.5 ? 1 : n < 3.5 ? 2.5 : n < 7.5 ? 5 : 10
+        return (r * p).rounded()
+    }
+
+    /// Столбики пополнений по неделям: видно ритм.
+    private func historyBars(_ g: Goal, _ tint: Color) -> some View {
+        let cal = Cal.current
+        let weeks: [Double] = (0..<12).reversed().map { w in
+            let start = cal.date(byAdding: .weekOfYear, value: -w, to: cal.startOfDay(for: Date())) ?? Date()
+            let end = cal.date(byAdding: .day, value: 7, to: start) ?? start
+            return g.contributions.filter { $0.date >= start && $0.date < end && $0.amount > 0 }.reduce(0) { $0 + $1.amount }
+        }
+        let mx = max(weeks.max() ?? 1, 0.01)
+        return HStack(alignment: .bottom, spacing: 4) {
+            ForEach(weeks.indices, id: \.self) { i in
+                Capsule().fill(weeks[i] > 0 ? tint : Palette.ink.opacity(0.08))
+                    .frame(maxWidth: .infinity)
+                    .frame(height: max(4, CGFloat(weeks[i] / mx) * 48))
+            }
+        }
+        .frame(height: 48, alignment: .bottom)
+        .accessibilityHidden(true)
     }
 
     private func contribute(_ g: Goal, _ amount: Double, date: Date = Date()) {
@@ -387,7 +557,7 @@ struct GoalEditor: View {
 
     var body: some View {
         NavigationStack {
-            SpendForm {
+            SpendForm(tint: Color(hex: goal.colorHex)) {
                 VStack(spacing: DS.s8) {
                     GoalBadge(symbol: goal.symbol, letter: GoalIconGuess.letter(goal.name), color: Color(hex: goal.colorHex))
                     Text(goal.name.isEmpty ? String(localized: "Название цели") : goal.name)
@@ -400,9 +570,11 @@ struct GoalEditor: View {
                     }
                 }
                 .frame(maxWidth: .infinity)
+                // Запас сверху под свечение значка: строка формы обрезает всё, что за её краем.
+                .padding(.top, DS.s32)
+                .padding(.bottom, DS.s4)
                 .listRowBackground(Color.clear)
                 .listRowInsets(EdgeInsets())
-                .padding(.bottom, DS.s4)
                 .animation(.snappy, value: goal.target)
                 Section {
                     TextField(String(localized: "Название"), text: $goal.name)
@@ -465,7 +637,7 @@ struct GoalEditor: View {
                 Section {
                     Picker(String(localized: "Счёт цели"), selection: $goal.accountID) {
                         Text(String(localized: "Без счёта")).tag(UUID?.none)
-                        ForEach(store.data.accounts) { a in Text(a.name).tag(Optional(a.id)) }
+                        ForEach(store.data.accounts) { a in Label(a.name, systemImage: a.kind.symbol).tag(Optional(a.id)) }
                     }
                     Toggle(String(localized: "Пополнения — это расход"), isOn: Binding(get: { goal.countsAsExpense == true }, set: { goal.countsAsExpense = $0 ? true : nil }))
                 } footer: {
@@ -538,5 +710,34 @@ struct GoalEditor: View {
         }
         store.show(isNew ? String(localized: "Цель создана") : String(localized: "Сохранено"), symbol: "target")
         dismiss()
+    }
+}
+
+
+/// Искра на конце прогресса цели: медленно мерцает, показывает, докуда дошли.
+private struct GoalSpark: View {
+    var progress: Double
+    var tint: Color
+    @State private var on = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        GeometryReader { g in
+            let r = min(g.size.width, g.size.height) / 2 - 10
+            let a: Double = min(max(progress, 0), 1) * 2 * .pi
+            ZStack {
+                Circle().fill(tint.opacity(0.35)).frame(width: 26, height: 26).scaleEffect(on ? 1.3 : 0.8).opacity(on ? 0.2 : 0.8)
+                Circle().fill(.white).frame(width: 8, height: 8).shadow(color: tint, radius: 8)
+            }
+            .position(x: g.size.width / 2 + r * CGFloat(sin(a)), y: g.size.height / 2 - r * CGFloat(cos(a)))
+            .opacity(progress > 0.005 ? 1 : 0)
+        }
+        .animation(.spring(duration: 0.8), value: progress)
+        .onAppear {
+            guard !reduceMotion else { return }
+            withAnimation(.easeInOut(duration: 1.2).repeatForever(autoreverses: true)) { on = true }
+        }
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
     }
 }

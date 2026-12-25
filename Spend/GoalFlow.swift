@@ -123,7 +123,7 @@ struct GoalTargetPad: View {
                 .opacity(value > 0 ? 1 : 0.4).disabled(value <= 0)
         }
         .padding(DS.s16)
-        .background(Palette.bg.ignoresSafeArea())
+        .backdrop(Palette.coral)
         .presentationDetents([.large])
     }
 
@@ -221,7 +221,7 @@ struct GoalPad: View {
                 .opacity(value > 0 ? 1 : 0.4).disabled(value <= 0)
         }
         .padding(DS.s16)
-        .background(Palette.bg.ignoresSafeArea())
+        .backdrop(Palette.coral)
         .presentationDetents([.large])
         .sheet(isPresented: $pickDate) {
             DatePicker(String(localized: "Дата"), selection: $date, in: ...Date(), displayedComponents: .date)

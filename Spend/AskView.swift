@@ -299,6 +299,7 @@ struct AskTxnsView: View {
             }
             .padding(.horizontal, DS.s16).padding(.bottom, DS.s24)
         }
+        .backdrop(Palette.violet)
         .navigationTitle(String(localized: "Операции"))
         .navigationBarTitleDisplayMode(.inline)
     }
