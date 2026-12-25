@@ -352,41 +352,12 @@ struct HubSheet: View {
 
     private var tiles: some View {
         let d = store.data
-        return VStack(spacing: DS.s12) {
-            pinnedAccounts(d)
-            HStack(spacing: DS.s12) {
-                VStack(spacing: DS.s12) {
-                    HStack(spacing: DS.s12) {
-                        roundTile(String(localized: "Бюджеты"), "chart.pie.fill", Palette.lime) { path.append(HubPage.budgets) }
-                            .matchedTransitionSource(id: HubPage.budgets, in: zoom)
-                        if embedded {
-                            // Аналитика уже есть во вкладках — здесь её место занимает прогноз.
-                            roundTile(HubPage.forecast.title, HubPage.forecast.symbol, Palette.orange) { path.append(HubPage.forecast) }
-                                .matchedTransitionSource(id: HubPage.forecast, in: zoom)
-                        } else {
-                            roundTile(String(localized: "Аналитика"), "chart.bar.fill", Palette.orange) { path.append(HubPage.analytics) }
-                                .matchedTransitionSource(id: HubPage.analytics, in: zoom)
-                        }
-                    }
-                    HStack(spacing: DS.s12) {
-                        roundTile(String(localized: "Скан чека"), "doc.viewfinder", Palette.cyan) { onRoute(.scan) }
-                        roundTile(String(localized: "Фразой"), "text.bubble.fill", Palette.violet) { onRoute(.phrase) }
-                    }
-                }
-                .padding(DS.s14)
-                .background(RoundedRectangle(cornerRadius: DS.rCard, style: .continuous).fill(Palette.card))
-                VStack(spacing: DS.s12) {
-                    wideTile(String(localized: "Цели"), subtitle: d.goals.isEmpty ? String(localized: "Начать") : String(localized: "\(d.goals.count) \(plural(d.goals.count, String(localized: "цель"), String(localized: "цели"), String(localized: "целей")))"), "target", Palette.coral) { path.append(HubPage.goals) }
-                    wideTile(String(localized: "Отказ"), subtitle: d.trackers.first.map { String(localized: "\($0.days()) дн. без") } ?? String(localized: "Начать"), "leaf.fill", Palette.lime) { path.append(HubPage.trackers) }
-                }
-            }
-            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: DS.s12), count: 4), spacing: DS.s12) {
-                squareTile(.autoImport, title: "Apple Pay", symbol: "apple.logo", tint: Palette.ink)
-                    .popoverTip(UserDefaults(suiteName: SharedStore.appGroup)?.object(forKey: "lastWalletImport") == nil ? ApplePayTip() : nil)
-                squareTile(.recurring, title: String(localized: "Платежи"))
-                squareTile(.categories)
-                squareTile(.accounts)
-            }
+        return VStack(spacing: DS.s14) {
+            // Свой взгляд, а не сетка «пульта»: кошелёк карт, лента «что важно сейчас» и плитки с живыми цифрами.
+            walletStrip(d)
+            nowStrip(d)
+            quickActions
+            bento(d)
             let pinned = pinnedRaw.split(separator: ",").compactMap { HubPage(rawValue: String($0)) }
             if !pinned.isEmpty {
                 sectionView(pinnedTitle.isEmpty ? String(localized: "Закреплённые") : pinnedTitle, pinned, kind: .pinned)
@@ -417,83 +388,271 @@ struct HubSheet: View {
         }
     }
 
-    private func pinnedAccounts(_ d: AppData) -> some View {
+    // MARK: Кошелёк — счета мини-картами
+
+    private func walletStrip(_ d: AppData) -> some View {
         ScrollView(.horizontal) {
             HStack(spacing: DS.s10) {
                 ForEach(d.visibleAccounts) { a in
+                    let c = Color(hex: a.colorHex)
+                    let bal = d.balance(of: a)
                     Button { path.append(HubPage.accounts) } label: {
-                        HStack(spacing: DS.s10) {
-                            Image(systemName: a.kind.symbol).font(.system(.subheadline, weight: .semibold))
-                                .foregroundStyle(Color(hex: a.colorHex))
-                                .frame(width: DS.iconM, height: DS.iconM)
-                                .background(RoundedRectangle(cornerRadius: DS.rM).fill(Color(hex: a.colorHex).opacity(0.18)))
-                            VStack(alignment: .leading, spacing: 1) {
-                                Text(a.name).font(.footnote.weight(.semibold)).foregroundStyle(Palette.ink)
-                                Text(Money.format(d.balance(of: a), a.currency)).font(.caption).foregroundStyle(Palette.muted).moneyPrivacy(store.hide)
+                        VStack(alignment: .leading, spacing: 0) {
+                            HStack {
+                                Image(systemName: a.kind.symbol).font(.footnote.weight(.bold))
+                                Spacer(minLength: 0)
+                                if let l4 = a.last4 { Text(verbatim: "•• \(l4)").font(.caption2.weight(.semibold)).monospacedDigit() }
                             }
+                            Spacer(minLength: DS.s8)
+                            Text(Money.format(bal, a.currency)).font(.system(.subheadline, design: .rounded).weight(.bold))
+                                .lineLimit(1).minimumScaleFactor(0.6).moneyPrivacy(store.hide)
+                            Text(a.name).font(.caption2.weight(.medium)).opacity(0.85).lineLimit(1)
                         }
-                        .padding(.leading, DS.s8).padding(.trailing, DS.s16).padding(.vertical, DS.s8)
-                        .background(Capsule().fill(Palette.ink.opacity(0.06)))
+                        .foregroundStyle(.white)
+                        .padding(DS.s12)
+                        .frame(width: 140, height: 88)
+                        .background(
+                            ZStack {
+                                LinearGradient(colors: [c, c.mix(with: .black, by: 0.35)], startPoint: .topLeading, endPoint: .bottomTrailing)
+                                Circle().fill(.white.opacity(0.14)).frame(width: 120).offset(x: 60, y: -40)
+                            }
+                            .clipShape(RoundedRectangle(cornerRadius: DS.rXL, style: .continuous))
+                        )
+                        .shadow(color: c.opacity(0.35), radius: 10, y: 5)
                     }
                     .buttonStyle(PressStyle())
                 }
+                Button { path.append(HubPage.accounts) } label: {
+                    Image(systemName: "plus").font(.headline).foregroundStyle(Palette.muted)
+                        .frame(width: 56, height: 88)
+                        .background(RoundedRectangle(cornerRadius: DS.rXL, style: .continuous)
+                            .strokeBorder(Palette.ink.opacity(0.18), style: StrokeStyle(lineWidth: 1.5, dash: [5, 5])))
+                }
+                .buttonStyle(PressStyle())
+                .accessibilityLabel(Text(String(localized: "Счета")))
             }
+            .padding(.vertical, DS.s6)
         }
         .scrollIndicators(.hidden)
+        .scrollClipDisabled()
     }
 
-    private func roundTile(_ title: String, _ symbol: String, _ tint: Color, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            VStack(spacing: DS.s8) {
-                Image(systemName: symbol)
-                    .font(.system(.title2, weight: .semibold))
-                    .foregroundStyle(tint)
-                    .frame(width: DS.iconXL, height: DS.iconXL)
-                    .background(IconPlate(tint: tint))
-                Text(title).font(.caption.weight(.semibold)).foregroundStyle(Palette.ink.opacity(0.8)).lineLimit(1).minimumScaleFactor(0.5)
+    // MARK: Что важно сейчас — живые подсказки из ваших данных
+
+    private struct NowItem: Identifiable {
+        let id: String
+        let symbol: String
+        let tint: Color
+        let title: String
+        let value: String
+        let note: String
+        let progress: Double?
+        let page: HubPage
+    }
+
+    private func nowItems(_ d: AppData) -> [NowItem] {
+        var out: [NowItem] = []
+        if let per = d.perDayAllowance {
+            let today = d.spent(in: Period.day.interval(containing: Date()))
+            out.append(NowItem(id: "day", symbol: "sun.max.fill", tint: per - today >= 0 ? Palette.amber : Palette.coral,
+                               title: String(localized: "Можно сегодня"), value: Money.format(max(0, per - today), d.base),
+                               note: per - today >= 0 ? String(localized: "из \(Money.short(per, d.base)) на день") : String(localized: "Сверх дня на \(Money.format(today - per, d.base))"),
+                               progress: per > 0 ? min(1, today / per) : nil, page: .budgets))
+        }
+        if let r = d.recurring.filter({ $0.isActive && $0.kind == .expense }).min(by: { $0.nextDate < $1.nextDate }) {
+            let days = max(0, Cal.current.dateComponents([.day], from: Cal.current.startOfDay(for: Date()), to: Cal.current.startOfDay(for: r.nextDate)).day ?? 0)
+            out.append(NowItem(id: "pay", symbol: "arrow.triangle.2.circlepath", tint: Color(hex: r.colorHex),
+                               title: r.name, value: Money.format(r.amount, r.currency),
+                               note: days == 0 ? String(localized: "Спишется сегодня") : String(localized: "Через \(days) дн. · \(DayFormat.dayMonth(r.nextDate))"),
+                               progress: nil, page: .recurring))
+        }
+        if let g = d.goals.first(where: { $0.completedAt == nil && !$0.isReached }) {
+            out.append(NowItem(id: "goal", symbol: g.symbol, tint: Color(hex: g.colorHex),
+                               title: g.name, value: "\(Int((g.progress * 100).rounded()))%",
+                               note: String(localized: "\(Money.short(g.saved, g.currency)) из \(Money.short(g.target, g.currency))"),
+                               progress: g.progress, page: .goals))
+        }
+        let t = d.debtTotals
+        if t.owedToMe > 0 || t.iOwe > 0 {
+            out.append(NowItem(id: "debt", symbol: "arrow.left.arrow.right", tint: t.owedToMe >= t.iOwe ? Palette.income : Palette.coral,
+                               title: String(localized: "Долги"), value: Money.format(abs(t.owedToMe - t.iOwe), d.base),
+                               note: t.owedToMe >= t.iOwe ? String(localized: "вам должны больше") : String(localized: "вы должны больше"),
+                               progress: nil, page: .debts))
+        }
+        if let tr = d.trackers.first {
+            out.append(NowItem(id: "tracker", symbol: "leaf.fill", tint: Palette.lime,
+                               title: tr.name, value: String(localized: "\(tr.days()) дн."), note: String(localized: "без срывов"),
+                               progress: nil, page: .trackers))
+        }
+        return out
+    }
+
+    @ViewBuilder private func nowStrip(_ d: AppData) -> some View {
+        let items = nowItems(d)
+        if !items.isEmpty {
+            VStack(alignment: .leading, spacing: DS.s8) {
+                Label(String(localized: "Сейчас важно"), systemImage: "sparkles")
+                    .font(.footnote.weight(.semibold)).foregroundStyle(Palette.muted)
+                    .padding(.horizontal, DS.s4)
+                ScrollView(.horizontal) {
+                    HStack(spacing: DS.s10) {
+                        ForEach(items) { it in
+                            Button { path.append(it.page) } label: { nowCard(it) }
+                                .buttonStyle(PressStyle())
+                                .scrollTransition(.interactive, axis: .horizontal) { v, phase in
+                                    v.scaleEffect(phase.isIdentity ? 1 : 0.94).opacity(phase.isIdentity ? 1 : 0.7)
+                                }
+                        }
+                    }
+                    .scrollTargetLayout()
+                }
+                .scrollTargetBehavior(.viewAligned)
+                .scrollIndicators(.hidden)
+                .scrollClipDisabled()
             }
-            .frame(maxWidth: .infinity)
+        }
+    }
+
+    private func nowCard(_ it: NowItem) -> some View {
+        VStack(alignment: .leading, spacing: DS.s8) {
+            HStack(spacing: DS.s8) {
+                Image(systemName: it.symbol).font(.footnote.weight(.bold)).foregroundStyle(.white)
+                    .frame(width: 28, height: 28).background(Circle().fill(it.tint))
+                Text(it.title).font(.subheadline.weight(.semibold)).foregroundStyle(Palette.ink).lineLimit(1)
+                Spacer(minLength: 0)
+                Image(systemName: "chevron.right").font(.caption2.weight(.bold)).foregroundStyle(Palette.faint)
+            }
+            Text(it.value).font(.system(.title2, design: .rounded).weight(.bold)).foregroundStyle(Palette.ink)
+                .lineLimit(1).minimumScaleFactor(0.6).moneyPrivacy(store.hide)
+            if let p = it.progress {
+                GeometryReader { g in
+                    Capsule().fill(Palette.ink.opacity(0.08))
+                        .overlay(alignment: .leading) { Capsule().fill(it.tint).frame(width: max(6, g.size.width * p)) }
+                }
+                .frame(height: 5)
+            }
+            Text(it.note).font(.caption).foregroundStyle(Palette.muted).lineLimit(1).minimumScaleFactor(0.8).moneyPrivacy(store.hide)
+        }
+        .padding(DS.s14)
+        .frame(width: 236, height: 128, alignment: .topLeading)
+        .background(RoundedRectangle(cornerRadius: DS.r2XL, style: .continuous)
+            .fill(LinearGradient(colors: [it.tint.opacity(0.20), Palette.card], startPoint: .topLeading, endPoint: .bottomTrailing)))
+        .overlay(RoundedRectangle(cornerRadius: DS.r2XL, style: .continuous).strokeBorder(it.tint.opacity(0.22)))
+    }
+
+    // MARK: Быстрые действия — одна полоса пилюль
+
+    private var quickActions: some View {
+        HStack(spacing: DS.s8) {
+            actionPill(String(localized: "Скан"), "doc.viewfinder", Palette.cyan) { onRoute(.scan) }
+            actionPill(String(localized: "Фразой"), "text.bubble.fill", Palette.violet) { onRoute(.phrase) }
+            actionPill(String(localized: "Голос"), "mic.fill", Palette.coral) { onRoute(.voice) }
+            actionPill(String(localized: "Перевод"), "arrow.left.arrow.right", Palette.blue) { onRoute(.entry(EntryConfig(kind: .transfer))) }
+        }
+    }
+
+    private func actionPill(_ title: String, _ symbol: String, _ tint: Color, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            VStack(spacing: DS.s6) {
+                Image(systemName: symbol).font(.system(.body, weight: .semibold)).foregroundStyle(tint)
+                    .symbolRenderingMode(.hierarchical)
+                Text(title).font(.caption2.weight(.semibold)).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.7)
+            }
+            .frame(maxWidth: .infinity).frame(height: 62)
+            .background(Capsule(style: .continuous).fill(tint.opacity(0.12)))
+            .overlay(Capsule(style: .continuous).strokeBorder(tint.opacity(0.2)))
         }
         .buttonStyle(PressStyle())
     }
 
-    private func wideTile(_ title: String, subtitle: String, _ symbol: String, _ tint: Color, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            HStack(spacing: DS.s12) {
-                Image(systemName: symbol)
-                    .font(.system(.title3, weight: .semibold))
-                    .foregroundStyle(tint)
-                    .frame(width: DS.iconL, height: DS.iconL)
-                    .background(IconPlate(tint: tint))
-                VStack(alignment: .leading, spacing: DS.s2) {
-                    Text(title).font(.system(.headline, design: .rounded)).foregroundStyle(Palette.ink)
-                        .lineLimit(1).minimumScaleFactor(0.6)
-                    Text(subtitle).font(.caption).foregroundStyle(Palette.muted).lineLimit(1).minimumScaleFactor(0.7)
+    // MARK: Бенто — главные разделы с живыми цифрами
+
+    private func bento(_ d: AppData) -> some View {
+        let budget = d.budget
+        let spent = d.spentThisMonth
+        let share = budget.map { $0 > 0 ? spent / $0 : 0 } ?? 0
+        let nextPay = d.recurring.filter { $0.isActive }.min { $0.nextDate < $1.nextDate }
+        let top = d.byCategory(.expense, in: d.thisMonth).first
+        let lastWallet = UserDefaults(suiteName: SharedStore.appGroup)?.object(forKey: "lastWalletImport") as? Date
+        return VStack(spacing: DS.s10) {
+            HStack(spacing: DS.s10) {
+                // Большая плитка бюджета: кольцо и остаток.
+                Button { path.append(HubPage.budgets) } label: {
+                    VStack(alignment: .leading, spacing: DS.s10) {
+                        HStack {
+                            Text(String(localized: "Бюджеты")).font(.headline).foregroundStyle(Palette.ink)
+                            Spacer(minLength: 0)
+                            Image(systemName: "chart.pie.fill").foregroundStyle(Palette.lime)
+                        }
+                        ZStack {
+                            ProgressRing(progress: share, lineWidth: 10, tint: share > 1 ? Palette.coral : Palette.lime, tint2: share > 1 ? nil : Palette.income)
+                            VStack(spacing: 0) {
+                                Text(verbatim: budget == nil ? "—" : "\(Int((share * 100).rounded()))%")
+                                    .font(.system(.title3, design: .rounded).weight(.bold)).monospacedDigit()
+                                Text(String(localized: "потрачено")).font(.caption2).foregroundStyle(Palette.muted)
+                            }
+                        }
+                        .frame(width: 104, height: 104)
+                        .frame(maxWidth: .infinity)
+                        Text(budget.map { $0 - spent >= 0 ? String(localized: "Осталось \(Money.short($0 - spent, d.base))") : String(localized: "Сверх на \(Money.short(spent - $0, d.base))") } ?? String(localized: "Задайте бюджет"))
+                            .font(.caption.weight(.semibold)).foregroundStyle(share > 1 ? Palette.coral : Palette.muted)
+                            .lineLimit(1).minimumScaleFactor(0.7).moneyPrivacy(store.hide)
+                    }
+                    .padding(DS.s14)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+                    .background(bentoFill(Palette.lime))
+                }
+                .buttonStyle(PressStyle())
+                .matchedTransitionSource(id: HubPage.budgets, in: zoom)
+                VStack(spacing: DS.s10) {
+                    bentoSmall(.recurring, String(localized: "Платежи"), "arrow.triangle.2.circlepath", Palette.violet,
+                               nextPay.map { DayFormat.dayMonth($0.nextDate) + " · " + Money.short($0.amount, $0.currency) } ?? String(localized: "Нет платежей"))
+                    bentoSmall(.goals, String(localized: "Цели"), "target", Palette.coral,
+                               d.goals.isEmpty ? String(localized: "Начать") : String(localized: "\(d.goals.count) \(plural(d.goals.count, String(localized: "цель"), String(localized: "цели"), String(localized: "целей")))"))
+                }
+            }
+            .frame(height: 216)
+            HStack(spacing: DS.s10) {
+                bentoSmall(.categories, String(localized: "Категории"), "square.grid.2x2.fill", Palette.blue, top.map { $0.category.name } ?? String(localized: "Все категории"))
+                bentoSmall(.autoImport, "Apple Pay", "wave.3.right", Palette.ink, lastWallet == nil ? String(localized: "Настроить") : String(localized: "Работает"))
+                    .popoverTip(lastWallet == nil ? ApplePayTip() : nil)
+            }
+            .frame(height: 66)
+            HStack(spacing: DS.s10) {
+                bentoSmall(embedded ? .forecast : .analytics, embedded ? HubPage.forecast.title : String(localized: "Аналитика"), embedded ? HubPage.forecast.symbol : "chart.bar.fill", Palette.orange, String(localized: "Куда идут деньги"))
+                bentoSmall(.trackers, String(localized: "Отказ"), "leaf.fill", Palette.income, d.trackers.first.map { String(localized: "\($0.days()) дн. без") } ?? String(localized: "Начать"))
+            }
+            .frame(height: 66)
+        }
+    }
+
+    private func bentoFill(_ tint: Color) -> some View {
+        RoundedRectangle(cornerRadius: DS.rCard, style: .continuous)
+            .fill(LinearGradient(colors: [tint.opacity(0.18), Palette.card, Palette.card], startPoint: .topLeading, endPoint: .bottomTrailing))
+            .overlay(RoundedRectangle(cornerRadius: DS.rCard, style: .continuous).strokeBorder(tint.opacity(0.18)))
+    }
+
+    private func bentoSmall(_ page: HubPage, _ title: String, _ symbol: String, _ tint: Color, _ note: String) -> some View {
+        Button { path.append(page) } label: {
+            HStack(spacing: DS.s10) {
+                Image(systemName: symbol).font(.system(.subheadline, weight: .bold))
+                    .foregroundStyle(tint == Palette.ink ? Palette.onInk : .white)
+                    .frame(width: 38, height: 38)
+                    .background(RoundedRectangle(cornerRadius: DS.rM, style: .continuous)
+                        .fill(LinearGradient(colors: [tint, tint.opacity(0.7)], startPoint: .topLeading, endPoint: .bottomTrailing)))
+                    .shadow(color: tint.opacity(0.3), radius: 6, y: 2)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(title).font(.subheadline.weight(.semibold)).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.7)
+                    Text(note).font(.caption2).foregroundStyle(Palette.muted).lineLimit(1).minimumScaleFactor(0.7).moneyPrivacy(store.hide)
                 }
                 Spacer(minLength: 0)
             }
-            .padding(DS.s14)
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background(RoundedRectangle(cornerRadius: DS.rCard, style: .continuous).fill(Palette.card))
+            .padding(DS.s12)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+            .background(bentoFill(tint == Palette.ink ? Palette.slate : tint))
         }
         .buttonStyle(PressStyle())
-    }
-
-    private func squareTile(_ page: HubPage, title: String? = nil, symbol: String? = nil, tint: Color? = nil) -> some View {
-        Button { path.append(page) } label: {
-            VStack(spacing: DS.s8) {
-                Image(systemName: symbol ?? page.symbol)
-                    .font(.system(.title3, weight: .semibold))
-                    .foregroundStyle(tint ?? page.color)
-                    .frame(width: 48, height: 48)
-                    .background(IconPlate(tint: (tint ?? page.color)))
-                Text(title ?? page.title).font(.caption2.weight(.semibold)).foregroundStyle(Palette.ink.opacity(0.8)).lineLimit(1).minimumScaleFactor(0.8)
-            }
-            .frame(maxWidth: .infinity)
-            .padding(.vertical, DS.s12)
-            .background(RoundedRectangle(cornerRadius: DS.r2XL, style: .continuous).fill(Palette.card))
-        }
-        .buttonStyle(PressStyle())
+        .matchedTransitionSource(id: page, in: zoom)
     }
 
     /// Главное о разделе прямо в строке списка.
