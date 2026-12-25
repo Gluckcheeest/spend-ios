@@ -317,7 +317,8 @@ struct GeneralSettingsView: View {
                     // Выбранный цвет виден всегда — даже если его выбрали в «Оформлении» из большой палитры.
                     let current = Palette.accentHex
                     let swatches = Palette.accents.contains(current) ? Palette.accents : [current] + Array(Palette.accents.prefix(Palette.accents.count - 1))
-                    HStack(spacing: DS.s10) {
+                    // Кружки делят ширину строки поровну — ряд не вылезает за край при любом размере экрана.
+                    HStack(spacing: 0) {
                         ForEach(swatches, id: \.self) { h in
                             let on = current == h
                             Button {
@@ -329,6 +330,7 @@ struct GeneralSettingsView: View {
                                     .padding(4)
                                     .overlay(Circle().strokeBorder(Palette.ink, lineWidth: on ? 2 : 0))
                                     .animation(.snappy, value: on)
+                                    .frame(maxWidth: .infinity)
                             }
                             .buttonStyle(.plain)
                             .accessibilityLabel(h == 0xF5F5F5 ? String(localized: "Монохром") : String(localized: "Цвет"))
