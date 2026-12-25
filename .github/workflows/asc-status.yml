@@ -1,0 +1,20 @@
+name: ASC status
+on: workflow_dispatch
+jobs:
+  status:
+    runs-on: ubuntu-latest
+    env:
+      KEY_ID: ${{ secrets.ASC_KEY_ID }}
+      ISSUER: ${{ secrets.ASC_ISSUER_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Read App Store Connect state
+        env:
+          P8: ${{ secrets.ASC_KEY_P8 }}
+        run: |
+          KEY_ID=$(printf '%s' "$KEY_ID" | tr -d '[:space:]'); ISSUER=$(printf '%s' "$ISSUER" | tr -d '[:space:]')
+          BODY=$(printf '%s' "$P8" | tr -d '\r' | sed -e 's/-----BEGIN PRIVATE KEY-----//' -e 's/-----END PRIVATE KEY-----//' | tr -cd 'A-Za-z0-9+/=')
+          KEY="$RUNNER_TEMP/k.p8"; { echo "-----BEGIN PRIVATE KEY-----"; printf '%s' "$BODY" | fold -w 64; echo; echo "-----END PRIVATE KEY-----"; } > "$KEY"
+          pip install --quiet pyjwt cryptography
+          KEY_ID="$KEY_ID" ISSUER="$ISSUER" KEY_PATH="$KEY" python3 .github/scripts/asc_status.py
+          rm -f "$KEY"
