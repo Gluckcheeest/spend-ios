@@ -93,17 +93,12 @@ struct PhraseEntryView: View {
                                 if history.isEmpty {
                         PhraseHint()
                         // Примеры уходят за край экрана целиком, а не обрезаются посреди слова.
-                        ScrollView(.horizontal) {
-                            HStack(spacing: DS.s8) {
-                                ForEach(examples, id: \.self) { e in
-                                    Button { text = e } label: { Chip(title: e, symbol: "text.bubble") }
-                                }
+                        FlowLayout(spacing: DS.s8) {
+                            ForEach(examples, id: \.self) { e in
+                                Button { text = e } label: { Chip(title: e, symbol: "text.bubble") }
                             }
                         }
-                        .scrollIndicators(.hidden)
-                        .contentMargins(.horizontal, DS.s20, for: .scrollContent)
-                        .scrollClipDisabled()
-                        .padding(.horizontal, -DS.s20)
+                        .frame(maxWidth: .infinity, alignment: .leading)
                         if SmartParser.isAvailable {
                             Label(String(localized: "Фразу понимает Apple Intelligence прямо на iPhone — можно говорить свободно."), systemImage: "sparkles")
                                 .font(.caption).foregroundStyle(Palette.violet)

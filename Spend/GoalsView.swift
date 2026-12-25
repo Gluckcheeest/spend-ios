@@ -255,7 +255,7 @@ struct GoalDetailView: View {
                     }
                 }
                 .frame(width: 230, height: 230)
-                .padding(.top, DS.s10)
+                .padding(.top, DS.s10).padding(.bottom, DS.s16)
                 .animation(.spring(duration: 0.6), value: g.saved)
 
                 Text(g.name).font(.system(.title2, design: .rounded).weight(.bold))

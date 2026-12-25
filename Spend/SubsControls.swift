@@ -238,8 +238,8 @@ struct SubScheduleRow: View {
     var body: some View {
         VStack(alignment: .leading, spacing: DS.s12) {
             Text(String(localized: "Как платите")).font(.subheadline).foregroundStyle(Palette.muted)
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: DS.s8) {
+            // Чипы переносятся на следующую строку — ни одно слово не обрезается краем.
+            FlowLayout(spacing: DS.s8) {
                     ForEach(Mode.allCases, id: \.self) { m in
                         chip(title(m), on: mode == m) { set(m) }
                     }
@@ -251,13 +251,7 @@ struct SubScheduleRow: View {
                             } else { item.trialEnds = nil }
                         }
                     }
-                }
             }
-            // Чипы уходят под край карточки целиком, а не обрезаются посреди слова.
-            .contentMargins(.horizontal, DS.s20, for: .scrollContent)
-            .scrollClipDisabled()
-            .padding(.horizontal, -DS.s20)
-            .mask(Rectangle().padding(.horizontal, -DS.s4))
             if mode == .custom {
                 HStack(spacing: DS.s12) {
                     Stepper(value: Binding(get: { custom.n }, set: { item.everyN = $0; item.everyUnit = custom.unit }), in: 1...99) {
