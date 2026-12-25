@@ -74,7 +74,7 @@ enum AmountParser {
 
 struct AddExpenseIntent: AppIntent {
     static var title: LocalizedStringResource = "Добавить трату"
-    static var description = IntentDescription("Записывает трату в Spend без открытия приложения.")
+    static var description = IntentDescription("Записывает трату в Embera без открытия приложения.")
 
     @Parameter(title: "Сумма")
     var amount: Double
@@ -220,12 +220,12 @@ struct WalletImportIntent: AppIntent {
 
     func perform() async throws -> some IntentResult & ProvidesDialog {
         guard let value = AmountParser.parse(amount), value > 0 else {
-            return .result(dialog: IntentDialog(stringLiteral: String(localized: "Spend: не удалось прочитать сумму «\(amount)».")))
+            return .result(dialog: IntentDialog(stringLiteral: String(localized: "Embera: не удалось прочитать сумму «\(amount)».")))
         }
         let text: String = SharedStore.mutate { data in
             let m = AppData.cleanMerchant(merchant ?? "")
-            if let r = data.rule(for: m), r.ignore { return String(localized: "Spend: \(m) в списке игнорируемых.") }
-            if data.hasImportTwin(amount: value, source: .applePay) { return String(localized: "Spend: эта оплата уже записана.") }
+            if let r = data.rule(for: m), r.ignore { return String(localized: "Embera: \(m) в списке игнорируемых.") }
+            if data.hasImportTwin(amount: value, source: .applePay) { return String(localized: "Embera: эта оплата уже записана.") }
             let cardName = (card ?? "").lowercased()
             let acc = data.accounts.first { !$0.walletCardName.isEmpty && cardName.contains($0.walletCardName.lowercased()) }
                 ?? data.accounts.first { !cardName.isEmpty && cardName.contains($0.name.lowercased()) }
@@ -241,7 +241,7 @@ struct WalletImportIntent: AppIntent {
             UserDefaults(suiteName: SharedStore.appGroup)?.set(Date(), forKey: "lastWalletImport")
             let recorded = data.txns.last ?? t
             let warning = data.limitWarning(after: recorded).map { " ⚠️ \($0)" } ?? ""
-            return String(localized: "Spend: \(m.isEmpty ? String(localized: "оплата") : m) — \(Money.format(value, cur))") + warning
+            return String(localized: "Embera: \(m.isEmpty ? String(localized: "оплата") : m) — \(Money.format(value, cur))") + warning
         }
         return .result(dialog: IntentDialog(stringLiteral: text))
     }
@@ -262,17 +262,17 @@ struct BankMessageIntent: AppIntent {
 
     func perform() async throws -> some IntentResult & ProvidesDialog {
         guard let p = BankParser.parse(message) else {
-            return .result(dialog: IntentDialog(stringLiteral: String(localized: "Spend: в сообщении нет суммы — пропускаю.")))
+            return .result(dialog: IntentDialog(stringLiteral: String(localized: "Embera: в сообщении нет суммы — пропускаю.")))
         }
         let text: String = SharedStore.mutate { data in
-            if let r = data.rule(for: p.merchant), r.ignore { return String(localized: "Spend: \(p.merchant) в списке игнорируемых.") }
-            if p.kind == .expense, data.hasImportTwin(amount: p.amount, source: .bank) { return String(localized: "Spend: эта оплата уже записана.") }
+            if let r = data.rule(for: p.merchant), r.ignore { return String(localized: "Embera: \(p.merchant) в списке игнорируемых.") }
+            if p.kind == .expense, data.hasImportTwin(amount: p.amount, source: .bank) { return String(localized: "Embera: эта оплата уже записана.") }
             let acc = p.card.flatMap { c in data.accounts.first { $0.walletCardName.contains(c) || $0.name.contains(c) } } ?? data.defaultAccount
             var t = Txn(kind: p.kind, amount: p.amount, currency: p.currency ?? acc?.currency ?? data.base, accountID: acc?.id, merchant: AppData.cleanMerchant(p.merchant), source: .bank)
             if data.rule(for: p.merchant) == nil { t.categoryID = data.matchCategory(p.merchant, kind: p.kind)?.id }
             data.add(t)
             let sign = p.kind == .income ? "+" : "−"
-            return String(localized: "Spend: \(p.merchant.isEmpty ? String(localized: "операция") : p.merchant) \(sign)\(Money.format(p.amount, t.currency))")
+            return String(localized: "Embera: \(p.merchant.isEmpty ? String(localized: "операция") : p.merchant) \(sign)\(Money.format(p.amount, t.currency))")
         }
         return .result(dialog: IntentDialog(stringLiteral: text))
     }
@@ -302,7 +302,7 @@ struct BudgetLeftIntent: AppIntent {
     func perform() async throws -> some IntentResult & ReturnsValue<Double> & ProvidesDialog {
         let d = SharedStore.load()
         guard let b = d.budget else {
-            return .result(value: 0, dialog: IntentDialog(stringLiteral: String(localized: "Бюджет не задан. Откройте Spend и задайте сумму на месяц.")))
+            return .result(value: 0, dialog: IntentDialog(stringLiteral: String(localized: "Бюджет не задан. Откройте Embera и задайте сумму на месяц.")))
         }
         let left = b - d.spentThisMonth
         let perDay = d.perDayAllowance ?? 0
@@ -382,13 +382,13 @@ struct UpdateAssetPriceIntent: AppIntent {
         let key = name.trimmingCharacters(in: .whitespaces).lowercased()
         let text: String = SharedStore.mutate { d in
             guard let i = d.assets.firstIndex(where: { $0.name.lowercased() == key }) else {
-                return String(localized: "Spend: актив «\(name)» не найден.")
+                return String(localized: "Embera: актив «\(name)» не найден.")
             }
             d.assets[i].value = price
             var h = d.assets[i].history ?? []
             h.append(AssetPoint(date: Date(), value: price))
             d.assets[i].history = Array(h.suffix(120))
-            return String(localized: "Spend: \(d.assets[i].name) — \(Money.format(price, d.assets[i].currency))")
+            return String(localized: "Embera: \(d.assets[i].name) — \(Money.format(price, d.assets[i].currency))")
         }
         return .result(dialog: IntentDialog(stringLiteral: text))
     }
@@ -414,7 +414,7 @@ enum PendingRoute {
 
 struct OpenAddIntent: AppIntent {
     static var title: LocalizedStringResource = "Новая трата"
-    static var description = IntentDescription("Открывает Spend сразу на вводе суммы.")
+    static var description = IntentDescription("Открывает Embera сразу на вводе суммы.")
     static var openAppWhenRun = true
 
     init() {}
@@ -427,7 +427,7 @@ struct OpenAddIntent: AppIntent {
 
 struct OpenScanIntent: AppIntent {
     static var title: LocalizedStringResource = "Сканировать чек"
-    static var description = IntentDescription("Открывает Spend на сканере чеков.")
+    static var description = IntentDescription("Открывает Embera на сканере чеков.")
     static var openAppWhenRun = true
 
     init() {}
@@ -440,7 +440,7 @@ struct OpenScanIntent: AppIntent {
 
 struct OpenVoiceIntent: AppIntent {
     static var title: LocalizedStringResource = "Трата голосом"
-    static var description = IntentDescription("Открывает Spend и сразу слушает: «кофе 4,50 и такси 12».")
+    static var description = IntentDescription("Открывает Embera и сразу слушает: «кофе 4,50 и такси 12».")
     static var openAppWhenRun = true
 
     init() {}

@@ -155,7 +155,7 @@ struct WeekStoriesView: View {
                         .font(.subheadline.weight(.semibold)).foregroundStyle(.white)
                     Spacer()
                     if page == pages.count - 1 {
-                        ShareLink(item: shareImage(r, d), preview: SharePreview(String(localized: "Моя неделя в Spend"), image: shareImage(r, d))) {
+                        ShareLink(item: shareImage(r, d), preview: SharePreview(String(localized: "Моя неделя в Embera"), image: shareImage(r, d))) {
                             Image(systemName: "square.and.arrow.up").font(.headline).foregroundStyle(.white).frame(width: 44, height: 44)
                         }
                         .accessibilityLabel(Text(String(localized: "Поделиться")))
@@ -334,7 +334,7 @@ struct WeekStoriesView: View {
                 if r.loyalty > 0.005 { row("creditcard.and.123", String(localized: "Выгода по картам: \(Money.format(r.loyalty, d.base))")) }
             }
             .font(.headline)
-            Text(verbatim: "Spend").font(.system(.title3, design: .rounded).weight(.heavy)).opacity(0.6).padding(.top, DS.s8)
+            Text(verbatim: "Embera").font(.system(.title3, design: .rounded).weight(.heavy)).opacity(0.6).padding(.top, DS.s8)
         }
     }
 

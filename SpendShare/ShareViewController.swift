@@ -117,7 +117,7 @@ final class ShareModel {
     }
 
     func cancel() {
-        context?.cancelRequest(withError: NSError(domain: "Spend", code: 0))
+        context?.cancelRequest(withError: NSError(domain: "Embera", code: 0))
     }
 }
 
@@ -139,7 +139,7 @@ struct ShareView: View {
                         VStack(spacing: DS.s10) {
                             Image(systemName: "questionmark.circle").font(.system(size: DS.fixed(40))).foregroundStyle(Palette.amber)
                             Text(String(localized: "Не нашёл сумму")).font(.headline)
-                            Text(String(localized: "Откройте Spend и введите трату вручную.")).font(.subheadline).foregroundStyle(Palette.muted)
+                            Text(String(localized: "Откройте Embera и введите трату вручную.")).font(.subheadline).foregroundStyle(Palette.muted)
                         }
                         .padding(.top, DS.s20)
                     } else {
@@ -151,7 +151,7 @@ struct ShareView: View {
                 .padding(DS.s20)
             }
             .background(Palette.bg)
-            .navigationTitle(String(localized: "Записать в Spend"))
+            .navigationTitle(String(localized: "Записать в Embera"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button(String(localized: "Отмена")) { model.cancel() } }

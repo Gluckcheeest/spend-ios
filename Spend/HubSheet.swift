@@ -53,7 +53,7 @@ enum HubPage: String, Hashable, CaseIterable, Identifiable {
         case .forecast: return String(localized: "Прогноз")
         case .score: return String(localized: "Ваш балл")
         case .help: return String(localized: "Справочник")
-        case .ask: return String(localized: "Спросить Spend")
+        case .ask: return String(localized: "Спросить Embera")
         }
     }
 
@@ -412,7 +412,7 @@ struct HubSheet: View {
                 }
                 .buttonStyle(.plain)
             }
-            Text("Spend \(Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "")")
+            Text("Embera \(Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "")")
                 .font(.caption).foregroundStyle(Palette.faint).padding(.top, DS.s8)
         }
     }
@@ -854,7 +854,7 @@ struct HubSheet: View {
                     HStack(spacing: DS.s12) {
                         Image(systemName: "sparkles").font(.headline).foregroundStyle(Palette.violet)
                         VStack(alignment: .leading, spacing: 2) {
-                            Text(String(localized: "Спросить Spend")).font(.subheadline.weight(.semibold)).foregroundStyle(Palette.ink)
+                            Text(String(localized: "Спросить Embera")).font(.subheadline.weight(.semibold)).foregroundStyle(Palette.ink)
                             Text("«\(query)»").font(.caption).foregroundStyle(Palette.muted).lineLimit(1)
                         }
                         Spacer()

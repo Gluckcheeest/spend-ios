@@ -106,7 +106,7 @@ struct AnalyticsView: View {
         .toolbar {
             ToolbarItem(placement: .topBarLeading) {
                 NavigationLink { AskView() } label: { Image(systemName: "sparkles").spokenSymbol("sparkles") }
-                    .accessibilityLabel(String(localized: "Спросить Spend"))
+                    .accessibilityLabel(String(localized: "Спросить Embera"))
             }
             ToolbarItem(placement: .primaryAction) {
                 ShareLink(item: report(d)) { Image(systemName: "square.and.arrow.up") }
@@ -890,7 +890,7 @@ extension AnalyticsView {
     /// Текст отчёта для «Поделиться».
     private func report(_ d: AppData) -> String {
         let label = period == .custom ? "\(DayFormat.dayMonth(interval.start)) – \(DayFormat.dayMonth(interval.end.addingTimeInterval(-1)))" : period.label(anchor)
-        var lines = ["Spend · \(label)",
+        var lines = ["Embera · \(label)",
                      String(localized: "Расходы") + ": " + Money.format(d.spent(in: interval), d.base),
                      String(localized: "Доходы") + ": " + Money.format(d.earned(in: interval), d.base)]
         for c in d.byCategory(.expense, in: interval).prefix(6) { lines.append("• \(c.category.name): \(Money.format(c.sum, d.base))") }

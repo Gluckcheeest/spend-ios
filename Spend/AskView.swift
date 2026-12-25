@@ -36,7 +36,7 @@ struct AskView: View {
         }
         .backdrop(Palette.violet)
         .safeAreaInset(edge: .bottom, spacing: 0) { inputBar }
-        .navigationTitle(String(localized: "Спросить Spend"))
+        .navigationTitle(String(localized: "Спросить Embera"))
         .navigationBarTitleDisplayMode(.inline)
         .haptic(.impact(weight: .light), trigger: glow)
         .task {
@@ -62,7 +62,7 @@ struct AskView: View {
                 .frame(maxWidth: .infinity).padding(.top, DS.s12)
                 Text(String(localized: "Спросите про свои деньги"))
                     .font(.system(.title2, design: .rounded).weight(.bold)).frame(maxWidth: .infinity)
-                Text(String(localized: "Ответ считает Spend по вашим операциям — прямо на iPhone, без интернета. Цифры точные, не догадки."))
+                Text(String(localized: "Ответ считает Embera по вашим операциям — прямо на iPhone, без интернета. Цифры точные, не догадки."))
                     .font(.subheadline).foregroundStyle(Palette.muted).multilineTextAlignment(.center).frame(maxWidth: .infinity)
                 HStack(spacing: DS.s6) {
                     Image(systemName: AskEngine.modelAvailable ? "apple.intelligence" : "text.magnifyingglass")

@@ -288,7 +288,7 @@ struct SplitSheet: View {
                 Spacer()
                 Text(Money.format(mine, currency)).font(.system(.subheadline, design: .rounded).weight(.bold)).monospacedDigit()
             }
-            Text(payer != nil ? String(localized: "В «Долги» попадёт только ваша доля — тому, кто платил.") : String(localized: "Доля каждого попадёт в «Долги» — Spend напомнит, кто не вернул."))
+            Text(payer != nil ? String(localized: "В «Долги» попадёт только ваша доля — тому, кто платил.") : String(localized: "Доля каждого попадёт в «Долги» — Embera напомнит, кто не вернул."))
                 .font(.footnote).foregroundStyle(Palette.muted)
         }
         .card(padding: DS.s16, radius: DS.rCard, tint: payer == nil ? Palette.income : Palette.coral)

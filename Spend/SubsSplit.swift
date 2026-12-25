@@ -55,7 +55,7 @@ struct SubSplitSection: View {
             Text(String(localized: "Делю с"))
         } footer: {
             if people.isEmpty {
-                Text(String(localized: "Семейный тариф на нескольких? Добавьте людей — после каждого списания Spend сам запишет, кто сколько вам должен."))
+                Text(String(localized: "Семейный тариф на нескольких? Добавьте людей — после каждого списания Embera сам запишет, кто сколько вам должен."))
             } else {
                 Text(String(localized: "Ваша доля: \(Money.format(d.myShare(item), item.currency)). Пустая сумма — поровну на всех. Долги появятся в «Кто кому должен» после списания."))
             }

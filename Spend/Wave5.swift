@@ -15,7 +15,7 @@ struct WarrantiesView: View {
             VStack(alignment: .leading, spacing: DS.s12) {
                 if list.isEmpty {
                     EmptyState(symbol: "checkmark.shield.fill", title: String(localized: "Гарантии под рукой"),
-                               subtitle: String(localized: "Запишите покупку и срок гарантии — Spend покажет, сколько осталось, и напомнит заранее."),
+                               subtitle: String(localized: "Запишите покупку и срок гарантии — Embera покажет, сколько осталось, и напомнит заранее."),
                                tint: Palette.sky, button: String(localized: "Добавить гарантию")) { adding = true }
                 }
                 ForEach(active) { w in Button { editing = w } label: { row(w) }.buttonStyle(.plain) }
@@ -151,7 +151,7 @@ struct WorkView: View {
                 }
                 if d.shifts.isEmpty {
                     EmptyState(symbol: "clock.badge.checkmark.fill", title: String(localized: "Учёт смен"),
-                               subtitle: String(localized: "Записывайте смены и часы — Spend посчитает заработок и отметит, что уже оплачено."),
+                               subtitle: String(localized: "Записывайте смены и часы — Embera посчитает заработок и отметит, что уже оплачено."),
                                tint: Palette.amber, button: String(localized: "Добавить смену")) { adding = true }
                 }
                 ForEach(byMonth.keys.sorted(by: >), id: \.self) { m in

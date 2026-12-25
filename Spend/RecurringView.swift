@@ -68,7 +68,7 @@ struct RecurringView: View {
 
                 if active.isEmpty && paused.isEmpty && cancelled.isEmpty {
                     EmptyState(symbol: "arrow.triangle.2.circlepath", title: String(localized: "Нет регулярных платежей"),
-                               subtitle: String(localized: "Добавьте подписки, аренду, связь — Spend запишет их в нужный день и учтёт в прогнозе."),
+                               subtitle: String(localized: "Добавьте подписки, аренду, связь — Embera запишет их в нужный день и учтёт в прогнозе."),
                                button: String(localized: "Добавить подписку")) { adding = true }
                 }
                 if active.count > 2 {

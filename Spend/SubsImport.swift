@@ -47,8 +47,8 @@ enum SubImportSource: String, CaseIterable, Identifiable {
 
     var hint: String {
         switch self {
-        case .appStore: return String(localized: "Откройте Настройки → ваше имя → Подписки и сделайте скриншот. Spend распознает сервисы и цены прямо на телефоне — картинка никуда не отправляется.")
-        case .file: return String(localized: "Excel, Word, ODT, ODS, RTF, PDF, CSV или TXT. Spend найдёт таблицу: название сервиса и сумму, а если есть — дату, валюту и период.")
+        case .appStore: return String(localized: "Откройте Настройки → ваше имя → Подписки и сделайте скриншот. Embera распознает сервисы и цены прямо на телефоне — картинка никуда не отправляется.")
+        case .file: return String(localized: "Excel, Word, ODT, ODS, RTF, PDF, CSV или TXT. Embera найдёт таблицу: название сервиса и сумму, а если есть — дату, валюту и период.")
         case .sheets: return String(localized: "Откройте доступ «Все, у кого есть ссылка» и скопируйте ссылку на таблицу. Нужны столбцы: название и сумма; дата, валюта и период — по желанию.")
         case .notion: return String(localized: "Опубликуйте базу: Share → Publish → Publish to web, и вставьте ссылку. Закрытую базу можно выгрузить (⋯ → Export → CSV) или скопировать строки.")
         }

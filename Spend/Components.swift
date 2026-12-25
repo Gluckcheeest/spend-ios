@@ -100,7 +100,7 @@ enum SpokenSymbols {
         case "trash": return String(localized: "Удалить")
         case "pencil", "square.and.pencil": return String(localized: "Изменить")
         case "square.and.arrow.up": return String(localized: "Поделиться")
-        case "sparkles": return String(localized: "Спросить Spend")
+        case "sparkles": return String(localized: "Спросить Embera")
         case "magnifyingglass": return String(localized: "Поиск")
         case "line.3.horizontal.decrease", "slider.horizontal.3": return String(localized: "Фильтр")
         case "list.bullet": return String(localized: "Список")

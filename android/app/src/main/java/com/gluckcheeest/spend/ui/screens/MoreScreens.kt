@@ -123,7 +123,7 @@ fun FamilyScreen(store: SpendStore, onBack: () -> Unit) {
         if (!d.family.enabled) {
             SpendCard(tint = Palette.violet) {
                 EmptyState(Icons.Rounded.Groups, stringResource(R.string.family_title), stringResource(R.string.family_sub), Palette.violet, stringResource(R.string.family_start)) {
-                    store.change { it.copy(family = it.family.copy(enabled = true, name = it.family.name.ifBlank { "Spend" }, myName = me)) }
+                    store.change { it.copy(family = it.family.copy(enabled = true, name = it.family.name.ifBlank { "Embera" }, myName = me)) }
                 }
             }
             return@Page

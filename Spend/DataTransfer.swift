@@ -74,7 +74,7 @@ enum DataTransfer {
     }
 
     static func exportCSV(_ d: AppData) -> URL? {
-        writeTemp(csv(d), name: "Spend-\(stamp()).csv")
+        writeTemp(csv(d), name: "Embera-\(stamp()).csv")
     }
 
     static func exportBackup(_ d: AppData) -> URL? {
@@ -82,7 +82,7 @@ enum DataTransfer {
         enc.outputFormatting = [.prettyPrinted, .sortedKeys]
         enc.dateEncodingStrategy = .iso8601
         guard let data = try? enc.encode(d), let s = String(data: data, encoding: .utf8) else { return nil }
-        return writeTemp(s, name: "Spend-backup-\(stamp()).json")
+        return writeTemp(s, name: "Embera-backup-\(stamp()).json")
     }
 
     private static func stamp() -> String {

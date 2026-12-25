@@ -224,7 +224,7 @@ private struct TravelPanel: View {
                 }
             }
             if future.isEmpty && past.isEmpty {
-                Text(String(localized: "Найдите город — Spend сам подставит страну, флаг и валюту, а траты в поездке соберутся отдельно."))
+                Text(String(localized: "Найдите город — Embera сам подставит страну, флаг и валюту, а траты в поездке соберутся отдельно."))
                     .font(.subheadline).foregroundStyle(Palette.muted)
             }
         }

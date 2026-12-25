@@ -13,7 +13,7 @@ struct LockView: View {
                 Image(systemName: "faceid")
                     .font(.system(size: DS.fixed(56), weight: .regular))
                     .foregroundStyle(Palette.control)
-                Text(String(localized: "Spend заблокирован")).font(.system(.title3, design: .rounded).weight(.bold))
+                Text(String(localized: "Embera заблокирован")).font(.system(.title3, design: .rounded).weight(.bold))
                 Text(String(localized: "Ваши траты видны только вам")).font(.subheadline).foregroundStyle(Palette.muted)
                 Button(String(localized: "Разблокировать")) { authenticate() }
                     .font(.system(.headline, design: .rounded))
@@ -33,7 +33,7 @@ struct LockView: View {
             locked = false
             return
         }
-        ctx.evaluatePolicy(.deviceOwnerAuthentication, localizedReason: String(localized: "Откройте Spend")) { ok, _ in
+        ctx.evaluatePolicy(.deviceOwnerAuthentication, localizedReason: String(localized: "Откройте Embera")) { ok, _ in
             DispatchQueue.main.async {
                 if ok { withAnimation { locked = false } } else { failed = true }
             }

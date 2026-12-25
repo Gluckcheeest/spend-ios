@@ -123,7 +123,7 @@ struct LoyaltyView: View {
                 if let s = d.loyaltySuggestion { suggestion(d, s) }
                 if d.loyaltyCards.isEmpty {
                     EmptyState(symbol: "creditcard.and.123", title: String(localized: "Карты лояльности"),
-                               subtitle: String(localized: "Штрихкод под рукой на кассе, а Spend посчитает, сколько каждая карта экономит."),
+                               subtitle: String(localized: "Штрихкод под рукой на кассе, а Embera посчитает, сколько каждая карта экономит."),
                                button: String(localized: "Добавить карту")) { new(nil) }
                 } else {
                     LazyVGrid(columns: [GridItem(.flexible(), spacing: DS.s12), GridItem(.flexible(), spacing: DS.s12)], spacing: DS.s12) {
@@ -222,7 +222,7 @@ struct LoyaltyView: View {
             Image(systemName: "sparkles").font(.title3).foregroundStyle(Palette.amber)
             VStack(alignment: .leading, spacing: DS.s6) {
                 Text(String(localized: "Часто бываете в «\(s.name)»")).font(.headline)
-                Text(String(localized: "\(Money.format(s.total, d.base)) за 3 месяца, покупок: \(s.count). Если у магазина есть карта, добавьте её — Spend начнёт считать выгоду."))
+                Text(String(localized: "\(Money.format(s.total, d.base)) за 3 месяца, покупок: \(s.count). Если у магазина есть карта, добавьте её — Embera начнёт считать выгоду."))
                     .font(.subheadline).foregroundStyle(Palette.muted)
                 Button(String(localized: "Добавить карту «\(s.name)»")) { new(s.name) }
                     .font(.subheadline.weight(.semibold)).foregroundStyle(Palette.ink)
@@ -414,8 +414,8 @@ struct LoyaltyEditor: View {
                         set: { card.merchants = $0.split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty } }))
                 } header: { Text(String(localized: "Как магазин пишется в тратах")) } footer: {
                     let n = store.data.txns.filter { card.matches($0) }.count
-                    Text(n > 0 ? String(localized: "Нашли покупок: \(n). По ним Spend посчитает выгоду и покажет карту в нужной трате.")
-                               : String(localized: "Покупки с таким магазином Spend свяжет с картой: покажет её в трате и посчитает выгоду."))
+                    Text(n > 0 ? String(localized: "Нашли покупок: \(n). По ним Embera посчитает выгоду и покажет карту в нужной трате.")
+                               : String(localized: "Покупки с таким магазином Embera свяжет с картой: покажет её в трате и посчитает выгоду."))
                 }
                 Section(String(localized: "Заметка")) {
                     TextField(String(localized: "Например, скидки по средам"), text: Binding(get: { card.note ?? "" }, set: { card.note = $0.isEmpty ? nil : $0 }), axis: .vertical)

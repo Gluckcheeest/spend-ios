@@ -156,9 +156,9 @@ struct ReminderSettingsView: View {
         let symbols = Cal.current.veryShortWeekdaySymbols
         let order = (0..<7).map { (($0 + Cal.current.firstWeekday - 1) % 7) + 1 }
         List {
-            ListIntro(symbol: "bell.badge.fill", title: String(localized: "Только полезные сигналы"), text: String(localized: "Выберите, о чём Spend напоминает, а о чём молчит."), tint: Palette.coral)
+            ListIntro(symbol: "bell.badge.fill", title: String(localized: "Только полезные сигналы"), text: String(localized: "Выберите, о чём Embera напоминает, а о чём молчит."), tint: Palette.coral)
             Section {
-                Toggle(String(localized: "Уведомления Spend"), isOn: Binding(get: { !s.notificationsOff }, set: { v in
+                Toggle(String(localized: "Уведомления Embera"), isOn: Binding(get: { !s.notificationsOff }, set: { v in
                     store.updateSettings { $0.notificationsOff = !v }
                     if v { Reminder.schedule(store.data) } else { UNUserNotificationCenter.current().removeAllPendingNotificationRequests() }
                 }))
@@ -295,14 +295,14 @@ struct GeneralSettingsView: View {
             Section {
                 NavigationLink { HelpView() } label: { Label(String(localized: "Справочник"), systemImage: "questionmark.circle.fill") }
                 NavigationLink { DeeplinksView() } label: { Label(String(localized: "Ссылки и касание сзади"), systemImage: "link") }
-                Button(String(localized: "Оценить Spend")) { requestReview() }
+                Button(String(localized: "Оценить Embera")) { requestReview() }
                 if let sampleURL {
                     ShareLink(item: sampleURL) { Text(String(localized: "Пример CSV для импорта")) }
                 }
                 Link(String(localized: "Условия использования"), destination: URL(string: "https://www.apple.com/legal/internet-services/itunes/dev/stdeula/")!)
                 NavigationLink(String(localized: "Конфиденциальность")) { PrivacyView() }
                 Button {
-                    let v = "Spend \(Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "") (\(Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? ""))"
+                    let v = "Embera \(Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "") (\(Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? ""))"
                     UIPasteboard.general.string = v
                     store.show(String(localized: "Скопировано"), symbol: "doc.on.doc.fill")
                 } label: {
@@ -317,7 +317,7 @@ struct GeneralSettingsView: View {
         .navigationTitle(String(localized: "Общие"))
         .navigationDestination(isPresented: $showLinks) { DeeplinksView() }
         .navigationBarTitleDisplayMode(.inline)
-        .task { if sampleURL == nil { sampleURL = DataTransfer.writeTemp(DataTransfer.sampleCSV, name: "Spend-sample.csv") } }
+        .task { if sampleURL == nil { sampleURL = DataTransfer.writeTemp(DataTransfer.sampleCSV, name: "Embera-sample.csv") } }
     }
 }
 
@@ -350,11 +350,11 @@ enum AutoBackup {
             enc.dateEncodingStrategy = .iso8601
             guard let json = try? enc.encode(data) else { return }
             let f = DateFormatter(); f.dateFormat = "yyyy-MM-dd"
-            let url = dir.appendingPathComponent("Spend-\(f.string(from: Date())).json")
+            let url = dir.appendingPathComponent("Embera-\(f.string(from: Date())).json")
             var err: NSError?
             NSFileCoordinator().coordinate(writingItemAt: url, options: .forReplacing, error: &err) { u in try? json.write(to: u) }
             let fm = FileManager.default
-            if let files = try? fm.contentsOfDirectory(at: dir, includingPropertiesForKeys: nil).filter({ $0.lastPathComponent.hasPrefix("Spend-") }).sorted(by: { $0.lastPathComponent > $1.lastPathComponent }), files.count > 7 {
+            if let files = try? fm.contentsOfDirectory(at: dir, includingPropertiesForKeys: nil).filter({ $0.lastPathComponent.hasPrefix("Embera-") }).sorted(by: { $0.lastPathComponent > $1.lastPathComponent }), files.count > 7 {
                 for old in files.dropFirst(7) { try? fm.removeItem(at: old) }
             }
             DispatchQueue.main.async { store.updateSettings { $0.lastBackup = Date() } }
@@ -450,7 +450,7 @@ struct WishlistView: View {
                     VStack(spacing: DS.s10) {
                         Image(systemName: "gift.fill").font(.system(size: DS.fixed(40))).foregroundStyle(Palette.coral)
                         Text(String(localized: "Список хотелок")).font(.title3.weight(.bold))
-                        Text(String(localized: "Добавьте то, что хочется купить: фото, цену и ссылку. Spend покажет, сколько часов работы это стоит, и вырежет фон с фото."))
+                        Text(String(localized: "Добавьте то, что хочется купить: фото, цену и ссылку. Embera покажет, сколько часов работы это стоит, и вырежет фон с фото."))
                             .font(.subheadline).foregroundStyle(Palette.muted).multilineTextAlignment(.center)
                     }
                     .frame(maxWidth: .infinity).padding(.vertical, DS.s40)
@@ -861,7 +861,7 @@ struct PrivacyView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: DS.s14) {
                 ForEach([
-                    ("lock.shield.fill", String(localized: "Данные на вашем устройстве"), String(localized: "Траты, счета и настройки хранятся на iPhone. У Spend нет своих серверов и нет аккаунта.")),
+                    ("lock.shield.fill", String(localized: "Данные на вашем устройстве"), String(localized: "Траты, счета и настройки хранятся на iPhone. У Embera нет своих серверов и нет аккаунта.")),
                     ("icloud.fill", String(localized: "iCloud — только ваш"), String(localized: "Копии, синхронизация и семья работают через ваш iCloud. Мы их не видим.")),
                     ("cpu", String(localized: "Распознавание на iPhone"), String(localized: "Голос, чеки и фразы разбираются на устройстве, без отправки в интернет.")),
                     ("network", String(localized: "Что уходит в интернет"), String(localized: "Только запрос курсов валют (без ваших данных) и картинка товара по ссылке из хотелки.")),

@@ -17,7 +17,7 @@ enum SpotlightIndex {
             a.title = d.title(of: t)
             a.contentDescription = [category?.name, DayFormat.full(t.date), t.merchant.isEmpty ? nil : t.merchant]
                 .compactMap { $0 }.joined(separator: " · ")
-            a.keywords = ([category?.name, d.topCategory(t.categoryID)?.name, t.merchant, t.note, "Spend"].compactMap { $0 } + t.tags).filter { !$0.isEmpty }
+            a.keywords = ([category?.name, d.topCategory(t.categoryID)?.name, t.merchant, t.note, "Embera"].compactMap { $0 } + t.tags).filter { !$0.isEmpty }
             a.contentCreationDate = t.date
             a.displayName = a.title
             let item = CSSearchableItem(uniqueIdentifier: t.id.uuidString, domainIdentifier: domain, attributeSet: a)
