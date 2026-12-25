@@ -567,6 +567,7 @@ struct ExportOptionsView: View {
                         Text(String(localized: "Все счета")).tag(UUID?.none)
                         ForEach(store.data.accounts) { a in Label(a.name, systemImage: a.kind.symbol).tag(Optional(a.id)) }
                     }
+                    .pickerValueOnly()
                 } footer: {
                     Text(String(localized: "Записей: \(d.txns.count). В файл входят дата, тип, сумма, валюта, категория, счёт, заметка и теги."))
                 }

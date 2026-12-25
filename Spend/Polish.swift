@@ -610,12 +610,19 @@ struct PlusFan: View {
                             Text(item.1).font(.system(.subheadline, design: .rounded).weight(.semibold))
                                 .foregroundStyle(on ? Palette.onInk : Palette.ink)
                                 .padding(.horizontal, DS.s14).frame(minHeight: 40)
-                                .background(Capsule().fill(on ? Palette.ink : Palette.card))
-                            Image(systemName: item.0).font(.system(.headline)).foregroundStyle(on ? .white : item.2)
+                                .background { if on { Capsule().fill(Palette.ink) } }
+                                .glassTrack(Capsule())
+                            // Значок — объёмная цветная «таблетка»: градиент цвета способа, блик сверху, белый символ.
+                            Image(systemName: item.0).font(.system(size: 21, weight: .semibold)).foregroundStyle(.white)
+                                .symbolRenderingMode(.hierarchical)
                                 .frame(width: 54, height: 54)
-                                .background(Circle().fill(on ? item.2 : Palette.card))
-                                .overlay(Circle().strokeBorder(item.2.opacity(on ? 0 : 0.35), lineWidth: 1))
-                                .shadow(color: item.2.opacity(on ? 0.6 : 0), radius: 14)
+                                .background(
+                                    Circle().fill(LinearGradient(colors: [item.2.mix(with: .white, by: 0.18), item.2.mix(with: .black, by: 0.22)],
+                                                                 startPoint: .top, endPoint: .bottom))
+                                )
+                                .overlay(Circle().fill(LinearGradient(colors: [.white.opacity(0.35), .clear], startPoint: .top, endPoint: .center)).padding(2).blendMode(.plusLighter).opacity(0.5))
+                                .overlay(Circle().strokeBorder(.white.opacity(on ? 0.7 : 0.22), lineWidth: on ? 2 : 1))
+                                .shadow(color: item.2.opacity(on ? 0.75 : 0.35), radius: on ? 16 : 8, y: 3)
                         }
                         .scaleEffect(on ? 1.08 : 1, anchor: .trailing)
                         .shadow(color: .black.opacity(0.18), radius: 12, y: 4)

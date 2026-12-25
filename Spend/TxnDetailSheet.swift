@@ -22,7 +22,7 @@ private struct TxnDetailHost: ViewModifier {
         content
             .environment(\.openTxn) { id in shown = TxnRef(id: id) }
             .sheet(item: $shown) { r in
-                if let store { TxnDetailSheet(id: r.id).environment(store).environment(\.hideAmounts, store.hide) }
+                if let store { TxnDetailSheet(id: r.id) { shown = nil }.environment(store).environment(\.hideAmounts, store.hide) }
             }
     }
 }
@@ -49,6 +49,7 @@ struct TxnLink<Label: View>: View {
 
 struct TxnDetailSheet: View {
     let id: UUID
+    var onClose: (() -> Void)? = nil
     /// Высота содержимого; до первого замера — примерная.
     @State private var height: CGFloat = 540
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
@@ -66,9 +67,10 @@ struct TxnDetailSheet: View {
     }
 
     var body: some View {
-        TransactionDetailView(id: id, sheet: true) { h in
+        TransactionDetailView(id: id, sheet: true, onHeight: { h in
             if abs(h - height) > 1 { height = h }
-        }
+        }, onClose: onClose)
+        .clipToSheet()
         .environment(\.inGlassSheet, glass)
         .presentationDetents(detents)
         .presentationDragIndicator(.visible)

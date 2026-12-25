@@ -95,15 +95,13 @@ struct AddSubscriptionSheet: View {
             HStack(spacing: DS.s10) {
                 ForEach(SubImportSource.allCases) { s in
                     Button { importing = s } label: {
-                        VStack(alignment: .leading, spacing: DS.s10) {
-                            Image(systemName: s.symbol).font(.headline).foregroundStyle(Palette.ink)
-                                .frame(width: DS.iconL, height: DS.iconL).background(Circle().fill(Palette.ink.opacity(0.1)))
-                            Text(s.title).font(.subheadline.weight(.semibold)).foregroundStyle(Palette.ink)
-                                .multilineTextAlignment(.leading).lineLimit(2).fixedSize(horizontal: false, vertical: true)
+                        HStack(spacing: DS.s8) {
+                            Image(systemName: s.symbol).font(.subheadline.weight(.semibold)).foregroundStyle(Palette.ink)
+                                .frame(width: 30, height: 30).background(Circle().fill(Palette.ink.opacity(0.1)))
+                            Text(s.title).font(.subheadline.weight(.semibold)).foregroundStyle(Palette.ink).lineLimit(1)
                         }
-                        .frame(width: 128, height: 112, alignment: .topLeading)
-                        .padding(DS.s14)
-                        .background(RoundedRectangle(cornerRadius: DS.r2XL, style: .continuous).fill(.surface))
+                        .padding(.leading, DS.s6).padding(.trailing, DS.s14).padding(.vertical, DS.s6)
+                        .background(Capsule().fill(.surface))
                     }
                     .buttonStyle(PressStyle())
                 }
@@ -206,6 +204,7 @@ struct RecurringEditor: View {
                 Picker(String(localized: "Тема"), selection: Binding(get: { item.category }, set: { item.subCat = $0.rawValue })) {
                     ForEach(SubCat.allCases) { s in Label(s.title, systemImage: s.symbol).tag(s) }
                 }
+                .pickerValueOnly()
             } header: { Text(String(localized: "Сервис")) }
             Section {
                 SubAmountRow(item: $item)
@@ -340,7 +339,9 @@ struct RecurringEditor: View {
             }
             .frame(maxWidth: .infinity)
             .padding(.vertical, DS.s16)
-            .background(RadialGradient(colors: [Color(hex: item.colorHex).opacity(0.35), .clear], center: .top, startRadius: 0, endRadius: 220))
+            // Эллипс гаснет до края строки: строка списка обрезает всё за краем, поэтому свечение целиком внутри.
+            .background(EllipticalGradient(colors: [Color(hex: item.colorHex).opacity(0.32), Color(hex: item.colorHex).opacity(0.08), .clear],
+                                           center: UnitPoint(x: 0.5, y: 0.34), startRadiusFraction: 0, endRadiusFraction: 0.5))
         }
         .listRowBackground(Color.clear)
         .listRowInsets(EdgeInsets())

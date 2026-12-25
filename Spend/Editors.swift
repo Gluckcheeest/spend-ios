@@ -268,6 +268,7 @@ struct CategoryEditor: View {
                             SymbolLabel(c.name, c.symbol).tag(String?.some(c.id))
                         }
                     }
+                    .pickerValueOnly()
                     .disabled(!d.children(of: category.id).isEmpty)
                 }
                 Section(String(localized: "Цвет")) { SwatchRow(hex: $category.colorHex) }
@@ -367,6 +368,7 @@ struct AccountEditor: View {
                     Picker(String(localized: "Тип"), selection: $account.kind) {
                         ForEach(AccountKind.allCases) { k in Label(k.title, systemImage: k.symbol).tag(k) }
                     }
+                    .pickerValueOnly()
                     CurrencyMenu(code: $account.currency)
                 }
                 Section {

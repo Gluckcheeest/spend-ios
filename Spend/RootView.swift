@@ -247,7 +247,7 @@ struct RootView: View {
                 .presentationCornerRadius(DS.rSheet)
                 .themedSheet(Palette.indigo)
         case .detail(let id):
-            TxnDetailSheet(id: id)
+            TxnDetailSheet(id: id) { route = nil }
         case .scan:
             ScanView { result in
                 route = .entry(result)

@@ -91,7 +91,9 @@ struct PhraseEntryView: View {
                                 .transition(.opacity)
                             } else if items.isEmpty {
                                 if history.isEmpty {
-                        PhraseHint()
+                        // С открытой клавиатурой подсказка сжимается до заголовка — примеры помещаются целиком.
+                        PhraseHint(compact: focused)
+                            .animation(DS.Motion.move, value: focused)
                         // Примеры уходят за край экрана целиком, а не обрезаются посреди слова.
                         FlowLayout(spacing: DS.s8) {
                             ForEach(examples, id: \.self) { e in
@@ -440,11 +442,13 @@ private struct PhraseItemEditor: View {
 
 /// Пустое состояние «Записи фразой»: живой значок и подсказка карточкой в стиле приложения.
 private struct PhraseHint: View {
+    var compact = false
     @State private var on = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
-        VStack(spacing: DS.s14) {
+        VStack(spacing: compact ? DS.s6 : DS.s14) {
+            if !compact {
             ZStack {
                 ForEach(0..<3, id: \.self) { i in
                     Circle().stroke(Palette.violet.opacity(0.35 - Double(i) * 0.1), lineWidth: 1.5)
@@ -461,15 +465,20 @@ private struct PhraseHint: View {
             }
             .frame(height: 120)
             .accessibilityHidden(true)
+            .transition(.scale(scale: 0.6).combined(with: .opacity))
+            }
             Text(String(localized: "Скажите как другу"))
                 .font(.title3.weight(.bold)).foregroundStyle(Palette.ink)
+            if !compact {
             Text(String(localized: "Напишите или нажмите 🎙 и скажите как другу. Несколько трат — через «и» или запятую. Голос распознаётся на iPhone."))
                 .font(.subheadline).foregroundStyle(Palette.muted)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
+                .transition(.opacity)
+            }
         }
         .frame(maxWidth: .infinity)
-        .padding(.vertical, DS.s8)
+        .padding(.vertical, compact ? DS.s2 : DS.s8)
         .onAppear { on = true }
     }
 }

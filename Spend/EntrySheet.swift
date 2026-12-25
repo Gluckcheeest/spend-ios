@@ -91,9 +91,9 @@ struct EntrySheet: View {
                         .transition(.move(edge: .top).combined(with: .opacity))
                 }
                 keypad(d)
-                if store.settings.quickAdd {
+                if store.settings.quickAdd || isEditing {
                     Button { save() } label: {
-                        Text(isEditing ? String(localized: "Сохранить") : String(localized: "Записать"))
+                        Text(isEditing ? String(localized: "Сохранить изменения") : String(localized: "Записать"))
                             .font(.headline).foregroundStyle(Palette.onControl)
                             .frame(maxWidth: .infinity).frame(height: 60)
                             .background(Capsule().fill(Palette.control.opacity(canSave ? 1 : 0.35)))
@@ -194,10 +194,20 @@ struct EntrySheet: View {
         HStack {
             GlassButton(symbol: "xmark", size: 44) { dismiss() }
             Spacer()
-            // Вид операции — сразу в шапке: одно касание вместо меню.
-            Segments(selection: Binding(get: { kind }, set: { setKind($0) }),
-                     items: TxKind.allCases.map { ($0, $0.title) }, height: 40)
-                .frame(maxWidth: 250)
+            if isEditing {
+                // Правка: сразу видно, что меняется существующая запись, а не создаётся новая.
+                VStack(spacing: 2) {
+                    Text(String(localized: "Изменение операции")).font(.headline).foregroundStyle(Palette.ink)
+                    if let t = config.existing {
+                        Text(DayFormat.full(t.date)).font(.caption).foregroundStyle(Palette.muted).lineLimit(1)
+                    }
+                }
+            } else {
+                // Вид операции — сразу в шапке: одно касание вместо меню.
+                Segments(selection: Binding(get: { kind }, set: { setKind($0) }),
+                         items: TxKind.allCases.map { ($0, $0.title) }, height: 40)
+                    .frame(maxWidth: 250)
+            }
             Spacer()
             Menu {
                 if value > 0 {

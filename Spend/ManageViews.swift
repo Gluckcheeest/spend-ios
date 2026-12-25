@@ -784,7 +784,7 @@ struct CurrencyView: View {
                     Image(systemName: "arrow.up.arrow.down").font(.headline.weight(.bold)).foregroundStyle(Palette.onInk)
                         .frame(width: 46, height: 46)
                         .background(Circle().fill(Palette.ink))
-                        .overlay(Circle().strokeBorder(Palette.bg, lineWidth: 4))
+                        .overlay(Circle().strokeBorder(.cutout, lineWidth: 4))
                         .rotationEffect(.degrees(Double(swapTurns) * 180))
                 }
                 .buttonStyle(PressStyle())
