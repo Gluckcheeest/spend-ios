@@ -103,7 +103,7 @@ struct CategoryPickerSheet: View {
         }
         // Сразу видно всю сетку и «Без категории»; во весь экран — тот же цветной фон, без тёмного провала.
         .presentationDetents([.fraction(0.78), .large])
-        .presentationBackground { ZStack { Palette.bg; SheetGlow(tint: tint) } }
+        .themedSheet(tint)
         .sheet(item: $editing) { c in
             CategoryEditor(category: c, isNew: true) { saved in pick(saved.id) }
                 .environment(store)
@@ -311,7 +311,7 @@ struct TagsSheet: View {
                     }
                     .padding(DS.s12)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .background(RoundedRectangle(cornerRadius: DS.rXL, style: .continuous).fill(Palette.card))
+                    .background(RoundedRectangle(cornerRadius: DS.rXL, style: .continuous).fill(.surface))
                     .overlay(RoundedRectangle(cornerRadius: DS.rXL, style: .continuous).strokeBorder(Palette.ink.opacity(typing ? 0.28 : 0.08), lineWidth: 1))
                     .contentShape(Rectangle()).onTapGesture { typing = true }
                     .animation(.snappy, value: typing)
@@ -402,7 +402,7 @@ struct DateSheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button(String(localized: "Готово")) { dismiss() }.bold() } }
         }
-        .presentationBackground { ZStack { Palette.bg; SheetGlow(tint: Palette.amber) } }
+        .themedSheet(Palette.amber)
     }
 
     /// Дни, в которые уже есть операции: под числом точка.

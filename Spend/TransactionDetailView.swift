@@ -5,6 +5,12 @@ struct TransactionDetailView: View {
     @Environment(SpendStore.self) private var store
     @Environment(\.dismiss) private var dismiss
     let id: UUID
+    /// Открыта листом: своя стеклянная шапка вместо панели навигации, высота по содержимому.
+    var sheet = false
+    /// Сообщает высоту содержимого, чтобы лист был ровно по нему.
+    var onHeight: ((CGFloat) -> Void)? = nil
+    @Environment(\.inGlassSheet) private var inGlass
+    @Environment(\.colorScheme) private var scheme
     @State private var editing = false
     @State private var receipt: ShareURL?
     @State private var commenting = false
@@ -24,6 +30,7 @@ struct TransactionDetailView: View {
                 content(d, t)
             } else {
                 EmptyState(symbol: "trash", title: String(localized: "Операция удалена"), subtitle: String(localized: "Её больше нет в списке."))
+                    .onAppear { onHeight?(320) }
             }
         }
         .navigationBarTitleDisplayMode(.inline)
@@ -64,7 +71,7 @@ struct TransactionDetailView: View {
             .accessibilityLabel(Text(String(localized: "Показать карту")))
         }
         .padding(DS.s14)
-        .background(RoundedRectangle(cornerRadius: DS.r2XL, style: .continuous).fill(Palette.card))
+        .background(RoundedRectangle(cornerRadius: DS.r2XL, style: .continuous).fill(cardFill))
         .padding(.horizontal)
         .task(id: t.photo) {
             // Чек приложен, а скидка не отмечена — ищем её в чеке.
@@ -99,7 +106,7 @@ struct TransactionDetailView: View {
                     }
                 }
                 // Сверху запас: свечение значка и бейдж не упираются в край листа.
-                .padding(.top, DS.s24)
+                .padding(.top, sheet ? DS.s4 : DS.s24)
                 .frame(maxWidth: .infinity)
 
                 if let img = ReceiptPhotos.image(t.photo) {
@@ -155,7 +162,7 @@ struct TransactionDetailView: View {
                 // Разделитель под последней строкой не виден, какой бы она ни была.
                 .padding(.bottom, -1).clipped()
                 .padding(.horizontal, DS.s16)
-                .background(RoundedRectangle(cornerRadius: DS.r2XL, style: .continuous).fill(Palette.card))
+                .background(RoundedRectangle(cornerRadius: DS.r2XL, style: .continuous).fill(cardFill))
 
                 HStack(spacing: DS.s8) {
                     Image(systemName: t.source.symbol).foregroundStyle(Palette.amber)
@@ -185,42 +192,11 @@ struct TransactionDetailView: View {
                 }
             }
             .padding(.horizontal, DS.s16)
-            .padding(.bottom, DS.s32)
+            .padding(.bottom, sheet ? DS.s16 : DS.s32)
+            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { h in onHeight?(h + 44 + DS.s16 + DS.s8) }
         }
-        .backdrop(tint)
-        .toolbar {
-            ToolbarItemGroup(placement: .topBarTrailing) {
-                Menu {
-                    Button { store.duplicate(t) } label: { Label(String(localized: "Повторить сегодня"), systemImage: "plus.square.on.square") }
-                    Button { saveTemplate(t, d) } label: { Label(String(localized: "Сохранить как шаблон"), systemImage: "bookmark") }
-                    if t.kind == .expense {
-                        Button { store.addWarranty(for: t) } label: { Label(String(localized: "Добавить гарантию"), systemImage: "checkmark.seal") }
-                    }
-                    Button {
-                        var x = t; x.excluded = t.excluded == true ? nil : true
-                        store.save(x, isNew: false)
-                    } label: {
-                        Label(t.excluded == true ? String(localized: "Учитывать в статистике") : String(localized: "Исключить из статистики"),
-                              systemImage: t.excluded == true ? "plus.circle" : "minus.circle")
-                    }
-                    Button { UIPasteboard.general.string = shareText(t, d); store.show(String(localized: "Скопировано"), symbol: "doc.on.doc.fill") } label: {
-                        Label(String(localized: "Копировать"), systemImage: "doc.on.doc")
-                    }
-                    Button { if let u = TxnReceipt.make(t, d) { receipt = ShareURL(url: u) } } label: {
-                        Label(String(localized: "Скачать чек (PDF)"), systemImage: "doc.richtext")
-                    }
-                    Button { pinning = true } label: {
-                        Label(t.latitude == nil ? String(localized: "Отметить на карте") : String(localized: "Изменить место"), systemImage: "mappin.and.ellipse")
-                    }
-                    Button { commentText = t.comment ?? ""; commenting = true } label: {
-                        Label(String(localized: "Комментарий"), systemImage: "text.bubble")
-                    }
-                    ShareLink(item: shareText(t, d)) { Label(String(localized: "Поделиться"), systemImage: "square.and.arrow.up") }
-                } label: { Image(systemName: "ellipsis.circle").accessibilityLabel(Text("Ещё")) }
-                Button { editing = true } label: { Image(systemName: "pencil").accessibilityLabel(Text("Изменить")) }
-                Button(role: .destructive) { confirmDelete = true } label: { Image(systemName: "trash").accessibilityLabel(Text("Удалить")).foregroundStyle(Palette.coral) }
-            }
-        }
+        .modifier(DetailChrome(sheet: sheet, tint: tint, header: { sheetHeader(t, d) }, menu: { moreMenu(t, d) },
+                               edit: { editing = true }, delete: { confirmDelete = true }))
         .confirmationDialog(String(localized: "Удалить операцию?"), isPresented: $confirmDelete, titleVisibility: .visible) {
             Button(String(localized: "Удалить"), role: .destructive) {
                 store.delete(t)
@@ -258,6 +234,67 @@ struct TransactionDetailView: View {
         }
     }
 
+    private var cardFill: Color { inGlass ? Palette.surfaceOnGlass(scheme) : Palette.card }
+
+    @ViewBuilder
+    private func moreMenu(_ t: Txn, _ d: AppData) -> some View {
+            Button { store.duplicate(t) } label: { Label(String(localized: "Повторить сегодня"), systemImage: "plus.square.on.square") }
+            Button { saveTemplate(t, d) } label: { Label(String(localized: "Сохранить как шаблон"), systemImage: "bookmark") }
+            if t.kind == .expense {
+                Button { store.addWarranty(for: t) } label: { Label(String(localized: "Добавить гарантию"), systemImage: "checkmark.seal") }
+            }
+            Button {
+                var x = t; x.excluded = t.excluded == true ? nil : true
+                store.save(x, isNew: false)
+            } label: {
+                Label(t.excluded == true ? String(localized: "Учитывать в статистике") : String(localized: "Исключить из статистики"),
+                      systemImage: t.excluded == true ? "plus.circle" : "minus.circle")
+            }
+            Button { UIPasteboard.general.string = shareText(t, d); store.show(String(localized: "Скопировано"), symbol: "doc.on.doc.fill") } label: {
+                Label(String(localized: "Копировать"), systemImage: "doc.on.doc")
+            }
+            Button { if let u = TxnReceipt.make(t, d) { receipt = ShareURL(url: u) } } label: {
+                Label(String(localized: "Скачать чек (PDF)"), systemImage: "doc.richtext")
+            }
+            Button { pinning = true } label: {
+                Label(t.latitude == nil ? String(localized: "Отметить на карте") : String(localized: "Изменить место"), systemImage: "mappin.and.ellipse")
+            }
+            Button { commentText = t.comment ?? ""; commenting = true } label: {
+                Label(String(localized: "Комментарий"), systemImage: "text.bubble")
+            }
+            ShareLink(item: shareText(t, d)) { Label(String(localized: "Поделиться"), systemImage: "square.and.arrow.up") }
+    }
+
+    /// Шапка листа: закрыть слева, действия — одной стеклянной капсулой справа.
+    private func sheetHeader(_ t: Txn, _ d: AppData) -> some View {
+        HStack {
+            GlassButton(symbol: "xmark", size: 44) { dismiss() }
+            Spacer()
+            HStack(spacing: 0) {
+                Menu { moreMenu(t, d) } label: { headerIcon("ellipsis") }
+                    .accessibilityLabel(Text("Ещё"))
+                Button { editing = true } label: { headerIcon("pencil") }
+                    .accessibilityLabel(Text("Изменить"))
+                Button { confirmDelete = true } label: { headerIcon("trash", tint: Palette.coral) }
+                    .accessibilityLabel(Text("Удалить"))
+            }
+            .buttonStyle(PressStyle())
+            .padding(.horizontal, DS.s4)
+            .glass(Capsule())
+        }
+        .padding(.horizontal, DS.s16)
+        .padding(.top, DS.s16)
+        .padding(.bottom, DS.s8)
+    }
+
+    private func headerIcon(_ symbol: String, tint: Color = Palette.ink) -> some View {
+        Image(systemName: symbol)
+            .font(.system(size: 17, weight: .semibold))
+            .foregroundStyle(tint)
+            .frame(width: 44, height: 44)
+            .contentShape(Rectangle())
+    }
+
     private func row(_ symbol: String, _ title: String, _ value: String, last: Bool = false) -> some View {
         VStack(spacing: 0) {
             HStack(spacing: DS.s14) {
@@ -285,5 +322,42 @@ struct TransactionDetailView: View {
 
     private func shareText(_ t: Txn, _ d: AppData) -> String {
         "\(d.title(of: t)) — \(Money.signed(t.amount, t.currency, kind: t.kind)), \(DayFormat.full(t.date))"
+    }
+}
+
+/// Обвязка экрана операции: в листе — стеклянная шапка и цвет категории поверх стекла,
+/// в стеке — панель навигации с кнопками и фон раздела.
+private struct DetailChrome<Header: View, MenuItems: View>: ViewModifier {
+    var sheet: Bool
+    var tint: Color
+    @ViewBuilder var header: () -> Header
+    @ViewBuilder var menu: () -> MenuItems
+    var edit: () -> Void
+    var delete: () -> Void
+    @Environment(\.inGlassSheet) private var inGlass
+
+    func body(content: Content) -> some View {
+        if sheet {
+            content
+                .scrollBounceBehavior(.basedOnSize)
+                .scrollIndicators(.hidden)
+                .safeAreaInset(edge: .top, spacing: 0) { header() }
+                .background {
+                    Group {
+                        if inGlass { GlassSheetTint(tint: tint) } else { ZStack(alignment: .top) { Palette.bg; SheetGlow(tint: tint) } }
+                    }
+                    .ignoresSafeArea()
+                }
+        } else {
+            content
+                .backdrop(tint)
+                .toolbar {
+                    ToolbarItemGroup(placement: .topBarTrailing) {
+                        Menu { menu() } label: { Image(systemName: "ellipsis.circle").accessibilityLabel(Text("Ещё")) }
+                        Button(action: edit) { Image(systemName: "pencil").accessibilityLabel(Text("Изменить")) }
+                        Button(role: .destructive, action: delete) { Image(systemName: "trash").accessibilityLabel(Text("Удалить")).foregroundStyle(Palette.coral) }
+                    }
+                }
+        }
     }
 }

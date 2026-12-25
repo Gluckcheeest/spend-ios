@@ -776,7 +776,7 @@ struct CurrencyView: View {
             }
             .padding(DS.s16)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(RoundedRectangle(cornerRadius: DS.r2XL, style: .continuous).fill(Palette.card))
+            .background(RoundedRectangle(cornerRadius: DS.r2XL, style: .continuous).fill(.surface))
             .overlay(alignment: .bottom) {
                 Button {
                     withAnimation(.spring(duration: 0.4, bounce: 0.3)) { swap(&from, &to); swapTurns += 1 }

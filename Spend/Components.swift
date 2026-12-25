@@ -9,16 +9,19 @@ struct CardStyle: ViewModifier {
     /// Цвет смысла карточки: снизу проступает его свет, как от лампы под стеклом.
     var tint: Color? = nil
     @Environment(\.colorScheme) private var scheme
+    @Environment(\.inGlassSheet) private var inGlass
     func body(content: Content) -> some View {
         let shape = RoundedRectangle(cornerRadius: radius, style: .continuous)
+        // В стеклянном листе карточка — светлее стекла, но полупрозрачная: цвет экрана под листом проступает.
+        let fill: Color = inGlass ? Palette.surfaceOnGlass(scheme) : Palette.card
         // Кромка светлее сверху: карточка читается как приподнятая плоскость, без тени и стекла.
         let rim = LinearGradient(colors: [Palette.ink.opacity(scheme == .dark ? 0.12 : 0.06), tint?.opacity(0.28) ?? Palette.ink.opacity(0.03)], startPoint: .top, endPoint: .bottom)
         let glow = LinearGradient(colors: [.clear, (tint ?? .clear).opacity(scheme == .dark ? 0.24 : 0.10)], startPoint: UnitPoint(x: 0.5, y: 0.4), endPoint: .bottom)
         content
             .padding(padding)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(shape.fill(Palette.card).overlay(shape.fill(glow)).overlay(shape.strokeBorder(rim, lineWidth: 1))
-                .shadow(color: Color(hex: 0x1E2440).opacity(scheme == .dark ? 0 : 0.07), radius: 16, y: 6))
+            .background(shape.fill(fill).overlay(shape.fill(glow)).overlay(shape.strokeBorder(rim, lineWidth: 1))
+                .shadow(color: Color(hex: 0x1E2440).opacity(scheme == .dark || inGlass ? 0 : 0.07), radius: 16, y: 6))
     }
 }
 
@@ -174,9 +177,20 @@ struct PrimaryButton: View {
                 .foregroundStyle(tint == nil ? Palette.onInk : Color.black)
                 .frame(maxWidth: .infinity)
                 .frame(height: DS.controlL)
-                .background(Capsule().fill(tint ?? Palette.ink))
+                .primaryFill(tint ?? Palette.ink)
         }
         .buttonStyle(PressStyle())
+    }
+}
+
+extension View {
+    /// Заливка основной кнопки: на iOS 26 — стекло, окрашенное цветом кнопки (с бликом и откликом на касание).
+    @ViewBuilder func primaryFill(_ color: Color) -> some View {
+        if #available(iOS 26.0, *), !Prefs.solid {
+            self.glassEffect(.regular.tint(color).interactive(), in: Capsule())
+        } else {
+            self.background(Capsule().fill(color))
+        }
     }
 }
 
@@ -378,7 +392,8 @@ struct Chip: View {
         .frame(height: 38)
         // Активный чип — монохромный: цвет остаётся за значками категорий и цифрами.
         .foregroundStyle(active ? Palette.onInk : Palette.ink.opacity(0.85))
-        .background(Capsule().fill(active ? Palette.ink : Palette.ink.opacity(0.08)))
+        .background { if active { Capsule().fill(Palette.ink) } }
+        .modifier(GlassIfInactive(active: active))
         .animation(.spring(duration: 0.3, bounce: 0.3), value: active)
     }
 }
@@ -642,7 +657,7 @@ struct EmptyIdeas: View {
                     ForEach(ideas.indices, id: \.self) { i in
                         Image(systemName: ideas[i].0).font(.system(.footnote, weight: .bold)).foregroundStyle(ideas[i].1)
                             .frame(width: 34, height: 34)
-                            .background(Circle().fill(Palette.card))
+                            .background(Circle().fill(.surface))
                             .background(Circle().fill(ideas[i].1.opacity(0.2)).padding(-1))
                             .overlay(Circle().strokeBorder(Palette.bg, lineWidth: 2))
                     }

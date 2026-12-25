@@ -200,7 +200,7 @@ struct WorkView: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(DS.s14)
-        .background(RoundedRectangle(cornerRadius: DS.rXL, style: .continuous).fill(Palette.card))
+        .background(RoundedRectangle(cornerRadius: DS.rXL, style: .continuous).fill(.surface))
     }
 }
 
@@ -453,7 +453,7 @@ struct BusinessView: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(DS.s14)
-        .background(RoundedRectangle(cornerRadius: DS.rXL, style: .continuous).fill(Palette.card))
+        .background(RoundedRectangle(cornerRadius: DS.rXL, style: .continuous).fill(.surface))
     }
 }
 

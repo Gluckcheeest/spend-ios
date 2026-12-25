@@ -829,7 +829,7 @@ struct OnboardingDemo: View {
                     }
                     .frame(minWidth: 150, minHeight: 44)
                     .padding(.horizontal, DS.s14)
-                    .background(RoundedRectangle(cornerRadius: DS.rL, style: .continuous).fill(Palette.card))
+                    .background(RoundedRectangle(cornerRadius: DS.rL, style: .continuous).fill(.surface))
                     HStack(spacing: DS.s6) {
                         demoChip("cup.and.saucer.fill", String(localized: "Кофе"))
                         demoChip("eurosign", "4,50")

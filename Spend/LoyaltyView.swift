@@ -164,7 +164,7 @@ struct LoyaltyView: View {
             .environment(store)
         }
         .sheet(item: $editing) { c in LoyaltyEditor(card: c, isNew: isNew).environment(store) }
-        .sheet(item: $txnPreview) { t in NavigationStack { TransactionDetailView(id: t.id) }.environment(store) }
+        .sheet(item: $txnPreview) { t in TxnDetailSheet(id: t.id).environment(store) }
         .task {
             #if DEBUG
             switch DebugFlags.value("-loyalty") {
@@ -471,7 +471,7 @@ struct LoyaltyEditor: View {
         }
         .foregroundStyle(Palette.ink)
         .frame(maxWidth: .infinity, minHeight: 84)
-        .background(RoundedRectangle(cornerRadius: DS.rXL, style: .continuous).fill(Palette.card))
+        .background(RoundedRectangle(cornerRadius: DS.rXL, style: .continuous).fill(.surface))
     }
 
     private func scanTile(_ t: String, _ symbol: String, action: @escaping () -> Void) -> some View {

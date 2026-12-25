@@ -231,8 +231,7 @@ struct Segments<T: Hashable>: View {
             }
         }
         .padding(3)
-        .background(Capsule().fill(Palette.ink.opacity(0.07)))
-        .overlay(Capsule().strokeBorder(Palette.ink.opacity(0.06), lineWidth: 1))
+        .glassTrack(Capsule())
         .sensoryFeedback(.selection, trigger: selection)
     }
 }
@@ -503,16 +502,20 @@ struct DebtPad: View {
 /// Нижняя кнопка раздела: список заканчивается над ней, а при прокрутке уходит в фон.
 struct FloatBar<Content: View>: View {
     @ViewBuilder var content: Content
+    @Environment(\.inGlassSheet) private var inGlass
     var body: some View {
         content
             .padding(.top, DS.s24).padding(.bottom, DS.s8)
             .frame(maxWidth: .infinity)
             .background {
+                // В стеклянном листе кнопка сама из стекла и висит над содержимым — плотной подложки нет.
+                if !inGlass {
                 // Плотная панель: под кнопкой ничего не просвечивает, список растворяется только у самой кромки.
                 LinearGradient(stops: [.init(color: Palette.bg.opacity(0), location: 0), .init(color: Palette.bg, location: 0.24), .init(color: Palette.bg, location: 1)],
                                startPoint: .top, endPoint: .bottom)
                     .ignoresSafeArea(edges: .bottom)
                     .allowsHitTesting(false)
+                }
             }
     }
 }

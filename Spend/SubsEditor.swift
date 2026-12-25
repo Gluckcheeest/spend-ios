@@ -103,7 +103,7 @@ struct AddSubscriptionSheet: View {
                         }
                         .frame(width: 128, height: 112, alignment: .topLeading)
                         .padding(DS.s14)
-                        .background(RoundedRectangle(cornerRadius: DS.r2XL, style: .continuous).fill(Palette.card))
+                        .background(RoundedRectangle(cornerRadius: DS.r2XL, style: .continuous).fill(.surface))
                     }
                     .buttonStyle(PressStyle())
                 }
@@ -121,7 +121,7 @@ struct AddSubscriptionSheet: View {
                 Text(String(localized: "Свой сервис")).font(.subheadline.weight(.semibold)).foregroundStyle(Palette.ink)
             }
             .frame(maxWidth: .infinity, minHeight: 128)
-            .background(RoundedRectangle(cornerRadius: DS.r2XL, style: .continuous).fill(Palette.card))
+            .background(RoundedRectangle(cornerRadius: DS.r2XL, style: .continuous).fill(.surface))
         }
         .buttonStyle(PressStyle())
     }
@@ -135,7 +135,7 @@ struct AddSubscriptionSheet: View {
             }
             .frame(maxWidth: .infinity, minHeight: 128)
             .padding(.horizontal, DS.s8)
-            .background(RoundedRectangle(cornerRadius: DS.r2XL, style: .continuous).fill(Palette.card))
+            .background(RoundedRectangle(cornerRadius: DS.r2XL, style: .continuous).fill(.surface))
         }
         .buttonStyle(PressStyle())
     }
@@ -471,7 +471,7 @@ struct SubAppearanceSheet: View {
     private var emojiGrid: some View {
         VStack(spacing: DS.s12) {
             TextField(String(localized: "Свой эмодзи"), text: $emojiDraft)
-                .padding(DS.s12).background(RoundedRectangle(cornerRadius: DS.rL, style: .continuous).fill(Palette.card))
+                .padding(DS.s12).background(RoundedRectangle(cornerRadius: DS.rL, style: .continuous).fill(.surface))
                 .onChange(of: emojiDraft) { _, v in
                     if let last = v.last, String(last).isEmojiIcon { setEmoji(String(last)) }
                     if !emojiDraft.isEmpty { emojiDraft = "" }

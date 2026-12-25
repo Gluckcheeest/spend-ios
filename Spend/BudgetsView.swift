@@ -44,6 +44,7 @@ struct BudgetsView: View {
                 store.updateSettings { $0.monthlyBudget = v }
             }
             .presentationDetents([.medium])
+            .themedSheet(Palette.accent)
         }
         .sheet(isPresented: $editingWeekend) {
             AmountPromptSheet(title: String(localized: "Бюджет на выходные"), subtitle: String(localized: "С вечера пятницы до конца воскресенья. Одна сумма — меньше соблазна."),
@@ -51,6 +52,7 @@ struct BudgetsView: View {
                 store.updateSettings { $0.weekendBudget = v }
             }
             .presentationDetents([.medium])
+            .themedSheet(Palette.accent)
         }
     }
 
@@ -347,7 +349,7 @@ struct BudgetsView: View {
                 .draggable(r.id) {
                     Label(r.category.name, systemImage: r.category.symbol).font(.subheadline.weight(.semibold))
                         .padding(.horizontal, DS.s14).padding(.vertical, DS.s10)
-                        .background(Capsule().fill(Palette.card))
+                        .background(Capsule().fill(.surface))
                 }
                 .dropDestination(for: String.self) { ids, _ in
                     guard let from = ids.first, from != r.id, items.contains(where: { $0.id == from }) else { return false }
@@ -640,7 +642,7 @@ struct AmountPromptSheet: View {
                     .font(.system(size: DS.fixed(40), weight: .bold, design: .rounded))
                     .focused($focused)
                     .padding(DS.s20)
-                    .background(RoundedRectangle(cornerRadius: DS.r2XL, style: .continuous).fill(Palette.card))
+                    .background(RoundedRectangle(cornerRadius: DS.r2XL, style: .continuous).fill(.surface))
                 if let preview, let v = value, v > 0 {
                     Text(preview(v)).font(.subheadline.weight(.semibold)).foregroundStyle(Palette.control)
                         .monospacedDigit().contentTransition(.numericText())

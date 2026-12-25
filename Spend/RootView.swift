@@ -180,6 +180,8 @@ struct RootView: View {
         }
         .minimizingTabBar()
         .environment(\.hideAmounts, store.hide)
+        // Операции из любых вкладок открываются листом из стекла.
+        .txnDetailHost()
         // «+» — системная вкладка, жест на неё не вешается. Поверх лежит невидимая зона того же размера:
         // касание делает то же, что и вкладка, долгое нажатие раскрывает быстрые действия.
         .overlay(alignment: .bottomTrailing) {
@@ -245,10 +247,7 @@ struct RootView: View {
                 .presentationCornerRadius(DS.rSheet)
                 .themedSheet(Palette.indigo)
         case .detail(let id):
-            NavigationStack { TransactionDetailView(id: id) }
-                .presentationDetents([.large])
-                .presentationCornerRadius(DS.rSheet)
-                .themedSheet(Palette.indigo)
+            TxnDetailSheet(id: id)
         case .scan:
             ScanView { result in
                 route = .entry(result)

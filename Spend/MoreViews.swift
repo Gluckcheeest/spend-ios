@@ -561,7 +561,7 @@ struct WishCard: View {
             }
         }
         .padding(DS.s10)
-        .background(RoundedRectangle(cornerRadius: DS.r2XL, style: .continuous).fill(Palette.card))
+        .background(RoundedRectangle(cornerRadius: DS.r2XL, style: .continuous).fill(.surface))
     }
 }
 

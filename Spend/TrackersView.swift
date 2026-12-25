@@ -264,7 +264,7 @@ struct TrackerDetailView: View {
             Text(title).font(.caption2).foregroundStyle(Palette.muted)
         }
         .frame(maxWidth: .infinity).padding(.vertical, DS.s14)
-        .background(RoundedRectangle(cornerRadius: DS.rL, style: .continuous).fill(Palette.card))
+        .background(RoundedRectangle(cornerRadius: DS.rL, style: .continuous).fill(.surface))
     }
 
     /// Новая медаль празднуется один раз.

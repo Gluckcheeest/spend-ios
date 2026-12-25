@@ -593,6 +593,7 @@ struct SubsDaySheet: View {
         .presentationDetents([.medium])
         .presentationDragIndicator(.visible)
         .backdrop(Palette.indigo)
+        .themedSheet(Palette.indigo)
     }
 }
 

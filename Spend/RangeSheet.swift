@@ -66,7 +66,7 @@ struct RangeSheet: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(DS.s14)
-            .background(RoundedRectangle(cornerRadius: DS.rXL, style: .continuous).fill(Palette.card))
+            .background(RoundedRectangle(cornerRadius: DS.rXL, style: .continuous).fill(.surface))
             .overlay(RoundedRectangle(cornerRadius: DS.rXL, style: .continuous)
                 .strokeBorder(active ? Palette.ink : Palette.ink.opacity(0.06), lineWidth: active ? 2 : 1))
             .shadow(color: active ? tint.opacity(0.35) : .clear, radius: 14)

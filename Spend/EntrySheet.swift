@@ -127,6 +127,7 @@ struct EntrySheet: View {
             subSheet(s)
                 .environment(store)
                 .presentationCornerRadius(32)
+                .themedSheet(Palette.indigo)
         }
         .haptic(.impact(weight: .light, intensity: 0.6), trigger: keyTick)
         .haptic(.error, trigger: errorTick)
@@ -974,7 +975,7 @@ struct SuccessBurst: View {
                 .frame(minWidth: 220)
                 .background(
                     RoundedRectangle(cornerRadius: DS.rSheet, style: .continuous)
-                        .fill(Palette.card)
+                        .fill(.surface)
                         .overlay(RoundedRectangle(cornerRadius: DS.rSheet, style: .continuous).fill(LinearGradient(colors: [color.opacity(0.22), .clear], startPoint: .top, endPoint: .bottom)))
                         .overlay(RoundedRectangle(cornerRadius: DS.rSheet, style: .continuous).stroke(Palette.ink.opacity(0.08), lineWidth: 1))
                         .shadow(color: .black.opacity(0.3), radius: 30, y: 12)

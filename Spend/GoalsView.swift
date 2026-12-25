@@ -378,7 +378,7 @@ struct GoalDetailView: View {
             Text(title).font(.caption2).foregroundStyle(Palette.muted).lineLimit(1).minimumScaleFactor(0.8)
         }
         .frame(maxWidth: .infinity).padding(.vertical, DS.s12).padding(.horizontal, DS.s6)
-        .background(RoundedRectangle(cornerRadius: DS.rXL, style: .continuous).fill(Palette.card))
+        .background(RoundedRectangle(cornerRadius: DS.rXL, style: .continuous).fill(.surface))
         .overlay(RoundedRectangle(cornerRadius: DS.rXL, style: .continuous).strokeBorder(color.opacity(0.15)))
     }
 

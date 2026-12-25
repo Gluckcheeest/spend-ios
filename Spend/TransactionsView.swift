@@ -189,7 +189,7 @@ struct TransactionsView: View {
                             .moneyPrivacy(store.hide)
                     }
                     ForEach(g.items) { t in
-                        NavigationLink(value: t.id) { TxnRow(txn: t) }
+                        TxnLink(id: t.id) { TxnRow(txn: t) }
                             .buttonStyle(.plain)
                             .contextMenu { rowMenu(t) }
                             .swipeDelete { store.delete(t) }
@@ -221,7 +221,7 @@ struct TransactionsView: View {
                     Text(DayFormat.label(g.day)).font(.subheadline.weight(.semibold))
                     LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: DS.s10), count: 3), spacing: DS.s10) {
                         ForEach(g.items) { t in
-                            NavigationLink(value: t.id) { tile(d, t) }
+                            TxnLink(id: t.id) { tile(d, t) }
                                 .buttonStyle(PressStyle())
                                 .contextMenu { rowMenu(t) }
                         }
@@ -307,7 +307,7 @@ struct TransactionsView: View {
                 if items.isEmpty {
                     Text(String(localized: "Тихий день — ни одной траты 🌿")).font(.subheadline).foregroundStyle(Palette.muted)
                 }
-                ForEach(items) { t in NavigationLink(value: t.id) { TxnRow(txn: t) }.buttonStyle(.plain).txnMenu(t) }
+                ForEach(items) { t in TxnLink(id: t.id) { TxnRow(txn: t) }.buttonStyle(.plain).txnMenu(t) }
             }
             .card()
         } else {
@@ -356,7 +356,7 @@ struct TransactionsView: View {
             }
         }
         .padding(.horizontal, DS.s16).padding(.vertical, DS.s12)
-        .background(RoundedRectangle(cornerRadius: DS.rXL, style: .continuous).fill(Palette.card))
+        .background(RoundedRectangle(cornerRadius: DS.rXL, style: .continuous).fill(.surface))
     }
 
     private func topCategories(_ d: AppData) -> some View {

@@ -189,6 +189,7 @@ struct PhraseEntryView: View {
                 PhraseItemEditor(item: ref.item) { edits[ref.id] = $0 }
                     .environment(store)
                     .presentationDetents([.medium])
+                    .themedSheet(Palette.violet)
             }
         }
         .overlay { EdgeGlow(active: voice.isRecording, level: voice.level) }
@@ -212,7 +213,7 @@ struct PhraseEntryView: View {
         .font(.subheadline.weight(.semibold)).monospacedDigit()
         .contentTransition(.numericText())
         .padding(.horizontal, DS.s14).padding(.vertical, DS.s8)
-        .background(Capsule().fill(Palette.card))
+        .background(Capsule().fill(.surface))
         .frame(maxWidth: .infinity)
         .moneyPrivacy(store.hide)
     }
@@ -239,7 +240,7 @@ struct PhraseEntryView: View {
                 .submitLabel(.send)
                 .onSubmit { if !items.isEmpty { save(items) } }
                 .padding(.horizontal, DS.s16).padding(.vertical, DS.s12)
-                .background(RoundedRectangle(cornerRadius: 22, style: .continuous).fill(Palette.card))
+                .background(RoundedRectangle(cornerRadius: 22, style: .continuous).fill(.surface))
             Button {
                 if items.isEmpty { focused = false; voice.toggle() } else { save(items) }
             } label: {
@@ -384,7 +385,7 @@ struct ChatTurnView: View {
                 }
             }
             .padding(DS.s14)
-            .background(UnevenRoundedRectangle(topLeadingRadius: 6, bottomLeadingRadius: 22, bottomTrailingRadius: 22, topTrailingRadius: 22, style: .continuous).fill(Palette.card))
+            .background(UnevenRoundedRectangle(topLeadingRadius: 6, bottomLeadingRadius: 22, bottomTrailingRadius: 22, topTrailingRadius: 22, style: .continuous).fill(.surface))
             .padding(.trailing, 24)
         }
         .id(turn.id)

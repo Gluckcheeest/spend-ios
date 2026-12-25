@@ -273,7 +273,7 @@ struct SubImportFlow: View {
                 case .sheets:
                     TextField("https://docs.google.com/spreadsheets/…", text: $link)
                         .textInputAutocapitalization(.never).autocorrectionDisabled()
-                        .padding(DS.s14).background(RoundedRectangle(cornerRadius: DS.rL, style: .continuous).fill(Palette.card))
+                        .padding(DS.s14).background(RoundedRectangle(cornerRadius: DS.rL, style: .continuous).fill(.surface))
                     PrimaryButton(title: link.isEmpty ? String(localized: "Вставить из буфера") : String(localized: "Загрузить таблицу")) {
                         if link.isEmpty { link = UIPasteboard.general.string ?? "" }
                         Task { await loadSheet() }
@@ -281,7 +281,7 @@ struct SubImportFlow: View {
                 case .notion:
                     TextField("https://www.notion.so/…", text: $link)
                         .textInputAutocapitalization(.never).autocorrectionDisabled()
-                        .padding(DS.s14).background(RoundedRectangle(cornerRadius: DS.rL, style: .continuous).fill(Palette.card))
+                        .padding(DS.s14).background(RoundedRectangle(cornerRadius: DS.rL, style: .continuous).fill(.surface))
                     PrimaryButton(title: link.isEmpty ? String(localized: "Вставить ссылку") : String(localized: "Загрузить базу")) {
                         if link.isEmpty { link = UIPasteboard.general.string ?? "" }
                         if !link.isEmpty { Task { await loadNotion() } }

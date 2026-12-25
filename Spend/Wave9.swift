@@ -121,7 +121,7 @@ struct TagDetailView: View {
         .backdrop(Color(hex: color))
         .navigationTitle("#\(tag)")
         .navigationBarTitleDisplayMode(.inline)
-        .sheet(item: $detail) { t in NavigationStack { TransactionDetailView(id: t.id) }.environment(store) }
+        .sheet(item: $detail) { t in TxnDetailSheet(id: t.id).environment(store) }
     }
 }
 
@@ -212,7 +212,7 @@ struct AccountDetailView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .primaryAction) { Button(String(localized: "Изменить")) { editing = true } } }
             .sheet(isPresented: $editing) { AccountEditor(account: a, isNew: false, balance: bal).environment(store) }
-            .sheet(item: $detail) { t in NavigationStack { TransactionDetailView(id: t.id) }.environment(store) }
+            .sheet(item: $detail) { t in TxnDetailSheet(id: t.id).environment(store) }
         }
     }
 }
