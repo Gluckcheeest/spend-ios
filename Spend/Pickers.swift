@@ -200,7 +200,7 @@ struct NoteSheet: View {
                     }
                     if !recentPlaces.isEmpty { chips(recentPlaces) { merchant = $0 } }
                 } header: { Text(String(localized: "Где")) } footer: {
-                    Text(String(localized: "По названию продавца Spend запомнит категорию и подставит её в следующий раз."))
+                    Text(String(localized: "По названию продавца Embera запомнит категорию и подставит её в следующий раз."))
                 }
             }
             .navigationTitle(String(localized: "Заметка"))

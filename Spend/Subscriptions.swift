@@ -439,7 +439,7 @@ struct SubDetailSheet: View {
                 .moneyPrivacy(store.hide)
             }
             VariableHint(payment: r)
-            Text(String(localized: "В день платежа Spend спросит сумму из квитанции. В прогнозах и бюджетах — среднее последних трёх."))
+            Text(String(localized: "В день платежа Embera спросит сумму из квитанции. В прогнозах и бюджетах — среднее последних трёх."))
                 .font(.caption).foregroundStyle(Palette.faint)
         }
         .frame(maxWidth: .infinity, alignment: .leading)

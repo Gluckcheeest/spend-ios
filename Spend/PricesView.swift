@@ -66,7 +66,7 @@ struct PricesView: View {
             VStack(alignment: .leading, spacing: DS.s16) {
                 if all.isEmpty {
                     EmptyState(symbol: "tag", title: String(localized: "Цены товаров"),
-                               subtitle: String(localized: "Сканируйте чеки — Spend запомнит цену каждой позиции, покажет, что дорожает, и где то же самое дешевле."))
+                               subtitle: String(localized: "Сканируйте чеки — Embera запомнит цену каждой позиции, покажет, что дорожает, и где то же самое дешевле."))
                 } else {
                     hero(d, all)
                     Segments(selection: $filter.animation(.snappy), items: [(0, String(localized: "Все")), (1, String(localized: "Дорожает")), (2, String(localized: "Дешевеет"))])

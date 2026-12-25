@@ -47,13 +47,13 @@ targets:
     info:
       path: Spend/Info.plist
       properties:
-        CFBundleDisplayName: Spend
+        CFBundleDisplayName: Embera
         UILaunchScreen:
           UIColorName: LaunchBackground
-        NSFaceIDUsageDescription: Spend использует Face ID, чтобы закрывать ваши финансы от чужих глаз.
+        NSFaceIDUsageDescription: Embera использует Face ID, чтобы закрывать ваши финансы от чужих глаз.
         NSCameraUsageDescription: Камера нужна, чтобы сканировать чеки и сразу записывать сумму.
         NSMicrophoneUsageDescription: Микрофон нужен, чтобы записывать траты голосом.
-        NSSpeechRecognitionUsageDescription: Spend превращает вашу фразу в траты. По возможности распознавание идёт прямо на iPhone.
+        NSSpeechRecognitionUsageDescription: Embera превращает вашу фразу в траты. По возможности распознавание идёт прямо на iPhone.
         NSPhotoLibraryUsageDescription: Доступ к фото нужен, чтобы распознать чек со снимка.
         UIFileSharingEnabled: true
         CKSharingSupported: true
@@ -62,7 +62,7 @@ targets:
         NSUbiquitousContainers:
           iCloud.com.gluckcheeest.spend:
             NSUbiquitousContainerIsDocumentScopePublic: true
-            NSUbiquitousContainerName: Spend
+            NSUbiquitousContainerName: Embera
             NSUbiquitousContainerSupportedFolderLevels: Any
         ITSAppUsesNonExemptEncryption: false
         NSSupportsLiveActivities: true
@@ -98,7 +98,7 @@ targets:
     info:
       path: SpendWidget/Info.plist
       properties:
-        CFBundleDisplayName: Spend
+        CFBundleDisplayName: Embera
         ITSAppUsesNonExemptEncryption: false
         NSExtension:
           NSExtensionPointIdentifier: com.apple.widgetkit-extension
@@ -122,7 +122,7 @@ targets:
     info:
       path: SpendShare/Info.plist
       properties:
-        CFBundleDisplayName: Spend
+        CFBundleDisplayName: Embera
         ITSAppUsesNonExemptEncryption: false
         NSExtension:
           NSExtensionPointIdentifier: com.apple.share-services
@@ -147,7 +147,7 @@ targets:
     info:
       path: SpendWatch/Info.plist
       properties:
-        CFBundleDisplayName: Spend
+        CFBundleDisplayName: Embera
         WKApplication: true
         WKCompanionAppBundleIdentifier: com.gluckcheeest.spend
         ITSAppUsesNonExemptEncryption: false

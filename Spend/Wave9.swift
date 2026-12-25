@@ -416,7 +416,7 @@ struct MetricsEditor: View {
 enum TxnReceipt {
     static func make(_ t: Txn, _ d: AppData) -> URL? {
         let page = CGRect(x: 0, y: 0, width: 420, height: 560)
-        let url = FileManager.default.temporaryDirectory.appendingPathComponent("Spend-\(DayFormat.dayMonth(t.date))-\(t.id.uuidString.prefix(6)).pdf")
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("Embera-\(DayFormat.dayMonth(t.date))-\(t.id.uuidString.prefix(6)).pdf")
         let r = UIGraphicsPDFRenderer(bounds: page)
         let rows: [(String, String)] = [
             (String(localized: "Сумма"), Money.signed(t.amount, t.currency, kind: t.kind)),
@@ -430,7 +430,7 @@ enum TxnReceipt {
         do {
             try r.writePDF(to: url) { ctx in
                 ctx.beginPage()
-                ("Spend" as NSString).draw(at: CGPoint(x: 32, y: 30), withAttributes: [.font: UIFont.systemFont(ofSize: 22, weight: .heavy)])
+                ("Embera" as NSString).draw(at: CGPoint(x: 32, y: 30), withAttributes: [.font: UIFont.systemFont(ofSize: 22, weight: .heavy)])
                 (d.title(of: t) as NSString).draw(at: CGPoint(x: 32, y: 70), withAttributes: [.font: UIFont.systemFont(ofSize: 16, weight: .semibold)])
                 var y: CGFloat = 112
                 for (k, v) in rows {

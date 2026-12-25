@@ -569,7 +569,7 @@ struct DebtsView: View {
                 DebtScale(owedToMe: t.owedToMe, iOwe: t.iOwe)
                 if !d.debtNets.isEmpty { DebtNetCard(nets: d.debtNets) }
                 if d.debts.isEmpty {
-                    emptyState("person.2.fill", String(localized: "Долги"), String(localized: "Записывайте, кто кому должен: сумма, срок и частичные возвраты. Spend напомнит в срок."))
+                    emptyState("person.2.fill", String(localized: "Долги"), String(localized: "Записывайте, кто кому должен: сумма, срок и частичные возвраты. Embera напомнит в срок."))
                 }
                 ForEach(open) { debt in
                     Button { editing = debt } label: { row(debt, d) }.buttonStyle(.plain)
@@ -813,13 +813,13 @@ struct BankImportView: View {
             VStack(alignment: .leading, spacing: DS.s14) {
                 VStack(alignment: .leading, spacing: DS.s8) {
                     Text(String(localized: "Траты из SMS банка")).font(.title3.weight(.bold))
-                    Text(String(localized: "iOS не даёт приложениям читать чужие уведомления. Но «Команды» умеют передавать текст SMS от банка в Spend — он сам найдёт сумму, валюту и магазин."))
+                    Text(String(localized: "iOS не даёт приложениям читать чужие уведомления. Но «Команды» умеют передавать текст SMS от банка в Embera — он сам найдёт сумму, валюту и магазин."))
                         .font(.subheadline).foregroundStyle(Palette.muted)
                 }
                 VStack(alignment: .leading, spacing: DS.s14) {
                     step(1, String(localized: "Откройте «Команды» → «Автоматизация» → «+» → «Сообщение»."))
                     step(2, String(localized: "В «Отправитель» выберите номер или имя банка, в «Сообщение содержит» — например «EUR» или «покупка». Выберите «Запускать сразу»."))
-                    step(3, String(localized: "Добавьте действие «Записать SMS банка» из Spend и передайте в него «Сообщение»."))
+                    step(3, String(localized: "Добавьте действие «Записать SMS банка» из Embera и передайте в него «Сообщение»."))
                     step(4, String(localized: "Готово: каждая SMS о покупке станет тратой, о зачислении — доходом."))
                 }
                 .card()
@@ -863,7 +863,7 @@ struct BankImportView: View {
                     }
                 }
                 .card()
-                Text(String(localized: "Коды подтверждения и сообщения о балансе Spend пропускает. Текст никуда не отправляется."))
+                Text(String(localized: "Коды подтверждения и сообщения о балансе Embera пропускает. Текст никуда не отправляется."))
                     .font(.caption).foregroundStyle(Palette.faint)
             }
             .padding(.horizontal, DS.s16).padding(.bottom, DS.s32)
@@ -913,7 +913,7 @@ struct YearRecapView: View {
             }
             .animation(.spring(duration: 0.35), value: page)
             .accessibilityHidden(true)
-            ShareLink(item: snapshot(r, d), preview: SharePreview(String(localized: "Мой \(String(year)) в Spend"), image: snapshot(r, d))) {
+            ShareLink(item: snapshot(r, d), preview: SharePreview(String(localized: "Мой \(String(year)) в Embera"), image: snapshot(r, d))) {
                 Label(String(localized: "Поделиться итогами"), systemImage: "square.and.arrow.up")
                     .font(.headline).foregroundStyle(Palette.onControl).frame(maxWidth: .infinity).frame(height: DS.controlL)
                     .background(Capsule().fill(Palette.control))
@@ -947,7 +947,7 @@ struct YearRecapView: View {
         }
         out.append(AnyView(card(colors: [0x34D399, 0x0F766E], top: r.saved >= 0 ? String(localized: "Сбережено") : String(localized: "Ушло в минус"),
                                 big: Money.short(abs(r.saved), d.base),
-                                sub: String(localized: "\(r.noSpendDays) дней без трат · \(r.coffeeCount) × кофе"), foot: String(localized: "Spend · \(String(r.year))"), symbol: "leaf.fill")))
+                                sub: String(localized: "\(r.noSpendDays) дней без трат · \(r.coffeeCount) × кофе"), foot: String(localized: "Embera · \(String(r.year))"), symbol: "leaf.fill")))
         return out
     }
 
@@ -981,7 +981,7 @@ struct YearRecapView: View {
     @MainActor
     private func snapshot(_ r: YearRecap, _ d: AppData) -> Image {
         let v = VStack(alignment: .leading, spacing: DS.s14) {
-            Text("Spend · \(String(r.year))").font(.title2.weight(.heavy))
+            Text("Embera · \(String(r.year))").font(.title2.weight(.heavy))
             Text(Money.short(r.spent, d.base)).font(.system(size: DS.fixed(64), weight: .heavy, design: .rounded))
             Text(String(localized: "потрачено за \(r.days) дн. · \(r.count) операций")).font(.title3.weight(.semibold))
             if let c = r.topCategory { Text(String(localized: "Больше всего ушло на") + ": " + c.0.name).font(.title3) }
@@ -1089,7 +1089,7 @@ struct FamilyView: View {
                     VStack(alignment: .leading, spacing: DS.s10) {
                         Image(systemName: "person.2.fill").font(.system(.largeTitle)).foregroundStyle(Palette.violet)
                         Text(String(localized: "Общие траты семьи")).font(.title3.weight(.bold))
-                        Text(String(localized: "Создайте семью и пригласите близких по ссылке. Траты, отмеченные «В семью», видны всем участникам — через ваш iCloud, без серверов Spend. Остальное остаётся личным."))
+                        Text(String(localized: "Создайте семью и пригласите близких по ссылке. Траты, отмеченные «В семью», видны всем участникам — через ваш iCloud, без серверов Embera. Остальное остаётся личным."))
                             .font(.subheadline).foregroundStyle(Palette.muted)
                     }
                     .card(tint: Palette.violet)
@@ -1101,7 +1101,7 @@ struct FamilyView: View {
                     .card()
                     PrimaryButton(title: working ? String(localized: "Создаю…") : String(localized: "Создать семью и пригласить")) { create() }
                         .disabled(working || name.trimmingCharacters(in: .whitespaces).isEmpty)
-                    Text(String(localized: "Получили приглашение? Просто откройте ссылку на этом iPhone — Spend подключится сам."))
+                    Text(String(localized: "Получили приглашение? Просто откройте ссылку на этом iPhone — Embera подключится сам."))
                         .font(.caption).foregroundStyle(Palette.faint)
                 } else {
                     familyHome(d)

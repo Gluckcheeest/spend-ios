@@ -211,7 +211,7 @@ struct ScanView: View {
                 VStack(spacing: DS.s12) {
                     Image(systemName: "doc.viewfinder").font(.system(size: DS.fixed(54), weight: .light)).foregroundStyle(Palette.control)
                     Text(String(localized: "Сфотографируйте чек целиком")).font(.headline)
-                    Text(String(localized: "Spend найдёт итоговую сумму, магазин и дату. Распознавание идёт на телефоне — фото никуда не отправляется."))
+                    Text(String(localized: "Embera найдёт итоговую сумму, магазин и дату. Распознавание идёт на телефоне — фото никуда не отправляется."))
                         .font(.subheadline).foregroundStyle(Palette.muted).multilineTextAlignment(.center).padding(.horizontal, DS.s20)
                 }
             }

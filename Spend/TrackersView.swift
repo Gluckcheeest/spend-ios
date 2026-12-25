@@ -252,7 +252,7 @@ struct TrackerDetailView: View {
         .fullScreenCover(item: Binding(get: { reward.map { RewardItem(days: $0) } }, set: { reward = $0?.days })) { r in
             CelebrationView(symbol: "star.fill", tint: tint, title: AbstainTracker.title(for: r.days),
                             subtitle: String(localized: "\(r.days) \(plural(r.days, String(localized: "день"), String(localized: "дня"), String(localized: "дней"))) без «\(t.name.lowercased())». Сэкономлено \(Money.format(Double(r.days) * t.dailyCost, t.currency))."),
-                            shareText: String(localized: "\(r.days) \(plural(r.days, String(localized: "день"), String(localized: "дня"), String(localized: "дней"))) без «\(t.name.lowercased())» 💪 #Spend"))
+                            shareText: String(localized: "\(r.days) \(plural(r.days, String(localized: "день"), String(localized: "дня"), String(localized: "дней"))) без «\(t.name.lowercased())» 💪 #Embera"))
         }
         .onAppear { checkNewMedal(t) }
     }
@@ -334,7 +334,7 @@ struct ShareCard: View {
                     .font(.system(.title3, design: .rounded).weight(.semibold)).foregroundStyle(.white.opacity(0.85))
                 MedalStrip(days: days, tint: tint, size: 28).padding(.horizontal, DS.s20)
                 Spacer().frame(height: 10)
-                Text("Spend").font(.system(.headline, design: .rounded).weight(.bold)).foregroundStyle(tint)
+                Text("Embera").font(.system(.headline, design: .rounded).weight(.bold)).foregroundStyle(tint)
             }
             .padding(DS.s24)
         }

@@ -33,9 +33,9 @@ final class VoiceInput {
     func start() async {
         error = nil
         let speech = await withCheckedContinuation { c in SFSpeechRecognizer.requestAuthorization { c.resume(returning: $0) } }
-        guard speech == .authorized else { error = String(localized: "Разрешите распознавание речи в Настройках → Spend."); return }
+        guard speech == .authorized else { error = String(localized: "Разрешите распознавание речи в Настройках → Embera."); return }
         let mic = await AVAudioApplication.requestRecordPermission()
-        guard mic else { error = String(localized: "Разрешите доступ к микрофону в Настройках → Spend."); return }
+        guard mic else { error = String(localized: "Разрешите доступ к микрофону в Настройках → Embera."); return }
         guard let recognizer, recognizer.isAvailable else { error = String(localized: "Распознавание речи сейчас недоступно."); return }
 
         do {

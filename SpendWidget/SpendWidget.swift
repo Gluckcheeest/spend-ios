@@ -239,7 +239,7 @@ struct SummaryView: View {
                 }
                 .frame(width: DS.iconM, height: DS.iconM)
                 Spacer()
-                Text("Spend").font(.system(.caption, design: .rounded).weight(.bold)).foregroundStyle(Palette.muted)
+                Text("Embera").font(.system(.caption, design: .rounded).weight(.bold)).foregroundStyle(Palette.muted)
             }
             Spacer(minLength: 0)
             if let left = entry.left {
@@ -330,7 +330,7 @@ struct QuickAddWidget: Widget {
                 .containerBackground(for: .widget) { WidgetBackdrop(tint: Palette.sky) }
         }
         .configurationDisplayName("Быстрая запись")
-        .description("Шаблоны записываются одним касанием, без открытия Spend. Без шаблонов — частые категории.")
+        .description("Шаблоны записываются одним касанием, без открытия Embera. Без шаблонов — частые категории.")
         .supportedFamilies([.systemSmall, .systemMedium])
     }
 }
@@ -483,7 +483,7 @@ struct LockScreenWidget: Widget {
             LockScreenView(entry: e)
                 .containerBackground(for: .widget) { Color.clear }
         }
-        .configurationDisplayName("Spend")
+        .configurationDisplayName("Embera")
         .description("Остаток бюджета на экране блокировки.")
         .supportedFamilies([.accessoryCircular, .accessoryRectangular, .accessoryInline])
     }
@@ -521,7 +521,7 @@ struct LockScreenView: View {
             }
         default:
             VStack(alignment: .leading, spacing: DS.s2) {
-                Text(entry.budget == nil ? String(localized: "Spend · месяц") : String(localized: "Spend · осталось")).font(.caption2.weight(.semibold)).widgetAccentable()
+                Text(entry.budget == nil ? String(localized: "Embera · месяц") : String(localized: "Embera · осталось")).font(.caption2.weight(.semibold)).widgetAccentable()
                 dimmedMoney(entry.money(entry.left ?? entry.month)).font(.system(.headline, design: .rounded)).minimumScaleFactor(0.6).contentTransition(.numericText())
                 if entry.budget != nil { LockTicks(progress: entry.progress).padding(.vertical, 1) }
                 if let p = entry.perDay {
@@ -573,7 +573,7 @@ struct WeekendLockView: View {
                 default:
                     VStack(alignment: .leading, spacing: DS.s2) {
                         Label(String(localized: "Выходные"), systemImage: "sun.max.fill").font(.caption2).widgetAccentable()
-                        Text(String(localized: "Задайте бюджет в Spend")).font(.caption)
+                        Text(String(localized: "Задайте бюджет в Embera")).font(.caption)
                     }
                 }
             } else {
@@ -615,7 +615,7 @@ struct AddControl: ControlWidget {
             }
         }
         .displayName("Новая трата")
-        .description("Открывает Spend сразу на вводе суммы.")
+        .description("Открывает Embera сразу на вводе суммы.")
     }
 }
 
@@ -627,7 +627,7 @@ struct VoiceControl: ControlWidget {
             }
         }
         .displayName("Трата голосом")
-        .description("Скажите «кофе 4,50» — Spend запишет.")
+        .description("Скажите «кофе 4,50» — Embera запишет.")
     }
 }
 

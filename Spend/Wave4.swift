@@ -7,7 +7,7 @@ enum StatementPDF {
     static func make(_ a: Account, _ d: AppData, interval: DateInterval) -> URL? {
         let items = d.txns.filter { ($0.accountID == a.id || $0.toAccountID == a.id) && interval.contains($0.date) }.sorted { $0.date < $1.date }
         let page = CGRect(x: 0, y: 0, width: 595, height: 842)
-        let url = FileManager.default.temporaryDirectory.appendingPathComponent("Spend-\(a.name)-\(DayFormat.month(interval.start)).pdf".replacingOccurrences(of: "/", with: "-"))
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("Embera-\(a.name)-\(DayFormat.month(interval.start)).pdf".replacingOccurrences(of: "/", with: "-"))
         let r = UIGraphicsPDFRenderer(bounds: page)
         let title: [NSAttributedString.Key: Any] = [.font: UIFont.systemFont(ofSize: 20, weight: .bold)]
         let small: [NSAttributedString.Key: Any] = [.font: UIFont.systemFont(ofSize: 10), .foregroundColor: UIColor.darkGray]

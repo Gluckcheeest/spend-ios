@@ -234,7 +234,7 @@ struct OverviewPage: View {
                 }
             }
         }
-        .navigationTitle("Spend")
+        .navigationTitle("Embera")
         .pageGlow(tint)
     }
 

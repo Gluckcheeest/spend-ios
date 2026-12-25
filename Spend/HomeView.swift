@@ -425,7 +425,7 @@ struct HomeView: View {
         let base = h < 5 ? String(localized: "Доброй ночи") : h < 12 ? String(localized: "Доброе утро") : h < 18 ? String(localized: "Добрый день") : String(localized: "Добрый вечер")
         let n = store.settings.userName
         switch store.settings.greetingStyle {
-        case 1: return n.isEmpty ? "Spend" : n
+        case 1: return n.isEmpty ? "Embera" : n
         case 2: return DayFormat.monthName(Date()).capitalizedFirst
         case 3:
             let lines = [String(localized: "Каждая запись — шаг к цели"), String(localized: "Сегодня — хороший день, чтобы сэкономить"),

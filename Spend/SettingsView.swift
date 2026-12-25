@@ -88,7 +88,7 @@ struct SettingsView: View {
                         .frame(maxWidth: 140)
                 }
             } header: { Text(String(localized: "Профиль")) } footer: {
-                Text(String(localized: "Зная, сколько стоит ваш час, Spend покажет цену покупок и целей в часах работы: «кроссовки = 9 ч»."))
+                Text(String(localized: "Зная, сколько стоит ваш час, Embera покажет цену покупок и целей в часах работы: «кроссовки = 9 ч»."))
             }
             .listRowBackground(Palette.card)
 
@@ -174,9 +174,9 @@ struct SettingsView: View {
                 }
             } header: { Text(String(localized: "Данные")) } footer: {
                 if s.iCloudSync {
-                    Text(String(localized: "Данные синхронизируются между вашими устройствами через ваш iCloud — при правке на двух устройствах сразу остаётся последнее изменение. Spend не отправляет траты на свои серверы."))
+                    Text(String(localized: "Данные синхронизируются между вашими устройствами через ваш iCloud — при правке на двух устройствах сразу остаётся последнее изменение. Embera не отправляет траты на свои серверы."))
                 } else {
-                Text(String(localized: "Все данные хранятся только на этом iPhone. Раз в сутки Spend кладёт копию в папку «Spend» в iCloud Drive (хранятся 7 последних) — из неё можно восстановиться на новом телефоне. Spend не отправляет ваши траты на свои серверы."))
+                Text(String(localized: "Все данные хранятся только на этом iPhone. Раз в сутки Embera кладёт копию в папку «Embera» в iCloud Drive (хранятся 7 последних) — из неё можно восстановиться на новом телефоне. Embera не отправляет ваши траты на свои серверы."))
                 }
             }
             .listRowBackground(Palette.card)
@@ -197,7 +197,7 @@ struct SettingsView: View {
 
             Section {
                 VStack(spacing: DS.s6) {
-                    Text("Spend \(Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "1.0")")
+                    Text("Embera \(Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "1.0")")
                         .font(.footnote.weight(.semibold)).foregroundStyle(Palette.muted)
                     Text(String(localized: "Сделано с заботой о ваших деньгах")).font(.caption).foregroundStyle(Palette.faint)
                 }
@@ -238,7 +238,7 @@ struct SettingsView: View {
             Image(systemName: "crown.fill").font(.system(.title2, weight: .bold)).foregroundStyle(.black)
                 .frame(width: 50, height: 50).background(Circle().fill(Palette.amber))
             VStack(alignment: .leading, spacing: DS.s2) {
-                Text("Spend Pro").font(.system(.headline, design: .rounded)).foregroundStyle(Palette.ink)
+                Text("Embera Pro").font(.system(.headline, design: .rounded)).foregroundStyle(Palette.ink)
                 Text(String(localized: "Без лимитов, семейный доступ, все виджеты")).font(.caption).foregroundStyle(Palette.muted)
             }
             Spacer()
@@ -282,7 +282,7 @@ struct SettingsView: View {
             if on {
                 let ok = (try? await UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound, .badge])) ?? false
                 store.updateSettings { $0.dailyReminder = ok }
-                if ok { Reminder.schedule(store.data) } else { importMessage = String(localized: "Разрешите уведомления для Spend в Настройках iOS.") }
+                if ok { Reminder.schedule(store.data) } else { importMessage = String(localized: "Разрешите уведомления для Embera в Настройках iOS.") }
             } else {
                 store.updateSettings { $0.dailyReminder = false }
                 Reminder.cancel()
@@ -310,7 +310,7 @@ struct SettingsView: View {
         let parsed = DataTransfer.parse(text, into: store.data)
         let fresh = DataTransfer.dedupe(parsed.txns, against: store.data.txns)
         guard !fresh.isEmpty else {
-            importMessage = parsed.txns.isEmpty ? String(localized: "Не нашёл операций. Нужны колонки с датой и суммой.") : String(localized: "Все операции из файла уже есть в Spend.")
+            importMessage = parsed.txns.isEmpty ? String(localized: "Не нашёл операций. Нужны колонки с датой и суммой.") : String(localized: "Все операции из файла уже есть в Embera.")
             return
         }
         pending = PendingImport(txns: fresh, duplicates: parsed.txns.count - fresh.count, skipped: parsed.skipped)
@@ -334,7 +334,7 @@ struct SettingsView: View {
         let access = url.startAccessingSecurityScopedResource()
         defer { if access { url.stopAccessingSecurityScopedResource() } }
         guard let data = try? Data(contentsOf: url), let restored = DataTransfer.restore(from: data) else {
-            importMessage = String(localized: "Это не резервная копия Spend.")
+            importMessage = String(localized: "Это не резервная копия Embera.")
             return
         }
         store.change { $0 = restored }
@@ -362,7 +362,7 @@ enum Reminder {
             let hasEntries = d.txns.contains { cal.isDate($0.createdAt, inSameDayAs: day) }
             if hasEntries { continue }
             let content = UNMutableNotificationContent()
-            content.title = "Spend"
+            content.title = "Embera"
             let custom = s.reminderText.trimmingCharacters(in: .whitespacesAndNewlines)
             content.body = custom.isEmpty ? [String(localized: "Как прошёл день? Запишите траты — это 10 секунд."), String(localized: "Не забудьте записать сегодняшние траты 💸"), String(localized: "Пара касаний — и день учтён.")][i % 3] : custom
             content.sound = .default
@@ -408,8 +408,8 @@ enum Reminder {
                 let content = UNMutableNotificationContent()
                 content.title = ahead == 1 ? String(localized: "Завтра: \(r.name)") : ahead == 0 ? String(localized: "Сегодня: \(r.name)") : String(localized: "Через \(ahead) дн.: \(r.name)")
                 content.body = r.isVariable
-                    ? String(localized: "Обычно около \(Money.format(r.estimate, r.currency)). Пришла квитанция — впишите сумму в Spend.")
-                    : String(localized: "Спишется \(Money.format(r.amount, r.currency))") + (r.autoRecord ? String(localized: " — Spend запишет сам.") : ".")
+                    ? String(localized: "Обычно около \(Money.format(r.estimate, r.currency)). Пришла квитанция — впишите сумму в Embera.")
+                    : String(localized: "Спишется \(Money.format(r.amount, r.currency))") + (r.autoRecord ? String(localized: " — Embera запишет сам.") : ".")
                 content.sound = .default
                 let comps = cal.dateComponents([.year, .month, .day, .hour, .minute], from: fire)
                 center.add(UNNotificationRequest(identifier: "spend.pay.\(i)", content: content,
@@ -488,7 +488,7 @@ struct ImportPreview: View {
                 Section {
                     LabeledContent(String(localized: "Операций"), value: "\(pending.txns.count)")
                     LabeledContent(String(localized: "Расходы"), value: Money.format(total, d.base))
-                    if pending.duplicates > 0 { LabeledContent(String(localized: "Уже есть в Spend"), value: "\(pending.duplicates)") }
+                    if pending.duplicates > 0 { LabeledContent(String(localized: "Уже есть в Embera"), value: "\(pending.duplicates)") }
                     if pending.skipped > 0 { LabeledContent(String(localized: "Не распознано"), value: "\(pending.skipped)") }
                 }
                 Section(String(localized: "Первые строки")) {

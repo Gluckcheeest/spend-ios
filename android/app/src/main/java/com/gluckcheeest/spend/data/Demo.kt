@@ -83,7 +83,7 @@ object Demo {
         val me = ctx.getString(R.string.demo_me)
         d = d.copy(
             txns = d.txns + tripTxns, trips = listOf(trip),
-            family = FamilyState(enabled = true, name = "Spend", myName = me, members = listOf(maria), incomes = mapOf(me to 3_650.0, maria to 2_900.0),
+            family = FamilyState(enabled = true, name = "Embera", myName = me, members = listOf(maria), incomes = mapOf(me to 3_650.0, maria to 2_900.0),
                 feed = listOf(FamilyTxn(author = maria, title = ctx.getString(R.string.demo_family_txn), amount = 78.4, currency = "EUR", date = at(today.minusDays(1), 19)),
                     FamilyTxn(author = maria, title = "Pingo Doce", amount = 23.9, currency = "EUR", date = at(today.minusDays(4), 18)))),
             trackers = listOf(Tracker(name = ctx.getString(R.string.demo_tracker), dailyCost = 6.0, currency = "EUR", start = at(today.minusDays(23), 9))),

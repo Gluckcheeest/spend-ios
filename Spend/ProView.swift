@@ -71,7 +71,7 @@ final class ProStore {
                 if let end = trialEnds {
                     message = String(localized: "Пробный период до \(DayFormat.dayMonth(end)). Напомним за 2 дня до списания.")
                 } else if isPro {
-                    message = String(localized: "Добро пожаловать в Spend Pro!")
+                    message = String(localized: "Добро пожаловать в Embera Pro!")
                 }
             case .pending: message = String(localized: "Покупка ожидает подтверждения.")
             case .userCancelled: break
@@ -123,7 +123,7 @@ enum TrialReminder {
         Task {
             _ = try? await center.requestAuthorization(options: [.alert, .sound, .badge])
             let content = UNMutableNotificationContent()
-            content.title = String(localized: "Пробный период Spend Pro заканчивается")
+            content.title = String(localized: "Пробный период Embera Pro заканчивается")
             content.body = String(localized: "\(DayFormat.dayMonth(ends)) начнётся платная подписка. Отменить можно в Настройках → Apple ID → Подписки.")
             content.sound = .default
             let comps = cal.dateComponents([.year, .month, .day, .hour, .minute], from: fire)
@@ -199,8 +199,8 @@ struct ProView: View {
                     Image(systemName: "crown.fill").font(.system(size: DS.fixed(54))).foregroundStyle(Palette.amber)
                         .shadow(color: Palette.amber.opacity(0.6), radius: 20)
                     VStack(spacing: DS.s6) {
-                        Text("Spend Pro").font(.system(.largeTitle, design: .rounded, weight: .bold))
-                        Text(pro.isPro ? String(localized: "У вас Pro. Спасибо, что поддерживаете Spend!") : String(localized: "Всё, чтобы деньги считались сами"))
+                        Text("Embera Pro").font(.system(.largeTitle, design: .rounded, weight: .bold))
+                        Text(pro.isPro ? String(localized: "У вас Pro. Спасибо, что поддерживаете Embera!") : String(localized: "Всё, чтобы деньги считались сами"))
                             .font(.body).foregroundStyle(Palette.muted).multilineTextAlignment(.center)
                         if let end = pro.trialEnds {
                             Label(String(localized: "Пробный период до \(DayFormat.dayMonth(end))"), systemImage: "gift.fill")

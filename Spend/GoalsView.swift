@@ -22,7 +22,7 @@ struct GoalsView: View {
             VStack(alignment: .leading, spacing: DS.s16) {
                 if d.goals.isEmpty {
                     EmptyState(symbol: "target", title: String(localized: "Копите на мечту"),
-                               subtitle: String(localized: "Отпуск, подушка безопасности, новый телефон. Spend посчитает, сколько откладывать в месяц, чтобы успеть."),
+                               subtitle: String(localized: "Отпуск, подушка безопасности, новый телефон. Embera посчитает, сколько откладывать в месяц, чтобы успеть."),
                                tint: Palette.coral, button: String(localized: "Создать цель")) { editing = newGoal(d) }
                     ideas(d)
                 } else {
@@ -299,7 +299,7 @@ struct GoalDetailView: View {
         .fullScreenCover(isPresented: $celebrate) {
             CelebrationView(symbol: g.symbol, tint: tint, title: String(localized: "Цель достигнута!"),
                             subtitle: String(localized: "«\(g.name)» — \(Money.format(g.saved, g.currency)). Вы молодец."),
-                            shareText: String(localized: "Я накопил(а) на «\(g.name)» с помощью Spend 🎉"))
+                            shareText: String(localized: "Я накопил(а) на «\(g.name)» с помощью Embera 🎉"))
         }
     }
 

@@ -201,42 +201,42 @@
         }
       }
     },
-    " — Spend запишет сам.": {
+    " — Embera запишет сам.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": " — Spend will record it."
+            "value": " — Embera will record it."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": " — Spend lo registrará."
+            "value": " — Embera lo registrará."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": " — Spend l’enregistrera."
+            "value": " — Embera l’enregistrera."
           }
         },
         "kk": {
           "stringUnit": {
             "state": "translated",
-            "value": " — Spend өзі жазады."
+            "value": " — Embera өзі жазады."
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": " — Spend o va înregistra."
+            "value": " — Embera o va înregistra."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": " — Spend запише сам."
+            "value": " — Embera запише сам."
           }
         }
       }
@@ -761,42 +761,42 @@
         }
       }
     },
-    "%@ за 3 месяца, покупок: %lld. Если у магазина есть карта, добавьте её — Spend начнёт считать выгоду.": {
+    "%@ за 3 месяца, покупок: %lld. Если у магазина есть карта, добавьте её — Embera начнёт считать выгоду.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ in 3 months, %2$lld purchases. If the store has a card, add it — Spend will start counting savings."
+            "value": "%1$@ in 3 months, %2$lld purchases. If the store has a card, add it — Embera will start counting savings."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ en 3 meses, %2$lld compras. Si la tienda tiene tarjeta, añádela y Spend contará el ahorro."
+            "value": "%1$@ en 3 meses, %2$lld compras. Si la tienda tiene tarjeta, añádela y Embera contará el ahorro."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ en 3 mois, %2$lld achats. Si le magasin a une carte, ajoutez-la — Spend comptera les économies."
+            "value": "%1$@ en 3 mois, %2$lld achats. Si le magasin a une carte, ajoutez-la — Embera comptera les économies."
           }
         },
         "kk": {
           "stringUnit": {
             "state": "translated",
-            "value": "3 айда %1$@, сатып алу: %2$lld. Дүкеннің картасы болса, қосыңыз — Spend пайданы есептей бастайды."
+            "value": "3 айда %1$@, сатып алу: %2$lld. Дүкеннің картасы болса, қосыңыз — Embera пайданы есептей бастайды."
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ în 3 luni, cumpărături: %2$lld. Dacă magazinul are card, adăugați-l — Spend va calcula economiile."
+            "value": "%1$@ în 3 luni, cumpărături: %2$lld. Dacă magazinul are card, adăugați-l — Embera va calcula economiile."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ за 3 місяці, покупок: %2$lld. Якщо в магазину є картка, додайте її — Spend почне рахувати вигоду."
+            "value": "%1$@ за 3 місяці, покупок: %2$lld. Якщо в магазину є картка, додайте її — Embera почне рахувати вигоду."
           }
         }
       }
@@ -1721,42 +1721,42 @@
         }
       }
     },
-    "%lld %@ без «%@» 💪 #Spend": {
+    "%lld %@ без «%@» 💪 #Embera": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "%lld %@ without “%@” 💪 #Spend"
+            "value": "%lld %@ without “%@” 💪 #Embera"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "%lld %@ sin «%@» 💪 #Spend"
+            "value": "%lld %@ sin «%@» 💪 #Embera"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "%lld %@ sans « %@ » 💪 #Spend"
+            "value": "%lld %@ sans « %@ » 💪 #Embera"
           }
         },
         "kk": {
           "stringUnit": {
             "state": "translated",
-            "value": "«%3$@»-сыз %1$lld %2$@ 💪 #Spend"
+            "value": "«%3$@»-сыз %1$lld %2$@ 💪 #Embera"
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "%lld %@ fără „%@” 💪 #Spend"
+            "value": "%lld %@ fără „%@” 💪 #Embera"
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "%lld %@ без «%@» 💪 #Spend"
+            "value": "%lld %@ без «%@» 💪 #Embera"
           }
         }
       }
@@ -4001,42 +4001,42 @@
         }
       }
     },
-    "Apple не даёт приложениям читать покупки напрямую. Автоматизация «Команд» — официальный способ: iOS сама передаёт в Spend сумму, место и карту в момент оплаты. Данные остаются на телефоне.": {
+    "Apple не даёт приложениям читать покупки напрямую. Автоматизация «Команд» — официальный способ: iOS сама передаёт в Embera сумму, место и карту в момент оплаты. Данные остаются на телефоне.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Apple doesn’t let apps read purchases directly. A Shortcuts automation is the official way: iOS passes the amount, place and card to Spend at the moment of payment. Your data stays on your phone."
+            "value": "Apple doesn’t let apps read purchases directly. A Shortcuts automation is the official way: iOS passes the amount, place and card to Embera at the moment of payment. Your data stays on your phone."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Apple no permite a las apps leer las compras directamente. Una automatización de Atajos es la vía oficial: iOS envía a Spend el importe, el lugar y la tarjeta en el momento del pago. Los datos se quedan en tu teléfono."
+            "value": "Apple no permite a las apps leer las compras directamente. Una automatización de Atajos es la vía oficial: iOS envía a Embera el importe, el lugar y la tarjeta en el momento del pago. Los datos se quedan en tu teléfono."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Apple ne permet pas aux apps de lire les achats directement. Une automatisation Raccourcis est la voie officielle : iOS transmet à Spend le montant, le lieu et la carte au moment du paiement. Les données restent sur votre téléphone."
+            "value": "Apple ne permet pas aux apps de lire les achats directement. Une automatisation Raccourcis est la voie officielle : iOS transmet à Embera le montant, le lieu et la carte au moment du paiement. Les données restent sur votre téléphone."
           }
         },
         "kk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Apple қолданбаларға сатып алуларды тікелей оқуға рұқсат бермейді. «Жылдам пәрмендер» автоматтандыруы — ресми жол: төлем сәтінде iOS Spend-ке соманы, орынды және картаны өзі береді. Деректер телефонда қалады."
+            "value": "Apple қолданбаларға сатып алуларды тікелей оқуға рұқсат бермейді. «Жылдам пәрмендер» автоматтандыруы — ресми жол: төлем сәтінде iOS Embera-ға соманы, орынды және картаны өзі береді. Деректер телефонда қалады."
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Apple nu permite aplicațiilor să citească direct cumpărăturile. O automatizare în Comenzi rapide este calea oficială: iOS transmite către Spend suma, locul și cardul în momentul plății. Datele rămân pe telefonul tău."
+            "value": "Apple nu permite aplicațiilor să citească direct cumpărăturile. O automatizare în Comenzi rapide este calea oficială: iOS transmite către Embera suma, locul și cardul în momentul plății. Datele rămân pe telefonul tău."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Apple не дає застосункам читати покупки напряму. Автоматизація «Швидких команд» — офіційний спосіб: iOS сама передає в Spend суму, місце й картку в момент оплати. Дані залишаються на телефоні."
+            "value": "Apple не дає застосункам читати покупки напряму. Автоматизація «Швидких команд» — офіційний спосіб: iOS сама передає в Embera суму, місце й картку в момент оплати. Дані залишаються на телефоні."
           }
         }
       }
@@ -4081,42 +4081,42 @@
         }
       }
     },
-    "Excel, Word, ODT, ODS, RTF, PDF, CSV или TXT. Spend найдёт таблицу: название сервиса и сумму, а если есть — дату, валюту и период.": {
+    "Excel, Word, ODT, ODS, RTF, PDF, CSV или TXT. Embera найдёт таблицу: название сервиса и сумму, а если есть — дату, валюту и период.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Excel, Word, ODT, ODS, RTF, PDF, CSV or TXT. Spend finds the table: service name and amount, plus date, currency and period if present."
+            "value": "Excel, Word, ODT, ODS, RTF, PDF, CSV or TXT. Embera finds the table: service name and amount, plus date, currency and period if present."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Excel, Word, ODT, ODS, RTF, PDF, CSV o TXT. Spend encontrará la tabla: nombre del servicio e importe y, si los hay, fecha, moneda y periodo."
+            "value": "Excel, Word, ODT, ODS, RTF, PDF, CSV o TXT. Embera encontrará la tabla: nombre del servicio e importe y, si los hay, fecha, moneda y periodo."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Excel, Word, ODT, ODS, RTF, PDF, CSV ou TXT. Spend trouve le tableau : nom du service et montant, plus date, devise et période s'ils y sont."
+            "value": "Excel, Word, ODT, ODS, RTF, PDF, CSV ou TXT. Embera trouve le tableau : nom du service et montant, plus date, devise et période s'ils y sont."
           }
         },
         "kk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Excel, Word, ODT, ODS, RTF, PDF, CSV немесе TXT. Spend кестені табады: қызмет атауы мен сомасы, бар болса — күні, валютасы және кезеңі."
+            "value": "Excel, Word, ODT, ODS, RTF, PDF, CSV немесе TXT. Embera кестені табады: қызмет атауы мен сомасы, бар болса — күні, валютасы және кезеңі."
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Excel, Word, ODT, ODS, RTF, PDF, CSV sau TXT. Spend găsește tabelul: numele serviciului și suma, plus data, moneda și perioada dacă există."
+            "value": "Excel, Word, ODT, ODS, RTF, PDF, CSV sau TXT. Embera găsește tabelul: numele serviciului și suma, plus data, moneda și perioada dacă există."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Excel, Word, ODT, ODS, RTF, PDF, CSV або TXT. Spend знайде таблицю: назву сервісу й суму, а якщо є — дату, валюту й період."
+            "value": "Excel, Word, ODT, ODS, RTF, PDF, CSV або TXT. Embera знайде таблицю: назву сервісу й суму, а якщо є — дату, валюту й період."
           }
         }
       }
@@ -4241,442 +4241,442 @@
         }
       }
     },
-    "Spend · месяц": {
+    "Embera · месяц": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Spend · month"
+            "value": "Embera · month"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Spend · mes"
+            "value": "Embera · mes"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Spend · mois"
+            "value": "Embera · mois"
           }
         },
         "kk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Spend · ай"
+            "value": "Embera · ай"
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Spend · lună"
+            "value": "Embera · lună"
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Spend · місяць"
+            "value": "Embera · місяць"
           }
         }
       }
     },
-    "Spend · осталось": {
+    "Embera · осталось": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Spend · left"
+            "value": "Embera · left"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Spend · queda"
+            "value": "Embera · queda"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Spend · reste"
+            "value": "Embera · reste"
           }
         },
         "kk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Spend · қалды"
+            "value": "Embera · қалды"
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Spend · rămas"
+            "value": "Embera · rămas"
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Spend · залишок"
+            "value": "Embera · залишок"
           }
         }
       }
     },
-    "Spend заблокирован": {
+    "Embera заблокирован": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Spend is locked"
+            "value": "Embera is locked"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Spend está bloqueado"
+            "value": "Embera está bloqueado"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Spend est verrouillé"
+            "value": "Embera est verrouillé"
           }
         },
         "kk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Spend құлыпталған"
+            "value": "Embera құлыпталған"
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Spend e blocat"
+            "value": "Embera e blocat"
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Spend заблоковано"
+            "value": "Embera заблоковано"
           }
         }
       }
     },
-    "Spend из любой точки": {
+    "Embera из любой точки": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Spend from anywhere"
+            "value": "Embera from anywhere"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Spend desde cualquier lugar"
+            "value": "Embera desde cualquier lugar"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Spend depuis n’importe où"
+            "value": "Embera depuis n’importe où"
           }
         },
         "kk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Spend кез келген жерден"
+            "value": "Embera кез келген жерден"
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Spend de oriunde"
+            "value": "Embera de oriunde"
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Spend з будь-якого місця"
+            "value": "Embera з будь-якого місця"
           }
         }
       }
     },
-    "Spend найдёт итоговую сумму, магазин и дату. Распознавание идёт на телефоне — фото никуда не отправляется.": {
+    "Embera найдёт итоговую сумму, магазин и дату. Распознавание идёт на телефоне — фото никуда не отправляется.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Spend finds the total, the store and the date. Recognition happens on your phone — the photo isn’t sent anywhere."
+            "value": "Embera finds the total, the store and the date. Recognition happens on your phone — the photo isn’t sent anywhere."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Spend encuentra el total, la tienda y la fecha. El reconocimiento se hace en el teléfono: la foto no se envía a ningún sitio."
+            "value": "Embera encuentra el total, la tienda y la fecha. El reconocimiento se hace en el teléfono: la foto no se envía a ningún sitio."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Spend trouve le total, le magasin et la date. La reconnaissance se fait sur le téléphone : la photo n’est envoyée nulle part."
+            "value": "Embera trouve le total, le magasin et la date. La reconnaissance se fait sur le téléphone : la photo n’est envoyée nulle part."
           }
         },
         "kk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Spend қорытынды соманы, дүкенді және күнді табады. Тану телефонда жүреді — фото ешқайда жіберілмейді."
+            "value": "Embera қорытынды соманы, дүкенді және күнді табады. Тану телефонда жүреді — фото ешқайда жіберілмейді."
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Spend găsește totalul, magazinul și data. Recunoașterea are loc pe telefon — fotografia nu e trimisă nicăieri."
+            "value": "Embera găsește totalul, magazinul și data. Recunoașterea are loc pe telefon — fotografia nu e trimisă nicăieri."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Spend знайде підсумок, магазин і дату. Розпізнавання відбувається на телефоні — фото нікуди не надсилається."
+            "value": "Embera знайде підсумок, магазин і дату. Розпізнавання відбувається на телефоні — фото нікуди не надсилається."
           }
         }
       }
     },
-    "Spend: %@ в списке игнорируемых.": {
+    "Embera: %@ в списке игнорируемых.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Spend: %@ is on the ignore list."
+            "value": "Embera: %@ is on the ignore list."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Spend: %@ está en la lista de ignorados."
+            "value": "Embera: %@ está en la lista de ignorados."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Spend : %@ est dans la liste ignorée."
+            "value": "Embera : %@ est dans la liste ignorée."
           }
         },
         "kk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Spend: %@ еленбейтіндер тізімінде."
+            "value": "Embera: %@ еленбейтіндер тізімінде."
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Spend: %@ e în lista de ignorate."
+            "value": "Embera: %@ e în lista de ignorate."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Spend: %@ у списку ігнорованих."
+            "value": "Embera: %@ у списку ігнорованих."
           }
         }
       }
     },
-    "Spend: %@ — %@": {
+    "Embera: %@ — %@": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Spend: %@ — %@"
+            "value": "Embera: %@ — %@"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Spend: %@ — %@"
+            "value": "Embera: %@ — %@"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Spend : %@ — %@"
+            "value": "Embera : %@ — %@"
           }
         },
         "kk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Spend: %@ — %@"
+            "value": "Embera: %@ — %@"
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Spend: %@ — %@"
+            "value": "Embera: %@ — %@"
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Spend: %@ — %@"
+            "value": "Embera: %@ — %@"
           }
         }
       }
     },
-    "Spend: актив «%@» не найден.": {
+    "Embera: актив «%@» не найден.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Spend: asset “%@” not found."
+            "value": "Embera: asset “%@” not found."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Spend: no se encontró el activo «%@»."
+            "value": "Embera: no se encontró el activo «%@»."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Spend : actif « %@ » introuvable."
+            "value": "Embera : actif « %@ » introuvable."
           }
         },
         "kk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Spend: «%@» активі табылмады."
+            "value": "Embera: «%@» активі табылмады."
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Spend: activul „%@” nu a fost găsit."
+            "value": "Embera: activul „%@” nu a fost găsit."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Spend: актив «%@» не знайдено."
+            "value": "Embera: актив «%@» не знайдено."
           }
         }
       }
     },
-    "Spend: в сообщении нет суммы — пропускаю.": {
+    "Embera: в сообщении нет суммы — пропускаю.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Spend: no amount in the message — skipping."
+            "value": "Embera: no amount in the message — skipping."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Spend: el mensaje no tiene importe; se omite."
+            "value": "Embera: el mensaje no tiene importe; se omite."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Spend : pas de montant dans le message — ignoré."
+            "value": "Embera : pas de montant dans le message — ignoré."
           }
         },
         "kk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Spend: хабарламада сома жоқ — өткізіп жіберемін."
+            "value": "Embera: хабарламада сома жоқ — өткізіп жіберемін."
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Spend: mesajul nu conține o sumă — îl omit."
+            "value": "Embera: mesajul nu conține o sumă — îl omit."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Spend: у повідомленні немає суми — пропускаю."
+            "value": "Embera: у повідомленні немає суми — пропускаю."
           }
         }
       }
     },
-    "Spend: не удалось прочитать сумму «%@».": {
+    "Embera: не удалось прочитать сумму «%@».": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Spend: couldn’t read the amount “%@”."
+            "value": "Embera: couldn’t read the amount “%@”."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Spend: no se pudo leer el importe «%@»."
+            "value": "Embera: no se pudo leer el importe «%@»."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Spend : impossible de lire le montant « %@ »."
+            "value": "Embera : impossible de lire le montant « %@ »."
           }
         },
         "kk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Spend: «%@» сомасын оқу мүмкін болмады."
+            "value": "Embera: «%@» сомасын оқу мүмкін болмады."
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Spend: nu am putut citi suma „%@”."
+            "value": "Embera: nu am putut citi suma „%@”."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Spend: не вдалося прочитати суму «%@»."
+            "value": "Embera: не вдалося прочитати суму «%@»."
           }
         }
       }
     },
-    "Spend: эта оплата уже записана.": {
+    "Embera: эта оплата уже записана.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Spend: this payment is already recorded."
+            "value": "Embera: this payment is already recorded."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Spend: este pago ya está registrado."
+            "value": "Embera: este pago ya está registrado."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Spend : ce paiement est déjà enregistré."
+            "value": "Embera : ce paiement est déjà enregistré."
           }
         },
         "kk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Spend: бұл төлем жазылған."
+            "value": "Embera: бұл төлем жазылған."
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Spend: această plată este deja înregistrată."
+            "value": "Embera: această plată este deja înregistrată."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Spend: цю оплату вже записано."
+            "value": "Embera: цю оплату вже записано."
           }
         }
       }
@@ -4721,42 +4721,42 @@
         }
       }
     },
-    "iOS не даёт приложениям читать чужие уведомления. Но «Команды» умеют передавать текст SMS от банка в Spend — он сам найдёт сумму, валюту и магазин.": {
+    "iOS не даёт приложениям читать чужие уведомления. Но «Команды» умеют передавать текст SMS от банка в Embera — он сам найдёт сумму, валюту и магазин.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "iOS doesn’t let apps read other apps’ notifications. But Shortcuts can pass the text of a bank SMS to Spend — it finds the amount, currency and store itself."
+            "value": "iOS doesn’t let apps read other apps’ notifications. But Shortcuts can pass the text of a bank SMS to Embera — it finds the amount, currency and store itself."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "iOS no permite a las apps leer notificaciones ajenas. Pero Atajos puede pasar el texto del SMS del banco a Spend, que encontrará el importe, la moneda y la tienda."
+            "value": "iOS no permite a las apps leer notificaciones ajenas. Pero Atajos puede pasar el texto del SMS del banco a Embera, que encontrará el importe, la moneda y la tienda."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "iOS ne permet pas aux apps de lire les notifications des autres. Mais Raccourcis peut transmettre le texte d’un SMS bancaire à Spend — il trouve seul le montant, la devise et le magasin."
+            "value": "iOS ne permet pas aux apps de lire les notifications des autres. Mais Raccourcis peut transmettre le texte d’un SMS bancaire à Embera — il trouve seul le montant, la devise et le magasin."
           }
         },
         "kk": {
           "stringUnit": {
             "state": "translated",
-            "value": "iOS қолданбаларға бөтен хабарландыруларды оқуға рұқсат бермейді. Бірақ «Командалар» банк SMS мәтінін Spend-ке бере алады — ол соманы, валютаны және дүкенді өзі табады."
+            "value": "iOS қолданбаларға бөтен хабарландыруларды оқуға рұқсат бермейді. Бірақ «Командалар» банк SMS мәтінін Embera-ға бере алады — ол соманы, валютаны және дүкенді өзі табады."
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "iOS nu permite aplicațiilor să citească notificările altor aplicații. Dar Comenzi rapide poate trimite textul unui SMS de la bancă în Spend — el găsește singur suma, valuta și magazinul."
+            "value": "iOS nu permite aplicațiilor să citească notificările altor aplicații. Dar Comenzi rapide poate trimite textul unui SMS de la bancă în Embera — el găsește singur suma, valuta și magazinul."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "iOS не дає застосункам читати чужі сповіщення. Але «Швидкі команди» вміють передавати текст SMS від банку в Spend — він сам знайде суму, валюту й магазин."
+            "value": "iOS не дає застосункам читати чужі сповіщення. Але «Швидкі команди» вміють передавати текст SMS від банку в Embera — він сам знайде суму, валюту й магазин."
           }
         }
       }
@@ -5081,82 +5081,82 @@
         }
       }
     },
-    "«Запиши фразой в Spend» → «кофе 4,50 и такси 12».": {
+    "«Запиши фразой в Embera» → «кофе 4,50 и такси 12».": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "“Log a phrase in Spend” → “coffee 4.50 and taxi 12”."
+            "value": "“Log a phrase in Embera” → “coffee 4.50 and taxi 12”."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "«Anota una frase en Spend» → «café 4,50 y taxi 12»."
+            "value": "«Anota una frase en Embera» → «café 4,50 y taxi 12»."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "« Note une phrase dans Spend » → « café 4,50 et taxi 12 »."
+            "value": "« Note une phrase dans Embera » → « café 4,50 et taxi 12 »."
           }
         },
         "kk": {
           "stringUnit": {
             "state": "translated",
-            "value": "«Spend-те фразамен жаз» → «кофе 4,50 және такси 12»."
+            "value": "«Embera-да фразамен жаз» → «кофе 4,50 және такси 12»."
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "„Înregistrează o frază în Spend” → „cafea 4,50 și taxi 12”."
+            "value": "„Înregistrează o frază în Embera” → „cafea 4,50 și taxi 12”."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "«Запиши фразою в Spend» → «кава 4,50 і таксі 12»."
+            "value": "«Запиши фразою в Embera» → «кава 4,50 і таксі 12»."
           }
         }
       }
     },
-    "«Новая пустая автоматизация» → «Добавить действие» → найдите «Wallet Import» от Spend.": {
+    "«Новая пустая автоматизация» → «Добавить действие» → найдите «Wallet Import» от Embera.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "“New Blank Automation” → “Add Action” → find “Wallet Import” from Spend."
+            "value": "“New Blank Automation” → “Add Action” → find “Wallet Import” from Embera."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "«Nueva automatización en blanco» → «Añadir acción» → busca «Wallet Import» de Spend."
+            "value": "«Nueva automatización en blanco» → «Añadir acción» → busca «Wallet Import» de Embera."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "« Nouvelle automatisation vide » → « Ajouter une action » → cherchez « Wallet Import » de Spend."
+            "value": "« Nouvelle automatisation vide » → « Ajouter une action » → cherchez « Wallet Import » de Embera."
           }
         },
         "kk": {
           "stringUnit": {
             "state": "translated",
-            "value": "«Жаңа бос автоматтандыру» → «Әрекет қосу» → Spend-тен «Wallet Import» табыңыз."
+            "value": "«Жаңа бос автоматтандыру» → «Әрекет қосу» → Embera-дан «Wallet Import» табыңыз."
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "„Automatizare goală nouă” → „Adaugă acțiune” → găsește „Import din Wallet” de la Spend."
+            "value": "„Automatizare goală nouă” → „Adaugă acțiune” → găsește „Import din Wallet” de la Embera."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "«Нова порожня автоматизація» → «Додати дію» → знайдіть «Wallet Import» від Spend."
+            "value": "«Нова порожня автоматизація» → «Додати дію» → знайдіть «Wallet Import» від Embera."
           }
         }
       }
@@ -5201,162 +5201,162 @@
         }
       }
     },
-    "«Привет, Siri, добавь трату в Spend» — спросит сумму и категорию.": {
+    "«Привет, Siri, добавь трату в Embera» — спросит сумму и категорию.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "“Hey Siri, add an expense in Spend” — it will ask for the amount and category."
+            "value": "“Hey Siri, add an expense in Embera” — it will ask for the amount and category."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "«Oye Siri, añade un gasto en Spend»: te pedirá el importe y la categoría."
+            "value": "«Oye Siri, añade un gasto en Embera»: te pedirá el importe y la categoría."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "« Dis Siri, ajoute une dépense dans Spend » — il demandera le montant et la catégorie."
+            "value": "« Dis Siri, ajoute une dépense dans Embera » — il demandera le montant et la catégorie."
           }
         },
         "kk": {
           "stringUnit": {
             "state": "translated",
-            "value": "«Сәлем, Siri, Spend-ке шығын қос» — сома мен санатты сұрайды."
+            "value": "«Сәлем, Siri, Embera-ға шығын қос» — сома мен санатты сұрайды."
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "„Hei Siri, adaugă o cheltuială în Spend” — îți va cere suma și categoria."
+            "value": "„Hei Siri, adaugă o cheltuială în Embera” — îți va cere suma și categoria."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "«Привіт, Siri, додай витрату в Spend» — запитає суму й категорію."
+            "value": "«Привіт, Siri, додай витрату в Embera» — запитає суму й категорію."
           }
         }
       }
     },
-    "«Скан чека в Spend» — сразу открывает камеру.": {
+    "«Скан чека в Embera» — сразу открывает камеру.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "“Scan a receipt in Spend” — opens the camera right away."
+            "value": "“Scan a receipt in Embera” — opens the camera right away."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "«Escanea un recibo en Spend»: abre la cámara al instante."
+            "value": "«Escanea un recibo en Embera»: abre la cámara al instante."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "« Scanne un ticket dans Spend » — ouvre directement l’appareil photo."
+            "value": "« Scanne un ticket dans Embera » — ouvre directement l’appareil photo."
           }
         },
         "kk": {
           "stringUnit": {
             "state": "translated",
-            "value": "«Spend-те чекті сканерле» — камераны бірден ашады."
+            "value": "«Embera-да чекті сканерле» — камераны бірден ашады."
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "„Scanează un bon în Spend” — deschide imediat camera."
+            "value": "„Scanează un bon în Embera” — deschide imediat camera."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "«Скануй чек у Spend» — одразу відкриває камеру."
+            "value": "«Скануй чек у Embera» — одразу відкриває камеру."
           }
         }
       }
     },
-    "«Сколько осталось в Spend» — остаток бюджета и сумма на день.": {
+    "«Сколько осталось в Embera» — остаток бюджета и сумма на день.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "“How much is left in Spend” — budget left and the amount for the day."
+            "value": "“How much is left in Embera” — budget left and the amount for the day."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "«Cuánto me queda en Spend»: lo que queda del presupuesto y el importe diario."
+            "value": "«Cuánto me queda en Embera»: lo que queda del presupuesto y el importe diario."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "« Combien il reste dans Spend » — reste du budget et montant du jour."
+            "value": "« Combien il reste dans Embera » — reste du budget et montant du jour."
           }
         },
         "kk": {
           "stringUnit": {
             "state": "translated",
-            "value": "«Spend-те қанша қалды» — бюджет қалдығы және күндік сома."
+            "value": "«Embera-да қанша қалды» — бюджет қалдығы және күндік сома."
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "„Cât a rămas în Spend” — bugetul rămas și suma pe zi."
+            "value": "„Cât a rămas în Embera” — bugetul rămas și suma pe zi."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "«Скільки залишилось у Spend» — залишок бюджету й сума на день."
+            "value": "«Скільки залишилось у Embera» — залишок бюджету й сума на день."
           }
         }
       }
     },
-    "«Сколько я потратил в Spend» — сегодня и за месяц.": {
+    "«Сколько я потратил в Embera» — сегодня и за месяц.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "“How much did I spend in Spend” — today and this month."
+            "value": "“How much did I spend in Embera” — today and this month."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "«Cuánto he gastado en Spend»: hoy y este mes."
+            "value": "«Cuánto he gastado en Embera»: hoy y este mes."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "« Combien j’ai dépensé dans Spend » — aujourd’hui et ce mois-ci."
+            "value": "« Combien j’ai dépensé dans Embera » — aujourd’hui et ce mois-ci."
           }
         },
         "kk": {
           "stringUnit": {
             "state": "translated",
-            "value": "«Spend-те қанша жұмсадым» — бүгін және осы айда."
+            "value": "«Embera-да қанша жұмсадым» — бүгін және осы айда."
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "„Cât am cheltuit în Spend” — azi și luna aceasta."
+            "value": "„Cât am cheltuit în Embera” — azi și luna aceasta."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "«Скільки я витратив у Spend» — сьогодні й за місяць."
+            "value": "«Скільки я витратив у Embera» — сьогодні й за місяць."
           }
         }
       }
@@ -9361,42 +9361,42 @@
         }
       }
     },
-    "Бюджет не задан. Откройте Spend и задайте сумму на месяц.": {
+    "Бюджет не задан. Откройте Embera и задайте сумму на месяц.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "No budget set. Open Spend and set a monthly amount."
+            "value": "No budget set. Open Embera and set a monthly amount."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "No hay presupuesto. Abre Spend y define una cantidad mensual."
+            "value": "No hay presupuesto. Abre Embera y define una cantidad mensual."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Aucun budget défini. Ouvrez Spend et fixez un montant mensuel."
+            "value": "Aucun budget défini. Ouvrez Embera et fixez un montant mensuel."
           }
         },
         "kk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Бюджет белгіленбеген. Spend-ті ашып, айлық соманы белгілеңіз."
+            "value": "Бюджет белгіленбеген. Embera-ны ашып, айлық соманы белгілеңіз."
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bugetul nu e setat. Deschide Spend și setează o sumă lunară."
+            "value": "Bugetul nu e setat. Deschide Embera și setează o sumă lunară."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Бюджет не задано. Відкрийте Spend і задайте суму на місяць."
+            "value": "Бюджет не задано. Відкрийте Embera і задайте суму на місяць."
           }
         }
       }
@@ -10881,42 +10881,42 @@
         }
       }
     },
-    "В день платежа Spend спросит сумму из квитанции. В прогнозах и бюджетах — среднее последних трёх.": {
+    "В день платежа Embera спросит сумму из квитанции. В прогнозах и бюджетах — среднее последних трёх.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "On the due date Spend asks for the amount on the bill. Forecasts and budgets use the average of the last three."
+            "value": "On the due date Embera asks for the amount on the bill. Forecasts and budgets use the average of the last three."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "El día del pago Spend te pedirá el importe de la factura. En previsiones y presupuestos, la media de los tres últimos."
+            "value": "El día del pago Embera te pedirá el importe de la factura. En previsiones y presupuestos, la media de los tres últimos."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Le jour du paiement, Spend demande le montant de la facture. Prévisions et budgets utilisent la moyenne des trois derniers."
+            "value": "Le jour du paiement, Embera demande le montant de la facture. Prévisions et budgets utilisent la moyenne des trois derniers."
           }
         },
         "kk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Төлем күні Spend түбіртектегі соманы сұрайды. Болжам мен бюджетте — соңғы үшеуінің орташасы."
+            "value": "Төлем күні Embera түбіртектегі соманы сұрайды. Болжам мен бюджетте — соңғы үшеуінің орташасы."
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "În ziua plății, Spend cere suma de pe factură. În prognoze și bugete — media ultimelor trei."
+            "value": "În ziua plății, Embera cere suma de pe factură. În prognoze și bugete — media ultimelor trei."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "У день платежу Spend спитає суму з квитанції. У прогнозах і бюджетах — середнє останніх трьох."
+            "value": "У день платежу Embera спитає суму з квитанції. У прогнозах і бюджетах — середнє останніх трьох."
           }
         }
       }
@@ -15401,82 +15401,82 @@
         }
       }
     },
-    "Все данные хранятся только на этом iPhone и в его резервной копии iCloud. Spend не отправляет ваши траты на серверы.": {
+    "Все данные хранятся только на этом iPhone и в его резервной копии iCloud. Embera не отправляет ваши траты на серверы.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "All data is stored only on this iPhone and in its iCloud backup. Spend doesn’t send your expenses to any servers."
+            "value": "All data is stored only on this iPhone and in its iCloud backup. Embera doesn’t send your expenses to any servers."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Todos los datos se guardan solo en este iPhone y en su copia de iCloud. Spend no envía tus gastos a ningún servidor."
+            "value": "Todos los datos se guardan solo en este iPhone y en su copia de iCloud. Embera no envía tus gastos a ningún servidor."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Toutes les données sont stockées uniquement sur cet iPhone et dans sa sauvegarde iCloud. Spend n’envoie pas vos dépenses à des serveurs."
+            "value": "Toutes les données sont stockées uniquement sur cet iPhone et dans sa sauvegarde iCloud. Embera n’envoie pas vos dépenses à des serveurs."
           }
         },
         "kk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Барлық деректер тек осы iPhone-да және оның iCloud көшірмесінде сақталады. Spend шығындарыңызды серверлерге жібермейді."
+            "value": "Барлық деректер тек осы iPhone-да және оның iCloud көшірмесінде сақталады. Embera шығындарыңызды серверлерге жібермейді."
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Toate datele sunt stocate doar pe acest iPhone și în copia lui iCloud. Spend nu trimite cheltuielile tale pe niciun server."
+            "value": "Toate datele sunt stocate doar pe acest iPhone și în copia lui iCloud. Embera nu trimite cheltuielile tale pe niciun server."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Усі дані зберігаються лише на цьому iPhone і в його резервній копії iCloud. Spend не надсилає ваші витрати на сервери."
+            "value": "Усі дані зберігаються лише на цьому iPhone і в його резервній копії iCloud. Embera не надсилає ваші витрати на сервери."
           }
         }
       }
     },
-    "Все данные хранятся только на этом iPhone. Раз в сутки Spend кладёт копию в папку «Spend» в iCloud Drive (хранятся 7 последних) — из неё можно восстановиться на новом телефоне. Spend не отправляет ваши траты на свои серверы.": {
+    "Все данные хранятся только на этом iPhone. Раз в сутки Embera кладёт копию в папку «Embera» в iCloud Drive (хранятся 7 последних) — из неё можно восстановиться на новом телефоне. Embera не отправляет ваши траты на свои серверы.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "All data stays on this iPhone only. Once a day Spend saves a copy to the “Spend” folder in iCloud Drive (the last 7 are kept) — you can restore from it on a new phone. Spend never sends your spending to its own servers."
+            "value": "All data stays on this iPhone only. Once a day Embera saves a copy to the “Embera” folder in iCloud Drive (the last 7 are kept) — you can restore from it on a new phone. Embera never sends your spending to its own servers."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Todos los datos se guardan solo en este iPhone. Una vez al día Spend guarda una copia en la carpeta «Spend» de iCloud Drive (se conservan las 7 últimas): podrás restaurarla en un teléfono nuevo. Spend no envía tus gastos a sus servidores."
+            "value": "Todos los datos se guardan solo en este iPhone. Una vez al día Embera guarda una copia en la carpeta «Embera» de iCloud Drive (se conservan las 7 últimas): podrás restaurarla en un teléfono nuevo. Embera no envía tus gastos a sus servidores."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Toutes les données restent sur cet iPhone. Une fois par jour, Spend enregistre une copie dans le dossier « Spend » d’iCloud Drive (les 7 dernières sont conservées) — de quoi restaurer sur un nouveau téléphone. Spend n’envoie jamais vos dépenses sur ses serveurs."
+            "value": "Toutes les données restent sur cet iPhone. Une fois par jour, Embera enregistre une copie dans le dossier « Embera » d’iCloud Drive (les 7 dernières sont conservées) — de quoi restaurer sur un nouveau téléphone. Embera n’envoie jamais vos dépenses sur ses serveurs."
           }
         },
         "kk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Барлық дерек тек осы iPhone-да сақталады. Spend күніне бір рет iCloud Drive-тағы «Spend» қалтасына көшірме салады (соңғы 7-уі сақталады) — жаңа телефонда сол арқылы қалпына келтіруге болады. Spend шығындарыңызды өз серверлеріне жібермейді."
+            "value": "Барлық дерек тек осы iPhone-да сақталады. Embera күніне бір рет iCloud Drive-тағы «Embera» қалтасына көшірме салады (соңғы 7-уі сақталады) — жаңа телефонда сол арқылы қалпына келтіруге болады. Embera шығындарыңызды өз серверлеріне жібермейді."
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Toate datele rămân doar pe acest iPhone. O dată pe zi Spend salvează o copie în dosarul „Spend” din iCloud Drive (se păstrează ultimele 7) — din ea poți restaura pe un telefon nou. Spend nu trimite niciodată cheltuielile tale pe serverele sale."
+            "value": "Toate datele rămân doar pe acest iPhone. O dată pe zi Embera salvează o copie în dosarul „Embera” din iCloud Drive (se păstrează ultimele 7) — din ea poți restaura pe un telefon nou. Embera nu trimite niciodată cheltuielile tale pe serverele sale."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Усі дані зберігаються лише на цьому iPhone. Раз на добу Spend кладе копію в папку «Spend» в iCloud Drive (зберігаються 7 останніх) — з неї можна відновитися на новому телефоні. Spend не надсилає ваші витрати на свої сервери."
+            "value": "Усі дані зберігаються лише на цьому iPhone. Раз на добу Embera кладе копію в папку «Embera» в iCloud Drive (зберігаються 7 останніх) — з неї можна відновитися на новому телефоні. Embera не надсилає ваші витрати на свої сервери."
           }
         }
       }
@@ -15521,42 +15521,42 @@
         }
       }
     },
-    "Все операции из файла уже есть в Spend.": {
+    "Все операции из файла уже есть в Embera.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "All transactions from the file are already in Spend."
+            "value": "All transactions from the file are already in Embera."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Todas las operaciones del archivo ya están en Spend."
+            "value": "Todas las operaciones del archivo ya están en Embera."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Toutes les opérations du fichier sont déjà dans Spend."
+            "value": "Toutes les opérations du fichier sont déjà dans Embera."
           }
         },
         "kk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Файлдағы барлық операция Spend-те бар."
+            "value": "Файлдағы барлық операция Embera-да бар."
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Toate tranzacțiile din fișier sunt deja în Spend."
+            "value": "Toate tranzacțiile din fișier sunt deja în Embera."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Усі операції з файлу вже є в Spend."
+            "value": "Усі операції з файлу вже є в Embera."
           }
         }
       }
@@ -17481,42 +17481,42 @@
         }
       }
     },
-    "Выберите «Добавить расход» (Spend).": {
+    "Выберите «Добавить расход» (Embera).": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Choose “Add Expense” (Spend)."
+            "value": "Choose “Add Expense” (Embera)."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Elige «Añadir gasto» (Spend)."
+            "value": "Elige «Añadir gasto» (Embera)."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Choisissez « Ajouter une dépense » (Spend)."
+            "value": "Choisissez « Ajouter une dépense » (Embera)."
           }
         },
         "kk": {
           "stringUnit": {
             "state": "translated",
-            "value": "«Шығын қосу» (Spend) таңдаңыз."
+            "value": "«Шығын қосу» (Embera) таңдаңыз."
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Alegeți „Adaugă cheltuială” (Spend)."
+            "value": "Alegeți „Adaugă cheltuială” (Embera)."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Виберіть «Додати витрату» (Spend)."
+            "value": "Виберіть «Додати витрату» (Embera)."
           }
         }
       }
@@ -17641,42 +17641,42 @@
         }
       }
     },
-    "Выберите, о чём Spend напоминает, а о чём молчит.": {
+    "Выберите, о чём Embera напоминает, а о чём молчит.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Choose what Spend reminds you about and what it stays quiet on."
+            "value": "Choose what Embera reminds you about and what it stays quiet on."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Elige qué te recuerda Spend y sobre qué guarda silencio."
+            "value": "Elige qué te recuerda Embera y sobre qué guarda silencio."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Choisissez ce que Spend vous rappelle et ce qu’il passe sous silence."
+            "value": "Choisissez ce que Embera vous rappelle et ce qu’il passe sous silence."
           }
         },
         "kk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Spend нені еске салатынын, нені айтпайтынын таңдаңыз."
+            "value": "Embera нені еске салатынын, нені айтпайтынын таңдаңыз."
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Alegeți despre ce vă amintește Spend și despre ce tace."
+            "value": "Alegeți despre ce vă amintește Embera și despre ce tace."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Оберіть, про що Spend нагадує, а про що мовчить."
+            "value": "Оберіть, про що Embera нагадує, а про що мовчить."
           }
         }
       }
@@ -19401,42 +19401,42 @@
         }
       }
     },
-    "Говорите — Spend запишет": {
+    "Говорите — Embera запишет": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Speak — Spend will log it"
+            "value": "Speak — Embera will log it"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Habla y Spend lo anotará"
+            "value": "Habla y Embera lo anotará"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Parlez — Spend l’enregistre"
+            "value": "Parlez — Embera l’enregistre"
           }
         },
         "kk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Айтыңыз — Spend жазып алады"
+            "value": "Айтыңыз — Embera жазып алады"
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Spune — Spend o va înregistra"
+            "value": "Spune — Embera o va înregistra"
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Говоріть — Spend запише"
+            "value": "Говоріть — Embera запише"
           }
         }
       }
@@ -20321,42 +20321,42 @@
         }
       }
     },
-    "Данные синхронизируются между вашими устройствами через ваш iCloud — при правке на двух устройствах сразу остаётся последнее изменение. Spend не отправляет траты на свои серверы.": {
+    "Данные синхронизируются между вашими устройствами через ваш iCloud — при правке на двух устройствах сразу остаётся последнее изменение. Embera не отправляет траты на свои серверы.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Data syncs across your devices via your iCloud — if you edit on two devices at once, the latest change wins. Spend never sends your spending to its own servers."
+            "value": "Data syncs across your devices via your iCloud — if you edit on two devices at once, the latest change wins. Embera never sends your spending to its own servers."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Los datos se sincronizan entre tus dispositivos con tu iCloud; si editas en dos a la vez, gana el último cambio. Spend no envía tus gastos a sus servidores."
+            "value": "Los datos se sincronizan entre tus dispositivos con tu iCloud; si editas en dos a la vez, gana el último cambio. Embera no envía tus gastos a sus servidores."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Les données se synchronisent via votre iCloud — en cas de modification simultanée, la dernière l’emporte. Spend n’envoie rien à ses serveurs."
+            "value": "Les données se synchronisent via votre iCloud — en cas de modification simultanée, la dernière l’emporte. Embera n’envoie rien à ses serveurs."
           }
         },
         "kk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Деректер iCloud арқылы құрылғыларыңыз арасында синхрондалады — екеуінде қатар өзгертсеңіз, соңғысы қалады. Spend шығындарды өз серверлеріне жібермейді."
+            "value": "Деректер iCloud арқылы құрылғыларыңыз арасында синхрондалады — екеуінде қатар өзгертсеңіз, соңғысы қалады. Embera шығындарды өз серверлеріне жібермейді."
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Datele se sincronizează între dispozitive prin iCloud-ul dvs. — la editare simultană rămâne ultima modificare. Spend nu trimite cheltuielile pe serverele sale."
+            "value": "Datele se sincronizează între dispozitive prin iCloud-ul dvs. — la editare simultană rămâne ultima modificare. Embera nu trimite cheltuielile pe serverele sale."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Дані синхронізуються між вашими пристроями через ваш iCloud — якщо правити на двох одразу, лишається остання зміна. Spend не надсилає витрати на свої сервери."
+            "value": "Дані синхронізуються між вашими пристроями через ваш iCloud — якщо правити на двох одразу, лишається остання зміна. Embera не надсилає витрати на свої сервери."
           }
         }
       }
@@ -21401,42 +21401,42 @@
         }
       }
     },
-    "Для коммуналки, света, воды. В день платежа Spend спросит сумму из квитанции, а в прогнозах и бюджетах возьмёт среднее последних трёх.": {
+    "Для коммуналки, света, воды. В день платежа Embera спросит сумму из квитанции, а в прогнозах и бюджетах возьмёт среднее последних трёх.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "For utilities, power, water. On the due date Spend asks for the amount on the bill and uses the average of the last three in forecasts and budgets."
+            "value": "For utilities, power, water. On the due date Embera asks for the amount on the bill and uses the average of the last three in forecasts and budgets."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Para suministros, luz, agua. El día del pago Spend pedirá el importe de la factura y usará la media de los tres últimos en previsiones y presupuestos."
+            "value": "Para suministros, luz, agua. El día del pago Embera pedirá el importe de la factura y usará la media de los tres últimos en previsiones y presupuestos."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pour les charges, l’électricité, l’eau. Le jour du paiement, Spend demande le montant de la facture et utilise la moyenne des trois derniers dans les prévisions et budgets."
+            "value": "Pour les charges, l’électricité, l’eau. Le jour du paiement, Embera demande le montant de la facture et utilise la moyenne des trois derniers dans les prévisions et budgets."
           }
         },
         "kk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Коммуналдық, жарық, су үшін. Төлем күні Spend түбіртектегі соманы сұрайды, болжам мен бюджетте соңғы үшеуінің орташасын алады."
+            "value": "Коммуналдық, жарық, су үшін. Төлем күні Embera түбіртектегі соманы сұрайды, болжам мен бюджетте соңғы үшеуінің орташасын алады."
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pentru utilități, curent, apă. În ziua plății, Spend cere suma de pe factură și folosește media ultimelor trei în prognoze și bugete."
+            "value": "Pentru utilități, curent, apă. În ziua plății, Embera cere suma de pe factură și folosește media ultimelor trei în prognoze și bugete."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Для комуналки, світла, води. У день платежу Spend спитає суму з квитанції, а в прогнозах і бюджетах візьме середнє останніх трьох."
+            "value": "Для комуналки, світла, води. У день платежу Embera спитає суму з квитанції, а в прогнозах і бюджетах візьме середнє останніх трьох."
           }
         }
       }
@@ -23201,82 +23201,82 @@
         }
       }
     },
-    "Добавьте действие Spend": {
+    "Добавьте действие Embera": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Add the Spend action"
+            "value": "Add the Embera action"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Añade la acción de Spend"
+            "value": "Añade la acción de Embera"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ajoutez l’action Spend"
+            "value": "Ajoutez l’action Embera"
           }
         },
         "kk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Spend әрекетін қосыңыз"
+            "value": "Embera әрекетін қосыңыз"
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Adaugă acțiunea Spend"
+            "value": "Adaugă acțiunea Embera"
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Додайте дію Spend"
+            "value": "Додайте дію Embera"
           }
         }
       }
     },
-    "Добавьте действие «Записать SMS банка» из Spend и передайте в него «Сообщение».": {
+    "Добавьте действие «Записать SMS банка» из Embera и передайте в него «Сообщение».": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Add the “Log bank SMS” action from Spend and pass it the “Message”."
+            "value": "Add the “Log bank SMS” action from Embera and pass it the “Message”."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Añade la acción «Registrar SMS del banco» de Spend y pásale el «Mensaje»."
+            "value": "Añade la acción «Registrar SMS del banco» de Embera y pásale el «Mensaje»."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ajoutez l’action « Enregistrer un SMS bancaire » de Spend et transmettez-lui le « Message »."
+            "value": "Ajoutez l’action « Enregistrer un SMS bancaire » de Embera et transmettez-lui le « Message »."
           }
         },
         "kk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Spend-тен «Банк SMS-ін жазу» әрекетін қосып, оған «Хабарлама» беріңіз."
+            "value": "Embera-дан «Банк SMS-ін жазу» әрекетін қосып, оған «Хабарлама» беріңіз."
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Adaugă acțiunea „Înregistrează SMS bancă” din Spend și trimite-i „Mesajul”."
+            "value": "Adaugă acțiunea „Înregistrează SMS bancă” din Embera și trimite-i „Mesajul”."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Додайте дію «Записати SMS банку» зі Spend і передайте в неї «Повідомлення»."
+            "value": "Додайте дію «Записати SMS банку» зі Embera і передайте в неї «Повідомлення»."
           }
         }
       }
@@ -23521,42 +23521,42 @@
         }
       }
     },
-    "Добавьте подписки, аренду, связь — Spend запишет их в нужный день и учтёт в прогнозе.": {
+    "Добавьте подписки, аренду, связь — Embera запишет их в нужный день и учтёт в прогнозе.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Add subscriptions, rent, phone — Spend will log them on the right day and include them in the forecast."
+            "value": "Add subscriptions, rent, phone — Embera will log them on the right day and include them in the forecast."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Añade suscripciones, alquiler, teléfono: Spend los registrará el día indicado y los tendrá en cuenta en la previsión."
+            "value": "Añade suscripciones, alquiler, teléfono: Embera los registrará el día indicado y los tendrá en cuenta en la previsión."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ajoutez abonnements, loyer, téléphone — Spend les enregistrera le bon jour et les inclura dans la prévision."
+            "value": "Ajoutez abonnements, loyer, téléphone — Embera les enregistrera le bon jour et les inclura dans la prévision."
           }
         },
         "kk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Жазылымдарды, жалдау ақысын, байланысты қосыңыз — Spend оларды керекті күні жазып, болжамға қосады."
+            "value": "Жазылымдарды, жалдау ақысын, байланысты қосыңыз — Embera оларды керекті күні жазып, болжамға қосады."
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Adaugă abonamente, chirie, telefon — Spend le va înregistra în ziua potrivită și le va include în prognoză."
+            "value": "Adaugă abonamente, chirie, telefon — Embera le va înregistra în ziua potrivită și le va include în prognoză."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Додайте підписки, оренду, зв’язок — Spend запише їх у потрібний день і врахує в прогнозі."
+            "value": "Додайте підписки, оренду, зв’язок — Embera запише їх у потрібний день і врахує в прогнозі."
           }
         }
       }
@@ -23601,42 +23601,42 @@
         }
       }
     },
-    "Добавьте то, что хочется купить: фото, цену и ссылку. Spend покажет, сколько часов работы это стоит, и вырежет фон с фото.": {
+    "Добавьте то, что хочется купить: фото, цену и ссылку. Embera покажет, сколько часов работы это стоит, и вырежет фон с фото.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Add things you want to buy: photo, price and link. Spend shows how many work hours each costs and removes the photo background."
+            "value": "Add things you want to buy: photo, price and link. Embera shows how many work hours each costs and removes the photo background."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Añade lo que quieres comprar: foto, precio y enlace. Spend muestra cuántas horas de trabajo cuesta y quita el fondo de la foto."
+            "value": "Añade lo que quieres comprar: foto, precio y enlace. Embera muestra cuántas horas de trabajo cuesta y quita el fondo de la foto."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ajoutez ce que vous voulez acheter : photo, prix et lien. Spend affiche le coût en heures de travail et détoure la photo."
+            "value": "Ajoutez ce que vous voulez acheter : photo, prix et lien. Embera affiche le coût en heures de travail et détoure la photo."
           }
         },
         "kk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Сатып алғыңыз келетінін қосыңыз: фото, баға және сілтеме. Spend оның неше сағат жұмыс тұратынын көрсетеді және фотоның фонын кеседі."
+            "value": "Сатып алғыңыз келетінін қосыңыз: фото, баға және сілтеме. Embera оның неше сағат жұмыс тұратынын көрсетеді және фотоның фонын кеседі."
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Adaugă ce vrei să cumperi: fotografie, preț și link. Spend arată câte ore de muncă costă fiecare și decupează fundalul fotografiei."
+            "value": "Adaugă ce vrei să cumperi: fotografie, preț și link. Embera arată câte ore de muncă costă fiecare și decupează fundalul fotografiei."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Додайте те, що хочеться купити: фото, ціну й посилання. Spend покаже, скільки годин роботи це коштує, і виріже фон із фото."
+            "value": "Додайте те, що хочеться купити: фото, ціну й посилання. Embera покаже, скільки годин роботи це коштує, і виріже фон із фото."
           }
         }
       }
@@ -23681,42 +23681,42 @@
         }
       }
     },
-    "Добро пожаловать в Spend Pro!": {
+    "Добро пожаловать в Embera Pro!": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Welcome to Spend Pro!"
+            "value": "Welcome to Embera Pro!"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "¡Bienvenido a Spend Pro!"
+            "value": "¡Bienvenido a Embera Pro!"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bienvenue dans Spend Pro !"
+            "value": "Bienvenue dans Embera Pro !"
           }
         },
         "kk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Spend Pro-ға қош келдіңіз!"
+            "value": "Embera Pro-ға қош келдіңіз!"
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bine ai venit în Spend Pro!"
+            "value": "Bine ai venit în Embera Pro!"
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ласкаво просимо до Spend Pro!"
+            "value": "Ласкаво просимо до Embera Pro!"
           }
         }
       }
@@ -24441,42 +24441,42 @@
         }
       }
     },
-    "Доля каждого попадёт в «Долги» — Spend напомнит, кто не вернул.": {
+    "Доля каждого попадёт в «Долги» — Embera напомнит, кто не вернул.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Each share goes to Debts — Spend will remind you who hasn’t paid back."
+            "value": "Each share goes to Debts — Embera will remind you who hasn’t paid back."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "La parte de cada uno irá a Deudas: Spend te recordará quién no ha devuelto."
+            "value": "La parte de cada uno irá a Deudas: Embera te recordará quién no ha devuelto."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "La part de chacun ira dans Dettes — Spend vous rappellera qui n’a pas remboursé."
+            "value": "La part de chacun ira dans Dettes — Embera vous rappellera qui n’a pas remboursé."
           }
         },
         "kk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Әркімнің үлесі «Қарыздарға» түседі — кім қайтармағанын Spend еске салады."
+            "value": "Әркімнің үлесі «Қарыздарға» түседі — кім қайтармағанын Embera еске салады."
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Partea fiecăruia ajunge în Datorii — Spend vă amintește cine nu a returnat."
+            "value": "Partea fiecăruia ajunge în Datorii — Embera vă amintește cine nu a returnat."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Частка кожного потрапить у «Борги» — Spend нагадає, хто не повернув."
+            "value": "Частка кожного потрапить у «Борги» — Embera нагадає, хто не повернув."
           }
         }
       }
@@ -25801,42 +25801,42 @@
         }
       }
     },
-    "Если вы меняете остаток счёта вручную, Spend записывает разницу операцией «Корректировка». По умолчанию она не входит в статистику; это можно изменить в Настройки → Общие.": {
+    "Если вы меняете остаток счёта вручную, Embera записывает разницу операцией «Корректировка». По умолчанию она не входит в статистику; это можно изменить в Настройки → Общие.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "If you change an account balance manually, Spend records the difference as an “Adjustment” transaction. By default it stays out of stats; change this in Settings → General."
+            "value": "If you change an account balance manually, Embera records the difference as an “Adjustment” transaction. By default it stays out of stats; change this in Settings → General."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Si cambias el saldo de una cuenta a mano, Spend registra la diferencia como «Ajuste». Por defecto no entra en las estadísticas; puedes cambiarlo en Ajustes → General."
+            "value": "Si cambias el saldo de una cuenta a mano, Embera registra la diferencia como «Ajuste». Por defecto no entra en las estadísticas; puedes cambiarlo en Ajustes → General."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Si vous modifiez un solde à la main, Spend enregistre la différence comme « Ajustement ». Par défaut, il n’entre pas dans les statistiques ; modifiable dans Réglages → Général."
+            "value": "Si vous modifiez un solde à la main, Embera enregistre la différence comme « Ajustement ». Par défaut, il n’entre pas dans les statistiques ; modifiable dans Réglages → Général."
           }
         },
         "kk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Шот қалдығын қолмен өзгертсеңіз, Spend айырманы «Түзету» операциясы ретінде жазады. Әдепкіде ол статистикаға кірмейді; Баптаулар → Жалпы бөлімінде өзгертуге болады."
+            "value": "Шот қалдығын қолмен өзгертсеңіз, Embera айырманы «Түзету» операциясы ретінде жазады. Әдепкіде ол статистикаға кірмейді; Баптаулар → Жалпы бөлімінде өзгертуге болады."
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dacă modifici manual soldul unui cont, Spend înregistrează diferența ca „Corecție”. Implicit nu intră în statistici; se poate schimba în Setări → General."
+            "value": "Dacă modifici manual soldul unui cont, Embera înregistrează diferența ca „Corecție”. Implicit nu intră în statistici; se poate schimba în Setări → General."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Якщо ви змінюєте залишок рахунку вручну, Spend записує різницю операцією «Коригування». За замовчуванням вона не входить у статистику; це можна змінити в Налаштування → Загальні."
+            "value": "Якщо ви змінюєте залишок рахунку вручну, Embera записує різницю операцією «Коригування». За замовчуванням вона не входить у статистику; це можна змінити в Налаштування → Загальні."
           }
         }
       }
@@ -27721,42 +27721,42 @@
         }
       }
     },
-    "Задайте бюджет в Spend": {
+    "Задайте бюджет в Embera": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Set a budget in Spend"
+            "value": "Set a budget in Embera"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Define un presupuesto en Spend"
+            "value": "Define un presupuesto en Embera"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Définissez un budget dans Spend"
+            "value": "Définissez un budget dans Embera"
           }
         },
         "kk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Spend-те бюджет қойыңыз"
+            "value": "Embera-да бюджет қойыңыз"
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Setează un buget în Spend"
+            "value": "Setează un buget în Embera"
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Задайте бюджет у Spend"
+            "value": "Задайте бюджет у Embera"
           }
         }
       }
@@ -28281,42 +28281,42 @@
         }
       }
     },
-    "Закрыл месяц в бюджете: осталось %@. Считаю траты в Spend.": {
+    "Закрыл месяц в бюджете: осталось %@. Считаю траты в Embera.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Closed the month within budget: %@ left. I track spending in Spend."
+            "value": "Closed the month within budget: %@ left. I track spending in Embera."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cerré el mes dentro del presupuesto: quedan %@. Llevo mis gastos en Spend."
+            "value": "Cerré el mes dentro del presupuesto: quedan %@. Llevo mis gastos en Embera."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mois bouclé dans le budget : il reste %@. Je suis mes dépenses avec Spend."
+            "value": "Mois bouclé dans le budget : il reste %@. Je suis mes dépenses avec Embera."
           }
         },
         "kk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Айды бюджет шегінде жаптым: %@ қалды. Шығындарды Spend-те есептеймін."
+            "value": "Айды бюджет шегінде жаптым: %@ қалды. Шығындарды Embera-да есептеймін."
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Am închis luna în buget: au rămas %@. Îmi țin cheltuielile în Spend."
+            "value": "Am închis luna în buget: au rămas %@. Îmi țin cheltuielile în Embera."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Закрив місяць у бюджеті: залишилося %@. Рахую витрати в Spend."
+            "value": "Закрив місяць у бюджеті: залишилося %@. Рахую витрати в Embera."
           }
         }
       }
@@ -29441,42 +29441,42 @@
         }
       }
     },
-    "Записать в Spend": {
+    "Записать в Embera": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Log in Spend"
+            "value": "Log in Embera"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Registrar en Spend"
+            "value": "Registrar en Embera"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Enregistrer dans Spend"
+            "value": "Enregistrer dans Embera"
           }
         },
         "kk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Spend-ке жазу"
+            "value": "Embera-ға жазу"
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Înregistrează în Spend"
+            "value": "Înregistrează în Embera"
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Записати в Spend"
+            "value": "Записати в Embera"
           }
         }
       }
@@ -29961,42 +29961,42 @@
         }
       }
     },
-    "Записывает трату в Spend без открытия приложения.": {
+    "Записывает трату в Embera без открытия приложения.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Logs an expense in Spend without opening the app."
+            "value": "Logs an expense in Embera without opening the app."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Registra un gasto en Spend sin abrir la app."
+            "value": "Registra un gasto en Embera sin abrir la app."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Enregistre une dépense dans Spend sans ouvrir l’app."
+            "value": "Enregistre une dépense dans Embera sans ouvrir l’app."
           }
         },
         "kk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Қолданбаны ашпай Spend-ке шығын жазады."
+            "value": "Қолданбаны ашпай Embera-ға шығын жазады."
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Înregistrează o cheltuială în Spend fără a deschide aplicația."
+            "value": "Înregistrează o cheltuială în Embera fără a deschide aplicația."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Записує витрату в Spend без відкриття застосунку."
+            "value": "Записує витрату в Embera без відкриття застосунку."
           }
         }
       }
@@ -30081,42 +30081,42 @@
         }
       }
     },
-    "Записывайте смены и часы — Spend посчитает заработок и отметит, что уже оплачено.": {
+    "Записывайте смены и часы — Embera посчитает заработок и отметит, что уже оплачено.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Log shifts and hours — Spend counts earnings and marks what’s been paid."
+            "value": "Log shifts and hours — Embera counts earnings and marks what’s been paid."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Registra turnos y horas: Spend calcula lo ganado y marca lo cobrado."
+            "value": "Registra turnos y horas: Embera calcula lo ganado y marca lo cobrado."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Notez services et heures — Spend calcule les gains et marque ce qui est payé."
+            "value": "Notez services et heures — Embera calcule les gains et marque ce qui est payé."
           }
         },
         "kk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ауысым мен сағаттарды жазыңыз — Spend табысты есептеп, төленгенін белгілейді."
+            "value": "Ауысым мен сағаттарды жазыңыз — Embera табысты есептеп, төленгенін белгілейді."
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Înregistrați ture și ore — Spend calculează câștigul și marchează ce s-a plătit."
+            "value": "Înregistrați ture și ore — Embera calculează câștigul și marchează ce s-a plătit."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Записуйте зміни й години — Spend порахує заробіток і позначить оплачене."
+            "value": "Записуйте зміни й години — Embera порахує заробіток і позначить оплачене."
           }
         }
       }
@@ -30161,42 +30161,42 @@
         }
       }
     },
-    "Записывайте, кто кому должен: сумма, срок и частичные возвраты. Spend напомнит в срок.": {
+    "Записывайте, кто кому должен: сумма, срок и частичные возвраты. Embera напомнит в срок.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Track who owes whom: amount, due date and partial repayments. Spend will remind you on time."
+            "value": "Track who owes whom: amount, due date and partial repayments. Embera will remind you on time."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Anota quién debe a quién: importe, plazo y devoluciones parciales. Spend te lo recordará a tiempo."
+            "value": "Anota quién debe a quién: importe, plazo y devoluciones parciales. Embera te lo recordará a tiempo."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Notez qui doit quoi à qui : montant, échéance et remboursements partiels. Spend vous le rappellera à temps."
+            "value": "Notez qui doit quoi à qui : montant, échéance et remboursements partiels. Embera vous le rappellera à temps."
           }
         },
         "kk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Кім кімге қарыз екенін жазыңыз: сома, мерзім және ішінара қайтарулар. Spend уақытында еске салады."
+            "value": "Кім кімге қарыз екенін жазыңыз: сома, мерзім және ішінара қайтарулар. Embera уақытында еске салады."
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Notează cine cui datorează: suma, termenul și rambursările parțiale. Spend îți amintește la timp."
+            "value": "Notează cine cui datorează: suma, termenul și rambursările parțiale. Embera îți amintește la timp."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Записуйте, хто кому винен: сума, термін і часткові повернення. Spend нагадає вчасно."
+            "value": "Записуйте, хто кому винен: сума, термін і часткові повернення. Embera нагадає вчасно."
           }
         }
       }
@@ -30361,42 +30361,42 @@
         }
       }
     },
-    "Запишите покупку и срок гарантии — Spend покажет, сколько осталось, и напомнит заранее.": {
+    "Запишите покупку и срок гарантии — Embera покажет, сколько осталось, и напомнит заранее.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Record the purchase and warranty term — Spend shows what’s left and reminds you ahead of time."
+            "value": "Record the purchase and warranty term — Embera shows what’s left and reminds you ahead of time."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Anota la compra y el plazo de garantía: Spend muestra cuánto queda y te avisa antes."
+            "value": "Anota la compra y el plazo de garantía: Embera muestra cuánto queda y te avisa antes."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Notez l’achat et la durée de garantie — Spend affiche le temps restant et vous prévient."
+            "value": "Notez l’achat et la durée de garantie — Embera affiche le temps restant et vous prévient."
           }
         },
         "kk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Сатып алуды және кепілдік мерзімін жазыңыз — Spend қалғанын көрсетіп, алдын ала еске салады."
+            "value": "Сатып алуды және кепілдік мерзімін жазыңыз — Embera қалғанын көрсетіп, алдын ала еске салады."
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Notați cumpărătura și termenul de garanție — Spend arată cât a rămas și vă amintește din timp."
+            "value": "Notați cumpărătura și termenul de garanție — Embera arată cât a rămas și vă amintește din timp."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Запишіть покупку й термін гарантії — Spend покаже, скільки лишилось, і нагадає заздалегідь."
+            "value": "Запишіть покупку й термін гарантії — Embera покаже, скільки лишилось, і нагадає заздалегідь."
           }
         }
       }
@@ -31041,42 +31041,42 @@
         }
       }
     },
-    "Зная, сколько стоит ваш час, Spend покажет цену покупок и целей в часах работы: «кроссовки = 9 ч».": {
+    "Зная, сколько стоит ваш час, Embera покажет цену покупок и целей в часах работы: «кроссовки = 9 ч».": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Knowing what your hour is worth, Spend shows prices of purchases and goals in work hours: “sneakers = 9 h”."
+            "value": "Knowing what your hour is worth, Embera shows prices of purchases and goals in work hours: “sneakers = 9 h”."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sabiendo cuánto vale tu hora, Spend muestra el precio de compras y metas en horas de trabajo: «zapatillas = 9 h»."
+            "value": "Sabiendo cuánto vale tu hora, Embera muestra el precio de compras y metas en horas de trabajo: «zapatillas = 9 h»."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "En connaissant la valeur de votre heure, Spend montre le prix des achats et objectifs en heures de travail : « baskets = 9 h »."
+            "value": "En connaissant la valeur de votre heure, Embera montre le prix des achats et objectifs en heures de travail : « baskets = 9 h »."
           }
         },
         "kk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Сағатыңыздың құнын біле отырып, Spend сатып алулар мен мақсаттардың бағасын жұмыс сағатымен көрсетеді: «кроссовка = 9 сағ»."
+            "value": "Сағатыңыздың құнын біле отырып, Embera сатып алулар мен мақсаттардың бағасын жұмыс сағатымен көрсетеді: «кроссовка = 9 сағ»."
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Știind cât valorează ora ta, Spend arată prețul cumpărăturilor și al obiectivelor în ore de muncă: „adidași = 9 h”."
+            "value": "Știind cât valorează ora ta, Embera arată prețul cumpărăturilor și al obiectivelor în ore de muncă: „adidași = 9 h”."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Знаючи, скільки коштує ваша година, Spend покаже ціну покупок і цілей у годинах роботи: «кросівки = 9 год»."
+            "value": "Знаючи, скільки коштує ваша година, Embera покаже ціну покупок і цілей у годинах роботи: «кросівки = 9 год»."
           }
         }
       }
@@ -36681,42 +36681,42 @@
         }
       }
     },
-    "Коды подтверждения и сообщения о балансе Spend пропускает. Текст никуда не отправляется.": {
+    "Коды подтверждения и сообщения о балансе Embera пропускает. Текст никуда не отправляется.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Spend skips verification codes and balance messages. The text isn’t sent anywhere."
+            "value": "Embera skips verification codes and balance messages. The text isn’t sent anywhere."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Spend omite códigos de verificación y mensajes de saldo. El texto no se envía a ningún sitio."
+            "value": "Embera omite códigos de verificación y mensajes de saldo. El texto no se envía a ningún sitio."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Spend ignore les codes de vérification et les messages de solde. Le texte n’est envoyé nulle part."
+            "value": "Embera ignore les codes de vérification et les messages de solde. Le texte n’est envoyé nulle part."
           }
         },
         "kk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Spend растау кодтары мен баланс хабарламаларын өткізіп жібереді. Мәтін ешқайда жіберілмейді."
+            "value": "Embera растау кодтары мен баланс хабарламаларын өткізіп жібереді. Мәтін ешқайда жіберілмейді."
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Spend omite codurile de confirmare și mesajele de sold. Textul nu e trimis nicăieri."
+            "value": "Embera omite codurile de confirmare și mesajele de sold. Textul nu e trimis nicăieri."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Коди підтвердження та повідомлення про баланс Spend пропускає. Текст нікуди не надсилається."
+            "value": "Коди підтвердження та повідомлення про баланс Embera пропускає. Текст нікуди не надсилається."
           }
         }
       }
@@ -41081,42 +41081,42 @@
         }
       }
     },
-    "Метка на карте: добавьте перед Spend действие «Получить текущую геопозицию» (точность — до ста метров) и передайте широту и долготу в поля «Широта» и «Долгота».": {
+    "Метка на карте: добавьте перед Embera действие «Получить текущую геопозицию» (точность — до ста метров) и передайте широту и долготу в поля «Широта» и «Долгота».": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Map pin: before Spend, add “Get Current Location” (accuracy: within a hundred meters) and pass latitude and longitude into the “Latitude” and “Longitude” fields."
+            "value": "Map pin: before Embera, add “Get Current Location” (accuracy: within a hundred meters) and pass latitude and longitude into the “Latitude” and “Longitude” fields."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Marca en el mapa: antes de Spend, añade «Obtener ubicación actual» (precisión: cien metros) y pasa latitud y longitud a los campos «Latitud» y «Longitud»."
+            "value": "Marca en el mapa: antes de Embera, añade «Obtener ubicación actual» (precisión: cien metros) y pasa latitud y longitud a los campos «Latitud» y «Longitud»."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Repère sur la carte : avant Spend, ajoutez « Obtenir la position actuelle » (précision : cent mètres) et transmettez latitude et longitude aux champs « Latitude » et « Longitude »."
+            "value": "Repère sur la carte : avant Embera, ajoutez « Obtenir la position actuelle » (précision : cent mètres) et transmettez latitude et longitude aux champs « Latitude » et « Longitude »."
           }
         },
         "kk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Картадағы белгі: Spend алдына «Ағымдағы орынды алу» әрекетін қосыңыз (дәлдік — жүз метрге дейін) және ендік пен бойлықты «Ендік» пен «Бойлық» өрістеріне беріңіз."
+            "value": "Картадағы белгі: Embera алдына «Ағымдағы орынды алу» әрекетін қосыңыз (дәлдік — жүз метрге дейін) және ендік пен бойлықты «Ендік» пен «Бойлық» өрістеріне беріңіз."
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pin pe hartă: înainte de Spend, adăugați „Obține locația curentă” (precizie: o sută de metri) și transmiteți latitudinea și longitudinea în câmpurile „Latitudine” și „Longitudine”."
+            "value": "Pin pe hartă: înainte de Embera, adăugați „Obține locația curentă” (precizie: o sută de metri) și transmiteți latitudinea și longitudinea în câmpurile „Latitudine” și „Longitudine”."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Мітка на мапі: перед Spend додайте дію «Отримати поточне розташування» (точність — до ста метрів) і передайте широту й довготу в поля «Широта» та «Довгота»."
+            "value": "Мітка на мапі: перед Embera додайте дію «Отримати поточне розташування» (точність — до ста метрів) і передайте широту й довготу в поля «Широта» та «Довгота»."
           }
         }
       }
@@ -41601,42 +41601,42 @@
         }
       }
     },
-    "Мой %@ в Spend": {
+    "Мой %@ в Embera": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "My %@ in Spend"
+            "value": "My %@ in Embera"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mi %@ en Spend"
+            "value": "Mi %@ en Embera"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mon %@ dans Spend"
+            "value": "Mon %@ dans Embera"
           }
         },
         "kk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Spend-тегі менің %@"
+            "value": "Embera-дағы менің %@"
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ meu în Spend"
+            "value": "%@ meu în Embera"
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Мій %@ у Spend"
+            "value": "Мій %@ у Embera"
           }
         }
       }
@@ -42001,42 +42001,42 @@
         }
       }
     },
-    "Моя неделя в Spend": {
+    "Моя неделя в Embera": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "My week in Spend"
+            "value": "My week in Embera"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mi semana en Spend"
+            "value": "Mi semana en Embera"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ma semaine dans Spend"
+            "value": "Ma semaine dans Embera"
           }
         },
         "kk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Менің аптам Spend-те"
+            "value": "Менің аптам Embera-да"
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Săptămâna mea în Spend"
+            "value": "Săptămâna mea în Embera"
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Мій тиждень у Spend"
+            "value": "Мій тиждень у Embera"
           }
         }
       }
@@ -43321,42 +43321,42 @@
         }
       }
     },
-    "Нажмите «+» и наберите сумму — категорию можно выбрать потом. Ещё быстрее: долгое нажатие на «+», виджет, Siri («Добавить расход в Spend»), кнопка «Действие» или касание сзади.": {
+    "Нажмите «+» и наберите сумму — категорию можно выбрать потом. Ещё быстрее: долгое нажатие на «+», виджет, Siri («Добавить расход в Embera»), кнопка «Действие» или касание сзади.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tap “+” and type the amount — you can pick a category later. Even faster: long-press “+”, a widget, Siri (“Add expense in Spend”), the Action button or Back Tap."
+            "value": "Tap “+” and type the amount — you can pick a category later. Even faster: long-press “+”, a widget, Siri (“Add expense in Embera”), the Action button or Back Tap."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Toca «+» y escribe el importe; la categoría puede elegirse después. Aún más rápido: mantener «+», un widget, Siri («Añadir gasto en Spend»), el botón de Acción o el toque posterior."
+            "value": "Toca «+» y escribe el importe; la categoría puede elegirse después. Aún más rápido: mantener «+», un widget, Siri («Añadir gasto en Embera»), el botón de Acción o el toque posterior."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Touchez « + » et tapez le montant — la catégorie peut attendre. Encore plus vite : appui long sur « + », un widget, Siri (« Ajouter une dépense dans Spend »), le bouton Action ou le toucher au dos."
+            "value": "Touchez « + » et tapez le montant — la catégorie peut attendre. Encore plus vite : appui long sur « + », un widget, Siri (« Ajouter une dépense dans Embera »), le bouton Action ou le toucher au dos."
           }
         },
         "kk": {
           "stringUnit": {
             "state": "translated",
-            "value": "«+» басып, соманы теріңіз — санатты кейін таңдауға болады. Одан да жылдам: «+» ұзақ басу, виджет, Siri («Spend-те шығын қосу»), «Әрекет» батырмасы немесе артқы жағын түрту."
+            "value": "«+» басып, соманы теріңіз — санатты кейін таңдауға болады. Одан да жылдам: «+» ұзақ басу, виджет, Siri («Embera-да шығын қосу»), «Әрекет» батырмасы немесе артқы жағын түрту."
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Atingeți „+” și tastați suma — categoria se poate alege mai târziu. Și mai rapid: apăsare lungă pe „+”, un widget, Siri („Adaugă cheltuială în Spend”), butonul Acțiune sau atingerea pe spate."
+            "value": "Atingeți „+” și tastați suma — categoria se poate alege mai târziu. Și mai rapid: apăsare lungă pe „+”, un widget, Siri („Adaugă cheltuială în Embera”), butonul Acțiune sau atingerea pe spate."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Натисніть «+» і наберіть суму — категорію можна обрати потім. Ще швидше: довге натискання «+», віджет, Siri («Додати витрату в Spend»), кнопка «Дія» або дотик ззаду."
+            "value": "Натисніть «+» і наберіть суму — категорію можна обрати потім. Ще швидше: довге натискання «+», віджет, Siri («Додати витрату в Embera»), кнопка «Дія» або дотик ззаду."
           }
         }
       }
@@ -44001,42 +44001,42 @@
         }
       }
     },
-    "Найдите город — Spend сам подставит страну, флаг и валюту, а траты в поездке соберутся отдельно.": {
+    "Найдите город — Embera сам подставит страну, флаг и валюту, а траты в поездке соберутся отдельно.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Find a city — Spend fills in the country, flag and currency, and trip spending is kept separately."
+            "value": "Find a city — Embera fills in the country, flag and currency, and trip spending is kept separately."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Busca una ciudad: Spend pondrá el país, la bandera y la moneda, y los gastos del viaje se agruparán aparte."
+            "value": "Busca una ciudad: Embera pondrá el país, la bandera y la moneda, y los gastos del viaje se agruparán aparte."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Trouvez une ville : Spend ajoute le pays, le drapeau et la devise, et les dépenses du voyage sont regroupées à part."
+            "value": "Trouvez une ville : Embera ajoute le pays, le drapeau et la devise, et les dépenses du voyage sont regroupées à part."
           }
         },
         "kk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Қаланы табыңыз — Spend елді, туды және валютаны өзі қояды, ал сапардағы шығындар бөлек жиналады."
+            "value": "Қаланы табыңыз — Embera елді, туды және валютаны өзі қояды, ал сапардағы шығындар бөлек жиналады."
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Caută un oraș — Spend completează țara, steagul și moneda, iar cheltuielile călătoriei se adună separat."
+            "value": "Caută un oraș — Embera completează țara, steagul și moneda, iar cheltuielile călătoriei se adună separat."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Знайдіть місто — Spend сам підставить країну, прапор і валюту, а витрати в подорожі зберуться окремо."
+            "value": "Знайдіть місто — Embera сам підставить країну, прапор і валюту, а витрати в подорожі зберуться окремо."
           }
         }
       }
@@ -45721,42 +45721,42 @@
         }
       }
     },
-    "Настройки → Кнопка действия → «Команда» → Spend → «Новая трата». Одно нажатие — и вы уже вводите сумму.": {
+    "Настройки → Кнопка действия → «Команда» → Embera → «Новая трата». Одно нажатие — и вы уже вводите сумму.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Settings → Action Button → “Shortcut” → Spend → “New expense”. One press and you’re entering the amount."
+            "value": "Settings → Action Button → “Shortcut” → Embera → “New expense”. One press and you’re entering the amount."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ajustes → Botón de Acción → «Atajo» → Spend → «Nuevo gasto». Una pulsación y ya estás introduciendo el importe."
+            "value": "Ajustes → Botón de Acción → «Atajo» → Embera → «Nuevo gasto». Una pulsación y ya estás introduciendo el importe."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Réglages → Bouton Action → « Raccourci » → Spend → « Nouvelle dépense ». Un appui et vous saisissez déjà le montant."
+            "value": "Réglages → Bouton Action → « Raccourci » → Embera → « Nouvelle dépense ». Un appui et vous saisissez déjà le montant."
           }
         },
         "kk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Баптаулар → Әрекет түймесі → «Жылдам пәрмен» → Spend → «Жаңа шығын». Бір басу — сома енгізуге дайын."
+            "value": "Баптаулар → Әрекет түймесі → «Жылдам пәрмен» → Embera → «Жаңа шығын». Бір басу — сома енгізуге дайын."
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Configurări → Buton de acțiune → „Scurtătură” → Spend → „Cheltuială nouă”. O apăsare și introduci suma."
+            "value": "Configurări → Buton de acțiune → „Scurtătură” → Embera → „Cheltuială nouă”. O apăsare și introduci suma."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Параметри → Кнопка дії → «Швидка команда» → Spend → «Нова витрата». Одне натискання — і ви вже вводите суму."
+            "value": "Параметри → Кнопка дії → «Швидка команда» → Embera → «Нова витрата». Одне натискання — і ви вже вводите суму."
           }
         }
       }
@@ -46241,42 +46241,42 @@
         }
       }
     },
-    "Нашли покупок: %lld. По ним Spend посчитает выгоду и покажет карту в нужной трате.": {
+    "Нашли покупок: %lld. По ним Embera посчитает выгоду и покажет карту в нужной трате.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Purchases found: %lld. Spend will count savings on them and show the card in the right expense."
+            "value": "Purchases found: %lld. Embera will count savings on them and show the card in the right expense."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Compras encontradas: %lld. Spend calculará el ahorro y mostrará la tarjeta en el gasto correcto."
+            "value": "Compras encontradas: %lld. Embera calculará el ahorro y mostrará la tarjeta en el gasto correcto."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Achats trouvés : %lld. Spend comptera les économies et affichera la carte dans la bonne dépense."
+            "value": "Achats trouvés : %lld. Embera comptera les économies et affichera la carte dans la bonne dépense."
           }
         },
         "kk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Табылған сатып алулар: %lld. Солар бойынша Spend пайданы есептеп, картаны керекті шығында көрсетеді."
+            "value": "Табылған сатып алулар: %lld. Солар бойынша Embera пайданы есептеп, картаны керекті шығында көрсетеді."
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cumpărături găsite: %lld. Spend va calcula economiile și va arăta cardul în cheltuiala potrivită."
+            "value": "Cumpărături găsite: %lld. Embera va calcula economiile și va arăta cardul în cheltuiala potrivită."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Знайшли покупок: %lld. За ними Spend порахує вигоду й покаже картку в потрібній витраті."
+            "value": "Знайшли покупок: %lld. За ними Embera порахує вигоду й покаже картку в потрібній витраті."
           }
         }
       }
@@ -51281,42 +51281,42 @@
         }
       }
     },
-    "Обычно около %@. Пришла квитанция — впишите сумму в Spend.": {
+    "Обычно около %@. Пришла квитанция — впишите сумму в Embera.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Usually about %@. Got the bill? Enter the amount in Spend."
+            "value": "Usually about %@. Got the bill? Enter the amount in Embera."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Normalmente unos %@. ¿Te llegó la factura? Escribe el importe en Spend."
+            "value": "Normalmente unos %@. ¿Te llegó la factura? Escribe el importe en Embera."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Généralement environ %@. Facture reçue ? Saisissez le montant dans Spend."
+            "value": "Généralement environ %@. Facture reçue ? Saisissez le montant dans Embera."
           }
         },
         "kk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Әдетте шамамен %@. Түбіртек келді ме — соманы Spend-ке енгізіңіз."
+            "value": "Әдетте шамамен %@. Түбіртек келді ме — соманы Embera-ға енгізіңіз."
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "De obicei în jur de %@. A venit factura? Introdu suma în Spend."
+            "value": "De obicei în jur de %@. A venit factura? Introdu suma în Embera."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Зазвичай близько %@. Прийшла квитанція — впишіть суму в Spend."
+            "value": "Зазвичай близько %@. Прийшла квитанція — впишіть суму в Embera."
           }
         }
       }
@@ -52401,42 +52401,42 @@
         }
       }
     },
-    "Оплатите что-нибудь телефоном или часами — трата появится в Spend за секунду, с категорией по правилам.": {
+    "Оплатите что-нибудь телефоном или часами — трата появится в Embera за секунду, с категорией по правилам.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pay for something with your phone or watch — the expense appears in Spend in a second, categorized by your rules."
+            "value": "Pay for something with your phone or watch — the expense appears in Embera in a second, categorized by your rules."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Paga algo con el teléfono o el reloj: el gasto aparecerá en Spend en un segundo, con categoría según tus reglas."
+            "value": "Paga algo con el teléfono o el reloj: el gasto aparecerá en Embera en un segundo, con categoría según tus reglas."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Payez quelque chose avec le téléphone ou la montre — la dépense apparaît dans Spend en une seconde, classée selon vos règles."
+            "value": "Payez quelque chose avec le téléphone ou la montre — la dépense apparaît dans Embera en une seconde, classée selon vos règles."
           }
         },
         "kk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Телефонмен немесе сағатпен бір нәрсе төлеңіз — шығын Spend-те бір секундта ережелер бойынша санатымен пайда болады."
+            "value": "Телефонмен немесе сағатпен бір нәрсе төлеңіз — шығын Embera-да бір секундта ережелер бойынша санатымен пайда болады."
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Plătește ceva cu telefonul sau ceasul — cheltuiala apare în Spend într-o secundă, categorizată după regulile tale."
+            "value": "Plătește ceva cu telefonul sau ceasul — cheltuiala apare în Embera într-o secundă, categorizată după regulile tale."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Оплатіть щось телефоном або годинником — витрата з’явиться в Spend за секунду, з категорією за правилами."
+            "value": "Оплатіть щось телефоном або годинником — витрата з’явиться в Embera за секунду, з категорією за правилами."
           }
         }
       }
@@ -53641,42 +53641,42 @@
         }
       }
     },
-    "Ответ считает Spend по вашим операциям — прямо на iPhone, без интернета. Цифры точные, не догадки.": {
+    "Ответ считает Embera по вашим операциям — прямо на iPhone, без интернета. Цифры точные, не догадки.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Spend calculates the answer from your transactions right on your iPhone, offline. Exact numbers, not guesses."
+            "value": "Embera calculates the answer from your transactions right on your iPhone, offline. Exact numbers, not guesses."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Spend calcula la respuesta con tus operaciones en el iPhone, sin internet. Cifras exactas, no suposiciones."
+            "value": "Embera calcula la respuesta con tus operaciones en el iPhone, sin internet. Cifras exactas, no suposiciones."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Spend calcule la réponse à partir de vos opérations, sur l’iPhone, sans internet. Des chiffres exacts, pas des suppositions."
+            "value": "Embera calcule la réponse à partir de vos opérations, sur l’iPhone, sans internet. Des chiffres exacts, pas des suppositions."
           }
         },
         "kk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Жауапты Spend операцияларыңыз бойынша iPhone-да, интернетсіз есептейді. Нақты сандар, болжам емес."
+            "value": "Жауапты Embera операцияларыңыз бойынша iPhone-да, интернетсіз есептейді. Нақты сандар, болжам емес."
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Spend calculează răspunsul din operațiunile tale, direct pe iPhone, fără internet. Cifre exacte, nu presupuneri."
+            "value": "Embera calculează răspunsul din operațiunile tale, direct pe iPhone, fără internet. Cifre exacte, nu presupuneri."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Відповідь рахує Spend за вашими операціями — просто на iPhone, без інтернету. Точні цифри, не здогадки."
+            "value": "Відповідь рахує Embera за вашими операціями — просто на iPhone, без інтернету. Точні цифри, не здогадки."
           }
         }
       }
@@ -54001,82 +54001,82 @@
         }
       }
     },
-    "Откройте Spend": {
+    "Откройте Embera": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Open Spend"
+            "value": "Open Embera"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Abre Spend"
+            "value": "Abre Embera"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ouvrez Spend"
+            "value": "Ouvrez Embera"
           }
         },
         "kk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Spend-ті ашыңыз"
+            "value": "Embera-ны ашыңыз"
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Deschide Spend"
+            "value": "Deschide Embera"
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Відкрийте Spend"
+            "value": "Відкрийте Embera"
           }
         }
       }
     },
-    "Откройте Spend и введите трату вручную.": {
+    "Откройте Embera и введите трату вручную.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Open Spend and enter the expense manually."
+            "value": "Open Embera and enter the expense manually."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Abre Spend e introduce el gasto a mano."
+            "value": "Abre Embera e introduce el gasto a mano."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ouvrez Spend et saisissez la dépense à la main."
+            "value": "Ouvrez Embera et saisissez la dépense à la main."
           }
         },
         "kk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Spend-ті ашып, шығынды қолмен енгізіңіз."
+            "value": "Embera-ны ашып, шығынды қолмен енгізіңіз."
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Deschide Spend și introdu cheltuiala manual."
+            "value": "Deschide Embera și introdu cheltuiala manual."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Відкрийте Spend і введіть витрату вручну."
+            "value": "Відкрийте Embera і введіть витрату вручну."
           }
         }
       }
@@ -54161,42 +54161,42 @@
         }
       }
     },
-    "Откройте Настройки → ваше имя → Подписки и сделайте скриншот. Spend распознает сервисы и цены прямо на телефоне — картинка никуда не отправляется.": {
+    "Откройте Настройки → ваше имя → Подписки и сделайте скриншот. Embera распознает сервисы и цены прямо на телефоне — картинка никуда не отправляется.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Open Settings → your name → Subscriptions and take a screenshot. Spend reads the services and prices right on your phone — the image never leaves it."
+            "value": "Open Settings → your name → Subscriptions and take a screenshot. Embera reads the services and prices right on your phone — the image never leaves it."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Abre Ajustes → tu nombre → Suscripciones y haz una captura. Spend reconoce servicios y precios en el propio teléfono: la imagen no se envía a ninguna parte."
+            "value": "Abre Ajustes → tu nombre → Suscripciones y haz una captura. Embera reconoce servicios y precios en el propio teléfono: la imagen no se envía a ninguna parte."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ouvrez Réglages → votre nom → Abonnements et faites une capture. Spend lit les services et les prix sur le téléphone — l'image n'est envoyée nulle part."
+            "value": "Ouvrez Réglages → votre nom → Abonnements et faites une capture. Embera lit les services et les prix sur le téléphone — l'image n'est envoyée nulle part."
           }
         },
         "kk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Параметрлер → атыңыз → Жазылымдар бөлімін ашып, скриншот жасаңыз. Spend қызметтер мен бағаларды телефонда таниды — сурет ешқайда жіберілмейді."
+            "value": "Параметрлер → атыңыз → Жазылымдар бөлімін ашып, скриншот жасаңыз. Embera қызметтер мен бағаларды телефонда таниды — сурет ешқайда жіберілмейді."
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Deschideți Configurări → numele dvs. → Abonamente și faceți o captură. Spend recunoaște serviciile și prețurile direct pe telefon — imaginea nu pleacă nicăieri."
+            "value": "Deschideți Configurări → numele dvs. → Abonamente și faceți o captură. Embera recunoaște serviciile și prețurile direct pe telefon — imaginea nu pleacă nicăieri."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Відкрийте Параметри → ваше ім'я → Підписки й зробіть скриншот. Spend розпізнає сервіси й ціни просто на телефоні — зображення нікуди не надсилається."
+            "value": "Відкрийте Параметри → ваше ім'я → Підписки й зробіть скриншот. Embera розпізнає сервіси й ціни просто на телефоні — зображення нікуди не надсилається."
           }
         }
       }
@@ -54241,122 +54241,122 @@
         }
       }
     },
-    "Открывает Spend и сразу слушает: «кофе 4,50 и такси 12».": {
+    "Открывает Embera и сразу слушает: «кофе 4,50 и такси 12».": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Opens Spend and starts listening: “coffee 4.50 and taxi 12”."
+            "value": "Opens Embera and starts listening: “coffee 4.50 and taxi 12”."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Abre Spend y empieza a escuchar: «café 4,50 y taxi 12»."
+            "value": "Abre Embera y empieza a escuchar: «café 4,50 y taxi 12»."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ouvre Spend et écoute aussitôt : « café 4,50 et taxi 12 »."
+            "value": "Ouvre Embera et écoute aussitôt : « café 4,50 et taxi 12 »."
           }
         },
         "kk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Spend-ті ашып, бірден тыңдайды: «кофе 4,50 және такси 12»."
+            "value": "Embera-ны ашып, бірден тыңдайды: «кофе 4,50 және такси 12»."
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Deschide Spend și începe să asculte: „cafea 4,50 și taxi 12”."
+            "value": "Deschide Embera și începe să asculte: „cafea 4,50 și taxi 12”."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Відкриває Spend і одразу слухає: «кава 4,50 і таксі 12»."
+            "value": "Відкриває Embera і одразу слухає: «кава 4,50 і таксі 12»."
           }
         }
       }
     },
-    "Открывает Spend на сканере чеков.": {
+    "Открывает Embera на сканере чеков.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Opens Spend on the receipt scanner."
+            "value": "Opens Embera on the receipt scanner."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Abre Spend en el escáner de recibos."
+            "value": "Abre Embera en el escáner de recibos."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ouvre Spend sur le scanner de tickets."
+            "value": "Ouvre Embera sur le scanner de tickets."
           }
         },
         "kk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Spend-ті чек сканерінде ашады."
+            "value": "Embera-ны чек сканерінде ашады."
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Deschide Spend la scanerul de bonuri."
+            "value": "Deschide Embera la scanerul de bonuri."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Відкриває Spend на сканері чеків."
+            "value": "Відкриває Embera на сканері чеків."
           }
         }
       }
     },
-    "Открывает Spend сразу на вводе суммы.": {
+    "Открывает Embera сразу на вводе суммы.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Opens Spend straight to amount entry."
+            "value": "Opens Embera straight to amount entry."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Abre Spend directamente para introducir el importe."
+            "value": "Abre Embera directamente para introducir el importe."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ouvre Spend directement sur la saisie du montant."
+            "value": "Ouvre Embera directement sur la saisie du montant."
           }
         },
         "kk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Spend-ті бірден сома енгізуде ашады."
+            "value": "Embera-ны бірден сома енгізуде ашады."
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Deschide Spend direct la introducerea sumei."
+            "value": "Deschide Embera direct la introducerea sumei."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Відкриває Spend одразу на введенні суми."
+            "value": "Відкриває Embera одразу на введенні суми."
           }
         }
       }
@@ -55441,42 +55441,42 @@
         }
       }
     },
-    "Отпуск, подушка безопасности, новый телефон. Spend посчитает, сколько откладывать в месяц, чтобы успеть.": {
+    "Отпуск, подушка безопасности, новый телефон. Embera посчитает, сколько откладывать в месяц, чтобы успеть.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "A vacation, an emergency fund, a new phone. Spend will work out how much to set aside each month to get there in time."
+            "value": "A vacation, an emergency fund, a new phone. Embera will work out how much to set aside each month to get there in time."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Unas vacaciones, un fondo de emergencia, un teléfono nuevo. Spend calculará cuánto apartar al mes para llegar a tiempo."
+            "value": "Unas vacaciones, un fondo de emergencia, un teléfono nuevo. Embera calculará cuánto apartar al mes para llegar a tiempo."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Des vacances, une épargne de précaution, un nouveau téléphone. Spend calcule combien mettre de côté chaque mois pour y arriver à temps."
+            "value": "Des vacances, une épargne de précaution, un nouveau téléphone. Embera calcule combien mettre de côté chaque mois pour y arriver à temps."
           }
         },
         "kk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Демалыс, қауіпсіздік қоры, жаңа телефон. Spend үлгеру үшін айына қанша жинау керегін есептейді."
+            "value": "Демалыс, қауіпсіздік қоры, жаңа телефон. Embera үлгеру үшін айына қанша жинау керегін есептейді."
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "O vacanță, un fond de urgență, un telefon nou. Spend calculează cât să pui deoparte în fiecare lună ca să ajungi la timp."
+            "value": "O vacanță, un fond de urgență, un telefon nou. Embera calculează cât să pui deoparte în fiecare lună ca să ajungi la timp."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Відпустка, подушка безпеки, новий телефон. Spend порахує, скільки відкладати на місяць, щоб устигнути."
+            "value": "Відпустка, подушка безпеки, новий телефон. Embera порахує, скільки відкладати на місяць, щоб устигнути."
           }
         }
       }
@@ -55641,42 +55641,42 @@
         }
       }
     },
-    "Оценить Spend": {
+    "Оценить Embera": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Rate Spend"
+            "value": "Rate Embera"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Valorar Spend"
+            "value": "Valorar Embera"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Noter Spend"
+            "value": "Noter Embera"
           }
         },
         "kk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Spend-ті бағалау"
+            "value": "Embera-ны бағалау"
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Evaluează Spend"
+            "value": "Evaluează Embera"
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Оцінити Spend"
+            "value": "Оцінити Embera"
           }
         }
       }
@@ -58521,42 +58521,42 @@
         }
       }
     },
-    "По названию продавца Spend запомнит категорию и подставит её в следующий раз.": {
+    "По названию продавца Embera запомнит категорию и подставит её в следующий раз.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Spend remembers the category by the merchant name and fills it in next time."
+            "value": "Embera remembers the category by the merchant name and fills it in next time."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Spend recordará la categoría por el nombre del comercio y la usará la próxima vez."
+            "value": "Embera recordará la categoría por el nombre del comercio y la usará la próxima vez."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Spend retient la catégorie selon le nom du marchand et la propose la prochaine fois."
+            "value": "Embera retient la catégorie selon le nom du marchand et la propose la prochaine fois."
           }
         },
         "kk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Spend сатушы атауы бойынша санатты есте сақтап, келесі жолы қояды."
+            "value": "Embera сатушы атауы бойынша санатты есте сақтап, келесі жолы қояды."
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Spend reține categoria după numele comerciantului și o completează data viitoare."
+            "value": "Embera reține categoria după numele comerciantului și o completează data viitoare."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "За назвою продавця Spend запам’ятає категорію й підставить її наступного разу."
+            "value": "За назвою продавця Embera запам’ятає категорію й підставить її наступного разу."
           }
         }
       }
@@ -62201,42 +62201,42 @@
         }
       }
     },
-    "Покупки с таким магазином Spend свяжет с картой: покажет её в трате и посчитает выгоду.": {
+    "Покупки с таким магазином Embera свяжет с картой: покажет её в трате и посчитает выгоду.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Spend links purchases at this store to the card: shows it in the expense and counts savings."
+            "value": "Embera links purchases at this store to the card: shows it in the expense and counts savings."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Spend vinculará las compras en esta tienda con la tarjeta: la mostrará en el gasto y calculará el ahorro."
+            "value": "Embera vinculará las compras en esta tienda con la tarjeta: la mostrará en el gasto y calculará el ahorro."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Spend reliera les achats de ce magasin à la carte : il l'affichera dans la dépense et comptera les économies."
+            "value": "Embera reliera les achats de ce magasin à la carte : il l'affichera dans la dépense et comptera les économies."
           }
         },
         "kk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Spend осы дүкендегі сатып алуларды картамен байланыстырады: шығында көрсетіп, пайданы есептейді."
+            "value": "Embera осы дүкендегі сатып алуларды картамен байланыстырады: шығында көрсетіп, пайданы есептейді."
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Spend leagă cumpărăturile din acest magazin de card: îl arată în cheltuială și calculează economiile."
+            "value": "Embera leagă cumpărăturile din acest magazin de card: îl arată în cheltuială și calculează economiile."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Покупки в цьому магазині Spend зв'яже з карткою: покаже її у витраті й порахує вигоду."
+            "value": "Покупки в цьому магазині Embera зв'яже з карткою: покаже її у витраті й порахує вигоду."
           }
         }
       }
@@ -62521,42 +62521,42 @@
         }
       }
     },
-    "Получили приглашение? Просто откройте ссылку на этом iPhone — Spend подключится сам.": {
+    "Получили приглашение? Просто откройте ссылку на этом iPhone — Embera подключится сам.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Got an invite? Just open the link on this iPhone — Spend will connect on its own."
+            "value": "Got an invite? Just open the link on this iPhone — Embera will connect on its own."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "¿Recibiste una invitación? Abre el enlace en este iPhone y Spend se conectará solo."
+            "value": "¿Recibiste una invitación? Abre el enlace en este iPhone y Embera se conectará solo."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Reçu une invitation ? Ouvrez simplement le lien sur cet iPhone — Spend se connectera tout seul."
+            "value": "Reçu une invitation ? Ouvrez simplement le lien sur cet iPhone — Embera se connectera tout seul."
           }
         },
         "kk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Шақыру алдыңыз ба? Сілтемені осы iPhone-да ашыңыз — Spend өзі қосылады."
+            "value": "Шақыру алдыңыз ба? Сілтемені осы iPhone-да ашыңыз — Embera өзі қосылады."
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ai primit o invitație? Deschide linkul pe acest iPhone — Spend se conectează singur."
+            "value": "Ai primit o invitație? Deschide linkul pe acest iPhone — Embera se conectează singur."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Отримали запрошення? Просто відкрийте посилання на цьому iPhone — Spend підключиться сам."
+            "value": "Отримали запрошення? Просто відкрийте посилання на цьому iPhone — Embera підключиться сам."
           }
         }
       }
@@ -63806,7 +63806,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Spend ${amount} on ${category}"
+            "value": "Embera ${amount} on ${category}"
           }
         },
         "es": {
@@ -65121,42 +65121,42 @@
         }
       }
     },
-    "Пробный период Spend Pro заканчивается": {
+    "Пробный период Embera Pro заканчивается": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Your Spend Pro trial is ending"
+            "value": "Your Embera Pro trial is ending"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tu prueba de Spend Pro está terminando"
+            "value": "Tu prueba de Embera Pro está terminando"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Votre essai Spend Pro se termine"
+            "value": "Votre essai Embera Pro se termine"
           }
         },
         "kk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Spend Pro сынақ кезеңі аяқталуда"
+            "value": "Embera Pro сынақ кезеңі аяқталуда"
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Perioada de probă Spend Pro se termină"
+            "value": "Perioada de probă Embera Pro se termină"
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Пробний період Spend Pro закінчується"
+            "value": "Пробний період Embera Pro закінчується"
           }
         }
       }
@@ -66001,42 +66001,42 @@
         }
       }
     },
-    "Пролистайте до раздела «Быстрые команды» и выберите «Добавить расход» (Spend).": {
+    "Пролистайте до раздела «Быстрые команды» и выберите «Добавить расход» (Embera).": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Scroll to Shortcuts and choose “Add Expense” (Spend)."
+            "value": "Scroll to Shortcuts and choose “Add Expense” (Embera)."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Desplázate hasta «Atajos» y elige «Añadir gasto» (Spend)."
+            "value": "Desplázate hasta «Atajos» y elige «Añadir gasto» (Embera)."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Faites défiler jusqu’à « Raccourcis » et choisissez « Ajouter une dépense » (Spend)."
+            "value": "Faites défiler jusqu’à « Raccourcis » et choisissez « Ajouter une dépense » (Embera)."
           }
         },
         "kk": {
           "stringUnit": {
             "state": "translated",
-            "value": "«Жылдам командалар» бөліміне дейін айналдырып, «Шығын қосу» (Spend) таңдаңыз."
+            "value": "«Жылдам командалар» бөліміне дейін айналдырып, «Шығын қосу» (Embera) таңдаңыз."
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Derulați la „Comenzi rapide” și alegeți „Adaugă cheltuială” (Spend)."
+            "value": "Derulați la „Comenzi rapide” și alegeți „Adaugă cheltuială” (Embera)."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Прогорніть до розділу «Швидкі команди» й виберіть «Додати витрату» (Spend)."
+            "value": "Прогорніть до розділу «Швидкі команди» й виберіть «Додати витрату» (Embera)."
           }
         }
       }
@@ -68041,122 +68041,122 @@
         }
       }
     },
-    "Разрешите доступ к микрофону в Настройках → Spend.": {
+    "Разрешите доступ к микрофону в Настройках → Embera.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Allow microphone access in Settings → Spend."
+            "value": "Allow microphone access in Settings → Embera."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Permite el acceso al micrófono en Ajustes → Spend."
+            "value": "Permite el acceso al micrófono en Ajustes → Embera."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Autorisez l’accès au micro dans Réglages → Spend."
+            "value": "Autorisez l’accès au micro dans Réglages → Embera."
           }
         },
         "kk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Баптаулар → Spend бөлімінде микрофонға рұқсат беріңіз."
+            "value": "Баптаулар → Embera бөлімінде микрофонға рұқсат беріңіз."
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Permite accesul la microfon în Configurări → Spend."
+            "value": "Permite accesul la microfon în Configurări → Embera."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Дозвольте доступ до мікрофона в Параметрах → Spend."
+            "value": "Дозвольте доступ до мікрофона в Параметрах → Embera."
           }
         }
       }
     },
-    "Разрешите распознавание речи в Настройках → Spend.": {
+    "Разрешите распознавание речи в Настройках → Embera.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Allow speech recognition in Settings → Spend."
+            "value": "Allow speech recognition in Settings → Embera."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Permite el reconocimiento de voz en Ajustes → Spend."
+            "value": "Permite el reconocimiento de voz en Ajustes → Embera."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Autorisez la reconnaissance vocale dans Réglages → Spend."
+            "value": "Autorisez la reconnaissance vocale dans Réglages → Embera."
           }
         },
         "kk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Баптаулар → Spend бөлімінде сөйлеуді тануға рұқсат беріңіз."
+            "value": "Баптаулар → Embera бөлімінде сөйлеуді тануға рұқсат беріңіз."
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Permite recunoașterea vocală în Configurări → Spend."
+            "value": "Permite recunoașterea vocală în Configurări → Embera."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Дозвольте розпізнавання мовлення в Параметрах → Spend."
+            "value": "Дозвольте розпізнавання мовлення в Параметрах → Embera."
           }
         }
       }
     },
-    "Разрешите уведомления для Spend в Настройках iOS.": {
+    "Разрешите уведомления для Embera в Настройках iOS.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Allow notifications for Spend in iOS Settings."
+            "value": "Allow notifications for Embera in iOS Settings."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Permite las notificaciones de Spend en los Ajustes de iOS."
+            "value": "Permite las notificaciones de Embera en los Ajustes de iOS."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Autorisez les notifications de Spend dans les réglages d’iOS."
+            "value": "Autorisez les notifications de Embera dans les réglages d’iOS."
           }
         },
         "kk": {
           "stringUnit": {
             "state": "translated",
-            "value": "iOS баптауларында Spend үшін хабарландыруларға рұқсат беріңіз."
+            "value": "iOS баптауларында Embera үшін хабарландыруларға рұқсат беріңіз."
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Permite notificările pentru Spend în Configurări iOS."
+            "value": "Permite notificările pentru Embera în Configurări iOS."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Дозвольте сповіщення для Spend у Параметрах iOS."
+            "value": "Дозвольте сповіщення для Embera у Параметрах iOS."
           }
         }
       }
@@ -69081,42 +69081,42 @@
         }
       }
     },
-    "С автозаписью трата появится сама в день платежа, когда вы откроете Spend. Без неё — только напоминание в прогнозе.": {
+    "С автозаписью трата появится сама в день платежа, когда вы откроете Embera. Без неё — только напоминание в прогнозе.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "With auto-logging, the expense appears by itself on the payment day when you open Spend. Without it — just a reminder in the forecast."
+            "value": "With auto-logging, the expense appears by itself on the payment day when you open Embera. Without it — just a reminder in the forecast."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Con el registro automático, el gasto aparece solo el día del pago al abrir Spend. Sin él, solo un aviso en la previsión."
+            "value": "Con el registro automático, el gasto aparece solo el día del pago al abrir Embera. Sin él, solo un aviso en la previsión."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Avec l’enregistrement auto, la dépense apparaît seule le jour du paiement à l’ouverture de Spend. Sinon — juste un rappel dans la prévision."
+            "value": "Avec l’enregistrement auto, la dépense apparaît seule le jour du paiement à l’ouverture de Embera. Sinon — juste un rappel dans la prévision."
           }
         },
         "kk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Автожазумен шығын төлем күні Spend-ті ашқанда өзі пайда болады. Онсыз — болжамда тек еске салу."
+            "value": "Автожазумен шығын төлем күні Embera-ны ашқанда өзі пайда болады. Онсыз — болжамда тек еске салу."
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cu înregistrarea automată, cheltuiala apare singură în ziua plății când deschizi Spend. Fără ea — doar un memento în prognoză."
+            "value": "Cu înregistrarea automată, cheltuiala apare singură în ziua plății când deschizi Embera. Fără ea — doar un memento în prognoză."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "З автозаписом витрата з’явиться сама в день платежу, коли ви відкриєте Spend. Без нього — лише нагадування в прогнозі."
+            "value": "З автозаписом витрата з’явиться сама в день платежу, коли ви відкриєте Embera. Без нього — лише нагадування в прогнозі."
           }
         }
       }
@@ -71921,42 +71921,42 @@
         }
       }
     },
-    "Семейный тариф на нескольких? Добавьте людей — после каждого списания Spend сам запишет, кто сколько вам должен.": {
+    "Семейный тариф на нескольких? Добавьте людей — после каждого списания Embera сам запишет, кто сколько вам должен.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Family plan shared with others? Add them — after each charge Spend records who owes you what."
+            "value": "Family plan shared with others? Add them — after each charge Embera records who owes you what."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "¿Plan familiar compartido? Añade a las personas: tras cada cobro Spend anotará cuánto te debe cada uno."
+            "value": "¿Plan familiar compartido? Añade a las personas: tras cada cobro Embera anotará cuánto te debe cada uno."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Forfait famille partagé ? Ajoutez les personnes — après chaque prélèvement, Spend note qui vous doit combien."
+            "value": "Forfait famille partagé ? Ajoutez les personnes — après chaque prélèvement, Embera note qui vous doit combien."
           }
         },
         "kk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Отбасылық тариф бірнеше адамға ма? Адамдарды қосыңыз — әр төлемнен кейін Spend кім қанша қарыз екенін өзі жазады."
+            "value": "Отбасылық тариф бірнеше адамға ма? Адамдарды қосыңыз — әр төлемнен кейін Embera кім қанша қарыз екенін өзі жазады."
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Abonament de familie împărțit? Adăugați persoanele — după fiecare plată Spend notează cine cât vă datorează."
+            "value": "Abonament de familie împărțit? Adăugați persoanele — după fiecare plată Embera notează cine cât vă datorează."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Сімейний тариф на кількох? Додайте людей — після кожного списання Spend сам запише, хто скільки вам винен."
+            "value": "Сімейний тариф на кількох? Додайте людей — після кожного списання Embera сам запише, хто скільки вам винен."
           }
         }
       }
@@ -72401,42 +72401,42 @@
         }
       }
     },
-    "Скажите «кофе 4,50» — Spend запишет.": {
+    "Скажите «кофе 4,50» — Embera запишет.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Say “coffee 4.50” — Spend will log it."
+            "value": "Say “coffee 4.50” — Embera will log it."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Di «café 4,50» y Spend lo anotará."
+            "value": "Di «café 4,50» y Embera lo anotará."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dites « café 4,50 » — Spend l’enregistre."
+            "value": "Dites « café 4,50 » — Embera l’enregistre."
           }
         },
         "kk": {
           "stringUnit": {
             "state": "translated",
-            "value": "«Кофе 4,50» деп айтыңыз — Spend жазып алады."
+            "value": "«Кофе 4,50» деп айтыңыз — Embera жазып алады."
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Spune „cafea 4,50” — Spend o va înregistra."
+            "value": "Spune „cafea 4,50” — Embera o va înregistra."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Скажіть «кава 4,50» — Spend запише."
+            "value": "Скажіть «кава 4,50» — Embera запише."
           }
         }
       }
@@ -72761,42 +72761,42 @@
         }
       }
     },
-    "Сканируйте чеки — Spend запомнит цену каждой позиции, покажет, что дорожает, и где то же самое дешевле.": {
+    "Сканируйте чеки — Embera запомнит цену каждой позиции, покажет, что дорожает, и где то же самое дешевле.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Scan receipts — Spend remembers every item's price, shows what's getting pricier and where the same thing is cheaper."
+            "value": "Scan receipts — Embera remembers every item's price, shows what's getting pricier and where the same thing is cheaper."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Escanea tickets: Spend recordará el precio de cada producto, verás qué sube y dónde está más barato."
+            "value": "Escanea tickets: Embera recordará el precio de cada producto, verás qué sube y dónde está más barato."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Scannez vos tickets — Spend retient le prix de chaque article, montre ce qui augmente et où c'est moins cher."
+            "value": "Scannez vos tickets — Embera retient le prix de chaque article, montre ce qui augmente et où c'est moins cher."
           }
         },
         "kk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Чектерді сканерлеңіз — Spend әр позицияның бағасын есте сақтап, неге қымбаттағанын және қай жерде арзанырақ екенін көрсетеді."
+            "value": "Чектерді сканерлеңіз — Embera әр позицияның бағасын есте сақтап, неге қымбаттағанын және қай жерде арзанырақ екенін көрсетеді."
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Scanați bonurile — Spend reține prețul fiecărui produs, arată ce se scumpește și unde e mai ieftin."
+            "value": "Scanați bonurile — Embera reține prețul fiecărui produs, arată ce se scumpește și unde e mai ieftin."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Скануйте чеки — Spend запам'ятає ціну кожної позиції, покаже, що дорожчає, і де те саме дешевше."
+            "value": "Скануйте чеки — Embera запам'ятає ціну кожної позиції, покаже, що дорожчає, і де те саме дешевше."
           }
         }
       }
@@ -75721,42 +75721,42 @@
         }
       }
     },
-    "Создайте семью и пригласите близких по ссылке. Траты, отмеченные «В семью», видны всем участникам — через ваш iCloud, без серверов Spend. Остальное остаётся личным.": {
+    "Создайте семью и пригласите близких по ссылке. Траты, отмеченные «В семью», видны всем участникам — через ваш iCloud, без серверов Embera. Остальное остаётся личным.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Create a family and invite your loved ones by link. Expenses marked “To family” are visible to all members — via your iCloud, without Spend servers. Everything else stays private."
+            "value": "Create a family and invite your loved ones by link. Expenses marked “To family” are visible to all members — via your iCloud, without Embera servers. Everything else stays private."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Crea una familia e invita a los tuyos con un enlace. Los gastos marcados «A la familia» los ven todos los miembros, mediante tu iCloud y sin servidores de Spend. Lo demás sigue siendo privado."
+            "value": "Crea una familia e invita a los tuyos con un enlace. Los gastos marcados «A la familia» los ven todos los miembros, mediante tu iCloud y sin servidores de Embera. Lo demás sigue siendo privado."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Créez une famille et invitez vos proches par lien. Les dépenses marquées « Pour la famille » sont visibles de tous — via votre iCloud, sans serveurs Spend. Le reste reste privé."
+            "value": "Créez une famille et invitez vos proches par lien. Les dépenses marquées « Pour la famille » sont visibles de tous — via votre iCloud, sans serveurs Embera. Le reste reste privé."
           }
         },
         "kk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Отбасын құрып, жақындарыңызды сілтеме арқылы шақырыңыз. «Отбасына» белгіленген шығындарды барлық мүше көреді — Spend серверлерінсіз, сіздің iCloud арқылы. Қалғаны жеке қалады."
+            "value": "Отбасын құрып, жақындарыңызды сілтеме арқылы шақырыңыз. «Отбасына» белгіленген шығындарды барлық мүше көреді — Embera серверлерінсіз, сіздің iCloud арқылы. Қалғаны жеке қалады."
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Creează o familie și invită-ți apropiații prin link. Cheltuielile marcate „Pentru familie” sunt vizibile tuturor membrilor — prin iCloud-ul tău, fără serverele Spend. Restul rămâne privat."
+            "value": "Creează o familie și invită-ți apropiații prin link. Cheltuielile marcate „Pentru familie” sunt vizibile tuturor membrilor — prin iCloud-ul tău, fără serverele Embera. Restul rămâne privat."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Створіть сім’ю й запросіть близьких за посиланням. Витрати з позначкою «У сім’ю» бачать усі учасники — через ваш iCloud, без серверів Spend. Решта лишається особистим."
+            "value": "Створіть сім’ю й запросіть близьких за посиланням. Витрати з позначкою «У сім’ю» бачать усі учасники — через ваш iCloud, без серверів Embera. Решта лишається особистим."
           }
         }
       }
@@ -77361,42 +77361,42 @@
         }
       }
     },
-    "Спросить Spend": {
+    "Спросить Embera": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ask Spend"
+            "value": "Ask Embera"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Preguntar a Spend"
+            "value": "Preguntar a Embera"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Demander à Spend"
+            "value": "Demander à Embera"
           }
         },
         "kk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Spend-тен сұрау"
+            "value": "Embera-дан сұрау"
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Întreabă Spend"
+            "value": "Întreabă Embera"
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Запитати Spend"
+            "value": "Запитати Embera"
           }
         }
       }
@@ -81761,42 +81761,42 @@
         }
       }
     },
-    "Только на вашем iPhone и в вашем iCloud. Spend не отправляет данные на свои серверы. Резервная копия — Настройки → Данные.": {
+    "Только на вашем iPhone и в вашем iCloud. Embera не отправляет данные на свои серверы. Резервная копия — Настройки → Данные.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Only on your iPhone and in your iCloud. Spend doesn’t send data to its own servers. Backup: Settings → Data."
+            "value": "Only on your iPhone and in your iCloud. Embera doesn’t send data to its own servers. Backup: Settings → Data."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Solo en tu iPhone y en tu iCloud. Spend no envía datos a sus servidores. Copia de seguridad: Ajustes → Datos."
+            "value": "Solo en tu iPhone y en tu iCloud. Embera no envía datos a sus servidores. Copia de seguridad: Ajustes → Datos."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Uniquement sur votre iPhone et dans votre iCloud. Spend n’envoie rien à ses serveurs. Sauvegarde : Réglages → Données."
+            "value": "Uniquement sur votre iPhone et dans votre iCloud. Embera n’envoie rien à ses serveurs. Sauvegarde : Réglages → Données."
           }
         },
         "kk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Тек iPhone-да және iCloud-та. Spend деректерді өз серверлеріне жібермейді. Сақтық көшірме — Баптаулар → Деректер."
+            "value": "Тек iPhone-да және iCloud-та. Embera деректерді өз серверлеріне жібермейді. Сақтық көшірме — Баптаулар → Деректер."
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Doar pe iPhone-ul și în iCloud-ul dvs. Spend nu trimite date pe serverele proprii. Copie de rezervă: Setări → Date."
+            "value": "Doar pe iPhone-ul și în iCloud-ul dvs. Embera nu trimite date pe serverele proprii. Copie de rezervă: Setări → Date."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Лише на вашому iPhone і у вашому iCloud. Spend не надсилає дані на свої сервери. Резервна копія — Налаштування → Дані."
+            "value": "Лише на вашому iPhone і у вашому iCloud. Embera не надсилає дані на свої сервери. Резервна копія — Налаштування → Дані."
           }
         }
       }
@@ -83241,42 +83241,42 @@
         }
       }
     },
-    "Траты, счета и настройки хранятся на iPhone. У Spend нет своих серверов и нет аккаунта.": {
+    "Траты, счета и настройки хранятся на iPhone. У Embera нет своих серверов и нет аккаунта.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Expenses, accounts and settings are stored on iPhone. Spend has no servers and no account."
+            "value": "Expenses, accounts and settings are stored on iPhone. Embera has no servers and no account."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Gastos, cuentas y ajustes se guardan en el iPhone. Spend no tiene servidores ni cuenta."
+            "value": "Gastos, cuentas y ajustes se guardan en el iPhone. Embera no tiene servidores ni cuenta."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dépenses, comptes et réglages restent sur l’iPhone. Spend n’a ni serveurs ni compte."
+            "value": "Dépenses, comptes et réglages restent sur l’iPhone. Embera n’a ni serveurs ni compte."
           }
         },
         "kk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Шығындар, шоттар мен баптаулар iPhone-да сақталады. Spend-те сервер де, аккаунт та жоқ."
+            "value": "Шығындар, шоттар мен баптаулар iPhone-да сақталады. Embera-да сервер де, аккаунт та жоқ."
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cheltuielile, conturile și setările stau pe iPhone. Spend nu are servere și nici cont."
+            "value": "Cheltuielile, conturile și setările stau pe iPhone. Embera nu are servere și nici cont."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Витрати, рахунки й налаштування зберігаються на iPhone. У Spend немає серверів і акаунта."
+            "value": "Витрати, рахунки й налаштування зберігаються на iPhone. У Embera немає серверів і акаунта."
           }
         }
       }
@@ -83681,42 +83681,42 @@
         }
       }
     },
-    "У вас Pro. Спасибо, что поддерживаете Spend!": {
+    "У вас Pro. Спасибо, что поддерживаете Embera!": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "You have Pro. Thanks for supporting Spend!"
+            "value": "You have Pro. Thanks for supporting Embera!"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tienes Pro. ¡Gracias por apoyar Spend!"
+            "value": "Tienes Pro. ¡Gracias por apoyar Embera!"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vous avez Pro. Merci de soutenir Spend !"
+            "value": "Vous avez Pro. Merci de soutenir Embera !"
           }
         },
         "kk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Сізде Pro бар. Spend-ті қолдағаныңызға рақмет!"
+            "value": "Сізде Pro бар. Embera-ны қолдағаныңызға рақмет!"
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ai Pro. Mulțumim că susții Spend!"
+            "value": "Ai Pro. Mulțumim că susții Embera!"
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "У вас Pro. Дякуємо, що підтримуєте Spend!"
+            "value": "У вас Pro. Дякуємо, що підтримуєте Embera!"
           }
         }
       }
@@ -84281,42 +84281,42 @@
         }
       }
     },
-    "Уведомления Spend": {
+    "Уведомления Embera": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Spend notifications"
+            "value": "Embera notifications"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Notificaciones de Spend"
+            "value": "Notificaciones de Embera"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Notifications Spend"
+            "value": "Notifications Embera"
           }
         },
         "kk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Spend хабарландырулары"
+            "value": "Embera хабарландырулары"
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Notificări Spend"
+            "value": "Notificări Embera"
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Сповіщення Spend"
+            "value": "Сповіщення Embera"
           }
         }
       }
@@ -85441,42 +85441,42 @@
         }
       }
     },
-    "Уже есть в Spend": {
+    "Уже есть в Embera": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Already in Spend"
+            "value": "Already in Embera"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ya en Spend"
+            "value": "Ya en Embera"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Déjà dans Spend"
+            "value": "Déjà dans Embera"
           }
         },
         "kk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Spend-те бар"
+            "value": "Embera-да бар"
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Deja în Spend"
+            "value": "Deja în Embera"
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Уже є в Spend"
+            "value": "Уже є в Embera"
           }
         }
       }
@@ -90121,42 +90121,42 @@
         }
       }
     },
-    "Шаблоны записываются одним касанием, без открытия Spend. Без шаблонов — частые категории.": {
+    "Шаблоны записываются одним касанием, без открытия Embera. Без шаблонов — частые категории.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Templates log in one tap without opening Spend. Without templates — your frequent categories."
+            "value": "Templates log in one tap without opening Embera. Without templates — your frequent categories."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Las plantillas se registran con un toque sin abrir Spend. Sin plantillas: tus categorías frecuentes."
+            "value": "Las plantillas se registran con un toque sin abrir Embera. Sin plantillas: tus categorías frecuentes."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Les modèles s’enregistrent en un geste sans ouvrir Spend. Sans modèles — vos catégories fréquentes."
+            "value": "Les modèles s’enregistrent en un geste sans ouvrir Embera. Sans modèles — vos catégories fréquentes."
           }
         },
         "kk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Үлгілер Spend-ті ашпай бір түртумен жазылады. Үлгісіз — жиі санаттар."
+            "value": "Үлгілер Embera-ны ашпай бір түртумен жазылады. Үлгісіз — жиі санаттар."
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Șabloanele se înregistrează dintr-o atingere fără a deschide Spend. Fără șabloane — categoriile tale frecvente."
+            "value": "Șabloanele se înregistrează dintr-o atingere fără a deschide Embera. Fără șabloane — categoriile tale frecvente."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Шаблони записуються одним дотиком, без відкриття Spend. Без шаблонів — часті категорії."
+            "value": "Шаблони записуються одним дотиком, без відкриття Embera. Без шаблонів — часті категорії."
           }
         }
       }
@@ -90321,42 +90321,42 @@
         }
       }
     },
-    "Штрихкод под рукой на кассе, а Spend посчитает, сколько каждая карта экономит.": {
+    "Штрихкод под рукой на кассе, а Embera посчитает, сколько каждая карта экономит.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Barcode ready at the checkout, and Spend counts how much each card saves."
+            "value": "Barcode ready at the checkout, and Embera counts how much each card saves."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "El código a mano en la caja, y Spend calcula cuánto ahorra cada tarjeta."
+            "value": "El código a mano en la caja, y Embera calcula cuánto ahorra cada tarjeta."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Le code-barres prêt à la caisse, et Spend calcule ce que chaque carte vous fait économiser."
+            "value": "Le code-barres prêt à la caisse, et Embera calcule ce que chaque carte vous fait économiser."
           }
         },
         "kk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Кассада штрихкод дайын, ал Spend әр карта қанша үнемдейтінін есептейді."
+            "value": "Кассада штрихкод дайын, ал Embera әр карта қанша үнемдейтінін есептейді."
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Codul de bare la îndemână la casă, iar Spend calculează cât economisește fiecare card."
+            "value": "Codul de bare la îndemână la casă, iar Embera calculează cât economisește fiecare card."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Штрихкод під рукою на касі, а Spend порахує, скільки заощаджує кожна картка."
+            "value": "Штрихкод під рукою на касі, а Embera порахує, скільки заощаджує кожна картка."
           }
         }
       }
@@ -90881,42 +90881,42 @@
         }
       }
     },
-    "Это не резервная копия Spend.": {
+    "Это не резервная копия Embera.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "This isn’t a Spend backup."
+            "value": "This isn’t a Embera backup."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Esta no es una copia de seguridad de Spend."
+            "value": "Esta no es una copia de seguridad de Embera."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ce n’est pas une sauvegarde Spend."
+            "value": "Ce n’est pas une sauvegarde Embera."
           }
         },
         "kk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Бұл Spend сақтық көшірмесі емес."
+            "value": "Бұл Embera сақтық көшірмесі емес."
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Aceasta nu e o copie Spend."
+            "value": "Aceasta nu e o copie Embera."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Це не резервна копія Spend."
+            "value": "Це не резервна копія Embera."
           }
         }
       }
@@ -91281,42 +91281,42 @@
         }
       }
     },
-    "Я накопил(а) на «%@» с помощью Spend 🎉": {
+    "Я накопил(а) на «%@» с помощью Embera 🎉": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "I saved up for “%@” with Spend 🎉"
+            "value": "I saved up for “%@” with Embera 🎉"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ahorré para «%@» con Spend 🎉"
+            "value": "Ahorré para «%@» con Embera 🎉"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "J’ai économisé pour « %@ » avec Spend 🎉"
+            "value": "J’ai économisé pour « %@ » avec Embera 🎉"
           }
         },
         "kk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Spend көмегімен «%@» үшін жинадым 🎉"
+            "value": "Embera көмегімен «%@» үшін жинадым 🎉"
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Am strâns pentru „%@” cu Spend 🎉"
+            "value": "Am strâns pentru „%@” cu Embera 🎉"
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Я назбирав(-ла) на «%@» за допомогою Spend 🎉"
+            "value": "Я назбирав(-ла) на «%@» за допомогою Embera 🎉"
           }
         }
       }
