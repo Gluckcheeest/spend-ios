@@ -125,4 +125,9 @@ extension View {
     func themedList(_ tint: Color = Palette.indigo) -> some View {
         scrollContentBackground(.hidden).backdrop(tint)
     }
+
+    /// Подложка листа в стиле приложения: фон и цветной свет раздела сверху, а не голый чёрный.
+    func themedSheet(_ tint: Color = Palette.indigo) -> some View {
+        presentationBackground { ZStack(alignment: .top) { Palette.bg; SheetGlow(tint: tint) }.ignoresSafeArea() }
+    }
 }

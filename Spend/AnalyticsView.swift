@@ -199,16 +199,11 @@ struct AnalyticsView: View {
                        forward: { withAnimation(.snappy) { anchor = period.shift(anchor, by: 1); selectedCategory = nil } })
         }
         .sheet(isPresented: $pickingRange) {
-            NavigationStack {
-                SpendForm {
-                    DatePicker(String(localized: "С"), selection: $customStart, in: ...Date(), displayedComponents: .date)
-                    DatePicker(String(localized: "По"), selection: $customEnd, in: ...Date(), displayedComponents: .date)
-                }
-                .navigationTitle(String(localized: "Свой период"))
-                .navigationBarTitleDisplayMode(.inline)
-                .toolbar { ToolbarItem(placement: .confirmationAction) { Button(String(localized: "Готово")) { pickingRange = false } } }
-            }
-            .presentationDetents([.medium])
+            RangeSheet(start: $customStart, end: $customEnd)
+                .environment(store)
+                .presentationDetents([.large])
+                .presentationCornerRadius(DS.rSheet)
+                .themedSheet(Palette.violet)
         }
     }
 

@@ -98,9 +98,9 @@ struct TransactionDetailView: View {
                             .background(Capsule().fill(Palette.amber.opacity(0.12)))
                     }
                 }
-                .padding(.top, DS.s12)
+                // Сверху запас: свечение значка и бейдж не упираются в край листа.
+                .padding(.top, DS.s24)
                 .frame(maxWidth: .infinity)
-                .background(RadialGradient(colors: [tint.opacity(0.25), .clear], center: .top, startRadius: 0, endRadius: 260))
 
                 if let img = ReceiptPhotos.image(t.photo) {
                     Image(uiImage: img).resizable().scaledToFill()
@@ -147,8 +147,13 @@ struct TransactionDetailView: View {
                     if let c = d.category(t.categoryID), let p = c.parentID.flatMap({ d.category($0) }) {
                         row("folder.fill", String(localized: "Группа"), p.name)
                     }
-                    row("plus.circle.fill", String(localized: "Добавлено"), DayFormat.full(t.createdAt), last: true)
+                    // Время записи показываем, только если оно отличается от даты операции (дата уже есть в шапке).
+                    if abs(t.createdAt.timeIntervalSince(t.date)) > 120 {
+                        row("plus.circle.fill", String(localized: "Записано"), DayFormat.full(t.createdAt), last: true)
+                    }
                 }
+                // Разделитель под последней строкой не виден, какой бы она ни была.
+                .padding(.bottom, -1).clipped()
                 .padding(.horizontal, DS.s16)
                 .background(RoundedRectangle(cornerRadius: DS.r2XL, style: .continuous).fill(Palette.card))
 
@@ -182,6 +187,7 @@ struct TransactionDetailView: View {
             .padding(.horizontal, DS.s16)
             .padding(.bottom, DS.s32)
         }
+        .backdrop(tint)
         .toolbar {
             ToolbarItemGroup(placement: .topBarTrailing) {
                 Menu {

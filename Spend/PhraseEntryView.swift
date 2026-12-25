@@ -91,19 +91,19 @@ struct PhraseEntryView: View {
                                 .transition(.opacity)
                             } else if items.isEmpty {
                                 if history.isEmpty {
-                        Text(String(localized: "Напишите или нажмите 🎙 и скажите как другу. Несколько трат — через «и» или запятую. Голос распознаётся на iPhone."))
-                            .font(.subheadline).foregroundStyle(Palette.muted)
-                            // Подсказка всегда во всю ширину: не сжимается в колонку, пока появляется клавиатура.
-                            .fixedSize(horizontal: false, vertical: true)
-                            .frame(maxWidth: .infinity, alignment: .leading)
+                        PhraseHint()
+                        // Примеры уходят за край экрана целиком, а не обрезаются посреди слова.
                         ScrollView(.horizontal) {
                             HStack(spacing: DS.s8) {
                                 ForEach(examples, id: \.self) { e in
-                                    Button { text = e } label: { Chip(title: e) }
+                                    Button { text = e } label: { Chip(title: e, symbol: "text.bubble") }
                                 }
                             }
                         }
                         .scrollIndicators(.hidden)
+                        .contentMargins(.horizontal, DS.s20, for: .scrollContent)
+                        .scrollClipDisabled()
+                        .padding(.horizontal, -DS.s20)
                         if SmartParser.isAvailable {
                             Label(String(localized: "Фразу понимает Apple Intelligence прямо на iPhone — можно говорить свободно."), systemImage: "sparkles")
                                 .font(.caption).foregroundStyle(Palette.violet)
@@ -171,7 +171,7 @@ struct PhraseEntryView: View {
                 }
                 inputBar(items)
             }
-            .background(Palette.bg)
+            .backdrop(Palette.violet)
             .navigationTitle(String(localized: "Запись фразой"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -261,7 +261,6 @@ struct PhraseEntryView: View {
             .accessibilityLabel(!items.isEmpty ? String(localized: "Записать") : voice.isRecording ? String(localized: "Остановить запись") : String(localized: "Сказать голосом"))
         }
         .padding(.horizontal, DS.s16).padding(.vertical, DS.s10)
-        .background(Palette.bg)
     }
 
     /// Через паузу в наборе отдаём фразу нейросети на iPhone.
@@ -439,5 +438,42 @@ private struct PhraseItemEditor: View {
                 }
             }
         }
+    }
+}
+
+
+/// Пустое состояние «Записи фразой»: живой значок и подсказка карточкой в стиле приложения.
+private struct PhraseHint: View {
+    @State private var on = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        VStack(spacing: DS.s14) {
+            ZStack {
+                ForEach(0..<3, id: \.self) { i in
+                    Circle().stroke(Palette.violet.opacity(0.35 - Double(i) * 0.1), lineWidth: 1.5)
+                        .frame(width: 64 + CGFloat(i) * 22, height: 64 + CGFloat(i) * 22)
+                        .scaleEffect(on && !reduceMotion ? 1.08 : 0.94)
+                        .animation(reduceMotion ? nil : .easeInOut(duration: 1.6).repeatForever().delay(Double(i) * 0.25), value: on)
+                }
+                Circle()
+                    .fill(LinearGradient(colors: [Palette.violet, Palette.magenta], startPoint: .topLeading, endPoint: .bottomTrailing))
+                    .frame(width: 60, height: 60)
+                    .shadow(color: Palette.violet.opacity(0.5), radius: 18, y: 6)
+                Image(systemName: "waveform").font(.title2.weight(.bold)).foregroundStyle(.white)
+                    .symbolEffect(.variableColor.iterative, options: .repeating, isActive: !reduceMotion)
+            }
+            .frame(height: 120)
+            .accessibilityHidden(true)
+            Text(String(localized: "Скажите как другу"))
+                .font(.title3.weight(.bold)).foregroundStyle(Palette.ink)
+            Text(String(localized: "Напишите или нажмите 🎙 и скажите как другу. Несколько трат — через «и» или запятую. Голос распознаётся на iPhone."))
+                .font(.subheadline).foregroundStyle(Palette.muted)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, DS.s8)
+        .onAppear { on = true }
     }
 }

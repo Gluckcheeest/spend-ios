@@ -42,6 +42,13 @@ final class SpendStore {
             UserDefaults.standard.set(true, forKey: "catsV10")
             change { DefaultData.addMissing(to: &$0.categories) }
         }
+        // Язык приложения сменился — стандартные категории переименовываются вслед за ним.
+        let lang = Bundle.main.preferredLocalizations.first ?? ""
+        if UserDefaults.standard.string(forKey: "catNamesLang") != lang, !data.categories.isEmpty {
+            UserDefaults.standard.set(lang, forKey: "catNamesLang")
+            var cats = data.categories
+            if DefaultData.relocalizeNames(&cats) { change { $0.categories = cats } }
+        }
         if !UserDefaults.standard.bool(forKey: "petsV1"), !data.categories.isEmpty {
             UserDefaults.standard.set(true, forKey: "petsV1")
             change { DefaultData.migratePets(&$0.categories) }

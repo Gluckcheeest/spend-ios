@@ -3,13 +3,17 @@ import StoreKit
 import UserNotifications
 
 /// Покупки через StoreKit 2. Продукты появятся после настройки в App Store Connect:
-/// com.gluckcheeest.spend.pro.monthly (3,99 €/мес, подписка) и com.gluckcheeest.spend.pro.lifetime (24,99 €, навсегда).
+/// com.gluckcheeest.spend.pro.monthly (3,99 €/мес), com.gluckcheeest.spend.pro.yearly (19,99 €/год) — одна группа подписок —
+/// и com.gluckcheeest.spend.pro.lifetime (24,99 €, навсегда).
 /// В App Store Connect для обоих включается «Семейный доступ».
 @Observable
 @MainActor
 final class ProStore {
     static let monthlyID = "com.gluckcheeest.spend.pro.monthly"
     static let lifetimeID = "com.gluckcheeest.spend.pro.lifetime"
+    static let yearlyID = "com.gluckcheeest.spend.pro.yearly"
+    static let subscriptionIDs: Set<String> = [monthlyID, yearlyID]
+    static let allIDs: [String] = [monthlyID, yearlyID, lifetimeID]
 
     var products: [Product] = []
     var isPro = UserDefaults.standard.bool(forKey: "isPro")
@@ -33,11 +37,11 @@ final class ProStore {
     func load() async {
         loading = true
         defer { loading = false }
-        products = ((try? await Product.products(for: [Self.monthlyID, Self.lifetimeID])) ?? [])
+        products = ((try? await Product.products(for: Self.allIDs)) ?? [])
             .sorted { $0.price < $1.price }
         // Лимиты бесплатной версии включаются, только когда покупки реально доступны в App Store.
         UserDefaults.standard.set(!products.isEmpty, forKey: FreeLimits.storeReadyKey)
-        if let sub = products.first(where: { $0.id == Self.monthlyID })?.subscription {
+        if let sub = products.first(where: { Self.subscriptionIDs.contains($0.id) })?.subscription {
             trialEligible = await sub.isEligibleForIntroOffer
         }
         await refreshEntitlements()
@@ -48,7 +52,7 @@ final class ProStore {
         var trialEnd: Date?
         var active: String?
         for await result in Transaction.currentEntitlements {
-            if case .verified(let t) = result, [Self.monthlyID, Self.lifetimeID].contains(t.productID), t.revocationDate == nil {
+            if case .verified(let t) = result, Self.allIDs.contains(t.productID), t.revocationDate == nil {
                 pro = true
                 active = t.productID
                 if t.offer?.type == .introductory, let exp = t.expirationDate, exp > Date() { trialEnd = exp }
@@ -141,7 +145,7 @@ struct ProView: View {
     var reason: String? = nil
     @Environment(\.dismiss) private var dismiss
     @State private var pro = ProStore()
-    @State private var selected = ProStore.monthlyID
+    @State private var selected = ProStore.yearlyID
     @State private var manage = false
     @State private var remindTrial = TrialReminder.enabled
 
@@ -230,7 +234,7 @@ struct ProView: View {
 
                     if !pro.isPro { usage }
                     if !pro.isPro { plans }
-                    if pro.activeProductID == ProStore.monthlyID {
+                    if let a = pro.activeProductID, ProStore.subscriptionIDs.contains(a) {
                         Button(String(localized: "Управлять подпиской")) { manage = true }
                             .font(.subheadline.weight(.semibold)).foregroundStyle(Palette.control)
                     }
@@ -255,19 +259,40 @@ struct ProView: View {
     private var trialDays: Int? {
         guard pro.trialEligible else { return nil }
         if pro.products.isEmpty { return 7 }
-        return pro.trialDays(pro.products.first { $0.id == ProStore.monthlyID })
+        return pro.trialDays(pro.products.first { $0.id == (selectedIsSub ? selected : ProStore.monthlyID) })
+    }
+
+    private var selectedIsSub: Bool { ProStore.subscriptionIDs.contains(selected) }
+
+    /// Годовая подписка: цена за месяц и экономия против помесячной оплаты.
+    private var yearly: (perMonth: String, saving: Int) {
+        let m = pro.products.first { $0.id == ProStore.monthlyID }
+        let y = pro.products.first { $0.id == ProStore.yearlyID }
+        if let m, let y, m.price > 0 {
+            let per = y.price / 12
+            let saving = 1 - NSDecimalNumber(decimal: y.price).doubleValue / (NSDecimalNumber(decimal: m.price).doubleValue * 12)
+            return (per.formatted(y.priceFormatStyle), Int((saving * 100).rounded()))
+        }
+        // Пока продуктов нет — по ценам, которые будут в App Store.
+        return (Money.format(19.99 / 12, "EUR"), Int(((1 - 19.99 / (3.99 * 12)) * 100).rounded()))
     }
 
     @ViewBuilder private var plans: some View {
-        if let days = trialDays, selected == ProStore.monthlyID { trialTimeline(days) }
+        if let days = trialDays, selectedIsSub { trialTimeline(days) }
         VStack(spacing: DS.s10) {
+            let y = yearly
+            plan(id: ProStore.yearlyID, title: String(localized: "Год"), price: y.perMonth,
+                 priceNote: String(localized: "в месяц"),
+                 note: String(localized: "\(price(ProStore.yearlyID, fallback: "19,99 €")) в год · дешевле помесячной"),
+                 badge: String(localized: "−\(y.saving)%"))
             plan(id: ProStore.monthlyID, title: String(localized: "Месяц"), price: price(ProStore.monthlyID, fallback: "3,99 €"),
+                 priceNote: String(localized: "в месяц"),
                  note: trialDays.map { String(localized: "\($0) дней бесплатно, потом помесячно") } ?? String(localized: "Отмена в любой момент"),
-                 badge: trialDays == nil ? nil : String(localized: "Пробный период"))
+                 badge: nil)
             plan(id: ProStore.lifetimeID, title: String(localized: "Навсегда"), price: price(ProStore.lifetimeID, fallback: "24,99 €"),
                  note: String(localized: "Одна оплата · выгоднее всего"), badge: String(localized: "Лучшая цена"))
         }
-        if trialDays != nil, selected == ProStore.monthlyID {
+        if trialDays != nil, selectedIsSub {
             Toggle(String(localized: "Напомнить за 2 дня до оплаты"), isOn: Binding(get: { remindTrial }, set: { v in
                 remindTrial = v
                 TrialReminder.enabled = v
@@ -298,7 +323,7 @@ struct ProView: View {
         let steps: [(String, String, String, Color)] = [
             ("lock.open.fill", String(localized: "Сегодня"), String(localized: "Полный доступ ко всему Pro"), Palette.accent),
             ("bell.fill", DayFormat.dayMonth(remind), String(localized: "Напомним, что пробный период заканчивается"), Palette.amber),
-            ("creditcard.fill", DayFormat.dayMonth(charge), String(localized: "Первое списание \(price(ProStore.monthlyID, fallback: "3,99 €")). Отмена — в любой момент до этого"), Palette.coral),
+            ("creditcard.fill", DayFormat.dayMonth(charge), String(localized: "Первое списание \(price(selected, fallback: selected == ProStore.yearlyID ? "19,99 €" : "3,99 €")). Отмена — в любой момент до этого"), Palette.coral),
         ]
         return VStack(alignment: .leading, spacing: 0) {
             Text(String(localized: "Как работает пробный период")).font(.headline).padding(.bottom, DS.s14)
@@ -327,7 +352,7 @@ struct ProView: View {
         pro.products.first { $0.id == id }?.displayPrice ?? fallback
     }
 
-    private func plan(id: String, title: String, price: String, note: String, badge: String?) -> some View {
+    private func plan(id: String, title: String, price: String, priceNote: String? = nil, note: String, badge: String?) -> some View {
         let on = selected == id
         return Button { withAnimation(.snappy) { selected = id } } label: {
             HStack(spacing: DS.s14) {
@@ -343,7 +368,10 @@ struct ProView: View {
                     Text(note).font(.caption).foregroundStyle(Palette.muted)
                 }
                 Spacer()
-                Text(price).font(.system(.headline, design: .rounded)).foregroundStyle(Palette.ink)
+                VStack(alignment: .trailing, spacing: 0) {
+                    Text(price).font(.system(.headline, design: .rounded)).foregroundStyle(Palette.ink).monospacedDigit()
+                    if let priceNote { Text(priceNote).font(.caption2).foregroundStyle(Palette.muted) }
+                }
             }
             .padding(DS.s16)
             .background(RoundedRectangle(cornerRadius: DS.rXL, style: .continuous).fill(Palette.card))

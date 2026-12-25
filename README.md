@@ -102,5 +102,5 @@ scripts/screens.sh   снимки экранов на симуляторе с д
 
 ## Что нужно для TestFlight и App Store
 1. Apple Developer ($99/год), Team ID — в `DEVELOPMENT_TEAM` в project.yml.
-2. В App Store Connect: приложение `com.gluckcheeest.spend`, App Group, iCloud-контейнер `iCloud.com.gluckcheeest.spend` (для автокопии), покупки `com.gluckcheeest.spend.pro.monthly` (3,99 €, вводное предложение — бесплатно 1 неделя) и `com.gluckcheeest.spend.pro.lifetime` (24,99 €), обе с Семейным доступом; локализации описаний для 7 языков. Для семьи в iCloud-контейнере нужна схема CloudKit (создаётся автоматически при первом запуске из Xcode в Development и переносится в Production).
+2. В App Store Connect: приложение `com.gluckcheeest.spend`, App Group, iCloud-контейнер `iCloud.com.gluckcheeest.spend` (для автокопии), покупки: подписки `com.gluckcheeest.spend.pro.monthly` (3,99 €) и `com.gluckcheeest.spend.pro.yearly` (19,99 €) в одной группе, у обеих вводное предложение — бесплатно 1 неделя; и `com.gluckcheeest.spend.pro.lifetime` (24,99 €), обе с Семейным доступом; локализации описаний для 7 языков. Для семьи в iCloud-контейнере нужна схема CloudKit (создаётся автоматически при первом запуске из Xcode в Development и переносится в Production).
 3. Ключ App Store Connect API в секреты репозитория — добавим workflow автовыкладки в TestFlight.
