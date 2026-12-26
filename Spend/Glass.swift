@@ -226,7 +226,6 @@ private struct Entrance: ViewModifier {
             .opacity(shown ? 1 : 0)
             .offset(y: shown ? 0 : 18)
             .scaleEffect(shown ? 1 : 0.97, anchor: .top)
-            .blur(radius: shown ? 0 : 6)
             .edgeSoftening(!reduceMotion)
             .onAppear {
                 guard !shown else { return }

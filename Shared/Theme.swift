@@ -62,7 +62,7 @@ enum Palette {
         if nh > 1 { nh -= 1 }
         return UIColor(hue: nh, saturation: min(1, s * sat), brightness: min(1, b * bri), alpha: 1)
     }
-    static let accents: [UInt32] = [0xFFB27A, 0x34D399, 0x60A5FA, 0xA78BFA, 0xF472B6, 0xFBBF24, 0x22D3EE, 0xF5F5F5]
+    static let accents: [UInt32] = [0xFFB27A, 0x34D399, 0x60A5FA, 0xA78BFA, 0xF472B6, 0xFBBF24, 0x22D3EE, 0xA1A1AA]
     static func setAccent(_ hex: UInt32) {
         accentHex = hex
         UserDefaults(suiteName: SharedStore.appGroup)?.set(Int(hex), forKey: "accentHex")

@@ -4321,6 +4321,46 @@
         }
       }
     },
+    "Embera работает без аккаунта и своих серверов. Вот что это значит.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Embera works without an account or servers of its own. Here’s what that means."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Embera funciona sin cuenta ni servidores propios. Esto es lo que significa."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Embera fonctionne sans compte ni serveurs propres. Voici ce que cela signifie."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Embera аккаунтсыз және өз серверлерінсіз жұмыс істейді. Бұл нені білдіреді."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Embera funcționează fără cont și fără servere proprii. Iată ce înseamnă asta."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Embera працює без акаунта й власних серверів. Ось що це означає."
+          }
+        }
+      }
+    },
     "Embera: %@ в списке игнорируемых.": {
       "localizations": {
         "en": {
@@ -12957,6 +12997,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ваші дані — ваші"
+          }
+        }
+      }
+    },
+    "Ваши деньги — только ваши": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your money stays yours"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu dinero es solo tuyo"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Votre argent n’appartient qu’à vous"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ақшаңыз — тек сіздікі"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Banii tăi rămân ai tăi"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ваші гроші — тільки ваші"
           }
         }
       }
@@ -45277,6 +45357,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "Знайти товар"
+          }
+        }
+      }
+    },
+    "Найти язык": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Find a language"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buscar idioma"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rechercher une langue"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Тілді іздеу"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Caută o limbă"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Знайти мову"
           }
         }
       }
@@ -96721,6 +96841,46 @@
         }
       }
     },
+    "на устройстве": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "on device"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "en el dispositivo"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "sur l’appareil"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "құрылғыда"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "pe dispozitiv"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "на пристрої"
+          }
+        }
+      }
+    },
     "начнутся через %lld дн.": {
       "localizations": {
         "en": {
@@ -98641,6 +98801,46 @@
         }
       }
     },
+    "серверов": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "servers"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "servidores"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "serveurs"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "сервер"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "servere"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "серверів"
+          }
+        }
+      }
+    },
     "ср.": {
       "localizations": {
         "en": {
@@ -99157,6 +99357,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "витрати"
+          }
+        }
+      }
+    },
+    "трекеров": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "trackers"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "rastreadores"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "traqueurs"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "трекер"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "trackere"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "трекерів"
           }
         }
       }

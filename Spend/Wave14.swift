@@ -533,6 +533,7 @@ struct LooksSection: View {
                 ForEach(looks) { l in
                     let on = s.accentHex == l.accent && s.heroStyle == l.hero
                     Button {
+                        Palette.setAccent(l.accent)
                         store.updateSettings { $0.accentHex = l.accent; $0.heroStyle = l.hero }
                     } label: {
                         VStack(spacing: DS.s6) {
