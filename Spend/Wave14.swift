@@ -920,9 +920,16 @@ struct LookPreview: View {
     var body: some View {
         let tint = Color(hex: accent)
         let style = store.settings.heroStyle
+        let glow = store.settings.glowStyle
+        let balance = store.settings.heroValue == 1
         HStack(spacing: DS.s16) {
             ZStack {
-                Circle().fill(tint.opacity(0.22)).blur(radius: 18)
+                // То же свечение, что на главной, только уменьшенное — смена стиля видна сразу.
+                HeroGlow(style: glow, tint: tint)
+                    .scaleEffect(0.42)
+                    .frame(width: 96, height: 96)
+                    .id("glow\(glow)")
+                    .transition(.opacity)
                 if style == .number {
                     Image(systemName: "textformat.123").font(.title.weight(.bold)).foregroundStyle(tint)
                 } else if style == .ring {
@@ -936,8 +943,10 @@ struct LookPreview: View {
             .id(style)
             .transition(.scale(scale: 0.8).combined(with: .opacity))
             VStack(alignment: .leading, spacing: DS.s4) {
-                Text(String(localized: "Осталось")).font(.caption).foregroundStyle(Palette.muted)
-                Text(Money.format(1240, store.data.base)).font(.system(.title2, design: Prefs.fontDesign, weight: .bold)).monospacedDigit()
+                Text(balance ? String(localized: "доступный баланс") : String(localized: "Осталось")).font(.caption).foregroundStyle(Palette.muted)
+                    .contentTransition(.opacity)
+                Text(Money.format(balance ? 3860 : 1240, store.data.base))
+                    .contentTransition(.numericText()).font(.system(.title2, design: Prefs.fontDesign, weight: .bold)).monospacedDigit()
                     .lineLimit(1).minimumScaleFactor(0.7)
                 Text(style.title).font(.caption.weight(.semibold)).foregroundStyle(tint)
                     .contentTransition(.opacity)
@@ -952,6 +961,8 @@ struct LookPreview: View {
         .overlay(RoundedRectangle(cornerRadius: DS.r2XL, style: .continuous).strokeBorder(tint.opacity(0.25)))
         .animation(DS.Motion.move, value: accent)
         .animation(.spring(duration: 0.4, bounce: 0.2), value: style)
+        .animation(.snappy, value: glow)
+        .animation(.snappy, value: balance)
         .accessibilityHidden(true)
     }
 }

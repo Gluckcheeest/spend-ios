@@ -365,6 +365,13 @@ struct AppearanceView: View {
         .safeAreaInset(edge: .top, spacing: 0) {
             LookPreview(accent: store.settings.accentHex)
                 .padding(.horizontal, DS.s16).padding(.top, DS.s6).padding(.bottom, DS.s10)
+                // Плотная подложка с мягким краем: строки списка уходят под превью, а не просвечивают сквозь него.
+                .background {
+                    Rectangle().fill(.regularMaterial)
+                        .mask(LinearGradient(stops: [.init(color: .black, location: 0), .init(color: .black, location: 0.82), .init(color: .clear, location: 1)],
+                                             startPoint: .top, endPoint: .bottom))
+                        .ignoresSafeArea(edges: .top)
+                }
         }
         .themedList(Color(hex: store.settings.accentHex))
         .navigationTitle(String(localized: "Оформление"))
