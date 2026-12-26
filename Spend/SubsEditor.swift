@@ -201,10 +201,9 @@ struct RecurringEditor: View {
             Section {
                 TextField(String(localized: "Название (Netflix, аренда…)"), text: $item.name)
                 TextField(String(localized: "Тариф: Premium, Family, Pro"), text: Binding(get: { item.plan ?? "" }, set: { item.plan = $0.isEmpty ? nil : $0 }))
-                Picker(String(localized: "Тема"), selection: Binding(get: { item.category }, set: { item.subCat = $0.rawValue })) {
-                    ForEach(SubCat.allCases) { s in Label(s.title, systemImage: s.symbol).tag(s) }
-                }
-                .pickerValueOnly()
+                IconMenuRow(title: String(localized: "Тема"),
+                            selection: Binding(get: { item.category }, set: { item.subCat = $0.rawValue }),
+                            options: SubCat.allCases.map { .init(value: $0, title: $0.title, symbol: $0.symbol) })
             } header: { Text(String(localized: "Сервис")) }
             Section {
                 SubAmountRow(item: $item)
@@ -228,10 +227,9 @@ struct RecurringEditor: View {
                         Text(c?.name ?? String(localized: "Без категории")).foregroundStyle(Palette.muted)
                     }
                 }
-                Picker(selection: $item.accountID) {
-                    Text(String(localized: "Основной")).tag(UUID?.none)
-                    ForEach(d.accounts) { a in Label(a.name, systemImage: a.kind.symbol).tag(UUID?.some(a.id)) }
-                } label: { Label(String(localized: "Оплата"), systemImage: "creditcard") }
+                IconMenuRow(title: String(localized: "Оплата"), symbol: "creditcard", selection: $item.accountID,
+                            options: [.init(value: UUID?.none, title: String(localized: "Основной"), symbol: "star.circle.fill")]
+                                + d.accounts.map { .init(value: UUID?.some($0.id), title: $0.name, symbol: $0.kind.symbol) })
                 Picker(selection: Binding(get: { item.listName }, set: { v in
                     if v == "__new" { listDraft = ""; newList = true } else { item.list = v }
                 })) {
@@ -320,31 +318,35 @@ struct RecurringEditor: View {
 
     private var header: some View {
         Section {
-            VStack(spacing: DS.s10) {
+            // Компактная шапка: значок слева, название и сумма рядом — форма начинается сразу под ней.
+            HStack(spacing: DS.s14) {
                 Button { look = true } label: {
-                    SubIcon(item, size: 96)
+                    SubIcon(item, size: 64)
                         .overlay(alignment: .bottomTrailing) {
-                            Image(systemName: "paintbrush.pointed.fill").font(.caption.weight(.bold)).foregroundStyle(Palette.bg)
-                                .frame(width: 28, height: 28).background(Circle().fill(Palette.ink))
+                            Image(systemName: "paintbrush.pointed.fill").font(.caption2.weight(.bold)).foregroundStyle(Palette.bg)
+                                .frame(width: 24, height: 24).background(Circle().fill(Palette.ink))
+                                .offset(x: 4, y: 4)
                         }
                 }
                 .buttonStyle(PressStyle())
                 .accessibilityLabel(Text(String(localized: "Изменить вид")))
-                Text(item.name.isEmpty ? String(localized: "Новая подписка") : item.name)
-                    .font(.system(.title2, design: .rounded).weight(.bold)).lineLimit(1).minimumScaleFactor(0.7)
-                if item.amount > 0 {
-                    Text(Money.format(item.amount, item.currency) + (item.oneTime == true ? "" : " · " + item.scheduleTitle.lowercased()))
+                VStack(alignment: .leading, spacing: DS.s2) {
+                    Text(item.name.isEmpty ? String(localized: "Новая подписка") : item.name)
+                        .font(.system(.title3, design: .rounded).weight(.bold)).lineLimit(1).minimumScaleFactor(0.7)
+                    Text(item.amount > 0 ? Money.format(item.amount, item.currency) + (item.oneTime == true ? "" : " · " + item.scheduleTitle.lowercased())
+                         : String(localized: "Сумма не указана"))
                         .font(.subheadline).foregroundStyle(Palette.muted)
                 }
+                Spacer(minLength: 0)
             }
-            .frame(maxWidth: .infinity)
-            .padding(.vertical, DS.s16)
-            // Эллипс гаснет до края строки: строка списка обрезает всё за краем, поэтому свечение целиком внутри.
-            .background(EllipticalGradient(colors: [Color(hex: item.colorHex).opacity(0.32), Color(hex: item.colorHex).opacity(0.08), .clear],
-                                           center: UnitPoint(x: 0.5, y: 0.34), startRadiusFraction: 0, endRadiusFraction: 0.5))
+            .padding(DS.s14)
+            // Своя карточка со свечением цвета подписки слева — ничего не обрезается краем строки.
+            .background(RoundedRectangle(cornerRadius: DS.r2XL, style: .continuous).fill(.surface))
+            .background(RoundedRectangle(cornerRadius: DS.r2XL, style: .continuous)
+                .fill(LinearGradient(colors: [Color(hex: item.colorHex).opacity(0.28), .clear], startPoint: .leading, endPoint: .trailing)))
+            .listRowBackground(Color.clear)
+            .listRowInsets(EdgeInsets())
         }
-        .listRowBackground(Color.clear)
-        .listRowInsets(EdgeInsets())
     }
 
     private func save() {

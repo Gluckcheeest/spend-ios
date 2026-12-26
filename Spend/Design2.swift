@@ -329,3 +329,37 @@ struct SurfaceGradient: ShapeStyle {
         return LinearGradient(colors: colors + [surface], startPoint: startPoint, endPoint: endPoint)
     }
 }
+
+/// Строка выбора со значками: в меню у каждого пункта свой значок, а в строке выбранный значок
+/// стоит с правильным отступом от названия (системный пикер на iOS 26 ставит его вплотную).
+struct IconMenuRow<V: Hashable>: View {
+    struct Option { let value: V; let title: String; let symbol: String? }
+    let title: String
+    var symbol: String? = nil
+    @Binding var selection: V
+    let options: [Option]
+
+    var body: some View {
+        let cur = options.first { $0.value == selection }
+        Menu {
+            Picker(title, selection: $selection) {
+                ForEach(options.indices, id: \.self) { i in
+                    let o = options[i]
+                    Group {
+                        if let s = o.symbol { Label(o.title, systemImage: s) } else { Text(o.title) }
+                    }
+                    .tag(o.value)
+                }
+            }
+        } label: {
+            HStack(spacing: DS.s8) {
+                if let symbol { Label(title, systemImage: symbol).foregroundStyle(Palette.ink) } else { Text(title).foregroundStyle(Palette.ink) }
+                Spacer(minLength: DS.s8)
+                if let s = cur?.symbol { Image(systemName: s).font(.subheadline).foregroundStyle(Palette.muted) }
+                Text(cur?.title ?? "—").foregroundStyle(Palette.muted).lineLimit(1)
+                Image(systemName: "chevron.up.chevron.down").font(.caption.weight(.semibold)).foregroundStyle(Palette.muted)
+            }
+            .contentShape(Rectangle())
+        }
+    }
+}

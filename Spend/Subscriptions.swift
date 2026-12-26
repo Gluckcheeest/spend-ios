@@ -267,22 +267,18 @@ struct SubsMonthCard: View {
     private func dayCell(n: Int, day: Date, items: [RecurringPayment]) -> some View {
         let today = Cal.current.isDateInToday(day)
         let tint = items.first.map { Color(hex: $0.colorHex) }
+        let tint2 = items.count > 1 ? Color(hex: items[1].colorHex) : tint
         // Любой день нажимается: пустой — чтобы сразу добавить платёж на эту дату.
         return Button { onDay(day, items) } label: {
             ZStack(alignment: .bottomTrailing) {
+                // Несколько платежей в день — подложка переливается их цветами.
                 RoundedRectangle(cornerRadius: DS.rM, style: .continuous)
-                    .fill(tint.map { $0.opacity(0.22) } ?? Palette.ink.opacity(0.045))
-                if let first = items.first {
-                    ZStack(alignment: .topTrailing) {
-                        SubIcon(first, size: 26)
-                        if items.count > 1 {
-                            Text("+\(items.count - 1)").font(.system(size: DS.fixed(9), weight: .bold, design: .rounded))
-                                .foregroundStyle(Palette.bg).padding(.horizontal, 3)
-                                .background(Capsule().fill(Palette.ink)).offset(x: 6, y: -4)
-                        }
-                    }
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
-                    .padding(.bottom, 6)
+                    .fill(tint.map { t in AnyShapeStyle(LinearGradient(colors: [t.opacity(0.24), (tint2 ?? t).opacity(0.24)], startPoint: .topLeading, endPoint: .bottomTrailing)) }
+                          ?? AnyShapeStyle(Palette.ink.opacity(0.045)))
+                if !items.isEmpty {
+                    SubStack(items: items, size: 24)
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                        .padding(.bottom, 6)
                 }
                 Text("\(n)").font(.system(size: DS.fixed(11), weight: today ? .heavy : .semibold, design: .rounded)).monospacedDigit()
                     .foregroundStyle(items.isEmpty ? Palette.muted : Palette.ink.opacity(0.7))
@@ -570,10 +566,15 @@ struct SubsDaySheet: View {
         let d = store.data
         let total = items.reduce(0) { $0 + d.convert($1.amount, from: $1.currency, to: d.base) }
         VStack(alignment: .leading, spacing: DS.s14) {
-            VStack(alignment: .leading, spacing: DS.s2) {
-                Text(DayFormat.label(day)).font(.title3.weight(.bold))
-                Text(items.isEmpty ? String(localized: "В этот день платежей нет") : String(localized: "Спишется \(Money.format(total, d.base))"))
-                    .foregroundStyle(Palette.muted).moneyPrivacy(store.hide)
+            HStack(alignment: .center, spacing: DS.s12) {
+                VStack(alignment: .leading, spacing: DS.s2) {
+                    Text(DayFormat.label(day)).font(.title3.weight(.bold))
+                    Text(items.isEmpty ? String(localized: "В этот день платежей нет")
+                         : String(localized: "Платежей: \(items.count)"))
+                        .foregroundStyle(Palette.muted)
+                }
+                Spacer()
+                if !items.isEmpty { SubStack(items: items, size: 36) }
             }
             if items.isEmpty {
                 EmptyIdeas(text: String(localized: "Добавьте подписку или регулярный платёж с первым списанием в этот день."),
@@ -584,13 +585,33 @@ struct SubsDaySheet: View {
                     ForEach(items) { r in
                         Button { onOpen(r) } label: { SubRow(r: r) }.buttonStyle(.plain)
                     }
+                    if let onAdd {
+                        Divider().opacity(0.3)
+                        Button(action: onAdd) {
+                            HStack(spacing: DS.s12) {
+                                Image(systemName: "plus").font(.headline).foregroundStyle(Palette.ink)
+                                    .frame(width: DS.iconL, height: DS.iconL).glassTrack(Circle())
+                                Text(String(localized: "Ещё платёж на этот день")).font(.subheadline.weight(.semibold)).foregroundStyle(Palette.ink)
+                                Spacer()
+                            }
+                        }
+                        .buttonStyle(.plain)
+                    }
                 }
                 .card(padding: 16, radius: 24)
+                // Итог дня — отдельной плашкой: сколько уйдёт с карты разом.
+                HStack {
+                    Text(String(localized: "Всего за день")).foregroundStyle(Palette.muted)
+                    Spacer()
+                    Text(Money.format(total, d.base)).font(.system(.headline, design: .rounded)).monospacedDigit().moneyPrivacy(store.hide)
+                }
+                .padding(.horizontal, DS.s16).frame(minHeight: 52)
+                .glassTrack(RoundedRectangle(cornerRadius: DS.rXL, style: .continuous))
             }
             Spacer(minLength: 0)
         }
         .padding(DS.s20)
-        .presentationDetents([.medium])
+        .presentationDetents(items.count > 2 ? [.medium, .large] : [.medium])
         .presentationDragIndicator(.visible)
         .backdrop(Palette.indigo)
         .themedSheet(Palette.indigo)
@@ -841,5 +862,32 @@ struct SubsFanCard: View {
                 .background(Circle().fill(isToday ? Palette.ink : .clear))
         }
         .frame(maxWidth: .infinity)
+    }
+}
+
+
+/// Значки платежей дня: один — один значок, два — оба внахлёст, больше — первый и счётчик «+N».
+struct SubStack: View {
+    let items: [RecurringPayment]
+    var size: CGFloat = 24
+
+    var body: some View {
+        HStack(spacing: -size * 0.38) {
+            if let first = items.first { SubIcon(first, size: size).zIndex(2) }
+            if items.count == 2 {
+                SubIcon(items[1], size: size)
+                    .overlay(Circle().strokeBorder(.cutout, lineWidth: 1.5).padding(-0.75))
+                    .zIndex(1)
+            } else if items.count > 2 {
+                Text(verbatim: "+\(items.count - 1)")
+                    .font(.system(size: size * 0.42, weight: .bold, design: .rounded)).monospacedDigit()
+                    .foregroundStyle(Palette.ink)
+                    .frame(width: size, height: size)
+                    .background(Circle().fill(Palette.cardHi))
+                    .overlay(Circle().strokeBorder(.cutout, lineWidth: 1.5).padding(-0.75))
+                    .zIndex(1)
+            }
+        }
+        .accessibilityHidden(true)
     }
 }

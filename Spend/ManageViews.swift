@@ -54,7 +54,7 @@ struct AccountsView: View {
                             Text(Money.format(sum, d.base)).font(.subheadline).foregroundStyle(Palette.muted).moneyPrivacy(store.hide)
                         }
                         ForEach(list) { a in
-                            NavigationLink { AccountDetailView(accountID: a.id).navigationTransition(.zoom(sourceID: a.id, in: zoom)) } label: { row(d, a) }
+                            NavigationLink { AccountDetailView(accountID: a.id) } label: { row(d, a) }
                                 .matchedTransitionSource(id: a.id, in: zoom)
                                 .buttonStyle(.plain)
                                 .contextMenu {

@@ -662,13 +662,12 @@ struct EmptyIdeas: View {
         VStack(alignment: .leading, spacing: DS.s12) {
             Text(text).font(.subheadline).foregroundStyle(Palette.muted).fixedSize(horizontal: false, vertical: true)
             if !ideas.isEmpty {
-                HStack(spacing: -DS.s8) {
+                // Идеи — ровным рядом плиток, без наложения и колец.
+                HStack(spacing: DS.s8) {
                     ForEach(ideas.indices, id: \.self) { i in
-                        Image(systemName: ideas[i].0).font(.system(.footnote, weight: .bold)).foregroundStyle(ideas[i].1)
-                            .frame(width: 34, height: 34)
-                            .background(Circle().fill(.surface))
-                            .background(Circle().fill(ideas[i].1.opacity(0.2)).padding(-1))
-                            .overlay(Circle().strokeBorder(.cutout, lineWidth: 2))
+                        Image(systemName: ideas[i].0).font(.system(.subheadline, weight: .semibold)).foregroundStyle(ideas[i].1)
+                            .frame(width: 36, height: 36)
+                            .background(Squircle().fill(ideas[i].1.opacity(0.18)))
                     }
                 }
                 .accessibilityHidden(true)

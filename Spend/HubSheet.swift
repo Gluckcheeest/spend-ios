@@ -316,7 +316,7 @@ struct HubSheet: View {
                 page.destination
                     .environment(store)
                     .environment(\.hideAmounts, store.hide)
-                    .navigationTransition(.zoom(sourceID: page, in: zoom))
+                    // Без zoom: при zoom-переходе отступ под шапку приходил в конце анимации и экран «прыгал».
             }
             .navigationDestination(for: UUID.self) { id in
                 TransactionDetailView(id: id).environment(store)
