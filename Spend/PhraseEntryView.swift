@@ -91,9 +91,8 @@ struct PhraseEntryView: View {
                                 .transition(.opacity)
                             } else if items.isEmpty {
                                 if history.isEmpty {
-                        // С открытой клавиатурой подсказка сжимается до заголовка — примеры помещаются целиком.
-                        PhraseHint(compact: focused)
-                            .animation(DS.Motion.move, value: focused)
+                        // Подсказка одинаковая с клавиатурой и без; примеры при нехватке места прокручиваются.
+                        PhraseHint()
                         // Примеры уходят за край экрана целиком, а не обрезаются посреди слова.
                         FlowLayout(spacing: DS.s8) {
                             ForEach(examples, id: \.self) { e in
@@ -194,7 +193,7 @@ struct PhraseEntryView: View {
                     .themedSheet(Palette.violet)
             }
         }
-        .overlay { EdgeGlow(active: voice.isRecording, level: voice.level) }
+        .overlay { EdgeGlow(active: voice.isRecording, level: voice.level).ignoresSafeArea() }
         .haptic(.start, trigger: voice.isRecording)
     }
 
