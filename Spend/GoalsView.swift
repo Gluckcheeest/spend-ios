@@ -577,7 +577,7 @@ struct GoalEditor: View {
                 .listRowInsets(EdgeInsets())
                 .animation(.snappy, value: goal.target)
                 Section {
-                    TextField(String(localized: "Название"), text: $goal.name)
+                    IconField(symbol: "textformat") { TextField(String(localized: "Название"), text: $goal.name) }
                         .onChange(of: goal.name) { _, n in applyGuess(n) }
                     if isNew && goal.name.isEmpty {
                         ScrollView(.horizontal, showsIndicators: false) {

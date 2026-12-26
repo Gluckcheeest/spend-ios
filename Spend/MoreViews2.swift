@@ -454,7 +454,7 @@ struct TripEditor: View {
                         }
                     }
                     .scrollIndicators(.hidden)
-                    TextField(String(localized: "Куда"), text: $name)
+                    IconField(symbol: "mappin.and.ellipse") { TextField(String(localized: "Куда"), text: $name) }
                     Picker(String(localized: "Страна"), selection: $country) {
                         Text(String(localized: "Не выбрана")).tag(String?.none)
                         ForEach(Countries.all, id: \.self) { c in Text("\(Countries.flag(c)) \(Countries.name(c))").tag(Optional(c)) }

@@ -289,7 +289,7 @@ struct CategoryEditor: View {
             SpendForm {
                 EditorHeader(symbol: category.symbol, color: Color(hex: category.colorHex), title: category.name)
                 Section {
-                    TextField(String(localized: "Название"), text: $category.name)
+                    IconField(symbol: "textformat") { TextField(String(localized: "Название"), text: $category.name) }
                     Picker(String(localized: "Тип"), selection: $category.kind) {
                         Text(String(localized: "Расход")).tag(TxKind.expense)
                         Text(String(localized: "Доход")).tag(TxKind.income)
@@ -397,7 +397,7 @@ struct AccountEditor: View {
             SpendForm {
                 EditorHeader(symbol: account.kind.symbol, color: Color(hex: account.colorHex), title: account.name, amount: isNew ? account.initialBalance : balanceNow ?? 0, currency: account.currency, card: true)
                 Section {
-                    TextField(String(localized: "Название"), text: $account.name)
+                    IconField(symbol: "textformat") { TextField(String(localized: "Название"), text: $account.name) }
                     Picker(String(localized: "Тип"), selection: $account.kind) {
                         ForEach(AccountKind.allCases) { k in Label(k.title, systemImage: k.symbol).tag(k) }
                     }
