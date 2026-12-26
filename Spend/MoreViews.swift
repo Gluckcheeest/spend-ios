@@ -655,17 +655,24 @@ struct WishEditor: View {
                 EditorHeader(symbol: "gift.fill", color: Palette.magenta, title: name, amount: price, currency: currency.isEmpty ? store.data.base : currency)
                 Section {
                     PhotosPicker(selection: $pick, matching: .images) {
-                        ZStack {
-                            RoundedRectangle(cornerRadius: DS.rXL, style: .continuous).fill(Palette.ink.opacity(0.05))
-                            if working {
-                                ProgressView(String(localized: "Вырезаю фон…"))
-                            } else if let img = WishImages.image(image) {
-                                Image(uiImage: img).resizable().scaledToFit().padding(DS.s12)
-                            } else {
-                                Label(String(localized: "Добавить фото"), systemImage: "photo.badge.plus").foregroundStyle(Palette.control)
+                        // Без фото — одна строка; с фото — аккуратное превью, а не пустой блок на полэкрана.
+                        if working {
+                            HStack { ProgressView(); Text(String(localized: "Вырезаю фон…")).foregroundStyle(Palette.muted) }
+                                .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                        } else if let img = WishImages.image(image) {
+                            HStack(spacing: DS.s14) {
+                                Image(uiImage: img).resizable().scaledToFit()
+                                    .frame(width: 76, height: 76)
+                                    .background(RoundedRectangle(cornerRadius: DS.rL, style: .continuous).fill(Palette.ink.opacity(0.05)))
+                                Label(String(localized: "Изменить фото"), systemImage: "photo").foregroundStyle(Palette.control)
+                                Spacer(minLength: 0)
                             }
+                            .contentShape(Rectangle())
+                        } else {
+                            Label(String(localized: "Добавить фото"), systemImage: "photo.badge.plus").foregroundStyle(Palette.control)
+                                .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                                .contentShape(Rectangle())
                         }
-                        .frame(height: 180)
                     }
                     .buttonStyle(.plain)
                 }

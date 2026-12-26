@@ -785,6 +785,13 @@ struct CurrencyView: View {
             from = d.base
             to = d.accounts.map(\.currency).first { $0 != d.base } ?? (d.base == "EUR" ? "USD" : "EUR")
         }
+        // Новая основная валюта сразу встаёт в верх конвертера; если она была внизу — нижнюю меняем на прежнюю.
+        .onChange(of: d.base) { old, new in
+            withAnimation(.snappy) {
+                if to == new { to = old }
+                from = new
+            }
+        }
     }
 
     @ViewBuilder private func picker(_ b: Binding<String>) -> some View {
