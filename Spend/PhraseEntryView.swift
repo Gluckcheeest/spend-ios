@@ -161,14 +161,19 @@ struct PhraseEntryView: View {
                         .card(padding: 14, radius: 22)
                                 .id("draft")
                             }
+                            // Якорь в самом низу: после записи лента доезжает до него сама.
+                            Color.clear.frame(height: 1).id("end")
                         }
                         .padding(DS.s20)
                         .animation(.snappy, value: items)
                         .animation(.snappy, value: history.count)
                     }
                     .scrollDismissesKeyboard(.interactively)
-                    .onChange(of: history.count) { _, _ in if let id = history.last?.id { withAnimation { proxy.scrollTo(id, anchor: .bottom) } } }
-                    .onChange(of: items.count) { _, _ in withAnimation { proxy.scrollTo("draft", anchor: .bottom) } }
+                    .defaultScrollAnchor(.bottom)
+                    // Прокрутка после того, как новая карточка встала на место (иначе доезжали не до конца).
+                    .onChange(of: history.count) { _, _ in scrollToEnd(proxy) }
+                    .onChange(of: items.count) { _, _ in scrollToEnd(proxy) }
+                    .onChange(of: focused) { _, on in if on { scrollToEnd(proxy) } }
                 }
                 inputBar(items)
             }
@@ -280,6 +285,13 @@ struct PhraseEntryView: View {
             return PhraseItem(text: r.text, amount: r.amount, currency: r.currency, categoryID: byName ?? d.matchCategory(r.text)?.id)
         }
         smartFor = text
+    }
+
+    private func scrollToEnd(_ proxy: ScrollViewProxy) {
+        Task { @MainActor in
+            try? await Task.sleep(for: .milliseconds(180))
+            withAnimation(.snappy) { proxy.scrollTo("end", anchor: .bottom) }
+        }
     }
 
     private func save(_ items: [PhraseItem]) {
