@@ -500,6 +500,13 @@ struct SwipeToConfirm: View {
                     .shadow(color: .black.opacity(enabled ? 0.25 : 0), radius: 8, y: 3)
                     .padding(DS.s4)
                     .offset(x: offset)
+                    // Касание стрелки тоже записывает: кружок сам доезжает до конца.
+                    .onTapGesture {
+                        guard enabled, !done else { return }
+                        withAnimation(.spring(duration: 0.35)) { offset = maxX; done = true }
+                        onConfirm()
+                    }
+                    .accessibilityAddTraits(.isButton)
                     .gesture(
                         DragGesture()
                             .onChanged { v in
