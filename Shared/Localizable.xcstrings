@@ -4401,6 +4401,46 @@
         }
       }
     },
+    "Embera — учёт трат без лишнего": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Embera — expense tracking without the clutter"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Embera: control de gastos sin complicaciones"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Embera — le suivi des dépenses, sans superflu"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Embera — артығы жоқ шығын есебі"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Embera — evidența cheltuielilor fără complicații"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Embera — облік витрат без зайвого"
+          }
+        }
+      }
+    },
     "Embera: %@ в списке игнорируемых.": {
       "localizations": {
         "en": {
@@ -13121,6 +13161,46 @@
         }
       }
     },
+    "Ваши данные остаются на устройстве: без аккаунта, аналитики и слежки. Embera делает один разработчик — если приложение нравится, оставьте отзыв или расскажите другу. Спасибо!": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your data stays on your device: no account, analytics or tracking. Embera is made by one developer — if you like it, leave a review or tell a friend. Thank you!"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tus datos se quedan en el dispositivo: sin cuenta, analítica ni rastreo. Embera lo hace un solo desarrollador; si te gusta, deja una reseña o cuéntaselo a un amigo. ¡Gracias!"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vos données restent sur l’appareil : sans compte, analytique ni pistage. Embera est créé par un seul développeur — s’il vous plaît, laissez un avis ou parlez-en. Merci !"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Деректеріңіз құрылғыда қалады: аккаунтсыз, аналитикасыз және бақылаусыз. Embera-ны бір әзірлеуші жасайды — ұнаса, пікір қалдырыңыз немесе досыңызға айтыңыз. Рақмет!"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Datele tale rămân pe dispozitiv: fără cont, analiză sau urmărire. Embera e făcută de un singur dezvoltator — dacă îți place, lasă o recenzie sau spune unui prieten. Mulțumim!"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ваші дані залишаються на пристрої: без акаунта, аналітики й стеження. Embera робить один розробник — якщо застосунок подобається, залиште відгук або розкажіть другові. Дякуємо!"
+          }
+        }
+      }
+    },
     "Ваши данные — ваши": {
       "localizations": {
         "en": {
@@ -14237,6 +14317,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "Версія"
+          }
+        }
+      }
+    },
+    "Версия %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Version %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Versión %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Version %@"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Нұсқа %@"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Versiunea %@"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Версія %@"
           }
         }
       }
@@ -22321,6 +22441,46 @@
         }
       }
     },
+    "Дневник поездок, гид и бюджет путешествия": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Travel diary, guide and trip budget"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diario de viajes, guía y presupuesto"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Carnet de voyage, guide et budget"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сапар күнделігі, гид және бюджет"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jurnal de călătorie, ghid și buget"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Щоденник поїздок, гід і бюджет подорожі"
+          }
+        }
+      }
+    },
     "Дней": {
       "localizations": {
         "en": {
@@ -27037,6 +27197,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ще не налаштовано"
+          }
+        }
+      }
+    },
+    "Ещё от разработчика": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "More from the developer"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Más del desarrollador"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Du même développeur"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Әзірлеушінің басқа қолданбалары"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mai multe de la dezvoltator"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ще від розробника"
           }
         }
       }
@@ -41601,6 +41801,46 @@
         }
       }
     },
+    "Личное пространство: задачи, цели, привычки": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Personal space: tasks, goals, habits"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Espacio personal: tareas, metas, hábitos"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Espace personnel : tâches, objectifs, habitudes"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Жеке кеңістік: тапсырмалар, мақсаттар, әдеттер"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spațiu personal: sarcini, obiective, obiceiuri"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Особистий простір: завдання, цілі, звички"
+          }
+        }
+      }
+    },
     "Личные": {
       "localizations": {
         "en": {
@@ -52241,6 +52481,46 @@
         }
       }
     },
+    "О приложении": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "About"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Acerca de"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "À propos"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Қолданба туралы"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Despre aplicație"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Про застосунок"
+          }
+        }
+      }
+    },
     "Обед": {
       "localizations": {
         "en": {
@@ -57761,6 +58041,46 @@
         }
       }
     },
+    "Оценить": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rate"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Valorar"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Noter"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Бағалау"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Evaluează"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Оцінити"
+          }
+        }
+      }
+    },
     "Оценить Embera": {
       "localizations": {
         "en": {
@@ -61797,6 +62117,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "Поділитися звітом"
+          }
+        }
+      }
+    },
+    "Поделиться приложением": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Share the app"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compartir la app"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Partager l’app"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Қолданбамен бөлісу"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Distribuie aplicația"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Поділитися застосунком"
           }
         }
       }

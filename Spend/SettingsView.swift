@@ -113,6 +113,11 @@ struct SettingsView: View {
                 Picker(selection: Binding(get: { s.heroStyle }, set: { v in store.updateSettings { $0.heroStyle = v } })) {
                     ForEach(HeroStyle.allCases) { h in Text(h.title).tag(h) }
                 } label: { row("circle.dashed", Palette.violet, String(localized: "Главный экран")) }
+                Picker(selection: Binding(get: { s.theme }, set: { v in store.updateSettings { $0.theme = v } })) {
+                    Text(String(localized: "Тёмная")).tag(0)
+                    Text(String(localized: "Как в системе")).tag(1)
+                    Text(String(localized: "Светлая")).tag(2)
+                } label: { row("circle.lefthalf.filled", Palette.ink, String(localized: "Тема")) }
                 Toggle(isOn: Binding(get: { s.hideAmounts }, set: { v in store.updateSettings { $0.hideAmounts = v } })) {
                     row("eye.slash.fill", Palette.muted, String(localized: "Скрывать суммы"))
                 }
@@ -189,7 +194,6 @@ struct SettingsView: View {
             Section {
                 NavigationLink(value: HubPage.siri) { row("waveform", Palette.magenta, String(localized: "Siri и Команды")) }
                 NavigationLink(value: HubPage.autoImport) { row("apple.logo", .white, String(localized: "Apple Pay автоимпорт")) }
-                NavigationLink(value: HubPage.history) { row("clock.arrow.circlepath", Palette.violet, String(localized: "История изменений")) }
             }
             .listRowBackground(Rectangle().fill(.surface))
 
@@ -201,14 +205,12 @@ struct SettingsView: View {
             .listRowBackground(Rectangle().fill(.surface))
 
             Section {
-                VStack(spacing: DS.s6) {
-                    Text("Embera \(Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "1.0")")
-                        .font(.footnote.weight(.semibold)).foregroundStyle(Palette.muted)
-                    Text(String(localized: "Сделано с заботой о ваших деньгах")).font(.caption).foregroundStyle(Palette.faint)
+                NavigationLink { AboutView() } label: {
+                    row("info.circle", Palette.ink, String(localized: "О приложении"),
+                        value: Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String)
                 }
-                .frame(maxWidth: .infinity)
-                .listRowBackground(Color.clear)
             }
+            .listRowBackground(Rectangle().fill(.surface))
         }
         .scrollContentBackground(.hidden)
         .sheet(isPresented: $editingProfile) {
@@ -266,8 +268,10 @@ struct SettingsView: View {
 
     private func row(_ symbol: String, _ tint: Color, _ title: String, value: String? = nil) -> some View {
         HStack(spacing: DS.s12) {
-            Image(systemName: symbol).font(.system(.subheadline, weight: .semibold)).foregroundStyle(tint == .white ? .black : .white)
-                .frame(width: DS.iconS, height: DS.iconS).background(RoundedRectangle(cornerRadius: DS.rS, style: .continuous).fill(tint))
+            // Спокойные контурные значки без цветных плашек — список читается ровнее.
+            Image(systemName: symbol.hasSuffix(".fill") ? String(symbol.dropLast(5)) : symbol)
+                .font(.system(.body, weight: .regular)).foregroundStyle(Palette.ink)
+                .frame(width: 28)
             Text(title).foregroundStyle(Palette.ink)
             if let value {
                 Spacer()
