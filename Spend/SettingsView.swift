@@ -553,35 +553,128 @@ struct ExportOptionsView: View {
 
     var body: some View {
         let d = data()
+        let base = store.data.base
+        let spent = d.txns.filter { $0.kind == .expense }.reduce(0) { $0 + d.baseAmount($1) }
+        let earned = d.txns.filter { $0.kind == .income }.reduce(0) { $0 + d.baseAmount($1) }
+        let first = d.txns.map(\.date).min(), last = d.txns.map(\.date).max()
         NavigationStack {
             GlassList {
                 ListIntro(symbol: "square.and.arrow.up.fill", title: String(localized: "Данные остаются вашими"), text: String(localized: "Выгрузите операции за нужный период в файл — для таблицы, бухгалтера или архива."), tint: Palette.income)
                 Section {
-                    Picker(String(localized: "Период"), selection: $period) {
-                        Text(String(localized: "Всё время")).tag(0)
-                        Text(String(localized: "Этот месяц")).tag(1)
-                        Text(String(localized: "3 месяца")).tag(2)
-                        Text(String(localized: "Год")).tag(3)
+                    ChipPicker(title: String(localized: "Период"), selection: $period,
+                               options: [(0, String(localized: "Всё время")), (1, String(localized: "Этот месяц")), (2, String(localized: "3 месяца")), (3, String(localized: "Год"))])
+                    IconField(symbol: "building.columns.fill") {
+                        Picker(String(localized: "Счёт"), selection: $account) {
+                            Text(String(localized: "Все счета")).tag(UUID?.none)
+                            ForEach(store.data.accounts) { a in Label(a.name, systemImage: a.kind.symbol).tag(Optional(a.id)) }
+                        }
+                        .pickerValueOnly()
                     }
-                    Picker(String(localized: "Счёт"), selection: $account) {
-                        Text(String(localized: "Все счета")).tag(UUID?.none)
-                        ForEach(store.data.accounts) { a in Label(a.name, systemImage: a.kind.symbol).tag(Optional(a.id)) }
-                    }
-                    .pickerValueOnly()
-                } footer: {
-                    Text(String(localized: "Записей: \(d.txns.count). В файл входят дата, тип, сумма, валюта, категория, счёт, заметка и теги."))
                 }
+                // Превью файла: сколько строк, какие суммы и за какие даты — видно до отправки.
                 Section {
-                    if let url {
-                        ShareLink(item: url) { Label(String(localized: "Сохранить или отправить файл"), systemImage: "square.and.arrow.up") }
+                    VStack(alignment: .leading, spacing: DS.s14) {
+                        HStack(spacing: DS.s12) {
+                            Image(systemName: "tablecells.fill")
+                                .font(.title3.weight(.semibold)).foregroundStyle(.white)
+                                .frame(width: 46, height: 46)
+                                .background(Squircle().fill(LinearGradient(colors: [Palette.income.mix(with: .white, by: 0.15), Palette.income.mix(with: .black, by: 0.25)], startPoint: .top, endPoint: .bottom)))
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(verbatim: url?.lastPathComponent ?? "Embera.csv").font(.headline.monospaced()).lineLimit(1).minimumScaleFactor(0.8)
+                                if let first, let last {
+                                    Text(verbatim: "\(DayFormat.chip(first)) – \(DayFormat.chip(last))").font(.caption).foregroundStyle(Palette.muted)
+                                }
+                            }
+                            Spacer(minLength: 0)
+                        }
+                        HStack(spacing: DS.s8) {
+                            exportStat(String(localized: "Операций"), "\(d.txns.count)", Palette.ink)
+                            exportStat(String(localized: "Расходы"), Money.short(spent, base), Palette.coral)
+                            exportStat(String(localized: "Доходы"), Money.short(earned, base), Palette.income)
+                        }
+                        VStack(alignment: .leading, spacing: DS.s6) {
+                            Text(String(localized: "Колонки")).font(.caption.weight(.semibold)).foregroundStyle(Palette.muted)
+                            FlowChips(items: [String(localized: "Дата"), String(localized: "Тип"), String(localized: "Сумма"), String(localized: "Валюта"),
+                                              String(localized: "Категория"), String(localized: "Счёт"), String(localized: "Заметка"), String(localized: "Теги")])
+                        }
                     }
+                    .padding(.vertical, DS.s6)
+                    .animation(.snappy, value: d.txns.count)
                 }
             }
             .scrollContentBackground(.hidden).backdrop(Palette.income)
+            .safeAreaInset(edge: .bottom, spacing: 0) {
+                Group {
+                    if let url, !d.txns.isEmpty {
+                        ShareLink(item: url) {
+                            Label(String(localized: "Сохранить или отправить файл"), systemImage: "square.and.arrow.up")
+                                .font(.headline).foregroundStyle(.white)
+                                .frame(maxWidth: .infinity).frame(height: 54)
+                                .background(Capsule().fill(LinearGradient(colors: [Palette.income, Palette.income.mix(with: .black, by: 0.2)], startPoint: .top, endPoint: .bottom)))
+                                .shadow(color: Palette.income.opacity(0.4), radius: 14, y: 6)
+                        }
+                        .buttonStyle(PressStyle())
+                    } else {
+                        Text(String(localized: "Нет операций за этот период"))
+                            .font(.subheadline.weight(.semibold)).foregroundStyle(Palette.muted)
+                            .frame(maxWidth: .infinity).frame(height: 54)
+                            .background(Capsule().fill(Palette.ink.opacity(0.06)))
+                    }
+                }
+                .padding(.horizontal, DS.s20).padding(.bottom, DS.s8)
+            }
             .navigationTitle(String(localized: "Экспорт в CSV"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button(String(localized: "Готово")) { dismiss() } } }
             .task(id: "\(period)-\(account?.uuidString ?? "")") { url = DataTransfer.exportCSV(data()) }
+        }
+    }
+
+    private func exportStat(_ title: String, _ value: String, _ tint: Color) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(verbatim: value).font(.system(.headline, design: .rounded)).monospacedDigit().foregroundStyle(tint)
+                .lineLimit(1).minimumScaleFactor(0.6).moneyPrivacy(store.hide)
+            Text(title).font(.caption2).foregroundStyle(Palette.muted).lineLimit(1)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(DS.s10)
+        .background(RoundedRectangle(cornerRadius: DS.rL, style: .continuous).fill(Palette.ink.opacity(0.05)))
+    }
+}
+
+/// Плашки в несколько строк (переносятся по ширине).
+private struct FlowChips: View {
+    var items: [String]
+    var body: some View {
+        FlowLayoutLite(spacing: DS.s6) {
+            ForEach(items, id: \.self) { t in
+                Text(t).font(.caption.weight(.semibold)).foregroundStyle(Palette.ink)
+                    .padding(.horizontal, DS.s10).padding(.vertical, DS.s4)
+                    .background(Capsule().fill(Palette.ink.opacity(0.07)))
+            }
+        }
+    }
+}
+
+private struct FlowLayoutLite: Layout {
+    var spacing: CGFloat
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let w = proposal.width ?? 320
+        var x: CGFloat = 0, y: CGFloat = 0, row: CGFloat = 0
+        for v in subviews {
+            let s = v.sizeThatFits(.unspecified)
+            if x > 0 && x + s.width > w { x = 0; y += row + spacing; row = 0 }
+            x += s.width + spacing; row = max(row, s.height)
+        }
+        return CGSize(width: w, height: y + row)
+    }
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        var x = bounds.minX, y = bounds.minY, row: CGFloat = 0
+        for v in subviews {
+            let s = v.sizeThatFits(.unspecified)
+            if x > bounds.minX && x + s.width > bounds.maxX { x = bounds.minX; y += row + spacing; row = 0 }
+            v.place(at: CGPoint(x: x, y: y), proposal: ProposedViewSize(s))
+            x += s.width + spacing; row = max(row, s.height)
         }
     }
 }
