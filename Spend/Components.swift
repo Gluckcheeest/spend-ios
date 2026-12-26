@@ -68,11 +68,14 @@ struct CategoryIcon: View {
             default:
                 // Тёплая нейтральная плитка с лёгким оттенком категории: цвет узнаётся, но не кричит.
                 // В тёмной теме подмес сильнее и значок чистым цветом: иначе на тёмном фоне цвета тускнеют и сереют.
-                shape.fill(Palette.cardHi.mix(with: color, by: scheme == .dark ? 0.3 : 0.2))
-                shape.stroke(color.opacity(scheme == .dark ? 0.22 : 0.1), lineWidth: 1)
+                // Плитка с заметным оттенком категории и значок чистым цветом: цвет узнаётся сразу в обеих темах.
+                shape.fill(LinearGradient(colors: [Palette.cardHi.mix(with: color, by: scheme == .dark ? 0.34 : 0.26),
+                                                   Palette.cardHi.mix(with: color, by: scheme == .dark ? 0.24 : 0.16)],
+                                          startPoint: .top, endPoint: .bottom))
+                shape.stroke(color.opacity(scheme == .dark ? 0.26 : 0.18), lineWidth: 1)
                 SymbolView(symbol).font(.system(size: size * 0.42, weight: .semibold))
                     .symbolRenderingMode(.hierarchical)
-                    .foregroundStyle(scheme == .dark ? color.mix(with: .white, by: 0.08) : color.mix(with: Palette.ink, by: 0.12))
+                    .foregroundStyle(scheme == .dark ? color.mix(with: .white, by: 0.08) : color.mix(with: .black, by: 0.06))
             }
         }
         .frame(width: size, height: size)
