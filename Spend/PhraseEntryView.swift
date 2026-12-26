@@ -267,7 +267,7 @@ struct PhraseEntryView: View {
             .buttonStyle(PressStyle())
             .accessibilityLabel(!items.isEmpty ? String(localized: "Записать") : voice.isRecording ? String(localized: "Остановить запись") : String(localized: "Сказать голосом"))
         }
-        .padding(.horizontal, DS.s16).padding(.vertical, DS.s10)
+        .padding(.horizontal, DS.s16).padding(.top, DS.s10).padding(.bottom, DS.s20)
     }
 
     /// Через паузу в наборе отдаём фразу нейросети на iPhone.
@@ -382,20 +382,21 @@ struct ChatTurnView: View {
                         Button(String(localized: "Отменить"), action: onUndo).font(.subheadline.weight(.semibold)).foregroundStyle(Palette.muted)
                     }
                 }
-                LazyVGrid(columns: [GridItem(.flexible(), spacing: DS.s8), GridItem(.flexible(), spacing: DS.s8)], spacing: DS.s8) {
-                    ForEach(turn.lines, id: \.self) { l in
-                        VStack(alignment: .leading, spacing: DS.s6) {
-                            HStack(spacing: DS.s6) {
-                                CategoryIcon(symbol: l.symbol, color: Color(hex: l.color), size: 24)
+                // Записанные траты — ровными строками: значок, что и категория, сумма справа.
+                VStack(spacing: 0) {
+                    ForEach(Array(turn.lines.enumerated()), id: \.offset) { i, l in
+                        if i > 0 { Divider().overlay(Palette.ink.opacity(0.06)).padding(.leading, 48) }
+                        HStack(spacing: DS.s12) {
+                            CategoryIcon(symbol: l.symbol, color: Color(hex: l.color), size: 36)
+                            VStack(alignment: .leading, spacing: 1) {
                                 Text(l.title).font(.subheadline.weight(.semibold)).lineLimit(1)
+                                Text(l.category).font(.caption).foregroundStyle(Palette.muted).lineLimit(1)
                             }
-                            Text(Money.format(l.amount, l.currency)).font(.system(.title3, design: .rounded).weight(.semibold)).monospacedDigit()
+                            Spacer(minLength: DS.s8)
+                            Text(Money.format(l.amount, l.currency)).font(.system(.headline, design: .rounded)).monospacedDigit()
                                 .moneyPrivacy(store.hide)
-                            Text(l.category).font(.caption).foregroundStyle(Palette.muted).lineLimit(1)
                         }
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .padding(DS.s12)
-                        .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(Palette.ink.opacity(0.05)))
+                        .padding(.vertical, DS.s8)
                     }
                 }
                 if turn.repeats {
