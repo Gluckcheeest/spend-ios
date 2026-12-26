@@ -3,6 +3,16 @@
   "strings": {
     "Добавь трату в ${applicationName}": {
       "localizations": {
+        "de": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Füge eine Ausgabe in ${applicationName} hinzu",
+              "Trag eine Ausgabe in ${applicationName} ein",
+              "Neue Ausgabe in ${applicationName}"
+            ]
+          }
+        },
         "en": {
           "stringSet": {
             "state": "translated",
@@ -33,6 +43,16 @@
             ]
           }
         },
+        "it": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Aggiungi una spesa in ${applicationName}",
+              "Registra una spesa in ${applicationName}",
+              "Nuova spesa in ${applicationName}"
+            ]
+          }
+        },
         "kk": {
           "stringSet": {
             "state": "translated",
@@ -40,6 +60,26 @@
               "${applicationName} ішіне шығын қос",
               "${applicationName} ішіне шығын жаз",
               "${applicationName} жаңа шығын"
+            ]
+          }
+        },
+        "pl": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Dodaj wydatek w ${applicationName}",
+              "Zapisz wydatek w ${applicationName}",
+              "Nowy wydatek w ${applicationName}"
+            ]
+          }
+        },
+        "pt": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Adicione um gasto no ${applicationName}",
+              "Registre um gasto no ${applicationName}",
+              "Novo gasto no ${applicationName}"
             ]
           }
         },
@@ -63,6 +103,16 @@
             ]
           }
         },
+        "tr": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "${applicationName} uygulamasına harcama ekle",
+              "${applicationName} ile harcama kaydet",
+              "${applicationName} yeni harcama"
+            ]
+          }
+        },
         "uk": {
           "stringSet": {
             "state": "translated",
@@ -77,6 +127,15 @@
     },
     "Запиши фразой в ${applicationName}": {
       "localizations": {
+        "de": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Per Satz in ${applicationName} eintragen",
+              "Schnell in ${applicationName} eintragen"
+            ]
+          }
+        },
         "en": {
           "stringSet": {
             "state": "translated",
@@ -104,12 +163,39 @@
             ]
           }
         },
+        "it": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Registra con una frase in ${applicationName}",
+              "Registrazione rapida in ${applicationName}"
+            ]
+          }
+        },
         "kk": {
           "stringSet": {
             "state": "translated",
             "values": [
               "${applicationName} ішіне фразамен жаз",
               "${applicationName} жылдам жазу"
+            ]
+          }
+        },
+        "pl": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Zapisz zdaniem w ${applicationName}",
+              "Szybki zapis w ${applicationName}"
+            ]
+          }
+        },
+        "pt": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Registre com uma frase no ${applicationName}",
+              "Registro rápido no ${applicationName}"
             ]
           }
         },
@@ -131,6 +217,15 @@
             ]
           }
         },
+        "tr": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "${applicationName} ile cümleyle kaydet",
+              "${applicationName} hızlı kayıt"
+            ]
+          }
+        },
         "uk": {
           "stringSet": {
             "state": "translated",
@@ -144,6 +239,15 @@
     },
     "Сканируй чек в ${applicationName}": {
       "localizations": {
+        "de": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Scanne einen Beleg in ${applicationName}",
+              "Belegscan in ${applicationName}"
+            ]
+          }
+        },
         "en": {
           "stringSet": {
             "state": "translated",
@@ -171,12 +275,39 @@
             ]
           }
         },
+        "it": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Scansiona uno scontrino in ${applicationName}",
+              "Scansione scontrino in ${applicationName}"
+            ]
+          }
+        },
         "kk": {
           "stringSet": {
             "state": "translated",
             "values": [
               "${applicationName} ішінде чекті сканерле",
               "${applicationName} чек сканері"
+            ]
+          }
+        },
+        "pl": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Zeskanuj paragon w ${applicationName}",
+              "Skan paragonu w ${applicationName}"
+            ]
+          }
+        },
+        "pt": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Escaneie um recibo no ${applicationName}",
+              "Ler recibo no ${applicationName}"
             ]
           }
         },
@@ -198,6 +329,15 @@
             ]
           }
         },
+        "tr": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "${applicationName} ile fiş tara",
+              "${applicationName} fiş tarama"
+            ]
+          }
+        },
         "uk": {
           "stringSet": {
             "state": "translated",
@@ -211,6 +351,15 @@
     },
     "Сколько осталось в ${applicationName}": {
       "localizations": {
+        "de": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Wie viel ist in ${applicationName} übrig",
+              "Budgetrest in ${applicationName}"
+            ]
+          }
+        },
         "en": {
           "stringSet": {
             "state": "translated",
@@ -238,12 +387,39 @@
             ]
           }
         },
+        "it": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Quanto resta in ${applicationName}",
+              "Budget rimasto in ${applicationName}"
+            ]
+          }
+        },
         "kk": {
           "stringSet": {
             "state": "translated",
             "values": [
               "${applicationName} ішінде қанша қалды",
               "${applicationName} бюджет қалдығы"
+            ]
+          }
+        },
+        "pl": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Ile zostało w ${applicationName}",
+              "Pozostały budżet w ${applicationName}"
+            ]
+          }
+        },
+        "pt": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Quanto resta no ${applicationName}",
+              "Orçamento restante no ${applicationName}"
             ]
           }
         },
@@ -265,6 +441,15 @@
             ]
           }
         },
+        "tr": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "${applicationName} içinde ne kadar kaldı",
+              "${applicationName} kalan bütçe"
+            ]
+          }
+        },
         "uk": {
           "stringSet": {
             "state": "translated",
@@ -278,6 +463,15 @@
     },
     "Сколько я потратил в ${applicationName}": {
       "localizations": {
+        "de": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Wie viel habe ich in ${applicationName} ausgegeben",
+              "Meine Ausgaben in ${applicationName}"
+            ]
+          }
+        },
         "en": {
           "stringSet": {
             "state": "translated",
@@ -305,12 +499,39 @@
             ]
           }
         },
+        "it": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Quanto ho speso in ${applicationName}",
+              "Le mie spese in ${applicationName}"
+            ]
+          }
+        },
         "kk": {
           "stringSet": {
             "state": "translated",
             "values": [
               "${applicationName} ішінде қанша жұмсадым",
               "${applicationName} менің шығындарым"
+            ]
+          }
+        },
+        "pl": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Ile wydałem w ${applicationName}",
+              "Moje wydatki w ${applicationName}"
+            ]
+          }
+        },
+        "pt": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Quanto gastei no ${applicationName}",
+              "Meus gastos no ${applicationName}"
             ]
           }
         },
@@ -332,6 +553,15 @@
             ]
           }
         },
+        "tr": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "${applicationName} içinde ne kadar harcadım",
+              "${applicationName} harcamalarım"
+            ]
+          }
+        },
         "uk": {
           "stringSet": {
             "state": "translated",
@@ -345,6 +575,15 @@
     },
     "Трата голосом в ${applicationName}": {
       "localizations": {
+        "de": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Ausgabe per Stimme in ${applicationName}",
+              "Sag eine Ausgabe in ${applicationName}"
+            ]
+          }
+        },
         "en": {
           "stringSet": {
             "state": "translated",
@@ -372,12 +611,39 @@
             ]
           }
         },
+        "it": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Spesa a voce in ${applicationName}",
+              "Di’ una spesa in ${applicationName}"
+            ]
+          }
+        },
         "kk": {
           "stringSet": {
             "state": "translated",
             "values": [
               "${applicationName} ішінде дауыспен шығын",
               "${applicationName} ішіне шығынды айтамын"
+            ]
+          }
+        },
+        "pl": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Wydatek głosem w ${applicationName}",
+              "Powiedz wydatek w ${applicationName}"
+            ]
+          }
+        },
+        "pt": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Gasto por voz no ${applicationName}",
+              "Diga um gasto no ${applicationName}"
             ]
           }
         },
@@ -396,6 +662,15 @@
             "values": [
               "Трата голосом в ${applicationName}",
               "Скажу трату в ${applicationName}"
+            ]
+          }
+        },
+        "tr": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "${applicationName} ile sesli harcama",
+              "${applicationName} harcama söyle"
             ]
           }
         },

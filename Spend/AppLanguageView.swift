@@ -6,7 +6,8 @@ enum AppLanguages {
     static let all: [Lang] = [
         Lang(code: "ru", native: "Русский", flag: "🇷🇺"), Lang(code: "en", native: "English", flag: "🇬🇧"), Lang(code: "es", native: "Español", flag: "🇪🇸"),
         Lang(code: "fr", native: "Français", flag: "🇫🇷"), Lang(code: "kk", native: "Қазақ тілі", flag: "🇰🇿"), Lang(code: "uk", native: "Українська", flag: "🇺🇦"),
-        Lang(code: "ro", native: "Română", flag: "🇷🇴"),
+        Lang(code: "ro", native: "Română", flag: "🇷🇴"), Lang(code: "de", native: "Deutsch", flag: "🇩🇪"), Lang(code: "it", native: "Italiano", flag: "🇮🇹"),
+        Lang(code: "pt", native: "Português", flag: "🇧🇷"), Lang(code: "pl", native: "Polski", flag: "🇵🇱"), Lang(code: "tr", native: "Türkçe", flag: "🇹🇷"),
     ]
     /// Язык, выбранный внутри приложения (nil — как в системе).
     static var chosen: String? {

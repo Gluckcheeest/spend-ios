@@ -314,8 +314,12 @@ enum AppLocale {
 func plural(_ n: Int, _ one: String, _ few: String, _ many: String) -> String {
     switch AppLocale.language {
     case "ru", "uk": break
-    case "kk": return one
+    case "kk", "tr": return one
     case "fr": return abs(n) <= 1 ? one : many
+    case "pl":
+        if abs(n) == 1 { return one }
+        let n10 = abs(n) % 10, n100 = abs(n) % 100
+        return (2...4).contains(n10) && !(12...14).contains(n100) ? few : many
     default: return abs(n) == 1 ? one : many
     }
     let n10 = abs(n) % 10, n100 = abs(n) % 100
