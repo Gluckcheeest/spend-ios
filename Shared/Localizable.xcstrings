@@ -3140,7 +3140,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "“%@” olmadan %lld %@"
+            "value": "“%3$@” olmadan %1$lld %2$@"
           }
         },
         "uk": {
@@ -3210,7 +3210,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "“%@” olmadan %lld %@ 💪 #Embera"
+            "value": "“%3$@” olmadan %1$lld %2$@ 💪 #Embera"
           }
         },
         "uk": {
@@ -3280,7 +3280,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "“%@” olmadan %lld %@. %@ biriktirdim."
+            "value": "“%3$@” olmadan %1$lld %2$@. %4$@ biriktirdim."
           }
         },
         "uk": {
@@ -5520,7 +5520,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ daha ayırırsan puana +%lld"
+            "value": "%2$@ daha ayırırsan puana +%1$lld"
           }
         },
         "uk": {
@@ -19450,7 +19450,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "“%@” ile karşılaştırıldığında günde %%%lld daha ucuz"
+            "value": "“%2$@” ile karşılaştırıldığında günde %%%1$lld daha ucuz"
           }
         },
         "uk": {
@@ -19520,7 +19520,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "“%@” ile karşılaştırıldığında günde %%%lld daha pahalı"
+            "value": "“%2$@” ile karşılaştırıldığında günde %%%1$lld daha pahalı"
           }
         },
         "uk": {
@@ -136840,7 +136840,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sıradaki ödül — %lld %@ sonra “%@”. Bu da %@ daha birikim demek."
+            "value": "Sıradaki ödül — %2$lld %3$@ sonra “%1$@”. Bu da %4$@ daha birikim demek."
           }
         },
         "uk": {
@@ -140970,7 +140970,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "%lld %@ için %@ çekilecek"
+            "value": "%2$lld %3$@ için %1$@ çekilecek"
           }
         },
         "uk": {
