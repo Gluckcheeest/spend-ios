@@ -208,9 +208,11 @@ private struct ThemedSheet: ViewModifier {
             content
                 .environment(\.inGlassSheet, true)
                 .txnDetailHost()
+                .sheetToasts()
         } else {
             content
                 .txnDetailHost()
+                .sheetToasts()
                 .presentationBackground { ZStack(alignment: .top) { Palette.bg; SheetGlow(tint: tint) }.ignoresSafeArea() }
         }
     }
@@ -362,4 +364,23 @@ struct IconMenuRow<V: Hashable>: View {
             .contentShape(Rectangle())
         }
     }
+}
+
+/// Тосты («Удалено · Вернуть» и т. п.) видны и поверх листа — иначе они прятались под ним.
+private struct SheetToastHost: ViewModifier {
+    @Environment(SpendStore.self) private var store: SpendStore?
+    func body(content: Content) -> some View {
+        content.overlay(alignment: .top) {
+            if let t = store?.toast {
+                ToastView(toast: t)
+                    .padding(.top, DS.s6)
+                    .transition(.move(edge: .top).combined(with: .opacity))
+            }
+        }
+        .animation(.snappy, value: store?.toast?.id)
+    }
+}
+
+extension View {
+    func sheetToasts() -> some View { modifier(SheetToastHost()) }
 }

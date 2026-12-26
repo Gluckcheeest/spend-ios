@@ -72,6 +72,7 @@ struct TxnDetailSheet: View {
         }, onClose: onClose)
         .clipToSheet()
         .environment(\.inGlassSheet, glass)
+        .sheetToasts()
         .presentationDetents(detents)
         .presentationDragIndicator(.visible)
         .presentationContentInteraction(.scrolls)

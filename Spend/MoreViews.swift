@@ -289,7 +289,7 @@ struct GeneralSettingsView: View {
                 })) {
                     Text(String(localized: "Как в приложении")).tag("")
                     // Те же языки, что у приложения, — названия на своём языке.
-                    ForEach(AppLanguages.all, id: \.code) { l in Text(l.native).tag(VoiceInput.locale(for: l.code)) }
+                    ForEach(AppLanguages.all, id: \.code) { l in Text(verbatim: "\(l.flag)  \(l.native)").tag(VoiceInput.locale(for: l.code)) }
                 }
                 Picker(String(localized: "Первый день недели"), selection: Binding(get: { s.firstWeekday }, set: { v in
                     store.updateSettings { $0.firstWeekday = v }
