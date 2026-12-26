@@ -19,7 +19,10 @@ struct CurrencyBadge: View {
 
     var body: some View {
         Group {
-            if let c = Self.coins[code] {
+            if UIImage(named: "coin-" + code.lowercased()) != nil {
+                // Логотип монеты, если владелец положил его в ресурсы как «coin-<код>».
+                Image("coin-" + code.lowercased()).resizable().scaledToFit().frame(width: size, height: size)
+            } else if let c = Self.coins[code] {
                 // Свой жетон монеты: фирменный цвет и знак валюты, без чужих логотипов.
                 Circle()
                     .fill(LinearGradient(colors: [Color(hex: c.1).mix(with: .white, by: 0.12), Color(hex: c.1).mix(with: .black, by: 0.12)], startPoint: .top, endPoint: .bottom))

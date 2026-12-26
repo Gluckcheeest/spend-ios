@@ -165,9 +165,12 @@ struct SubIcon: View {
     var photoID: UUID? = nil
     var photoScale: Double = 1
     var size: CGFloat = DS.iconL
+    /// Логотип сервиса, если владелец приложения положил его в ресурсы как «logo-<id сервиса>».
+    var logo: String? = nil
 
     init(_ r: RecurringPayment, size: CGFloat = DS.iconL) {
         let s = r.service
+        if r.iconSymbol == nil, r.iconEmoji == nil, let id = s?.id, UIImage(named: "logo-" + id) != nil { logo = "logo-" + id }
         color = r.colorHex
         self.size = size
         emoji = r.iconEmoji
@@ -180,6 +183,7 @@ struct SubIcon: View {
 
     init(service s: ServiceInfo, size: CGFloat = DS.iconL) {
         color = s.color; glyph = s.glyph; isSymbol = s.isSymbol; self.size = size
+        if UIImage(named: "logo-" + s.id) != nil { logo = "logo-" + s.id }
     }
 
     var body: some View {
@@ -190,6 +194,9 @@ struct SubIcon: View {
             if let photoID, let img = SubPhoto.image(photoID) {
                 Image(uiImage: img).resizable().scaledToFill()
                     .scaleEffect(photoScale)
+                    .frame(width: size, height: size).clipShape(Circle())
+            } else if let logo {
+                Image(logo).resizable().scaledToFill()
                     .frame(width: size, height: size).clipShape(Circle())
             } else if let emoji, !emoji.isEmpty {
                 Text(emoji).font(.system(size: size * 0.5))

@@ -564,6 +564,7 @@ struct DebtsView: View {
     @State private var adding = DebugFlags.value("-form") == "debt"
     @State private var showClosed = false
     @State private var padDebt: Debt?
+    @State private var expanded: Set<String> = []
 
     var body: some View {
         let d = store.data
@@ -581,12 +582,31 @@ struct DebtsView: View {
                 if d.debts.isEmpty {
                     emptyState("person.2.fill", String(localized: "Долги"), String(localized: "Записывайте, кто кому должен: сумма, срок и частичные возвраты. Embera напомнит в срок."))
                 }
-                ForEach(open) { debt in
-                    Button { editing = debt } label: { row(debt, d) }.buttonStyle(.plain)
-                        .contextMenu {
-                            Button { padDebt = debt } label: { Label(String(localized: "Вернули часть или изменить сумму"), systemImage: "plusminus.circle") }
-                            Button { store.settleAll(person: debt.person) } label: { Label(String(localized: "Закрыть все долги: \(debt.person)"), systemImage: "checkmark.circle") }
+                // Один человек — одна строка: долги в одну сторону складываются, раскрываются касанием.
+                let groups = Dictionary(grouping: open) { "\($0.person.trimmingCharacters(in: .whitespaces).lowercased())|\($0.iOwe)" }
+                let keys = groups.keys.sorted { (groups[$0]?.first?.person ?? "") < (groups[$1]?.first?.person ?? "") }
+                ForEach(keys, id: \.self) { key in
+                    let list = groups[key] ?? []
+                    if list.count == 1, let debt = list.first {
+                        Button { editing = debt } label: { row(debt, d) }.buttonStyle(.plain)
+                            .contextMenu { debtMenu(debt) }
+                    } else if let first = list.first {
+                        VStack(spacing: DS.s8) {
+                            Button { withAnimation(.snappy) { if expanded.contains(key) { expanded.remove(key) } else { expanded.insert(key) } } } label: {
+                                groupRow(first, list, d, open: expanded.contains(key))
+                            }
+                            .buttonStyle(.plain)
+                            .contextMenu { debtMenu(first) }
+                            if expanded.contains(key) {
+                                ForEach(list) { debt in
+                                    Button { editing = debt } label: { row(debt, d) }.buttonStyle(.plain)
+                                        .padding(.leading, DS.s16)
+                                        .contextMenu { debtMenu(debt) }
+                                        .transition(.opacity.combined(with: .move(edge: .top)))
+                                }
+                            }
                         }
+                    }
                 }
                 if !closed.isEmpty {
                     Button(showClosed ? String(localized: "Скрыть закрытые") : String(localized: "Закрытые · \(closed.count)")) { withAnimation { showClosed.toggle() } }
@@ -610,6 +630,37 @@ struct DebtsView: View {
         .sheet(item: $editing) { debt in DebtEditor(debt: debt).environment(store) }
         .sheet(item: $padDebt) { debt in DebtPad(debt: debt).environment(store) }
         .onAppear { if DebugFlags.args.contains("-debt-pad") { padDebt = store.data.debts.first { !$0.closed } } }
+    }
+
+    @ViewBuilder private func debtMenu(_ debt: Debt) -> some View {
+        Button { padDebt = debt } label: { Label(String(localized: "Вернули часть или изменить сумму"), systemImage: "plusminus.circle") }
+        Button { store.settleAll(person: debt.person) } label: { Label(String(localized: "Закрыть все долги: \(debt.person)"), systemImage: "checkmark.circle") }
+    }
+
+    private func groupRow(_ first: Debt, _ list: [Debt], _ d: AppData, open: Bool) -> some View {
+        let tint = first.iOwe ? Palette.coral : Palette.income
+        let sameCurrency = Set(list.map(\.currency)).count == 1
+        let cur = sameCurrency ? first.currency : d.base
+        let left = list.reduce(0) { $0 + (sameCurrency ? $1.left : d.convert($1.left, from: $1.currency, to: d.base)) }
+        return HStack(spacing: DS.s12) {
+            Text(String(first.person.prefix(1)).uppercased()).font(.headline).foregroundStyle(tint)
+                .frame(width: 44, height: 44).background(Circle().fill(tint.opacity(0.18)))
+                .overlay(alignment: .bottomTrailing) {
+                    Text(verbatim: "\(list.count)").font(.system(size: 10, weight: .heavy)).foregroundStyle(.white)
+                        .frame(width: 18, height: 18).background(Circle().fill(tint))
+                        .overlay(Circle().strokeBorder(Palette.card, lineWidth: 2)).offset(x: 4, y: 4)
+                }
+            VStack(alignment: .leading, spacing: DS.s2) {
+                Text(first.person).font(.subheadline.weight(.semibold)).foregroundStyle(Palette.ink)
+                Text((first.iOwe ? String(localized: "я должен") : String(localized: "должен мне")) + " · " + String(localized: "Долгов: \(list.count)"))
+                    .font(.caption).foregroundStyle(Palette.muted)
+            }
+            Spacer()
+            Text(Money.format(left, cur)).font(.system(.subheadline, design: .rounded).weight(.semibold)).foregroundStyle(tint).moneyPrivacy(store.hide)
+            Image(systemName: "chevron.down").font(.caption.weight(.bold)).foregroundStyle(Palette.faint)
+                .rotationEffect(.degrees(open ? 180 : 0))
+        }
+        .card(padding: 14, radius: 22)
     }
 
     private func total(_ title: String, _ v: Double, _ c: Color) -> some View {

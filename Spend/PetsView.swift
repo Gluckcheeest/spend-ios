@@ -459,21 +459,35 @@ struct PetEditor: View {
     var body: some View {
         NavigationStack {
             SpendForm {
+                // Баннер питомца: цвет во всю ширину, аватар слева, кличка и вид рядом.
                 Section {
-                    VStack(spacing: DS.s10) {
-                        ZStack {
-                            Circle().fill(Color(hex: pet.tint).opacity(0.35)).frame(width: 150, height: 150).blur(radius: 40)
-                            avatarPreview.frame(width: 104, height: 104)
-                                .scaleEffect(bump % 2 == 0 ? 1 : 1.06)
-                                .animation(.spring(duration: 0.35, bounce: 0.45), value: bump)
+                    HStack(spacing: DS.s16) {
+                        avatarPreview.frame(width: 84, height: 84)
+                            .shadow(color: Color(hex: pet.tint).opacity(0.5), radius: 14, y: 6)
+                            .scaleEffect(bump % 2 == 0 ? 1 : 1.06)
+                            .animation(.spring(duration: 0.35, bounce: 0.45), value: bump)
+                        VStack(alignment: .leading, spacing: DS.s4) {
+                            Text(preview.name).font(.system(.title2, design: .rounded).weight(.bold)).lineLimit(1)
+                            Text("\(pet.species.emoji) \(pet.species.title)").font(.subheadline).foregroundStyle(Palette.muted)
                         }
-                        .frame(height: 130)
-                        Text(preview.name).font(.system(.title2, design: .rounded).weight(.bold)).lineLimit(1)
-                        Text(pet.species.title).font(.subheadline).foregroundStyle(Palette.muted)
+                        Spacer(minLength: 0)
                     }
-                    .frame(maxWidth: .infinity).padding(.vertical, DS.s8)
+                    .padding(DS.s16)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .background {
+                        let c = Color(hex: pet.tint)
+                        ZStack(alignment: .trailing) {
+                            LinearGradient(colors: [c.opacity(0.38), c.opacity(0.10)], startPoint: .topLeading, endPoint: .bottomTrailing)
+                            Image(systemName: "pawprint.fill").font(.system(size: 120, weight: .bold)).foregroundStyle(c.opacity(0.14))
+                                .rotationEffect(.degrees(-18)).offset(x: 30, y: 14)
+                        }
+                        .background(.surface)
+                    }
+                    .clipShape(RoundedRectangle(cornerRadius: DS.r2XL, style: .continuous))
+                    .overlay(RoundedRectangle(cornerRadius: DS.r2XL, style: .continuous).strokeBorder(Color(hex: pet.tint).opacity(0.3)))
+                    .animation(.snappy, value: pet.tint)
                 }
-                .listRowBackground(Color.clear).listRowInsets(EdgeInsets())
+                .listRowBackground(Color.clear).listRowInsets(EdgeInsets(top: DS.s4, leading: 0, bottom: DS.s4, trailing: 0))
 
                 Section {
                     IconField(symbol: "pawprint.fill") { TextField(String(localized: "Кличка"), text: $pet.name) }
@@ -481,19 +495,27 @@ struct PetEditor: View {
                 } header: { Text(String(localized: "Имя")) }
 
                 Section {
-                    FlowLayout(spacing: DS.s8) {
+                    // Виды — плитками: крупный эмодзи и подпись.
+                    LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: DS.s8), count: 4), spacing: DS.s8) {
                         ForEach(PetSpecies.allCases, id: \.self) { s in
+                            let on = pet.species == s
                             Button {
                                 if pet.emoji == nil || pet.emoji == pet.species.emoji { pet.emoji = nil }
                                 pet.species = s; bump += 1
                             } label: {
-                                Chip(title: "\(s.emoji) \(s.title)", active: pet.species == s)
+                                VStack(spacing: DS.s4) {
+                                    Text(s.emoji).font(.system(size: 28))
+                                    Text(s.title).font(.caption2.weight(.semibold)).foregroundStyle(on ? Palette.ink : Palette.muted).lineLimit(1).minimumScaleFactor(0.7)
+                                }
+                                .frame(maxWidth: .infinity, minHeight: 68)
+                                .background(RoundedRectangle(cornerRadius: DS.rL, style: .continuous).fill(on ? Color(hex: pet.tint).opacity(0.25) : Palette.ink.opacity(0.05)))
+                                .overlay(RoundedRectangle(cornerRadius: DS.rL, style: .continuous).strokeBorder(Color(hex: pet.tint), lineWidth: on ? 1.5 : 0))
                             }
                             .buttonStyle(PressStyle())
-                            .accessibilityAddTraits(pet.species == s ? .isSelected : [])
+                            .accessibilityAddTraits(on ? .isSelected : [])
                         }
                     }
-                    .padding(.vertical, DS.s4)
+                    .padding(.vertical, DS.s6)
                 } header: { Text(String(localized: "Вид")) }
 
                 Section {
@@ -507,22 +529,20 @@ struct PetEditor: View {
                                 .buttonStyle(.borderless)
                         }
                     }
-                    ScrollView(.horizontal, showsIndicators: false) {
-                        HStack(spacing: DS.s8) {
-                            ForEach(PetStyle.emojis, id: \.self) { e in
-                                let on = !hasPhoto && pet.face == e
-                                Button { pet.emoji = e; photo = nil; photoRemoved = true; bump += 1 } label: {
-                                    Text(e).font(.system(size: 26)).frame(width: 46, height: 46)
-                                        .background(Circle().fill(Palette.ink.opacity(on ? 0.14 : 0.05)))
-                                        .overlay(Circle().stroke(Palette.ink, lineWidth: on ? 2 : 0))
-                                }
-                                .buttonStyle(PressStyle())
-                                .accessibilityLabel(Text(e))
-                                .accessibilityAddTraits(on ? .isSelected : [])
+                    LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: DS.s6), count: 6), spacing: DS.s8) {
+                        ForEach(PetStyle.emojis, id: \.self) { e in
+                            let on = !hasPhoto && pet.face == e
+                            Button { pet.emoji = e; photo = nil; photoRemoved = true; bump += 1 } label: {
+                                Text(e).font(.system(size: 24)).frame(width: 44, height: 44)
+                                    .background(Circle().fill(on ? Color(hex: pet.tint).opacity(0.3) : Palette.ink.opacity(0.05)))
+                                    .overlay(Circle().stroke(Color(hex: pet.tint), lineWidth: on ? 2 : 0))
                             }
+                            .buttonStyle(PressStyle())
+                            .accessibilityLabel(Text(e))
+                            .accessibilityAddTraits(on ? .isSelected : [])
                         }
-                        .padding(.vertical, DS.s4).padding(.horizontal, DS.s2)
                     }
+                    .padding(.vertical, DS.s6)
                 } header: { Text(String(localized: "Аватар")) } footer: {
                     Text(String(localized: "Фото или эмодзи — необязательно. Без них будет значок вида."))
                 }
