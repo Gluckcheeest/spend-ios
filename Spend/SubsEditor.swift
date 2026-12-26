@@ -339,11 +339,24 @@ struct RecurringEditor: View {
                 }
                 Spacer(minLength: 0)
             }
-            .padding(DS.s14)
-            // Своя карточка со свечением цвета подписки слева — ничего не обрезается краем строки.
-            .background(RoundedRectangle(cornerRadius: DS.r2XL, style: .continuous).fill(.surface))
-            .background(RoundedRectangle(cornerRadius: DS.r2XL, style: .continuous)
-                .fill(LinearGradient(colors: [Color(hex: item.colorHex).opacity(0.28), .clear], startPoint: .leading, endPoint: .trailing)))
+            .padding(.horizontal, DS.s16)
+            .frame(maxWidth: .infinity, minHeight: 112, alignment: .leading)
+            // Баннер подписки: цвет сервиса во всю ширину и крупный знак сервиса водяным знаком справа.
+            .background {
+                let c = Color(hex: item.colorHex)
+                ZStack(alignment: .trailing) {
+                    LinearGradient(colors: [c.opacity(0.38), c.opacity(0.10)], startPoint: .topLeading, endPoint: .bottomTrailing)
+                    RadialGradient(colors: [c.opacity(0.35), .clear], center: .leading, startRadius: 4, endRadius: 200)
+                    SubIcon(item, size: 150)
+                        .opacity(0.14)
+                        .rotationEffect(.degrees(-12))
+                        .offset(x: 50, y: 14)
+                        .allowsHitTesting(false)
+                }
+                .background(.surface)
+            }
+            .clipShape(RoundedRectangle(cornerRadius: DS.r2XL, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: DS.r2XL, style: .continuous).strokeBorder(Color(hex: item.colorHex).opacity(0.3)))
             .listRowBackground(Color.clear)
             .listRowInsets(EdgeInsets())
         }

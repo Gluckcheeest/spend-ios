@@ -212,22 +212,40 @@ struct HomeView: View {
                     let used = max(0, -bal)
                     Button { openAccount = AccountRef(id: a.id) } label: {
                         HStack(spacing: DS.s12) {
-                            Image(systemName: "creditcard.fill").font(.subheadline.weight(.bold)).foregroundStyle(.white)
-                                .frame(width: 40, height: 28)
-                                .background(RoundedRectangle(cornerRadius: 6, style: .continuous)
-                                    .fill(LinearGradient(colors: [Color(hex: a.colorHex), Color(hex: a.colorHex).opacity(0.6)], startPoint: .topLeading, endPoint: .bottomTrailing)))
+                            // Мини-карта: цвет счёта, чип и последние цифры.
+                            ZStack(alignment: .bottomLeading) {
+                                RoundedRectangle(cornerRadius: 7, style: .continuous)
+                                    .fill(LinearGradient(colors: [Color(hex: a.colorHex).mix(with: .white, by: 0.12), Color(hex: a.colorHex).mix(with: .black, by: 0.3)], startPoint: .topLeading, endPoint: .bottomTrailing))
+                                RoundedRectangle(cornerRadius: 2, style: .continuous).fill(Color(hex: 0xF5D47A).opacity(0.9))
+                                    .frame(width: 10, height: 8).offset(x: 6, y: -18)
+                                Text(verbatim: a.last4.map { "•• \($0)" } ?? "••").font(.system(size: 8, weight: .bold).monospacedDigit())
+                                    .foregroundStyle(.white.opacity(0.9)).padding(5)
+                            }
+                            .frame(width: 52, height: 34)
+                            .shadow(color: Color(hex: a.colorHex).opacity(0.35), radius: 5, y: 2)
                             VStack(alignment: .leading, spacing: DS.s6) {
-                                HStack {
-                                    Text(a.name).font(.subheadline.weight(.semibold)).foregroundStyle(Palette.ink)
+                                HStack(alignment: .firstTextBaseline) {
+                                    Text(a.name).font(.subheadline.weight(.semibold)).foregroundStyle(Palette.ink).lineLimit(1)
                                     Spacer()
-                                    Text(Money.format(used, a.currency)).font(.system(.subheadline, design: .rounded).weight(.bold))
+                                    Text(Money.format(used, a.currency)).font(.system(.subheadline, design: .rounded).weight(.bold)).monospacedDigit()
                                         .foregroundStyle(used > 0 ? Palette.coral : Palette.ink).moneyPrivacy(store.hide)
                                 }
                                 if lim > 0 {
                                     RulerBar(fraction: (min(used, lim)) / max(lim, 0.0001)).tint(used / lim > 0.8 ? Palette.coral : Palette.accent)
-                                    Text(String(localized: "доступно \(Money.short(lim - used, a.currency))")).font(.caption2).foregroundStyle(Palette.muted).moneyPrivacy(store.hide)
+                                    HStack {
+                                        Text(String(localized: "доступно \(Money.short(lim - used, a.currency))")).foregroundStyle(Palette.muted).moneyPrivacy(store.hide)
+                                        Spacer()
+                                        Text(verbatim: "\(Int((min(used, lim) / lim * 100).rounded()))%").foregroundStyle(used / lim > 0.8 ? Palette.coral : Palette.faint)
+                                    }
+                                    .font(.caption2.weight(.medium))
                                 } else {
-                                    Text(String(localized: "Укажите лимит — покажем, сколько доступно")).font(.caption2).foregroundStyle(Palette.muted)
+                                    Button { editAccount = AccountRef(id: a.id) } label: {
+                                        Label(String(localized: "Указать лимит"), systemImage: "plus.circle.fill")
+                                            .font(.caption.weight(.semibold)).foregroundStyle(Palette.accent)
+                                            .padding(.horizontal, DS.s10).padding(.vertical, DS.s4)
+                                            .background(Capsule().fill(Palette.accent.opacity(0.14)))
+                                    }
+                                    .buttonStyle(PressStyle())
                                 }
                             }
                             Image(systemName: "chevron.right").font(.caption.weight(.bold)).foregroundStyle(Palette.faint)
