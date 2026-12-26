@@ -25,14 +25,25 @@ struct WorkHero: View {
         VStack(alignment: .leading, spacing: DS.s12) {
             Text(String(localized: "Заработано в этом месяце")).font(.subheadline).foregroundStyle(Palette.muted)
             BigAmount(value: earned, currency: base, size: 44, color: Palette.income).moneyPrivacy(store.hide)
-            Chart(days) { d in
-                BarMark(x: .value("d", d.date, unit: .day), y: .value("h", d.paid))
-                    .foregroundStyle(Palette.amber).cornerRadius(DS.rXS)
-                BarMark(x: .value("d", d.date, unit: .day), y: .value("h", d.unpaid))
-                    .foregroundStyle(Palette.amber.opacity(0.35)).cornerRadius(DS.rXS)
+            let top = max(8, days.map { $0.paid + $0.unpaid }.max() ?? 0)
+            let total = days.reduce(0) { $0 + $1.paid + $1.unpaid }
+            HStack {
+                Text(String(localized: "Последние 14 дней")).font(.caption.weight(.semibold)).foregroundStyle(Palette.muted)
+                Spacer()
+                Text(String(localized: "\(String(format: "%.1f", total).replacingOccurrences(of: ".0", with: "")) ч")).font(.caption.weight(.semibold)).monospacedDigit().foregroundStyle(Palette.amber)
             }
+            // Каждый день — дорожка: видно и рабочие дни, и пустые.
+            Chart(days) { d in
+                BarMark(x: .value("d", d.date, unit: .day), yStart: .value("h", 0), yEnd: .value("h", top), width: .ratio(0.62))
+                    .foregroundStyle(Palette.ink.opacity(0.06)).cornerRadius(5)
+                BarMark(x: .value("d", d.date, unit: .day), y: .value("h", d.paid), width: .ratio(0.62))
+                    .foregroundStyle(Palette.amber.gradient).cornerRadius(5)
+                BarMark(x: .value("d", d.date, unit: .day), y: .value("h", d.unpaid), width: .ratio(0.62))
+                    .foregroundStyle(Palette.amber.opacity(0.4)).cornerRadius(5)
+            }
+            .chartYScale(domain: 0...top)
             .chartYAxis(.hidden)
-            .chartXAxis { AxisMarks(values: .stride(by: .day, count: 7)) { AxisValueLabel(format: .dateTime.day().month(.abbreviated)).foregroundStyle(Palette.muted) } }
+            .chartXAxis { AxisMarks(values: .stride(by: .day)) { AxisValueLabel(format: .dateTime.weekday(.narrow)).foregroundStyle(Palette.muted) } }
             .frame(height: 96)
             .reveal()
             .accessibilityHidden(true)
