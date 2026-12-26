@@ -414,8 +414,10 @@ struct EntrySheet: View {
                     .accessibilityHint(Text(String(localized: "Убрать скидку")))
                 }
             }
-            .padding(.horizontal, DS.s2)
+            // Лента доходит до краёв экрана, а не обрывается у отступа: в начале и в конце — тот же отступ, что у экрана.
+            .padding(.horizontal, DS.s20)
         }
+        .padding(.horizontal, -DS.s20)
         .scrollIndicators(.hidden)
         .buttonStyle(PressStyle())
         .onChange(of: photoPick) { _, item in

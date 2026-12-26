@@ -139,22 +139,32 @@ struct TransactionDetailView: View {
                 // Место на карте: отмеченное через «Изменить место» видно сразу, касание — передвинуть.
                 if let la = t.latitude, let lo = t.longitude {
                     let c = CLLocationCoordinate2D(latitude: la, longitude: lo)
-                    Button { pinning = true } label: {
-                        Map(initialPosition: .region(MKCoordinateRegion(center: c, latitudinalMeters: 600, longitudinalMeters: 600)), interactionModes: []) {
-                            Marker(d.title(of: t), coordinate: c).tint(tint)
-                        }
-                        .frame(height: 130)
-                        .clipShape(RoundedRectangle(cornerRadius: DS.r2XL, style: .continuous))
-                        .overlay(alignment: .bottomLeading) {
-                            Label(String(localized: "Место на карте"), systemImage: "mappin.and.ellipse")
-                                .font(.caption.weight(.semibold)).foregroundStyle(Palette.ink)
-                                .padding(.horizontal, DS.s10).padding(.vertical, DS.s6)
-                                .glassTrack(Capsule())
-                                .padding(DS.s10)
-                        }
-                        .id("\(la),\(lo)")
+                    // Карта сама ловит касания и «съедала» кнопку: делаем её неинтерактивной,
+                    // а нажатие ловит прозрачный слой поверх — открывается перенос метки.
+                    Map(initialPosition: .region(MKCoordinateRegion(center: c, latitudinalMeters: 600, longitudinalMeters: 600)), interactionModes: []) {
+                        Marker(d.title(of: t), coordinate: c).tint(tint)
                     }
-                    .buttonStyle(PressStyle())
+                    .allowsHitTesting(false)
+                    .frame(height: 130)
+                    .clipShape(RoundedRectangle(cornerRadius: DS.r2XL, style: .continuous))
+                    .overlay(alignment: .topTrailing) {
+                        Label(String(localized: "Изменить место"), systemImage: "mappin.and.ellipse")
+                            .font(.caption.weight(.semibold)).foregroundStyle(Palette.ink)
+                            .padding(.horizontal, DS.s10).padding(.vertical, DS.s6)
+                            .glassTrack(Capsule())
+                            .padding(DS.s10)
+                            .allowsHitTesting(false)
+                    }
+                    .overlay {
+                        RoundedRectangle(cornerRadius: DS.r2XL, style: .continuous)
+                            .fill(Color.white.opacity(0.001))
+                            .onTapGesture { pinning = true }
+                    }
+                    .id("\(la),\(lo)")
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel(String(localized: "Изменить место"))
+                    .accessibilityAddTraits(.isButton)
+                    .accessibilityAction { pinning = true }
                 }
                 VStack(spacing: 0) {
                     if t.excluded == true { row("minus.circle", String(localized: "Статистика"), String(localized: "Не учитывается")) }
