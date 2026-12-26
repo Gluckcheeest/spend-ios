@@ -685,9 +685,7 @@ struct WishEditor: View {
                         // Валюта одна — в выборе справа; знак в самом поле не дублируем.
                         AmountField(placeholder: String(localized: "Цена"), value: $price, currency: currency, showsSymbol: false)
                         Picker("", selection: $currency) {
-                            ForEach(Array(Set([d.base, currency] + d.accounts.map(\.currency))).filter { !$0.isEmpty }.sorted(), id: \.self) { c in
-                                Text(verbatim: "\(Currencies.flag(c)) \(c) · \(Money.symbol(c))").tag(c)
-                            }
+                            CurrencyPickerItems(current: currency, data: d)
                         }
                         .labelsHidden().fixedSize()
                     }

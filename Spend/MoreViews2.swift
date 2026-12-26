@@ -481,9 +481,7 @@ struct TripEditor: View {
                             .accessibilityLabel(String(localized: "Взять из цели"))
                         }
                         Picker("", selection: $currency) {
-                            ForEach(Array(Set([d.base, currency, "EUR", "USD", "RON", "GBP"] + d.accounts.map(\.currency))).sorted(), id: \.self) { c in
-                                Text(verbatim: "\(Currencies.flag(c)) \(c) · \(Money.symbol(c))").tag(c)
-                            }
+                            CurrencyPickerItems(current: currency, data: d)
                         }
                         .labelsHidden().fixedSize()
                     }
@@ -729,9 +727,7 @@ struct DebtEditor: View {
                     IconField(symbol: "banknote.fill") {
                         AmountField(placeholder: String(localized: "Сумма"), value: $amount, currency: currency, showsSymbol: false)
                         Picker("", selection: $currency) {
-                            ForEach(Array(Set([d.base, currency] + d.accounts.map(\.currency))).sorted(), id: \.self) { c in
-                                Text(verbatim: "\(Currencies.flag(c)) \(c) · \(Money.symbol(c))").tag(c)
-                            }
+                            CurrencyPickerItems(current: currency, data: d)
                         }
                         .labelsHidden().fixedSize()
                     }
@@ -1159,12 +1155,33 @@ struct FamilyView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: DS.s14) {
                 if !d.family.enabled {
-                    VStack(alignment: .leading, spacing: DS.s10) {
-                        Image(systemName: "person.2.fill").font(.system(.largeTitle)).foregroundStyle(Palette.violet)
-                        Text(String(localized: "Общие траты семьи")).font(.title3.weight(.bold))
-                        Text(String(localized: "Создайте семью и пригласите близких по ссылке. Траты, отмеченные «В семью», видны всем участникам — через ваш iCloud, без серверов Embera. Остальное остаётся личным."))
-                            .font(.subheadline).foregroundStyle(Palette.muted)
+                    // Герой: стопка аватаров и короткое обещание, ниже — три пункта вместо сплошного абзаца.
+                    VStack(spacing: DS.s12) {
+                        HStack(spacing: -14) {
+                            ForEach(Array([(Palette.violet, "person.fill"), (Palette.magenta, "heart.fill"), (Palette.blue, "person.fill")].enumerated()), id: \.offset) { _, a in
+                                Image(systemName: a.1).font(.system(size: 22, weight: .semibold)).foregroundStyle(.white)
+                                    .frame(width: 58, height: 58)
+                                    .background(Circle().fill(LinearGradient(colors: [a.0.mix(with: .white, by: 0.15), a.0.mix(with: .black, by: 0.2)], startPoint: .top, endPoint: .bottom)))
+                                    .overlay(Circle().strokeBorder(Palette.bg, lineWidth: 3))
+                            }
+                        }
+                        .shadow(color: Palette.violet.opacity(0.4), radius: 16, y: 6)
+                        Text(String(localized: "Общие траты семьи")).font(.system(.title2, design: .rounded).weight(.bold))
+                        VStack(alignment: .leading, spacing: 0) {
+                            ForEach(Array([("link", Palette.violet, String(localized: "Приглашение по ссылке — без регистрации")),
+                                           ("icloud.fill", Palette.blue, String(localized: "Синхронизация через ваш iCloud, без серверов Embera")),
+                                           ("lock.fill", Palette.income, String(localized: "Видны только траты «В семью», остальное — личное"))].enumerated()), id: \.offset) { i, f in
+                                if i > 0 { Divider().overlay(Palette.ink.opacity(0.06)).padding(.leading, 48) }
+                                HStack(spacing: DS.s12) {
+                                    CategoryIcon(symbol: f.0, color: f.1, size: 34)
+                                    Text(f.2).font(.subheadline).foregroundStyle(Palette.ink).fixedSize(horizontal: false, vertical: true)
+                                    Spacer(minLength: 0)
+                                }
+                                .padding(.vertical, DS.s10)
+                            }
+                        }
                     }
+                    .frame(maxWidth: .infinity)
                     .card(tint: Palette.violet)
                     VStack(spacing: DS.s12) {
                         IconField(symbol: "house.fill", tint: Palette.violet) { TextField(String(localized: "Название, например «Дом»"), text: $name) }
@@ -1174,8 +1191,9 @@ struct FamilyView: View {
                     .card()
                     PrimaryButton(title: working ? String(localized: "Создаю…") : String(localized: "Создать семью и пригласить")) { create() }
                         .disabled(working || name.trimmingCharacters(in: .whitespaces).isEmpty)
-                    Text(String(localized: "Получили приглашение? Просто откройте ссылку на этом iPhone — Embera подключится сам."))
-                        .font(.caption).foregroundStyle(Palette.faint)
+                    Label(String(localized: "Получили приглашение? Просто откройте ссылку на этом iPhone — Embera подключится сам."), systemImage: "envelope.open.fill")
+                        .font(.caption).foregroundStyle(Palette.muted)
+                        .frame(maxWidth: .infinity, alignment: .center).multilineTextAlignment(.center)
                 } else {
                     familyHome(d)
                 }

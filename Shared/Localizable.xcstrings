@@ -11561,6 +11561,86 @@
         }
       }
     },
+    "В минусе": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You’re behind"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En contra"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En négatif"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Шығында"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pe minus"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "У мінусі"
+          }
+        }
+      }
+    },
+    "В плюсе": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You’re ahead"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A favor"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En positif"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Пайдада"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pe plus"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "У плюсі"
+          }
+        }
+      }
+    },
     "В прошлом периоде таких операций не было": {
       "localizations": {
         "en": {
@@ -14517,6 +14597,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "Видно, скільки\nможна витрачати"
+          }
+        }
+      }
+    },
+    "Видны только траты «В семью», остальное — личное": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Only “Family” expenses are shared, the rest stays private"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Solo se ven los gastos «En familia», lo demás es privado"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seules les dépenses « Famille » sont partagées, le reste reste privé"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Тек «Отбасыға» шығындары көрінеді, қалғаны — жеке"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se văd doar cheltuielile „În familie”, restul rămâne privat"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Видно лише витрати «У сім’ю», решта — особисте"
           }
         }
       }
@@ -67241,6 +67361,46 @@
         }
       }
     },
+    "Приглашение по ссылке — без регистрации": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Invite by link — no sign-up"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Invitación por enlace, sin registro"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Invitation par lien — sans inscription"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сілтеме арқылы шақыру — тіркелусіз"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Invitație prin link — fără înregistrare"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Запрошення за посиланням — без реєстрації"
+          }
+        }
+      }
+    },
     "Пример CSV для импорта": {
       "localizations": {
         "en": {
@@ -74837,6 +74997,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "Синхронізація між пристроями"
+          }
+        }
+      }
+    },
+    "Синхронизация через ваш iCloud, без серверов Embera": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Syncs through your iCloud, no Embera servers"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sincroniza con tu iCloud, sin servidores de Embera"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Synchronisé via votre iCloud, sans serveurs Embera"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сіздің iCloud арқылы, Embera серверлерінсіз"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sincronizare prin iCloud-ul tău, fără servere Embera"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Синхронізація через ваш iCloud, без серверів Embera"
           }
         }
       }

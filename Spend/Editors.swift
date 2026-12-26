@@ -26,9 +26,9 @@ struct SpendForm<Content: View>: View {
         .scrollContentBackground(.hidden)
         .defaultScrollAnchor(DebugFlags.anchor)
         .listSectionSpacing(DS.s20)
-        // Строки выше и шрифт крупнее: форма читается как экран приложения, а не как системные настройки.
+        // Строки выше: форма читается как экран приложения. Шрифт не задаём всей форме —
+        // иначе подсказки под секциями становятся размером с поля.
         .environment(\.defaultMinListRowHeight, 52)
-        .font(.body.weight(.medium))
         .tint(Palette.control)
         .backdrop(tint)
     }
@@ -180,27 +180,38 @@ struct EditorHeader: View {
                 .listRowBackground(Color.clear)
                 .listRowInsets(EdgeInsets())
             } else {
-                // Компактная шапка: значок и название в одну строку — форма начинается сразу под ней.
+                // Баннер: цвет объекта во всю ширину, крупный знак-водяной знак справа, плитка и название слева.
                 HStack(spacing: DS.s14) {
                     plate
-                    VStack(alignment: .leading, spacing: DS.s2) {
+                    VStack(alignment: .leading, spacing: DS.s4) {
                         Text(title.isEmpty ? String(localized: "Без названия") : title)
                             .font(.system(.title3, design: .rounded, weight: .bold))
                             .foregroundStyle(title.isEmpty ? Palette.muted : Palette.ink)
                             .lineLimit(2)
-                        if let amount, amount > 0 { amountText(amount).foregroundStyle(color) }
+                        if let amount, amount > 0 {
+                            amountText(amount).foregroundStyle(color.mix(with: .white, by: 0.15))
+                        }
                     }
                     Spacer(minLength: 0)
                 }
-                .padding(DS.s14)
-                .background(
-                    RoundedRectangle(cornerRadius: DS.rXL, style: .continuous)
-                        .fill(LinearGradient(colors: [color.opacity(reduceTransparency ? 0.12 : 0.22), color.opacity(0.04)], startPoint: .topLeading, endPoint: .bottomTrailing))
-                        .background(RoundedRectangle(cornerRadius: DS.rXL, style: .continuous).fill(.surface))
-                )
-                .overlay(RoundedRectangle(cornerRadius: DS.rXL, style: .continuous).strokeBorder(color.opacity(0.2)))
+                .padding(.horizontal, DS.s16)
+                .frame(maxWidth: .infinity, minHeight: 104, alignment: .leading)
+                .background {
+                    ZStack(alignment: .trailing) {
+                        LinearGradient(colors: [color.opacity(reduceTransparency ? 0.18 : 0.34), color.opacity(0.10)], startPoint: .topLeading, endPoint: .bottomTrailing)
+                        RadialGradient(colors: [color.opacity(0.35), .clear], center: .leading, startRadius: 4, endRadius: 180)
+                        SymbolView(symbol)
+                            .font(.system(size: 110, weight: .bold))
+                            .foregroundStyle(color.opacity(0.16))
+                            .rotationEffect(.degrees(-14))
+                            .offset(x: 26, y: 10)
+                    }
+                    .background(.surface)
+                }
+                .clipShape(RoundedRectangle(cornerRadius: DS.r2XL, style: .continuous))
+                .overlay(RoundedRectangle(cornerRadius: DS.r2XL, style: .continuous).strokeBorder(color.opacity(0.28)))
                 .listRowBackground(Color.clear)
-                .listRowInsets(EdgeInsets(top: DS.s4, leading: DS.s16, bottom: DS.s4, trailing: DS.s16))
+                .listRowInsets(EdgeInsets(top: DS.s4, leading: 0, bottom: DS.s4, trailing: 0))
             }
         }
         .animation(DS.Motion.move, value: color)

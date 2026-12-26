@@ -220,7 +220,7 @@ struct TrackerDetailView: View {
                 VStack(spacing: DS.s10) {
                     ShareLink(item: image, preview: SharePreview(String(localized: "\(days) \(plural(days, String(localized: "день"), String(localized: "дня"), String(localized: "дней"))) без «\(t.name)»"), image: image)) {
                         Label(String(localized: "Поделиться успехом"), systemImage: "square.and.arrow.up")
-                            .font(.headline).frame(maxWidth: .infinity).frame(height: DS.controlL)
+                            .font(.subheadline.weight(.semibold)).frame(maxWidth: .infinity).frame(height: DS.controlM)
                             .background(Capsule().fill(tint)).foregroundStyle(.black)
                     }
                     HStack(spacing: DS.s10) {

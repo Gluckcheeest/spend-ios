@@ -5,33 +5,46 @@ import Charts
 
 /// Кто кому должен — одной полосой: тяжёлая сторона опускается.
 struct DebtScale: View {
+    @Environment(SpendStore.self) private var store
     var owedToMe: Double
     var iOwe: Double
-    @State private var settled = false
+    @State private var shown = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
+    // Итог долгов: на сколько вы в плюсе или минусе и ровная полоса долей — без «весов», которые читались как сломанная линия.
     var body: some View {
         let sum = owedToMe + iOwe
         if sum > 0 {
             let share = owedToMe / sum
-            let tilt = (iOwe - owedToMe) / sum * 5
-            VStack(spacing: 0) {
+            let net = owedToMe - iOwe
+            VStack(alignment: .leading, spacing: DS.s10) {
+                HStack(alignment: .firstTextBaseline) {
+                    Text(net >= 0 ? String(localized: "В плюсе") : String(localized: "В минусе"))
+                        .font(.subheadline.weight(.semibold)).foregroundStyle(Palette.muted)
+                    Spacer()
+                    Text((net >= 0 ? "+" : "−") + Money.format(abs(net), store.data.base))
+                        .font(.system(.headline, design: .rounded).weight(.bold)).monospacedDigit()
+                        .foregroundStyle(net >= 0 ? Palette.income : Palette.coral)
+                        .moneyPrivacy(store.hide)
+                }
                 GeometryReader { g in
-                    HStack(spacing: DS.s4) {
-                        Capsule().fill(Palette.income).frame(width: max(DS.s8, (g.size.width - DS.s4) * share))
+                    HStack(spacing: 3) {
+                        Capsule().fill(Palette.income).frame(width: max(8, (g.size.width - 3) * (shown ? share : 0.5)))
                         Capsule().fill(Palette.coral)
                     }
                 }
-                .frame(height: DS.s10)
-                .rotationEffect(.degrees(settled ? tilt : 0))
-                Image(systemName: "triangle.fill").font(.system(size: DS.fixed(10))).foregroundStyle(Palette.faint)
-                    .padding(.top, DS.s6)
+                .frame(height: 8)
+                HStack {
+                    Text(verbatim: "\(Int((share * 100).rounded()))%").foregroundStyle(Palette.income)
+                    Spacer()
+                    Text(verbatim: "\(100 - Int((share * 100).rounded()))%").foregroundStyle(Palette.coral)
+                }
+                .font(.caption.weight(.semibold)).monospacedDigit()
             }
-            .padding(.vertical, DS.s12).padding(.horizontal, DS.s16)
+            .card(padding: 14, radius: 22)
             .onAppear {
-                if reduceMotion { settled = true } else { withAnimation(.spring(duration: 0.9, bounce: 0.45).delay(0.25)) { settled = true } }
+                if reduceMotion { shown = true } else { withAnimation(.spring(duration: 0.7, bounce: 0.2).delay(0.15)) { shown = true } }
             }
-            .accessibilityHidden(true)
         }
     }
 }

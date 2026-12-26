@@ -71,3 +71,20 @@ struct CurrencyFolderIcon: View {
             .frame(width: side, height: side)
     }
 }
+
+/// Пункты выбора валюты: сначала свои (основная, счета, избранные), потом все остальные.
+struct CurrencyPickerItems: View {
+    var current: String
+    var data: AppData
+    var body: some View {
+        let mine = ([data.base, current] + data.accounts.map(\.currency) + data.settings.favoriteCurrencies).filter { !$0.isEmpty }.uniqued()
+        Section {
+            ForEach(mine, id: \.self) { c in Text(verbatim: "\(Currencies.flag(c)) \(c) · \(Money.symbol(c))").tag(c) }
+        }
+        Section(String(localized: "Все валюты")) {
+            ForEach(Currencies.all.filter { !mine.contains($0) }, id: \.self) { c in
+                Text(verbatim: "\(Currencies.flag(c)) \(c) · \(Currencies.name(c))").tag(c)
+            }
+        }
+    }
+}
