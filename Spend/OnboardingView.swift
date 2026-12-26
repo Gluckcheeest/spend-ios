@@ -194,7 +194,7 @@ struct OnboardingView: View {
                     Text(String(localized: "Основная валюта")).font(.footnote.weight(.semibold)).foregroundStyle(Palette.muted)
                     Button { showCurrencies = true } label: {
                         HStack {
-                            Text(Currencies.flag(currency)).font(.title2)
+                            CurrencyBadge(code: currency, size: 28)
                             VStack(alignment: .leading) {
                                 Text(currency).font(.headline).foregroundStyle(Palette.ink)
                                 Text(Currencies.name(currency)).font(.footnote).foregroundStyle(Palette.muted)
@@ -273,7 +273,7 @@ struct CurrencyChooser: View {
                         }
                     }
                 } else {
-                    let found = fiat.filter { $0.localizedCaseInsensitiveContains(query) || Currencies.name($0).localizedCaseInsensitiveContains(query) }
+                    let found = fiat.filter { Currencies.matches($0, query) }
                     if found.isEmpty {
                         Text(String(localized: "Ничего не найдено")).foregroundStyle(Palette.muted)
                     } else {
@@ -297,7 +297,7 @@ struct CurrencyChooser: View {
             dismiss()
         } label: {
             HStack(spacing: DS.s12) {
-                Text(Currencies.flag(c)).font(.title2)
+                CurrencyBadge(code: c, size: 28)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(Currencies.name(c)).font(.body).foregroundStyle(Palette.ink)
                     Text(verbatim: "\(c) · \(Money.symbol(c))").font(.footnote).foregroundStyle(Palette.muted)

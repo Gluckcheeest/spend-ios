@@ -242,7 +242,7 @@ struct SettingsView: View {
         } message: {
             Text(String(localized: "Операции, счета, цели и настройки будут удалены. Сначала сохраните резервную копию."))
         }
-        .sheet(isPresented: $showPro) { ProView() }
+        .fullScreenCover(isPresented: $showPro) { ProView() }
     }
 
     private var proBanner: some View {

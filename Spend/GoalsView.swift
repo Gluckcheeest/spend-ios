@@ -142,6 +142,29 @@ struct GoalsView: View {
         let tint = Color(hex: g.colorHex)
         let pct = Int((min(g.progress, 1) * 100).rounded())
         return VStack(alignment: .leading, spacing: DS.s10) {
+            if let img = g.coverImage {
+                // Обложка: фото по выбранному кадру, процент — жетоном поверх.
+                GoalCover(image: img, focus: .constant(g.coverFocus))
+                    .frame(height: 92)
+                    .overlay(LinearGradient(colors: [.clear, .black.opacity(0.35)], startPoint: .center, endPoint: .bottom))
+                    .clipShape(RoundedRectangle(cornerRadius: DS.rL, style: .continuous))
+                    .overlay(alignment: .bottomLeading) {
+                        Image(systemName: g.isReached ? "checkmark" : g.symbol)
+                            .font(.system(.footnote, weight: .bold)).foregroundStyle(.white)
+                            .frame(width: 28, height: 28)
+                            .background(Circle().fill(tint))
+                            .overlay(Circle().strokeBorder(.white.opacity(0.6), lineWidth: 1))
+                            .padding(DS.s8)
+                    }
+                    .overlay(alignment: .topTrailing) {
+                        Text(verbatim: "\(pct)%").font(.system(.caption, design: .rounded).weight(.bold)).monospacedDigit()
+                            .foregroundStyle(.white)
+                            .padding(.horizontal, DS.s8).padding(.vertical, DS.s4)
+                            .background(Capsule().fill(.black.opacity(0.4)))
+                            .padding(DS.s8)
+                    }
+                    .padding([.horizontal, .top], -DS.s6)
+            } else {
             HStack(alignment: .top) {
                 ZStack {
                     Circle().fill(tint.opacity(0.14))
@@ -154,6 +177,7 @@ struct GoalsView: View {
                     .foregroundStyle(tint)
                     .padding(.horizontal, DS.s8).padding(.vertical, DS.s4)
                     .background(Capsule().fill(tint.opacity(0.15)))
+            }
             }
             Text(g.name).font(.system(.headline, design: .rounded)).foregroundStyle(Palette.ink).lineLimit(2)
             Text(String(localized: "\(Money.short(g.saved, g.currency)) из \(Money.short(g.target, g.currency))"))
@@ -240,6 +264,15 @@ struct GoalDetailView: View {
         let tint = Color(hex: g.colorHex)
         return ScrollView {
             VStack(spacing: DS.s20) {
+                if let img = g.coverImage {
+                    GoalCover(image: img, focus: .constant(g.coverFocus))
+                        .frame(height: 200)
+                        .overlay(LinearGradient(colors: [.clear, Palette.bg.opacity(0.55)], startPoint: .center, endPoint: .bottom))
+                        .clipShape(RoundedRectangle(cornerRadius: DS.r2XL, style: .continuous))
+                        .overlay(RoundedRectangle(cornerRadius: DS.r2XL, style: .continuous).strokeBorder(.white.opacity(0.12)))
+                        .shadow(color: tint.opacity(0.3), radius: 18, y: 8)
+                        .padding(.top, DS.s8)
+                }
                 ZStack {
                     // Мягкое свечение цвета цели за кольцом.
                     Circle().fill(RadialGradient(colors: [tint.opacity(0.28), .clear], center: .center, startRadius: 10, endRadius: 150))
@@ -558,6 +591,12 @@ struct GoalEditor: View {
     var body: some View {
         NavigationStack {
             SpendForm(tint: Color(hex: goal.colorHex)) {
+                if let img = goal.coverImage {
+                    GoalCoverHeader(goal: $goal, image: img)
+                        .padding(.top, DS.s8)
+                        .listRowBackground(Color.clear)
+                        .listRowInsets(EdgeInsets(top: 0, leading: DS.s16, bottom: DS.s8, trailing: DS.s16))
+                } else {
                 VStack(spacing: DS.s8) {
                     GoalBadge(symbol: goal.symbol, letter: GoalIconGuess.letter(goal.name), color: Color(hex: goal.colorHex))
                     Text(goal.name.isEmpty ? String(localized: "Название цели") : goal.name)
@@ -576,7 +615,9 @@ struct GoalEditor: View {
                 .listRowBackground(Color.clear)
                 .listRowInsets(EdgeInsets())
                 .animation(.snappy, value: goal.target)
+                }
                 Section {
+                    GoalPhotoRow(goal: $goal)
                     IconField(symbol: "textformat") { TextField(String(localized: "Название"), text: $goal.name) }
                         .onChange(of: goal.name) { _, n in applyGuess(n) }
                     if isNew && goal.name.isEmpty {
@@ -597,7 +638,7 @@ struct GoalEditor: View {
                         .listRowInsets(EdgeInsets(top: DS.s8, leading: DS.s12, bottom: DS.s8, trailing: DS.s12))
                     }
                     Button { targetPad = true } label: {
-                        HStack {
+                        IconField(symbol: "banknote.fill") {
                             Text(String(localized: "Сколько нужно")).foregroundStyle(Palette.ink)
                             Spacer()
                             Text(goal.target > 0 ? Money.format(goal.target, goal.currency) : String(localized: "Указать"))
@@ -605,10 +646,10 @@ struct GoalEditor: View {
                             Image(systemName: "chevron.right").font(.caption.weight(.bold)).foregroundStyle(Palette.faint)
                         }
                     }
-                    CurrencyMenu(code: $goal.currency)
+                    IconField(symbol: "dollarsign.arrow.circlepath") { CurrencyMenu(code: $goal.currency) }
                 }
                 Section {
-                    Toggle(String(localized: "Срок"), isOn: $hasDeadline.animation())
+                    IconField(symbol: "calendar") { Toggle(String(localized: "Срок"), isOn: $hasDeadline.animation()) }
                     if hasDeadline {
                         HStack(spacing: DS.s8) {
                             ForEach([3, 6, 12, 24], id: \.self) { m in
@@ -625,9 +666,11 @@ struct GoalEditor: View {
                         }
                     }
                     if hasDeadline {
-                        DatePicker(String(localized: "К какому числу"), selection: Binding(get: { goal.deadline ?? Cal.current.date(byAdding: .month, value: 6, to: Date()) ?? Date() },
-                                                                       set: { goal.deadline = $0 }),
-                                   in: Date()..., displayedComponents: .date)
+                        IconField(symbol: "flag.fill") {
+                            DatePicker(String(localized: "К какому числу"), selection: Binding(get: { goal.deadline ?? Cal.current.date(byAdding: .month, value: 6, to: Date()) ?? Date() },
+                                                                           set: { goal.deadline = $0 }),
+                                       in: Date()..., displayedComponents: .date)
+                        }
                     }
                 } footer: {
                     if hasDeadline, goal.target > 0, let m = GoalMath.perMonth(withDeadline(goal)) {
@@ -635,12 +678,14 @@ struct GoalEditor: View {
                     }
                 }
                 Section {
-                    Picker(String(localized: "Счёт цели"), selection: $goal.accountID) {
-                        Text(String(localized: "Без счёта")).tag(UUID?.none)
-                        ForEach(store.data.accounts) { a in Label(a.name, systemImage: a.kind.symbol).tag(Optional(a.id)) }
+                    IconField(symbol: "building.columns.fill") {
+                        Picker(String(localized: "Счёт цели"), selection: $goal.accountID) {
+                            Text(String(localized: "Без счёта")).tag(UUID?.none)
+                            ForEach(store.data.accounts) { a in Label(a.name, systemImage: a.kind.symbol).tag(Optional(a.id)) }
+                        }
+                        .pickerValueOnly()
                     }
-                    .pickerValueOnly()
-                    Toggle(String(localized: "Пополнения — это расход"), isOn: Binding(get: { goal.countsAsExpense == true }, set: { goal.countsAsExpense = $0 ? true : nil }))
+                    IconField(symbol: "arrow.up.right.circle.fill") { Toggle(String(localized: "Пополнения — это расход"), isOn: Binding(get: { goal.countsAsExpense == true }, set: { goal.countsAsExpense = $0 ? true : nil })) }
                 } footer: {
                     Text(String(localized: "Со счётом цели пополнение станет переводом с основного счёта. Если пополнения — расход, они попадут в траты месяца."))
                 }

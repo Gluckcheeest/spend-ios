@@ -113,7 +113,7 @@ struct RootView: View {
         .onReceive(NotificationCenter.default.publisher(for: .deviceDidShake)) { _ in
             if store.settings.shakeToAdd, store.settings.onboardingDone, route == nil { route = .entry(EntryConfig()) }
         }
-        .sheet(isPresented: $showPro) { ProView() }
+        .fullScreenCover(isPresented: $showPro) { ProView() }
         .onContinueUserActivity(CSSearchableItemActionType) { activity in
             if let s = activity.userInfo?[CSSearchableItemActivityIdentifier] as? String, let id = UUID(uuidString: s),
                store.data.txns.contains(where: { $0.id == id }) {

@@ -473,6 +473,10 @@ struct Goal: Codable, Identifiable, Hashable {
     var countsAsExpense: Bool? = nil
     /// Когда цель завершена (удержанием «Завершить»); nil — копим дальше.
     var completedAt: Date? = nil
+    /// Обложка цели: файл в общей папке и точка кадра (0…1 по ширине и высоте).
+    var photo: String? = nil
+    var photoFocusX: Double? = nil
+    var photoFocusY: Double? = nil
 
     var saved: Double { contributions.reduce(0) { $0 + $1.amount } }
     var progress: Double { target > 0 ? min(saved / target, 1) : 0 }

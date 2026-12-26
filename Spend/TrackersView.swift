@@ -452,7 +452,7 @@ struct TrackerEditor: View {
                 }
                 Section {
                     AmountField(placeholder: String(localized: "Сколько уходило в день"), value: $tracker.dailyCost.optional, currency: tracker.currency)
-                    CurrencyMenu(code: $tracker.currency)
+                    IconField(symbol: "dollarsign.arrow.circlepath") { CurrencyMenu(code: $tracker.currency) }
                     TrackerCostHint(tracker: $tracker)
                     AmountField(placeholder: String(localized: "Цель: сколько сберечь (необязательно)"), value: $tracker.goal, currency: tracker.currency)
                 } footer: {
