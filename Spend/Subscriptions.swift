@@ -165,7 +165,7 @@ struct SubIcon: View {
     var photoID: UUID? = nil
     var photoScale: Double = 1
     var size: CGFloat = DS.iconL
-    /// Логотип сервиса, если владелец приложения положил его в ресурсы как «logo-<id сервиса>».
+    /// Официальный логотип сервиса из ресурсов («logo-<id сервиса>»), рисуется цветом поверх фирменного круга.
     var logo: String? = nil
 
     init(_ r: RecurringPayment, size: CGFloat = DS.iconL) {
@@ -196,8 +196,8 @@ struct SubIcon: View {
                     .scaleEffect(photoScale)
                     .frame(width: size, height: size).clipShape(Circle())
             } else if let logo {
-                Image(logo).resizable().scaledToFill()
-                    .frame(width: size, height: size).clipShape(Circle())
+                Image(logo).resizable().renderingMode(.template).scaledToFit()
+                    .frame(width: size * 0.5, height: size * 0.5).foregroundStyle(ink)
             } else if let emoji, !emoji.isEmpty {
                 Text(emoji).font(.system(size: size * 0.5))
             } else if isSymbol {
