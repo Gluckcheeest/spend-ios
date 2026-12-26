@@ -280,6 +280,8 @@ struct ScoreView: View {
 struct ForecastView: View {
     @Environment(SpendStore.self) private var store
     @State private var mode = 0
+    /// Вид графика: линия, заливка или столбики по дням.
+    @AppStorage("forecastChartStyle") private var chartStyle = 1
 
     @State private var scrubDay: Int?
 
@@ -301,6 +303,20 @@ struct ForecastView: View {
         .backdrop(Palette.violet)
         .navigationTitle(String(localized: "Прогноз"))
         .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .primaryAction) {
+                Menu {
+                    Picker(String(localized: "Вид графика"), selection: $chartStyle.animation(.snappy)) {
+                        Label(String(localized: "Линия"), systemImage: "chart.xyaxis.line").tag(0)
+                        Label(String(localized: "Заливка"), systemImage: "chart.line.uptrend.xyaxis").tag(1)
+                        Label(String(localized: "Столбики"), systemImage: "chart.bar.fill").tag(2)
+                    }
+                } label: {
+                    Image(systemName: ["chart.xyaxis.line", "chart.line.uptrend.xyaxis", "chart.bar.fill"][min(max(chartStyle, 0), 2)])
+                        .accessibilityLabel(String(localized: "Вид графика"))
+                }
+            }
+        }
     }
 
     private func headline(_ title: String, _ total: Double, _ usual: Double?, _ d: AppData) -> some View {
@@ -344,14 +360,37 @@ struct ForecastView: View {
                         }
                     PointMark(x: .value("d", pickedDay), y: .value("s", pickedValue)).foregroundStyle(Palette.accent).symbolSize(70)
                 }
-                ForEach(pts) { p in
-                    LineMark(x: .value("d", p.day), y: .value("s", p.value), series: .value("k", "now"))
-                        .foregroundStyle(Palette.accent).lineStyle(StrokeStyle(lineWidth: 3))
+                if chartStyle == 2 {
+                    // Столбики: сколько ушло в каждый день, будущие дни — прозрачные по прогнозу.
+                    ForEach(Array(pts.enumerated()), id: \.offset) { i, p in
+                        BarMark(x: .value("d", p.day), y: .value("s", max(0, p.value - (i > 0 ? pts[i - 1].value : 0))))
+                            .foregroundStyle(Palette.accent.gradient).cornerRadius(3)
+                    }
+                    if count > lastDay {
+                        let perDay = (f.total - lastVal) / Double(max(1, count - lastDay))
+                        ForEach((lastDay + 1)...count, id: \.self) { day in
+                            BarMark(x: .value("d", day), y: .value("s", max(0, perDay)))
+                                .foregroundStyle(Palette.accent.opacity(0.28)).cornerRadius(3)
+                        }
+                    }
+                } else {
+                    ForEach(pts) { p in
+                        if chartStyle == 1 {
+                            AreaMark(x: .value("d", p.day), y: .value("s", p.value), series: .value("k", "now"))
+                                .foregroundStyle(LinearGradient(colors: [Palette.accent.opacity(0.35), Palette.accent.opacity(0.02)], startPoint: .top, endPoint: .bottom))
+                                .interpolationMethod(.monotone)
+                        }
+                        LineMark(x: .value("d", p.day), y: .value("s", p.value), series: .value("k", "now"))
+                            .foregroundStyle(Palette.accent).lineStyle(StrokeStyle(lineWidth: 3, lineCap: .round))
+                            .interpolationMethod(chartStyle == 1 ? .monotone : .linear)
+                    }
+                    LineMark(x: .value("d", lastDay), y: .value("s", lastVal), series: .value("k", "proj"))
+                        .foregroundStyle(Palette.accent.opacity(0.6))
+                    LineMark(x: .value("d", count), y: .value("s", f.total), series: .value("k", "proj"))
+                        .foregroundStyle(Palette.accent.opacity(0.6)).lineStyle(StrokeStyle(lineWidth: 2, dash: [5, 4]))
+                    PointMark(x: .value("d", count), y: .value("s", f.total))
+                        .foregroundStyle(Palette.accent).symbolSize(40)
                 }
-                LineMark(x: .value("d", lastDay), y: .value("s", lastVal), series: .value("k", "proj"))
-                    .foregroundStyle(Palette.accent.opacity(0.6))
-                LineMark(x: .value("d", count), y: .value("s", f.total), series: .value("k", "proj"))
-                    .foregroundStyle(Palette.accent.opacity(0.6)).lineStyle(StrokeStyle(lineWidth: 2, dash: [5, 4]))
                 if let u = f.usual {
                     RuleMark(y: .value("u", u)).foregroundStyle(Palette.muted).lineStyle(StrokeStyle(lineWidth: 1, dash: [3, 3]))
                         .annotation(position: .top, alignment: .trailing) {
@@ -380,8 +419,38 @@ struct ForecastView: View {
         let total = spentSoFar + max(0, d.forecast.total - d.spent(in: d.thisMonth)) + usualMonth * monthsLeft
         let lastYear = cal.dateInterval(of: .year, for: cal.date(byAdding: .year, value: -1, to: Date()) ?? Date())
         let prevTotal = lastYear.map { d.spent(in: $0) } ?? 0
+        let nowMonth = cal.component(.month, from: Date())
+        let bars: [(Date, Double, Bool)] = (1...12).compactMap { m in
+            guard let start = cal.date(byAdding: .month, value: m - 1, to: year.start), let iv = cal.dateInterval(of: .month, for: start) else { return nil }
+            if m < nowMonth { return (iv.start, d.spent(in: iv), false) }
+            if m == nowMonth { return (iv.start, max(d.spent(in: iv), d.forecast.total), true) }
+            return (iv.start, usualMonth, true)
+        }
         return VStack(spacing: DS.s16) {
             headline(String(localized: "Итог года"), total, prevTotal > 0 ? prevTotal : nil, d)
+            // Год по месяцам: прошедшие — сплошные, текущий и будущие — по прогнозу.
+            Chart(bars, id: \.0) { b in
+                if chartStyle == 2 {
+                    BarMark(x: .value("m", b.0, unit: .month), y: .value("s", b.1))
+                        .foregroundStyle(b.2 ? AnyShapeStyle(Palette.violet.opacity(0.35)) : AnyShapeStyle(Palette.violet.gradient)).cornerRadius(5)
+                } else {
+                    if chartStyle == 1 {
+                        AreaMark(x: .value("m", b.0, unit: .month), y: .value("s", b.1))
+                            .foregroundStyle(LinearGradient(colors: [Palette.violet.opacity(0.35), Palette.violet.opacity(0.02)], startPoint: .top, endPoint: .bottom))
+                            .interpolationMethod(.monotone)
+                    }
+                    LineMark(x: .value("m", b.0, unit: .month), y: .value("s", b.1))
+                        .foregroundStyle(Palette.violet).lineStyle(StrokeStyle(lineWidth: 3, lineCap: .round))
+                        .interpolationMethod(chartStyle == 1 ? .monotone : .linear)
+                    PointMark(x: .value("m", b.0, unit: .month), y: .value("s", b.1))
+                        .foregroundStyle(b.2 ? Palette.violet.opacity(0.4) : Palette.violet).symbolSize(30)
+                }
+            }
+            .chartXAxis { AxisMarks(values: .stride(by: .month)) { _ in AxisValueLabel(format: .dateTime.month(.narrow)) } }
+            .chartYAxis(.hidden)
+            .frame(height: 170)
+            .moneyPrivacy(store.hide)
+            .card()
             categories(d, interval: year, prev: { d.previousInterval($0) })
         }
     }
