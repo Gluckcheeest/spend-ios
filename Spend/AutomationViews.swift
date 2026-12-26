@@ -43,25 +43,31 @@ struct AutoImportView: View {
                             Button { withAnimation(.spring(duration: 0.4, bounce: 0.2)) { step = i } } label: { stepRow(i) }.buttonStyle(.plain)
                         }
                     }
+                    // Главное действие — открыть «Команды» во всю ширину; «Дальше» — круглая кнопка рядом.
                     HStack(spacing: DS.s10) {
-                        if step < steps.count - 1 {
-                            Button { withAnimation(.spring(duration: 0.4, bounce: 0.2)) { step += 1 } } label: {
-                                Label(String(localized: "Дальше"), systemImage: "arrow.right")
-                                    .font(.subheadline.weight(.semibold)).foregroundStyle(Palette.ink)
-                                    .lineLimit(1)
-                                    .frame(maxWidth: .infinity).frame(minHeight: 50)
-                                    .background(Capsule().fill(Palette.ink.opacity(0.08)))
-                            }
-                            .buttonStyle(PressStyle())
-                        }
                         Button { if let url = URL(string: "shortcuts://") { openURL(url) } } label: {
-                            Label(String(localized: "Открыть «Команды»"), systemImage: "square.stack.3d.up.fill")
-                                .font(.subheadline.weight(.semibold)).foregroundStyle(Palette.onInk)
-                                .lineLimit(1).minimumScaleFactor(0.8)
-                                .frame(maxWidth: .infinity).frame(minHeight: 50)
-                                .background(Capsule().fill(Palette.ink))
+                            HStack(spacing: DS.s8) {
+                                Image(systemName: "square.stack.3d.up.fill").font(.body.weight(.semibold))
+                                Text(String(localized: "Открыть «Команды»")).lineLimit(1).minimumScaleFactor(0.8)
+                            }
+                            .font(.headline).foregroundStyle(.white)
+                            .padding(.horizontal, DS.s16)
+                            .frame(maxWidth: .infinity).frame(height: 52)
+                            .background(Capsule().fill(LinearGradient(colors: [Palette.cyan, Palette.violet], startPoint: .leading, endPoint: .trailing)))
+                            .shadow(color: Palette.cyan.opacity(0.35), radius: 12, y: 5)
                         }
                         .buttonStyle(PressStyle())
+                        if step < steps.count - 1 {
+                            Button { withAnimation(.spring(duration: 0.4, bounce: 0.2)) { step += 1 } } label: {
+                                Image(systemName: "arrow.right").font(.headline).foregroundStyle(Palette.ink)
+                                    .frame(width: 52, height: 52)
+                                    .background(Circle().fill(Palette.ink.opacity(0.08)))
+                                    .overlay(Circle().strokeBorder(Palette.ink.opacity(0.08)))
+                            }
+                            .buttonStyle(PressStyle())
+                            .accessibilityLabel(String(localized: "Дальше"))
+                            .transition(.scale.combined(with: .opacity))
+                        }
                     }
                 }
                 .card()
@@ -313,7 +319,7 @@ struct SiriView: View {
         ("chart.pie.fill", String(localized: "Сколько осталось"), String(localized: "«Сколько осталось в Embera» — остаток бюджета и сумма на день.")),
         ("folder.fill", String(localized: "Траты по категории"), String(localized: "Есть в «Командах»: удобно для своих сценариев и виджетов.")),
         ("doc.viewfinder", String(localized: "Скан чека"), String(localized: "«Скан чека в Embera» — сразу открывает камеру.")),
-        ("apple.logo", "Wallet Import", String(localized: "Для автоматизации Apple Pay — см. «Автоимпорт».")),
+        ("apple.logo", String(localized: "Импорт из Wallet"), String(localized: "Для автоматизации Apple Pay — см. «Автоимпорт».")),
     ]
 
     private let colors: [Color] = [Palette.accent, Palette.violet, Palette.blue, Palette.income, Palette.amber, Palette.cyan, Palette.magenta]
@@ -325,23 +331,21 @@ struct SiriView: View {
 
                 VStack(alignment: .leading, spacing: DS.s14) {
                     TileHeader(symbol: "quote.bubble.fill", title: String(localized: "Что можно сказать"), tint: Palette.magenta)
-                    ForEach(items.indices, id: \.self) { i in
-                        HStack(alignment: .top, spacing: DS.s14) {
-                            Image(systemName: items[i].0).font(.system(.subheadline, weight: .bold)).foregroundStyle(.white)
-                                .frame(width: DS.iconM, height: DS.iconM)
-                                .background(RoundedRectangle(cornerRadius: DS.rM, style: .continuous)
-                                    .fill(LinearGradient(colors: [colors[i], colors[i].opacity(0.7)], startPoint: .topLeading, endPoint: .bottomTrailing)))
-                                .shadow(color: colors[i].opacity(0.35), radius: 6, y: 2)
-                            VStack(alignment: .leading, spacing: DS.s6) {
-                                Text(items[i].1).font(.body.weight(.semibold))
-                                Text(items[i].2).font(.subheadline).foregroundStyle(Palette.muted)
-                                    .padding(.horizontal, DS.s12).padding(.vertical, DS.s8)
-                                    .background(UnevenRoundedRectangle(topLeadingRadius: 4, bottomLeadingRadius: 16, bottomTrailingRadius: 16, topTrailingRadius: 16, style: .continuous)
-                                        .fill(colors[i].opacity(0.1)))
-                                    .fixedSize(horizontal: false, vertical: true)
+                    // Ровный список: значок, название и фраза под ним — без пёстрых пузырей.
+                    VStack(spacing: 0) {
+                        ForEach(items.indices, id: \.self) { i in
+                            if i > 0 { Divider().overlay(Palette.ink.opacity(0.06)).padding(.leading, 54) }
+                            HStack(alignment: .top, spacing: DS.s14) {
+                                CategoryIcon(symbol: items[i].0, color: colors[i], size: 40)
+                                VStack(alignment: .leading, spacing: DS.s4) {
+                                    Text(items[i].1).font(.body.weight(.semibold))
+                                    Text(items[i].2).font(.subheadline).foregroundStyle(Palette.muted)
+                                        .fixedSize(horizontal: false, vertical: true)
+                                }
+                                Spacer(minLength: 0)
                             }
+                            .padding(.vertical, DS.s12)
                         }
-                        .appearStagger(i)
                     }
                 }
                 .card()
@@ -393,13 +397,14 @@ private struct SiriDemo: View {
             HStack(spacing: DS.s8) {
                 Image(systemName: "mic.fill").font(.footnote.weight(.bold)).foregroundStyle(Palette.magenta)
                 Text(verbatim: shown.isEmpty ? " " : shown).font(.subheadline.weight(.medium))
+                    .lineLimit(2, reservesSpace: true)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .contentTransition(.interpolate)
             }
             .padding(.horizontal, DS.s14).padding(.vertical, DS.s12)
-            .background(Capsule().fill(Palette.ink.opacity(0.07)))
-            // Ответ.
-            if recorded, let p = current {
+            .background(RoundedRectangle(cornerRadius: DS.rXL, style: .continuous).fill(Palette.ink.opacity(0.07)))
+            // Ответ. Место под него занято всегда — карточка не прыгает, пока фраза печатается.
+            if let p = current {
                 HStack(spacing: DS.s10) {
                     Image(systemName: p.1).font(.system(.subheadline, weight: .bold)).foregroundStyle(.white)
                         .frame(width: 34, height: 34).background(Circle().fill(Palette.accent))
@@ -410,7 +415,9 @@ private struct SiriDemo: View {
                 }
                 .padding(DS.s12)
                 .background(RoundedRectangle(cornerRadius: DS.rL, style: .continuous).fill(Palette.accent.opacity(0.12)))
-                .transition(.move(edge: .bottom).combined(with: .opacity).combined(with: .scale(scale: 0.95)))
+                .opacity(recorded ? 1 : 0)
+                .offset(y: recorded ? 0 : 8)
+                .scaleEffect(recorded ? 1 : 0.97)
             }
             Text(String(localized: "Команды работают сразу, без настройки: с Siri, в приложении «Команды», на кнопке действия и через «Коснуться задней панели»."))
                 .font(.caption).foregroundStyle(Palette.muted).fixedSize(horizontal: false, vertical: true)
