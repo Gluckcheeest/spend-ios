@@ -4,6 +4,7 @@ import SwiftUI
 struct TransactionDetailView: View {
     @Environment(SpendStore.self) private var store
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.iconStyle) private var iconStyle
     let id: UUID
     /// Открыта листом: своя стеклянная шапка вместо панели навигации, высота по содержимому.
     var sheet = false
@@ -102,7 +103,10 @@ struct TransactionDetailView: View {
         return ScrollView {
             VStack(spacing: DS.s20) {
                 VStack(spacing: DS.s10) {
+                    // Главный значок карточки — сочный, с белым символом: цвет категории читается сразу.
+                    // Если в оформлении выбран свой стиль значков, уважаем его.
                     CategoryIcon(symbol: d.symbol(of: t), color: tint, size: 84, badge: t.source.isAutomatic ? t.source.symbol : nil)
+                        .environment(\.iconStyle, iconStyle == 0 ? 4 : iconStyle)
                     Text(t.kind == .transfer ? String(localized: "Перевод") : (d.category(t.categoryID)?.name ?? String(localized: "Без категории")))
                         .font(.headline).foregroundStyle(Palette.muted)
                     Text(Money.signed(t.amount, t.currency, kind: t.kind))

@@ -736,11 +736,13 @@ struct DebtEditor: View {
                     if hasDue { IconField(symbol: "flag.fill") { DatePicker(String(localized: "Вернуть до"), selection: $due, displayedComponents: .date) } }
                     if debt == nil {
                         IconField(symbol: "building.columns.fill") {
-                            Picker(String(localized: "Провести через счёт"), selection: $viaAccount) {
+                            Text(String(localized: "Провести через счёт")).lineLimit(1).minimumScaleFactor(0.8)
+                            Spacer(minLength: DS.s8)
+                            Picker("", selection: $viaAccount) {
                                 Text(String(localized: "Не проводить")).tag(UUID?.none)
                                 ForEach(store.data.accounts) { a in Label(a.name, systemImage: a.kind.symbol).tag(Optional(a.id)) }
                             }
-                            .pickerValueOnly()
+                            .labelsHidden().pickerValueOnly().fixedSize()
                         }
                     }
                 }
