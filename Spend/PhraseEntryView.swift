@@ -132,7 +132,12 @@ struct PhraseEntryView: View {
                                     }
                                 }
                                 .contentShape(Rectangle())
-                                .onTapGesture { editing = EditRef(id: idx, item: item) }
+                                // Касание строки записывает сразу, без кнопки «Отправить»; поправить — долгим нажатием.
+                                .onTapGesture { if !thinking { save(items) } }
+                                .contextMenu {
+                                    Button { editing = EditRef(id: idx, item: item) } label: { Label(String(localized: "Изменить"), systemImage: "pencil") }
+                                }
+                                .accessibilityHint(Text(String(localized: "Записать")))
                                 .shimmer(thinking)
                                 .transition(.move(edge: .bottom).combined(with: .opacity))
                             }
