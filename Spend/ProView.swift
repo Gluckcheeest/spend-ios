@@ -459,6 +459,7 @@ private struct ProHero: View {
                         .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(tint))
                     VStack(alignment: .leading, spacing: 1) {
                         Text(String(localized: "Записано автоматически")).font(.caption.weight(.semibold))
+                            .lineLimit(1).minimumScaleFactor(0.75)
                         Text(String(localized: "Кафе")).font(.caption2).foregroundStyle(Palette.muted)
                     }
                     Spacer(minLength: DS.s6)

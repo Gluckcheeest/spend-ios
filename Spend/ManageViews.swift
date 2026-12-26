@@ -611,14 +611,20 @@ struct RulesView: View {
             .listRowBackground(Rectangle().fill(.surface))
 
             Section(String(localized: "Новое правило")) {
-                TextField(String(localized: "Место содержит… (например, Lidl)"), text: $newText)
+                IconField(symbol: "storefront.fill") { TextField(String(localized: "Место содержит… (например, Lidl)"), text: $newText) }
                 Button {
                     picking = true
                 } label: {
-                    HStack {
+                    IconField(symbol: "tag.fill") {
                         Text(String(localized: "Категория")).foregroundStyle(Palette.ink)
                         Spacer()
-                        Text(d.category(newCategory)?.name ?? String(localized: "Выбрать")).foregroundStyle(Palette.muted)
+                        if let c = d.category(newCategory) {
+                            CategoryIcon(symbol: c.symbol, color: Color(hex: c.colorHex), size: 24)
+                            Text(c.name).foregroundStyle(Palette.ink)
+                        } else {
+                            Text(String(localized: "Выбрать")).foregroundStyle(Palette.muted)
+                        }
+                        Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(Palette.faint)
                     }
                 }
                 let probe = newText.trimmingCharacters(in: .whitespaces).lowercased()
@@ -638,13 +644,18 @@ struct RulesView: View {
                         }
                     }
                 }
-                Button(String(localized: "Добавить правило")) {
+                let ready = !newText.trimmingCharacters(in: .whitespaces).isEmpty && newCategory != nil
+                Button {
                     let text = newText.trimmingCharacters(in: .whitespaces)
                     store.change { $0.rules.insert(MerchantRule(contains: text, categoryID: newCategory), at: 0) }
                     newText = ""; newCategory = nil
                     store.show(String(localized: "Правило добавлено"), symbol: "wand.and.stars")
+                } label: {
+                    Label(String(localized: "Добавить правило"), systemImage: "plus.circle.fill")
+                        .font(.body.weight(.semibold))
+                        .foregroundStyle(ready ? Palette.violet : Palette.faint)
                 }
-                .disabled(newText.trimmingCharacters(in: .whitespaces).isEmpty || newCategory == nil)
+                .disabled(!ready)
             }
             .listRowBackground(Rectangle().fill(.surface))
         }

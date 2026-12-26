@@ -37321,6 +37321,46 @@
         }
       }
     },
+    "Когда закончится неделя с тратами, здесь появится её история: сколько ушло, на что больше всего и как по сравнению с прошлой.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "When a week with spending ends, its story appears here: how much went, on what most, and how it compares with the week before."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cuando termine una semana con gastos, aquí aparecerá su historia: cuánto se gastó, en qué más y cómo se compara con la anterior."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quand une semaine avec des dépenses se termine, son histoire apparaît ici : combien, sur quoi surtout et comparaison avec la précédente."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Шығыны бар апта аяқталғанда, мұнда оның оқиғасы шығады: қанша кетті, ең көбі неге және алдыңғымен салыстырғанда қалай."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Când se termină o săptămână cu cheltuieli, aici apare povestea ei: cât s-a cheltuit, pe ce cel mai mult și comparația cu cea dinainte."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Коли закінчиться тиждень із витратами, тут з'явиться його історія: скільки пішло, на що найбільше і як порівняно з попереднім."
+          }
+        }
+      }
+    },
     "Когда и что": {
       "localizations": {
         "en": {
@@ -57317,6 +57357,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "Перший запис ще попереду"
+          }
+        }
+      }
+    },
+    "Первая история — в понедельник": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "First story arrives Monday"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La primera historia llega el lunes"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Première histoire lundi"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Алғашқы оқиға — дүйсенбіде"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prima poveste — luni"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Перша історія — у понеділок"
           }
         }
       }

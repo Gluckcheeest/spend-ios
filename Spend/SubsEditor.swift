@@ -199,16 +199,16 @@ struct RecurringEditor: View {
         return SpendForm {
             header
             Section {
-                TextField(String(localized: "Название (Netflix, аренда…)"), text: $item.name)
-                TextField(String(localized: "Тариф: Premium, Family, Pro"), text: Binding(get: { item.plan ?? "" }, set: { item.plan = $0.isEmpty ? nil : $0 }))
-                IconMenuRow(title: String(localized: "Тема"),
+                IconField(symbol: "textformat") { TextField(String(localized: "Название (Netflix, аренда…)"), text: $item.name) }
+                IconField(symbol: "star.circle.fill") { TextField(String(localized: "Тариф: Premium, Family, Pro"), text: Binding(get: { item.plan ?? "" }, set: { item.plan = $0.isEmpty ? nil : $0 })) }
+                IconMenuRow(title: String(localized: "Тема"), symbol: "square.grid.2x2.fill",
                             selection: Binding(get: { item.category }, set: { item.subCat = $0.rawValue }),
                             options: SubCat.allCases.map { .init(value: $0, title: $0.title, symbol: $0.symbol) })
             } header: { Text(String(localized: "Сервис")) }
             Section {
                 SubAmountRow(item: $item)
                 SubScheduleRow(item: $item)
-                DatePicker(item.oneTime == true ? String(localized: "Дата платежа") : String(localized: "Следующий платёж"), selection: $item.nextDate, displayedComponents: .date)
+                IconField(symbol: "calendar") { DatePicker(item.oneTime == true ? String(localized: "Дата платежа") : String(localized: "Следующий платёж"), selection: $item.nextDate, displayedComponents: .date) }
                 if let t = item.trialEnds {
                     DatePicker(String(localized: "Бесплатно до"), selection: Binding(get: { t }, set: { item.trialEnds = $0; item.nextDate = $0 }), displayedComponents: .date)
                 }

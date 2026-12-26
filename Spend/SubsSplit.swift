@@ -41,9 +41,17 @@ struct SubSplitSection: View {
                     HStack(spacing: DS.s8) {
                         ForEach(suggestions, id: \.self) { n in
                             Button { add(n) } label: {
-                                Label(n, systemImage: "plus").font(.subheadline.weight(.semibold))
-                                    .padding(.horizontal, DS.s12).frame(minHeight: 34)
-                                    .background(Capsule().fill(Palette.ink.opacity(0.08))).foregroundStyle(Palette.ink)
+                                // Плашка-человек: буква в кружке и имя рядом; Label в форме растягивал значок и текст.
+                                HStack(spacing: DS.s6) {
+                                    Text(verbatim: String(n.prefix(1)).uppercased())
+                                        .font(.caption.weight(.bold)).foregroundStyle(.white)
+                                        .frame(width: 24, height: 24)
+                                        .background(Circle().fill(Palette.violet))
+                                    Text(n).font(.subheadline.weight(.semibold)).lineLimit(1)
+                                    Image(systemName: "plus").font(.caption.weight(.bold)).foregroundStyle(Palette.muted)
+                                }
+                                .padding(.leading, DS.s4).padding(.trailing, DS.s12).frame(minHeight: 34)
+                                .background(Capsule().fill(Palette.ink.opacity(0.08))).foregroundStyle(Palette.ink)
                             }
                             .buttonStyle(PressStyle())
                         }

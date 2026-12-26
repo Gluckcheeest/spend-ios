@@ -48,6 +48,7 @@ struct AutoImportView: View {
                             Button { withAnimation(.spring(duration: 0.4, bounce: 0.2)) { step += 1 } } label: {
                                 Label(String(localized: "Дальше"), systemImage: "arrow.right")
                                     .font(.subheadline.weight(.semibold)).foregroundStyle(Palette.ink)
+                                    .lineLimit(1)
                                     .frame(maxWidth: .infinity).frame(minHeight: 50)
                                     .background(Capsule().fill(Palette.ink.opacity(0.08)))
                             }
@@ -56,6 +57,7 @@ struct AutoImportView: View {
                         Button { if let url = URL(string: "shortcuts://") { openURL(url) } } label: {
                             Label(String(localized: "Открыть «Команды»"), systemImage: "square.stack.3d.up.fill")
                                 .font(.subheadline.weight(.semibold)).foregroundStyle(Palette.onInk)
+                                .lineLimit(1).minimumScaleFactor(0.8)
                                 .frame(maxWidth: .infinity).frame(minHeight: 50)
                                 .background(Capsule().fill(Palette.ink))
                         }

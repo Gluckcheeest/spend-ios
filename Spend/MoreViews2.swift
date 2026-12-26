@@ -472,7 +472,13 @@ struct TripEditor: View {
                                         Label(g.name + " · " + Money.format(g.saved, g.currency), systemImage: g.symbol)
                                     }
                                 }
-                            } label: { Label(String(localized: "Взять из цели"), systemImage: "target").font(.subheadline) }
+                            } label: {
+                                // Только значок: подпись переносилась на две строки и теснила сумму.
+                                Image(systemName: "target").font(.body.weight(.semibold)).foregroundStyle(Palette.accent)
+                                    .frame(width: 36, height: 36)
+                                    .background(Circle().fill(Palette.accent.opacity(0.14)))
+                            }
+                            .accessibilityLabel(String(localized: "Взять из цели"))
                         }
                         Picker("", selection: $currency) {
                             ForEach(Array(Set([d.base, currency, "EUR", "USD", "RON", "GBP"] + d.accounts.map(\.currency))).sorted(), id: \.self) { c in
@@ -968,8 +974,15 @@ struct YearRecapView: View {
 
     private func cards(_ r: YearRecap, _ d: AppData) -> [AnyView] {
         var out: [AnyView] = []
+        // Траты по месяцам года — живая картинка на первой карточке вместо пустоты.
+        let cal = Cal.current
+        let months: [Double] = (1...12).map { m in
+            d.txns.filter { $0.kind == .expense && $0.excluded != true
+                && cal.component(.year, from: $0.date) == r.year && cal.component(.month, from: $0.date) == m }
+                .reduce(0) { $0 + d.baseAmount($1) }
+        }
         out.append(AnyView(card(colors: [0x8B5CF6, 0x3B82F6], top: String(localized: "Ваш \(String(r.year))"),
-                                big: Money.short(r.spent, d.base), sub: String(localized: "потрачено за \(r.days) дн. · \(r.count) операций"),
+                                big: Money.short(r.spent, d.base), sub: String(localized: "потрачено за \(r.days) дн. · \(r.count) операций"), bars: months,
                                 foot: r.previousSpent > 0 ? (r.spent > r.previousSpent ? String(localized: "На \(Int(((r.spent / r.previousSpent) - 1) * 100))% больше, чем в прошлом году") : String(localized: "На \(Int((1 - r.spent / r.previousSpent) * 100))% меньше, чем в прошлом году")) : nil)))
         if let c = r.topCategory {
             out.append(AnyView(card(colors: [c.0.colorHex, 0x111827], top: String(localized: "Больше всего ушло на"), big: c.0.name,
@@ -998,7 +1011,7 @@ struct YearRecapView: View {
         return s.prefix(1).uppercased() + s.dropFirst()
     }
 
-    private func card(colors: [UInt32], top: String, big: String, sub: String, foot: String?, symbol: String? = nil) -> some View {
+    private func card(colors: [UInt32], top: String, big: String, sub: String, bars: [Double]? = nil, foot: String?, symbol: String? = nil) -> some View {
         ZStack(alignment: .topLeading) {
             RoundedRectangle(cornerRadius: DS.rSheet, style: .continuous)
                 .fill(LinearGradient(colors: colors.map { Color(hex: $0) }, startPoint: .topLeading, endPoint: .bottomTrailing))
@@ -1009,11 +1022,29 @@ struct YearRecapView: View {
             VStack(alignment: .leading, spacing: DS.s10) {
                 Text(top).font(.title3.weight(.semibold)).opacity(0.85)
                 Spacer()
+                if let bars, let top = bars.max(), top > 0 {
+                    let now = Cal.current.component(.month, from: Date())
+                    HStack(alignment: .bottom, spacing: DS.s6) {
+                        ForEach(bars.indices, id: \.self) { i in
+                            VStack(spacing: DS.s4) {
+                                Capsule()
+                                    .fill(.white.opacity(bars[i] > 0 ? (i + 1 == now ? 0.95 : 0.6) : 0.18))
+                                    .frame(height: max(6, CGFloat(bars[i] / top) * 120))
+                                Text(verbatim: String(monthName(Cal.current.date(from: DateComponents(year: 2026, month: i + 1)) ?? Date()).prefix(1)))
+                                    .font(.caption2.weight(.semibold)).opacity(0.7)
+                            }
+                            .frame(maxWidth: .infinity)
+                        }
+                    }
+                    .frame(height: 144, alignment: .bottom)
+                    .accessibilityHidden(true)
+                    Spacer()
+                }
                 Text(big).font(.system(size: DS.fixed(52), weight: .heavy, design: .rounded)).lineLimit(2).minimumScaleFactor(0.4).moneyPrivacy(store.hide)
                 Text(sub).font(.title3.weight(.semibold)).moneyPrivacy(store.hide)
                 if let foot { Text(foot).font(.subheadline).opacity(0.85) }
             }
-            .foregroundStyle(Palette.ink)
+            .foregroundStyle(.white)
             .padding(DS.s32)
         }
         .frame(maxHeight: 520)
@@ -1136,9 +1167,9 @@ struct FamilyView: View {
                     }
                     .card(tint: Palette.violet)
                     VStack(spacing: DS.s12) {
-                        TextField(String(localized: "Название, например «Дом»"), text: $name)
+                        IconField(symbol: "house.fill", tint: Palette.violet) { TextField(String(localized: "Название, например «Дом»"), text: $name) }
                         Divider()
-                        TextField(String(localized: "Как вас подписывать"), text: $myName)
+                        IconField(symbol: "person.crop.circle.fill", tint: Palette.violet) { TextField(String(localized: "Как вас подписывать"), text: $myName) }
                     }
                     .card()
                     PrimaryButton(title: working ? String(localized: "Создаю…") : String(localized: "Создать семью и пригласить")) { create() }
@@ -1161,7 +1192,11 @@ struct FamilyView: View {
             CloudShareSheet(share: box.share, container: FamilySync.shared.cloudContainer()).ignoresSafeArea()
         }
         .task { if d.family.enabled { await store.refreshFamily() } }
-        .onAppear { myName = d.family.myName.isEmpty ? UIDevice.current.name : d.family.myName }
+        .onAppear {
+            // Имя устройства («iPhone») — не имя человека: подставляем его, только если оно личное.
+            let device = UIDevice.current.name
+            myName = d.family.myName.isEmpty ? (device == UIDevice.current.model ? "" : device) : d.family.myName
+        }
     }
 
     private struct ShareBox: Identifiable { let share: CKShare; var id: ObjectIdentifier { ObjectIdentifier(share) } }

@@ -677,6 +677,8 @@ struct MilestoneLine: View {
                 RulerBar(fraction: (value - prev) / max(step, 0.0001)).tint(Palette.accent)
                 Text(String(localized: "До \(Money.short(next, currency)) осталось \(Money.format(next - value, currency))"))
                     .font(.caption).foregroundStyle(Palette.muted).monospacedDigit().moneyPrivacy(store.hide)
+                    // Новая строка при каждом изменении суммы: без этого подпись могла остаться от прежнего капитала.
+                    .id(value)
             }
             .padding(.top, DS.s4)
         }

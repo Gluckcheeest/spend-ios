@@ -152,7 +152,7 @@ struct PriceRow: View {
         HStack(spacing: DS.s12) {
             VStack(alignment: .leading, spacing: 2) {
                 Text(item.name).font(.body.weight(.medium)).foregroundStyle(Palette.ink).lineLimit(1)
-                Text("\(item.lastMerchant) · \(DayFormat.dayMonth(item.points.last?.date ?? Date()))")
+                Text([item.lastMerchant, DayFormat.dayMonth(item.points.last?.date ?? Date())].filter { !$0.isEmpty }.joined(separator: " · "))
                     .font(.caption).foregroundStyle(Palette.muted).lineLimit(1)
             }
             Spacer(minLength: DS.s8)
@@ -218,7 +218,7 @@ struct PriceDetailSheet: View {
                             if let hit {
                                 RuleMark(x: .value(String(localized: "Дата"), hit.date)).foregroundStyle(Palette.ink.opacity(0.28)).lineStyle(StrokeStyle(lineWidth: 1))
                                     .annotation(position: .top, spacing: DS.s4, overflowResolution: .init(x: .fit(to: .chart), y: .disabled)) {
-                                        ScrubCallout(title: "\(hit.merchant) · \(DayFormat.dayMonth(hit.date))", value: Money.format(hit.price, currency))
+                                        ScrubCallout(title: [hit.merchant, DayFormat.dayMonth(hit.date)].filter { !$0.isEmpty }.joined(separator: " · "), value: Money.format(hit.price, currency))
                                     }
                             }
                         }
