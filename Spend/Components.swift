@@ -43,6 +43,7 @@ struct CategoryIcon: View {
     var badge: String? = nil
     @Environment(\.iconStyle) private var style
     @Environment(\.squareIcons) private var square
+    @Environment(\.colorScheme) private var scheme
 
     private var shape: AnyShape { square ? AnyShape(RoundedRectangle(cornerRadius: size * 0.3, style: .continuous)) : AnyShape(Circle()) }
 
@@ -66,10 +67,12 @@ struct CategoryIcon: View {
                 SymbolView(symbol).font(.system(size: size * 0.44, weight: .bold)).foregroundStyle(.white)
             default:
                 // Тёплая нейтральная плитка с лёгким оттенком категории: цвет узнаётся, но не кричит.
-                shape.fill(Palette.cardHi.mix(with: color, by: 0.2))
-                shape.stroke(Palette.ink.opacity(0.06), lineWidth: 1)
+                // В тёмной теме подмес сильнее и значок чистым цветом: иначе на тёмном фоне цвета тускнеют и сереют.
+                shape.fill(Palette.cardHi.mix(with: color, by: scheme == .dark ? 0.3 : 0.2))
+                shape.stroke(color.opacity(scheme == .dark ? 0.22 : 0.1), lineWidth: 1)
                 SymbolView(symbol).font(.system(size: size * 0.42, weight: .semibold))
-                    .symbolRenderingMode(.hierarchical).foregroundStyle(color.mix(with: Palette.ink, by: 0.12))
+                    .symbolRenderingMode(.hierarchical)
+                    .foregroundStyle(scheme == .dark ? color.mix(with: .white, by: 0.08) : color.mix(with: Palette.ink, by: 0.12))
             }
         }
         .frame(width: size, height: size)

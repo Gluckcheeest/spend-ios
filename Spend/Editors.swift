@@ -18,18 +18,36 @@ struct SpendForm<Content: View>: View {
         GlassForm {
             content
                 .listRowBackground(Rectangle().fill(.surface))
-                // Каждое поле — своя плитка без линий: форма читается как экран приложения, а не как системные настройки.
-                .listRowSeparator(.hidden)
+                // Поля одной секции — одна карточка с тонкими разделителями: ровно и собранно,
+                // а не стопка отдельных «таблеток».
+                .listRowSeparatorTint(Palette.ink.opacity(0.08))
+                .alignmentGuide(.listRowSeparatorLeading) { $0[.leading] }
         }
         .scrollContentBackground(.hidden)
         .defaultScrollAnchor(DebugFlags.anchor)
-        .listRowSpacing(DS.s6)
-        .listSectionSpacing(DS.s24)
+        .listSectionSpacing(DS.s20)
         // Строки выше и шрифт крупнее: форма читается как экран приложения, а не как системные настройки.
         .environment(\.defaultMinListRowHeight, 52)
         .font(.body.weight(.medium))
         .tint(Palette.control)
         .backdrop(tint)
+    }
+}
+
+/// Поле формы со значком слева: сразу видно, что это за строка, даже когда она заполнена.
+struct IconField<Content: View>: View {
+    var symbol: String
+    var tint: Color = Palette.muted
+    @ViewBuilder var content: Content
+    var body: some View {
+        HStack(spacing: DS.s12) {
+            Image(systemName: symbol)
+                .font(.system(.subheadline, weight: .semibold))
+                .foregroundStyle(tint)
+                .frame(width: 22)
+                .accessibilityHidden(true)
+            content
+        }
     }
 }
 

@@ -702,7 +702,12 @@ struct DebtEditor: View {
                 EditorHeader(symbol: iOwe ? "arrow.up.right" : "arrow.down.left", color: iOwe ? Palette.coral : Palette.income, title: person, amount: amount, currency: currency)
                 Section {
                     Segments(selection: $iOwe, items: [(false, String(localized: "Мне должны")), (true, String(localized: "Я должен"))])
-                    if debt == nil {
+                        .listRowBackground(Color.clear)
+                        .listRowInsets(EdgeInsets())
+                }
+                if debt == nil {
+                    Section {
+                        IconField(symbol: "sparkles", tint: Palette.violet) {
                         TextField(String(localized: "Одной фразой: «Андрей должен мне 50»"), text: $phrase)
                             .onChange(of: phrase) { _, text in
                                 guard let p = DebtPhrase.parse(text) else { return }
@@ -710,9 +715,12 @@ struct DebtEditor: View {
                                 if !p.person.isEmpty { person = p.person }
                                 if let a = p.amount { amount = a }
                             }
+                        }
                     }
-                    TextField(String(localized: "Кто"), text: $person)
-                    HStack {
+                }
+                Section {
+                    IconField(symbol: "person.fill") { TextField(String(localized: "Кто"), text: $person) }
+                    IconField(symbol: "banknote.fill") {
                         AmountField(placeholder: String(localized: "Сумма"), value: $amount, currency: currency, showsSymbol: false)
                         Picker("", selection: $currency) {
                             ForEach(Array(Set([d.base, currency] + d.accounts.map(\.currency))).sorted(), id: \.self) { c in
@@ -721,15 +729,19 @@ struct DebtEditor: View {
                         }
                         .labelsHidden().fixedSize()
                     }
-                    TextField(String(localized: "За что (необязательно)"), text: $note)
-                    Toggle(String(localized: "Срок"), isOn: $hasDue)
-                    if hasDue { DatePicker(String(localized: "Вернуть до"), selection: $due, displayedComponents: .date) }
+                    IconField(symbol: "text.alignleft") { TextField(String(localized: "За что (необязательно)"), text: $note) }
+                }
+                Section {
+                    IconField(symbol: "calendar") { Toggle(String(localized: "Срок"), isOn: $hasDue.animation()) }
+                    if hasDue { IconField(symbol: "flag.fill") { DatePicker(String(localized: "Вернуть до"), selection: $due, displayedComponents: .date) } }
                     if debt == nil {
-                        Picker(String(localized: "Провести через счёт"), selection: $viaAccount) {
-                            Text(String(localized: "Не проводить")).tag(UUID?.none)
-                            ForEach(store.data.accounts) { a in Label(a.name, systemImage: a.kind.symbol).tag(Optional(a.id)) }
+                        IconField(symbol: "building.columns.fill") {
+                            Picker(String(localized: "Провести через счёт"), selection: $viaAccount) {
+                                Text(String(localized: "Не проводить")).tag(UUID?.none)
+                                ForEach(store.data.accounts) { a in Label(a.name, systemImage: a.kind.symbol).tag(Optional(a.id)) }
+                            }
+                            .pickerValueOnly()
                         }
-                        .pickerValueOnly()
                     }
                 }
                 if let debt, !debt.closed {
