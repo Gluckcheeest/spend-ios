@@ -493,6 +493,8 @@ struct TemplatesView: View {
                     .listRowBackground(Color.clear)
             }
             if !d.templates.isEmpty {
+                // Вступление — отдельной секцией: иначе первая строка прилипает к нему квадратным краем.
+                Section {
                 VStack(alignment: .leading, spacing: DS.s8) {
                     CardHeader(symbol: "bookmark.fill", title: String(localized: "Запись в одно касание"), tint: Palette.violet) {
                         StatusPill(text: "\(d.templates.count)", tint: Palette.violet)
@@ -502,7 +504,9 @@ struct TemplatesView: View {
                 }
                 .card(padding: DS.s16, radius: DS.rCard, tint: Palette.violet)
                 .listRowInsets(EdgeInsets()).listRowBackground(Color.clear).listRowSeparator(.hidden)
+                }
             }
+            Section {
             ForEach(d.templates) { t in
                 HStack(spacing: DS.s12) {
                     let c = d.category(t.categoryID)
@@ -531,6 +535,7 @@ struct TemplatesView: View {
             }
             .onDelete { idx in store.change { $0.templates.remove(atOffsets: idx) } }
             .onMove { from, to in store.change { $0.templates.move(fromOffsets: from, toOffset: to) } }
+            }
         }
         .scrollContentBackground(.hidden)
         .themedList(Palette.violet)

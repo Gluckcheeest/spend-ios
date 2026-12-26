@@ -132,6 +132,26 @@ struct TransactionDetailView: View {
                         .padding(.horizontal)
                 }
                 if let card = d.loyaltyCard(for: t) { loyaltyStrip(d, t, card) }
+                // Место на карте: отмеченное через «Изменить место» видно сразу, касание — передвинуть.
+                if let la = t.latitude, let lo = t.longitude {
+                    let c = CLLocationCoordinate2D(latitude: la, longitude: lo)
+                    Button { pinning = true } label: {
+                        Map(initialPosition: .region(MKCoordinateRegion(center: c, latitudinalMeters: 600, longitudinalMeters: 600)), interactionModes: []) {
+                            Marker(d.title(of: t), coordinate: c).tint(tint)
+                        }
+                        .frame(height: 130)
+                        .clipShape(RoundedRectangle(cornerRadius: DS.r2XL, style: .continuous))
+                        .overlay(alignment: .bottomLeading) {
+                            Label(String(localized: "Место на карте"), systemImage: "mappin.and.ellipse")
+                                .font(.caption.weight(.semibold)).foregroundStyle(Palette.ink)
+                                .padding(.horizontal, DS.s10).padding(.vertical, DS.s6)
+                                .glassTrack(Capsule())
+                                .padding(DS.s10)
+                        }
+                        .id("\(la),\(lo)")
+                    }
+                    .buttonStyle(PressStyle())
+                }
                 VStack(spacing: 0) {
                     if t.excluded == true { row("minus.circle", String(localized: "Статистика"), String(localized: "Не учитывается")) }
                     row("person.crop.circle", String(localized: "Добавлено"), t.source == .manual ? String(localized: "Вы, вручную") : t.source.title)
@@ -160,6 +180,10 @@ struct TransactionDetailView: View {
                         }
                         .padding(.vertical, DS.s12)
                         Divider().opacity(0.3)
+                    }
+                    // Гарантия, добавленная из меню, — сразу видна в карточке.
+                    if let w = d.warranties.first(where: { $0.name == d.title(of: t) && Cal.current.isDate($0.purchased, inSameDayAs: t.date) }) {
+                        row("checkmark.seal.fill", String(localized: "Гарантия"), String(localized: "до \(DayFormat.dayMonth(w.expires)) \(Cal.current.component(.year, from: w.expires))"))
                     }
                     row("building.columns.fill", t.kind == .transfer ? String(localized: "Откуда") : String(localized: "Счёт"), d.account(t.accountID)?.name ?? "—")
                     if t.kind == .transfer { row("arrow.right.circle.fill", String(localized: "Куда"), d.account(t.toAccountID)?.name ?? "—") }

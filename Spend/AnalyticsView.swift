@@ -109,7 +109,7 @@ struct AnalyticsView: View {
                     .accessibilityLabel(String(localized: "Спросить Embera"))
             }
             ToolbarItem(placement: .primaryAction) {
-                ShareLink(item: report(d)) { Image(systemName: "square.and.arrow.up") }
+                ShareLink(item: report(d)) { Image(systemName: "square.and.arrow.up").offset(y: -1.5) } // значок «тяжёлый» снизу — чуть выше, чтобы стоял по центру круга
                     .accessibilityLabel(String(localized: "Поделиться отчётом"))
             }
         }
