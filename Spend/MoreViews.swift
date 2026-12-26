@@ -598,11 +598,14 @@ struct WishCard: View {
         let d = store.data
         VStack(alignment: .leading, spacing: DS.s8) {
             ZStack {
+                // Свет под предметом гаснет внутри плитки: без резкой границы ни в светлой, ни в тёмной теме.
                 RoundedRectangle(cornerRadius: DS.rXL, style: .continuous)
-                    .fill(RadialGradient(colors: [Palette.coral.opacity(0.35), Palette.card], center: .center, startRadius: 4, endRadius: 90))
+                    .fill(Palette.ink.opacity(0.04))
+                    .overlay(RoundedRectangle(cornerRadius: DS.rXL, style: .continuous)
+                        .fill(RadialGradient(colors: [Palette.coral.opacity(0.28), .clear], center: .center, startRadius: 4, endRadius: 80)))
                 if let img = WishImages.image(wish.image) {
                     Image(uiImage: img).resizable().scaledToFit().padding(DS.s10)
-                        .shadow(color: .black.opacity(0.4), radius: 10, y: 6)
+                        .shadow(color: .black.opacity(0.22), radius: 8, y: 5)
                 } else if let h = d.workHours(wish.price, wish.currency) {
                     // Без фото главная цифра — сколько работы стоит желание.
                     VStack(spacing: DS.s4) {
