@@ -6,14 +6,15 @@ struct HomeView: View {
     @Environment(SpendStore.self) private var store
     @Environment(\.colorScheme) private var colorScheme
     @Binding var route: Route?
-    @State private var collapsed = false
+    /// Состояние прокрутки живёт в отдельном объекте: тело главной его не читает и не пересчитывается
+    /// при каждом старте и остановке ленты — раньше это давало рывок в начале прокрутки.
+    @State private var scroll = HomeScroll()
     @State private var newCredit = false
     @State private var openAccount: AccountRef?
     @State private var editAccount: AccountRef?
-    @State private var scrolled = false
-    @State private var scrollingNow = false
     @State private var hideTrigger = false
     @State private var overview = false
+    @State private var editMetrics = false
     @AppStorage("capsuleDismissed") private var capsuleDismissed = ""
 
     var body: some View {
@@ -48,10 +49,13 @@ struct HomeView: View {
             // Трата «прилетает» снизу, от кнопки «+», уже после того как лист ввода закрылся.
             .animation(reduceMotion ? .easeOut(duration: 0.2) : .spring(duration: 0.6, bounce: 0.22).delay(0.3), value: d.txns.count)
             .modifier(MonthWin())
-            // Частицы стоят, пока лента едет или кольцо ушло за экран: прокрутка остаётся плавной.
-            .environment(\.particlesPaused, scrollingNow || collapsed)
         }
-        .onScrollPhaseChange { _, phase in scrollingNow = phase.isScrolling }
+        // Частицы стоят, пока лента едет или кольцо ушло за экран: прокрутка остаётся плавной.
+        .modifier(ParticlesPauser(scroll: scroll))
+        .onScrollPhaseChange { _, phase in
+            let v = phase.isScrolling
+            if scroll.scrolling != v { scroll.scrolling = v }
+        }
         .defaultScrollAnchor(DebugFlags.anchor)
         .scrollIndicators(.hidden)
         .modifier(TimeZoneTripPrompt())
@@ -66,27 +70,17 @@ struct HomeView: View {
         .onScrollGeometryChange(for: Bool.self) { geo in
             geo.contentOffset.y + geo.contentInsets.top > 300
         } action: { _, new in
-            withAnimation(.spring(duration: 0.35)) { collapsed = new }
+            withAnimation(.spring(duration: 0.35)) { scroll.collapsed = new }
         }
         .onScrollGeometryChange(for: Bool.self) { geo in
             geo.contentOffset.y + geo.contentInsets.top > 12
         } action: { _, new in
-            withAnimation(.easeOut(duration: 0.2)) { scrolled = new }
+            withAnimation(.easeOut(duration: 0.2)) { scroll.scrolled = new }
         }
         // Контент не просвечивает под часами и островом.
+        .overlay(alignment: .top) { HomeTopVeil(scroll: scroll, compact: d.settings.compactHero) }
         .overlay(alignment: .top) {
-            GeometryReader { g in
-                Rectangle().fill(.ultraThinMaterial)
-                    .mask(LinearGradient(stops: [.init(color: .black, location: 0), .init(color: .black, location: 0.55), .init(color: .clear, location: 1)],
-                                         startPoint: .top, endPoint: .bottom))
-                    .frame(height: g.safeAreaInsets.top + (collapsed && d.settings.compactHero ? 44 : 14))
-                    .offset(y: -g.safeAreaInsets.top)
-                    .opacity(scrolled ? 1 : 0)
-            }
-            .allowsHitTesting(false)
-        }
-        .overlay(alignment: .top) {
-            if collapsed && d.settings.compactHero { stickyBar(d).transition(.move(edge: .top).combined(with: .opacity)) }
+            HomeStickyHost(scroll: scroll, enabled: d.settings.compactHero) { stickyBar(d) }
         }
         .haptic(.impact(weight: .medium), trigger: hideTrigger)
         .background(
@@ -97,15 +91,18 @@ struct HomeView: View {
             }
             .ignoresSafeArea()
         )
+        .sheet(isPresented: $editMetrics) {
+            NavigationStack { MetricsEditor() }.environment(store).presentationDetents([.large]).themedSheet(Palette.blue)
+        }
         .sheet(isPresented: $overview) {
-            BudgetOverviewSheet().environment(store).clipToSheet().presentationDetents([.medium, .large]).presentationCornerRadius(DS.rSheet).themedSheet(Palette.accent)
+            BudgetOverviewSheet().environment(store).clipToSheet().presentationDetents([.medium, .large]).themedSheet(Palette.accent)
         }
         // «+» на карточке кредиток сразу открывает новую кредитную карту, а не общий список счетов.
         .sheet(item: $openAccount) { b in
             NavigationStack { AccountDetailView(accountID: b.id) }
                 .environment(store)
                 .presentationDetents([.large])
-                .presentationCornerRadius(DS.rSheet)
+                
         }
         .sheet(item: $editAccount) { b in
             if let a = store.data.account(b.id) {
@@ -137,7 +134,8 @@ struct HomeView: View {
             else { starter(.recurring, "arrow.triangle.2.circlepath", Palette.violet, String(localized: "Подписки"), String(localized: "Добавьте подписку — покажем, сколько уходит в месяц")) }
         case .recent: if !d.txns.isEmpty { recentCard(d) }
         case .tracker:
-            if let tracker = d.trackers.first { trackerCard(tracker, d) }
+            if d.trackers.count > 1 { TrackerPager(trackers: d.trackers) { t in trackerCard(t, d) } }
+            else if let tracker = d.trackers.first { trackerCard(tracker, d) }
             else { starter(.trackers, "leaf.fill", Palette.income, String(localized: "Отказ от привычки"), String(localized: "Бросьте привычку — посчитаем, сколько сэкономили")) }
         case .goal:
             if let goal = d.goals.first(where: { !$0.isReached && $0.completedAt == nil }) ?? d.goals.first(where: { $0.completedAt == nil }) { goalCard(goal) }
@@ -214,22 +212,40 @@ struct HomeView: View {
                     let used = max(0, -bal)
                     Button { openAccount = AccountRef(id: a.id) } label: {
                         HStack(spacing: DS.s12) {
-                            Image(systemName: "creditcard.fill").font(.subheadline.weight(.bold)).foregroundStyle(.white)
-                                .frame(width: 40, height: 28)
-                                .background(RoundedRectangle(cornerRadius: 6, style: .continuous)
-                                    .fill(LinearGradient(colors: [Color(hex: a.colorHex), Color(hex: a.colorHex).opacity(0.6)], startPoint: .topLeading, endPoint: .bottomTrailing)))
+                            // Мини-карта: цвет счёта, чип и последние цифры.
+                            ZStack(alignment: .bottomLeading) {
+                                RoundedRectangle(cornerRadius: 7, style: .continuous)
+                                    .fill(LinearGradient(colors: [Color(hex: a.colorHex).mix(with: .white, by: 0.12), Color(hex: a.colorHex).mix(with: .black, by: 0.3)], startPoint: .topLeading, endPoint: .bottomTrailing))
+                                RoundedRectangle(cornerRadius: 2, style: .continuous).fill(Color(hex: 0xF5D47A).opacity(0.9))
+                                    .frame(width: 10, height: 8).offset(x: 6, y: -18)
+                                Text(verbatim: a.last4.map { "•• \($0)" } ?? "••").font(.system(size: 8, weight: .bold).monospacedDigit())
+                                    .foregroundStyle(.white.opacity(0.9)).padding(5)
+                            }
+                            .frame(width: 52, height: 34)
+                            .shadow(color: Color(hex: a.colorHex).opacity(0.35), radius: 5, y: 2)
                             VStack(alignment: .leading, spacing: DS.s6) {
-                                HStack {
-                                    Text(a.name).font(.subheadline.weight(.semibold)).foregroundStyle(Palette.ink)
+                                HStack(alignment: .firstTextBaseline) {
+                                    Text(a.name).font(.subheadline.weight(.semibold)).foregroundStyle(Palette.ink).lineLimit(1)
                                     Spacer()
-                                    Text(Money.format(used, a.currency)).font(.system(.subheadline, design: .rounded).weight(.bold))
+                                    Text(Money.format(used, a.currency)).font(.system(.subheadline, design: .rounded).weight(.bold)).monospacedDigit()
                                         .foregroundStyle(used > 0 ? Palette.coral : Palette.ink).moneyPrivacy(store.hide)
                                 }
                                 if lim > 0 {
                                     RulerBar(fraction: (min(used, lim)) / max(lim, 0.0001)).tint(used / lim > 0.8 ? Palette.coral : Palette.accent)
-                                    Text(String(localized: "доступно \(Money.short(lim - used, a.currency))")).font(.caption2).foregroundStyle(Palette.muted).moneyPrivacy(store.hide)
+                                    HStack {
+                                        Text(String(localized: "доступно \(Money.short(lim - used, a.currency))")).foregroundStyle(Palette.muted).moneyPrivacy(store.hide)
+                                        Spacer()
+                                        Text(verbatim: "\(Int((min(used, lim) / lim * 100).rounded()))%").foregroundStyle(used / lim > 0.8 ? Palette.coral : Palette.faint)
+                                    }
+                                    .font(.caption2.weight(.medium))
                                 } else {
-                                    Text(String(localized: "Укажите лимит — покажем, сколько доступно")).font(.caption2).foregroundStyle(Palette.muted)
+                                    Button { editAccount = AccountRef(id: a.id) } label: {
+                                        Label(String(localized: "Указать лимит"), systemImage: "plus.circle.fill")
+                                            .font(.caption.weight(.semibold)).foregroundStyle(Palette.accent)
+                                            .padding(.horizontal, DS.s10).padding(.vertical, DS.s4)
+                                            .background(Capsule().fill(Palette.accent.opacity(0.14)))
+                                    }
+                                    .buttonStyle(PressStyle())
                                 }
                             }
                             Image(systemName: "chevron.right").font(.caption.weight(.bold)).foregroundStyle(Palette.faint)
@@ -415,6 +431,16 @@ struct HomeView: View {
                             .buttonStyle(PressStyle())
                             .foregroundStyle(Palette.ink)
                         }
+                        // В конце ленты — карандаш: какие пузыри показывать и в каком порядке.
+                        Button { editMetrics = true } label: {
+                            Image(systemName: "pencil")
+                                .font(.system(.subheadline, weight: .bold)).foregroundStyle(Palette.muted)
+                                .frame(width: 46, height: 46)
+                                .background(Circle().fill(.surface))
+                                .overlay(Circle().strokeBorder(Palette.ink.opacity(0.06), lineWidth: 1))
+                        }
+                        .buttonStyle(PressStyle())
+                        .accessibilityLabel(String(localized: "Настроить пузыри"))
                     }
                 }
                 .scrollIndicators(.hidden)
@@ -886,11 +912,15 @@ struct HomeView: View {
                 .moneyPrivacy(store.hide)
             let shown = d.visibleAccounts.filter { !d.settings.accountsHidden.contains($0.id) }
             if d.settings.accountsLayout == 1 {
-                VStack(spacing: -62) {
-                    ForEach(shown) { a in
-                        AccountMiniCard(account: a, balance: d.balance(of: a), base: d.base, baseBalance: d.convert(d.balance(of: a), from: a.currency, to: d.base),
-                                        neutral: d.settings.accountsStyle == 1, wide: true)
-                            .onTapGesture { route = .hub(.accounts) }
+                // Стопка как в Wallet: карты непрозрачные, у каждой видна шапка с названием и остатком,
+                // последняя — целиком. Нажатие открывает сам счёт.
+                VStack(spacing: -(StackAccountCard.height - StackAccountCard.peek)) {
+                    ForEach(Array(shown.enumerated()), id: \.element.id) { i, a in
+                        Button { openAccount = AccountRef(id: a.id) } label: {
+                            StackAccountCard(account: a, d: d, neutral: d.settings.accountsStyle == 1, isLast: i == shown.count - 1)
+                        }
+                        .buttonStyle(PressStyle())
+                        .zIndex(Double(i))
                     }
                 }
                 .padding(.bottom, DS.s4)
@@ -1022,3 +1052,78 @@ struct DotGrid: View {
 
 /// Ссылка на счёт для листов на главной.
 struct AccountRef: Identifiable { var id: UUID }
+
+
+// MARK: - Прокрутка главной без лишних пересчётов
+
+@Observable final class HomeScroll {
+    var scrolling = false
+    var collapsed = false
+    var scrolled = false
+}
+
+/// Ставит частицы на паузу; пересчитывается только этот модификатор, а не вся главная.
+private struct ParticlesPauser: ViewModifier {
+    let scroll: HomeScroll
+    func body(content: Content) -> some View {
+        content.environment(\.particlesPaused, scroll.scrolling || scroll.collapsed)
+    }
+}
+
+/// Плавная тень под часами: без живого размытия, чтобы не нагружать прокрутку.
+private struct HomeTopVeil: View {
+    let scroll: HomeScroll
+    var compact: Bool
+    var body: some View {
+        GeometryReader { g in
+            LinearGradient(stops: [.init(color: Palette.bg.opacity(0.9), location: 0), .init(color: Palette.bg.opacity(0.6), location: 0.5), .init(color: Palette.bg.opacity(0), location: 1)],
+                           startPoint: .top, endPoint: .bottom)
+                .frame(height: g.safeAreaInsets.top + (scroll.collapsed && compact ? 44 : 14))
+                .offset(y: -g.safeAreaInsets.top)
+                .opacity(scroll.scrolled ? 1 : 0)
+        }
+        .allowsHitTesting(false)
+    }
+}
+
+private struct HomeStickyHost<Bar: View>: View {
+    let scroll: HomeScroll
+    var enabled: Bool
+    @ViewBuilder var bar: () -> Bar
+    var body: some View {
+        if scroll.collapsed && enabled { bar().transition(.move(edge: .top).combined(with: .opacity)) }
+    }
+}
+
+
+/// Несколько трекеров на главной: листаются свайпом, точки снизу показывают, какой открыт.
+private struct TrackerPager<Card: View>: View {
+    var trackers: [AbstainTracker]
+    @ViewBuilder var card: (AbstainTracker) -> Card
+    @State private var page: UUID?
+
+    var body: some View {
+        VStack(spacing: DS.s8) {
+            ScrollView(.horizontal) {
+                LazyHStack(spacing: DS.s10) {
+                    ForEach(trackers) { t in
+                        card(t).containerRelativeFrame(.horizontal).id(t.id)
+                    }
+                }
+                .scrollTargetLayout()
+            }
+            .scrollTargetBehavior(.viewAligned)
+            .scrollPosition(id: $page)
+            .scrollIndicators(.hidden)
+            .scrollClipDisabled()
+            HStack(spacing: 6) {
+                ForEach(trackers) { t in
+                    Capsule().fill((page ?? trackers.first?.id) == t.id ? Palette.ink : Palette.faint)
+                        .frame(width: (page ?? trackers.first?.id) == t.id ? 16 : 6, height: 6)
+                }
+            }
+            .animation(.snappy, value: page)
+        }
+        .sensoryFeedback(.selection, trigger: page)
+    }
+}

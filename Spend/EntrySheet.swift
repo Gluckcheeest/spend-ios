@@ -136,7 +136,7 @@ struct EntrySheet: View {
         .sheet(item: $sheet) { s in
             subSheet(s)
                 .environment(store)
-                .presentationCornerRadius(32)
+                
                 .themedSheet(Palette.indigo)
         }
         .haptic(.impact(weight: .light, intensity: 0.6), trigger: keyTick)
@@ -232,13 +232,14 @@ struct EntrySheet: View {
                 }
                 Button { sheet = .date } label: { Label(String(localized: "Дата и время"), systemImage: "calendar") }
             } label: {
+                // Такое же стекло и размер, как у крестика слева.
                 Image(systemName: "ellipsis")
-                    .font(.system(.body, weight: .bold))
+                    .font(.system(size: 44 * 0.38, weight: .semibold))
                     .foregroundStyle(Palette.ink)
-                    .frame(width: DS.iconL, height: DS.iconL)
-                    .background(.ultraThinMaterial, in: Circle())
-                    .overlay(Circle().strokeBorder(Palette.ink.opacity(0.1)))
+                    .frame(width: 44, height: 44)
+                    .contentShape(Circle())
             }
+            .glass(Circle())
         }
         .padding(.top, DS.s14)
     }
@@ -251,6 +252,19 @@ struct EntrySheet: View {
         return Text(shown[..<r.lowerBound]).foregroundStyle(color) + Text(shown[r.lowerBound...]).foregroundStyle(color.opacity(0.45))
     }
 
+    /// Свои валюты сверху, остальные — в подменю «Все валюты».
+    @ViewBuilder private func currencyMenu(_ d: AppData) -> some View {
+        let mine = (DefaultData.currencies + [d.base] + d.accounts.map(\.currency) + d.settings.favoriteCurrencies).uniqued()
+        ForEach(mine, id: \.self) { c in
+            Button("\(Currencies.flag(c)) \(c) — \(Currencies.name(c))") { currency = c }
+        }
+        Menu(String(localized: "Все валюты")) {
+            ForEach(Currencies.all.filter { !mine.contains($0) }, id: \.self) { c in
+                Button("\(Currencies.flag(c)) \(c) — \(Currencies.name(c))") { currency = c }
+            }
+        }
+    }
+
     private func amountDisplay(_ d: AppData) -> some View {
         VStack(spacing: DS.s6) {
             if Calc.hasOperator(expr) {
@@ -261,9 +275,13 @@ struct EntrySheet: View {
             }
             HStack(alignment: .firstTextBaseline, spacing: DS.s6) {
                 if Money.symbolFirst(currency) {
-                    Text(Money.symbol(currency))
-                        .font(.system(.title, design: .rounded, weight: .bold))
-                        .foregroundStyle(Palette.muted)
+                    // Нажатие на знак валюты — сразу выбор валюты.
+                    Menu { currencyMenu(d) } label: {
+                        Text(Money.symbol(currency))
+                            .font(.system(.title, design: .rounded, weight: .bold))
+                            .foregroundStyle(Palette.muted)
+                    }
+                    .accessibilityLabel(String(localized: "Валюта"))
                 }
                 amountText(Calc.hasOperator(expr) ? Calc.pretty(Calc.string(value)) : (expr.isEmpty ? "0" : Calc.pretty(expr)),
                            color: expr.isEmpty ? Palette.faint : kind == .income ? Palette.income : Palette.ink)
@@ -271,9 +289,13 @@ struct EntrySheet: View {
                     .contentTransition(.numericText())
                     .animation(.snappy(duration: 0.2), value: expr)
                 if !Money.symbolFirst(currency) {
-                    Text(Money.symbol(currency))
-                        .font(.system(.title, design: .rounded, weight: .bold))
-                        .foregroundStyle(Palette.muted)
+                    // Нажатие на знак валюты — сразу выбор валюты.
+                    Menu { currencyMenu(d) } label: {
+                        Text(Money.symbol(currency))
+                            .font(.system(.title, design: .rounded, weight: .bold))
+                            .foregroundStyle(Palette.muted)
+                    }
+                    .accessibilityLabel(String(localized: "Валюта"))
                 }
             }
             .lineLimit(1)
@@ -397,11 +419,7 @@ struct EntrySheet: View {
                     .buttonStyle(PressStyle())
                 }
 
-                Menu {
-                    ForEach(DefaultData.currencies, id: \.self) { c in
-                        Button("\(Currencies.flag(c)) \(c) — \(Currencies.name(c))") { currency = c }
-                    }
-                } label: {
+                Menu { currencyMenu(d) } label: {
                     Chip(title: currency, symbol: "dollarsign.circle")
                 }
 
@@ -414,8 +432,10 @@ struct EntrySheet: View {
                     .accessibilityHint(Text(String(localized: "Убрать скидку")))
                 }
             }
-            .padding(.horizontal, DS.s2)
+            // Лента доходит до краёв экрана, а не обрывается у отступа: в начале и в конце — тот же отступ, что у экрана.
+            .padding(.horizontal, DS.s20)
         }
+        .padding(.horizontal, -DS.s20)
         .scrollIndicators(.hidden)
         .buttonStyle(PressStyle())
         .onChange(of: photoPick) { _, item in

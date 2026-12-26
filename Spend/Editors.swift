@@ -26,9 +26,9 @@ struct SpendForm<Content: View>: View {
         .scrollContentBackground(.hidden)
         .defaultScrollAnchor(DebugFlags.anchor)
         .listSectionSpacing(DS.s20)
-        // Строки выше и шрифт крупнее: форма читается как экран приложения, а не как системные настройки.
+        // Строки выше: форма читается как экран приложения. Шрифт не задаём всей форме —
+        // иначе подсказки под секциями становятся размером с поля.
         .environment(\.defaultMinListRowHeight, 52)
-        .font(.body.weight(.medium))
         .tint(Palette.control)
         .backdrop(tint)
     }
@@ -166,10 +166,12 @@ struct EditorHeader: View {
             if card {
                 ZStack {
                     if !reduceTransparency {
-                        Ellipse()
-                            .fill(RadialGradient(colors: [color.opacity(0.38), color.opacity(0.08), .clear], center: .center, startRadius: 4, endRadius: 110))
-                            .frame(width: 260, height: 130)
-                            .blur(radius: DS.s8)
+                        // Свет за картой гаснет до нуля внутри своей рамки — без blur, который на стекле листа
+                        // рисовал тёмный прямоугольник вокруг карты.
+                        Rectangle()
+                            .fill(EllipticalGradient(colors: [color.opacity(0.34), color.opacity(0.1), .clear], center: .center, startRadiusFraction: 0, endRadiusFraction: 0.5))
+                            .frame(width: 340, height: 180)
+                            .allowsHitTesting(false)
                     }
                     cardPreview
                 }
@@ -178,27 +180,38 @@ struct EditorHeader: View {
                 .listRowBackground(Color.clear)
                 .listRowInsets(EdgeInsets())
             } else {
-                // Компактная шапка: значок и название в одну строку — форма начинается сразу под ней.
+                // Баннер: цвет объекта во всю ширину, крупный знак-водяной знак справа, плитка и название слева.
                 HStack(spacing: DS.s14) {
                     plate
-                    VStack(alignment: .leading, spacing: DS.s2) {
+                    VStack(alignment: .leading, spacing: DS.s4) {
                         Text(title.isEmpty ? String(localized: "Без названия") : title)
                             .font(.system(.title3, design: .rounded, weight: .bold))
                             .foregroundStyle(title.isEmpty ? Palette.muted : Palette.ink)
                             .lineLimit(2)
-                        if let amount, amount > 0 { amountText(amount).foregroundStyle(color) }
+                        if let amount, amount > 0 {
+                            amountText(amount).foregroundStyle(color.mix(with: .white, by: 0.15))
+                        }
                     }
                     Spacer(minLength: 0)
                 }
-                .padding(DS.s14)
-                .background(
-                    RoundedRectangle(cornerRadius: DS.rXL, style: .continuous)
-                        .fill(LinearGradient(colors: [color.opacity(reduceTransparency ? 0.12 : 0.22), color.opacity(0.04)], startPoint: .topLeading, endPoint: .bottomTrailing))
-                        .background(RoundedRectangle(cornerRadius: DS.rXL, style: .continuous).fill(.surface))
-                )
-                .overlay(RoundedRectangle(cornerRadius: DS.rXL, style: .continuous).strokeBorder(color.opacity(0.2)))
+                .padding(.horizontal, DS.s16)
+                .frame(maxWidth: .infinity, minHeight: 104, alignment: .leading)
+                .background {
+                    ZStack(alignment: .trailing) {
+                        LinearGradient(colors: [color.opacity(reduceTransparency ? 0.18 : 0.34), color.opacity(0.10)], startPoint: .topLeading, endPoint: .bottomTrailing)
+                        RadialGradient(colors: [color.opacity(0.35), .clear], center: .leading, startRadius: 4, endRadius: 180)
+                        SymbolView(symbol)
+                            .font(.system(size: 110, weight: .bold))
+                            .foregroundStyle(color.opacity(0.16))
+                            .rotationEffect(.degrees(-14))
+                            .offset(x: 26, y: 10)
+                    }
+                    .background(.surface)
+                }
+                .clipShape(RoundedRectangle(cornerRadius: DS.r2XL, style: .continuous))
+                .overlay(RoundedRectangle(cornerRadius: DS.r2XL, style: .continuous).strokeBorder(color.opacity(0.28)))
                 .listRowBackground(Color.clear)
-                .listRowInsets(EdgeInsets(top: DS.s4, leading: DS.s16, bottom: DS.s4, trailing: DS.s16))
+                .listRowInsets(EdgeInsets(top: DS.s4, leading: 0, bottom: DS.s4, trailing: 0))
             }
         }
         .animation(DS.Motion.move, value: color)
@@ -398,17 +411,19 @@ struct AccountEditor: View {
                 EditorHeader(symbol: account.kind.symbol, color: Color(hex: account.colorHex), title: account.name, amount: isNew ? account.initialBalance : balanceNow ?? 0, currency: account.currency, card: true)
                 Section {
                     IconField(symbol: "textformat") { TextField(String(localized: "Название"), text: $account.name) }
-                    Picker(String(localized: "Тип"), selection: $account.kind) {
-                        ForEach(AccountKind.allCases) { k in Label(k.title, systemImage: k.symbol).tag(k) }
+                    IconField(symbol: account.kind.symbol) {
+                        Picker(String(localized: "Тип"), selection: $account.kind) {
+                            ForEach(AccountKind.allCases) { k in Label(k.title, systemImage: k.symbol).tag(k) }
+                        }
+                        .pickerValueOnly()
                     }
-                    .pickerValueOnly()
-                    CurrencyMenu(code: $account.currency)
+                    IconField(symbol: "dollarsign.arrow.circlepath") { CurrencyMenu(code: $account.currency) }
                 }
                 Section {
                     if isNew {
-                        AmountField(placeholder: String(localized: "Начальный остаток"), value: $account.initialBalance.optional, currency: account.currency)
+                        IconField(symbol: "banknote.fill") { AmountField(placeholder: String(localized: "Начальный остаток"), value: $account.initialBalance.optional, currency: account.currency) }
                     } else {
-                        AmountField(placeholder: String(localized: "Текущий остаток"), value: $balanceNow, currency: account.currency)
+                        IconField(symbol: "banknote.fill") { AmountField(placeholder: String(localized: "Текущий остаток"), value: $balanceNow, currency: account.currency) }
                     }
                 } header: {
                     Text(isNew ? String(localized: "Сколько сейчас на счёте") : String(localized: "Остаток"))
@@ -417,35 +432,39 @@ struct AccountEditor: View {
                 }
                 if account.kind == .card || account.kind == .credit {
                     Section {
-                        Picker(String(localized: "Платёжная система"), selection: Binding(get: { account.cardSystem ?? "" }, set: { account.cardSystem = $0.isEmpty ? nil : $0 })) {
-                            Text(String(localized: "Не указана")).tag("")
-                            ForEach(CardSystem.all, id: \.self) { Text(CardSystem.title($0)).tag($0) }
+                        IconField(symbol: "creditcard.fill") {
+                            Picker(String(localized: "Платёжная система"), selection: Binding(get: { account.cardSystem ?? "" }, set: { account.cardSystem = $0.isEmpty ? nil : $0 })) {
+                                Text(String(localized: "Не указана")).tag("")
+                                ForEach(CardSystem.all, id: \.self) { Text(CardSystem.title($0)).tag($0) }
+                            }
                         }
-                        TextField(String(localized: "Последние 4 цифры"), text: Binding(get: { account.last4 ?? "" }, set: {
-                            let digits = String($0.filter(\.isNumber).prefix(4)); account.last4 = digits.isEmpty ? nil : digits
-                        }))
-                        .keyboardType(.numberPad)
+                        IconField(symbol: "number") {
+                            TextField(String(localized: "Последние 4 цифры"), text: Binding(get: { account.last4 ?? "" }, set: {
+                                let digits = String($0.filter(\.isNumber).prefix(4)); account.last4 = digits.isEmpty ? nil : digits
+                            }))
+                            .keyboardType(.numberPad)
+                        }
                         if account.kind == .credit {
-                            AmountField(placeholder: String(localized: "Кредитный лимит"), value: $account.creditLimit, currency: account.currency)
+                            IconField(symbol: "gauge.with.dots.needle.67percent") { AmountField(placeholder: String(localized: "Кредитный лимит"), value: $account.creditLimit, currency: account.currency) }
                         }
                     } header: { Text(String(localized: "Карта")) } footer: {
                         Text(String(localized: "Номер карты целиком не нужен и не хранится."))
                     }
                 }
                 Section {
-                    AmountField(placeholder: String(localized: "Отложено"), value: $account.reserved, currency: account.currency)
-                    TextField(String(localized: "Группа, например Бизнес"), text: Binding(get: { account.group ?? "" }, set: { account.group = $0.isEmpty ? nil : $0 }))
-                    TextField(String(localized: "Заметка к счёту"), text: Binding(get: { account.note ?? "" }, set: { account.note = $0.isEmpty ? nil : $0 }), axis: .vertical)
+                    IconField(symbol: "lock.fill") { AmountField(placeholder: String(localized: "Отложено"), value: $account.reserved, currency: account.currency) }
+                    IconField(symbol: "folder.fill") { TextField(String(localized: "Группа, например Бизнес"), text: Binding(get: { account.group ?? "" }, set: { account.group = $0.isEmpty ? nil : $0 })) }
+                    IconField(symbol: "text.alignleft") { TextField(String(localized: "Заметка к счёту"), text: Binding(get: { account.note ?? "" }, set: { account.note = $0.isEmpty ? nil : $0 }), axis: .vertical) }
                 } footer: {
                     Text(String(localized: "Отложенные деньги остаются на счёте, но не считаются свободными. Группы объединяют счета в списке."))
                 }
                 Section {
-                    Toggle(String(localized: "Счёт по умолчанию"), isOn: $account.isDefault)
-                    Toggle(String(localized: "Не учитывать в капитале"), isOn: $account.excludeFromNetWorth)
-                    Toggle(String(localized: "Скрыть из списков"), isOn: $account.isHidden)
+                    IconField(symbol: "star.fill") { Toggle(String(localized: "Счёт по умолчанию"), isOn: $account.isDefault) }
+                    IconField(symbol: "chart.pie.fill") { Toggle(String(localized: "Не учитывать в капитале"), isOn: $account.excludeFromNetWorth) }
+                    IconField(symbol: "eye.slash.fill") { Toggle(String(localized: "Скрыть из списков"), isOn: $account.isHidden) }
                 }
                 Section {
-                    TextField(String(localized: "Например, Revolut или Visa ••1234"), text: $account.walletCardName)
+                    IconField(symbol: "wallet.pass.fill") { TextField(String(localized: "Например, Revolut или Visa ••1234"), text: $account.walletCardName) }
                 } header: {
                     Text(String(localized: "Карта в Apple Wallet"))
                 } footer: {

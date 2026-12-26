@@ -148,6 +148,7 @@ struct ProView: View {
     @State private var selected = ProStore.yearlyID
     @State private var manage = false
     @State private var remindTrial = TrialReminder.enabled
+    @State private var redeem = false
 
     /// Цвета Pro: тёплый градиент «углей» — от золота к кораллу и фиолетовому.
     static let ember: [Color] = [Color(hex: 0xFFC56B), Color(hex: 0xFF7A59), Color(hex: 0xC86BFA)]
@@ -177,10 +178,12 @@ struct ProView: View {
                     Text(m).font(.subheadline.weight(.semibold)).foregroundStyle(Palette.control)
                         .multilineTextAlignment(.center).frame(maxWidth: .infinity)
                 }
-                HStack(spacing: DS.s20) {
+                HStack(spacing: DS.s16) {
                     Button(String(localized: "Восстановить покупки")) { Task { await pro.restore() } }
+                    Button(String(localized: "Промокод")) { redeem = true }
                     Link(String(localized: "Условия"), destination: URL(string: "https://www.apple.com/legal/internet-services/itunes/dev/stdeula/")!)
                 }
+                .lineLimit(1).minimumScaleFactor(0.75)
                 .font(.caption).foregroundStyle(Palette.muted)
                 .frame(maxWidth: .infinity)
             }
@@ -197,6 +200,8 @@ struct ProView: View {
         .presentationBackground(Palette.bg)
         .task { await pro.load() }
         .manageSubscriptionsSheet(isPresented: $manage)
+        // Код предложения из App Store Connect: Apple сама показывает поле ввода и активирует покупку.
+        .offerCodeRedemption(isPresented: $redeem) { _ in Task { await pro.restore() } }
     }
 
     /// Честное сравнение: что есть бесплатно и что открывает Pro. Свои занятые лимиты видны прямо в строке.

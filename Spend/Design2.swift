@@ -93,25 +93,41 @@ private struct GrowIn: ViewModifier {
     }
 }
 
-/// Нейтральный переключатель: включён — заливка цветом текста, без акцентного цвета.
+/// Переключатель Embera: компактный, включён — тёплая заливка акцентом и галочка в ручке,
+/// выключен — тихая дорожка с пустой ручкой. Один стиль на всё приложение.
 struct NeutralToggleStyle: ToggleStyle {
+    @Environment(\.isEnabled) private var enabled
+
     func makeBody(configuration: Configuration) -> some View {
+        let on = configuration.isOn
         HStack(spacing: DS.s12) {
             configuration.label
             Spacer(minLength: 8)
-            Capsule()
-                .fill(configuration.isOn ? Palette.ink : Palette.ink.opacity(0.16))
-                .frame(width: 51, height: 31)
-                .overlay(alignment: configuration.isOn ? .trailing : .leading) {
-                    Circle()
-                        .fill(configuration.isOn ? Palette.onInk : Color.white)
-                        .shadow(color: .black.opacity(0.18), radius: 2, y: 1)
-                        .padding(DS.s2)
-                }
-                .animation(.spring(duration: 0.28, bounce: 0.25), value: configuration.isOn)
+            ZStack(alignment: on ? .trailing : .leading) {
+                Capsule()
+                    .fill(on ? AnyShapeStyle(LinearGradient(colors: [Palette.accent, Palette.accent.mix(with: .black, by: 0.12)],
+                                                              startPoint: .leading, endPoint: .trailing))
+                             : AnyShapeStyle(Palette.ink.opacity(0.12)))
+                    .overlay(Capsule().strokeBorder(Palette.ink.opacity(on ? 0 : 0.10), lineWidth: 1))
+                    .shadow(color: Palette.accent.opacity(on ? 0.35 : 0), radius: 6, y: 1)
+                Circle()
+                    .fill(Color.white)
+                    .shadow(color: .black.opacity(0.22), radius: 1.5, y: 1)
+                    .overlay {
+                        Image(systemName: "checkmark")
+                            .font(.system(size: 9, weight: .heavy))
+                            .foregroundStyle(Palette.accent.mix(with: .black, by: 0.25))
+                            .opacity(on ? 1 : 0)
+                            .scaleEffect(on ? 1 : 0.4)
+                    }
+                    .padding(2.5)
+            }
+            .frame(width: 42, height: 26)
+            .opacity(enabled ? 1 : 0.45)
+            .animation(.spring(duration: 0.26, bounce: 0.3), value: on)
         }
         .contentShape(Rectangle())
-        .onTapGesture { configuration.isOn.toggle() }
+        .onTapGesture { if enabled { configuration.isOn.toggle() } }
         .haptic(.selection, trigger: configuration.isOn)
         .accessibilityRepresentation { Toggle(isOn: configuration.$isOn) { configuration.label } }
     }
@@ -209,10 +225,12 @@ private struct ThemedSheet: ViewModifier {
                 .environment(\.inGlassSheet, true)
                 .txnDetailHost()
                 .sheetToasts()
+                .toggleStyle(NeutralToggleStyle())
         } else {
             content
                 .txnDetailHost()
                 .sheetToasts()
+                .toggleStyle(NeutralToggleStyle())
                 .presentationBackground { ZStack(alignment: .top) { Palette.bg; SheetGlow(tint: tint) }.ignoresSafeArea() }
         }
     }

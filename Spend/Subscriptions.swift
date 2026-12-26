@@ -165,9 +165,12 @@ struct SubIcon: View {
     var photoID: UUID? = nil
     var photoScale: Double = 1
     var size: CGFloat = DS.iconL
+    /// Официальный логотип сервиса из ресурсов («logo-<id сервиса>»), рисуется цветом поверх фирменного круга.
+    var logo: String? = nil
 
     init(_ r: RecurringPayment, size: CGFloat = DS.iconL) {
         let s = r.service
+        if r.iconSymbol == nil, r.iconEmoji == nil, let id = s?.id, UIImage(named: "logo-" + id) != nil { logo = "logo-" + id }
         color = r.colorHex
         self.size = size
         emoji = r.iconEmoji
@@ -180,6 +183,7 @@ struct SubIcon: View {
 
     init(service s: ServiceInfo, size: CGFloat = DS.iconL) {
         color = s.color; glyph = s.glyph; isSymbol = s.isSymbol; self.size = size
+        if UIImage(named: "logo-" + s.id) != nil { logo = "logo-" + s.id }
     }
 
     var body: some View {
@@ -191,6 +195,9 @@ struct SubIcon: View {
                 Image(uiImage: img).resizable().scaledToFill()
                     .scaleEffect(photoScale)
                     .frame(width: size, height: size).clipShape(Circle())
+            } else if let logo {
+                Image(logo).resizable().renderingMode(.template).scaledToFit()
+                    .frame(width: size * 0.5, height: size * 0.5).foregroundStyle(ink)
             } else if let emoji, !emoji.isEmpty {
                 Text(emoji).font(.system(size: size * 0.5))
             } else if isSymbol {
@@ -561,6 +568,8 @@ struct SubsDaySheet: View {
     let items: [RecurringPayment]
     var onAdd: (() -> Void)? = nil
     var onOpen: (RecurringPayment) -> Void
+    /// Высота листа по содержимому: без пустого стекла под карточкой.
+    @State private var fit: CGFloat = 320
 
     var body: some View {
         let d = store.data
@@ -608,10 +617,12 @@ struct SubsDaySheet: View {
                 .padding(.horizontal, DS.s16).frame(minHeight: 52)
                 .glassTrack(RoundedRectangle(cornerRadius: DS.rXL, style: .continuous))
             }
-            Spacer(minLength: 0)
         }
         .padding(DS.s20)
-        .presentationDetents(items.count > 2 ? [.medium, .large] : [.medium])
+        .padding(.top, DS.s8)
+        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { fit = $0 }
+        .frame(maxHeight: .infinity, alignment: .top)
+        .presentationDetents(items.count > 3 ? [.height(min(fit, 560)), .large] : [.height(fit)])
         .presentationDragIndicator(.visible)
         .backdrop(Palette.indigo)
         .themedSheet(Palette.indigo)
@@ -644,50 +655,63 @@ struct SubsStatsSheet: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: DS.s16) {
-                    HStack {
-                        Menu {
-                            ForEach((year - 3)...(year + 1), id: \.self) { y in Button(String(y)) { year = y } }
-                        } label: { chip(String(year)) }
-                        Spacer()
-                        Menu {
-                            Button(String(localized: "Тема")) { group = 0; picked = nil }
-                            Button(String(localized: "Список")) { group = 1; picked = nil }
-                            Button(String(localized: "Способ оплаты")) { group = 2; picked = nil }
-                        } label: { chip([String(localized: "Тема"), String(localized: "Список"), String(localized: "Способ оплаты")][group]) }
-                    }
-                    Text(String(localized: "Активных: \(active)")).font(.subheadline.weight(.semibold)).foregroundStyle(Palette.muted)
+                    // Срез — сегментами, год — меню рядом с заголовком.
+                    Segments(selection: Binding(get: { group }, set: { group = $0; picked = nil }),
+                             items: [(0, String(localized: "Тема")), (1, String(localized: "Список")), (2, String(localized: "Способ оплаты"))])
                     if slices.isEmpty {
                         EmptyState(symbol: "chart.pie", title: String(localized: "Пока нечего считать"), subtitle: String(localized: "Добавьте подписки — здесь появится, на что уходят деньги за год."))
                     } else {
-                        donut(slices, sum: sum, shown: shown, base: d.base)
-                        HStack(spacing: DS.s10) {
-                            stat(String(localized: "Прогноз на год"), Money.format(sum, d.base))
-                            stat(String(localized: "В среднем за месяц"), Money.format(sum / 12, d.base))
+                        let monthly = d.subscriptionItems(list: nil).filter(\.isActive).reduce(0) { $0 + d.convert($1.amount, from: $1.currency, to: d.base) * $1.perMonthRate }
+                        HStack(spacing: DS.s8) {
+                            stat(String(localized: "За \(String(year))"), Money.short(sum, d.base), Palette.indigo)
+                            stat(String(localized: "В месяц"), Money.short(monthly, d.base), Palette.accent)
+                            stat(String(localized: "В год"), Money.short(monthly * 12, d.base), Palette.violet)
                         }
-                        VStack(spacing: DS.s12) {
-                            ForEach(slices) { s in
-                                Button { withAnimation(.snappy) { picked = s.title } } label: {
-                                    HStack(spacing: DS.s10) {
-                                        Circle().fill(Color(hex: s.color)).frame(width: 10, height: 10)
-                                        Text(s.title).foregroundStyle(Palette.ink)
-                                        Spacer()
-                                        Text(Money.format(s.total, d.base)).monospacedDigit().foregroundStyle(Palette.ink).moneyPrivacy(store.hide)
-                                        Text("\(Int((s.total / max(sum, 1) * 100).rounded()))%").font(.caption.weight(.semibold)).foregroundStyle(Palette.muted).frame(width: 40, alignment: .trailing)
+                        VStack(spacing: DS.s14) {
+                            donut(slices, sum: sum, shown: shown, base: d.base)
+                            VStack(spacing: DS.s10) {
+                                ForEach(slices) { s in
+                                    let on = shown?.title == s.title
+                                    Button { withAnimation(.snappy) { picked = s.title } } label: {
+                                        VStack(spacing: DS.s6) {
+                                            HStack(spacing: DS.s10) {
+                                                Circle().fill(Color(hex: s.color)).frame(width: 10, height: 10)
+                                                Text(s.title).font(.subheadline.weight(on ? .semibold : .regular)).foregroundStyle(Palette.ink).lineLimit(1)
+                                                Spacer()
+                                                Text(Money.format(s.total, d.base)).font(.subheadline).monospacedDigit().foregroundStyle(Palette.ink).moneyPrivacy(store.hide)
+                                                Text("\(Int((s.total / max(sum, 1) * 100).rounded()))%").font(.caption.weight(.semibold)).foregroundStyle(Palette.muted).frame(width: 38, alignment: .trailing)
+                                            }
+                                            GeometryReader { g in
+                                                Capsule().fill(Palette.ink.opacity(0.07))
+                                                    .overlay(alignment: .leading) {
+                                                        Capsule().fill(Color(hex: s.color).opacity(on ? 1 : 0.5)).frame(width: max(4, g.size.width * s.total / max(sum, 1)))
+                                                    }
+                                            }
+                                            .frame(height: 4)
+                                        }
+                                        .contentShape(Rectangle())
                                     }
+                                    .buttonStyle(.plain)
                                 }
-                                .buttonStyle(.plain)
                             }
                         }
                         .card(padding: 16, radius: 24)
                         if let shown {
                             VStack(alignment: .leading, spacing: DS.s12) {
-                                Text(String(localized: "\(shown.title) · за \(String(year))")).font(.headline)
+                                HStack {
+                                    Text(shown.title).font(.headline)
+                                    Spacer()
+                                    Text(String(localized: "за \(String(year))")).font(.caption).foregroundStyle(Palette.muted)
+                                }
                                 ForEach(shown.items, id: \.0.id) { pair in
                                     HStack(spacing: DS.s10) {
-                                        SubIcon(pair.0, size: DS.iconM)
-                                        Text(pair.0.name).lineLimit(1)
+                                        SubIcon(pair.0, size: 34)
+                                        VStack(alignment: .leading, spacing: 1) {
+                                            Text(pair.0.name).font(.subheadline.weight(.semibold)).lineLimit(1)
+                                            Text(pair.0.scheduleTitle).font(.caption).foregroundStyle(Palette.muted).lineLimit(1)
+                                        }
                                         Spacer()
-                                        Text(Money.format(pair.1, d.base)).monospacedDigit().moneyPrivacy(store.hide)
+                                        Text(Money.format(pair.1, d.base)).font(.subheadline).monospacedDigit().moneyPrivacy(store.hide)
                                     }
                                 }
                             }
@@ -700,6 +724,15 @@ struct SubsStatsSheet: View {
             .backdrop(Palette.indigo)
             .navigationTitle(String(localized: "Статистика подписок"))
             .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .primaryAction) {
+                    Menu {
+                        ForEach((year - 3)...(year + 1), id: \.self) { y in Button(String(y)) { year = y } }
+                    } label: {
+                        HStack(spacing: 4) { Text(verbatim: String(year)).font(.subheadline.weight(.semibold)); Image(systemName: "chevron.down").font(.caption2.weight(.bold)) }
+                    }
+                }
+            }
         }
         .presentationDetents([.large])
         .presentationDragIndicator(.visible)
@@ -714,15 +747,16 @@ struct SubsStatsSheet: View {
         .background(Capsule().fill(Palette.ink.opacity(0.1)))
     }
 
-    private func stat(_ title: String, _ value: String) -> some View {
-        VStack(alignment: .leading, spacing: DS.s10) {
-            Text(title).font(.subheadline).foregroundStyle(Palette.muted).lineLimit(2)
-            Spacer(minLength: 0)
-            Text(value).font(.system(.title, design: .rounded).weight(.bold)).monospacedDigit()
-                .lineLimit(1).minimumScaleFactor(0.5).moneyPrivacy(store.hide)
+    private func stat(_ title: String, _ value: String, _ tint: Color) -> some View {
+        VStack(alignment: .leading, spacing: DS.s4) {
+            Text(title).font(.caption).foregroundStyle(Palette.muted).lineLimit(1)
+            Text(value).font(.system(.headline, design: .rounded).weight(.bold)).monospacedDigit()
+                .lineLimit(1).minimumScaleFactor(0.6).moneyPrivacy(store.hide)
         }
-        .frame(maxWidth: .infinity, minHeight: 110, alignment: .leading)
-        .card(padding: 16, radius: 24)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(DS.s12)
+        .background(RoundedRectangle(cornerRadius: DS.rXL, style: .continuous).fill(tint.opacity(0.12)))
+        .overlay(RoundedRectangle(cornerRadius: DS.rXL, style: .continuous).strokeBorder(tint.opacity(0.22)))
     }
 
     private func donut(_ slices: [Slice], sum: Double, shown: Slice?, base: String) -> some View {
@@ -745,7 +779,7 @@ struct SubsStatsSheet: View {
             }
             .padding(.horizontal, DS.s32)
         }
-        .frame(height: 240)
+        .frame(height: 210)
         .sensoryFeedback(.selection, trigger: picked)
         .animation(.snappy, value: picked)
     }

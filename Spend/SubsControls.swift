@@ -31,7 +31,7 @@ struct SubAmountRow: View {
             SubAmountPad(amount: $item.amount, currency: $item.currency, rate: item.oneTime == true ? 0 : item.perMonthRate)
                 .environment(store)
                 .presentationDetents([.height(600), .large])
-                .presentationCornerRadius(DS.rSheet)
+                
                 .themedSheet(Color(hex: item.colorHex))
         }
         .task {

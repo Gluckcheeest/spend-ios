@@ -685,9 +685,7 @@ struct WishEditor: View {
                         // Валюта одна — в выборе справа; знак в самом поле не дублируем.
                         AmountField(placeholder: String(localized: "Цена"), value: $price, currency: currency, showsSymbol: false)
                         Picker("", selection: $currency) {
-                            ForEach(Array(Set([d.base, currency] + d.accounts.map(\.currency))).filter { !$0.isEmpty }.sorted(), id: \.self) { c in
-                                Text(verbatim: "\(Currencies.flag(c)) \(c) · \(Money.symbol(c))").tag(c)
-                            }
+                            CurrencyPickerItems(current: currency, data: d)
                         }
                         .labelsHidden().fixedSize()
                     }
@@ -966,30 +964,85 @@ struct LimitGate<Content: View>: View {
 }
 
 struct PrivacyView: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var glow = false
+
+    private var items: [(String, Color, String, String)] {
+        [("lock.shield.fill", Palette.income, String(localized: "Данные на вашем устройстве"), String(localized: "Траты, счета и настройки хранятся на iPhone. У Embera нет своих серверов и нет аккаунта.")),
+         ("icloud.fill", Palette.blue, String(localized: "iCloud — только ваш"), String(localized: "Копии, синхронизация и семья работают через ваш iCloud. Мы их не видим.")),
+         ("cpu.fill", Palette.violet, String(localized: "Распознавание на iPhone"), String(localized: "Голос, чеки и фразы разбираются на устройстве, без отправки в интернет.")),
+         ("network", Palette.cyan, String(localized: "Что уходит в интернет"), String(localized: "Только запрос курсов валют (без ваших данных) и картинка товара по ссылке из хотелки.")),
+         ("hand.raised.fill", Palette.coral, String(localized: "Без рекламы и трекинга"), String(localized: "Никакой аналитики, рекламных идентификаторов и продажи данных."))]
+    }
+
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: DS.s14) {
-                ForEach([
-                    ("lock.shield.fill", String(localized: "Данные на вашем устройстве"), String(localized: "Траты, счета и настройки хранятся на iPhone. У Embera нет своих серверов и нет аккаунта.")),
-                    ("icloud.fill", String(localized: "iCloud — только ваш"), String(localized: "Копии, синхронизация и семья работают через ваш iCloud. Мы их не видим.")),
-                    ("cpu", String(localized: "Распознавание на iPhone"), String(localized: "Голос, чеки и фразы разбираются на устройстве, без отправки в интернет.")),
-                    ("network", String(localized: "Что уходит в интернет"), String(localized: "Только запрос курсов валют (без ваших данных) и картинка товара по ссылке из хотелки.")),
-                    ("hand.raised.fill", String(localized: "Без рекламы и трекинга"), String(localized: "Никакой аналитики, рекламных идентификаторов и продажи данных.")),
-                ], id: \.1) { item in
-                    HStack(alignment: .top, spacing: DS.s14) {
-                        Image(systemName: item.0).font(.title3).foregroundStyle(Palette.control).frame(width: 32)
-                        VStack(alignment: .leading, spacing: DS.s4) {
-                            Text(item.1).font(.headline)
-                            Text(item.2).font(.subheadline).foregroundStyle(Palette.muted)
-                        }
+            VStack(spacing: DS.s16) {
+                // Герой: щит со светом и короткое обещание.
+                VStack(spacing: DS.s12) {
+                    ZStack {
+                        Circle().fill(RadialGradient(colors: [Palette.income.opacity(0.35), .clear], center: .center, startRadius: 6, endRadius: 90))
+                            .frame(width: 180, height: 180)
+                            .scaleEffect(glow ? 1.06 : 0.94)
+                        Image(systemName: "lock.shield.fill")
+                            .font(.system(size: 44, weight: .semibold))
+                            .foregroundStyle(.white)
+                            .frame(width: 92, height: 92)
+                            .background(Squircle().fill(LinearGradient(colors: [Palette.income.mix(with: .white, by: 0.15), Palette.income.mix(with: .black, by: 0.25)], startPoint: .top, endPoint: .bottom)))
+                            .overlay(Squircle().stroke(.white.opacity(0.3), lineWidth: 1))
+                            .shadow(color: Palette.income.opacity(0.5), radius: 18, y: 8)
+                            .symbolEffect(.bounce, value: glow)
                     }
-                    .card(padding: 16, radius: 22)
+                    .frame(height: 150)
+                    Text(String(localized: "Ваши деньги — только ваши"))
+                        .font(.system(.title2, design: .rounded, weight: .bold)).multilineTextAlignment(.center)
+                    Text(String(localized: "Embera работает без аккаунта и своих серверов. Вот что это значит."))
+                        .font(.subheadline).foregroundStyle(Palette.muted).multilineTextAlignment(.center)
                 }
+                .frame(maxWidth: .infinity)
+                .padding(.top, DS.s4)
+
+                HStack(spacing: DS.s10) {
+                    stat("0", String(localized: "серверов"), Palette.income)
+                    stat("0", String(localized: "трекеров"), Palette.coral)
+                    stat("100%", String(localized: "на устройстве"), Palette.blue)
+                }
+
+                VStack(spacing: 0) {
+                    ForEach(Array(items.enumerated()), id: \.offset) { i, item in
+                        if i > 0 { Divider().overlay(Palette.ink.opacity(0.06)).padding(.leading, 58) }
+                        HStack(alignment: .top, spacing: DS.s14) {
+                            CategoryIcon(symbol: item.0, color: item.1, size: 42)
+                            VStack(alignment: .leading, spacing: DS.s4) {
+                                Text(item.2).font(.headline)
+                                Text(item.3).font(.subheadline).foregroundStyle(Palette.muted).fixedSize(horizontal: false, vertical: true)
+                            }
+                            Spacer(minLength: 0)
+                        }
+                        .padding(.vertical, DS.s14)
+                    }
+                }
+                .card(padding: 16, radius: 26)
             }
             .padding(DS.s16)
         }
         .backdrop(Palette.income)
         .navigationTitle(String(localized: "Конфиденциальность"))
         .navigationBarTitleDisplayMode(.inline)
+        .onAppear {
+            guard !reduceMotion else { return }
+            withAnimation(.easeInOut(duration: 2.4).repeatCount(3, autoreverses: true)) { glow = true }
+        }
+    }
+
+    private func stat(_ value: String, _ title: String, _ tint: Color) -> some View {
+        VStack(spacing: 2) {
+            Text(verbatim: value).font(.system(.title2, design: .rounded, weight: .bold)).foregroundStyle(tint)
+            Text(title).font(.caption).foregroundStyle(Palette.muted).lineLimit(1).minimumScaleFactor(0.8)
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, DS.s12)
+        .background(RoundedRectangle(cornerRadius: DS.rXL, style: .continuous).fill(tint.opacity(0.1)))
+        .overlay(RoundedRectangle(cornerRadius: DS.rXL, style: .continuous).strokeBorder(tint.opacity(0.2)))
     }
 }

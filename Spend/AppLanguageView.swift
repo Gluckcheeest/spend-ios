@@ -6,7 +6,8 @@ enum AppLanguages {
     static let all: [Lang] = [
         Lang(code: "ru", native: "Русский", flag: "🇷🇺"), Lang(code: "en", native: "English", flag: "🇬🇧"), Lang(code: "es", native: "Español", flag: "🇪🇸"),
         Lang(code: "fr", native: "Français", flag: "🇫🇷"), Lang(code: "kk", native: "Қазақ тілі", flag: "🇰🇿"), Lang(code: "uk", native: "Українська", flag: "🇺🇦"),
-        Lang(code: "ro", native: "Română", flag: "🇷🇴"),
+        Lang(code: "ro", native: "Română", flag: "🇷🇴"), Lang(code: "de", native: "Deutsch", flag: "🇩🇪"), Lang(code: "it", native: "Italiano", flag: "🇮🇹"),
+        Lang(code: "pt", native: "Português", flag: "🇧🇷"), Lang(code: "pl", native: "Polski", flag: "🇵🇱"), Lang(code: "tr", native: "Türkçe", flag: "🇹🇷"),
     ]
     /// Язык, выбранный внутри приложения (nil — как в системе).
     static var chosen: String? {
@@ -29,12 +30,21 @@ enum AppLanguages {
 struct AppLanguageView: View {
     @State private var selected: String? = AppLanguages.chosen
     @State private var askRestart = false
+    @State private var query = ""
 
     var body: some View {
         GlassList {
             Section {
-                row(nil, flag: "🌐", title: String(localized: "Как в системе"), subtitle: Locale.current.localizedString(forLanguageCode: Locale.preferredLanguages.first.map { String($0.prefix(2)) } ?? "en")?.capitalizedFirst)
-                ForEach(AppLanguages.all, id: \.code) { l in
+                if query.isEmpty {
+                    row(nil, flag: "🌐", title: String(localized: "Как в системе"), subtitle: Locale.current.localizedString(forLanguageCode: Locale.preferredLanguages.first.map { String($0.prefix(2)) } ?? "en")?.capitalizedFirst)
+                }
+                let found = AppLanguages.all.filter { l in
+                    query.isEmpty || l.native.localizedCaseInsensitiveContains(query) || l.code.localizedCaseInsensitiveContains(query)
+                        || (AppLocale.locale.localizedString(forLanguageCode: l.code) ?? "").localizedCaseInsensitiveContains(query)
+                        || (Locale(identifier: "en").localizedString(forLanguageCode: l.code) ?? "").localizedCaseInsensitiveContains(query)
+                }
+                if found.isEmpty { Text(String(localized: "Ничего не найдено")).foregroundStyle(Palette.muted) }
+                ForEach(found, id: \.code) { l in
                     row(l.code, flag: l.flag, title: l.native, subtitle: AppLocale.locale.localizedString(forLanguageCode: l.code)?.capitalizedFirst)
                 }
             } footer: {
@@ -42,6 +52,7 @@ struct AppLanguageView: View {
             }
         }
         .themedList(Palette.violet)
+        .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: String(localized: "Найти язык"))
         .navigationTitle(String(localized: "Язык приложения"))
         .navigationBarTitleDisplayMode(.inline)
         .alert(String(localized: "Перезапустить Embera?"), isPresented: $askRestart) {

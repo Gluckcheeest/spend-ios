@@ -202,7 +202,7 @@ struct AnalyticsView: View {
             RangeSheet(start: $customStart, end: $customEnd)
                 .environment(store)
                 .presentationDetents([.large])
-                .presentationCornerRadius(DS.rSheet)
+                
                 .themedSheet(Palette.violet)
         }
     }

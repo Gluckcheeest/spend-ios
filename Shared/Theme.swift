@@ -62,7 +62,7 @@ enum Palette {
         if nh > 1 { nh -= 1 }
         return UIColor(hue: nh, saturation: min(1, s * sat), brightness: min(1, b * bri), alpha: 1)
     }
-    static let accents: [UInt32] = [0xFFB27A, 0x34D399, 0x60A5FA, 0xA78BFA, 0xF472B6, 0xFBBF24, 0x22D3EE, 0xF5F5F5]
+    static let accents: [UInt32] = [0xFFB27A, 0x34D399, 0x60A5FA, 0xA78BFA, 0xF472B6, 0xFBBF24, 0x22D3EE, 0xA1A1AA]
     static func setAccent(_ hex: UInt32) {
         accentHex = hex
         UserDefaults(suiteName: SharedStore.appGroup)?.set(Int(hex), forKey: "accentHex")
@@ -314,8 +314,12 @@ enum AppLocale {
 func plural(_ n: Int, _ one: String, _ few: String, _ many: String) -> String {
     switch AppLocale.language {
     case "ru", "uk": break
-    case "kk": return one
+    case "kk", "tr": return one
     case "fr": return abs(n) <= 1 ? one : many
+    case "pl":
+        if abs(n) == 1 { return one }
+        let n10 = abs(n) % 10, n100 = abs(n) % 100
+        return (2...4).contains(n10) && !(12...14).contains(n100) ? few : many
     default: return abs(n) == 1 ? one : many
     }
     let n10 = abs(n) % 10, n100 = abs(n) % 100

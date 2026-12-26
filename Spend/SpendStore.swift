@@ -43,6 +43,14 @@ final class SpendStore {
                 return d
             }
         }
+        // Белый акцент убран из палитры: у кого он был выбран — мягкий серый на его месте.
+        if data.settings.designVersion < 4 {
+            data = SharedStore.mutate { d in
+                if d.settings.accentHex == 0xF5F5F5 { d.settings.accentHex = 0xA1A1AA }
+                d.settings.designVersion = 4
+                return d
+            }
+        }
         // Тема по умолчанию — как в системе: светлый iPhone — светлое приложение, тёмный — тёмное.
         if data.settings.designVersion < 4 {
             data = SharedStore.mutate { d in

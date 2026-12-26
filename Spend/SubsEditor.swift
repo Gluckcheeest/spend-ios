@@ -339,11 +339,24 @@ struct RecurringEditor: View {
                 }
                 Spacer(minLength: 0)
             }
-            .padding(DS.s14)
-            // Своя карточка со свечением цвета подписки слева — ничего не обрезается краем строки.
-            .background(RoundedRectangle(cornerRadius: DS.r2XL, style: .continuous).fill(.surface))
-            .background(RoundedRectangle(cornerRadius: DS.r2XL, style: .continuous)
-                .fill(LinearGradient(colors: [Color(hex: item.colorHex).opacity(0.28), .clear], startPoint: .leading, endPoint: .trailing)))
+            .padding(.horizontal, DS.s16)
+            .frame(maxWidth: .infinity, minHeight: 112, alignment: .leading)
+            // Баннер подписки: цвет сервиса во всю ширину и крупный знак сервиса водяным знаком справа.
+            .background {
+                let c = Color(hex: item.colorHex)
+                ZStack(alignment: .trailing) {
+                    LinearGradient(colors: [c.opacity(0.38), c.opacity(0.10)], startPoint: .topLeading, endPoint: .bottomTrailing)
+                    RadialGradient(colors: [c.opacity(0.35), .clear], center: .leading, startRadius: 4, endRadius: 200)
+                    SubIcon(item, size: 150)
+                        .opacity(0.14)
+                        .rotationEffect(.degrees(-12))
+                        .offset(x: 50, y: 14)
+                        .allowsHitTesting(false)
+                }
+                .background(.surface)
+            }
+            .clipShape(RoundedRectangle(cornerRadius: DS.r2XL, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: DS.r2XL, style: .continuous).strokeBorder(Color(hex: item.colorHex).opacity(0.3)))
             .listRowBackground(Color.clear)
             .listRowInsets(EdgeInsets())
         }
@@ -400,7 +413,24 @@ struct SubAppearanceSheet: View {
         NavigationStack {
             ScrollView {
                 VStack(spacing: DS.s20) {
-                    SubIcon(item, size: 120).padding(.top, DS.s8)
+                    SubIcon(item, size: 112).padding(.top, DS.s8)
+                    // Как это будет выглядеть в списке — сразу видно, читается ли значок.
+                    HStack(spacing: DS.s12) {
+                        SubIcon(item, size: 40)
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(item.name.isEmpty ? String(localized: "Новая подписка") : item.name).font(.subheadline.weight(.semibold)).lineLimit(1)
+                            Text(item.scheduleTitle).font(.caption).foregroundStyle(Palette.muted).lineLimit(1)
+                        }
+                        Spacer(minLength: 0)
+                        if item.amount > 0 {
+                            Text(Money.format(item.amount, item.currency)).font(.system(.subheadline, design: .rounded).weight(.bold)).monospacedDigit()
+                        }
+                    }
+                    .padding(DS.s12)
+                    .background(RoundedRectangle(cornerRadius: DS.rXL, style: .continuous).fill(.surface))
+                    .background(RoundedRectangle(cornerRadius: DS.rXL, style: .continuous)
+                        .fill(LinearGradient(colors: [Color(hex: item.colorHex).opacity(0.25), .clear], startPoint: .leading, endPoint: .trailing)))
+                    .animation(.snappy, value: item.colorHex)
                     Segments(selection: $tab, items: [(0, String(localized: "Цвет")), (1, String(localized: "Эмодзи")), (2, String(localized: "Символ")), (3, String(localized: "Фото"))])
                     colors
                     switch tab {
@@ -433,26 +463,24 @@ struct SubAppearanceSheet: View {
         .presentationDetents([.large])
     }
 
+    /// Все цвета сразу, сеткой — без скрытой прокрутки вбок.
     private var colors: some View {
-        ScrollView(.horizontal) {
-            HStack(spacing: DS.s10) {
-                if let s = item.service {
-                    swatch(s.color, label: String(localized: "Как у сервиса"))
-                }
-                ForEach(Palette.swatches, id: \.self) { c in swatch(c, label: nil) }
-            }
-            .padding(.vertical, DS.s4)
+        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 0), count: 7), spacing: DS.s4) {
+            if let s = item.service { swatch(s.color, label: String(localized: "Как у сервиса")) }
+            ForEach(Palette.swatches.filter { $0 != item.service?.color }, id: \.self) { c in swatch(c, label: nil) }
         }
-        .scrollIndicators(.hidden)
+        .padding(DS.s10)
+        .background(RoundedRectangle(cornerRadius: DS.r2XL, style: .continuous).fill(.surface))
     }
 
     private func swatch(_ c: UInt32, label: String?) -> some View {
         Button { withAnimation(.snappy) { item.colorHex = c } } label: {
-            Circle().fill(Color(hex: c)).frame(width: 40, height: 40)
-                .overlay(Circle().strokeBorder(Palette.ink, lineWidth: item.colorHex == c ? 3 : 0).padding(-5))
+            Circle().fill(Color(hex: c)).frame(width: 34, height: 34)
+                .overlay(Circle().strokeBorder(Palette.ink, lineWidth: item.colorHex == c ? 2.5 : 0).padding(-4))
                 .overlay { if label != nil { Image(systemName: "sparkles").font(.caption.weight(.bold)).foregroundStyle(isLightHex(c) ? .black : .white) } }
         }
         .padding(5)
+        .frame(maxWidth: .infinity)
         .accessibilityLabel(Text(label ?? String(localized: "Цвет")))
     }
 
@@ -479,28 +507,39 @@ struct SubAppearanceSheet: View {
                     if let last = v.last, String(last).isEmojiIcon { setEmoji(String(last)) }
                     if !emojiDraft.isEmpty { emojiDraft = "" }
                 }
-            LazyVGrid(columns: Array(repeating: GridItem(.flexible()), count: 6), spacing: DS.s14) {
+            LazyVGrid(columns: Array(repeating: GridItem(.flexible()), count: 6), spacing: DS.s10) {
                 ForEach(Self.emojis, id: \.self) { e in
+                    let on = item.iconEmoji == e
                     Button { setEmoji(e) } label: {
-                        Text(e).font(.system(size: 30)).frame(maxWidth: .infinity, minHeight: 48)
-                            .background(Circle().fill(item.iconEmoji == e ? Palette.ink.opacity(0.15) : .clear))
+                        Text(e).font(.system(size: 28)).frame(maxWidth: .infinity, minHeight: 50)
+                            .background(RoundedRectangle(cornerRadius: DS.rL, style: .continuous).fill(on ? Color(hex: item.colorHex).opacity(0.3) : Palette.ink.opacity(0.04)))
+                            .overlay(RoundedRectangle(cornerRadius: DS.rL, style: .continuous).strokeBorder(Color(hex: item.colorHex), lineWidth: on ? 2 : 0))
                     }
                     .buttonStyle(PressStyle())
                 }
             }
+            .padding(DS.s12)
+            .background(RoundedRectangle(cornerRadius: DS.r2XL, style: .continuous).fill(.surface))
         }
     }
 
     private var symbolGrid: some View {
-        LazyVGrid(columns: Array(repeating: GridItem(.flexible()), count: 6), spacing: DS.s14) {
+        // Символы сразу на плашке цвета подписки — видно готовый значок.
+        LazyVGrid(columns: Array(repeating: GridItem(.flexible()), count: 6), spacing: DS.s10) {
             ForEach(Self.symbols, id: \.self) { s in
+                let on = item.iconSymbol == s
                 Button { item.iconSymbol = s; item.iconEmoji = nil; dropPhoto() } label: {
-                    Image(systemName: s).font(.title2).foregroundStyle(Palette.ink).frame(maxWidth: .infinity, minHeight: 48)
-                        .background(Circle().fill(item.iconSymbol == s ? Palette.ink.opacity(0.15) : .clear))
+                    Image(systemName: s).font(.system(.title3, weight: .semibold))
+                        .foregroundStyle(on ? .white : Color(hex: item.colorHex))
+                        .frame(maxWidth: .infinity, minHeight: 50)
+                        .background(RoundedRectangle(cornerRadius: DS.rL, style: .continuous).fill(Color(hex: item.colorHex).opacity(on ? 0.9 : 0.14)))
                 }
                 .buttonStyle(PressStyle())
             }
         }
+        .padding(DS.s12)
+        .background(RoundedRectangle(cornerRadius: DS.r2XL, style: .continuous).fill(.surface))
+        .animation(.snappy, value: item.iconSymbol)
     }
 
     private var photoPane: some View {
@@ -514,11 +553,19 @@ struct SubAppearanceSheet: View {
                 .card(padding: 16, radius: 22)
             }
             PhotosPicker(selection: $photo, matching: .images) {
-                Text(item.hasPhoto == true ? String(localized: "Выбрать другое фото") : String(localized: "Выбрать своё фото"))
-                    .font(.system(.headline, design: .rounded)).foregroundStyle(Palette.onControl)
-                    .frame(maxWidth: .infinity, minHeight: DS.controlL)
-                    .background(Capsule().fill(Palette.control))
+                VStack(spacing: DS.s10) {
+                    Image(systemName: item.hasPhoto == true ? "photo.on.rectangle.angled" : "photo.badge.plus")
+                        .font(.system(size: 30, weight: .semibold)).foregroundStyle(Color(hex: item.colorHex))
+                        .frame(width: 64, height: 64)
+                        .background(Circle().fill(Color(hex: item.colorHex).opacity(0.16)))
+                    Text(item.hasPhoto == true ? String(localized: "Выбрать другое фото") : String(localized: "Выбрать своё фото"))
+                        .font(.system(.headline, design: .rounded)).foregroundStyle(Palette.ink)
+                }
+                .frame(maxWidth: .infinity).padding(.vertical, DS.s24)
+                .background(RoundedRectangle(cornerRadius: DS.r2XL, style: .continuous).fill(.surface))
+                .overlay(RoundedRectangle(cornerRadius: DS.r2XL, style: .continuous).strokeBorder(Palette.ink.opacity(0.14), style: StrokeStyle(lineWidth: 1.5, dash: [6, 5])))
             }
+            .buttonStyle(PressStyle())
             Text(String(localized: "Цвет плашки подберётся по фото. Фото хранится только на телефоне.")).font(.footnote).foregroundStyle(Palette.muted)
         }
     }

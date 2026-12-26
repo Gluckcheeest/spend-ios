@@ -481,9 +481,7 @@ struct TripEditor: View {
                             .accessibilityLabel(String(localized: "Взять из цели"))
                         }
                         Picker("", selection: $currency) {
-                            ForEach(Array(Set([d.base, currency, "EUR", "USD", "RON", "GBP"] + d.accounts.map(\.currency))).sorted(), id: \.self) { c in
-                                Text(verbatim: "\(Currencies.flag(c)) \(c) · \(Money.symbol(c))").tag(c)
-                            }
+                            CurrencyPickerItems(current: currency, data: d)
                         }
                         .labelsHidden().fixedSize()
                     }
@@ -566,6 +564,7 @@ struct DebtsView: View {
     @State private var adding = DebugFlags.value("-form") == "debt"
     @State private var showClosed = false
     @State private var padDebt: Debt?
+    @State private var expanded: Set<String> = []
 
     var body: some View {
         let d = store.data
@@ -583,12 +582,31 @@ struct DebtsView: View {
                 if d.debts.isEmpty {
                     emptyState("person.2.fill", String(localized: "Долги"), String(localized: "Записывайте, кто кому должен: сумма, срок и частичные возвраты. Embera напомнит в срок."))
                 }
-                ForEach(open) { debt in
-                    Button { editing = debt } label: { row(debt, d) }.buttonStyle(.plain)
-                        .contextMenu {
-                            Button { padDebt = debt } label: { Label(String(localized: "Вернули часть или изменить сумму"), systemImage: "plusminus.circle") }
-                            Button { store.settleAll(person: debt.person) } label: { Label(String(localized: "Закрыть все долги: \(debt.person)"), systemImage: "checkmark.circle") }
+                // Один человек — одна строка: долги в одну сторону складываются, раскрываются касанием.
+                let groups = Dictionary(grouping: open) { "\($0.person.trimmingCharacters(in: .whitespaces).lowercased())|\($0.iOwe)" }
+                let keys = groups.keys.sorted { (groups[$0]?.first?.person ?? "") < (groups[$1]?.first?.person ?? "") }
+                ForEach(keys, id: \.self) { key in
+                    let list = groups[key] ?? []
+                    if list.count == 1, let debt = list.first {
+                        Button { editing = debt } label: { row(debt, d) }.buttonStyle(.plain)
+                            .contextMenu { debtMenu(debt) }
+                    } else if let first = list.first {
+                        VStack(spacing: DS.s8) {
+                            Button { withAnimation(.snappy) { if expanded.contains(key) { expanded.remove(key) } else { expanded.insert(key) } } } label: {
+                                groupRow(first, list, d, open: expanded.contains(key))
+                            }
+                            .buttonStyle(.plain)
+                            .contextMenu { debtMenu(first) }
+                            if expanded.contains(key) {
+                                ForEach(list) { debt in
+                                    Button { editing = debt } label: { row(debt, d) }.buttonStyle(.plain)
+                                        .padding(.leading, DS.s16)
+                                        .contextMenu { debtMenu(debt) }
+                                        .transition(.opacity.combined(with: .move(edge: .top)))
+                                }
+                            }
                         }
+                    }
                 }
                 if !closed.isEmpty {
                     Button(showClosed ? String(localized: "Скрыть закрытые") : String(localized: "Закрытые · \(closed.count)")) { withAnimation { showClosed.toggle() } }
@@ -612,6 +630,37 @@ struct DebtsView: View {
         .sheet(item: $editing) { debt in DebtEditor(debt: debt).environment(store) }
         .sheet(item: $padDebt) { debt in DebtPad(debt: debt).environment(store) }
         .onAppear { if DebugFlags.args.contains("-debt-pad") { padDebt = store.data.debts.first { !$0.closed } } }
+    }
+
+    @ViewBuilder private func debtMenu(_ debt: Debt) -> some View {
+        Button { padDebt = debt } label: { Label(String(localized: "Вернули часть или изменить сумму"), systemImage: "plusminus.circle") }
+        Button { store.settleAll(person: debt.person) } label: { Label(String(localized: "Закрыть все долги: \(debt.person)"), systemImage: "checkmark.circle") }
+    }
+
+    private func groupRow(_ first: Debt, _ list: [Debt], _ d: AppData, open: Bool) -> some View {
+        let tint = first.iOwe ? Palette.coral : Palette.income
+        let sameCurrency = Set(list.map(\.currency)).count == 1
+        let cur = sameCurrency ? first.currency : d.base
+        let left = list.reduce(0) { $0 + (sameCurrency ? $1.left : d.convert($1.left, from: $1.currency, to: d.base)) }
+        return HStack(spacing: DS.s12) {
+            Text(String(first.person.prefix(1)).uppercased()).font(.headline).foregroundStyle(tint)
+                .frame(width: 44, height: 44).background(Circle().fill(tint.opacity(0.18)))
+                .overlay(alignment: .bottomTrailing) {
+                    Text(verbatim: "\(list.count)").font(.system(size: 10, weight: .heavy)).foregroundStyle(.white)
+                        .frame(width: 18, height: 18).background(Circle().fill(tint))
+                        .overlay(Circle().strokeBorder(Palette.card, lineWidth: 2)).offset(x: 4, y: 4)
+                }
+            VStack(alignment: .leading, spacing: DS.s2) {
+                Text(first.person).font(.subheadline.weight(.semibold)).foregroundStyle(Palette.ink)
+                Text((first.iOwe ? String(localized: "я должен") : String(localized: "должен мне")) + " · " + String(localized: "Долгов: \(list.count)"))
+                    .font(.caption).foregroundStyle(Palette.muted)
+            }
+            Spacer()
+            Text(Money.format(left, cur)).font(.system(.subheadline, design: .rounded).weight(.semibold)).foregroundStyle(tint).moneyPrivacy(store.hide)
+            Image(systemName: "chevron.down").font(.caption.weight(.bold)).foregroundStyle(Palette.faint)
+                .rotationEffect(.degrees(open ? 180 : 0))
+        }
+        .card(padding: 14, radius: 22)
     }
 
     private func total(_ title: String, _ v: Double, _ c: Color) -> some View {
@@ -729,9 +778,7 @@ struct DebtEditor: View {
                     IconField(symbol: "banknote.fill") {
                         AmountField(placeholder: String(localized: "Сумма"), value: $amount, currency: currency, showsSymbol: false)
                         Picker("", selection: $currency) {
-                            ForEach(Array(Set([d.base, currency] + d.accounts.map(\.currency))).sorted(), id: \.self) { c in
-                                Text(verbatim: "\(Currencies.flag(c)) \(c) · \(Money.symbol(c))").tag(c)
-                            }
+                            CurrencyPickerItems(current: currency, data: d)
                         }
                         .labelsHidden().fixedSize()
                     }
@@ -1159,12 +1206,33 @@ struct FamilyView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: DS.s14) {
                 if !d.family.enabled {
-                    VStack(alignment: .leading, spacing: DS.s10) {
-                        Image(systemName: "person.2.fill").font(.system(.largeTitle)).foregroundStyle(Palette.violet)
-                        Text(String(localized: "Общие траты семьи")).font(.title3.weight(.bold))
-                        Text(String(localized: "Создайте семью и пригласите близких по ссылке. Траты, отмеченные «В семью», видны всем участникам — через ваш iCloud, без серверов Embera. Остальное остаётся личным."))
-                            .font(.subheadline).foregroundStyle(Palette.muted)
+                    // Герой: стопка аватаров и короткое обещание, ниже — три пункта вместо сплошного абзаца.
+                    VStack(spacing: DS.s12) {
+                        HStack(spacing: -14) {
+                            ForEach(Array([(Palette.violet, "person.fill"), (Palette.magenta, "heart.fill"), (Palette.blue, "person.fill")].enumerated()), id: \.offset) { _, a in
+                                Image(systemName: a.1).font(.system(size: 22, weight: .semibold)).foregroundStyle(.white)
+                                    .frame(width: 58, height: 58)
+                                    .background(Circle().fill(LinearGradient(colors: [a.0.mix(with: .white, by: 0.15), a.0.mix(with: .black, by: 0.2)], startPoint: .top, endPoint: .bottom)))
+                                    .overlay(Circle().strokeBorder(Palette.bg, lineWidth: 3))
+                            }
+                        }
+                        .shadow(color: Palette.violet.opacity(0.4), radius: 16, y: 6)
+                        Text(String(localized: "Общие траты семьи")).font(.system(.title2, design: .rounded).weight(.bold))
+                        VStack(alignment: .leading, spacing: 0) {
+                            ForEach(Array([("link", Palette.violet, String(localized: "Приглашение по ссылке — без регистрации")),
+                                           ("icloud.fill", Palette.blue, String(localized: "Синхронизация через ваш iCloud, без серверов Embera")),
+                                           ("lock.fill", Palette.income, String(localized: "Видны только траты «В семью», остальное — личное"))].enumerated()), id: \.offset) { i, f in
+                                if i > 0 { Divider().overlay(Palette.ink.opacity(0.06)).padding(.leading, 48) }
+                                HStack(spacing: DS.s12) {
+                                    CategoryIcon(symbol: f.0, color: f.1, size: 34)
+                                    Text(f.2).font(.subheadline).foregroundStyle(Palette.ink).fixedSize(horizontal: false, vertical: true)
+                                    Spacer(minLength: 0)
+                                }
+                                .padding(.vertical, DS.s10)
+                            }
+                        }
                     }
+                    .frame(maxWidth: .infinity)
                     .card(tint: Palette.violet)
                     VStack(spacing: DS.s12) {
                         IconField(symbol: "house.fill", tint: Palette.violet) { TextField(String(localized: "Название, например «Дом»"), text: $name) }
@@ -1174,8 +1242,9 @@ struct FamilyView: View {
                     .card()
                     PrimaryButton(title: working ? String(localized: "Создаю…") : String(localized: "Создать семью и пригласить")) { create() }
                         .disabled(working || name.trimmingCharacters(in: .whitespaces).isEmpty)
-                    Text(String(localized: "Получили приглашение? Просто откройте ссылку на этом iPhone — Embera подключится сам."))
-                        .font(.caption).foregroundStyle(Palette.faint)
+                    Label(String(localized: "Получили приглашение? Просто откройте ссылку на этом iPhone — Embera подключится сам."), systemImage: "envelope.open.fill")
+                        .font(.caption).foregroundStyle(Palette.muted)
+                        .frame(maxWidth: .infinity, alignment: .center).multilineTextAlignment(.center)
                 } else {
                     familyHome(d)
                 }

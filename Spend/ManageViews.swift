@@ -41,9 +41,8 @@ struct AccountsView: View {
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .card()
-                CapitalInsightsCard()
-                MonthChangeCard()
 
+                // Сначала сами счета — ради них сюда и заходят; аналитика капитала ниже.
                 ForEach(groups) { g in
                     let list = g.list
                     VStack(alignment: .leading, spacing: DS.s12) {
@@ -84,6 +83,9 @@ struct AccountsView: View {
                         .foregroundStyle(Palette.control)
                 }
                 .buttonStyle(PressStyle())
+
+                CapitalInsightsCard()
+                MonthChangeCard()
             }
             .padding(.horizontal, DS.s16).padding(.bottom, DS.s32)
         }
@@ -695,7 +697,7 @@ struct CurrencyView: View {
             Section {
                 Button { choosingBase = true } label: {
                     HStack(spacing: DS.s12) {
-                        Text(Currencies.flag(d.base)).font(.title2)
+                        CurrencyBadge(code: d.base, size: 30)
                             .frame(width: DS.iconML, height: DS.iconML)
                             .background(RoundedRectangle(cornerRadius: DS.rM, style: .continuous).fill(Palette.ink.opacity(0.07)))
                         VStack(alignment: .leading, spacing: DS.s2) {
@@ -755,17 +757,15 @@ struct CurrencyView: View {
                                 ForEach(list, id: \.self) { c in rateRow(d, c) }
                             } label: {
                                 HStack(spacing: DS.s12) {
-                                    // Флаг-символ региона: сразу понятно, что внутри.
-                                    Text(verbatim: ["🇪🇺", "🌎", "🌏", "🌍", "₿"][r])
-                                        .font(.system(size: 24))
-                                        .foregroundStyle(Palette.amber)
-                                        .frame(width: DS.iconML, height: DS.iconML)
-                                        .background(RoundedRectangle(cornerRadius: DS.rM, style: .continuous).fill([Palette.blue, Palette.coral, Palette.violet, Palette.amber, Palette.lime][r].opacity(0.22)))
-                                        .overlay(RoundedRectangle(cornerRadius: DS.rM, style: .continuous).strokeBorder([Palette.blue, Palette.coral, Palette.violet, Palette.amber, Palette.lime][r].opacity(0.35)))
+                                    // Папка из флагов региона (у крипты — логотипы монет): сразу понятно, что внутри.
+                                    CurrencyFolderIcon(codes: [["EUR", "GBP", "CHF", "PLN"], ["USD", "CAD", "BRL", "MXN"], ["JPY", "CNY", "KRW", "AUD"], ["AED", "SAR", "ZAR", "EGP"], ["BTC", "ETH", "USDT", "XAU"]][r],
+                                                       tint: [Palette.blue, Palette.coral, Palette.violet, Palette.amber, Palette.lime][r])
                                     VStack(alignment: .leading, spacing: DS.s2) {
                                         Text(Currencies.regionTitle(r)).font(.body.weight(.semibold)).foregroundStyle(Palette.ink)
-                                        Text(verbatim: list.prefix(5).map(Currencies.flag).joined(separator: " ") + "  · \(list.count)")
-                                            .font(.caption).foregroundStyle(Palette.muted)
+                                        HStack(spacing: DS.s4) {
+                                            ForEach(Array(list.prefix(5)), id: \.self) { CurrencyBadge(code: $0, size: 15) }
+                                            Text(verbatim: "· \(list.count)").font(.caption).foregroundStyle(Palette.muted)
+                                        }
                                     }
                                 }
                             }
@@ -773,7 +773,7 @@ struct CurrencyView: View {
                         }
                     }
                 } else {
-                    ForEach(Currencies.all.filter { $0.localizedCaseInsensitiveContains(query) || Currencies.name($0).localizedCaseInsensitiveContains(query) }, id: \.self) { c in rateRow(d, c) }
+                    ForEach(Currencies.all.filter { Currencies.matches($0, query) }, id: \.self) { c in rateRow(d, c) }
                 }
             }
             .listRowBackground(Rectangle().fill(.surface))
@@ -883,7 +883,7 @@ struct CurrencyView: View {
 
     private func currencyChip(_ c: String) -> some View {
         HStack(spacing: DS.s6) {
-            Text(Currencies.flag(c))
+            CurrencyBadge(code: c, size: 20)
             Text(c).font(.headline)
             Image(systemName: "chevron.down").font(.caption.weight(.bold)).foregroundStyle(Palette.muted)
         }
@@ -900,7 +900,7 @@ struct CurrencyView: View {
 
     private func rateRow(_ d: AppData, _ c: String) -> some View {
         HStack(spacing: DS.s12) {
-            Text(Currencies.flag(c)).font(.title3)
+            CurrencyBadge(code: c, size: 26)
                 .frame(width: 32)
             VStack(alignment: .leading, spacing: 1) {
                 Text(c).font(.body.weight(.semibold))

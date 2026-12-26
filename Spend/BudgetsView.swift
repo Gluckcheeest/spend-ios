@@ -377,7 +377,7 @@ struct BudgetsView: View {
         .sheet(item: $moving) { m in
             BudgetMoveSheet(move: m).environment(store)
                 .presentationDetents([.height(430)])
-                .presentationCornerRadius(DS.rSheet)
+                
                 .themedSheet(Palette.income)
         }
         .onAppear {
@@ -552,19 +552,49 @@ struct LimitEditor: View {
                 EditorHeader(symbol: store.data.category(categoryID)?.symbol ?? "gauge.with.dots.needle.33percent", color: store.data.category(categoryID).map { Color(hex: $0.colorHex) } ?? Palette.accent, title: store.data.category(categoryID)?.name ?? "", amount: amount, currency: store.data.base)
                 Section {
                     Button { picking = true } label: {
-                        HStack {
-                            if let c = d.category(categoryID) {
-                                CategoryIcon(symbol: c.symbol, color: Color(hex: c.colorHex), size: DS.iconS)
-                                Text(c.name).foregroundStyle(Palette.ink)
-                            } else {
-                                Text(String(localized: "Выберите категорию")).foregroundStyle(Palette.ink)
-                            }
+                        IconField(symbol: "tag.fill") {
+                            Text(String(localized: "Категория")).foregroundStyle(Palette.ink)
                             Spacer()
-                            Image(systemName: "chevron.right").foregroundStyle(Palette.faint)
+                            if let c = d.category(categoryID) {
+                                CategoryIcon(symbol: c.symbol, color: Color(hex: c.colorHex), size: 24)
+                                Text(c.name).foregroundStyle(Palette.ink).lineLimit(1)
+                            } else {
+                                Text(String(localized: "Выбрать")).foregroundStyle(Palette.muted)
+                            }
+                            if edit.categoryID == nil {
+                                Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(Palette.faint)
+                            }
                         }
                     }
                     .disabled(edit.categoryID != nil)
-                    AmountField(placeholder: String(localized: "Лимит в месяц"), value: $amount, currency: d.base)
+                    IconField(symbol: "gauge.with.dots.needle.33percent") {
+                        AmountField(placeholder: String(localized: "Лимит в месяц"), value: $amount, currency: d.base)
+                    }
+                    // Подсказки по своей истории: обычная сумма за месяц и чуть строже.
+                    if let id = categoryID {
+                        let usual = usualSpend(d, id)
+                        if usual > 0 {
+                            ScrollView(.horizontal) {
+                                HStack(spacing: DS.s8) {
+                                    ForEach([0.8, 1.0, 1.2], id: \.self) { k in
+                                        let v = (usual * k / 10).rounded() * 10
+                                        Button { withAnimation(.snappy) { amount = v } } label: {
+                                            VStack(alignment: .leading, spacing: 1) {
+                                                Text(k < 1 ? String(localized: "Строже") : k > 1 ? String(localized: "С запасом") : String(localized: "Как обычно"))
+                                                    .font(.caption2).foregroundStyle(Palette.muted)
+                                                Text(Money.short(v, d.base)).font(.subheadline.weight(.semibold)).monospacedDigit().foregroundStyle(Palette.ink)
+                                            }
+                                            .padding(.horizontal, DS.s12).padding(.vertical, DS.s8)
+                                            .background(RoundedRectangle(cornerRadius: DS.rL, style: .continuous).fill(amount == v ? Palette.accent.opacity(0.22) : Palette.ink.opacity(0.06)))
+                                            .overlay(RoundedRectangle(cornerRadius: DS.rL, style: .continuous).strokeBorder(Palette.accent, lineWidth: amount == v ? 1.5 : 0))
+                                        }
+                                        .buttonStyle(PressStyle())
+                                    }
+                                }
+                            }
+                            .scrollIndicators(.hidden)
+                        }
+                    }
                 } footer: {
                     if let id = categoryID {
                         Text(String(localized: "В этом месяце уже потрачено \(Money.format(d.limitSpent(id, in: d.budgetSpan), d.base))."))
@@ -587,10 +617,13 @@ struct LimitEditor: View {
                 }
                 if edit.categoryID != nil {
                     Section {
-                        Button(String(localized: "Убрать лимит"), role: .destructive) {
+                        Button(role: .destructive) {
                             if let id = edit.categoryID { store.updateSettings { $0.categoryLimits[id] = nil } }
                             dismiss()
+                        } label: {
+                            Label(String(localized: "Убрать лимит"), systemImage: "trash").frame(maxWidth: .infinity)
                         }
+                        .foregroundStyle(Palette.coral)
                     }
                 }
             }
@@ -696,5 +729,21 @@ struct BudgetCategoriesView: View {
         .themedList(Palette.income)
         .navigationTitle(String(localized: "Категории в бюджете"))
         .navigationBarTitleDisplayMode(.inline)
+    }
+}
+
+
+extension LimitEditor {
+    /// Сколько в среднем уходило на категорию за три прошлых месяца.
+    func usualSpend(_ d: AppData, _ id: String) -> Double {
+        let cal = Cal.current
+        var total = 0.0, n = 0
+        for back in 1...3 {
+            guard let ref = cal.date(byAdding: .month, value: -back, to: Date()) else { continue }
+            let span = d.budgetSpan(containing: ref)
+            let v = d.limitSpent(id, in: span)
+            if v > 0 { total += v; n += 1 }
+        }
+        return n > 0 ? total / Double(n) : 0
     }
 }

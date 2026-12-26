@@ -473,6 +473,10 @@ struct Goal: Codable, Identifiable, Hashable {
     var countsAsExpense: Bool? = nil
     /// Когда цель завершена (удержанием «Завершить»); nil — копим дальше.
     var completedAt: Date? = nil
+    /// Обложка цели: файл в общей папке и точка кадра (0…1 по ширине и высоте).
+    var photo: String? = nil
+    var photoFocusX: Double? = nil
+    var photoFocusY: Double? = nil
 
     var saved: Double { contributions.reduce(0) { $0 + $1.amount } }
     var progress: Double { target > 0 ? min(saved / target, 1) : 0 }
@@ -746,9 +750,9 @@ struct AppSettings: Codable, Hashable {
     var iconStyle = 0
     var squareIcons = true
     /// Фон главной: 0 — точки, 1 — без фона, 2 — свечение, 3 — аврора, 4 — сетка.
-    var homeBackground = 1
+    var homeBackground = 2
     /// Полоса показателей на главной: какие и в каком порядке.
-    var metrics: [String] = ["avgDay", "count", "quiet", "topCat", "savedRate"]
+    var metrics: [String] = ["avgDay", "count", "quiet", "topCat", "savedRate", "today", "perDay", "biggest", "budgetPct", "runway"]
     /// Чипы над клавиатурой в нужном порядке.
     var entryChipOrder: [String] = []
     /// Кнопки внизу экрана ввода.
@@ -858,8 +862,8 @@ struct AppSettings: Codable, Hashable {
         fontStyle = v(.fontStyle, 0)
         iconStyle = v(.iconStyle, 0)
         squareIcons = v(.squareIcons, false)
-        homeBackground = v(.homeBackground, 0)
-        metrics = v(.metrics, ["avgDay", "count", "quiet", "topCat", "savedRate"])
+        homeBackground = v(.homeBackground, 2)
+        metrics = v(.metrics, ["avgDay", "count", "quiet", "topCat", "savedRate", "today", "perDay", "biggest", "budgetPct", "runway"])
         entryChipOrder = v(.entryChipOrder, [])
         entryBottom = v(.entryBottom, ["scan", "voice", "phrase", "templates"])
         // Прежний набор по умолчанию: добавляем «Фразой», чтобы её не приходилось искать.

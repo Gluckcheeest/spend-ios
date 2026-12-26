@@ -5,6 +5,12 @@
       "comment": "",
       "extractionState": "extracted_with_value",
       "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Embera"
+          }
+        },
         "en": {
           "stringUnit": {
             "state": "translated",
@@ -23,7 +29,25 @@
             "value": "Embera"
           }
         },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Embera"
+          }
+        },
         "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Embera"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Embera"
+          }
+        },
+        "pt": {
           "stringUnit": {
             "state": "translated",
             "value": "Embera"
@@ -36,6 +60,12 @@
           }
         },
         "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Embera"
+          }
+        },
+        "tr": {
           "stringUnit": {
             "state": "translated",
             "value": "Embera"
@@ -53,6 +83,12 @@
       "comment": "",
       "extractionState": "extracted_with_value",
       "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Embera"
+          }
+        },
         "en": {
           "stringUnit": {
             "state": "translated",
@@ -71,7 +107,25 @@
             "value": "Embera"
           }
         },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Embera"
+          }
+        },
         "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Embera"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Embera"
+          }
+        },
+        "pt": {
           "stringUnit": {
             "state": "translated",
             "value": "Embera"
@@ -89,6 +143,12 @@
             "value": "Embera"
           }
         },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Embera"
+          }
+        },
         "uk": {
           "stringUnit": {
             "state": "translated",
@@ -101,6 +161,12 @@
       "comment": "",
       "extractionState": "extracted_with_value",
       "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Kamera wird genutzt, um Belege zu scannen und den Betrag sofort einzutragen."
+          }
+        },
         "en": {
           "stringUnit": {
             "state": "translated",
@@ -119,10 +185,28 @@
             "value": "L’appareil photo sert à scanner les tickets et à enregistrer le montant tout de suite."
           }
         },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La fotocamera serve per scansionare gli scontrini e registrare subito l’importo."
+          }
+        },
         "kk": {
           "stringUnit": {
             "state": "translated",
             "value": "Камера чектерді сканерлеп, соманы бірден жазу үшін қажет."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aparat służy do skanowania paragonów i od razu zapisuje kwotę."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A câmera é usada para escanear recibos e registrar o valor na hora."
           }
         },
         "ro": {
@@ -137,6 +221,12 @@
             "value": "Камера нужна, чтобы сканировать чеки и сразу записывать сумму."
           }
         },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kamera, fişleri taramak ve tutarı hemen kaydetmek için kullanılır."
+          }
+        },
         "uk": {
           "stringUnit": {
             "state": "translated",
@@ -149,6 +239,12 @@
       "comment": "",
       "extractionState": "extracted_with_value",
       "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Embera nutzt Face ID, um deine Finanzen vor neugierigen Blicken zu schützen."
+          }
+        },
         "en": {
           "stringUnit": {
             "state": "translated",
@@ -167,10 +263,28 @@
             "value": "Embera utilise Face ID pour protéger vos finances des regards indiscrets."
           }
         },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Embera usa Face ID per proteggere le tue finanze da occhi indiscreti."
+          }
+        },
         "kk": {
           "stringUnit": {
             "state": "translated",
             "value": "Embera қаржыңызды бөгде көзден жасыру үшін Face ID қолданады."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Embera używa Face ID, aby chronić Twoje finanse przed wścibskimi oczami."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Embera usa o Face ID para proteger suas finanças de olhares curiosos."
           }
         },
         "ro": {
@@ -185,6 +299,12 @@
             "value": "Embera использует Face ID, чтобы закрывать ваши финансы от чужих глаз."
           }
         },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Embera, finanslarını meraklı gözlerden korumak için Face ID kullanır."
+          }
+        },
         "uk": {
           "stringUnit": {
             "state": "translated",
@@ -197,6 +317,12 @@
       "comment": "",
       "extractionState": "extracted_with_value",
       "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das Mikrofon wird genutzt, um Ausgaben per Stimme einzutragen."
+          }
+        },
         "en": {
           "stringUnit": {
             "state": "translated",
@@ -215,10 +341,28 @@
             "value": "Le micro sert à enregistrer les dépenses à la voix."
           }
         },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il microfono serve per registrare le spese a voce."
+          }
+        },
         "kk": {
           "stringUnit": {
             "state": "translated",
             "value": "Микрофон шығындарды дауыспен жазу үшін қажет."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mikrofon służy do zapisywania wydatków głosem."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O microfone é usado para registrar gastos por voz."
           }
         },
         "ro": {
@@ -233,6 +377,12 @@
             "value": "Микрофон нужен, чтобы записывать траты голосом."
           }
         },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mikrofon, harcamaları sesle kaydetmek için kullanılır."
+          }
+        },
         "uk": {
           "stringUnit": {
             "state": "translated",
@@ -245,6 +395,12 @@
       "comment": "",
       "extractionState": "extracted_with_value",
       "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Fotozugriff wird genutzt, um einen Beleg aus einem Bild zu lesen."
+          }
+        },
         "en": {
           "stringUnit": {
             "state": "translated",
@@ -263,10 +419,28 @@
             "value": "L’accès aux photos sert à lire un ticket depuis une image."
           }
         },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L’accesso alle foto serve per leggere uno scontrino da un’immagine."
+          }
+        },
         "kk": {
           "stringUnit": {
             "state": "translated",
             "value": "Фотоға рұқсат суреттен чекті тану үшін қажет."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dostęp do zdjęć służy do odczytania paragonu ze zdjęcia."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O acesso às fotos é usado para ler um recibo a partir de uma imagem."
           }
         },
         "ro": {
@@ -281,6 +455,12 @@
             "value": "Доступ к фото нужен, чтобы распознать чек со снимка."
           }
         },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fotoğraf erişimi, bir görseldeki fişi okumak için kullanılır."
+          }
+        },
         "uk": {
           "stringUnit": {
             "state": "translated",
@@ -293,6 +473,12 @@
       "comment": "",
       "extractionState": "extracted_with_value",
       "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Embera macht aus deinem Satz Ausgaben. Wenn möglich, läuft die Erkennung direkt auf deinem iPhone."
+          }
+        },
         "en": {
           "stringUnit": {
             "state": "translated",
@@ -311,10 +497,28 @@
             "value": "Embera transforme votre phrase en dépenses. Dès que possible, la reconnaissance se fait sur l’iPhone."
           }
         },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Embera trasforma la tua frase in spese. Quando possibile, il riconoscimento avviene direttamente sul tuo iPhone."
+          }
+        },
         "kk": {
           "stringUnit": {
             "state": "translated",
             "value": "Embera фразаңызды шығындарға айналдырады. Мүмкін болса, тану тікелей iPhone-да жүреді."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Embera zamienia Twoje zdanie w wydatki. Gdy to możliwe, rozpoznawanie odbywa się na Twoim iPhonie."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Embera transforma sua frase em gastos. Sempre que possível, o reconhecimento acontece no seu iPhone."
           }
         },
         "ro": {
@@ -327,6 +531,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Embera превращает вашу фразу в траты. По возможности распознавание идёт прямо на iPhone."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Embera söylediğini harcamalara dönüştürür. Mümkün olduğunda tanıma doğrudan iPhone’unda yapılır."
           }
         },
         "uk": {

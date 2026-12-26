@@ -30,7 +30,9 @@ extension View {
 
     /// Скрывает суммы размытием (долгое нажатие на главной).
     func moneyPrivacy(_ hidden: Bool) -> some View {
-        self.contentTransition(.numericText()).blur(radius: hidden ? 9 : 0).animation(.easeInOut(duration: 0.25), value: hidden)
+        // Размытие включается только когда суммы скрыты: фильтр с нулевым радиусом на каждой сумме
+        // тоже стоит кадров при прокрутке.
+        self.contentTransition(.numericText()).modifier(PrivacyBlur(on: hidden))
     }
 }
 
@@ -692,5 +694,13 @@ struct EmptyIdeas: View {
         .background(RoundedRectangle(cornerRadius: DS.r2XL, style: .continuous)
             .fill(LinearGradient(colors: [tint.opacity(0.14), .clear], startPoint: .topLeading, endPoint: .bottom)))
         .overlay(RoundedRectangle(cornerRadius: DS.r2XL, style: .continuous).strokeBorder(tint.opacity(0.18)))
+    }
+}
+
+
+private struct PrivacyBlur: ViewModifier {
+    var on: Bool
+    func body(content: Content) -> some View {
+        if on { content.blur(radius: 9).transition(.opacity) } else { content }
     }
 }

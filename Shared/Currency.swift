@@ -29,6 +29,25 @@ enum Currencies {
         [String(localized: "Европа"), String(localized: "Америка"), String(localized: "Азия и Океания"), String(localized: "Ближний Восток и Африка"), String(localized: "Крипта и металлы")][r]
     }
 
+    /// Подходит ли валюта под поиск: код, название, символ («$», «€», «lei», «₿») или его частое написание.
+    static func matches(_ code: String, _ query: String) -> Bool {
+        let q = query.trimmingCharacters(in: .whitespaces)
+        guard !q.isEmpty else { return true }
+        if code.localizedCaseInsensitiveContains(q) || name(code).localizedCaseInsensitiveContains(q) { return true }
+        if Money.symbol(code).localizedCaseInsensitiveContains(q) { return true }
+        let aliases: [String: [String]] = [
+            "USD": ["$", "us$"], "EUR": ["€"], "GBP": ["£"], "JPY": ["¥", "円"], "CNY": ["¥", "元"], "RUB": ["₽", "руб"],
+            "UAH": ["₴", "грн"], "KZT": ["₸"], "RON": ["lei", "leu"], "PLN": ["zł", "zl"], "INR": ["₹"], "KRW": ["₩"],
+            "TRY": ["₺"], "ILS": ["₪"], "VND": ["₫"], "THB": ["฿"], "PHP": ["₱"], "NGN": ["₦"], "GEL": ["₾"], "AZN": ["₼"],
+            "AMD": ["֏"], "CHF": ["fr"], "CZK": ["kč"], "HUF": ["ft"], "BRL": ["r$"], "BTC": ["₿"], "ETH": ["Ξ"], "MDL": ["lei"],
+            "BGN": ["лв"], "RSD": ["дин"], "SEK": ["kr"], "NOK": ["kr"], "DKK": ["kr"], "ISK": ["kr"],
+        ]
+        if aliases[code]?.contains(where: { $0.localizedCaseInsensitiveContains(q) }) == true { return true }
+        // «$» находит все доллары: канадский, австралийский и другие, у которых в символе есть $.
+        if q == "$" { return ["USD", "CAD", "AUD", "NZD", "HKD", "SGD", "TWD", "MXN", "BSD", "BBD", "BZD", "BMD", "KYD", "XCD", "JMD", "TTD", "GYD", "SRD", "FJD", "SBD", "LRD", "NAD", "BND"].contains(code) }
+        return false
+    }
+
     /// Все валюты, для которых есть курс.
     static var all: [String] { FXRates.fallback.keys.sorted() }
 
