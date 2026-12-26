@@ -608,78 +608,148 @@ struct HelpView: View {
 
 struct DeeplinksView: View {
     @Environment(SpendStore.self) private var store
+    @State private var copied: String?
 
-    private let links: [(String, String)] = [
-        ("spend://add", String(localized: "Новая трата")),
-        ("spend://add?kind=income", String(localized: "Новый доход")),
-        ("spend://add?kind=transfer", String(localized: "Перевод")),
-        ("spend://scan", String(localized: "Сканировать чек")),
-        ("spend://voice", String(localized: "Сказать голосом")),
-        ("spend://phrase", String(localized: "Ввести фразой")),
-        ("spend://hub/analytics", String(localized: "Аналитика")),
-        ("spend://hub/budgets", String(localized: "Бюджеты")),
-        ("spend://hub/shopping", String(localized: "Поход в магазин")),
-        ("spend://hub/forecast", String(localized: "Прогноз")),
-        ("spend://category/pets", String(localized: "Траты на питомцев")),
-        ("spend://category/pets?pet=Имя", String(localized: "Траты на одного питомца")),
+    private struct Link: Identifiable {
+        let url: String, title: String, symbol: String, tint: Color
+        var id: String { url }
+    }
+
+    private let quick: [Link] = [
+        Link(url: "spend://add", title: String(localized: "Новая трата"), symbol: "minus.circle.fill", tint: Palette.coral),
+        Link(url: "spend://add?kind=income", title: String(localized: "Новый доход"), symbol: "plus.circle.fill", tint: Palette.income),
+        Link(url: "spend://add?kind=transfer", title: String(localized: "Перевод"), symbol: "arrow.left.arrow.right.circle.fill", tint: Palette.sky),
+        Link(url: "spend://scan", title: String(localized: "Сканировать чек"), symbol: "doc.text.viewfinder", tint: Palette.amber),
+        Link(url: "spend://voice", title: String(localized: "Сказать голосом"), symbol: "waveform", tint: Palette.magenta),
+        Link(url: "spend://phrase", title: String(localized: "Ввести фразой"), symbol: "text.bubble.fill", tint: Palette.violet),
+    ]
+    private let sections: [Link] = [
+        Link(url: "spend://hub/analytics", title: String(localized: "Аналитика"), symbol: "chart.pie.fill", tint: Palette.blue),
+        Link(url: "spend://hub/budgets", title: String(localized: "Бюджеты"), symbol: "gauge.with.dots.needle.50percent", tint: Palette.lime),
+        Link(url: "spend://hub/shopping", title: String(localized: "Поход в магазин"), symbol: "cart.fill", tint: Palette.orange),
+        Link(url: "spend://hub/forecast", title: String(localized: "Прогноз"), symbol: "chart.line.uptrend.xyaxis", tint: Palette.cyan),
+        Link(url: "spend://category/pets", title: String(localized: "Траты на питомцев"), symbol: "pawprint.fill", tint: Palette.amber),
+        Link(url: "spend://category/pets?pet=Имя", title: String(localized: "Траты на одного питомца"), symbol: "dog.fill", tint: Palette.indigo),
     ]
 
     var body: some View {
         GlassList {
             ListIntro(symbol: "link", title: String(localized: "Embera из любой точки"), text: String(localized: "Ссылки открывают нужный экран из Команд и ярлыков."), tint: Palette.violet)
+            gridSection(String(localized: "Быстрый ввод"), quick)
+            gridSection(String(localized: "Разделы"), sections, footer: String(localized: "Коснитесь плитки — ссылка скопируется. В «Командах» добавьте действие «Открыть URL» с этой ссылкой. Для траты в категории добавьте ?category=cafe."))
+
             Section {
-                ForEach(links, id: \.0) { l in
-                    HStack {
-                        VStack(alignment: .leading, spacing: DS.s2) {
-                            Text(l.1).font(.subheadline.weight(.semibold))
-                            Text(l.0).font(.caption.monospaced()).foregroundStyle(Palette.muted)
-                        }
-                        Spacer()
-                        Button {
-                            UIPasteboard.general.string = l.0
-                            store.show(String(localized: "Скопировано"), symbol: "doc.on.doc.fill")
-                        } label: { Image(systemName: "doc.on.doc").spokenSymbol("doc.on.doc").foregroundStyle(Palette.control) }
-                        .buttonStyle(.plain)
-                        .accessibilityLabel(String(localized: "Копировать"))
-                    }
-                }
-            } header: { Text(String(localized: "Ссылки")) } footer: {
-                Text(String(localized: "В «Командах» добавьте действие «Открыть URL» с этой ссылкой. Для траты в категории добавьте ?category=cafe."))
-            }
-            .listRowBackground(Rectangle().fill(.surface))
-            Section {
-                step("1", String(localized: "Настройки → Универсальный доступ → Касание → Касание сзади."))
-                step("2", String(localized: "Выберите «Двойное касание» или «Тройное касание»."))
-                step("3", String(localized: "Пролистайте до раздела «Быстрые команды» и выберите «Добавить расход» (Embera)."))
-            } header: { Text(String(localized: "Касание сзади")) } footer: {
-                Text(String(localized: "Теперь достаточно дважды постучать по задней крышке iPhone, чтобы записать трату."))
-            }
-            .listRowBackground(Rectangle().fill(.surface))
-            Section {
-                step("1", String(localized: "Настройки → Кнопка «Действие» → Команда."))
-                step("2", String(localized: "Выберите «Добавить расход» (Embera)."))
-            } header: { Text(String(localized: "Кнопка «Действие»")) } footer: {
-                Text(String(localized: "Нужен iPhone 15 Pro или новее."))
-            }
-            .listRowBackground(Rectangle().fill(.surface))
-            Section {
-                Button(String(localized: "Открыть «Команды»")) {
+                setupCard(symbol: "hand.tap.fill", tint: Palette.violet, title: String(localized: "Касание сзади"),
+                          steps: [String(localized: "Настройки → Универсальный доступ → Касание → Касание сзади."),
+                                  String(localized: "Выберите «Двойное касание» или «Тройное касание»."),
+                                  String(localized: "Пролистайте до раздела «Быстрые команды» и выберите «Добавить расход» (Embera).")],
+                          note: String(localized: "Теперь достаточно дважды постучать по задней крышке iPhone, чтобы записать трату."))
+                setupCard(symbol: "button.horizontal.top.press.fill", tint: Palette.orange, title: String(localized: "Кнопка «Действие»"),
+                          steps: [String(localized: "Настройки → Кнопка «Действие» → Команда."),
+                                  String(localized: "Выберите «Добавить расход» (Embera).")],
+                          note: String(localized: "Нужен iPhone 15 Pro или новее."))
+                Button {
                     if let u = URL(string: "shortcuts://") { UIApplication.shared.open(u) }
+                } label: {
+                    Label(String(localized: "Открыть «Команды»"), systemImage: "square.2.layers.3d.fill")
+                        .font(.headline)
+                        .frame(maxWidth: .infinity, minHeight: 50)
+                        .foregroundStyle(.white)
+                        .primaryFill(Palette.violet)
                 }
+                .buttonStyle(PressStyle())
             }
-            .listRowBackground(Rectangle().fill(.surface))
+            .listRowBackground(Color.clear)
+            .listRowInsets(EdgeInsets(top: DS.s6, leading: DS.s16, bottom: DS.s6, trailing: DS.s16))
+            .listRowSeparator(.hidden)
         }
-        .scrollContentBackground(.hidden)
         .scrollContentBackground(.hidden).backdrop(Palette.violet)
         .navigationTitle(String(localized: "Ссылки и касание сзади"))
         .navigationBarTitleDisplayMode(.inline)
+        .sensoryFeedback(.success, trigger: copied)
     }
 
-    private func step(_ n: String, _ text: String) -> some View {
-        HStack(alignment: .top, spacing: DS.s12) {
-            Text(n).font(.caption.weight(.bold)).foregroundStyle(Palette.onControl).frame(width: 22, height: 22).background(Circle().fill(Palette.control))
-            Text(text).font(.subheadline)
+    private func gridSection(_ title: String, _ items: [Link], footer: String? = nil) -> some View {
+        Section {
+            LazyVGrid(columns: [GridItem(.flexible(), spacing: DS.s10), GridItem(.flexible(), spacing: DS.s10)], spacing: DS.s10) {
+                ForEach(items) { tile($0) }
+            }
+            .listRowBackground(Color.clear)
+            .listRowInsets(EdgeInsets(top: DS.s4, leading: DS.s16, bottom: DS.s4, trailing: DS.s16))
+        } header: { Text(title) } footer: {
+            if let footer { Text(footer) }
         }
+    }
+
+    private func tile(_ l: Link) -> some View {
+        let done = copied == l.url
+        return Button {
+            UIPasteboard.general.string = l.url
+            withAnimation(.snappy) { copied = l.url }
+            Task {
+                try? await Task.sleep(for: .seconds(1.4))
+                if copied == l.url { withAnimation(.snappy) { copied = nil } }
+            }
+        } label: {
+            VStack(alignment: .leading, spacing: DS.s8) {
+                HStack {
+                    Image(systemName: l.symbol)
+                        .font(.system(.body, weight: .semibold))
+                        .foregroundStyle(l.tint)
+                        .frame(width: 36, height: 36)
+                        .background(RoundedRectangle(cornerRadius: 11, style: .continuous).fill(l.tint.opacity(0.16)))
+                    Spacer(minLength: 0)
+                    Image(systemName: done ? "checkmark.circle.fill" : "doc.on.doc")
+                        .font(.footnote.weight(.semibold))
+                        .foregroundStyle(done ? Palette.income : Palette.muted)
+                        .contentTransition(.symbolEffect(.replace))
+                }
+                Text(l.title).font(.subheadline.weight(.semibold)).foregroundStyle(Palette.ink)
+                    .lineLimit(2).multilineTextAlignment(.leading)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                Text(done ? String(localized: "Скопировано") : l.url.replacingOccurrences(of: "spend://", with: ""))
+                    .font(.caption2.monospaced()).foregroundStyle(done ? Palette.income : Palette.muted)
+                    .lineLimit(1).minimumScaleFactor(0.7)
+            }
+            .padding(DS.s12)
+            .frame(maxWidth: .infinity, minHeight: 118, alignment: .topLeading)
+            .background(RoundedRectangle(cornerRadius: DS.rXL, style: .continuous).fill(.surface))
+            .overlay(RoundedRectangle(cornerRadius: DS.rXL, style: .continuous).strokeBorder(done ? Palette.income.opacity(0.5) : l.tint.opacity(0.14)))
+            .contentShape(RoundedRectangle(cornerRadius: DS.rXL, style: .continuous))
+        }
+        .buttonStyle(PressStyle())
+        .contextMenu {
+            Button { UIPasteboard.general.string = l.url } label: { Label(String(localized: "Копировать"), systemImage: "doc.on.doc") }
+            Button { if let u = URL(string: l.url) { UIApplication.shared.open(u) } } label: { Label(String(localized: "Открыть"), systemImage: "arrow.up.forward.app") }
+        }
+        .accessibilityLabel(l.title)
+        .accessibilityHint(String(localized: "Копировать"))
+    }
+
+    private func setupCard(symbol: String, tint: Color, title: String, steps: [String], note: String) -> some View {
+        VStack(alignment: .leading, spacing: DS.s12) {
+            HStack(spacing: DS.s10) {
+                Image(systemName: symbol).font(.body.weight(.semibold)).foregroundStyle(tint)
+                    .frame(width: 34, height: 34)
+                    .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(tint.opacity(0.16)))
+                Text(title).font(.headline)
+            }
+            VStack(alignment: .leading, spacing: DS.s10) {
+                ForEach(steps.indices, id: \.self) { i in
+                    HStack(alignment: .firstTextBaseline, spacing: DS.s10) {
+                        Text("\(i + 1)").font(.caption.weight(.bold)).monospacedDigit()
+                            .foregroundStyle(tint)
+                            .frame(width: 22, height: 22)
+                            .background(Circle().fill(tint.opacity(0.18)))
+                        Text(steps[i]).font(.subheadline).fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+            }
+            Label(note, systemImage: "sparkles").font(.caption).foregroundStyle(Palette.muted)
+        }
+        .padding(DS.s14)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(RoundedRectangle(cornerRadius: DS.rXL, style: .continuous).fill(.surface))
     }
 }
 

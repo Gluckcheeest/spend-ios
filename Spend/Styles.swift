@@ -288,15 +288,8 @@ struct AppearanceView: View {
                 }
                 .scrollIndicators(.hidden)
                 .scrollClipDisabled()
-                Picker(String(localized: "Что показывать"), selection: Binding(get: { s.heroValue }, set: { v in store.updateSettings { $0.heroValue = v } })) {
-                    Text(String(localized: "Остаток бюджета")).tag(0)
-                    Text(String(localized: "Доступный баланс")).tag(1)
-                }
-                Picker(String(localized: "Стиль свечения"), selection: Binding(get: { s.glowStyle }, set: { v in store.updateSettings { $0.glowStyle = v } })) {
-                    Text(String(localized: "Сплошной")).tag(0)
-                    Text(String(localized: "Диагональный")).tag(1)
-                    Text(String(localized: "Радиальный")).tag(2)
-                }
+                ChipPicker(title: String(localized: "Что показывать"), selection: Binding(get: { s.heroValue }, set: { v in store.updateSettings { $0.heroValue = v } }), options: [(0, String(localized: "Остаток бюджета")), (1, String(localized: "Доступный баланс"))])
+                ChipPicker(title: String(localized: "Стиль свечения"), selection: Binding(get: { s.glowStyle }, set: { v in store.updateSettings { $0.glowStyle = v } }), options: [(0, String(localized: "Сплошной")), (1, String(localized: "Диагональный")), (2, String(localized: "Радиальный"))])
                 Toggle(String(localized: "Компактный циферблат при прокрутке"), isOn: Binding(get: { s.compactHero }, set: { v in store.updateSettings { $0.compactHero = v } }))
             } header: { Text(String(localized: "Главная сумма")) } footer: {
                 // Отдельные строки: в подвале списка длинный абзац обрезался многоточием.
@@ -337,30 +330,13 @@ struct AppearanceView: View {
                         }
                     }
                 }
-                Picker(String(localized: "Градиент фона"), selection: Binding(get: { s.bgGradient }, set: { v in store.updateSettings { $0.bgGradient = v } })) {
-                    Text(String(localized: "Нет")).tag(0)
-                    Text(String(localized: "Тёплая слоновая кость")).tag(1)
-                    Text(String(localized: "Холодный океан")).tag(2)
-                    Text(String(localized: "Лес")).tag(3)
-                    Text(String(localized: "Закат")).tag(4)
-                }
-                Picker(String(localized: "Приветствие"), selection: Binding(get: { s.greetingStyle }, set: { v in store.updateSettings { $0.greetingStyle = v } })) {
-                    Text(String(localized: "По времени суток")).tag(0)
-                    Text(String(localized: "Мотивационное")).tag(3)
-                    Text(String(localized: "Только имя")).tag(1)
-                    Text(String(localized: "Название месяца")).tag(2)
-                    Text(String(localized: "Без приветствия")).tag(4)
-                }
+                ChipPicker(title: String(localized: "Градиент фона"), selection: Binding(get: { s.bgGradient }, set: { v in store.updateSettings { $0.bgGradient = v } }), options: [(0, String(localized: "Нет")), (1, String(localized: "Тёплая слоновая кость")), (2, String(localized: "Холодный океан")), (3, String(localized: "Лес")), (4, String(localized: "Закат"))])
+                ChipPicker(title: String(localized: "Приветствие"), selection: Binding(get: { s.greetingStyle }, set: { v in store.updateSettings { $0.greetingStyle = v } }), options: [(0, String(localized: "По времени суток")), (3, String(localized: "Мотивационное")), (1, String(localized: "Только имя")), (2, String(localized: "Название месяца")), (4, String(localized: "Без приветствия"))])
             }
             .listRowBackground(Rectangle().fill(.surface))
 
             Section {
-                Picker(String(localized: "Шрифт"), selection: Binding(get: { s.fontStyle }, set: { v in store.updateSettings { $0.fontStyle = v } })) {
-                    Text(String(localized: "Округлый")).tag(0)
-                    Text(String(localized: "Системный")).tag(1)
-                    Text(String(localized: "С засечками")).tag(2)
-                    Text(String(localized: "Моноширинный")).tag(3)
-                }
+                ChipPicker(title: String(localized: "Шрифт"), selection: Binding(get: { s.fontStyle }, set: { v in store.updateSettings { $0.fontStyle = v } }), options: [(0, String(localized: "Округлый")), (1, String(localized: "Системный")), (2, String(localized: "С засечками")), (3, String(localized: "Моноширинный"))])
                 Text("1 234,56 €").font(.system(.largeTitle, design: Prefs.fontDesign, weight: .bold)).frame(maxWidth: .infinity)
             }
             .listRowBackground(Rectangle().fill(.surface))

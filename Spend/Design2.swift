@@ -384,3 +384,31 @@ private struct SheetToastHost: ViewModifier {
 extension View {
     func sheetToasts() -> some View { modifier(SheetToastHost()) }
 }
+
+/// Выбор из нескольких вариантов плашками в одну ленту — сразу видно все варианты и выбранный,
+/// без лишнего касания по меню.
+struct ChipPicker<V: Hashable>: View {
+    let title: String
+    @Binding var selection: V
+    let options: [(V, String)]
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: DS.s8) {
+            Text(title)
+            ScrollView(.horizontal) {
+                HStack(spacing: DS.s8) {
+                    ForEach(options.indices, id: \.self) { i in
+                        Button { withAnimation(.snappy) { selection = options[i].0 } } label: {
+                            Chip(title: options[i].1, active: selection == options[i].0)
+                        }
+                        .buttonStyle(PressStyle())
+                    }
+                }
+            }
+            .scrollIndicators(.hidden)
+            .scrollClipDisabled()
+            .sensoryFeedback(.selection, trigger: selection)
+        }
+        .padding(.vertical, DS.s4)
+    }
+}

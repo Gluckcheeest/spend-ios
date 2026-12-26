@@ -9081,6 +9081,46 @@
         }
       }
     },
+    "Быстрый ввод": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quick entry"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Entrada rápida"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saisie rapide"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Жылдам енгізу"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Introducere rapidă"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Швидке введення"
+          }
+        }
+      }
+    },
     "Бюджет": {
       "localizations": {
         "en": {
@@ -38241,6 +38281,46 @@
         }
       }
     },
+    "Коснитесь плитки — ссылка скопируется. В «Командах» добавьте действие «Открыть URL» с этой ссылкой. Для траты в категории добавьте ?category=cafe.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap a tile to copy its link. In Shortcuts, add the “Open URL” action with this link. For an expense in a category, add ?category=cafe."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toca una tarjeta para copiar el enlace. En Atajos, añade la acción «Abrir URL» con este enlace. Para un gasto en una categoría, añade ?category=cafe."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Touchez une tuile pour copier le lien. Dans Raccourcis, ajoutez l’action « Ouvrir l’URL » avec ce lien. Pour une dépense dans une catégorie, ajoutez ?category=cafe."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сілтемені көшіру үшін тақтайшаны түртіңіз. «Командаларда» осы сілтемемен «URL ашу» әрекетін қосыңыз. Санаттағы шығын үшін ?category=cafe қосыңыз."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Atinge o placă pentru a copia linkul. În Scurtături, adaugă acțiunea „Deschide URL” cu acest link. Pentru o cheltuială într-o categorie, adaugă ?category=cafe."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Торкніться плитки — посилання скопіюється. У «Командах» додайте дію «Відкрити URL» з цим посиланням. Для витрати в категорії додайте ?category=cafe."
+          }
+        }
+      }
+    },
     "Кофе": {
       "localizations": {
         "en": {
@@ -65757,6 +65837,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "Чому так"
+          }
+        }
+      }
+    },
+    "Появятся после перезапуска": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Will appear after restart"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aparecerán tras reiniciar"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apparaîtront après redémarrage"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Қайта іске қосқаннан кейін шығады"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apar după repornire"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "З'являться після перезапуску"
           }
         }
       }

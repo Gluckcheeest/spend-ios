@@ -276,6 +276,8 @@ struct GeneralSettingsView: View {
     @Environment(SpendStore.self) private var store
     @Environment(\.requestReview) private var requestReview
     @State private var sampleURL: URL?
+    @State private var tipsPending = UserDefaults.standard.bool(forKey: "resetTips")
+    @State private var askRestart = false
     // `-links` открывает «Ссылки и касание сзади» сразу — для снимков.
     @State private var showLinks = DebugFlags.args.contains("-links")
 
@@ -343,9 +345,33 @@ struct GeneralSettingsView: View {
                 Toggle(String(localized: "Корректировка как доход/расход"), isOn: Binding(get: { s.adjustmentAsFlow }, set: { v in store.updateSettings { $0.adjustmentAsFlow = v } }))
                 Toggle(String(localized: "Долг как доход/расход"), isOn: Binding(get: { s.debtAsFlow }, set: { v in store.updateSettings { $0.debtAsFlow = v } }))
                 Toggle(String(localized: "Встряхнуть — новая трата"), isOn: Binding(get: { s.shakeToAdd }, set: { v in store.updateSettings { $0.shakeToAdd = v } }))
-                Button(String(localized: "Показать подсказки заново")) {
+                // Подсказки TipKit сбрасываются только при запуске — поэтому сразу предлагаем перезапуск,
+                // а строка показывает, что сброс уже запланирован.
+                Button {
                     UserDefaults.standard.set(true, forKey: "resetTips")
-                    store.show(String(localized: "Подсказки появятся после перезапуска"), symbol: "lightbulb.fill")
+                    tipsPending = true
+                    askRestart = true
+                } label: {
+                    HStack(spacing: DS.s12) {
+                        Image(systemName: tipsPending ? "checkmark.circle.fill" : "lightbulb.max.fill")
+                            .font(.body.weight(.semibold))
+                            .foregroundStyle(Palette.accent)
+                            .contentTransition(.symbolEffect(.replace))
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(String(localized: "Показать подсказки заново")).foregroundStyle(Palette.ink)
+                            if tipsPending {
+                                Text(String(localized: "Появятся после перезапуска")).font(.caption).foregroundStyle(Palette.muted)
+                            }
+                        }
+                        Spacer(minLength: 0)
+                    }
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .sensoryFeedback(.success, trigger: tipsPending)
+                .confirmationDialog(String(localized: "Подсказки появятся после перезапуска"), isPresented: $askRestart, titleVisibility: .visible) {
+                    Button(String(localized: "Закрыть приложение")) { exit(0) }
+                    Button(String(localized: "Позже"), role: .cancel) {}
                 }
             } header: { Text(String(localized: "Главная")) } footer: {
                 Text(String(localized: "Перевод на счёт, который не входит в капитал (например, вклад у родителей), будет считаться тратой. Корректировка остатка и движение по долгам по умолчанию не попадают в статистику."))
