@@ -75,12 +75,14 @@ struct WarrantyEditor: View {
                 Section {
                     IconField(symbol: "bag.fill") { TextField(String(localized: "Что купили"), text: $w.name) }
                     IconField(symbol: "storefront.fill") { TextField(String(localized: "Магазин"), text: $w.store) }
-                    DatePicker(String(localized: "Дата покупки"), selection: $w.purchased, in: ...Date(), displayedComponents: .date)
-                    Stepper(value: $w.months, in: 1...120) {
-                        HStack { Text(String(localized: "Гарантия")); Spacer(); Text(String(localized: "\(w.months) мес")).foregroundStyle(Palette.muted) }
+                    IconField(symbol: "calendar") { DatePicker(String(localized: "Дата покупки"), selection: $w.purchased, in: ...Date(), displayedComponents: .date) }
+                    IconField(symbol: "checkmark.shield.fill") {
+                        Stepper(value: $w.months, in: 1...120) {
+                            HStack { Text(String(localized: "Гарантия")); Spacer(); Text(String(localized: "\(w.months) мес")).foregroundStyle(Palette.muted) }
+                        }
                     }
-                    AmountField(placeholder: String(localized: "Цена"), value: $w.price, currency: w.currency)
-                    TextField(String(localized: "Заметка, номер чека"), text: $w.note, axis: .vertical)
+                    IconField(symbol: "banknote.fill") { AmountField(placeholder: String(localized: "Цена"), value: $w.price, currency: w.currency) }
+                    IconField(symbol: "text.alignleft") { TextField(String(localized: "Заметка, номер чека"), text: $w.note, axis: .vertical) }
                 } footer: {
                     Text(String(localized: "Гарантия до \(DayFormat.full(w.expires))."))
                 }
@@ -217,23 +219,29 @@ struct ShiftEditor: View {
             SpendForm {
                 EditorHeader(symbol: "briefcase.fill", color: Palette.amber, title: Money.format(s.hours * (rate ?? 0), s.currency))
                 Section {
-                    DatePicker(String(localized: "Дата"), selection: $s.date, displayedComponents: .date)
-                    Stepper(value: $s.hours, in: 0.5...24, step: 0.5) {
-                        HStack { Text(String(localized: "Часы")); Spacer(); Text(String(format: "%g", s.hours)).foregroundStyle(Palette.muted) }
+                    IconField(symbol: "calendar") { DatePicker(String(localized: "Дата"), selection: $s.date, displayedComponents: .date) }
+                    IconField(symbol: "clock.fill") {
+                        Stepper(value: $s.hours, in: 0.5...24, step: 0.5) {
+                            HStack { Text(String(localized: "Часы")); Spacer(); Text(String(format: "%g", s.hours)).foregroundStyle(Palette.muted) }
+                        }
                     }
-                    AmountField(placeholder: String(localized: "Ставка в час"), value: $rate, currency: s.currency)
-                    CurrencyMenu(code: $s.currency)
+                    IconField(symbol: "cup.and.saucer.fill") {
+                        Stepper(value: Binding(get: { s.breakMinutes ?? 0 }, set: { s.breakMinutes = $0 > 0 ? $0 : nil }), in: 0...240, step: 15) {
+                            HStack { Text(String(localized: "Перерыв")); Spacer(); Text(String(localized: "\(Int(s.breakMinutes ?? 0)) мин")).foregroundStyle(Palette.muted) }
+                        }
+                    }
+                }
+                Section {
+                    IconField(symbol: "banknote.fill") { AmountField(placeholder: String(localized: "Ставка в час"), value: $rate, currency: s.currency) }
+                    IconField(symbol: "dollarsign.arrow.circlepath") { CurrencyMenu(code: $s.currency) }
+                    IconField(symbol: "briefcase.fill") { TextField(String(localized: "Работа (если их несколько)"), text: Binding(get: { s.job ?? "" }, set: { s.job = $0.isEmpty ? nil : $0 })) }
                     IconField(symbol: "text.alignleft") { TextField(String(localized: "Заметка, например объект"), text: $s.note) }
-                    TextField(String(localized: "Работа (если их несколько)"), text: Binding(get: { s.job ?? "" }, set: { s.job = $0.isEmpty ? nil : $0 }))
-                    Stepper(value: Binding(get: { s.breakMinutes ?? 0 }, set: { s.breakMinutes = $0 > 0 ? $0 : nil }), in: 0...240, step: 15) {
-                        HStack { Text(String(localized: "Перерыв")); Spacer(); Text(String(localized: "\(Int(s.breakMinutes ?? 0)) мин")).foregroundStyle(Palette.muted) }
-                    }
                 } footer: {
                     Text(String(localized: "За смену: \(Money.format(s.paidHours * (rate ?? 0), s.currency))"))
                 }
                 Section {
-                    Toggle(String(localized: "Оплачено"), isOn: $s.paid)
-                    if s.paid && item?.paid != true { Toggle(String(localized: "Записать как доход"), isOn: $recordIncome) }
+                    IconField(symbol: "checkmark.seal.fill", tint: Palette.income) { Toggle(String(localized: "Оплачено"), isOn: $s.paid.animation()) }
+                    if s.paid && item?.paid != true { IconField(symbol: "arrow.down.circle.fill", tint: Palette.income) { Toggle(String(localized: "Записать как доход"), isOn: $recordIncome) } }
                 }
                 if item != nil {
                     Section {
@@ -554,18 +562,20 @@ struct AssetEditor: View {
                 EditorHeader(symbol: "chart.line.uptrend.xyaxis", color: Palette.violet, title: a.name, amount: value, currency: a.currency)
                 Section {
                     IconField(symbol: "textformat") { TextField(String(localized: "Название"), text: $a.name) }
-                    Picker(String(localized: "Тип"), selection: $a.kind) { ForEach(AssetKind.allCases) { Label($0.title, systemImage: $0.symbol).tag($0) } }
-                    AmountField(placeholder: a.kind == .deposit ? String(localized: "Сумма при открытии") : String(localized: "Сколько стоит сейчас"), value: $value, currency: a.currency)
-                    CurrencyMenu(code: $a.currency)
+                    IconField(symbol: "square.grid.2x2.fill") {
+                        Picker(String(localized: "Тип"), selection: $a.kind) { ForEach(AssetKind.allCases) { Label($0.title, systemImage: $0.symbol).tag($0) } }
+                    }
+                    IconField(symbol: "banknote.fill") { AmountField(placeholder: a.kind == .deposit ? String(localized: "Сумма при открытии") : String(localized: "Сколько стоит сейчас"), value: $value, currency: a.currency) }
+                    IconField(symbol: "dollarsign.arrow.circlepath") { CurrencyMenu(code: $a.currency) }
                 }
                 Section {
-                    AmountField(placeholder: String(localized: "Сколько вложено"), value: $a.invested, currency: a.currency)
-                    HStack {
-                        Text(String(localized: "Доходность в год, процентов"))
+                    IconField(symbol: "arrow.down.to.line.circle.fill") { AmountField(placeholder: String(localized: "Сколько вложено"), value: $a.invested, currency: a.currency) }
+                    IconField(symbol: "percent") {
+                        Text(String(localized: "Доходность в год, процентов")).lineLimit(1).minimumScaleFactor(0.8)
                         Spacer()
-                        TextField("0", value: $a.apy, format: .number).keyboardType(.decimalPad).multilineTextAlignment(.trailing).frame(width: 80)
+                        TextField("0", value: $a.apy, format: .number).keyboardType(.decimalPad).multilineTextAlignment(.trailing).frame(width: 64)
                     }
-                    DatePicker(String(localized: "С какого числа"), selection: $a.start, displayedComponents: .date)
+                    IconField(symbol: "calendar") { DatePicker(String(localized: "С какого числа"), selection: $a.start, displayedComponents: .date) }
                 } footer: {
                     if let apy = a.apy, apy > 0, let v = value {
                         Text(String(localized: "Через год: \(Money.format(v * (1 + apy / 100), a.currency)), через 5 лет: \(Money.format(v * pow(1 + apy / 100, 5), a.currency)) — со сложным процентом."))

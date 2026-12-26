@@ -164,7 +164,19 @@ private struct TravelPanel: View {
         .padding(.horizontal, DS.s20).padding(.top, DS.s16)
         .sheet(isPresented: $history) { NavigationStack { TripsView() }.environment(store) }
         .sheet(item: $editing) { t in TripEditor(trip: t).environment(store) }
-        .sheet(item: $details) { t in NavigationStack { TripDetailView(tripID: t.id) }.environment(store) }
+        .sheet(item: $details) { t in
+            NavigationStack {
+                TripDetailView(tripID: t.id)
+                    // Лист открыт поверх карты: без своей кнопки закрыть его можно было только жестом.
+                    .toolbar {
+                        ToolbarItem(placement: .cancellationAction) {
+                            Button { details = nil } label: { Image(systemName: "xmark") }
+                                .accessibilityLabel(String(localized: "Закрыть"))
+                        }
+                    }
+            }
+            .environment(store)
+        }
         .onChange(of: picked) { _, p in if let p { focus(p.coordinate, 80_000); detent = .fraction(0.62) } }
         .task {
             #if DEBUG

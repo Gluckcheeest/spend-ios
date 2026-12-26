@@ -378,14 +378,17 @@ struct LoyaltyEditor: View {
                     IconField(symbol: "storefront.fill") { TextField(String(localized: "Магазин"), text: $card.name) }
                     IconField(symbol: "barcode") { TextField(String(localized: "Номер карты"), text: $card.code) }
                         .keyboardType(.asciiCapable).textInputAutocapitalization(.never).autocorrectionDisabled()
-                        .font(.body.monospaced())
+                        // Моноширинный шрифт только у самого номера: подсказка «Номер карты» в нём шла с дырами между словами.
+                        .font(card.code.isEmpty ? .body : .body.monospaced())
                         .onChange(of: card.code) { _, v in if isNew { card.format = Barcode.guess(v) } }
-                    Picker(String(localized: "Формат"), selection: $card.format) {
-                        ForEach(Barcode.formats, id: \.id) { f in Text(f.title).tag(f.id) }
+                    IconField(symbol: "qrcode") {
+                        Picker(String(localized: "Формат"), selection: $card.format) {
+                            ForEach(Barcode.formats, id: \.id) { f in Text(f.title).tag(f.id) }
+                        }
                     }
                 }
                 Section {
-                    HStack {
+                    IconField(symbol: "percent") {
                         Text(String(localized: "Обычная скидка"))
                         Spacer()
                         TextField("0", value: Binding(get: { card.percent }, set: { card.percent = ($0 ?? 0) > 0 ? min($0 ?? 0, 90) : nil }), format: .number)
@@ -396,18 +399,23 @@ struct LoyaltyEditor: View {
                     Text(String(localized: "Для покупок, где скидка не отмечена и не найдена в чеке, выгода посчитается примерно — со знаком «≈»."))
                 }
                 Section {
-                    ScrollView(.horizontal, showsIndicators: false) {
-                        HStack(spacing: DS.s10) {
-                            ForEach(Palette.swatches, id: \.self) { h in
-                                Circle().fill(Color(hex: h)).frame(width: 36, height: 36)
-                                    .overlay(Circle().stroke(Palette.ink, lineWidth: card.colorHex == h ? 3 : 0).padding(-4))
-                                    .onTapGesture { card.colorHex = h }
-                                    .accessibilityLabel(Text(String(localized: "Цвет")))
-                                    .accessibilityAddTraits(card.colorHex == h ? .isSelected : [])
-                            }
+                    // Все цвета сразу — сеткой в два ряда, без обрезанного кружка у края.
+                    LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: DS.s8), count: 7), spacing: DS.s12) {
+                        ForEach(Palette.swatches, id: \.self) { h in
+                            let on = card.colorHex == h
+                            Circle().fill(Color(hex: h))
+                                .frame(width: 34, height: 34)
+                                .overlay { if on { Image(systemName: "checkmark").font(.footnote.weight(.bold)).foregroundStyle(.white) } }
+                                .padding(3)
+                                .overlay(Circle().strokeBorder(Color(hex: h).opacity(on ? 0.9 : 0), lineWidth: 2))
+                                .contentShape(Circle())
+                                .onTapGesture { withAnimation(.snappy) { card.colorHex = h } }
+                                .accessibilityLabel(Text(String(localized: "Цвет")))
+                                .accessibilityAddTraits(on ? .isSelected : [])
                         }
-                        .padding(.vertical, DS.s6).padding(.horizontal, DS.s4)
                     }
+                    .padding(.vertical, DS.s6)
+                    .sensoryFeedback(.selection, trigger: card.colorHex)
                 } header: { Text(String(localized: "Цвет")) }
                 Section {
                     TextField(String(localized: "Например: Kaufland, KAUFLAND 1234"), text: Binding(

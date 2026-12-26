@@ -368,7 +368,17 @@ struct WeekStoriesList: View {
 
     var body: some View {
         let d = store.data
+        let any = (0..<12).contains { d.weekRecap(d.weekInterval(back: $0)).count > 0 }
         GlassList {
+            // Истории собираются из завершённых недель: пока их нет — объясняем, а не показываем пустой экран.
+            if !any {
+                EmptyState(symbol: "play.rectangle.on.rectangle.fill",
+                           title: String(localized: "Первая история — в понедельник"),
+                           subtitle: String(localized: "Когда закончится неделя с тратами, здесь появится её история: сколько ушло, на что больше всего и как по сравнению с прошлой."),
+                           tint: Palette.violet)
+                    .listRowBackground(Color.clear)
+                    .padding(.top, DS.s40)
+            }
             ForEach(0..<12, id: \.self) { back in
                 let r = d.weekRecap(d.weekInterval(back: back))
                 if r.count > 0 {

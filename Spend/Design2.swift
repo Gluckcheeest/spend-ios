@@ -362,7 +362,13 @@ struct IconMenuRow<V: Hashable>: View {
             }
         } label: {
             HStack(spacing: DS.s8) {
-                if let symbol { Label(title, systemImage: symbol).foregroundStyle(Palette.ink) } else { Text(title).foregroundStyle(Palette.ink) }
+                // Значок — как у полей формы (IconField): одна колонка значков на весь экран.
+                if let symbol {
+                    HStack(spacing: DS.s12) {
+                        Image(systemName: symbol).font(.system(.subheadline, weight: .semibold)).foregroundStyle(Palette.muted).frame(width: 22)
+                        Text(title).foregroundStyle(Palette.ink)
+                    }
+                } else { Text(title).foregroundStyle(Palette.ink) }
                 Spacer(minLength: DS.s8)
                 if let s = cur?.symbol { Image(systemName: s).font(.subheadline).foregroundStyle(Palette.muted) }
                 Text(cur?.title ?? "—").foregroundStyle(Palette.muted).lineLimit(1)
