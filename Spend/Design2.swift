@@ -202,14 +202,10 @@ extension EnvironmentValues {
 private struct ThemedSheet: ViewModifier {
     var tint: Color
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
-    @Environment(\.colorScheme) private var scheme
 
     func body(content: Content) -> some View {
         if #available(iOS 26.0, *), !reduceTransparency, !Prefs.solid {
             content
-                // Светлое стекло почти белое: без серой подложки белые карточки и строки с ним сливаются.
-                // Подложка полупрозрачная — стекло и экран под листом всё равно проступают.
-                .background { if scheme == .light { Palette.bg.opacity(0.78).ignoresSafeArea() } }
                 .environment(\.inGlassSheet, true)
                 .txnDetailHost()
                 .sheetToasts()
@@ -228,6 +224,10 @@ struct GlassSheetTint: View {
     @Environment(\.colorScheme) private var scheme
     var body: some View {
         ZStack(alignment: .top) {
+            // Светлое стекло почти белое: без серой подложки белые карточки и строки с ним сливаются.
+            // Подложка полупрозрачная — стекло и экран под листом всё равно проступают.
+            // Здесь, а не в модификаторе листа: вложенные листы (редакторы) тоже получают её.
+            if scheme == .light { Palette.bg.opacity(0.8) }
             // Только намёк на цвет у шапки: сильнее — и стекло с полупрозрачными карточками смешиваются в мутный тон.
             LinearGradient(stops: [.init(color: tint.opacity(scheme == .dark ? 0.12 : 0.07), location: 0),
                                    .init(color: tint.opacity(scheme == .dark ? 0.03 : 0.015), location: 0.22),
