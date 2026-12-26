@@ -134,7 +134,8 @@ struct HomeView: View {
             else { starter(.recurring, "arrow.triangle.2.circlepath", Palette.violet, String(localized: "Подписки"), String(localized: "Добавьте подписку — покажем, сколько уходит в месяц")) }
         case .recent: if !d.txns.isEmpty { recentCard(d) }
         case .tracker:
-            if let tracker = d.trackers.first { trackerCard(tracker, d) }
+            if d.trackers.count > 1 { TrackerPager(trackers: d.trackers) { t in trackerCard(t, d) } }
+            else if let tracker = d.trackers.first { trackerCard(tracker, d) }
             else { starter(.trackers, "leaf.fill", Palette.income, String(localized: "Отказ от привычки"), String(localized: "Бросьте привычку — посчитаем, сколько сэкономили")) }
         case .goal:
             if let goal = d.goals.first(where: { !$0.isReached && $0.completedAt == nil }) ?? d.goals.first(where: { $0.completedAt == nil }) { goalCard(goal) }
@@ -1073,5 +1074,38 @@ private struct HomeStickyHost<Bar: View>: View {
     @ViewBuilder var bar: () -> Bar
     var body: some View {
         if scroll.collapsed && enabled { bar().transition(.move(edge: .top).combined(with: .opacity)) }
+    }
+}
+
+
+/// Несколько трекеров на главной: листаются свайпом, точки снизу показывают, какой открыт.
+private struct TrackerPager<Card: View>: View {
+    var trackers: [AbstainTracker]
+    @ViewBuilder var card: (AbstainTracker) -> Card
+    @State private var page: UUID?
+
+    var body: some View {
+        VStack(spacing: DS.s8) {
+            ScrollView(.horizontal) {
+                LazyHStack(spacing: DS.s10) {
+                    ForEach(trackers) { t in
+                        card(t).containerRelativeFrame(.horizontal).id(t.id)
+                    }
+                }
+                .scrollTargetLayout()
+            }
+            .scrollTargetBehavior(.viewAligned)
+            .scrollPosition(id: $page)
+            .scrollIndicators(.hidden)
+            .scrollClipDisabled()
+            HStack(spacing: 6) {
+                ForEach(trackers) { t in
+                    Capsule().fill((page ?? trackers.first?.id) == t.id ? Palette.ink : Palette.faint)
+                        .frame(width: (page ?? trackers.first?.id) == t.id ? 16 : 6, height: 6)
+                }
+            }
+            .animation(.snappy, value: page)
+        }
+        .sensoryFeedback(.selection, trigger: page)
     }
 }

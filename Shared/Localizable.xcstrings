@@ -59321,6 +59321,46 @@
         }
       }
     },
+    "Перетащите карточку, чтобы поменять порядок. Первая — на главной.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Drag a card to reorder. The first one shows on Home."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arrastra una tarjeta para reordenar. La primera aparece en Inicio."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Faites glisser une carte pour réordonner. La première s’affiche sur l’accueil."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ретін өзгерту үшін карточканы сүйреңіз. Біріншісі — басты бетте."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trage un card pentru a schimba ordinea. Primul apare pe ecranul principal."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Перетягніть картку, щоб змінити порядок. Перша — на головній."
+          }
+        }
+      }
+    },
     "Перетащите категорию на другую, чтобы перенести остаток.": {
       "localizations": {
         "en": {
@@ -64077,6 +64117,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "Показати суми"
+          }
+        }
+      }
+    },
+    "Показывать на главной первым": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show first on Home"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mostrar primero en Inicio"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Afficher en premier sur l’accueil"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Басты бетте бірінші көрсету"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Afișează primul pe ecranul principal"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Показувати на головній першим"
           }
         }
       }

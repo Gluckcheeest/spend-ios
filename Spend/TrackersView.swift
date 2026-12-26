@@ -30,8 +30,28 @@ struct TrackersView: View {
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .card(tint: Palette.lime)
+                    if d.trackers.count > 1 {
+                        Label(String(localized: "Перетащите карточку, чтобы поменять порядок. Первая — на главной."), systemImage: "hand.draw")
+                            .font(.caption).foregroundStyle(Palette.muted)
+                    }
                     ForEach(d.trackers) { t in
                         NavigationLink(value: TrackerRoute(id: t.id)) { card(t) }.buttonStyle(PressStyle())
+                            // Порядок перетаскиванием: первый трекер показывается на главной.
+                            .draggable(t.id.uuidString) { card(t).frame(width: 300).opacity(0.9) }
+                            .dropDestination(for: String.self) { items, _ in
+                                guard let raw = items.first, let from = UUID(uuidString: raw), from != t.id else { return false }
+                                withAnimation(.snappy) {
+                                    store.change { dd in
+                                        guard let i = dd.trackers.firstIndex(where: { $0.id == from }), let j = dd.trackers.firstIndex(where: { $0.id == t.id }) else { return }
+                                        let item = dd.trackers.remove(at: i)
+                                        dd.trackers.insert(item, at: j)
+                                    }
+                                }
+                                return true
+                            }
+                            .contextMenu {
+                                Button { move(t.id, to: 0) } label: { Label(String(localized: "Показывать на главной первым"), systemImage: "arrow.up.to.line") }
+                            }
                     }
                 }
             }
@@ -45,6 +65,16 @@ struct TrackersView: View {
             ToolbarItem(placement: .topBarTrailing) { Button { editing = newTracker(d) } label: { Image(systemName: "plus").accessibilityLabel(Text("Добавить")) } }
         }
         .sheet(item: $editing) { e in LimitGate(kind: .trackers, count: store.data.trackers.count, isNew: e.isNew) { TrackerEditor(tracker: e.tracker, isNew: e.isNew).environment(store) } }
+    }
+
+    private func move(_ id: UUID, to index: Int) {
+        withAnimation(.snappy) {
+            store.change { dd in
+                guard let i = dd.trackers.firstIndex(where: { $0.id == id }) else { return }
+                let item = dd.trackers.remove(at: i)
+                dd.trackers.insert(item, at: min(index, dd.trackers.count))
+            }
+        }
     }
 
     private func newTracker(_ d: AppData, name: String = "", symbol: String = "leaf.fill", cost: Double = 0) -> TrackerEdit {
