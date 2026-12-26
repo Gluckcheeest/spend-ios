@@ -375,8 +375,8 @@ struct LoyaltyEditor: View {
                     Text(note ?? String(localized: "Наведите камеру на штрихкод или выберите снимок карты — код и формат заполнятся сами."))
                 }
                 Section {
-                    TextField(String(localized: "Магазин"), text: $card.name)
-                    TextField(String(localized: "Номер карты"), text: $card.code)
+                    IconField(symbol: "storefront.fill") { TextField(String(localized: "Магазин"), text: $card.name) }
+                    IconField(symbol: "barcode") { TextField(String(localized: "Номер карты"), text: $card.code) }
                         .keyboardType(.asciiCapable).textInputAutocapitalization(.never).autocorrectionDisabled()
                         .font(.body.monospaced())
                         .onChange(of: card.code) { _, v in if isNew { card.format = Barcode.guess(v) } }

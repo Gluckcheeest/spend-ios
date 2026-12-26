@@ -447,7 +447,7 @@ struct TrackerEditor: View {
             SpendForm {
                 EditorHeader(symbol: tracker.symbol, color: Color(hex: tracker.colorHex), title: tracker.name)
                 Section {
-                    TextField(String(localized: "От чего отказываетесь"), text: $tracker.name)
+                    IconField(symbol: "leaf.fill") { TextField(String(localized: "От чего отказываетесь"), text: $tracker.name) }
                     DatePicker(String(localized: "Без привычки с"), selection: $tracker.startDate, in: ...Date(), displayedComponents: .date)
                 }
                 Section {

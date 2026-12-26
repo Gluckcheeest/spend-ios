@@ -73,8 +73,8 @@ struct WarrantyEditor: View {
             SpendForm {
                 EditorHeader(symbol: "checkmark.shield.fill", color: Palette.blue, title: w.name)
                 Section {
-                    TextField(String(localized: "Что купили"), text: $w.name)
-                    TextField(String(localized: "Магазин"), text: $w.store)
+                    IconField(symbol: "bag.fill") { TextField(String(localized: "Что купили"), text: $w.name) }
+                    IconField(symbol: "storefront.fill") { TextField(String(localized: "Магазин"), text: $w.store) }
                     DatePicker(String(localized: "Дата покупки"), selection: $w.purchased, in: ...Date(), displayedComponents: .date)
                     Stepper(value: $w.months, in: 1...120) {
                         HStack { Text(String(localized: "Гарантия")); Spacer(); Text(String(localized: "\(w.months) мес")).foregroundStyle(Palette.muted) }
@@ -223,7 +223,7 @@ struct ShiftEditor: View {
                     }
                     AmountField(placeholder: String(localized: "Ставка в час"), value: $rate, currency: s.currency)
                     CurrencyMenu(code: $s.currency)
-                    TextField(String(localized: "Заметка, например объект"), text: $s.note)
+                    IconField(symbol: "text.alignleft") { TextField(String(localized: "Заметка, например объект"), text: $s.note) }
                     TextField(String(localized: "Работа (если их несколько)"), text: Binding(get: { s.job ?? "" }, set: { s.job = $0.isEmpty ? nil : $0 }))
                     Stepper(value: Binding(get: { s.breakMinutes ?? 0 }, set: { s.breakMinutes = $0 > 0 ? $0 : nil }), in: 0...240, step: 15) {
                         HStack { Text(String(localized: "Перерыв")); Spacer(); Text(String(localized: "\(Int(s.breakMinutes ?? 0)) мин")).foregroundStyle(Palette.muted) }
@@ -553,7 +553,7 @@ struct AssetEditor: View {
             SpendForm {
                 EditorHeader(symbol: "chart.line.uptrend.xyaxis", color: Palette.violet, title: a.name, amount: value, currency: a.currency)
                 Section {
-                    TextField(String(localized: "Название"), text: $a.name)
+                    IconField(symbol: "textformat") { TextField(String(localized: "Название"), text: $a.name) }
                     Picker(String(localized: "Тип"), selection: $a.kind) { ForEach(AssetKind.allCases) { Label($0.title, systemImage: $0.symbol).tag($0) } }
                     AmountField(placeholder: a.kind == .deposit ? String(localized: "Сумма при открытии") : String(localized: "Сколько стоит сейчас"), value: $value, currency: a.currency)
                     CurrencyMenu(code: $a.currency)

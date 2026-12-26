@@ -229,9 +229,10 @@ struct GlassSheetTint: View {
             // Здесь, а не в модификаторе листа: вложенные листы (редакторы) тоже получают её.
             if scheme == .light { Palette.bg.opacity(0.8) }
             // Только намёк на цвет у шапки: сильнее — и стекло с полупрозрачными карточками смешиваются в мутный тон.
-            LinearGradient(stops: [.init(color: tint.opacity(scheme == .dark ? 0.12 : 0.07), location: 0),
-                                   .init(color: tint.opacity(scheme == .dark ? 0.03 : 0.015), location: 0.22),
-                                   .init(color: .clear, location: 0.4)],
+            // На светлой серой подложке цвет нужен заметнее, иначе раздел выглядит бесцветным.
+            LinearGradient(stops: [.init(color: tint.opacity(scheme == .dark ? 0.16 : 0.2), location: 0),
+                                   .init(color: tint.opacity(scheme == .dark ? 0.05 : 0.07), location: 0.25),
+                                   .init(color: .clear, location: 0.5)],
                            startPoint: .top, endPoint: .bottom)
         }
         .allowsHitTesting(false)
@@ -320,7 +321,9 @@ extension View {
     /// без обрезки рисовалась и под ним. Сверху не режем — там шапка и свет раздела.
     /// Только для листов без нижних панелей: поиск и кнопки внизу живут в нижней безопасной зоне и обрезались бы.
     func clipToSheet() -> some View {
-        mask(alignment: .top) { Rectangle().ignoresSafeArea(edges: .top) }
+        // Маска доходит до низа листа: иначе подложка обрезалась над нижним краем,
+        // и в светлой теме внизу оставалась полоса прозрачного стекла.
+        mask(alignment: .top) { Rectangle().ignoresSafeArea() }
     }
 }
 

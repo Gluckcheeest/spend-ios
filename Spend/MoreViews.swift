@@ -680,8 +680,8 @@ struct WishEditor: View {
                     .buttonStyle(.plain)
                 }
                 Section {
-                    TextField(String(localized: "Что хочется"), text: $name)
-                    HStack {
+                    IconField(symbol: "gift.fill") { TextField(String(localized: "Что хочется"), text: $name) }
+                    IconField(symbol: "banknote.fill") {
                         // Валюта одна — в выборе справа; знак в самом поле не дублируем.
                         AmountField(placeholder: String(localized: "Цена"), value: $price, currency: currency, showsSymbol: false)
                         Picker("", selection: $currency) {
@@ -691,7 +691,7 @@ struct WishEditor: View {
                         }
                         .labelsHidden().fixedSize()
                     }
-                    TextField(String(localized: "Ссылка"), text: $link).keyboardType(.URL).textInputAutocapitalization(.never)
+                    IconField(symbol: "link") { TextField(String(localized: "Ссылка"), text: $link).keyboardType(.URL).textInputAutocapitalization(.never) }
                     if let u = URL(string: link.trimmingCharacters(in: .whitespaces)), u.scheme?.hasPrefix("http") == true {
                         Button { fetchLink(u) } label: {
                             HStack {
@@ -701,20 +701,20 @@ struct WishEditor: View {
                         }
                         .disabled(fetching)
                     }
-                    TextField(String(localized: "Магазин"), text: $shop)
+                    IconField(symbol: "storefront.fill") { TextField(String(localized: "Магазин"), text: $shop) }
                 } footer: {
                     if let p = price, let h = d.workHours(p, currency) { Text(h) }
                 }
                 Section {
-                    TextField(String(localized: "Подборка, например Дом"), text: $collection)
+                    IconField(symbol: "folder.fill") { TextField(String(localized: "Подборка, например Дом"), text: $collection) }
                     if !collections.isEmpty {
                         ScrollView(.horizontal) {
                             HStack { ForEach(collections, id: \.self) { c in Button { collection = c } label: { Chip(title: c, active: collection == c) }.buttonStyle(.plain) } }
                         }
                         .scrollIndicators(.hidden)
                     }
-                    Toggle(String(localized: "Хочу к дате"), isOn: $hasDate.animation())
-                    if hasDate { DatePicker(String(localized: "Когда"), selection: $targetDate, in: Date()..., displayedComponents: .date) }
+                    IconField(symbol: "calendar") { Toggle(String(localized: "Хочу к дате"), isOn: $hasDate.animation()) }
+                    if hasDate { IconField(symbol: "flag.fill") { DatePicker(String(localized: "Когда"), selection: $targetDate, in: Date()..., displayedComponents: .date) } }
                 } footer: {
                     if hasDate, let p = price {
                         let months = max(1, Cal.current.dateComponents([.month], from: Date(), to: targetDate).month ?? 1)
@@ -724,7 +724,7 @@ struct WishEditor: View {
                 if let wish {
                     Section {
                         if !wish.bought {
-                            Button(String(localized: "Купить сейчас")) {
+                            Button {
                                 store.change { dd in
                                     if let i = dd.wishes.firstIndex(where: { $0.id == wish.id }) { dd.wishes[i].bought = true }
                                     dd.add(Txn(kind: .expense, amount: wish.price, currency: wish.currency, accountID: dd.defaultAccount?.id,
@@ -732,8 +732,10 @@ struct WishEditor: View {
                                 }
                                 store.show(String(localized: "Покупка записана"), symbol: "bag.fill")
                                 dismiss()
+                            } label: {
+                                Label(String(localized: "Купить сейчас"), systemImage: "bag.fill")
+                                    .font(.body.weight(.semibold)).foregroundStyle(Palette.magenta)
                             }
-                            .bold()
                         }
                         if !wish.bought, !d.goals.contains(where: { $0.name == wish.name }) {
                             Button {
@@ -742,17 +744,24 @@ struct WishEditor: View {
                                 }
                                 store.show(String(localized: "Цель создана"), symbol: "target")
                                 dismiss()
-                            } label: { Label(String(localized: "Копить на это"), systemImage: "target") }
+                            } label: { Label(String(localized: "Копить на это"), systemImage: "target").foregroundStyle(Palette.ink) }
                         }
-                        Button(wish.bought ? String(localized: "Вернуть в хотелки") : String(localized: "Куплено!")) {
+                        Button {
                             store.change { dd in if let i = dd.wishes.firstIndex(where: { $0.id == wish.id }) { dd.wishes[i].bought.toggle() } }
                             dismiss()
+                        } label: {
+                            Label(wish.bought ? String(localized: "Вернуть в хотелки") : String(localized: "Куплено!"),
+                                  systemImage: wish.bought ? "arrow.uturn.backward.circle" : "checkmark.circle.fill").foregroundStyle(Palette.ink)
                         }
-                        if let u = URL(string: wish.link), !wish.link.isEmpty { Link(String(localized: "Открыть ссылку"), destination: u) }
-                        Button(String(localized: "Удалить"), role: .destructive) {
+                        if let u = URL(string: wish.link), !wish.link.isEmpty {
+                            Link(destination: u) { Label(String(localized: "Открыть ссылку"), systemImage: "safari").foregroundStyle(Palette.ink) }
+                        }
+                    }
+                    Section {
+                        Button(role: .destructive) {
                             store.change { $0.wishes.removeAll { $0.id == wish.id } }
                             dismiss()
-                        }
+                        } label: { Label(String(localized: "Удалить"), systemImage: "trash").foregroundStyle(Palette.coral) }
                     }
                 }
             }

@@ -296,7 +296,7 @@ struct CustomBudgetEditor: View {
             SpendForm {
                 EditorHeader(symbol: "chart.pie.fill", color: Palette.accent, title: budget.name, amount: amount, currency: store.data.base)
                 Section {
-                    TextField(String(localized: "Название, например Ребёнок"), text: $budget.name)
+                    IconField(symbol: "textformat") { TextField(String(localized: "Название, например Ребёнок"), text: $budget.name) }
                     AmountField(placeholder: String(localized: "Сумма на период"), value: $amount, currency: d.base)
                     Picker(String(localized: "Счёт"), selection: $budget.accountID) {
                         Text(String(localized: "Все счета")).tag(UUID?.none)

@@ -476,7 +476,7 @@ struct PetEditor: View {
                 .listRowBackground(Color.clear).listRowInsets(EdgeInsets())
 
                 Section {
-                    TextField(String(localized: "Кличка"), text: $pet.name)
+                    IconField(symbol: "pawprint.fill") { TextField(String(localized: "Кличка"), text: $pet.name) }
                         .textInputAutocapitalization(.words)
                 } header: { Text(String(localized: "Имя")) }
 
