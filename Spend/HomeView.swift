@@ -94,7 +94,7 @@ struct HomeView: View {
             .ignoresSafeArea()
         )
         .sheet(isPresented: $overview) {
-            BudgetOverviewSheet().environment(store).presentationDetents([.medium, .large]).presentationCornerRadius(DS.rSheet).themedSheet(Palette.accent)
+            BudgetOverviewSheet().environment(store).clipToSheet().presentationDetents([.medium, .large]).presentationCornerRadius(DS.rSheet).themedSheet(Palette.accent)
         }
         // «+» на карточке кредиток сразу открывает новую кредитную карту, а не общий список счетов.
         .sheet(item: $openAccount) { b in

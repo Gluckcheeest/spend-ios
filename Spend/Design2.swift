@@ -207,7 +207,6 @@ private struct ThemedSheet: ViewModifier {
         if #available(iOS 26.0, *), !reduceTransparency, !Prefs.solid {
             content
                 .environment(\.inGlassSheet, true)
-                .clipToSheet()
                 .txnDetailHost()
         } else {
             content
@@ -313,6 +312,7 @@ extension View {
 extension View {
     /// Содержимое не вылезает ниже листа: на iOS 26 лист «парит» над краем экрана, а прокрутка
     /// без обрезки рисовалась и под ним. Сверху не режем — там шапка и свет раздела.
+    /// Только для листов без нижних панелей: поиск и кнопки внизу живут в нижней безопасной зоне и обрезались бы.
     func clipToSheet() -> some View {
         mask(alignment: .top) { Rectangle().ignoresSafeArea(edges: .top) }
     }
