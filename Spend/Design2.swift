@@ -202,10 +202,14 @@ extension EnvironmentValues {
 private struct ThemedSheet: ViewModifier {
     var tint: Color
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+    @Environment(\.colorScheme) private var scheme
 
     func body(content: Content) -> some View {
         if #available(iOS 26.0, *), !reduceTransparency, !Prefs.solid {
             content
+                // Светлое стекло почти белое: без серой подложки белые карточки и строки с ним сливаются.
+                // Подложка полупрозрачная — стекло и экран под листом всё равно проступают.
+                .background { if scheme == .light { Palette.bg.opacity(0.78).ignoresSafeArea() } }
                 .environment(\.inGlassSheet, true)
                 .txnDetailHost()
                 .sheetToasts()
