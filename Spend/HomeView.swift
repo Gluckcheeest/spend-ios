@@ -14,6 +14,7 @@ struct HomeView: View {
     @State private var scrollingNow = false
     @State private var hideTrigger = false
     @State private var overview = false
+    @State private var editMetrics = false
     @AppStorage("capsuleDismissed") private var capsuleDismissed = ""
 
     var body: some View {
@@ -97,6 +98,9 @@ struct HomeView: View {
             }
             .ignoresSafeArea()
         )
+        .sheet(isPresented: $editMetrics) {
+            NavigationStack { MetricsEditor() }.environment(store).presentationDetents([.large]).themedSheet(Palette.blue)
+        }
         .sheet(isPresented: $overview) {
             BudgetOverviewSheet().environment(store).clipToSheet().presentationDetents([.medium, .large]).presentationCornerRadius(DS.rSheet).themedSheet(Palette.accent)
         }
@@ -415,6 +419,16 @@ struct HomeView: View {
                             .buttonStyle(PressStyle())
                             .foregroundStyle(Palette.ink)
                         }
+                        // В конце ленты — карандаш: какие пузыри показывать и в каком порядке.
+                        Button { editMetrics = true } label: {
+                            Image(systemName: "pencil")
+                                .font(.system(.subheadline, weight: .bold)).foregroundStyle(Palette.muted)
+                                .frame(width: 46, height: 46)
+                                .background(Circle().fill(.surface))
+                                .overlay(Circle().strokeBorder(Palette.ink.opacity(0.06), lineWidth: 1))
+                        }
+                        .buttonStyle(PressStyle())
+                        .accessibilityLabel(String(localized: "Настроить пузыри"))
                     }
                 }
                 .scrollIndicators(.hidden)
@@ -886,11 +900,15 @@ struct HomeView: View {
                 .moneyPrivacy(store.hide)
             let shown = d.visibleAccounts.filter { !d.settings.accountsHidden.contains($0.id) }
             if d.settings.accountsLayout == 1 {
-                VStack(spacing: -62) {
-                    ForEach(shown) { a in
-                        AccountMiniCard(account: a, balance: d.balance(of: a), base: d.base, baseBalance: d.convert(d.balance(of: a), from: a.currency, to: d.base),
-                                        neutral: d.settings.accountsStyle == 1, wide: true)
-                            .onTapGesture { route = .hub(.accounts) }
+                // Стопка как в Wallet: карты непрозрачные, у каждой видна шапка с названием и остатком,
+                // последняя — целиком. Нажатие открывает сам счёт.
+                VStack(spacing: -(StackAccountCard.height - StackAccountCard.peek)) {
+                    ForEach(Array(shown.enumerated()), id: \.element.id) { i, a in
+                        Button { openAccount = AccountRef(id: a.id) } label: {
+                            StackAccountCard(account: a, d: d, neutral: d.settings.accountsStyle == 1, isLast: i == shown.count - 1)
+                        }
+                        .buttonStyle(PressStyle())
+                        .zIndex(Double(i))
                     }
                 }
                 .padding(.bottom, DS.s4)

@@ -416,6 +416,8 @@ struct MetricsEditor: View {
                 .onMove { on.move(fromOffsets: $0, toOffset: $1); save() }
             } header: { Text(String(localized: "Показываются")) }
             .listRowBackground(Rectangle().fill(.surface))
+            // Всё включено — секции «Можно добавить» нет совсем.
+            if HomeMetric.allCases.contains(where: { !on.contains($0.rawValue) }) {
             Section {
                 ForEach(HomeMetric.allCases.filter { !on.contains($0.rawValue) }) { m in
                     HStack {
@@ -426,7 +428,9 @@ struct MetricsEditor: View {
                 }
             } header: { Text(String(localized: "Можно добавить")) }
             .listRowBackground(Rectangle().fill(.surface))
+            }
         }
+        .animation(.snappy, value: on)
         .environment(\.editMode, .constant(.active))
         .scrollContentBackground(.hidden)
         .themedList(Palette.blue)

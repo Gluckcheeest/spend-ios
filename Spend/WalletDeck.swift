@@ -148,3 +148,61 @@ struct WalletCard: View {
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
+
+/// Карта для стопки счетов на главной: непрозрачная, шапка (значок, название, остаток) читается,
+/// даже когда карту накрывает следующая.
+struct StackAccountCard: View {
+    @Environment(SpendStore.self) private var store
+    static let height: CGFloat = 132
+    static let peek: CGFloat = 58
+    var account: Account
+    var d: AppData
+    var neutral = false
+    var isLast = false
+
+    var body: some View {
+        let c = neutral ? Color(hex: 0x3F3F46) : Color(hex: account.colorHex)
+        let balance = d.balance(of: account)
+        let foreign = account.currency != d.base
+        VStack(alignment: .leading, spacing: 0) {
+            HStack(spacing: DS.s10) {
+                Image(systemName: account.kind.symbol).font(.subheadline.weight(.semibold))
+                    .frame(width: 32, height: 32)
+                    .background(RoundedRectangle(cornerRadius: 9, style: .continuous).fill(.white.opacity(0.2)))
+                Text(account.name).font(.headline).lineLimit(1)
+                if account.isDefault { Image(systemName: "star.fill").font(.caption2).opacity(0.8) }
+                Spacer(minLength: DS.s8)
+                Text(Money.format(balance, account.currency))
+                    .font(.system(.headline, design: .rounded)).monospacedDigit().lineLimit(1).minimumScaleFactor(0.7)
+                    .moneyPrivacy(store.hide)
+            }
+            .frame(height: Self.peek - DS.s10, alignment: .center)
+            Spacer(minLength: 0)
+            HStack(alignment: .bottom) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(account.kind.title).font(.caption).opacity(0.75)
+                    if let l4 = account.last4 { Text(verbatim: "•••• \(l4)").font(.caption.monospacedDigit()).opacity(0.75) }
+                }
+                Spacer()
+                if foreign {
+                    Text(verbatim: "≈ " + Money.format(d.convert(balance, from: account.currency, to: d.base), d.base))
+                        .font(.caption.weight(.semibold)).monospacedDigit().opacity(0.8)
+                        .moneyPrivacy(store.hide)
+                }
+            }
+            .opacity(isLast ? 1 : 0)
+        }
+        .foregroundStyle(.white)
+        .padding(.horizontal, DS.s16).padding(.top, DS.s6).padding(.bottom, DS.s14)
+        .frame(maxWidth: .infinity)
+        .frame(height: Self.height)
+        .background(
+            RoundedRectangle(cornerRadius: DS.rXL, style: .continuous)
+                .fill(LinearGradient(colors: [c.mix(with: .white, by: 0.1), c.mix(with: .black, by: 0.35)], startPoint: .topLeading, endPoint: .bottomTrailing))
+        )
+        .overlay(RoundedRectangle(cornerRadius: DS.rXL, style: .continuous).strokeBorder(.white.opacity(0.16)))
+        // Тень сверху отделяет карту от той, что под ней.
+        .shadow(color: .black.opacity(0.28), radius: 8, y: -3)
+        .accessibilityElement(children: .combine)
+    }
+}
