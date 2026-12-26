@@ -214,7 +214,7 @@ struct SettingsView: View {
         .sheet(isPresented: $editingProfile) {
             ProfileEditor().environment(store)
                 .presentationDetents([.large])
-                .presentationCornerRadius(DS.rSheet)
+                
                 .themedSheet(Palette.accent)
         }
         .themedList(Palette.indigo)

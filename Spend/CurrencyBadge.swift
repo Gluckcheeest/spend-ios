@@ -5,7 +5,11 @@ struct CurrencyBadge: View {
     var code: String
     var size: CGFloat = 28
 
-    private static let coins: Set<String> = ["BTC", "ETH", "USDT", "SOL", "TON", "BNB", "XRP", "USDC", "TRX", "ZEC"]
+    private static let coins: [String: (String, UInt32)] = [
+        "BTC": ("₿", 0xF7931A), "ETH": ("Ξ", 0x627EEA), "USDT": ("₮", 0x26A17B), "USDC": ("$", 0x2775CA),
+        "SOL": ("◎", 0x9945FF), "TON": ("T", 0x0098EA), "BNB": ("B", 0xF0B90B), "XRP": ("X", 0x23292F),
+        "TRX": ("T", 0xEB0029), "ZEC": ("Z", 0xECB244),
+    ]
     private static let metals: [String: (String, [Color])] = [
         "XAU": ("Au", [Color(hex: 0xFFE9A3), Color(hex: 0xE8B84A), Color(hex: 0xB9862A)]),
         "XAG": ("Ag", [Color(hex: 0xF4F6F8), Color(hex: 0xC5CBD3), Color(hex: 0x8D96A1)]),
@@ -15,9 +19,12 @@ struct CurrencyBadge: View {
 
     var body: some View {
         Group {
-            if Self.coins.contains(code) {
-                Image("coin-" + code.lowercased())
-                    .resizable().scaledToFit()
+            if let c = Self.coins[code] {
+                // Свой жетон монеты: фирменный цвет и знак валюты, без чужих логотипов.
+                Circle()
+                    .fill(LinearGradient(colors: [Color(hex: c.1).mix(with: .white, by: 0.12), Color(hex: c.1).mix(with: .black, by: 0.12)], startPoint: .top, endPoint: .bottom))
+                    .overlay(Text(verbatim: c.0).font(.system(size: size * (c.0.count > 1 ? 0.34 : 0.56), weight: .heavy, design: .rounded)).foregroundStyle(.white)
+                        .minimumScaleFactor(0.5).lineLimit(1).padding(size * 0.1))
                     .frame(width: size, height: size)
             } else if let m = Self.metals[code] {
                 Circle()

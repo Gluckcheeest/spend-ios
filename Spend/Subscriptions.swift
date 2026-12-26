@@ -561,6 +561,8 @@ struct SubsDaySheet: View {
     let items: [RecurringPayment]
     var onAdd: (() -> Void)? = nil
     var onOpen: (RecurringPayment) -> Void
+    /// Высота листа по содержимому: без пустого стекла под карточкой.
+    @State private var fit: CGFloat = 320
 
     var body: some View {
         let d = store.data
@@ -608,10 +610,12 @@ struct SubsDaySheet: View {
                 .padding(.horizontal, DS.s16).frame(minHeight: 52)
                 .glassTrack(RoundedRectangle(cornerRadius: DS.rXL, style: .continuous))
             }
-            Spacer(minLength: 0)
         }
         .padding(DS.s20)
-        .presentationDetents(items.count > 2 ? [.medium, .large] : [.medium])
+        .padding(.top, DS.s8)
+        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { fit = $0 }
+        .frame(maxHeight: .infinity, alignment: .top)
+        .presentationDetents(items.count > 3 ? [.height(min(fit, 560)), .large] : [.height(fit)])
         .presentationDragIndicator(.visible)
         .backdrop(Palette.indigo)
         .themedSheet(Palette.indigo)

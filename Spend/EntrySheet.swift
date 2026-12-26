@@ -136,7 +136,7 @@ struct EntrySheet: View {
         .sheet(item: $sheet) { s in
             subSheet(s)
                 .environment(store)
-                .presentationCornerRadius(32)
+                
                 .themedSheet(Palette.indigo)
         }
         .haptic(.impact(weight: .light, intensity: 0.6), trigger: keyTick)

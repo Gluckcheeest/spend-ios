@@ -195,7 +195,7 @@ struct MonthWin: ViewModifier {
                     if burst && !reduceMotion { ConfettiBurst() }
                 }
                 .presentationDetents([.medium])
-                .presentationCornerRadius(DS.rSheet)
+                
                 .themedSheet(Palette.indigo)
                 .onAppear {
                     withAnimation(.spring(duration: 0.8, bounce: 0.35).delay(0.3)) { burst = true }

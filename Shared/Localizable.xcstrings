@@ -4721,6 +4721,46 @@
         }
       }
     },
+    "Share → Publish → Publish to web": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Share → Publish → Publish to web"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Share → Publish → Publish to web"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Share → Publish → Publish to web"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Share → Publish → Publish to web"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Share → Publish → Publish to web"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Share → Publish → Publish to web"
+          }
+        }
+      }
+    },
     "Siri и Команды": {
       "localizations": {
         "en": {
@@ -17921,6 +17961,46 @@
         }
       }
     },
+    "Выберите его здесь — сервисы и цены распознаются сами": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pick it here — services and prices are recognized automatically"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elígela aquí: servicios y precios se reconocen solos"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choisissez-la ici : services et prix sont reconnus automatiquement"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Оны осында таңдаңыз — сервистер мен бағалар өзі танылады"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alege-o aici — serviciile și prețurile se recunosc singure"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Виберіть його тут — сервіси й ціни розпізнаються самі"
+          }
+        }
+      }
+    },
     "Выберите категорию": {
       "localizations": {
         "en": {
@@ -20761,6 +20841,46 @@
         }
       }
     },
+    "Данные не покидают телефон": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Data never leaves your phone"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Los datos no salen del teléfono"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les données restent sur le téléphone"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Деректер телефоннан шықпайды"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Datele nu părăsesc telefonul"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Дані не залишають телефон"
+          }
+        }
+      }
+    },
     "Данные остаются вашими": {
       "localizations": {
         "en": {
@@ -21037,6 +21157,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "Дата покупки"
+          }
+        }
+      }
+    },
+    "Дата, валюта и период — если есть": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Date, currency and period — if available"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fecha, moneda y periodo, si los hay"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Date, devise et période — si disponibles"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Күні, валютасы және кезеңі — бар болса"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Data, moneda și perioada — dacă există"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Дата, валюта й період — якщо є"
           }
         }
       }
@@ -29077,6 +29237,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "Закрито боргів: %lld"
+          }
+        }
+      }
+    },
+    "Закрытую базу выгрузите: ⋯ → Export → CSV": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "For a private database: ⋯ → Export → CSV"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para una base privada: ⋯ → Export → CSV"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Base privée : ⋯ → Export → CSV"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Жабық базаны жүктеңіз: ⋯ → Export → CSV"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pentru o bază privată: ⋯ → Export → CSV"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Закриту базу вивантажте: ⋯ → Export → CSV"
           }
         }
       }
@@ -51641,6 +51841,46 @@
         }
       }
     },
+    "Нужны название сервиса и сумма": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Service name and amount are required"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se necesitan nombre del servicio e importe"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il faut le nom du service et le montant"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сервис атауы мен сомасы керек"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sunt necesare numele serviciului și suma"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Потрібні назва сервісу й сума"
+          }
+        }
+      }
+    },
     "Нужны траты хотя бы за один прошлый месяц": {
       "localizations": {
         "en": {
@@ -55681,6 +55921,46 @@
         }
       }
     },
+    "Откройте Настройки → ваше имя → Подписки": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open Settings → your name → Subscriptions"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abre Ajustes → tu nombre → Suscripciones"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouvrez Réglages → votre nom → Abonnements"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Параметрлер → атыңыз → Жазылымдар ашыңыз"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deschide Configurări → numele tău → Abonamente"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Відкрийте Параметри → ваше ім’я → Підписки"
+          }
+        }
+      }
+    },
     "Откройте Настройки → ваше имя → Подписки и сделайте скриншот. Embera распознает сервисы и цены прямо на телефоне — картинка никуда не отправляется.": {
       "localizations": {
         "en": {
@@ -55717,6 +55997,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "Відкрийте Параметри → ваше ім'я → Підписки й зробіть скриншот. Embera розпізнає сервіси й ціни просто на телефоні — зображення нікуди не надсилається."
+          }
+        }
+      }
+    },
+    "Откройте доступ «Все, у кого есть ссылка»": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Set access to “Anyone with the link”"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Activa el acceso «Cualquier persona con el enlace»"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Activez l’accès « Toute personne disposant du lien »"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«Сілтемесі барлардың бәрі» қолжетімділігін ашыңыз"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Activează accesul „Oricine are linkul”"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Відкрийте доступ «Усі, хто має посилання»"
           }
         }
       }
@@ -61317,6 +61637,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "Підійдуть CSV, TSV або TXT. У рядку — назва сервісу, сума й, якщо є, дата списання, валюта й період."
+          }
+        }
+      }
+    },
+    "Подойдёт Excel, Word, ODT, ODS, RTF, PDF, CSV или TXT": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Excel, Word, ODT, ODS, RTF, PDF, CSV or TXT will do"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sirve Excel, Word, ODT, ODS, RTF, PDF, CSV o TXT"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Excel, Word, ODT, ODS, RTF, PDF, CSV ou TXT conviennent"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Excel, Word, ODT, ODS, RTF, PDF, CSV немесе TXT жарайды"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Merge Excel, Word, ODT, ODS, RTF, PDF, CSV sau TXT"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Підійде Excel, Word, ODT, ODS, RTF, PDF, CSV або TXT"
           }
         }
       }
@@ -73401,6 +73761,46 @@
         }
       }
     },
+    "Сделайте скриншот списка подписок": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Take a screenshot of the list"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Haz una captura de la lista"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Faites une capture de la liste"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Тізімнің скриншотын түсіріңіз"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fă o captură a listei"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Зробіть скриншот списку підписок"
+          }
+        }
+      }
+    },
     "Сделано с заботой о ваших деньгах": {
       "localizations": {
         "en": {
@@ -76317,6 +76717,86 @@
           "stringUnit": {
             "state": "translated",
             "value": "Скопійовано"
+          }
+        }
+      }
+    },
+    "Скопируйте ссылку на базу": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copy the database link"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copia el enlace de la base"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copiez le lien de la base"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "База сілтемесін көшіріңіз"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copiază linkul bazei"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Скопіюйте посилання на базу"
+          }
+        }
+      }
+    },
+    "Скопируйте ссылку на таблицу": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copy the spreadsheet link"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copia el enlace de la hoja"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copiez le lien du tableau"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Кесте сілтемесін көшіріңіз"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copiază linkul tabelului"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Скопіюйте посилання на таблицю"
           }
         }
       }
@@ -80957,6 +81437,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "Стовпчики"
+          }
+        }
+      }
+    },
+    "Столбцы: название и сумма; дата, валюта и период — по желанию": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Columns: name and amount; date, currency and period are optional"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Columnas: nombre e importe; fecha, moneda y periodo, opcionales"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Colonnes : nom et montant ; date, devise et période en option"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Бағандар: атауы мен сомасы; күні, валютасы және кезеңі — қалауыңызша"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Coloane: nume și sumă; data, moneda și perioada — opțional"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Стовпці: назва й сума; дата, валюта й період — за бажанням"
           }
         }
       }

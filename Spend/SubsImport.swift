@@ -45,6 +45,16 @@ enum SubImportSource: String, CaseIterable, Identifiable {
         }
     }
 
+    /// Короткие шаги вместо абзаца.
+    var steps: [String] {
+        switch self {
+        case .appStore: return [String(localized: "Откройте Настройки → ваше имя → Подписки"), String(localized: "Сделайте скриншот списка подписок"), String(localized: "Выберите его здесь — сервисы и цены распознаются сами")]
+        case .file: return [String(localized: "Подойдёт Excel, Word, ODT, ODS, RTF, PDF, CSV или TXT"), String(localized: "Нужны название сервиса и сумма"), String(localized: "Дата, валюта и период — если есть")]
+        case .sheets: return [String(localized: "Откройте доступ «Все, у кого есть ссылка»"), String(localized: "Скопируйте ссылку на таблицу"), String(localized: "Столбцы: название и сумма; дата, валюта и период — по желанию")]
+        case .notion: return [String(localized: "Share → Publish → Publish to web"), String(localized: "Скопируйте ссылку на базу"), String(localized: "Закрытую базу выгрузите: ⋯ → Export → CSV")]
+        }
+    }
+
     var hint: String {
         switch self {
         case .appStore: return String(localized: "Откройте Настройки → ваше имя → Подписки и сделайте скриншот. Embera распознает сервисы и цены прямо на телефоне — картинка никуда не отправляется.")
@@ -201,6 +211,7 @@ struct SubImportFlow: View {
     @State private var found: [ImportedSub]?
     @State private var busy = false
     @State private var error: String?
+    @State private var fit: CGFloat = 460
 
     var body: some View {
         NavigationStack {
@@ -246,56 +257,114 @@ struct SubImportFlow: View {
                 #endif
             }
         }
-        .presentationDetents([.large])
+        // Вступление — лист по высоте содержимого, разбор найденного — на весь экран.
+        .presentationDetents(found == nil ? [.height(fit)] : [.large])
     }
 
     private var intro: some View {
         ScrollView {
             VStack(spacing: DS.s16) {
-                ZStack(alignment: .bottomTrailing) {
-                    Image(systemName: source.symbol).font(.system(size: DS.fixed(54), weight: .semibold)).foregroundStyle(.white)
-                        .frame(width: 128, height: 128)
+                HStack(spacing: DS.s14) {
+                    Image(systemName: source.symbol).font(.system(size: 28, weight: .semibold)).foregroundStyle(.white)
+                        .frame(width: 60, height: 60)
                         .background(Squircle().fill(LinearGradient(colors: [Color(hex: source.tint).mix(with: .white, by: 0.2), Color(hex: source.tint)], startPoint: .top, endPoint: .bottom)))
-                    Image(systemName: "arrow.triangle.2.circlepath").font(.headline.weight(.bold)).foregroundStyle(Palette.onControl)
-                        .frame(width: 44, height: 44).background(Squircle().fill(Palette.control)).offset(x: 10, y: 10)
+                        .shadow(color: Color(hex: source.tint).opacity(0.4), radius: 12, y: 5)
+                    VStack(alignment: .leading, spacing: DS.s2) {
+                        Text(source.headline).font(.system(.title3, design: .rounded).weight(.bold)).fixedSize(horizontal: false, vertical: true)
+                        Label(String(localized: "Данные не покидают телефон"), systemImage: "lock.fill")
+                            .font(.caption.weight(.semibold)).foregroundStyle(Palette.income)
+                    }
+                    Spacer(minLength: 0)
                 }
-                .padding(.top, DS.s24)
-                Text(source.headline).font(.system(.title2, design: .rounded).weight(.bold)).multilineTextAlignment(.center)
-                Text(source.hint).font(.body).foregroundStyle(Palette.muted).multilineTextAlignment(.center)
-                if let error { ErrorNote(title: String(localized: "Не получилось"), text: error) { self.error = nil } }
-                if busy { ProgressView().padding() }
-                Spacer(minLength: DS.s16)
+                // Шаги — нумерованным списком, а не сплошным абзацем.
+                VStack(alignment: .leading, spacing: 0) {
+                    ForEach(Array(source.steps.enumerated()), id: \.offset) { i, step in
+                        if i > 0 { Divider().overlay(Palette.ink.opacity(0.06)).padding(.leading, 44) }
+                        HStack(alignment: .firstTextBaseline, spacing: DS.s12) {
+                            Text(verbatim: "\(i + 1)").font(.system(.subheadline, design: .rounded).weight(.bold))
+                                .foregroundStyle(Color(hex: source.tint).mix(with: .white, by: 0.25))
+                                .frame(width: 28, height: 28)
+                                .background(Circle().fill(Color(hex: source.tint).opacity(0.18)))
+                                .alignmentGuide(.firstTextBaseline) { $0[VerticalAlignment.center] + 5 }
+                            Text(step).font(.subheadline).foregroundStyle(Palette.ink).fixedSize(horizontal: false, vertical: true)
+                            Spacer(minLength: 0)
+                        }
+                        .padding(.vertical, DS.s10)
+                    }
+                }
+                .padding(.horizontal, DS.s14).padding(.vertical, DS.s4)
+                .background(RoundedRectangle(cornerRadius: DS.r2XL, style: .continuous).fill(.surface))
+                // Ошибка — компактной плашкой прямо над действием: видно, что исправить, и кнопка рядом.
+                if let error {
+                    HStack(alignment: .top, spacing: DS.s10) {
+                        Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(Palette.coral)
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(String(localized: "Не получилось")).font(.subheadline.weight(.semibold))
+                            Text(error).font(.caption).foregroundStyle(Palette.muted).fixedSize(horizontal: false, vertical: true)
+                        }
+                        Spacer(minLength: 0)
+                        Button { withAnimation(.snappy) { self.error = nil } } label: {
+                            Image(systemName: "xmark").font(.caption.weight(.bold)).foregroundStyle(Palette.muted)
+                                .frame(width: 28, height: 28).background(Circle().fill(Palette.ink.opacity(0.08)))
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel(String(localized: "Закрыть"))
+                    }
+                    .padding(DS.s12)
+                    .background(RoundedRectangle(cornerRadius: DS.rXL, style: .continuous).fill(Palette.coral.opacity(0.12)))
+                    .overlay(RoundedRectangle(cornerRadius: DS.rXL, style: .continuous).strokeBorder(Palette.coral.opacity(0.25)))
+                    .transition(.opacity.combined(with: .move(edge: .top)))
+                }
+                if busy { ProgressView().padding(.vertical, DS.s4) }
                 switch source {
                 case .appStore:
                     PhotosPicker(selection: $photo, matching: .screenshots) { mainLabel(String(localized: "Выбрать скриншот")) }
                 case .file:
                     PrimaryButton(title: String(localized: "Выбрать файл")) { pickingFile = true }
                 case .sheets:
-                    TextField("https://docs.google.com/spreadsheets/…", text: $link)
-                        .textInputAutocapitalization(.never).autocorrectionDisabled()
-                        .padding(DS.s14).background(RoundedRectangle(cornerRadius: DS.rL, style: .continuous).fill(.surface))
+                    linkField("https://docs.google.com/spreadsheets/…")
                     PrimaryButton(title: link.isEmpty ? String(localized: "Вставить из буфера") : String(localized: "Загрузить таблицу")) {
                         if link.isEmpty { link = UIPasteboard.general.string ?? "" }
                         Task { await loadSheet() }
                     }
                 case .notion:
-                    TextField("https://www.notion.so/…", text: $link)
-                        .textInputAutocapitalization(.never).autocorrectionDisabled()
-                        .padding(DS.s14).background(RoundedRectangle(cornerRadius: DS.rL, style: .continuous).fill(.surface))
+                    linkField("https://www.notion.so/…")
                     PrimaryButton(title: link.isEmpty ? String(localized: "Вставить ссылку") : String(localized: "Загрузить базу")) {
                         if link.isEmpty { link = UIPasteboard.general.string ?? "" }
                         if !link.isEmpty { Task { await loadNotion() } }
                     }
-                    HStack(spacing: DS.s20) {
-                        Button(String(localized: "Файл экспорта")) { pickingFile = true }
-                        Button(String(localized: "Строки из буфера")) { show(SubImportParser.table(UIPasteboard.general.string ?? "")) }
+                    HStack(spacing: DS.s10) {
+                        secondary(String(localized: "Файл экспорта"), "doc") { pickingFile = true }
+                        secondary(String(localized: "Строки из буфера"), "doc.on.clipboard") { show(SubImportParser.table(UIPasteboard.general.string ?? "")) }
                     }
-                    .font(.subheadline.weight(.semibold)).foregroundStyle(Palette.ink)
-                    .frame(minHeight: 44)
                 }
             }
-            .padding(DS.s20)
+            .padding(.horizontal, DS.s20).padding(.top, DS.s8).padding(.bottom, DS.s20)
+            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { fit = min(max($0 + 70, 300), 720) }
         }
+        .scrollBounceBehavior(.basedOnSize)
+    }
+
+    private func linkField(_ placeholder: String) -> some View {
+        HStack(spacing: DS.s10) {
+            Image(systemName: "link").foregroundStyle(Palette.muted)
+            TextField(placeholder, text: $link)
+                .textInputAutocapitalization(.never).autocorrectionDisabled()
+            if !link.isEmpty {
+                Button { link = "" } label: { Image(systemName: "xmark.circle.fill").foregroundStyle(Palette.faint) }.buttonStyle(.plain)
+            }
+        }
+        .padding(DS.s14).background(RoundedRectangle(cornerRadius: DS.rXL, style: .continuous).fill(.surface))
+    }
+
+    private func secondary(_ title: String, _ symbol: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Label(title, systemImage: symbol).font(.subheadline.weight(.semibold)).foregroundStyle(Palette.ink)
+                .lineLimit(1).minimumScaleFactor(0.8)
+                .frame(maxWidth: .infinity, minHeight: 46)
+                .background(Capsule().fill(Palette.ink.opacity(0.07)))
+        }
+        .buttonStyle(PressStyle())
     }
 
     private func mainLabel(_ t: String) -> some View {

@@ -377,7 +377,7 @@ struct BudgetsView: View {
         .sheet(item: $moving) { m in
             BudgetMoveSheet(move: m).environment(store)
                 .presentationDetents([.height(430)])
-                .presentationCornerRadius(DS.rSheet)
+                
                 .themedSheet(Palette.income)
         }
         .onAppear {

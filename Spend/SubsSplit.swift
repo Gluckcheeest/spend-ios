@@ -34,7 +34,7 @@ struct SubSplitSection: View {
                               format: .number)
                         .keyboardType(.decimalPad).multilineTextAlignment(.trailing).frame(width: 110).monospacedDigit()
                 }
-                .swipeActions { Button(role: .destructive) { remove(p.id) } label: { Label(String(localized: "Удалить"), systemImage: "trash") } }
+                .swipeActions { Button(role: .destructive) { remove(p.id) } label: { Label(String(localized: "Удалить"), systemImage: "trash") }.tint(Palette.coral) }
             }
             if !suggestions.isEmpty {
                 ScrollView(.horizontal, showsIndicators: false) {

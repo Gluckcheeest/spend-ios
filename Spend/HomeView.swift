@@ -95,14 +95,14 @@ struct HomeView: View {
             NavigationStack { MetricsEditor() }.environment(store).presentationDetents([.large]).themedSheet(Palette.blue)
         }
         .sheet(isPresented: $overview) {
-            BudgetOverviewSheet().environment(store).clipToSheet().presentationDetents([.medium, .large]).presentationCornerRadius(DS.rSheet).themedSheet(Palette.accent)
+            BudgetOverviewSheet().environment(store).clipToSheet().presentationDetents([.medium, .large]).themedSheet(Palette.accent)
         }
         // «+» на карточке кредиток сразу открывает новую кредитную карту, а не общий список счетов.
         .sheet(item: $openAccount) { b in
             NavigationStack { AccountDetailView(accountID: b.id) }
                 .environment(store)
                 .presentationDetents([.large])
-                .presentationCornerRadius(DS.rSheet)
+                
         }
         .sheet(item: $editAccount) { b in
             if let a = store.data.account(b.id) {

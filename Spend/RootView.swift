@@ -240,11 +240,11 @@ struct RootView: View {
             // Экран ввода следует теме приложения.
             EntrySheet(config: c)
                 .presentationDetents([.large])
-                .presentationCornerRadius(DS.rSheet)
+                
         case .hub(let page):
             HubSheet(initial: page) { r in route = r }
                 .presentationDetents(page == nil ? [.medium, .large] : [.large])
-                .presentationCornerRadius(DS.rSheet)
+                
                 .themedSheet(Palette.indigo)
         case .detail(let id):
             TxnDetailSheet(id: id) { route = nil }
@@ -255,25 +255,25 @@ struct RootView: View {
         case .card(let id):
             // Карта лояльности с виджета или часов: сразу штрихкод.
             LoyaltyDetailSheet(id: id) { c in route = .hub(.loyalty) }
-                .presentationCornerRadius(DS.rSheet)
+                
         case .upcoming:
             UpcomingSheet { route = .hub(.recurring) }
                 .presentationDetents([.large])
-                .presentationCornerRadius(DS.rSheet)
+                
         case .pets:
             NavigationStack { PetsView() }
                 .presentationDetents([.large])
-                .presentationCornerRadius(DS.rSheet)
+                
                 .themedSheet(Palette.amber)
         case .petsStats(let id):
             NavigationStack { PetsStatsView(petID: id) }
                 .presentationDetents([.large])
-                .presentationCornerRadius(DS.rSheet)
+                
                 .themedSheet(Palette.amber)
         case .phrase, .voice:
             PhraseEntryView(startVoice: r == .voice)
                 .presentationDetents([.large])
-                .presentationCornerRadius(DS.rSheet)
+                
                 .themedSheet(Palette.violet)
         }
     }
