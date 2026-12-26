@@ -2,11 +2,11 @@ import SwiftUI
 
 /// Языки, на которые переведено приложение. Один список для приложения и для голоса.
 enum AppLanguages {
-    struct Lang { let code: String; let native: String }
+    struct Lang { let code: String; let native: String; let flag: String }
     static let all: [Lang] = [
-        Lang(code: "ru", native: "Русский"), Lang(code: "en", native: "English"), Lang(code: "es", native: "Español"),
-        Lang(code: "fr", native: "Français"), Lang(code: "kk", native: "Қазақ тілі"), Lang(code: "uk", native: "Українська"),
-        Lang(code: "ro", native: "Română"),
+        Lang(code: "ru", native: "Русский", flag: "🇷🇺"), Lang(code: "en", native: "English", flag: "🇬🇧"), Lang(code: "es", native: "Español", flag: "🇪🇸"),
+        Lang(code: "fr", native: "Français", flag: "🇫🇷"), Lang(code: "kk", native: "Қазақ тілі", flag: "🇰🇿"), Lang(code: "uk", native: "Українська", flag: "🇺🇦"),
+        Lang(code: "ro", native: "Română", flag: "🇷🇴"),
     ]
     /// Язык, выбранный внутри приложения (nil — как в системе).
     static var chosen: String? {
@@ -33,9 +33,9 @@ struct AppLanguageView: View {
     var body: some View {
         GlassList {
             Section {
-                row(nil, title: String(localized: "Как в системе"), subtitle: Locale.current.localizedString(forLanguageCode: Locale.preferredLanguages.first.map { String($0.prefix(2)) } ?? "en")?.capitalizedFirst)
+                row(nil, flag: "🌐", title: String(localized: "Как в системе"), subtitle: Locale.current.localizedString(forLanguageCode: Locale.preferredLanguages.first.map { String($0.prefix(2)) } ?? "en")?.capitalizedFirst)
                 ForEach(AppLanguages.all, id: \.code) { l in
-                    row(l.code, title: l.native, subtitle: AppLocale.locale.localizedString(forLanguageCode: l.code)?.capitalizedFirst)
+                    row(l.code, flag: l.flag, title: l.native, subtitle: AppLocale.locale.localizedString(forLanguageCode: l.code)?.capitalizedFirst)
                 }
             } footer: {
                 Text(String(localized: "Язык меняется после перезапуска приложения. Стандартные категории переименуются сами."))
@@ -52,14 +52,15 @@ struct AppLanguageView: View {
         }
     }
 
-    private func row(_ code: String?, title: String, subtitle: String?) -> some View {
+    private func row(_ code: String?, flag: String, title: String, subtitle: String?) -> some View {
         Button {
             guard selected != code else { return }
             selected = code
             AppLanguages.choose(code)
             askRestart = true
         } label: {
-            HStack {
+            HStack(spacing: DS.s12) {
+                Text(verbatim: flag).font(.title2).frame(width: 34)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(title).foregroundStyle(Palette.ink)
                     if let subtitle, subtitle != title { Text(subtitle).font(.caption).foregroundStyle(Palette.muted) }

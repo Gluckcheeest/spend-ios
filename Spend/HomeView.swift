@@ -11,6 +11,7 @@ struct HomeView: View {
     @State private var openAccount: AccountRef?
     @State private var editAccount: AccountRef?
     @State private var scrolled = false
+    @State private var scrollingNow = false
     @State private var hideTrigger = false
     @State private var overview = false
     @AppStorage("capsuleDismissed") private var capsuleDismissed = ""
@@ -47,7 +48,10 @@ struct HomeView: View {
             // Трата «прилетает» снизу, от кнопки «+», уже после того как лист ввода закрылся.
             .animation(reduceMotion ? .easeOut(duration: 0.2) : .spring(duration: 0.6, bounce: 0.22).delay(0.3), value: d.txns.count)
             .modifier(MonthWin())
+            // Частицы стоят, пока лента едет или кольцо ушло за экран: прокрутка остаётся плавной.
+            .environment(\.particlesPaused, scrollingNow || collapsed)
         }
+        .onScrollPhaseChange { _, phase in scrollingNow = phase.isScrolling }
         .defaultScrollAnchor(DebugFlags.anchor)
         .scrollIndicators(.hidden)
         .modifier(TimeZoneTripPrompt())
@@ -94,7 +98,7 @@ struct HomeView: View {
             .ignoresSafeArea()
         )
         .sheet(isPresented: $overview) {
-            BudgetOverviewSheet().environment(store).presentationDetents([.medium, .large]).presentationCornerRadius(DS.rSheet).themedSheet(Palette.accent)
+            BudgetOverviewSheet().environment(store).clipToSheet().presentationDetents([.medium, .large]).presentationCornerRadius(DS.rSheet).themedSheet(Palette.accent)
         }
         // «+» на карточке кредиток сразу открывает новую кредитную карту, а не общий список счетов.
         .sheet(item: $openAccount) { b in

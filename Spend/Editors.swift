@@ -144,31 +144,46 @@ struct EditorHeader: View {
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
 
     var body: some View {
-        VStack(spacing: DS.s12) {
-            ZStack {
-                if !reduceTransparency {
-                    Ellipse()
-                        .fill(RadialGradient(colors: [color.opacity(0.42), color.opacity(0.1), .clear], center: .center, startRadius: 4, endRadius: 120))
-                        .frame(width: 280, height: 150)
-                        .blur(radius: DS.s8)
+        Group {
+            if card {
+                ZStack {
+                    if !reduceTransparency {
+                        Ellipse()
+                            .fill(RadialGradient(colors: [color.opacity(0.38), color.opacity(0.08), .clear], center: .center, startRadius: 4, endRadius: 110))
+                            .frame(width: 260, height: 130)
+                            .blur(radius: DS.s8)
+                    }
+                    cardPreview
                 }
-                if card { cardPreview } else { plate }
-            }
-            // Свечение целиком внутри строки: строка списка обрезает всё, что за её краем, — отсюда была резкая граница.
-            .frame(height: card ? 172 : 168)
-            .animation(DS.Motion.move, value: color)
-            if !card {
-                Text(title.isEmpty ? String(localized: "Без названия") : title)
-                    .font(.system(.title2, design: .rounded, weight: .bold))
-                    .foregroundStyle(title.isEmpty ? Palette.muted : Palette.ink)
-                    .lineLimit(2).multilineTextAlignment(.center)
-                if let amount, amount > 0 { amountText(amount).foregroundStyle(Palette.muted) }
+                .frame(height: 148)
+                .frame(maxWidth: .infinity)
+                .listRowBackground(Color.clear)
+                .listRowInsets(EdgeInsets())
+            } else {
+                // Компактная шапка: значок и название в одну строку — форма начинается сразу под ней.
+                HStack(spacing: DS.s14) {
+                    plate
+                    VStack(alignment: .leading, spacing: DS.s2) {
+                        Text(title.isEmpty ? String(localized: "Без названия") : title)
+                            .font(.system(.title3, design: .rounded, weight: .bold))
+                            .foregroundStyle(title.isEmpty ? Palette.muted : Palette.ink)
+                            .lineLimit(2)
+                        if let amount, amount > 0 { amountText(amount).foregroundStyle(color) }
+                    }
+                    Spacer(minLength: 0)
+                }
+                .padding(DS.s14)
+                .background(
+                    RoundedRectangle(cornerRadius: DS.rXL, style: .continuous)
+                        .fill(LinearGradient(colors: [color.opacity(reduceTransparency ? 0.12 : 0.22), color.opacity(0.04)], startPoint: .topLeading, endPoint: .bottomTrailing))
+                        .background(RoundedRectangle(cornerRadius: DS.rXL, style: .continuous).fill(.surface))
+                )
+                .overlay(RoundedRectangle(cornerRadius: DS.rXL, style: .continuous).strokeBorder(color.opacity(0.2)))
+                .listRowBackground(Color.clear)
+                .listRowInsets(EdgeInsets(top: DS.s4, leading: DS.s16, bottom: DS.s4, trailing: DS.s16))
             }
         }
-        .frame(maxWidth: .infinity)
-        .listRowBackground(Color.clear)
-        .listRowInsets(EdgeInsets())
-        .padding(.bottom, DS.s4)
+        .animation(DS.Motion.move, value: color)
         .accessibilityElement(children: .combine)
     }
 
@@ -184,14 +199,14 @@ struct EditorHeader: View {
             Squircle()
                 .fill(LinearGradient(colors: [color.mix(with: .white, by: 0.2), color.mix(with: .black, by: 0.14)], startPoint: .top, endPoint: .bottom))
                 .overlay(Squircle().stroke(Color.white.opacity(0.28), lineWidth: 1))
-                .shadow(color: color.opacity(0.5), radius: DS.s16, y: DS.s8)
+                .shadow(color: color.opacity(0.4), radius: DS.s8, y: DS.s4)
             SymbolView(symbol)
-                .font(.system(size: DS.fixed(40), weight: .semibold))
+                .font(.system(size: DS.fixed(26), weight: .semibold))
                 .foregroundStyle(.white)
                 .contentTransition(.symbolEffect(.replace))
                 .symbolEffect(.bounce, value: symbol)
         }
-        .frame(width: 92, height: 92)
+        .frame(width: 58, height: 58)
     }
 
     private var cardPreview: some View {
@@ -205,7 +220,7 @@ struct EditorHeader: View {
         }
         .foregroundStyle(.white)
         .padding(DS.s16)
-        .frame(width: 220, height: 132, alignment: .leading)
+        .frame(width: 210, height: 120, alignment: .leading)
         .background(RoundedRectangle(cornerRadius: DS.r2XL, style: .continuous)
             .fill(LinearGradient(colors: [color.mix(with: .white, by: 0.22), color.mix(with: .black, by: 0.2)], startPoint: .topLeading, endPoint: .bottomTrailing))
             .overlay(RoundedRectangle(cornerRadius: DS.r2XL, style: .continuous).strokeBorder(Color.white.opacity(0.25)))

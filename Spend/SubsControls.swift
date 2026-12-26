@@ -99,7 +99,8 @@ struct SubAmountPad: View {
                                 .font(.subheadline.weight(.semibold))
                                 .padding(.horizontal, DS.s12).frame(minHeight: 36)
                                 .foregroundStyle(c == currency ? Palette.onControl : Palette.ink)
-                                .background(Capsule().fill(c == currency ? Palette.control : Palette.ink.opacity(0.08)))
+                                .background { if c == currency { Capsule().fill(Palette.control) } }
+                                .modifier(GlassIfInactive(active: c == currency))
                         }
                         .buttonStyle(PressStyle())
                     }
@@ -111,13 +112,27 @@ struct SubAmountPad: View {
                         Label(String(localized: "Все валюты"), systemImage: "ellipsis")
                             .font(.subheadline.weight(.semibold)).labelStyle(.iconOnly)
                             .frame(width: 44, height: 36)
-                            .background(Capsule().fill(Palette.ink.opacity(0.08)))
+                            .glassTrack(Capsule())
                             .foregroundStyle(Palette.ink)
                     }
                     .accessibilityLabel(Text(String(localized: "Все валюты")))
                 }
                 .padding(.horizontal, DS.s16)
             }
+
+            // Типичные цены подписок — одно касание вместо четырёх.
+            HStack(spacing: DS.s8) {
+                ForEach([4.99, 9.99, 14.99, 19.99], id: \.self) { p in
+                    Button { text = SubAmountPad.plain(p) } label: {
+                        Text(SubAmountPad.plain(p)).font(.subheadline.weight(.semibold)).monospacedDigit()
+                            .foregroundStyle(Palette.ink)
+                            .frame(maxWidth: .infinity, minHeight: 34)
+                            .glassTrack(Capsule())
+                    }
+                    .buttonStyle(PressStyle())
+                }
+            }
+            .padding(.horizontal, DS.s16)
 
             LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: DS.s8), count: 3), spacing: DS.s8) {
                 ForEach(["1", "2", "3", "4", "5", "6", "7", "8", "9", SubAmountPad.sep, "0", "⌫"], id: \.self) { k in
@@ -127,10 +142,10 @@ struct SubAmountPad: View {
                         }
                         .font(.system(.title2, design: .rounded).weight(.medium))
                         .frame(maxWidth: .infinity, minHeight: 52)
-                        .background(RoundedRectangle(cornerRadius: DS.rL, style: .continuous).fill(Palette.ink.opacity(0.06)))
                         .foregroundStyle(Palette.ink)
+                        .glassTrack(RoundedRectangle(cornerRadius: DS.rL, style: .continuous))
                     }
-                    .buttonStyle(PressStyle())
+                    .buttonStyle(KeyStyle())
                     .accessibilityLabel(Text(k == "⌫" ? String(localized: "Стереть") : k))
                 }
             }

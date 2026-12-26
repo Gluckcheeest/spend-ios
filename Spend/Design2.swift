@@ -207,11 +207,12 @@ private struct ThemedSheet: ViewModifier {
         if #available(iOS 26.0, *), !reduceTransparency, !Prefs.solid {
             content
                 .environment(\.inGlassSheet, true)
-                .clipToSheet()
                 .txnDetailHost()
+                .sheetToasts()
         } else {
             content
                 .txnDetailHost()
+                .sheetToasts()
                 .presentationBackground { ZStack(alignment: .top) { Palette.bg; SheetGlow(tint: tint) }.ignoresSafeArea() }
         }
     }
@@ -313,6 +314,7 @@ extension View {
 extension View {
     /// Содержимое не вылезает ниже листа: на iOS 26 лист «парит» над краем экрана, а прокрутка
     /// без обрезки рисовалась и под ним. Сверху не режем — там шапка и свет раздела.
+    /// Только для листов без нижних панелей: поиск и кнопки внизу живут в нижней безопасной зоне и обрезались бы.
     func clipToSheet() -> some View {
         mask(alignment: .top) { Rectangle().ignoresSafeArea(edges: .top) }
     }
@@ -327,5 +329,86 @@ struct SurfaceGradient: ShapeStyle {
     func resolve(in environment: EnvironmentValues) -> LinearGradient {
         let surface = environment.inGlassSheet ? Palette.surfaceOnGlass(environment.colorScheme) : Palette.card
         return LinearGradient(colors: colors + [surface], startPoint: startPoint, endPoint: endPoint)
+    }
+}
+
+/// Строка выбора со значками: в меню у каждого пункта свой значок, а в строке выбранный значок
+/// стоит с правильным отступом от названия (системный пикер на iOS 26 ставит его вплотную).
+struct IconMenuRow<V: Hashable>: View {
+    struct Option { let value: V; let title: String; let symbol: String? }
+    let title: String
+    var symbol: String? = nil
+    @Binding var selection: V
+    let options: [Option]
+
+    var body: some View {
+        let cur = options.first { $0.value == selection }
+        Menu {
+            Picker(title, selection: $selection) {
+                ForEach(options.indices, id: \.self) { i in
+                    let o = options[i]
+                    Group {
+                        if let s = o.symbol { Label(o.title, systemImage: s) } else { Text(o.title) }
+                    }
+                    .tag(o.value)
+                }
+            }
+        } label: {
+            HStack(spacing: DS.s8) {
+                if let symbol { Label(title, systemImage: symbol).foregroundStyle(Palette.ink) } else { Text(title).foregroundStyle(Palette.ink) }
+                Spacer(minLength: DS.s8)
+                if let s = cur?.symbol { Image(systemName: s).font(.subheadline).foregroundStyle(Palette.muted) }
+                Text(cur?.title ?? "—").foregroundStyle(Palette.muted).lineLimit(1)
+                Image(systemName: "chevron.up.chevron.down").font(.caption.weight(.semibold)).foregroundStyle(Palette.muted)
+            }
+            .contentShape(Rectangle())
+        }
+    }
+}
+
+/// Тосты («Удалено · Вернуть» и т. п.) видны и поверх листа — иначе они прятались под ним.
+private struct SheetToastHost: ViewModifier {
+    @Environment(SpendStore.self) private var store: SpendStore?
+    func body(content: Content) -> some View {
+        content.overlay(alignment: .top) {
+            if let t = store?.toast {
+                ToastView(toast: t)
+                    .padding(.top, DS.s6)
+                    .transition(.move(edge: .top).combined(with: .opacity))
+            }
+        }
+        .animation(.snappy, value: store?.toast?.id)
+    }
+}
+
+extension View {
+    func sheetToasts() -> some View { modifier(SheetToastHost()) }
+}
+
+/// Выбор из нескольких вариантов плашками в одну ленту — сразу видно все варианты и выбранный,
+/// без лишнего касания по меню.
+struct ChipPicker<V: Hashable>: View {
+    let title: String
+    @Binding var selection: V
+    let options: [(V, String)]
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: DS.s8) {
+            Text(title)
+            ScrollView(.horizontal) {
+                HStack(spacing: DS.s8) {
+                    ForEach(options.indices, id: \.self) { i in
+                        Button { withAnimation(.snappy) { selection = options[i].0 } } label: {
+                            Chip(title: options[i].1, active: selection == options[i].0)
+                        }
+                        .buttonStyle(PressStyle())
+                    }
+                }
+            }
+            .scrollIndicators(.hidden)
+            .scrollClipDisabled()
+            .sensoryFeedback(.selection, trigger: selection)
+        }
+        .padding(.vertical, DS.s4)
     }
 }

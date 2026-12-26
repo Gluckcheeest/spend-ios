@@ -9081,6 +9081,46 @@
         }
       }
     },
+    "Быстрый ввод": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quick entry"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Entrada rápida"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saisie rapide"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Жылдам енгізу"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Introducere rapidă"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Швидке введення"
+          }
+        }
+      }
+    },
     "Бюджет": {
       "localizations": {
         "en": {
@@ -16477,6 +16517,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "Усього %@. %@"
+          }
+        }
+      }
+    },
+    "Всего за день": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Total for the day"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Total del día"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Total du jour"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Күн бойынша барлығы"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Total pe zi"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Усього за день"
           }
         }
       }
@@ -26477,6 +26557,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ще не налаштовано"
+          }
+        }
+      }
+    },
+    "Ещё платёж на этот день": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Another payment on this day"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Otro pago este día"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un autre paiement ce jour"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Осы күнге тағы төлем"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Încă o plată în această zi"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ще платіж на цей день"
           }
         }
       }
@@ -38161,6 +38281,46 @@
         }
       }
     },
+    "Коснитесь плитки — ссылка скопируется. В «Командах» добавьте действие «Открыть URL» с этой ссылкой. Для траты в категории добавьте ?category=cafe.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap a tile to copy its link. In Shortcuts, add the “Open URL” action with this link. For an expense in a category, add ?category=cafe."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toca una tarjeta para copiar el enlace. En Atajos, añade la acción «Abrir URL» con este enlace. Para un gasto en una categoría, añade ?category=cafe."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Touchez une tuile pour copier le lien. Dans Raccourcis, ajoutez l’action « Ouvrir l’URL » avec ce lien. Pour une dépense dans une catégorie, ajoutez ?category=cafe."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сілтемені көшіру үшін тақтайшаны түртіңіз. «Командаларда» осы сілтемемен «URL ашу» әрекетін қосыңыз. Санаттағы шығын үшін ?category=cafe қосыңыз."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Atinge o placă pentru a copia linkul. În Scurtături, adaugă acțiunea „Deschide URL” cu acest link. Pentru o cheltuială într-o categorie, adaugă ?category=cafe."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Торкніться плитки — посилання скопіюється. У «Командах» додайте дію «Відкрити URL» з цим посиланням. Для витрати в категорії додайте ?category=cafe."
+          }
+        }
+      }
+    },
     "Кофе": {
       "localizations": {
         "en": {
@@ -41597,6 +41757,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "Місць: %lld з 6"
+          }
+        }
+      }
+    },
+    "Место на карте": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "On the map"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En el mapa"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sur la carte"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Картадағы орын"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pe hartă"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Місце на мапі"
           }
         }
       }
@@ -58601,6 +58801,46 @@
         }
       }
     },
+    "Платежей: %lld": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Payments: %lld"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pagos: %lld"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paiements : %lld"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Төлемдер: %lld"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plăți: %lld"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Платежів: %lld"
+          }
+        }
+      }
+    },
     "Платежи": {
       "localizations": {
         "en": {
@@ -65597,6 +65837,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "Чому так"
+          }
+        }
+      }
+    },
+    "Появятся после перезапуска": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Will appear after restart"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aparecerán tras reiniciar"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apparaîtront après redémarrage"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Қайта іске қосқаннан кейін шығады"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apar după repornire"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "З'являться після перезапуску"
           }
         }
       }
@@ -80801,6 +81081,46 @@
         }
       }
     },
+    "Сумма не указана": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No amount yet"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sin importe"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Montant non indiqué"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сома көрсетілмеген"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sumă neindicată"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Суму не вказано"
+          }
+        }
+      }
+    },
     "Сумма платежа обновлена": {
       "localizations": {
         "en": {
@@ -94517,6 +94837,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "до %@"
+          }
+        }
+      }
+    },
+    "до %@ %lld": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "until %1$@ %2$lld"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "hasta %1$@ %2$lld"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "jusqu’au %1$@ %2$lld"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ %2$lld дейін"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "până la %1$@ %2$lld"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "до %1$@ %2$lld"
           }
         }
       }

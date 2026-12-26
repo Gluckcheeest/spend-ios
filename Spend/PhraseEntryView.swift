@@ -91,9 +91,8 @@ struct PhraseEntryView: View {
                                 .transition(.opacity)
                             } else if items.isEmpty {
                                 if history.isEmpty {
-                        // С открытой клавиатурой подсказка сжимается до заголовка — примеры помещаются целиком.
-                        PhraseHint(compact: focused)
-                            .animation(DS.Motion.move, value: focused)
+                        // Подсказка одинаковая с клавиатурой и без; примеры при нехватке места прокручиваются.
+                        PhraseHint()
                         // Примеры уходят за край экрана целиком, а не обрезаются посреди слова.
                         FlowLayout(spacing: DS.s8) {
                             ForEach(examples, id: \.self) { e in
@@ -133,7 +132,12 @@ struct PhraseEntryView: View {
                                     }
                                 }
                                 .contentShape(Rectangle())
-                                .onTapGesture { editing = EditRef(id: idx, item: item) }
+                                // Касание строки записывает сразу, без кнопки «Отправить»; поправить — долгим нажатием.
+                                .onTapGesture { if !thinking { save(items) } }
+                                .contextMenu {
+                                    Button { editing = EditRef(id: idx, item: item) } label: { Label(String(localized: "Изменить"), systemImage: "pencil") }
+                                }
+                                .accessibilityHint(Text(String(localized: "Записать")))
                                 .shimmer(thinking)
                                 .transition(.move(edge: .bottom).combined(with: .opacity))
                             }
@@ -157,14 +161,19 @@ struct PhraseEntryView: View {
                         .card(padding: 14, radius: 22)
                                 .id("draft")
                             }
+                            // Якорь в самом низу: после записи лента доезжает до него сама.
+                            Color.clear.frame(height: 1).id("end")
                         }
                         .padding(DS.s20)
                         .animation(.snappy, value: items)
                         .animation(.snappy, value: history.count)
                     }
                     .scrollDismissesKeyboard(.interactively)
-                    .onChange(of: history.count) { _, _ in if let id = history.last?.id { withAnimation { proxy.scrollTo(id, anchor: .bottom) } } }
-                    .onChange(of: items.count) { _, _ in withAnimation { proxy.scrollTo("draft", anchor: .bottom) } }
+                    .defaultScrollAnchor(.bottom)
+                    // Прокрутка после того, как новая карточка встала на место (иначе доезжали не до конца).
+                    .onChange(of: history.count) { _, _ in scrollToEnd(proxy) }
+                    .onChange(of: items.count) { _, _ in scrollToEnd(proxy) }
+                    .onChange(of: focused) { _, on in if on { scrollToEnd(proxy) } }
                 }
                 inputBar(items)
             }
@@ -194,7 +203,7 @@ struct PhraseEntryView: View {
                     .themedSheet(Palette.violet)
             }
         }
-        .overlay { EdgeGlow(active: voice.isRecording, level: voice.level) }
+        .overlay { EdgeGlow(active: voice.isRecording, level: voice.level).ignoresSafeArea() }
         .haptic(.start, trigger: voice.isRecording)
     }
 
@@ -276,6 +285,13 @@ struct PhraseEntryView: View {
             return PhraseItem(text: r.text, amount: r.amount, currency: r.currency, categoryID: byName ?? d.matchCategory(r.text)?.id)
         }
         smartFor = text
+    }
+
+    private func scrollToEnd(_ proxy: ScrollViewProxy) {
+        Task { @MainActor in
+            try? await Task.sleep(for: .milliseconds(180))
+            withAnimation(.snappy) { proxy.scrollTo("end", anchor: .bottom) }
+        }
     }
 
     private func save(_ items: [PhraseItem]) {

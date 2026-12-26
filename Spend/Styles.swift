@@ -6,6 +6,7 @@ import SwiftUI
 /// Визуал вокруг главной суммы: кольцо, объектив, аура, орбита или циферблат.
 struct HeroVisual: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.particlesPaused) private var particlesPaused
     var style: HeroStyle
     var progress: Double
     var tint: Color
@@ -77,7 +78,7 @@ struct HeroVisual: View {
     private var aura: some View {
         GeometryReader { g in
             let side = min(g.size.width, g.size.height)
-            TimelineView(.animation(minimumInterval: 1 / 30, paused: reduceMotion)) { t in
+            TimelineView(.animation(minimumInterval: 1 / 30, paused: reduceMotion || particlesPaused)) { t in
                 let phase = reduceMotion ? 0 : t.date.timeIntervalSinceReferenceDate
                 ZStack {
                     // Мягкое облако — дышит и растёт вместе с тратами.
@@ -116,7 +117,7 @@ struct HeroVisual: View {
         GeometryReader { g in
             let side = min(g.size.width, g.size.height)
             let r = side / 2 - 12
-            TimelineView(.animation(minimumInterval: 1 / 30, paused: reduceMotion)) { t in
+            TimelineView(.animation(minimumInterval: 1 / 30, paused: reduceMotion || particlesPaused)) { t in
                 let phase = reduceMotion ? 0 : t.date.timeIntervalSinceReferenceDate
                 ZStack {
                     Circle().fill(RadialGradient(colors: [tint.opacity(0.14), .clear], center: .center, startRadius: 0, endRadius: side * 0.5))
@@ -288,15 +289,8 @@ struct AppearanceView: View {
                 }
                 .scrollIndicators(.hidden)
                 .scrollClipDisabled()
-                Picker(String(localized: "Что показывать"), selection: Binding(get: { s.heroValue }, set: { v in store.updateSettings { $0.heroValue = v } })) {
-                    Text(String(localized: "Остаток бюджета")).tag(0)
-                    Text(String(localized: "Доступный баланс")).tag(1)
-                }
-                Picker(String(localized: "Стиль свечения"), selection: Binding(get: { s.glowStyle }, set: { v in store.updateSettings { $0.glowStyle = v } })) {
-                    Text(String(localized: "Сплошной")).tag(0)
-                    Text(String(localized: "Диагональный")).tag(1)
-                    Text(String(localized: "Радиальный")).tag(2)
-                }
+                ChipPicker(title: String(localized: "Что показывать"), selection: Binding(get: { s.heroValue }, set: { v in store.updateSettings { $0.heroValue = v } }), options: [(0, String(localized: "Остаток бюджета")), (1, String(localized: "Доступный баланс"))])
+                ChipPicker(title: String(localized: "Стиль свечения"), selection: Binding(get: { s.glowStyle }, set: { v in store.updateSettings { $0.glowStyle = v } }), options: [(0, String(localized: "Сплошной")), (1, String(localized: "Диагональный")), (2, String(localized: "Радиальный"))])
                 Toggle(String(localized: "Компактный циферблат при прокрутке"), isOn: Binding(get: { s.compactHero }, set: { v in store.updateSettings { $0.compactHero = v } }))
             } header: { Text(String(localized: "Главная сумма")) } footer: {
                 // Отдельные строки: в подвале списка длинный абзац обрезался многоточием.
@@ -337,30 +331,13 @@ struct AppearanceView: View {
                         }
                     }
                 }
-                Picker(String(localized: "Градиент фона"), selection: Binding(get: { s.bgGradient }, set: { v in store.updateSettings { $0.bgGradient = v } })) {
-                    Text(String(localized: "Нет")).tag(0)
-                    Text(String(localized: "Тёплая слоновая кость")).tag(1)
-                    Text(String(localized: "Холодный океан")).tag(2)
-                    Text(String(localized: "Лес")).tag(3)
-                    Text(String(localized: "Закат")).tag(4)
-                }
-                Picker(String(localized: "Приветствие"), selection: Binding(get: { s.greetingStyle }, set: { v in store.updateSettings { $0.greetingStyle = v } })) {
-                    Text(String(localized: "По времени суток")).tag(0)
-                    Text(String(localized: "Мотивационное")).tag(3)
-                    Text(String(localized: "Только имя")).tag(1)
-                    Text(String(localized: "Название месяца")).tag(2)
-                    Text(String(localized: "Без приветствия")).tag(4)
-                }
+                ChipPicker(title: String(localized: "Градиент фона"), selection: Binding(get: { s.bgGradient }, set: { v in store.updateSettings { $0.bgGradient = v } }), options: [(0, String(localized: "Нет")), (1, String(localized: "Тёплая слоновая кость")), (2, String(localized: "Холодный океан")), (3, String(localized: "Лес")), (4, String(localized: "Закат"))])
+                ChipPicker(title: String(localized: "Приветствие"), selection: Binding(get: { s.greetingStyle }, set: { v in store.updateSettings { $0.greetingStyle = v } }), options: [(0, String(localized: "По времени суток")), (3, String(localized: "Мотивационное")), (1, String(localized: "Только имя")), (2, String(localized: "Название месяца")), (4, String(localized: "Без приветствия"))])
             }
             .listRowBackground(Rectangle().fill(.surface))
 
             Section {
-                Picker(String(localized: "Шрифт"), selection: Binding(get: { s.fontStyle }, set: { v in store.updateSettings { $0.fontStyle = v } })) {
-                    Text(String(localized: "Округлый")).tag(0)
-                    Text(String(localized: "Системный")).tag(1)
-                    Text(String(localized: "С засечками")).tag(2)
-                    Text(String(localized: "Моноширинный")).tag(3)
-                }
+                ChipPicker(title: String(localized: "Шрифт"), selection: Binding(get: { s.fontStyle }, set: { v in store.updateSettings { $0.fontStyle = v } }), options: [(0, String(localized: "Округлый")), (1, String(localized: "Системный")), (2, String(localized: "С засечками")), (3, String(localized: "Моноширинный"))])
                 Text("1 234,56 €").font(.system(.largeTitle, design: Prefs.fontDesign, weight: .bold)).frame(maxWidth: .infinity)
             }
             .listRowBackground(Rectangle().fill(.surface))
@@ -389,6 +366,13 @@ struct AppearanceView: View {
         .safeAreaInset(edge: .top, spacing: 0) {
             LookPreview(accent: store.settings.accentHex)
                 .padding(.horizontal, DS.s16).padding(.top, DS.s6).padding(.bottom, DS.s10)
+                // Плотная подложка с мягким краем: строки списка уходят под превью, а не просвечивают сквозь него.
+                .background {
+                    Rectangle().fill(.regularMaterial)
+                        .mask(LinearGradient(stops: [.init(color: .black, location: 0), .init(color: .black, location: 0.82), .init(color: .clear, location: 1)],
+                                             startPoint: .top, endPoint: .bottom))
+                        .ignoresSafeArea(edges: .top)
+                }
         }
         .themedList(Color(hex: store.settings.accentHex))
         .navigationTitle(String(localized: "Оформление"))
@@ -402,6 +386,7 @@ struct ParticleRing: View {
     var tint: Color
     var tint2: Color? = nil
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.particlesPaused) private var paused
 
     private struct Seed { var angle: Double; var radius: Double; var speed: Double; var size: Double; var phase: Double }
     private static let seeds: [Seed] = {
@@ -413,30 +398,49 @@ struct ParticleRing: View {
     }()
 
     var body: some View {
-        TimelineView(.animation(minimumInterval: 1 / 30, paused: reduceMotion)) { tl in
+        TimelineView(.animation(minimumInterval: 1 / 30, paused: reduceMotion || paused)) { tl in
             let t = tl.date.timeIntervalSinceReferenceDate
-            Canvas { ctx, size in
+            // Точки собираются в несколько общих путей (цвет × ступень яркости):
+            // вместо ~280 отдельных заливок за кадр — около двух десятков.
+            Canvas(rendersAsynchronously: true) { ctx, size in
                 let c = CGPoint(x: size.width / 2, y: size.height / 2)
                 let r = min(size.width, size.height) / 2 - 18
                 let lit = Int((Double(Self.seeds.count) * progress).rounded())
+                let scale = min(size.width, size.height) / 236
+                let steps = 5
+                var dots = Array(repeating: Path(), count: 2 * steps + 1)
+                var halos = Array(repeating: Path(), count: 2 * steps)
                 for (i, s) in Self.seeds.enumerated() {
                     let a = s.angle + t * s.speed
                     let rr = r + s.radius + sin(t * 1.3 + s.phase) * 3
                     let p = CGPoint(x: c.x + rr * cos(a), y: c.y + rr * sin(a))
-                    let on = i < lit
-                    let alpha = on ? 0.55 + 0.45 * (0.5 + 0.5 * sin(t * 2 + s.phase)) : 0.14
-                    let col = on ? (i % 3 == 0 ? (tint2 ?? tint) : tint) : Palette.ink
-                    let dot = s.size * (min(size.width, size.height) / 236)
-                    if on {
-                        // Мягкий ореол у горящих частиц.
-                        let halo = CGRect(x: p.x - dot * 1.6, y: p.y - dot * 1.6, width: dot * 3.2, height: dot * 3.2)
-                        ctx.fill(Path(ellipseIn: halo), with: .color(col.opacity(alpha * 0.18)))
-                    }
+                    let dot = s.size * scale
                     let rect = CGRect(x: p.x - dot / 2, y: p.y - dot / 2, width: dot, height: dot)
-                    ctx.fill(Path(ellipseIn: rect), with: .color(col.opacity(alpha)))
+                    guard i < lit else { dots[2 * steps].addEllipse(in: rect); continue }
+                    let level = min(steps - 1, Int((0.5 + 0.5 * sin(t * 2 + s.phase)) * Double(steps)))
+                    let idx = (i % 3 == 0 ? steps : 0) + level
+                    dots[idx].addEllipse(in: rect)
+                    halos[idx].addEllipse(in: rect.insetBy(dx: -dot * 1.1, dy: -dot * 1.1))
+                }
+                ctx.fill(dots[2 * steps], with: .color(Palette.ink.opacity(0.14)))
+                for idx in 0..<(2 * steps) {
+                    let col = idx >= steps ? (tint2 ?? tint) : tint
+                    let alpha = 0.55 + 0.45 * (Double(idx % steps) + 0.5) / Double(steps)
+                    ctx.fill(halos[idx], with: .color(col.opacity(alpha * 0.18)))
+                    ctx.fill(dots[idx], with: .color(col.opacity(alpha)))
                 }
             }
         }
         .accessibilityHidden(true)
+    }
+}
+
+
+private struct ParticlesPausedKey: EnvironmentKey { static let defaultValue = false }
+extension EnvironmentValues {
+    /// Останавливает анимацию частиц (например, пока главная прокручивается).
+    var particlesPaused: Bool {
+        get { self[ParticlesPausedKey.self] }
+        set { self[ParticlesPausedKey.self] = newValue }
     }
 }
