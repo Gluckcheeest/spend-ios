@@ -232,13 +232,14 @@ struct EntrySheet: View {
                 }
                 Button { sheet = .date } label: { Label(String(localized: "Дата и время"), systemImage: "calendar") }
             } label: {
+                // Такое же стекло и размер, как у крестика слева.
                 Image(systemName: "ellipsis")
-                    .font(.system(.body, weight: .bold))
+                    .font(.system(size: 44 * 0.38, weight: .semibold))
                     .foregroundStyle(Palette.ink)
-                    .frame(width: DS.iconL, height: DS.iconL)
-                    .background(.ultraThinMaterial, in: Circle())
-                    .overlay(Circle().strokeBorder(Palette.ink.opacity(0.1)))
+                    .frame(width: 44, height: 44)
+                    .contentShape(Circle())
             }
+            .glass(Circle())
         }
         .padding(.top, DS.s14)
     }
