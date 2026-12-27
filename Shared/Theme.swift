@@ -33,7 +33,7 @@ enum Palette {
     static let muted = Color("TextSecondary")
     static let faint = Color("TextTertiary")
     /// Акцент по умолчанию — «абрикос».
-    static let defaultAccent: UInt32 = 0xFFB27A
+    static let defaultAccent: UInt32 = 0x94A3B8
     /// Акцент выбирается в настройках; хранится в общей папке, чтобы виджеты красились так же.
     static var accentHex: UInt32 = {
         let v = UserDefaults(suiteName: SharedStore.appGroup)?.integer(forKey: "accentHex") ?? 0
@@ -62,7 +62,7 @@ enum Palette {
         if nh > 1 { nh -= 1 }
         return UIColor(hue: nh, saturation: min(1, s * sat), brightness: min(1, b * bri), alpha: 1)
     }
-    static let accents: [UInt32] = [0xFFB27A, 0x34D399, 0x60A5FA, 0xA78BFA, 0xF472B6, 0xFBBF24, 0x22D3EE, 0xA1A1AA]
+    static let accents: [UInt32] = [0x94A3B8, 0xFFB27A, 0x34D399, 0x60A5FA, 0xA78BFA, 0xF472B6, 0xFBBF24, 0x22D3EE]
     static func setAccent(_ hex: UInt32) {
         accentHex = hex
         UserDefaults(suiteName: SharedStore.appGroup)?.set(Int(hex), forKey: "accentHex")

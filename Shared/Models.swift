@@ -676,7 +676,7 @@ struct AppSettings: Codable, Hashable {
     var categoryLimits: [String: Double] = [:]
     /// Одна сумма на пятницу-вечер … воскресенье.
     var weekendBudget: Double? = nil
-    var heroStyle: HeroStyle = .ring
+    var heroStyle: HeroStyle = .number
     var hideAmounts = false
     var onboardingDone = false
     var lockWithFaceID = false
@@ -800,7 +800,7 @@ struct AppSettings: Codable, Hashable {
     var walletMerchantNote = false
     var walletCardTag = false
     /// Версия оформления: при обновлении один раз включаем новый облик.
-    var designVersion = 4
+    var designVersion = 5
     /// Для кого была последняя трата на питомцев — подставляется в новую.
     var lastPetIDs: [UUID]? = nil
 
@@ -814,7 +814,7 @@ struct AppSettings: Codable, Hashable {
         monthlyBudget = (try? c.decodeIfPresent(Double.self, forKey: .monthlyBudget)) ?? nil
         categoryLimits = v(.categoryLimits, [:])
         weekendBudget = (try? c.decodeIfPresent(Double.self, forKey: .weekendBudget)) ?? nil
-        heroStyle = v(.heroStyle, .ring)
+        heroStyle = v(.heroStyle, .number)
         hideAmounts = v(.hideAmounts, false)
         onboardingDone = v(.onboardingDone, false)
         lockWithFaceID = v(.lockWithFaceID, false)
