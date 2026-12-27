@@ -414,8 +414,10 @@ private struct DialLens: ViewModifier {
     func body(content: Content) -> some View {
         content.visualEffect { v, proxy in
             let mid = proxy.frame(in: .scrollView(axis: .horizontal)).midX
-            let d = min(1, abs(mid - width / 2) / 120)
-            return v.scaleEffect(reduceMotion ? 1 : 1.28 - d * 0.42).opacity(1 - d * 0.45)
+            let d: CGFloat = min(1, abs(mid - width / 2) / 120)
+            let scale: CGFloat = reduceMotion ? 1 : 1.28 - d * 0.42
+            let alpha: Double = 1 - Double(d) * 0.45
+            return v.scaleEffect(scale).opacity(alpha)
         }
     }
 }
