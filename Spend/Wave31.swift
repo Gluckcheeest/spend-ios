@@ -586,3 +586,117 @@ struct ThinLabel: View {
         }
     }
 }
+
+/// Карточка участника Embera: сверху вы (аватар, имя, стаж и записи), снизу — тариф.
+/// Лимиты бесплатной версии — маленькие кольца со значком внутри: видно, что занято, без чтения цифр.
+/// Касание по верхней части — профиль, по нижней — Pro.
+struct MemberCard: View {
+    var openProfile: () -> Void
+    var openPro: () -> Void
+    @Environment(SpendStore.self) private var store
+
+    private var isPro: Bool { UserDefaults.standard.bool(forKey: "isPro") }
+
+    var body: some View {
+        let d = store.data
+        let name = d.settings.userName.trimmingCharacters(in: .whitespaces)
+        let first = d.txns.map(\.date).min()
+        let limits: [(String, Int, Int)] = [
+            ("creditcard", d.accounts.count, FreeLimits.limit(.accounts)),
+            ("target", d.goals.count, FreeLimits.limit(.goals)),
+            ("arrow.clockwise", d.recurring.count, FreeLimits.limit(.recurring)),
+            ("square.on.square", d.templates.count, FreeLimits.limit(.templates)),
+            ("gift", d.wishes.count, FreeLimits.limit(.wishes)),
+            ("checklist", d.trackers.count, FreeLimits.limit(.trackers)),
+        ]
+        let full = limits.filter { $0.1 >= $0.2 }.count
+        VStack(spacing: 0) {
+            Button(action: openProfile) {
+                HStack(spacing: DS.s14) {
+                    AvatarView(size: 60)
+                    VStack(alignment: .leading, spacing: DS.s4) {
+                        Text(name.isEmpty ? String(localized: "Ваше имя") : name)
+                            .font(.system(.title3, design: .rounded, weight: .bold))
+                            .foregroundStyle(name.isEmpty ? Palette.muted : Palette.ink).lineLimit(1)
+                        Text(first.map { String(localized: "Ведёте учёт с \(DayFormat.dayMonth($0))") } ?? String(localized: "Первая запись ещё впереди"))
+                            .font(.footnote).foregroundStyle(Palette.muted).lineLimit(1).minimumScaleFactor(0.8)
+                        HStack(spacing: DS.s10) {
+                            stat("list.bullet", d.txns.count)
+                            stat("creditcard", d.accounts.count)
+                            stat("target", d.goals.count)
+                        }
+                    }
+                    Spacer(minLength: DS.s8)
+                    Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(Palette.faint)
+                }
+                .padding(DS.s16)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(PressStyle())
+
+            // Перфорация, как у билета: дальше — тариф.
+            TicketLine().stroke(Palette.ink.opacity(0.12), style: StrokeStyle(lineWidth: 1, dash: [3, 4]))
+                .frame(height: 1).padding(.horizontal, DS.s16)
+
+            Button(action: openPro) {
+                VStack(alignment: .leading, spacing: DS.s12) {
+                    HStack(spacing: DS.s8) {
+                        Text(verbatim: "Embera Pro").font(.system(.headline, design: .rounded))
+                            .foregroundStyle(LinearGradient(colors: ProView.ember, startPoint: .leading, endPoint: .trailing))
+                        Text(isPro ? String(localized: "Полный доступ")
+                                   : (full > 0 ? String(localized: "заполнено: \(full)") : String(localized: "Бесплатная версия")))
+                            .font(.footnote).foregroundStyle(full > 0 && !isPro ? Palette.amber : Palette.muted)
+                        Spacer(minLength: 0)
+                        Image(systemName: isPro ? "checkmark.seal.fill" : "arrow.up.right")
+                            .font(.footnote.weight(.bold)).foregroundStyle(Palette.onInk)
+                            .frame(width: 28, height: 28).background(Circle().fill(Palette.ink))
+                    }
+                    if !isPro {
+                        HStack(spacing: 0) {
+                            ForEach(limits, id: \.0) { l in
+                                let over = l.1 >= l.2
+                                ZStack {
+                                    Circle().stroke(Palette.ink.opacity(0.08), lineWidth: 3)
+                                    Circle().trim(from: 0, to: min(1, Double(l.1) / Double(max(l.2, 1))))
+                                        .stroke(over ? Palette.amber : Palette.ink, style: StrokeStyle(lineWidth: 3, lineCap: .round))
+                                        .rotationEffect(.degrees(-90))
+                                    Image(systemName: l.0).font(.caption2.weight(.semibold))
+                                        .foregroundStyle(over ? Palette.amber : Palette.muted)
+                                }
+                                .frame(width: 34, height: 34)
+                                .frame(maxWidth: .infinity)
+                            }
+                        }
+                        .accessibilityHidden(true)
+                    }
+                }
+                .padding(DS.s16)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(PressStyle())
+        }
+        .background {
+            ZStack(alignment: .topTrailing) {
+                RoundedRectangle(cornerRadius: DS.r2XL, style: .continuous).fill(.surface)
+                // Тлеющий уголёк в углу — фирменный тёплый свет Embera.
+                Circle().fill(RadialGradient(colors: [Color(hex: 0xFF7A59).opacity(0.22), .clear], center: .center, startRadius: 0, endRadius: 120))
+                    .frame(width: 240, height: 240).offset(x: 80, y: -90)
+                    .allowsHitTesting(false)
+            }
+            .clipShape(RoundedRectangle(cornerRadius: DS.r2XL, style: .continuous))
+        }
+        .overlay(RoundedRectangle(cornerRadius: DS.r2XL, style: .continuous).strokeBorder(Palette.ink.opacity(0.06)))
+    }
+
+    private func stat(_ symbol: String, _ n: Int) -> some View {
+        HStack(spacing: 3) {
+            Image(systemName: symbol).font(.caption2.weight(.semibold))
+            Text(verbatim: "\(n)").font(.caption.weight(.semibold)).monospacedDigit()
+        }
+        .foregroundStyle(Palette.muted)
+    }
+}
+
+private struct TicketLine: Shape {
+    func path(in r: CGRect) -> Path { Path { p in p.move(to: CGPoint(x: r.minX, y: r.midY)); p.addLine(to: CGPoint(x: r.maxX, y: r.midY)) } }
+}
