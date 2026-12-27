@@ -179,7 +179,7 @@ final class LogicTests: XCTestCase {
         let s = try JSONDecoder().decode(AppSettings.self, from: json)
         XCTAssertEqual(s.baseCurrency, "RON")
         XCTAssertEqual(s.monthlyBudget, 900)
-        XCTAssertEqual(s.heroStyle, .ring)
+        XCTAssertEqual(s.heroStyle, .number)
         XCTAssertTrue(s.paymentReminders)
     }
 
