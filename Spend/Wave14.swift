@@ -537,7 +537,7 @@ struct LooksSection: View {
                         store.updateSettings { $0.accentHex = l.accent; $0.heroStyle = l.hero }
                     } label: {
                         VStack(spacing: DS.s6) {
-                            Circle().fill(Color(hex: l.accent)).frame(width: DS.iconM, height: DS.iconM)
+                            Circle().fill(Palette.swatch(l.accent)).frame(width: DS.iconM, height: DS.iconM)
                                 .overlay(Circle().strokeBorder(Palette.ink.opacity(on ? 0.9 : 0), lineWidth: 2).padding(-4))
                             Text(l.title).font(.caption.weight(on ? .bold : .regular)).foregroundStyle(on ? Palette.ink : Palette.muted)
                         }
@@ -921,7 +921,7 @@ struct LookPreview: View {
     @Environment(SpendStore.self) private var store
 
     var body: some View {
-        let tint = Color(hex: accent)
+        let tint = Palette.swatch(accent)
         let style = store.settings.heroStyle
         let glow = store.settings.glowStyle
         let balance = store.settings.heroValue == 1

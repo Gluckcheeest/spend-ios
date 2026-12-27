@@ -305,7 +305,7 @@ struct GeneralSettingsView: View {
             }
             .listRowBackground(Rectangle().fill(.surface))
             Section {
-                NavigationLink { AppearanceView() } label: { Label(String(localized: "Оформление"), systemImage: "paintpalette.fill") }
+                NavigationLink { AppearanceView() } label: { ThinLabel(String(localized: "Оформление"), "paintpalette.fill") }
                 Picker(String(localized: "Тема"), selection: Binding(get: { s.theme }, set: { v in store.updateSettings { $0.theme = v } })) {
                     Text(String(localized: "Тёмная")).tag(0)
                     Text(String(localized: "Как в системе")).tag(1)
@@ -324,7 +324,7 @@ struct GeneralSettingsView: View {
                                 Palette.setAccent(h)
                                 store.updateSettings { $0.accentHex = h }
                             } label: {
-                                Circle().fill(Color(hex: h)).frame(width: DS.iconS, height: DS.iconS)
+                                Circle().fill(Palette.swatch(h)).frame(width: DS.iconS, height: DS.iconS)
                                     .overlay { if on { Image(systemName: "checkmark").font(.caption.weight(.heavy)).foregroundStyle(.black.opacity(0.75)) } }
                                     .padding(4)
                                     .overlay(Circle().strokeBorder(Palette.ink, lineWidth: on ? 2 : 0))
@@ -375,8 +375,8 @@ struct GeneralSettingsView: View {
             }
             .listRowBackground(Rectangle().fill(.surface))
             Section {
-                NavigationLink { HelpView() } label: { Label(String(localized: "Справочник"), systemImage: "questionmark.circle.fill") }
-                NavigationLink { DeeplinksView() } label: { Label(String(localized: "Ссылки и касание сзади"), systemImage: "link") }
+                NavigationLink { HelpView() } label: { ThinLabel(String(localized: "Справочник"), "questionmark.circle.fill") }
+                NavigationLink { DeeplinksView() } label: { ThinLabel(String(localized: "Ссылки и касание сзади"), "link") }
                 Button(String(localized: "Оценить Embera")) { requestReview() }
                 if let sampleURL {
                     ShareLink(item: sampleURL) { Text(String(localized: "Пример CSV для импорта")) }
@@ -664,12 +664,12 @@ struct WishEditor: View {
                                 Image(uiImage: img).resizable().scaledToFit()
                                     .frame(width: 76, height: 76)
                                     .background(RoundedRectangle(cornerRadius: DS.rL, style: .continuous).fill(Palette.ink.opacity(0.05)))
-                                Label(String(localized: "Изменить фото"), systemImage: "photo").foregroundStyle(Palette.control)
+                                ThinLabel(String(localized: "Изменить фото"), "photo").foregroundStyle(Palette.control)
                                 Spacer(minLength: 0)
                             }
                             .contentShape(Rectangle())
                         } else {
-                            Label(String(localized: "Добавить фото"), systemImage: "photo.badge.plus").foregroundStyle(Palette.control)
+                            ThinLabel(String(localized: "Добавить фото"), "photo.badge.plus").foregroundStyle(Palette.control)
                                 .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
                                 .contentShape(Rectangle())
                         }
@@ -690,7 +690,7 @@ struct WishEditor: View {
                     if let u = URL(string: link.trimmingCharacters(in: .whitespaces)), u.scheme?.hasPrefix("http") == true {
                         Button { fetchLink(u) } label: {
                             HStack {
-                                Label(String(localized: "Подтянуть название и фото"), systemImage: "link.badge.plus")
+                                ThinLabel(String(localized: "Подтянуть название и фото"), "link.badge.plus")
                                 if fetching { Spacer(); ProgressView() }
                             }
                         }
@@ -728,7 +728,7 @@ struct WishEditor: View {
                                 store.show(String(localized: "Покупка записана"), symbol: "bag.fill")
                                 dismiss()
                             } label: {
-                                Label(String(localized: "Купить сейчас"), systemImage: "bag.fill")
+                                ThinLabel(String(localized: "Купить сейчас"), "bag.fill")
                                     .font(.body.weight(.semibold)).foregroundStyle(Palette.magenta)
                             }
                         }
@@ -739,7 +739,7 @@ struct WishEditor: View {
                                 }
                                 store.show(String(localized: "Цель создана"), symbol: "target")
                                 dismiss()
-                            } label: { Label(String(localized: "Копить на это"), systemImage: "target").foregroundStyle(Palette.ink) }
+                            } label: { ThinLabel(String(localized: "Копить на это"), "target").foregroundStyle(Palette.ink) }
                         }
                         Button {
                             store.change { dd in if let i = dd.wishes.firstIndex(where: { $0.id == wish.id }) { dd.wishes[i].bought.toggle() } }
@@ -749,14 +749,14 @@ struct WishEditor: View {
                                   systemImage: wish.bought ? "arrow.uturn.backward.circle" : "checkmark.circle.fill").foregroundStyle(Palette.ink)
                         }
                         if let u = URL(string: wish.link), !wish.link.isEmpty {
-                            Link(destination: u) { Label(String(localized: "Открыть ссылку"), systemImage: "safari").foregroundStyle(Palette.ink) }
+                            Link(destination: u) { ThinLabel(String(localized: "Открыть ссылку"), "safari").foregroundStyle(Palette.ink) }
                         }
                     }
                     Section {
                         Button(role: .destructive) {
                             store.change { $0.wishes.removeAll { $0.id == wish.id } }
                             dismiss()
-                        } label: { Label(String(localized: "Удалить"), systemImage: "trash").foregroundStyle(Palette.coral) }
+                        } label: { ThinLabel(String(localized: "Удалить"), "trash").foregroundStyle(Palette.coral) }
                     }
                 }
             }

@@ -406,7 +406,7 @@ private struct SiriDemo: View {
             // Ответ. Место под него занято всегда — карточка не прыгает, пока фраза печатается.
             if let p = current {
                 HStack(spacing: DS.s10) {
-                    Image(systemName: p.1).font(.system(.subheadline, weight: .bold)).foregroundStyle(.white)
+                    Image(systemName: p.1).font(.system(.subheadline, weight: .bold)).foregroundStyle(Palette.onAccent)
                         .frame(width: 34, height: 34).background(Circle().fill(Palette.accent))
                     Text(p.2).font(.subheadline.weight(.semibold))
                     Spacer()

@@ -322,7 +322,7 @@ struct AppearanceView: View {
                     if BackgroundPhoto.exists { Text(String(localized: "Своё фото")).tag(5) }
                 }
                 PhotosPicker(selection: $photoItem, matching: .images) {
-                    Label(String(localized: "Изменить фон"), systemImage: "photo")
+                    ThinLabel(String(localized: "Изменить фон"), "photo")
                 }
                 .onChange(of: photoItem) { _, item in
                     Task {
@@ -374,7 +374,7 @@ struct AppearanceView: View {
                         .ignoresSafeArea(edges: .top)
                 }
         }
-        .themedList(Color(hex: store.settings.accentHex))
+        .themedList(Palette.swatch(store.settings.accentHex))
         .navigationTitle(String(localized: "Оформление"))
         .navigationBarTitleDisplayMode(.inline)
     }

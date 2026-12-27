@@ -32,8 +32,14 @@ enum Palette {
     static let stroke = ink.opacity(0.07)
     static let muted = Color("TextSecondary")
     static let faint = Color("TextTertiary")
-    /// Акцент по умолчанию — «абрикос».
-    static let defaultAccent: UInt32 = 0x94A3B8
+    /// «Без цвета»: акцент — цвет текста (чёрный в светлой теме, белый в тёмной). Он же по умолчанию.
+    static let monoAccent: UInt32 = 0x000001
+    static let defaultAccent: UInt32 = monoAccent
+    static var isMono: Bool { accentHex == monoAccent }
+    /// Цвет образца акцента: у «без цвета» — цвет текста.
+    static func swatch(_ hex: UInt32) -> Color { hex == monoAccent ? ink : Color(hex: hex) }
+    /// Текст и значки поверх заливки акцентом.
+    static var onAccent: Color { isMono ? onInk : Color.black.opacity(0.85) }
     /// Акцент выбирается в настройках; хранится в общей папке, чтобы виджеты красились так же.
     static var accentHex: UInt32 = {
         let v = UserDefaults(suiteName: SharedStore.appGroup)?.integer(forKey: "accentHex") ?? 0
@@ -42,16 +48,19 @@ enum Palette {
     /// В светлой теме акцент насыщеннее и чуть к красному: абрикос читается коралловым, а не горчичным.
     static var accent: Color {
         let hex = accentHex
+        if hex == monoAccent { return ink }
         return Color(UIColor { $0.userInterfaceStyle == .light ? shift(hex, hue: -0.03, sat: 1.3, bri: 0.92) : UIColor(Color(hex: hex)) })
     }
     /// Второй тон акцента (сдвиг к розовому): градиент кольца и живой свет.
     static var accent2: Color {
         let hex = accentHex
+        if hex == monoAccent { return dyn(0xC8CCD6, 0x6B7080) }
         return Color(UIColor { $0.userInterfaceStyle == .light ? shift(hex, hue: -0.09, sat: 1.25, bri: 0.92) : shift(hex, hue: -0.075, sat: 1.08, bri: 1) })
     }
     /// Третий тон: начало дуги кольца. В тёмной — к золоту, в светлой — к розовому (золото на белом читается жёлтым).
     static var accent3: Color {
         let hex = accentHex
+        if hex == monoAccent { return dyn(0x8A8F9C, 0xA2A7B4) }
         return Color(UIColor { $0.userInterfaceStyle == .light ? shift(hex, hue: -0.06, sat: 1.1, bri: 0.98) : shift(hex, hue: 0.05, sat: 0.95, bri: 1) })
     }
     static func shift(_ hex: UInt32, hue: CGFloat, sat: CGFloat, bri: CGFloat) -> UIColor {
@@ -62,7 +71,7 @@ enum Palette {
         if nh > 1 { nh -= 1 }
         return UIColor(hue: nh, saturation: min(1, s * sat), brightness: min(1, b * bri), alpha: 1)
     }
-    static let accents: [UInt32] = [0x94A3B8, 0xFFB27A, 0x34D399, 0x60A5FA, 0xA78BFA, 0xF472B6, 0xFBBF24, 0x22D3EE]
+    static let accents: [UInt32] = [monoAccent, 0xFFB27A, 0x34D399, 0x60A5FA, 0xA78BFA, 0xF472B6, 0xFBBF24, 0x22D3EE]
     static func setAccent(_ hex: UInt32) {
         accentHex = hex
         UserDefaults(suiteName: SharedStore.appGroup)?.set(Int(hex), forKey: "accentHex")

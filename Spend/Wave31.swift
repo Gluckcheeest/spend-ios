@@ -1,3 +1,4 @@
+import Combine
 import SwiftUI
 import StoreKit
 import UserNotifications
@@ -454,5 +455,128 @@ struct WalletPill: View {
         .frame(height: 48)
         .contentShape(Capsule())
         .accessibilityElement(children: .combine)
+    }
+}
+
+/// Возможности Pro для карусели: значок, цвет, заголовок карточки и строка под ней.
+struct ProFeature {
+    var symbol: String
+    var color: UInt32
+    var title: String
+    var text: String
+
+    static var all: [ProFeature] {
+        [
+            ProFeature(symbol: "apple.logo", color: 0x60A5FA, title: String(localized: "Apple Pay автоимпорт"),
+                       text: String(localized: "Оплатили телефоном — трата записалась сама, с местом и категорией.")),
+            ProFeature(symbol: "square.grid.2x2.fill", color: 0xA78BFA, title: String(localized: "Все виджеты"),
+                       text: String(localized: "Остаток бюджета на экране «Домой», блокировки и в часах.")),
+            ProFeature(symbol: "person.2.fill", color: 0x34D399, title: String(localized: "Семейный доступ"),
+                       text: String(localized: "Общий бюджет с семьёй и честная доля у каждого.")),
+            ProFeature(symbol: "chart.bar.xaxis", color: 0xFB923C, title: String(localized: "Глубокая аналитика"),
+                       text: String(localized: "Тренды, прогноз до конца месяца и ответы на вопросы о деньгах.")),
+            ProFeature(symbol: "infinity", color: 0xF472B6, title: String(localized: "Без лимитов"),
+                       text: String(localized: "Сколько угодно счетов, целей, платежей и шаблонов.")),
+        ]
+    }
+}
+
+/// Карусель Pro: стеклянные карточки веером. Передняя листается сама каждые 3 секунды или пальцем;
+/// соседние выглядывают по бокам, свет фона берёт цвет передней. Каждая смена — лёгкий щелчок.
+struct ProCarousel: View {
+    @Binding var page: Int
+    @State private var drag: CGFloat = 0
+    @State private var paused = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    private let features = ProFeature.all
+    private let timer = Timer.publish(every: 3, on: .main, in: .common).autoconnect()
+
+    var body: some View {
+        let n = features.count
+        let current = ((page % n) + n) % n
+        ZStack {
+            ForEach(features.indices, id: \.self) { i in
+                // Положение карточки относительно передней: −2…2.
+                let rel = Self.relative(i, current, n)
+                card(features[i], front: rel == 0)
+                    .scaleEffect(rel == 0 ? 1 : 0.82)
+                    .rotationEffect(.degrees(Double(rel) * 7))
+                    .offset(x: CGFloat(rel) * 92 + (rel == 0 ? drag : drag * 0.4), y: rel == 0 ? 0 : 14)
+                    .opacity(abs(rel) > 1 ? 0 : (rel == 0 ? 1 : 0.6))
+                    .blur(radius: rel == 0 ? 0 : 2.5)
+                    .zIndex(Double(10 - abs(rel)))
+            }
+        }
+        .frame(maxWidth: .infinity)
+        .frame(height: 200)
+        .contentShape(Rectangle())
+        .gesture(DragGesture()
+            .onChanged { v in paused = true; drag = v.translation.width }
+            .onEnded { v in
+                let step = v.translation.width < -50 ? 1 : (v.translation.width > 50 ? -1 : 0)
+                withAnimation(.spring(duration: 0.45, bounce: 0.2)) { page += step; drag = 0 }
+            })
+        .onReceive(timer) { _ in
+            guard !paused, !reduceMotion else { return }
+            withAnimation(.spring(duration: 0.6, bounce: 0.15)) { page += 1 }
+        }
+        .sensoryFeedback(.selection, trigger: page)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(features[current].title)
+        .accessibilityAdjustableAction { d in
+            withAnimation { page += d == .increment ? 1 : -1 }
+        }
+    }
+
+    static func relative(_ i: Int, _ current: Int, _ n: Int) -> Int {
+        var r = i - current
+        if r > n / 2 { r -= n } else if r < -n / 2 { r += n }
+        return r
+    }
+
+    private func card(_ f: ProFeature, front: Bool) -> some View {
+        let c = Color(hex: f.color)
+        return VStack(alignment: .leading, spacing: DS.s10) {
+            Image(systemName: f.symbol).font(.system(size: 30, weight: .semibold)).foregroundStyle(.white)
+                .frame(width: 56, height: 56)
+                .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(c.gradient))
+                .shadow(color: c.opacity(0.5), radius: 12, y: 6)
+            Spacer(minLength: 0)
+            Text(f.title).font(.system(.headline, design: .rounded)).foregroundStyle(Palette.ink)
+                .lineLimit(2).minimumScaleFactor(0.8)
+        }
+        .padding(DS.s16)
+        .frame(width: 168, height: 190, alignment: .leading)
+        .background {
+            RoundedRectangle(cornerRadius: 28, style: .continuous).fill(.ultraThinMaterial)
+            RoundedRectangle(cornerRadius: 28, style: .continuous)
+                .fill(LinearGradient(colors: [c.opacity(0.38), c.opacity(0.08)], startPoint: .topLeading, endPoint: .bottomTrailing))
+        }
+        .overlay(RoundedRectangle(cornerRadius: 28, style: .continuous)
+            .strokeBorder(LinearGradient(colors: [.white.opacity(0.5), .white.opacity(0.05)], startPoint: .top, endPoint: .bottom), lineWidth: 1))
+        .shadow(color: .black.opacity(front ? 0.22 : 0.1), radius: 20, y: 10)
+    }
+}
+
+extension String {
+    /// Контурная версия значка SF Symbols, если она есть: «mic.fill» → «mic».
+    var outlineSymbol: String {
+        guard contains(".fill") else { return self }
+        let o = replacingOccurrences(of: ".fill", with: "")
+        return UIImage(systemName: o) != nil ? o : self
+    }
+}
+
+/// Строка настроек с тонким контурным значком — единый вид списков.
+struct ThinLabel: View {
+    var title: String
+    var symbol: String
+    init(_ title: String, _ symbol: String) { self.title = title; self.symbol = symbol }
+    var body: some View {
+        Label {
+            Text(title)
+        } icon: {
+            Image(systemName: symbol.outlineSymbol).fontWeight(.regular).foregroundStyle(Palette.ink)
+        }
     }
 }

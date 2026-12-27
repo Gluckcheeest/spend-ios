@@ -181,7 +181,7 @@ struct SettingsView: View {
 
             Section {
                 Button(role: .destructive) { confirmWipe = true } label: {
-                    Label(String(localized: "Удалить все данные"), systemImage: "trash").foregroundStyle(Palette.coral)
+                    ThinLabel(String(localized: "Удалить все данные"), "trash").foregroundStyle(Palette.coral)
                 }
             }
             .listRowBackground(Rectangle().fill(.surface))
@@ -574,7 +574,7 @@ struct ExportOptionsView: View {
                 Group {
                     if let url, !d.txns.isEmpty {
                         ShareLink(item: url) {
-                            Label(String(localized: "Сохранить или отправить файл"), systemImage: "square.and.arrow.up")
+                            ThinLabel(String(localized: "Сохранить или отправить файл"), "square.and.arrow.up")
                                 .font(.headline).foregroundStyle(.white)
                                 .frame(maxWidth: .infinity).frame(height: 54)
                                 .background(Capsule().fill(LinearGradient(colors: [Palette.income, Palette.income.mix(with: .black, by: 0.2)], startPoint: .top, endPoint: .bottom)))
