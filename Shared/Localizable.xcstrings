@@ -73431,6 +73431,76 @@
         }
       }
     },
+    "Логотипы сервисов: Simple Icons, Font Awesome (CC BY 4.0), selfh.st (CC BY 4.0), SVGL, theSVG, Lobe Icons, CoreUI, Dashboard Icons, WebHostingHub Glyphs, gilbarbara/logos, cryptocurrency-icons. Товарные знаки принадлежат их владельцам.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dienst-Logos: Simple Icons, Font Awesome (CC BY 4.0), selfh.st (CC BY 4.0), SVGL, theSVG, Lobe Icons, CoreUI, Dashboard Icons, WebHostingHub Glyphs, gilbarbara/logos, cryptocurrency-icons. Marken gehören ihren jeweiligen Inhabern."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Service logos: Simple Icons, Font Awesome (CC BY 4.0), selfh.st (CC BY 4.0), SVGL, theSVG, Lobe Icons, CoreUI, Dashboard Icons, WebHostingHub Glyphs, gilbarbara/logos, cryptocurrency-icons. Trademarks belong to their owners."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Logotipos de servicios: Simple Icons, Font Awesome (CC BY 4.0), selfh.st (CC BY 4.0), SVGL, theSVG, Lobe Icons, CoreUI, Dashboard Icons, WebHostingHub Glyphs, gilbarbara/logos, cryptocurrency-icons. Las marcas pertenecen a sus propietarios."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Logos des services : Simple Icons, Font Awesome (CC BY 4.0), selfh.st (CC BY 4.0), SVGL, theSVG, Lobe Icons, CoreUI, Dashboard Icons, WebHostingHub Glyphs, gilbarbara/logos, cryptocurrency-icons. Les marques appartiennent à leurs propriétaires."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Loghi dei servizi: Simple Icons, Font Awesome (CC BY 4.0), selfh.st (CC BY 4.0), SVGL, theSVG, Lobe Icons, CoreUI, Dashboard Icons, WebHostingHub Glyphs, gilbarbara/logos, cryptocurrency-icons. I marchi appartengono ai rispettivi proprietari."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сервис логотиптері: Simple Icons, Font Awesome (CC BY 4.0), selfh.st (CC BY 4.0), SVGL, theSVG, Lobe Icons, CoreUI, Dashboard Icons, WebHostingHub Glyphs, gilbarbara/logos, cryptocurrency-icons. Тауар белгілері олардың иелеріне тиесілі."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Logo usług: Simple Icons, Font Awesome (CC BY 4.0), selfh.st (CC BY 4.0), SVGL, theSVG, Lobe Icons, CoreUI, Dashboard Icons, WebHostingHub Glyphs, gilbarbara/logos, cryptocurrency-icons. Znaki towarowe należą do ich właścicieli."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Logos dos serviços: Simple Icons, Font Awesome (CC BY 4.0), selfh.st (CC BY 4.0), SVGL, theSVG, Lobe Icons, CoreUI, Dashboard Icons, WebHostingHub Glyphs, gilbarbara/logos, cryptocurrency-icons. As marcas pertencem aos seus donos."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Logo-urile serviciilor: Simple Icons, Font Awesome (CC BY 4.0), selfh.st (CC BY 4.0), SVGL, theSVG, Lobe Icons, CoreUI, Dashboard Icons, WebHostingHub Glyphs, gilbarbara/logos, cryptocurrency-icons. Mărcile aparțin proprietarilor lor."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hizmet logoları: Simple Icons, Font Awesome (CC BY 4.0), selfh.st (CC BY 4.0), SVGL, theSVG, Lobe Icons, CoreUI, Dashboard Icons, WebHostingHub Glyphs, gilbarbara/logos, cryptocurrency-icons. Ticari markalar sahiplerine aittir."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Логотипи сервісів: Simple Icons, Font Awesome (CC BY 4.0), selfh.st (CC BY 4.0), SVGL, theSVG, Lobe Icons, CoreUI, Dashboard Icons, WebHostingHub Glyphs, gilbarbara/logos, cryptocurrency-icons. Торговельні марки належать їхнім власникам."
+          }
+        }
+      }
+    },
     "Лучшая серия": {
       "localizations": {
         "de": {

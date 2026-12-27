@@ -167,10 +167,11 @@ struct SubIcon: View {
     var size: CGFloat = DS.iconL
     /// Официальный логотип сервиса из ресурсов («logo-<id сервиса>»), рисуется цветом поверх фирменного круга.
     var logo: String? = nil
+    var colorLogo = false
 
     init(_ r: RecurringPayment, size: CGFloat = DS.iconL) {
         let s = r.service
-        if r.iconSymbol == nil, r.iconEmoji == nil, let id = s?.id, UIImage(named: "logo-" + id) != nil { logo = "logo-" + id }
+        if r.iconSymbol == nil, r.iconEmoji == nil, let id = s?.id { (logo, colorLogo) = Self.logo(for: id) }
         color = r.colorHex
         self.size = size
         emoji = r.iconEmoji
@@ -183,21 +184,32 @@ struct SubIcon: View {
 
     init(service s: ServiceInfo, size: CGFloat = DS.iconL) {
         color = s.color; glyph = s.glyph; isSymbol = s.isSymbol; self.size = size
-        if UIImage(named: "logo-" + s.id) != nil { logo = "logo-" + s.id }
+        (logo, colorLogo) = Self.logo(for: s.id)
+    }
+
+    /// «logo-<id>» — одноцветный знак, рисуется поверх фирменного круга; «logoc-<id>» — цветной, на светлой плашке.
+    static func logo(for id: String) -> (String?, Bool) {
+        if UIImage(named: "logo-" + id) != nil { return ("logo-" + id, false) }
+        if UIImage(named: "logoc-" + id) != nil { return ("logoc-" + id, true) }
+        return (nil, false)
     }
 
     var body: some View {
         let base = Color(hex: color)
         let ink: Color = isLightHex(color) ? .black.opacity(0.8) : .white
         ZStack {
-            Circle().fill(LinearGradient(colors: [base.mix(with: .white, by: 0.22), base], startPoint: .top, endPoint: .bottom))
+            if logo != nil, colorLogo, photoID == nil {
+                Circle().fill(Color.white)
+            } else {
+                Circle().fill(LinearGradient(colors: [base.mix(with: .white, by: 0.22), base], startPoint: .top, endPoint: .bottom))
+            }
             if let photoID, let img = SubPhoto.image(photoID) {
                 Image(uiImage: img).resizable().scaledToFill()
                     .scaleEffect(photoScale)
                     .frame(width: size, height: size).clipShape(Circle())
             } else if let logo {
-                Image(logo).resizable().renderingMode(.template).scaledToFit()
-                    .frame(width: size * 0.5, height: size * 0.5).foregroundStyle(ink)
+                Image(logo).resizable().renderingMode(colorLogo ? .original : .template).scaledToFit()
+                    .frame(maxWidth: size * 0.64, maxHeight: size * 0.5).foregroundStyle(ink)
             } else if let emoji, !emoji.isEmpty {
                 Text(emoji).font(.system(size: size * 0.5))
             } else if isSymbol {
