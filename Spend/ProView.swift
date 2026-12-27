@@ -204,7 +204,7 @@ struct ProView: View {
         .overlay(alignment: .topTrailing) {
             GlassButton(symbol: "xmark", size: 40) { dismiss() }.padding(DS.s16)
         }
-        .background { ProBackdrop(tint: Color(hex: ProFeature.all[page % ProFeature.all.count].color)).ignoresSafeArea() }
+        .background { ProBackdrop(tint: Color(hex: ProFeature.at(page).color)).ignoresSafeArea() }
         .presentationBackground(Palette.bg)
         .task { await pro.load() }
         .manageSubscriptionsSheet(isPresented: $manage)
@@ -512,11 +512,11 @@ private struct ProHero: View {
                         .padding(.horizontal, DS.s8).padding(.vertical, DS.s4)
                         .background(Capsule().fill(tint))
                 }
-                Text(isPro ? String(localized: "У вас Pro. Спасибо, что поддерживаете Embera!") : ProFeature.all[page % ProFeature.all.count].text)
+                Text(isPro ? String(localized: "У вас Pro. Спасибо, что поддерживаете Embera!") : ProFeature.at(page).text)
                     .font(.body).foregroundStyle(Palette.muted)
                     .fixedSize(horizontal: false, vertical: true)
                     .contentTransition(.opacity)
-                    .id(isPro ? -1 : page % ProFeature.all.count)
+                    .id(isPro ? -1 : ProFeature.wrap(page))
                     .transition(.opacity.combined(with: .offset(y: 6)))
                 if let end = trialEnds {
                     Label(String(localized: "Пробный период до \(DayFormat.dayMonth(end))"), systemImage: "gift.fill")

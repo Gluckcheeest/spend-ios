@@ -467,6 +467,10 @@ struct ProFeature {
     var title: String
     var text: String
 
+    /// Номер карточки всегда в пределах списка: при листании назад он не уходит в минус.
+    static func wrap(_ i: Int) -> Int { let n = all.count; return ((i % n) + n) % n }
+    static func at(_ i: Int) -> ProFeature { all[wrap(i)] }
+
     static var all: [ProFeature] {
         [
             ProFeature(symbol: "apple.logo", color: 0x60A5FA, title: String(localized: "Apple Pay автоимпорт"),
@@ -516,17 +520,17 @@ struct ProCarousel: View {
             .onChanged { v in paused = true; drag = v.translation.width }
             .onEnded { v in
                 let step = v.translation.width < -50 ? 1 : (v.translation.width > 50 ? -1 : 0)
-                withAnimation(.spring(duration: 0.45, bounce: 0.2)) { page += step; drag = 0 }
+                withAnimation(.spring(duration: 0.45, bounce: 0.2)) { page = ProFeature.wrap(page + step); drag = 0 }
             })
         .onReceive(timer) { _ in
             guard !paused, !reduceMotion else { return }
-            withAnimation(.spring(duration: 0.6, bounce: 0.15)) { page += 1 }
+            withAnimation(.spring(duration: 0.6, bounce: 0.15)) { page = ProFeature.wrap(page + 1) }
         }
         .sensoryFeedback(.selection, trigger: page)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(features[current].title)
         .accessibilityAdjustableAction { d in
-            withAnimation { page += d == .increment ? 1 : -1 }
+            withAnimation { page = ProFeature.wrap(page + (d == .increment ? 1 : -1)) }
         }
     }
 
