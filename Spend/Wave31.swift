@@ -418,3 +418,41 @@ private struct DialLens: ViewModifier {
         }
     }
 }
+
+/// Капсула «Все счета» на главной: веер из цветов первых трёх счетов и капитал в основной валюте.
+struct WalletPill: View {
+    @Environment(SpendStore.self) private var store
+
+    var body: some View {
+        let d = store.data
+        let accounts = Array(d.visibleAccounts.prefix(3))
+        HStack(spacing: DS.s10) {
+            ZStack {
+                if accounts.isEmpty {
+                    Circle().fill(Palette.ink.opacity(0.08)).frame(width: 30, height: 30)
+                        .overlay(Image(systemName: "wallet.bifold").font(.caption.weight(.semibold)).foregroundStyle(Palette.ink))
+                }
+                ForEach(Array(accounts.enumerated()), id: \.offset) { i, a in
+                    RoundedRectangle(cornerRadius: 6, style: .continuous)
+                        .fill(Color(hex: a.colorHex))
+                        .frame(width: 22, height: 15)
+                        .overlay(RoundedRectangle(cornerRadius: 6, style: .continuous).strokeBorder(.cutout, lineWidth: 1.5))
+                        .rotationEffect(.degrees(Double(i - (accounts.count - 1)) * 12))
+                        .offset(x: CGFloat(i) * 3, y: CGFloat(accounts.count - 1 - i) * -2)
+                }
+            }
+            .frame(width: 32, height: 32)
+            VStack(alignment: .leading, spacing: 0) {
+                Text(String(localized: "Все счета")).font(.caption).foregroundStyle(Palette.muted).lineLimit(1)
+                Text(Money.format(d.netWorth, d.base))
+                    .font(.system(.subheadline, design: .rounded).weight(.semibold)).monospacedDigit()
+                    .foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.7)
+                    .moneyPrivacy(store.hide)
+            }
+        }
+        .padding(.leading, DS.s8).padding(.trailing, DS.s14)
+        .frame(height: 48)
+        .contentShape(Capsule())
+        .accessibilityElement(children: .combine)
+    }
+}
