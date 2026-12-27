@@ -54,13 +54,9 @@ struct SettingsView: View {
         let d = store.data
         let s = d.settings
         GlassList {
-            // Шапка: Pro с занятыми лимитами и профиль одной строкой.
+            // Шапка — одна карточка участника: вы, ваш стаж в Embera и что занято в бесплатной версии.
             Section {
-                VStack(spacing: DS.s10) {
-                    ProLimitsCard { showPro = true }
-                    Button { editingProfile = true } label: { profileRow(d) }
-                        .buttonStyle(PressStyle())
-                }
+                MemberCard(openProfile: { editingProfile = true }, openPro: { showPro = true })
                 .listRowInsets(EdgeInsets())
                 .listRowBackground(Color.clear)
             }
@@ -86,6 +82,7 @@ struct SettingsView: View {
                         .multilineTextAlignment(.trailing)
                         .frame(maxWidth: 140)
                 }
+                .alignmentGuide(.listRowSeparatorLeading) { _ in 40 }
             } header: { Text(String(localized: "Основное")) } footer: {
                 Text(String(localized: "Зная, сколько стоит ваш час, Embera покажет цену покупок и целей в часах работы: «кроссовки = 9 ч»."))
             }
@@ -241,6 +238,8 @@ struct SettingsView: View {
                 Text(value).foregroundStyle(Palette.muted)
             }
         }
+        // Разделитель у всех строк начинается от текста, а не от края — одинаково во всём списке.
+        .alignmentGuide(.listRowSeparatorLeading) { _ in 40 }
     }
 
     // MARK: Действия

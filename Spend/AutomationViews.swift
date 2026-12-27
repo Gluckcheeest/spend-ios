@@ -394,7 +394,8 @@ private struct SiriDemo: View {
                 }
             }
             // Пузырь с фразой.
-            HStack(spacing: DS.s8) {
+            // Значок стоит на одной линии с первой строкой фразы: под текст зарезервированы две строки.
+            HStack(alignment: .firstTextBaseline, spacing: DS.s8) {
                 Image(systemName: "mic.fill").font(.footnote.weight(.bold)).foregroundStyle(Palette.magenta)
                 Text(verbatim: shown.isEmpty ? " " : shown).font(.subheadline.weight(.medium))
                     .lineLimit(2, reservesSpace: true)
