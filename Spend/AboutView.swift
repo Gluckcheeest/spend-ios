@@ -48,7 +48,7 @@ struct AboutView: View {
                 Text(String(localized: "Сделано с заботой о ваших деньгах")).font(.caption).foregroundStyle(Palette.faint)
                     .frame(maxWidth: .infinity)
                     .listRowBackground(Color.clear)
-                Text(String(localized: "Логотипы сервисов: Simple Icons, Font Awesome (CC BY 4.0), selfh.st (CC BY 4.0), SVGL, theSVG, Lobe Icons, CoreUI, WebHostingHub Glyphs, gilbarbara/logos, cryptocurrency-icons. Товарные знаки принадлежат их владельцам."))
+                Text(String(localized: "Логотипы сервисов: Simple Icons, Font Awesome (CC BY 4.0), selfh.st (CC BY 4.0), SVGL, theSVG, Lobe Icons, CoreUI, Dashboard Icons, WebHostingHub Glyphs, gilbarbara/logos, cryptocurrency-icons. Товарные знаки принадлежат их владельцам."))
                     .font(.caption2).foregroundStyle(Palette.faint).multilineTextAlignment(.center)
                     .frame(maxWidth: .infinity)
                     .listRowBackground(Color.clear)
