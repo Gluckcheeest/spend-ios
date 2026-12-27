@@ -286,12 +286,9 @@ struct GeneralSettingsView: View {
         GlassList {
             ListIntro(symbol: "slider.horizontal.3", title: String(localized: "Как ведёт себя приложение"), text: String(localized: "Язык голоса и мелочи, которые делают запись быстрее."), tint: Palette.sky)
             Section {
-                Picker(String(localized: "Язык голоса"), selection: Binding(get: { s.voiceLanguage ?? "" }, set: { v in
-                    store.updateSettings { $0.voiceLanguage = v.isEmpty ? nil : v }
-                })) {
-                    Text(String(localized: "Как в приложении")).tag("")
-                    // Те же языки, что у приложения, — названия на своём языке.
-                    ForEach(AppLanguages.all, id: \.code) { l in Text(verbatim: "\(l.flag)  \(l.native)").tag(VoiceInput.locale(for: l.code)) }
+                // Все языки, которые распознаёт iPhone, — на отдельном экране с поиском.
+                NavigationLink { VoiceLanguageView() } label: {
+                    LabeledContent(String(localized: "Язык голоса"), value: VoiceLanguageView.title(s.voiceLanguage))
                 }
                 Picker(String(localized: "Первый день недели"), selection: Binding(get: { s.firstWeekday }, set: { v in
                     store.updateSettings { $0.firstWeekday = v }

@@ -5,15 +5,19 @@ import UserNotifications
 /// Покупки через StoreKit 2. Продукты появятся после настройки в App Store Connect:
 /// com.gluckcheeest.spend.pro.monthly (3,99 €/мес), com.gluckcheeest.spend.pro.yearly (19,99 €/год) — одна группа подписок —
 /// и com.gluckcheeest.spend.pro.lifetime (24,99 €, навсегда).
-/// В App Store Connect для обоих включается «Семейный доступ».
+/// Pro Family — та же группа подписок: com.gluckcheeest.spend.family.monthly (6,99 €/мес)
+/// и com.gluckcheeest.spend.family.yearly (39,99 €/год); «Семейный доступ» включается только у них.
 @Observable
 @MainActor
 final class ProStore {
     static let monthlyID = "com.gluckcheeest.spend.pro.monthly"
     static let lifetimeID = "com.gluckcheeest.spend.pro.lifetime"
     static let yearlyID = "com.gluckcheeest.spend.pro.yearly"
-    static let subscriptionIDs: Set<String> = [monthlyID, yearlyID]
-    static let allIDs: [String] = [monthlyID, yearlyID, lifetimeID]
+    static let familyMonthlyID = "com.gluckcheeest.spend.family.monthly"
+    static let familyYearlyID = "com.gluckcheeest.spend.family.yearly"
+    static let familyIDs: Set<String> = [familyMonthlyID, familyYearlyID]
+    static let subscriptionIDs: Set<String> = [monthlyID, yearlyID, familyMonthlyID, familyYearlyID]
+    static let allIDs: [String] = [monthlyID, yearlyID, lifetimeID, familyMonthlyID, familyYearlyID]
 
     var products: [Product] = []
     var isPro = UserDefaults.standard.bool(forKey: "isPro")
@@ -149,6 +153,7 @@ struct ProView: View {
     @State private var manage = false
     @State private var remindTrial = TrialReminder.enabled
     @State private var redeem = false
+    @State private var family = false
 
     /// Цвета Pro: тёплый градиент «углей» — от золота к кораллу и фиолетовому.
     static let ember: [Color] = [Color(hex: 0xFFC56B), Color(hex: 0xFF7A59), Color(hex: 0xC86BFA)]
@@ -159,7 +164,8 @@ struct ProView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: DS.s20) {
-                ProHero(isPro: pro.isPro, trialEnds: pro.trialEnds)
+                ProHero(isPro: pro.isPro, trialEnds: pro.trialEnds,
+                        family: pro.isPro ? ProStore.familyIDs.contains(pro.activeProductID ?? "") : family)
                 if let reason {
                     Label(reason, systemImage: "lock.fill")
                         .font(.subheadline.weight(.semibold)).foregroundStyle(Palette.ink)
@@ -268,7 +274,8 @@ struct ProView: View {
         let items: [(String, String)] = [
             ("lock.shield.fill", String(localized: "Ваши данные — ваши")),
             ("xmark.circle", String(localized: "Отмена в любой момент")),
-            ("person.2.fill", String(localized: "Одна покупка — до 6 человек в семье")),
+            family ? ("person.2.fill", String(localized: "Одна покупка — до 6 человек в семье"))
+                   : ("icloud.fill", String(localized: "На всех ваших устройствах")),
         ]
         return VStack(alignment: .leading, spacing: DS.s10) {
             ForEach(items, id: \.1) { i in
@@ -310,27 +317,60 @@ struct ProView: View {
     private var trialDays: Int? {
         guard pro.trialEligible else { return nil }
         if pro.products.isEmpty { return 7 }
-        return pro.trialDays(pro.products.first { $0.id == (selectedIsSub ? selected : ProStore.monthlyID) })
+        return pro.trialDays(pro.products.first { $0.id == (selectedIsSub ? selected : (family ? ProStore.familyMonthlyID : ProStore.monthlyID)) })
     }
 
     private var selectedIsSub: Bool { ProStore.subscriptionIDs.contains(selected) }
 
     /// Годовая подписка: цена за месяц и экономия против помесячной оплаты.
     private var yearly: (perMonth: String, saving: Int) {
-        let m = pro.products.first { $0.id == ProStore.monthlyID }
-        let y = pro.products.first { $0.id == ProStore.yearlyID }
+        let m = pro.products.first { $0.id == (family ? ProStore.familyMonthlyID : ProStore.monthlyID) }
+        let y = pro.products.first { $0.id == (family ? ProStore.familyYearlyID : ProStore.yearlyID) }
         if let m, let y, m.price > 0 {
             let per = y.price / 12
             let saving = 1 - NSDecimalNumber(decimal: y.price).doubleValue / (NSDecimalNumber(decimal: m.price).doubleValue * 12)
             return (per.formatted(y.priceFormatStyle), Int((saving * 100).rounded()))
         }
         // Пока продуктов нет — по ценам, которые будут в App Store.
-        return (Money.format(19.99 / 12, "EUR"), Int(((1 - 19.99 / (3.99 * 12)) * 100).rounded()))
+        let (fm, fy) = family ? (6.99, 39.99) : (3.99, 19.99)
+        return (Money.format(fy / 12, "EUR"), Int(((1 - fy / (fm * 12)) * 100).rounded()))
     }
 
     @ViewBuilder private var plans: some View {
+        // Pro — для себя, Pro Family — для всей группы «Семейного доступа» Apple.
+        Segments(selection: Binding(get: { family }, set: { v in
+            family = v
+            selected = v ? ProStore.familyYearlyID : ProStore.yearlyID
+        }), items: [(false, "Pro"), (true, "Pro Family")], height: 42)
+        if family {
+            HStack(alignment: .top, spacing: DS.s12) {
+                Image(systemName: "person.3.fill").font(.subheadline.weight(.semibold)).foregroundStyle(Palette.ink)
+                    .frame(width: DS.iconS, height: DS.iconS)
+                    .background(Circle().fill(Palette.ink.opacity(0.06)))
+                VStack(alignment: .leading, spacing: DS.s4) {
+                    Text(String(localized: "До 6 человек — у каждого свой Pro")).font(.subheadline.weight(.semibold))
+                    Text(String(localized: "Подписка работает у всех, кто состоит с вами в одной группе «Семейного доступа» Apple. Данные у каждого свои."))
+                        .font(.caption).foregroundStyle(Palette.muted).fixedSize(horizontal: false, vertical: true)
+                    Link(String(localized: "Как настроить семейный доступ"), destination: URL(string: "https://support.apple.com/HT201088")!)
+                        .font(.caption.weight(.semibold)).foregroundStyle(Palette.control)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .card()
+        }
         if let days = trialDays, selectedIsSub { trialTimeline(days) }
         VStack(spacing: DS.s10) {
+            if family {
+                let y = yearly
+                plan(id: ProStore.familyYearlyID, title: String(localized: "Год"), price: y.perMonth,
+                     priceNote: String(localized: "в месяц"),
+                     note: String(localized: "\(price(ProStore.familyYearlyID, fallback: "39,99 €")) в год · дешевле помесячной"),
+                     badge: String(localized: "−\(y.saving)%"))
+                plan(id: ProStore.familyMonthlyID, title: String(localized: "Месяц"), price: price(ProStore.familyMonthlyID, fallback: "6,99 €"),
+                     priceNote: String(localized: "в месяц"),
+                     note: trialDays.map { String(localized: "\($0) дней бесплатно, потом помесячно") } ?? String(localized: "Отмена в любой момент"),
+                     badge: nil)
+            } else {
             plan(id: ProStore.monthlyID, title: String(localized: "Месяц"), price: price(ProStore.monthlyID, fallback: "3,99 €"),
                  priceNote: String(localized: "в месяц"),
                  note: trialDays.map { String(localized: "\($0) дней бесплатно, потом помесячно") } ?? String(localized: "Отмена в любой момент"),
@@ -342,6 +382,7 @@ struct ProView: View {
                  badge: String(localized: "−\(y.saving)%"))
             plan(id: ProStore.lifetimeID, title: String(localized: "Навсегда"), price: price(ProStore.lifetimeID, fallback: "24,99 €"),
                  note: String(localized: "Одна оплата · выгоднее всего"), badge: String(localized: "Лучшая цена"))
+            }
         }
         if trialDays != nil, selectedIsSub {
             Toggle(String(localized: "Напомнить за 2 дня до оплаты"), isOn: Binding(get: { remindTrial }, set: { v in
@@ -362,7 +403,7 @@ struct ProView: View {
         let steps: [(String, String, String, Color)] = [
             ("lock.open.fill", String(localized: "Сегодня"), String(localized: "Полный доступ ко всему Pro"), Palette.accent),
             ("bell.fill", DayFormat.dayMonth(remind), String(localized: "Напомним, что пробный период заканчивается"), Palette.amber),
-            ("creditcard.fill", DayFormat.dayMonth(charge), String(localized: "Первое списание \(price(selected, fallback: selected == ProStore.yearlyID ? "19,99 €" : "3,99 €")). Отмена — в любой момент до этого"), Palette.coral),
+            ("creditcard.fill", DayFormat.dayMonth(charge), String(localized: "Первое списание \(price(selected, fallback: Self.fallbackPrice(selected))). Отмена — в любой момент до этого"), Palette.coral),
         ]
         return VStack(alignment: .leading, spacing: 0) {
             Text(String(localized: "Как работает пробный период")).font(.headline).padding(.bottom, DS.s14)
@@ -385,6 +426,15 @@ struct ProView: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .card()
+    }
+
+    static func fallbackPrice(_ id: String) -> String {
+        switch id {
+        case ProStore.yearlyID: "19,99 €"
+        case ProStore.familyMonthlyID: "6,99 €"
+        case ProStore.familyYearlyID: "39,99 €"
+        default: "3,99 €"
+        }
     }
 
     private func price(_ id: String, fallback: String) -> String {
@@ -431,6 +481,7 @@ struct ProView: View {
 private struct ProHero: View {
     var isPro: Bool
     var trialEnds: Date?
+    var family = false
     @Environment(SpendStore.self) private var store: SpendStore?
     @State private var shown = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -487,7 +538,7 @@ private struct ProHero: View {
             VStack(alignment: .leading, spacing: DS.s6) {
                 HStack(spacing: DS.s8) {
                     Text(verbatim: "Embera").font(.system(.largeTitle, design: .rounded, weight: .bold))
-                    Text(verbatim: "PRO").font(.system(.subheadline, design: .rounded, weight: .heavy))
+                    Text(verbatim: family ? "PRO FAMILY" : "PRO").font(.system(.subheadline, design: .rounded, weight: .heavy))
                         .foregroundStyle(Color.black.opacity(0.85))
                         .padding(.horizontal, DS.s8).padding(.vertical, DS.s4)
                         .background(Capsule().fill(tint))

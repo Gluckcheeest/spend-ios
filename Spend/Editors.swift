@@ -57,6 +57,8 @@ struct SymbolGrid: View {
     var color: Color
     /// Разрешить свой эмодзи вместо значка (для категорий).
     var allowEmoji = false
+    /// Цвет объекта: «без цвета» держит сетку монохромной.
+    var hex: UInt32? = nil
     @State private var emoji = ""
 
     static let symbols = [
@@ -76,28 +78,38 @@ struct SymbolGrid: View {
 
     static let quickEmoji = ["🍕", "☕", "🛒", "🍺", "🚕", "⛽", "✈️", "🏠", "💡", "📱", "💊", "🐶", "👕", "🎁", "🎮", "📚", "💇", "🏋️"]
 
+    /// Значки по страницам: строки по 6, по три строки на страницу.
+    static var pages: [(String, [String])] {
+        let titles = [String(localized: "Каждый день"), String(localized: "Покупки и досуг"),
+                      String(localized: "Работа и деньги"), String(localized: "Другое")]
+        return titles.enumerated().map { i, t in (t, Array(symbols[(i * 18)..<min(symbols.count, i * 18 + 18)])) }
+    }
+
     var body: some View {
-        VStack(alignment: .leading, spacing: DS.s10) {
+        VStack(alignment: .leading, spacing: DS.s12) {
             if allowEmoji {
-                HStack(spacing: DS.s10) {
-                    Text(symbol.isEmojiIcon ? symbol : "🙂").font(.title2)
-                        .frame(width: DS.iconL, height: DS.iconL)
-                        .background(Circle().fill(symbol.isEmojiIcon ? color : color.opacity(0.14)))
-                    TextField(String(localized: "Свой эмодзи"), text: $emoji)
-                        .font(.body)
-                        .onChange(of: emoji) { _, v in
-                            // Берём последний введённый эмодзи; буквы и цифры игнорируем.
-                            if let last = v.last, String(last).isEmojiIcon { symbol = String(last) }
-                            if !emoji.isEmpty { emoji = "" }
-                        }
-                }
                 ScrollView(.horizontal) {
-                    HStack(spacing: DS.s8) {
+                    HStack(spacing: DS.s6) {
+                        HStack(spacing: DS.s6) {
+                            Text(symbol.isEmojiIcon ? symbol : "🙂").font(.body)
+                            TextField(String(localized: "Свой"), text: $emoji)
+                                .font(.subheadline).frame(width: 52)
+                                .onChange(of: emoji) { _, v in
+                                    // Берём последний введённый эмодзи; буквы и цифры игнорируем.
+                                    if let last = v.last, String(last).isEmojiIcon { symbol = String(last) }
+                                    if !emoji.isEmpty { emoji = "" }
+                                }
+                        }
+                        .padding(.horizontal, DS.s10).frame(height: 40)
+                        .background(Capsule().fill(Palette.ink.opacity(0.06)))
                         ForEach(Self.quickEmoji, id: \.self) { e in
                             Button { withAnimation(DS.Motion.snappy) { symbol = e } } label: {
                                 Text(e).font(.title3)
-                                    .frame(width: DS.iconL, height: DS.iconL)
-                                    .background(Circle().fill(symbol == e ? color : Palette.ink.opacity(0.06)))
+                                    .frame(width: 40, height: 40)
+                                    .background(RoundedRectangle(cornerRadius: 12, style: .continuous)
+                                        .fill(symbol == e ? color.opacity(0.28) : Color.clear))
+                                    .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous)
+                                        .strokeBorder(Palette.ink, lineWidth: symbol == e ? 1.5 : 0))
                             }
                             .buttonStyle(PressStyle())
                             .accessibilityLabel(e)
@@ -107,43 +119,84 @@ struct SymbolGrid: View {
                 .scrollIndicators(.hidden)
                 .sensoryFeedback(.selection, trigger: symbol)
             }
-            grid
+            pagesView
         }
     }
 
-    private var grid: some View {
-        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: DS.s10), count: 6), spacing: DS.s10) {
-            ForEach(Self.symbols, id: \.self) { s in
-                Button { symbol = s } label: {
-                    Image(systemName: s)
-                        .font(.system(.body, weight: .semibold))
-                        .foregroundStyle(symbol == s ? .black : color)
-                        .frame(width: DS.iconL, height: DS.iconL)
-                        .background(Circle().fill(symbol == s ? color : color.opacity(0.14)))
+    /// Страницы значков листаются вбок; следующая выглядывает справа, чтобы было понятно, что есть ещё.
+    private var pagesView: some View {
+        ScrollView(.horizontal) {
+            LazyHStack(alignment: .top, spacing: DS.s16) {
+                ForEach(Self.pages, id: \.0) { page in
+                    VStack(alignment: .leading, spacing: DS.s8) {
+                        Text(page.0).font(.footnote.weight(.medium)).foregroundStyle(Palette.muted)
+                        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: DS.s4), count: 6), spacing: DS.s4) {
+                            ForEach(page.1, id: \.self) { s in cell(s) }
+                        }
+                    }
+                    .containerRelativeFrame(.horizontal) { w, _ in w * 0.9 }
                 }
-                .buttonStyle(.plain)
             }
+            .scrollTargetLayout()
         }
-        .padding(.vertical, DS.s6)
+        .scrollTargetBehavior(.viewAligned)
+        .scrollIndicators(.hidden)
+        .padding(.vertical, DS.s4)
         .haptic(.selection, trigger: symbol)
     }
+
+    private func cell(_ s: String) -> some View {
+        let on = symbol == s
+        // Невыбранные значки — контурные и тихие, выбранный — залитый на плашке.
+        let outline = s.replacingOccurrences(of: ".fill", with: "")
+        let name = on || UIImage(systemName: outline) == nil ? s : outline
+        return Button { withAnimation(DS.Motion.snappy) { symbol = s } } label: {
+            Image(systemName: name)
+                .font(.system(.title3, weight: on ? .semibold : .regular))
+                .foregroundStyle(on ? (monochrome ? Palette.bg : Color.white) : (monochrome ? Palette.ink : color))
+                .frame(maxWidth: .infinity).frame(height: 44)
+                .background(RoundedRectangle(cornerRadius: 12, style: .continuous)
+                    .fill(on ? (monochrome ? Palette.ink : color) : Color.clear))
+                .contentTransition(.symbolEffect(.replace))
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(s)
+    }
+
+    private var monochrome: Bool { hex == Palette.neutralSwatch }
 }
 
-/// Ряд цветных кружков.
+/// Цвета одной лентой квадратов. Первый — «без цвета»: значок остаётся монохромным.
 struct SwatchRow: View {
     @Binding var hex: UInt32
+    private var order: [UInt32] { [Palette.neutralSwatch] + Palette.swatches.filter { $0 != Palette.neutralSwatch } }
     var body: some View {
-        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: DS.s10), count: 8), spacing: DS.s10) {
-            ForEach(Palette.swatches, id: \.self) { c in
-                Button { hex = c } label: {
-                    Circle().fill(Color(hex: c))
-                        .frame(width: DS.iconS, height: DS.iconS)
-                        .overlay(Circle().strokeBorder(Palette.ink, lineWidth: hex == c ? 2.5 : 0).padding(-4))
+        ScrollView(.horizontal) {
+            HStack(spacing: DS.s6) {
+                ForEach(order, id: \.self) { c in
+                    let on = hex == c
+                    Button { withAnimation(DS.Motion.snappy) { hex = c } } label: {
+                        RoundedRectangle(cornerRadius: 12, style: .continuous)
+                            .fill(c == Palette.neutralSwatch ? AnyShapeStyle(Palette.ink.opacity(0.08)) : AnyShapeStyle(Color(hex: c)))
+                            .frame(width: 40, height: 40)
+                            .overlay {
+                                if c == Palette.neutralSwatch {
+                                    Image(systemName: on ? "checkmark" : "circle.slash").font(.subheadline.weight(.semibold)).foregroundStyle(Palette.ink.opacity(0.7))
+                                } else if on {
+                                    Image(systemName: "checkmark").font(.subheadline.weight(.heavy)).foregroundStyle(.white)
+                                }
+                            }
+                            .padding(3)
+                            .overlay(RoundedRectangle(cornerRadius: 15, style: .continuous).strokeBorder(Palette.ink, lineWidth: on ? 2 : 0))
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(c == Palette.neutralSwatch ? String(localized: "Без цвета") : String(localized: "Цвет"))
+                    .accessibilityAddTraits(on ? .isSelected : [])
                 }
-                .buttonStyle(.plain)
             }
+            .padding(.vertical, DS.s2)
         }
-        .padding(.vertical, DS.s8)
+        .scrollIndicators(.hidden)
         .haptic(.selection, trigger: hex)
     }
 }
@@ -317,8 +370,11 @@ struct CategoryEditor: View {
                     .pickerValueOnly()
                     .disabled(!d.children(of: category.id).isEmpty)
                 }
-                Section(String(localized: "Цвет")) { SwatchRow(hex: $category.colorHex) }
-                Section(String(localized: "Иконка")) { SymbolGrid(symbol: $category.symbol, color: Color(hex: category.colorHex), allowEmoji: true) }
+                // Цвет и значок — в одной карточке: лента цветов сверху, страницы значков под ней.
+                Section {
+                    SwatchRow(hex: $category.colorHex)
+                    SymbolGrid(symbol: $category.symbol, color: Color(hex: category.colorHex), allowEmoji: true, hex: category.colorHex)
+                } header: { Text(String(localized: "Цвет и значок")) }
                 DefaultTagsSection(tags: $category.defaultTags)
                 if !isNew, category.id == "pets" || category.parentID == "pets" {
                     Section {
@@ -369,6 +425,7 @@ struct CategoryEditor: View {
                     Button(String(localized: "Готово")) {
                         var c = category
                         c.name = c.name.trimmingCharacters(in: .whitespaces)
+                        if c.symbol == "circle.dashed" { c.symbol = "square.grid.2x2.fill" }
                         if let p = c.parentID.flatMap({ d.category($0) }) { c.kind = p.kind }
                         store.saveCategory(c)
                         onSave(c)

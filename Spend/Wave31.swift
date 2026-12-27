@@ -1,0 +1,323 @@
+import SwiftUI
+import StoreKit
+import UserNotifications
+
+// MARK: - Волна 31: язык голоса, порядок категорий
+
+/// Язык голосового ввода: все языки, которые распознаёт iPhone. Языки приложения — сверху, остальные по алфавиту, с поиском.
+struct VoiceLanguageView: View {
+    @Environment(SpendStore.self) private var store
+    @State private var query = ""
+
+    static func flag(_ id: String) -> String? {
+        guard let r = Locale(identifier: id).region?.identifier, r.count == 2, r.allSatisfy(\.isLetter) else { return nil }
+        return String(r.uppercased().unicodeScalars.compactMap { UnicodeScalar(127397 + $0.value) }.map(Character.init))
+    }
+
+    static func title(_ id: String?) -> String {
+        guard let id, !id.isEmpty else { return String(localized: "Как в приложении") }
+        return VoiceInput.languages.first { $0.id == id }?.title
+            ?? (AppLocale.locale.localizedString(forIdentifier: id) ?? id).capitalizedFirst
+    }
+
+    var body: some View {
+        let current = store.settings.voiceLanguage ?? ""
+        let q = query.trimmingCharacters(in: .whitespaces).lowercased()
+        let all = VoiceInput.languages.filter { q.isEmpty || $0.title.lowercased().contains(q) || $0.id.lowercased().contains(q) }
+        let topIDs = Set(AppLanguages.all.map { VoiceInput.locale(for: $0.code) })
+        let top = all.filter { topIDs.contains($0.id) }
+        let rest = all.filter { !topIDs.contains($0.id) }
+        GlassList {
+            if q.isEmpty {
+                Section {
+                    row(id: "", title: String(localized: "Как в приложении"), current: current)
+                }
+                .listRowBackground(Rectangle().fill(.surface))
+            }
+            if !top.isEmpty {
+                Section(String(localized: "Языки приложения")) {
+                    ForEach(top, id: \.id) { l in row(id: l.id, title: l.title, current: current) }
+                }
+                .listRowBackground(Rectangle().fill(.surface))
+            }
+            if !rest.isEmpty {
+                Section(String(localized: "Все языки")) {
+                    ForEach(rest, id: \.id) { l in row(id: l.id, title: l.title, current: current) }
+                }
+                .listRowBackground(Rectangle().fill(.surface))
+            }
+        }
+        .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: Text(String(localized: "Поиск языка")))
+        .navigationTitle(String(localized: "Язык голоса"))
+        .navigationBarTitleDisplayMode(.inline)
+    }
+
+    private func row(id: String, title: String, current: String) -> some View {
+        let on = id == current
+        return Button {
+            store.updateSettings { $0.voiceLanguage = id.isEmpty ? nil : id }
+        } label: {
+            HStack(spacing: DS.s12) {
+                Group {
+                    if id.isEmpty {
+                        Image(systemName: "sparkles").font(.subheadline.weight(.semibold)).foregroundStyle(Palette.ink)
+                    } else if let f = Self.flag(id) {
+                        Text(verbatim: f).font(.title3)
+                    } else {
+                        Image(systemName: "globe").font(.subheadline.weight(.semibold)).foregroundStyle(Palette.muted)
+                    }
+                }
+                .frame(width: 28)
+                Text(title).foregroundStyle(Palette.ink).frame(maxWidth: .infinity, alignment: .leading)
+                if on {
+                    Image(systemName: "checkmark").font(.subheadline.weight(.bold)).foregroundStyle(Palette.ink)
+                }
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .sensoryFeedback(.selection, trigger: on)
+    }
+}
+
+/// Порядок списка: строки с ручками, перетаскиваются сразу, без режима правки.
+struct ReorderItem: Identifiable {
+    var id: String
+    var title: String
+    var symbol: String
+    var color: UInt32
+    var trailing: String? = nil
+}
+
+struct ReorderSheet: View {
+    var title: String
+    @State var items: [ReorderItem]
+    var onSave: ([String]) -> Void
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        NavigationStack {
+            List {
+                ForEach(items) { i in
+                    HStack(spacing: DS.s12) {
+                        CategoryIcon(symbol: i.symbol, color: Color(hex: i.color), size: 36)
+                        Text(i.title).foregroundStyle(Palette.ink).lineLimit(1)
+                        Spacer(minLength: DS.s8)
+                        if let t = i.trailing {
+                            Text(t).font(.subheadline.monospacedDigit()).foregroundStyle(Palette.muted).lineLimit(1)
+                        }
+                    }
+                    .listRowBackground(Rectangle().fill(.surface))
+                }
+                .onMove { items.move(fromOffsets: $0, toOffset: $1) }
+            }
+            .environment(\.editMode, .constant(.active))
+            .sensoryFeedback(.selection, trigger: items.map(\.id))
+            .navigationTitle(title)
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button { dismiss() } label: { Image(systemName: "xmark") }
+                        .accessibilityLabel(String(localized: "Отмена"))
+                }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button { onSave(items.map(\.id)); dismiss() } label: { Image(systemName: "checkmark") }
+                        .accessibilityLabel(String(localized: "Готово"))
+                }
+            }
+        }
+        .presentationDetents([.large])
+    }
+}
+
+/// Карточка Pro в настройках: статус, кнопка и сколько уже занято в бесплатной версии.
+/// Каждый лимит — свой отрезок шкалы; полный отрезок становится янтарным. Касание по шкале раскрывает подробности.
+struct ProLimitsCard: View {
+    var open: () -> Void
+    @Environment(SpendStore.self) private var store
+    @State private var expanded = false
+
+    private var isPro: Bool { UserDefaults.standard.bool(forKey: "isPro") }
+
+    private var limits: [(String, String, Int, Int)] {
+        let d = store.data
+        return [
+            ("creditcard", String(localized: "Счета"), d.accounts.count, FreeLimits.limit(.accounts)),
+            ("target", String(localized: "Цели"), d.goals.count, FreeLimits.limit(.goals)),
+            ("arrow.clockwise", String(localized: "Регулярные платежи"), d.recurring.count, FreeLimits.limit(.recurring)),
+            ("square.on.square", String(localized: "Шаблоны"), d.templates.count, FreeLimits.limit(.templates)),
+            ("gift", String(localized: "Хотелки"), d.wishes.count, FreeLimits.limit(.wishes)),
+            ("checklist", String(localized: "Трекеры"), d.trackers.count, FreeLimits.limit(.trackers)),
+        ]
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: DS.s14) {
+            HStack(spacing: DS.s12) {
+                Image(systemName: "sparkles").font(.system(.title3, weight: .semibold)).foregroundStyle(.white)
+                    .frame(width: 48, height: 48)
+                    .background(RoundedRectangle(cornerRadius: 14, style: .continuous)
+                        .fill(LinearGradient(colors: ProView.ember, startPoint: .topLeading, endPoint: .bottomTrailing)))
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(verbatim: "Embera Pro").font(.system(.headline, design: .rounded)).foregroundStyle(Palette.ink)
+                    Text(isPro ? String(localized: "Полный доступ") : String(localized: "Бесплатная версия"))
+                        .font(.footnote).foregroundStyle(Palette.muted)
+                }
+                Spacer(minLength: DS.s8)
+                Button(action: open) {
+                    Text(isPro ? String(localized: "Подробнее") : String(localized: "Открыть Pro"))
+                        .font(.subheadline.weight(.semibold)).foregroundStyle(isPro ? Palette.ink : Palette.onInk)
+                        .padding(.horizontal, DS.s14).frame(height: 36)
+                        .background(Capsule().fill(isPro ? Palette.ink.opacity(0.07) : Palette.ink))
+                }
+                .buttonStyle(PressStyle())
+            }
+            if isPro {
+                Label(String(localized: "Без лимитов, семейный доступ, все виджеты"), systemImage: "checkmark.seal")
+                    .font(.footnote).foregroundStyle(Palette.muted)
+            } else {
+                let full = limits.filter { $0.2 >= $0.3 }.count
+                Button { withAnimation(DS.Motion.snappy) { expanded.toggle() } } label: {
+                    VStack(alignment: .leading, spacing: DS.s8) {
+                        HStack {
+                            Text(String(localized: "Лимиты")).font(.footnote.weight(.semibold))
+                                .foregroundStyle(full > 0 ? Palette.amber : Palette.muted)
+                            if full > 0 {
+                                Text(String(localized: "заполнено: \(full)")).font(.footnote).foregroundStyle(Palette.muted)
+                            }
+                            Spacer()
+                            Image(systemName: "chevron.down").font(.caption.weight(.bold)).foregroundStyle(Palette.muted)
+                                .rotationEffect(.degrees(expanded ? 180 : 0))
+                        }
+                        HStack(spacing: DS.s4) {
+                            ForEach(limits, id: \.1) { l in
+                                GeometryReader { g in
+                                    ZStack(alignment: .leading) {
+                                        Capsule().fill(Palette.ink.opacity(0.08))
+                                        Capsule().fill(l.2 >= l.3 ? Palette.amber : Palette.ink)
+                                            .frame(width: g.size.width * min(1, Double(l.2) / Double(max(l.3, 1))))
+                                    }
+                                }
+                                .frame(height: 6)
+                            }
+                        }
+                    }
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(String(localized: "Лимиты"))
+                if expanded {
+                    VStack(spacing: DS.s8) {
+                        ForEach(limits, id: \.1) { l in
+                            HStack(spacing: DS.s10) {
+                                Image(systemName: l.0).font(.footnote).foregroundStyle(Palette.muted).frame(width: 20)
+                                Text(l.1).font(.subheadline).foregroundStyle(Palette.ink)
+                                Spacer()
+                                Text(verbatim: "\(min(l.2, l.3)) / \(l.3)").font(.subheadline.monospacedDigit())
+                                    .foregroundStyle(l.2 >= l.3 ? Palette.amber : Palette.muted)
+                            }
+                        }
+                    }
+                    .transition(.opacity.combined(with: .move(edge: .top)))
+                }
+            }
+        }
+        .padding(DS.s16)
+        .background(RoundedRectangle(cornerRadius: DS.r2XL, style: .continuous).fill(.surface))
+    }
+}
+
+/// Нижняя часть профиля: тариф, статистика, данные и «опасная зона».
+struct ProfileAccountSection: View {
+    @Environment(SpendStore.self) private var store
+    @State private var showPro = false
+    @State private var manage = false
+    @State private var confirmWipe = false
+
+    var body: some View {
+        let d = store.data
+        let isPro = UserDefaults.standard.bool(forKey: "isPro")
+        let first = d.txns.map(\.date).min()
+        let days = first.map { max(1, (Cal.current.dateComponents([.day], from: $0, to: Date()).day ?? 0) + 1) } ?? 0
+        VStack(spacing: DS.s16) {
+            // Счётчики: сколько уже записано.
+            HStack(spacing: DS.s8) {
+                stat("\(d.txns.count)", String(localized: "Операции"))
+                stat("\(d.accounts.count)", String(localized: "Счета"))
+                stat("\(days)", String(localized: "Дни"))
+            }
+
+            group {
+                line("sparkles", String(localized: "Подписка"), value: isPro ? "Pro" : "Free")
+                divider
+                Button { if isPro { manage = true } else { showPro = true } } label: {
+                    line(isPro ? "creditcard" : "arrow.up.circle", isPro ? String(localized: "Управлять подпиской") : String(localized: "Перейти на Pro"), chevron: true)
+                }
+                .buttonStyle(.plain)
+                divider
+                Button { Task { try? await AppStore.sync() } } label: {
+                    line("arrow.clockwise", String(localized: "Восстановить покупки"), chevron: false)
+                }
+                .buttonStyle(.plain)
+            }
+
+            VStack(alignment: .leading, spacing: DS.s8) {
+                Text(String(localized: "Опасная зона")).font(.footnote).foregroundStyle(Palette.muted).padding(.leading, DS.s4)
+                group {
+                    Button { confirmWipe = true } label: {
+                        HStack(spacing: DS.s12) {
+                            Image(systemName: "trash").frame(width: 24)
+                            Text(String(localized: "Удалить все данные"))
+                            Spacer()
+                        }
+                        .foregroundStyle(Palette.coral)
+                        .padding(.vertical, DS.s12)
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+        }
+        .fullScreenCover(isPresented: $showPro) { ProView() }
+        .manageSubscriptionsSheet(isPresented: $manage)
+        .confirmationDialog(String(localized: "Удалить все данные?"), isPresented: $confirmWipe, titleVisibility: .visible) {
+            Button(String(localized: "Удалить всё безвозвратно"), role: .destructive) {
+                store.change { $0 = AppData() }
+                UNUserNotificationCenter.current().removeAllPendingNotificationRequests()
+                SpotlightIndex.removeAll()
+            }
+        } message: {
+            Text(String(localized: "Операции, счета, цели и настройки будут удалены. Сначала сохраните резервную копию."))
+        }
+    }
+
+    private var divider: some View { Divider().overlay(Palette.ink.opacity(0.06)).padding(.leading, 36) }
+
+    private func group<C: View>(@ViewBuilder _ c: () -> C) -> some View {
+        VStack(spacing: 0) { c() }
+            .padding(.horizontal, DS.s16)
+            .background(RoundedRectangle(cornerRadius: DS.r2XL, style: .continuous).fill(.surface))
+    }
+
+    private func line(_ symbol: String, _ title: String, value: String? = nil, chevron: Bool = false) -> some View {
+        HStack(spacing: DS.s12) {
+            Image(systemName: symbol).foregroundStyle(Palette.ink).frame(width: 24)
+            Text(title).foregroundStyle(Palette.ink)
+            Spacer()
+            if let value { Text(verbatim: value).foregroundStyle(Palette.muted) }
+            if chevron { Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(Palette.faint) }
+        }
+        .padding(.vertical, DS.s12)
+        .contentShape(Rectangle())
+    }
+
+    private func stat(_ value: String, _ title: String) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(verbatim: value).font(.system(.headline, design: .rounded)).monospacedDigit()
+            Text(title).font(.caption).foregroundStyle(Palette.muted).lineLimit(1).minimumScaleFactor(0.8)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal, DS.s12).padding(.vertical, DS.s10)
+        .background(RoundedRectangle(cornerRadius: DS.rL, style: .continuous).fill(.surface))
+    }
+}

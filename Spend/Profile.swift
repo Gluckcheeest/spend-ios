@@ -139,6 +139,8 @@ struct ProfileEditor: View {
                         Text(String(localized: "Цвет и эмодзи видны, когда нет фото.")).font(.caption).foregroundStyle(Palette.muted)
                     }
                     .card()
+
+                    ProfileAccountSection()
                 }
                 .padding(.horizontal, DS.s16).padding(.bottom, DS.s32)
             }

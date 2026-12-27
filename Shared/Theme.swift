@@ -82,6 +82,8 @@ enum Palette {
     static let amber = dyn(0xFBBF24, 0xE58600)
 
     /// Цвета для счетов, категорий и целей.
+    /// «Без цвета»: значок категории монохромный, пока цвет не выбран.
+    static let neutralSwatch: UInt32 = 0x94A3B8
     static let swatches: [UInt32] = [
         0x34D399, 0x4ADE80, 0x22D3EE, 0x60A5FA, 0x818CF8, 0xA78BFA,
         0xE879F9, 0xF472B6, 0xFB7185, 0xFF6B5E, 0xFB923C, 0xFBBF24,
