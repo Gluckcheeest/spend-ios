@@ -321,3 +321,100 @@ struct ProfileAccountSection: View {
         .background(RoundedRectangle(cornerRadius: DS.rL, style: .continuous).fill(.surface))
     }
 }
+
+/// Колесо категорий в окне ввода: лента листается пальцем и сама встаёт так, что одна категория — по центру.
+/// Центральная крупнее, под ней имя и засечка, как на наших шкалах; каждая смена — лёгкий щелчок.
+/// Касание по значку сразу подкатывает его в центр. В конце — «Все категории».
+struct CategoryDial: View {
+    var categories: [SpendCategory]
+    @Binding var selection: String?
+    var onMore: () -> Void
+    @State private var centered: String?
+    @State private var ready = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    private let item: CGFloat = 48
+    private static let moreID = "__more"
+
+    var body: some View {
+        let current = categories.first { $0.id == (centered ?? selection) }
+        VStack(spacing: DS.s4) {
+            GeometryReader { g in
+                ScrollView(.horizontal) {
+                    LazyHStack(spacing: DS.s6) {
+                        ForEach(categories) { c in
+                            Button {
+                                withAnimation(reduceMotion ? nil : .snappy) { centered = c.id }
+                                selection = c.id
+                            } label: {
+                                CategoryIcon(symbol: c.symbol, color: Color(hex: c.colorHex), size: 38)
+                                    .frame(width: item, height: 60)
+                                    .contentShape(Rectangle())
+                            }
+                            .buttonStyle(.plain)
+                            .accessibilityLabel(c.name)
+                            .accessibilityAddTraits(selection == c.id ? .isSelected : [])
+                            .modifier(DialLens(width: g.size.width, reduceMotion: reduceMotion))
+                            .id(c.id)
+                        }
+                        Button(action: onMore) {
+                            Image(systemName: "ellipsis").font(.body.weight(.bold)).foregroundStyle(Palette.ink)
+                                .frame(width: 38, height: 38)
+                                .background(Circle().fill(Palette.ink.opacity(0.07)))
+                                .frame(width: item, height: 60)
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel(String(localized: "Все категории"))
+                        .modifier(DialLens(width: g.size.width, reduceMotion: reduceMotion))
+                        .id(Self.moreID)
+                    }
+                    .scrollTargetLayout()
+                }
+                .contentMargins(.horizontal, max(0, (g.size.width - item) / 2), for: .scrollContent)
+                .scrollTargetBehavior(.viewAligned)
+                .scrollPosition(id: $centered, anchor: .center)
+                .scrollIndicators(.hidden)
+                .scrollClipDisabled()
+                .mask(LinearGradient(stops: [.init(color: .clear, location: 0), .init(color: .black, location: 0.12),
+                                             .init(color: .black, location: 0.88), .init(color: .clear, location: 1)],
+                                     startPoint: .leading, endPoint: .trailing))
+            }
+            .frame(height: 64)
+            // Засечка центра — та же, что у шкал Embera.
+            Capsule().fill(Palette.ink).frame(width: 14, height: 3)
+            Text(centered == Self.moreID ? String(localized: "Все категории") : (current?.name ?? String(localized: "Категория")))
+                .font(.caption.weight(.semibold))
+                .foregroundStyle(selection == nil && centered != Self.moreID ? Palette.muted : Palette.ink)
+                .lineLimit(1)
+                .contentTransition(.opacity)
+                .animation(.snappy, value: centered)
+        }
+        .sensoryFeedback(.selection, trigger: centered)
+        .onAppear {
+            centered = selection ?? categories.first?.id
+            // Первая установка позиции — не выбор пользователя.
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { ready = true }
+        }
+        .onChange(of: centered) { _, id in
+            guard ready, let id, id != Self.moreID, id != selection else { return }
+            selection = id
+        }
+        .onChange(of: selection) { _, id in
+            guard let id, id != centered, categories.contains(where: { $0.id == id }) else { return }
+            withAnimation(reduceMotion ? nil : .snappy) { centered = id }
+        }
+    }
+}
+
+/// Линза колеса: чем ближе значок к центру, тем он крупнее и ярче.
+private struct DialLens: ViewModifier {
+    var width: CGFloat
+    var reduceMotion: Bool
+    func body(content: Content) -> some View {
+        content.visualEffect { v, proxy in
+            let mid = proxy.frame(in: .scrollView(axis: .horizontal)).midX
+            let d = min(1, abs(mid - width / 2) / 120)
+            return v.scaleEffect(reduceMotion ? 1 : 1.28 - d * 0.42).opacity(1 - d * 0.45)
+        }
+    }
+}

@@ -94,7 +94,9 @@ struct EntrySheet: View {
                 accountPicker(d)
                 optionsStrip(d)
                 if kind != .transfer {
-                    CategoryPlates(categories: d.recentCategories(kind, limit: 10), selection: $categoryID) {}
+                    let recent = d.recentCategories(kind, limit: 10)
+                    CategoryDial(categories: recent + d.topCategories(kind).filter { c in !recent.contains { $0.id == c.id } },
+                                 selection: $categoryID) { sheet = .category }
                 }
                 if kind == .expense, d.isPetCategory(categoryID) {
                     PetPickerRow(selection: Binding(get: { petIDs }, set: { petIDs = $0; petsTouched = true })) { sheet = .newPet }
