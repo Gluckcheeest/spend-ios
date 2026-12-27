@@ -82,6 +82,7 @@ struct SettingsView: View {
                         .multilineTextAlignment(.trailing)
                         .frame(maxWidth: 140)
                 }
+                .alignmentGuide(.listRowSeparatorLeading) { _ in 40 }
             } header: { Text(String(localized: "Основное")) } footer: {
                 Text(String(localized: "Зная, сколько стоит ваш час, Embera покажет цену покупок и целей в часах работы: «кроссовки = 9 ч»."))
             }
@@ -237,6 +238,8 @@ struct SettingsView: View {
                 Text(value).foregroundStyle(Palette.muted)
             }
         }
+        // Разделитель у всех строк начинается от текста, а не от края — одинаково во всём списке.
+        .alignmentGuide(.listRowSeparatorLeading) { _ in 40 }
     }
 
     // MARK: Действия
