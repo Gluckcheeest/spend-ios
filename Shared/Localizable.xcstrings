@@ -12741,6 +12741,77 @@
         }
       }
     },
+    "Без лимитов": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ohne Limits"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No limits"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sin límites"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sans limites"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Senza limiti"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Лимитсіз"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bez limitów"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sem limites"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fără limite"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Limitsiz"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Без лімітів"
+          }
+        }
+      }
+    },
     "Без лимитов, семейный доступ, все виджеты": {
       "localizations": {
         "de": {
@@ -93877,6 +93948,77 @@
         }
       }
     },
+    "Общий бюджет с семьёй и честная доля у каждого.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gemeinsames Familienbudget und ein fairer Anteil für alle."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A shared budget with family and a fair share for everyone."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Presupuesto compartido en familia y una parte justa para cada uno."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un budget partagé en famille et une part juste pour chacun."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Budget condiviso con la famiglia e una quota giusta per tutti."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Отбасымен ортақ бюджет және әрқайсысына әділ үлес."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wspólny budżet z rodziną i uczciwy udział każdego."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Orçamento compartilhado com a família e uma parte justa para cada um."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buget comun cu familia și o parte corectă pentru fiecare."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aileyle ortak bütçe ve herkese adil pay."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Спільний бюджет із сім’єю і чесна частка в кожного."
+          }
+        }
+      }
+    },
     "Общий выключатель: напоминания, платежи, пробные периоды, гарантии и долги.": {
       "localizations": {
         "de": {
@@ -96398,6 +96540,77 @@
         }
       }
     },
+    "Оплатили телефоном — трата записалась сама, с местом и категорией.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mit dem Handy bezahlt – die Ausgabe trägt sich selbst ein, mit Ort und Kategorie."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paid with your phone — the expense records itself, with place and category."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pagaste con el móvil: el gasto se registra solo, con lugar y categoría."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Payé avec le téléphone : la dépense s’enregistre seule, avec lieu et catégorie."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pagato col telefono: la spesa si registra da sola, con luogo e categoria."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Телефонмен төледіңіз — шығын орнымен және санатымен өзі жазылды."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zapłacono telefonem — wydatek zapisuje się sam, z miejscem i kategorią."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pagou com o celular — a despesa é registrada sozinha, com local e categoria."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ai plătit cu telefonul — cheltuiala se înregistrează singură, cu loc și categorie."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Telefonla ödediniz — harcama yeri ve kategorisiyle kendiliğinden kaydedilir."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Оплатили телефоном — витрата записалася сама, з місцем і категорією."
+          }
+        }
+      }
+    },
     "Оплатите что-нибудь телефоном или часами — трата появится в Embera за секунду, с категорией по правилам.": {
       "localizations": {
         "de": {
@@ -98074,6 +98287,77 @@
           "stringUnit": {
             "state": "translated",
             "value": "Залишок бюджету на місяць і сума, яку можна витрачати на день."
+          }
+        }
+      }
+    },
+    "Остаток бюджета на экране «Домой», блокировки и в часах.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restbudget auf Home-Bildschirm, Sperrbildschirm und Uhr."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Budget left on your Home Screen, Lock Screen and watch."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Presupuesto restante en la pantalla de inicio, de bloqueo y en el reloj."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Budget restant sur l’écran d’accueil, de verrouillage et sur la montre."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Budget rimasto nella schermata Home, di blocco e sull’orologio."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Бюджет қалдығы «Үй» экранында, құлыптау экранында және сағатта."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pozostały budżet na ekranie początkowym, blokady i w zegarku."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Orçamento restante na tela inicial, de bloqueio e no relógio."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bugetul rămas pe ecranul principal, de blocare și pe ceas."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kalan bütçe ana ekranda, kilit ekranında ve saatte."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Залишок бюджету на екрані «Додому», блокування і в годиннику."
           }
         }
       }
@@ -136660,6 +136944,77 @@
         }
       }
     },
+    "Сколько угодно счетов, целей, платежей и шаблонов.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Beliebig viele Konten, Ziele, Zahlungen und Vorlagen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "As many accounts, goals, payments and templates as you like."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Todas las cuentas, metas, pagos y plantillas que quieras."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Autant de comptes, objectifs, paiements et modèles que vous voulez."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tutti i conti, obiettivi, pagamenti e modelli che vuoi."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Шоттар, мақсаттар, төлемдер мен үлгілер — қанша болса да."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dowolnie wiele kont, celów, płatności i szablonów."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quantas contas, metas, pagamentos e modelos quiser."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oricâte conturi, obiective, plăți și șabloane."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "İstediğiniz kadar hesap, hedef, ödeme ve şablon."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Скільки завгодно рахунків, цілей, платежів і шаблонів."
+          }
+        }
+      }
+    },
     "Сколько уже отложено и сколько осталось до цели.": {
       "localizations": {
         "de": {
@@ -154226,6 +154581,77 @@
           "stringUnit": {
             "state": "translated",
             "value": "Тренд витрат"
+          }
+        }
+      }
+    },
+    "Тренды, прогноз до конца месяца и ответы на вопросы о деньгах.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trends, Prognose bis Monatsende und Antworten auf Geldfragen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trends, a month-end forecast and answers to your money questions."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tendencias, previsión hasta fin de mes y respuestas sobre tu dinero."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tendances, prévision de fin de mois et réponses à vos questions d’argent."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tendenze, previsione di fine mese e risposte sulle tue finanze."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Трендтер, ай соңына дейінгі болжам және ақша туралы сұрақтарға жауап."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trendy, prognoza do końca miesiąca i odpowiedzi na pytania o pieniądze."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tendências, previsão até o fim do mês e respostas sobre dinheiro."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tendințe, prognoză până la final de lună și răspunsuri despre bani."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trendler, ay sonu tahmini ve para sorularına yanıtlar."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Тренди, прогноз до кінця місяця і відповіді на питання про гроші."
           }
         }
       }
