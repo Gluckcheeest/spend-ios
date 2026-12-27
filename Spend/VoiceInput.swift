@@ -18,7 +18,7 @@ final class VoiceInput {
     static let languages: [(id: String, title: String)] = {
         let top = ["ru-RU", "en-US", "es-ES", "fr-FR", "uk-UA", "kk-KZ", "ro-RO", "de-DE", "it-IT", "pt-BR", "pl-PL", "tr-TR"]
         let all = SFSpeechRecognizer.supportedLocales().map(\.identifier).map { $0.replacingOccurrences(of: "_", with: "-") }
-        let name: (String) -> String = { id in (Locale.current.localizedString(forIdentifier: id) ?? id).capitalizedFirst }
+        let name: (String) -> String = { id in (AppLocale.locale.localizedString(forIdentifier: id) ?? id).capitalizedFirst }
         let rest = Set(all).subtracting(top).sorted { name($0) < name($1) }
         return (top.filter { all.isEmpty || all.contains($0) } + rest).map { ($0, name($0)) }
     }()

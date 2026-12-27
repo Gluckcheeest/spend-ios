@@ -25,77 +25,45 @@ struct SettingsView: View {
         var skipped: Int
     }
 
-    /// Кто вы в приложении: имя и сколько уже записано.
-    private func profileHero(_ d: AppData) -> some View {
+    /// Профиль одной строкой: аватар, имя, с какого дня ведёте учёт и тариф. Касание — редактор профиля.
+    private func profileRow(_ d: AppData) -> some View {
         let name = d.settings.userName.trimmingCharacters(in: .whitespaces)
         let first = d.txns.map(\.date).min()
-        let days = first.map { max(1, (Cal.current.dateComponents([.day], from: $0, to: Date()).day ?? 0) + 1) } ?? 0
-        return VStack(alignment: .leading, spacing: DS.s14) {
-            HStack(spacing: DS.s12) {
-                AvatarView(size: DS.iconXL)
-                    .overlay(alignment: .bottomTrailing) {
-                        Image(systemName: "pencil").font(.caption2.weight(.bold)).foregroundStyle(Palette.onInk)
-                            .frame(width: 22, height: 22).background(Circle().fill(Palette.ink))
-                            .overlay(Circle().strokeBorder(Palette.card, lineWidth: 2))
-                            .offset(x: 2, y: 2)
-                    }
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(name.isEmpty ? String(localized: "Ваше имя") : name).font(.title3.weight(.semibold)).foregroundStyle(name.isEmpty ? Palette.muted : Palette.ink).lineLimit(1)
-                    Text(first.map { String(localized: "Ведёте учёт с \(DayFormat.dayMonth($0))") } ?? String(localized: "Первая запись ещё впереди"))
-                        .font(.footnote).foregroundStyle(Palette.muted).lineLimit(1).minimumScaleFactor(0.8)
-                }
-                Spacer(minLength: 0)
+        let isPro = UserDefaults.standard.bool(forKey: "isPro")
+        return HStack(spacing: DS.s12) {
+            AvatarView(size: 52)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(name.isEmpty ? String(localized: "Ваше имя") : name).font(.headline)
+                    .foregroundStyle(name.isEmpty ? Palette.muted : Palette.ink).lineLimit(1)
+                Text(first.map { String(localized: "Ведёте учёт с \(DayFormat.dayMonth($0))") } ?? String(localized: "Первая запись ещё впереди"))
+                    .font(.footnote).foregroundStyle(Palette.muted).lineLimit(1).minimumScaleFactor(0.8)
             }
-            HStack(spacing: DS.s8) {
-                profileStat("\(d.txns.count)", String(localized: "Операции"))
-                profileStat("\(d.accounts.count)", String(localized: "Счета"))
-                profileStat("\(days)", String(localized: "Дни"))
-            }
+            Spacer(minLength: DS.s8)
+            Text(verbatim: isPro ? "Pro" : "Free").font(.caption.weight(.semibold))
+                .foregroundStyle(isPro ? Palette.onInk : Palette.muted)
+                .padding(.horizontal, DS.s10).padding(.vertical, DS.s4)
+                .background(Capsule().fill(isPro ? Palette.ink : Palette.ink.opacity(0.07)))
+            Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(Palette.faint)
         }
-        .card(padding: DS.s16, radius: DS.rCard, tint: Palette.accent)
-    }
-
-    private func profileStat(_ value: String, _ title: String) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
-            Text(value).font(.system(.headline, design: .rounded)).monospacedDigit().contentTransition(.numericText())
-            Text(title).font(.caption).foregroundStyle(Palette.muted).lineLimit(1).minimumScaleFactor(0.8)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.horizontal, DS.s12).padding(.vertical, DS.s10)
-        .background(RoundedRectangle(cornerRadius: DS.rL, style: .continuous).fill(Palette.ink.opacity(0.05)))
+        .padding(DS.s14)
+        .background(RoundedRectangle(cornerRadius: DS.r2XL, style: .continuous).fill(.surface))
+        .contentShape(Rectangle())
     }
 
     var body: some View {
         let d = store.data
         let s = d.settings
         GlassList {
+            // Шапка: Pro с занятыми лимитами и профиль одной строкой.
             Section {
-                Button { showPro = true } label: { proBanner }
-                    .listRowInsets(EdgeInsets())
-                    .listRowBackground(Color.clear)
-            }
-
-            Section {
-                // Касание по карточке — редактор профиля: фото, эмодзи, цвет, имя.
-                Button { editingProfile = true } label: { profileHero(d) }
-                    .buttonStyle(PressStyle())
-                    .listRowInsets(EdgeInsets())
-                    .listRowBackground(Color.clear)
-            }
-
-            Section {
-                TextField(String(localized: "Ваше имя"), text: Binding(get: { s.userName }, set: { v in store.updateSettings { $0.userName = v } }))
-                HStack {
-                    Text(String(localized: "Мой час работы"))
-                    Spacer()
-                    AmountField(placeholder: String(localized: "не задан"), value: Binding(get: { s.hourlyRate }, set: { v in store.updateSettings { $0.hourlyRate = v } }), currency: d.base)
-                        .multilineTextAlignment(.trailing)
-                        .frame(maxWidth: 140)
+                VStack(spacing: DS.s10) {
+                    ProLimitsCard { showPro = true }
+                    Button { editingProfile = true } label: { profileRow(d) }
+                        .buttonStyle(PressStyle())
                 }
-            } header: { Text(String(localized: "Профиль")) } footer: {
-                Text(String(localized: "Зная, сколько стоит ваш час, Embera покажет цену покупок и целей в часах работы: «кроссовки = 9 ч»."))
+                .listRowInsets(EdgeInsets())
+                .listRowBackground(Color.clear)
             }
-            .listRowBackground(Rectangle().fill(.surface))
 
             Section {
                 NavigationLink(value: HubPage.currency) {
@@ -104,9 +72,23 @@ struct SettingsView: View {
                 NavigationLink(value: HubPage.budgets) {
                     row("chart.pie.fill", Palette.lime, String(localized: "Бюджет на месяц"), value: d.budget.map { Money.format($0, d.base) } ?? String(localized: "не задан"))
                 }
-                NavigationLink(value: HubPage.categories) { row("folder.fill", Palette.sky, String(localized: "Категории")) }
+                NavigationLink(value: HubPage.categories) { row("square.grid.2x2", Palette.sky, String(localized: "Категории")) }
                 NavigationLink(value: HubPage.accounts) { row("building.columns.fill", Palette.blue, String(localized: "Счета")) }
-            } header: { Text(String(localized: "Основное")) }
+                NavigationLink(value: HubPage.recurring) { row("arrow.triangle.2.circlepath", Palette.blue, String(localized: "Регулярные платежи")) }
+                NavigationLink { VoiceLanguageView() } label: {
+                    row("waveform", Palette.violet, String(localized: "Язык голоса"), value: VoiceLanguageView.title(s.voiceLanguage))
+                }
+                HStack(spacing: DS.s12) {
+                    Image(systemName: "clock").font(.body).foregroundStyle(Palette.ink).frame(width: 28)
+                    Text(String(localized: "Мой час работы"))
+                    Spacer()
+                    AmountField(placeholder: String(localized: "не задан"), value: Binding(get: { s.hourlyRate }, set: { v in store.updateSettings { $0.hourlyRate = v } }), currency: d.base)
+                        .multilineTextAlignment(.trailing)
+                        .frame(maxWidth: 140)
+                }
+            } header: { Text(String(localized: "Основное")) } footer: {
+                Text(String(localized: "Зная, сколько стоит ваш час, Embera покажет цену покупок и целей в часах работы: «кроссовки = 9 ч»."))
+            }
             .listRowBackground(Rectangle().fill(.surface))
 
             Section {
@@ -199,7 +181,7 @@ struct SettingsView: View {
 
             Section {
                 Button(role: .destructive) { confirmWipe = true } label: {
-                    Label(String(localized: "Удалить все данные"), systemImage: "trash").foregroundStyle(Palette.coral)
+                    ThinLabel(String(localized: "Удалить все данные"), "trash").foregroundStyle(Palette.coral)
                 }
             }
             .listRowBackground(Rectangle().fill(.surface))
@@ -245,25 +227,6 @@ struct SettingsView: View {
             Text(String(localized: "Операции, счета, цели и настройки будут удалены. Сначала сохраните резервную копию."))
         }
         .fullScreenCover(isPresented: $showPro) { ProView() }
-    }
-
-    private var proBanner: some View {
-        HStack(spacing: DS.s14) {
-            Image(systemName: "crown.fill").font(.system(.title2, weight: .bold)).foregroundStyle(.black)
-                .frame(width: 50, height: 50).background(Circle().fill(Palette.amber))
-            VStack(alignment: .leading, spacing: DS.s2) {
-                Text("Embera Pro").font(.system(.headline, design: .rounded)).foregroundStyle(Palette.ink)
-                Text(String(localized: "Без лимитов, семейный доступ, все виджеты")).font(.caption).foregroundStyle(Palette.muted)
-            }
-            Spacer()
-            Image(systemName: "chevron.right").foregroundStyle(Palette.muted)
-        }
-        .padding(DS.s16)
-        .background(
-            RoundedRectangle(cornerRadius: DS.r2XL, style: .continuous)
-                .fill(LinearGradient(colors: [Palette.amber.opacity(0.25), Palette.coral.opacity(0.12)], startPoint: .topLeading, endPoint: .bottomTrailing))
-        )
-        .overlay(RoundedRectangle(cornerRadius: DS.r2XL, style: .continuous).strokeBorder(Palette.amber.opacity(0.3)))
     }
 
     private func row(_ symbol: String, _ tint: Color, _ title: String, value: String? = nil) -> some View {
@@ -611,7 +574,7 @@ struct ExportOptionsView: View {
                 Group {
                     if let url, !d.txns.isEmpty {
                         ShareLink(item: url) {
-                            Label(String(localized: "Сохранить или отправить файл"), systemImage: "square.and.arrow.up")
+                            ThinLabel(String(localized: "Сохранить или отправить файл"), "square.and.arrow.up")
                                 .font(.headline).foregroundStyle(.white)
                                 .frame(maxWidth: .infinity).frame(height: 54)
                                 .background(Capsule().fill(LinearGradient(colors: [Palette.income, Palette.income.mix(with: .black, by: 0.2)], startPoint: .top, endPoint: .bottom)))

@@ -59,6 +59,15 @@ final class SpendStore {
                 return d
             }
         }
+        // Графит — облик по умолчанию: включается у всех один раз.
+        if data.settings.designVersion < 5 {
+            data = SharedStore.mutate { d in
+                d.settings.accentHex = Palette.defaultAccent
+                d.settings.heroStyle = .number
+                d.settings.designVersion = 5
+                return d
+            }
+        }
         Palette.setAccent(data.settings.accentHex)
         Palette.setPureBlack(data.settings.pureBlack)
         Prefs.sync(data.settings)

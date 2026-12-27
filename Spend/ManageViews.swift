@@ -10,6 +10,7 @@ struct AccountsView: View {
     @State private var editing: AccountEdit? = DebugFlags.value("-form") == "account"
         ? AccountEdit(account: Account(name: String(localized: "Карта"), kind: .card, currency: "EUR", colorHex: 0x60A5FA), isNew: false, balance: 1240) : nil
     @State private var sharing: ShareURL?
+    @State private var reordering = false
 
     struct AccountEdit: Identifiable {
         var account: Account
@@ -103,6 +104,20 @@ struct AccountsView: View {
                 } label: { Image(systemName: "plus").spokenSymbol("plus") }
                 .accessibilityLabel(String(localized: "Добавить счёт"))
             }
+            ToolbarItem(placement: .primaryAction) {
+                Button { reordering = true } label: { Image(systemName: "arrow.up.arrow.down") }
+                    .accessibilityLabel(String(localized: "Порядок"))
+            }
+        }
+        .sheet(isPresented: $reordering) {
+            let d = store.data
+            ReorderSheet(title: String(localized: "Порядок счетов"),
+                         items: d.accounts.map { a in ReorderItem(id: a.id.uuidString, title: a.name, symbol: a.kind.symbol, color: a.colorHex,
+                                                                  trailing: store.hide ? nil : Money.short(d.balance(of: a), a.currency)) }) { ids in
+                store.change { d in
+                    d.accounts.sort { (ids.firstIndex(of: $0.id.uuidString) ?? .max) < (ids.firstIndex(of: $1.id.uuidString) ?? .max) }
+                }
+            }
         }
         .sheet(item: $sharing) { s in ShareSheet(items: [s.url]).presentationDetents([.medium, .large]) }
         .sheet(item: $editing) { e in
@@ -175,6 +190,7 @@ struct CategoriesView: View {
     @State private var kind: TxKind = .expense
     @State private var editing: CategoryEdit?
     @State private var query = ""
+    @State private var reordering = false
 
     private func matches(_ c: SpendCategory) -> Bool { query.isEmpty || c.name.localizedCaseInsensitiveContains(query) }
 
@@ -224,7 +240,7 @@ struct CategoriesView: View {
             }
             Section {
                 Button {
-                    editing = CategoryEdit(category: SpendCategory(id: UUID().uuidString, name: "", symbol: "star.fill", colorHex: Palette.swatches.randomElement() ?? 0x34D399, kind: kind, order: d.topCategories(kind).count), isNew: true)
+                    editing = CategoryEdit(category: SpendCategory(id: UUID().uuidString, name: "", symbol: "circle.dashed", colorHex: Palette.neutralSwatch, kind: kind, order: d.topCategories(kind).count), isNew: true)
                 } label: {
                     Label(String(localized: "Новая категория"), systemImage: "plus.circle.fill").foregroundStyle(Palette.control)
                 }
@@ -244,6 +260,27 @@ struct CategoriesView: View {
         .navigationTitle(String(localized: "Категории"))
         .navigationBarTitleDisplayMode(.inline)
         .searchable(text: $query, prompt: String(localized: "Поиск категории"))
+        // Сверху — быстрые действия: новая категория и порядок. «Новая категория» внизу списка остаётся.
+        .toolbar {
+            ToolbarItemGroup(placement: .primaryAction) {
+                Button {
+                    editing = CategoryEdit(category: SpendCategory(id: UUID().uuidString, name: "", symbol: "circle.dashed", colorHex: Palette.neutralSwatch, kind: kind, order: store.data.topCategories(kind).count), isNew: true)
+                } label: { Image(systemName: "plus") }
+                .accessibilityLabel(String(localized: "Новая категория"))
+                Button { reordering = true } label: { Image(systemName: "arrow.up.arrow.down") }
+                    .accessibilityLabel(String(localized: "Порядок"))
+            }
+        }
+        .sheet(isPresented: $reordering) {
+            ReorderSheet(title: kind == .expense ? String(localized: "Порядок расходов") : String(localized: "Порядок доходов"),
+                         items: store.data.topCategories(kind).map { ReorderItem(id: $0.id, title: $0.name, symbol: $0.symbol, color: $0.colorHex) }) { ids in
+                store.change { d in
+                    for (i, id) in ids.enumerated() {
+                        if let idx = d.categories.firstIndex(where: { $0.id == id }) { d.categories[idx].order = i }
+                    }
+                }
+            }
+        }
         .sheet(item: $editing) { e in CategoryEditor(category: e.category, isNew: e.isNew).environment(store) }
         .task {
             if DebugFlags.value("-form") == "category", let c = store.data.topCategories(.expense).first {
@@ -918,7 +955,7 @@ struct CurrencyView: View {
             .lineLimit(1)
             .layoutPriority(1)
             Button { toggleFavorite(c) } label: {
-                Image(systemName: store.settings.favoriteCurrencies.contains(c) ? "heart.fill" : "heart").foregroundStyle(Palette.coral)
+                Image(systemName: store.settings.favoriteCurrencies.contains(c) ? "heart.fill" : "heart").foregroundStyle(Palette.ink)
             }
             .buttonStyle(.plain)
         }

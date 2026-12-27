@@ -531,16 +531,23 @@ struct HomeView: View {
     }
 
     private var header: some View {
-        HStack(alignment: .center) {
+        VStack(alignment: .leading, spacing: DS.s12) {
+            HStack(alignment: .center, spacing: DS.s8) {
+                // Все счета одной капсулой: веер цветов ваших счетов и общий капитал. Касание — к счетам.
+                Button { route = .hub(.accounts) } label: { WalletPill() }
+                    .buttonStyle(PressStyle())
+                    // Стекло — снаружи кнопки, как у круглых кнопок.
+                    .glass(Capsule())
+                Spacer(minLength: DS.s8)
+                GlassButton(symbol: store.hide ? "eye.slash.fill" : "eye.fill", size: 42) { store.toggleHidden() }
+                GlassButton(symbol: "gearshape.fill", size: 42) { route = .hub(.settings) }
+            }
             VStack(alignment: .leading, spacing: DS.s2) {
                 if !greeting.isEmpty {
                     Text(greeting).font(.system(store.settings.greetingStyle == 3 ? .headline : .title2, design: Prefs.fontDesign).weight(.bold)).lineLimit(2)
                 }
                 Text(DayFormat.label(Date())).font(.subheadline).foregroundStyle(Palette.muted)
             }
-            Spacer()
-            GlassButton(symbol: store.hide ? "eye.slash.fill" : "eye.fill", size: 42) { store.toggleHidden() }
-            GlassButton(symbol: "gearshape.fill", size: 42) { route = .hub(.settings) }
         }
         .padding(.top, DS.s8)
     }

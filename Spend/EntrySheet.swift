@@ -93,8 +93,12 @@ struct EntrySheet: View {
                     }
                 accountPicker(d)
                 optionsStrip(d)
-                if kind != .transfer {
-                    CategoryPlates(categories: d.recentCategories(kind, limit: 10), selection: $categoryID) {}
+                if kind == .transfer {
+                    categoryKey(d)
+                } else {
+                    let recent = d.recentCategories(kind, limit: 10)
+                    CategoryDial(categories: recent + d.topCategories(kind).filter { c in !recent.contains { $0.id == c.id } },
+                                 selection: $categoryID) { sheet = .category }
                 }
                 if kind == .expense, d.isPetCategory(categoryID) {
                     PetPickerRow(selection: Binding(get: { petIDs }, set: { petIDs = $0; petsTouched = true })) { sheet = .newPet }
@@ -556,7 +560,7 @@ struct EntrySheet: View {
 
     private func bottomIcon(_ symbol: String, _ title: String) -> some View {
         VStack(spacing: DS.s4) {
-            Image(systemName: symbol).font(.system(.body, weight: .semibold))
+            Image(systemName: symbol.outlineSymbol).font(.system(.body, weight: .regular))
             Text(title).font(.caption2)
         }
         .foregroundStyle(Palette.muted)
@@ -582,33 +586,48 @@ struct EntrySheet: View {
 
     // MARK: Клавиатура
 
+    /// Компактная клавиатура: цифры в три столбца, действия — узким столбцом справа.
+    /// Долгое нажатие на «⌫» стирает всё.
     private func keypad(_ d: AppData) -> some View {
-        Grid(horizontalSpacing: 10, verticalSpacing: 10) {
-            GridRow { key("7"); key("8"); key("9"); key("⌫", symbol: "delete.left") }
-            GridRow { key("4"); key("5"); key("6"); key("C", color: Palette.amber) }
-            GridRow { key("1"); key("2"); key("3"); key("±", label: "+−×÷") }
-            GridRow {
-                key("0")
-                key(".", label: AppLocale.decimalSeparator)
-                categoryKey(d).gridCellColumns(2)
-            }
+        Grid(horizontalSpacing: 6, verticalSpacing: 6) {
+            GridRow { key("1"); key("2"); key("3"); op("+") }
+            GridRow { key("4"); key("5"); key("6"); op("−") }
+            GridRow { key("7"); key("8"); key("9"); op("×") }
+            GridRow { key(".", label: AppLocale.decimalSeparator, quiet: true); key("0"); key("⌫", symbol: "delete.left", quiet: true); op("÷") }
         }
     }
 
-    private func key(_ k: String, symbol: String? = nil, label: String? = nil, color: Color = Palette.ink) -> some View {
+    private var keyShape: RoundedRectangle {
+        RoundedRectangle(cornerRadius: store.settings.squareKeys ? 10 : 14, style: .continuous)
+    }
+
+    private func key(_ k: String, symbol: String? = nil, label: String? = nil, quiet: Bool = false) -> some View {
         Button { press(k) } label: {
             Group {
-                if let symbol { Image(systemName: symbol).font(.system(.title2, weight: .semibold)) }
-                else { Text(label ?? k).font(.system(.title, design: .rounded, weight: .medium)).lineLimit(1).minimumScaleFactor(0.5) }
+                if let symbol { Image(systemName: symbol).font(.system(.title3, weight: .medium)) }
+                else { Text(label ?? k).font(.system(.title2, design: .rounded, weight: .medium)).lineLimit(1).minimumScaleFactor(0.5) }
             }
-            .foregroundStyle(color)
+            .foregroundStyle(Palette.ink)
             .frame(maxWidth: .infinity)
-            .frame(height: DS.controlL)
-            // Клавиши — стекло: под ними просвечивает свет категории.
-            .glassTrack(RoundedRectangle(cornerRadius: store.settings.squareKeys ? 10 : 20, style: .continuous))
+            .frame(height: 50)
+            .background(keyShape.fill(Palette.ink.opacity(quiet ? 0.03 : 0.07)))
         }
         .buttonStyle(KeyStyle())
         .simultaneousGesture(LongPressGesture(minimumDuration: 0.5).onEnded { _ in if k == "⌫" { press("C") } })
+        .accessibilityLabel(Text(k == "⌫" ? String(localized: "Стереть") : (label ?? k)))
+    }
+
+    /// Клавиша действия: уже и тише цифр; выбранное действие подсвечено.
+    private func op(_ k: String) -> some View {
+        let on = expr.last.map { String($0) == k } ?? false
+        return Button { press(k) } label: {
+            Text(k).font(.system(.title3, design: .rounded, weight: .medium))
+                .foregroundStyle(on ? Palette.onInk : Palette.ink)
+                .frame(width: 56, height: 50)
+                .background(keyShape.fill(on ? Palette.ink : Palette.ink.opacity(0.03)))
+        }
+        .buttonStyle(KeyStyle())
+        .gridColumnAlignment(.trailing)
     }
 
     @ViewBuilder
@@ -850,6 +869,12 @@ enum Calc {
                 if last == "." { s.removeLast() }
                 s.append("+")
             }
+            return s
+        case "+", "−", "×", "÷":
+            // Отдельные клавиши действий: повторное нажатие меняет действие, а не добавляет второе.
+            guard let last = s.last, let op = key.first else { return s }
+            if ops.contains(last) || last == "." { s.removeLast() }
+            s.append(op)
             return s
         case ".":
             let n = lastNumber(s)

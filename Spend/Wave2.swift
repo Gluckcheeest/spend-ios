@@ -410,7 +410,7 @@ struct EntrySettingsView: View {
             Section {
                 ForEach(order, id: \.self) { c in
                     HStack {
-                        Label(EntryChips.title(c), systemImage: EntryChips.symbol(c))
+                        ThinLabel(EntryChips.title(c), EntryChips.symbol(c))
                         Spacer()
                         if EntryChips.hideable.contains(c) {
                             Toggle("", isOn: Binding(get: { !s.entryHidden.contains(c) }, set: { on in
@@ -432,7 +432,7 @@ struct EntrySettingsView: View {
                 ForEach([("scan", "Скан", "doc.viewfinder"), ("voice", "Голос", "mic.fill"), ("phrase", "Фразой", "text.bubble.fill"), ("templates", "Шаблоны", "bookmark.fill")], id: \.0) { b in
                     Toggle(isOn: Binding(get: { s.entryBottom.contains(b.0) }, set: { on in
                         store.updateSettings { st in st.entryBottom.removeAll { $0 == b.0 }; if on { st.entryBottom.append(b.0) } }
-                    })) { Label(String(localized: String.LocalizationValue(b.1)), systemImage: b.2) }
+                    })) { ThinLabel(String(localized: String.LocalizationValue(b.1)), b.2) }
                 }
             } header: { Text(String(localized: "Кнопки под клавиатурой")) }
             .listRowBackground(Rectangle().fill(.surface))

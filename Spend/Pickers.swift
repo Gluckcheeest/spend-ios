@@ -68,7 +68,7 @@ struct CategoryPickerSheet: View {
                                 if hasKids { withAnimation(.snappy) { parent = c } } else { pick(c.id) }
                             }
                         }
-                        addCell { editing = SpendCategory(id: UUID().uuidString, name: "", symbol: "star.fill", colorHex: Palette.swatches.randomElement() ?? 0x34D399, kind: kind, order: d.topCategories(kind).count) }
+                        addCell { editing = SpendCategory(id: UUID().uuidString, name: "", symbol: "circle.dashed", colorHex: Palette.neutralSwatch, kind: kind, order: d.topCategories(kind).count) }
                     }
                     .padding(DS.s20)
                     if selection != nil {
