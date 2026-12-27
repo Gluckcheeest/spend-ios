@@ -152,7 +152,6 @@ enum ServiceCatalog {
         .init(id: "poe", name: "Poe", cat: .ai, color: 0x7C3AED, glyph: "Po"),
         .init(id: "runway", name: "Runway", cat: .ai, color: 0x111827, glyph: "R"),
         .init(id: "suno", name: "Suno Pro", cat: .ai, color: 0x292524, glyph: "Su", aliases: ["Suno"]),
-        .init(id: "synthesia", name: "Synthesia", cat: .ai, color: 0x2563EB, glyph: "Sy"),
         .init(id: "higgsfield", name: "Higgsfield", cat: .ai, color: 0x84CC16, glyph: "Hf"),
         .init(id: "grok", name: "SuperGrok", cat: .ai, color: 0x27272A, glyph: "Gk", aliases: ["Grok"]),
         // Apple
@@ -197,7 +196,6 @@ enum ServiceCatalog {
         .init(id: "canva", name: "Canva Pro", cat: .design, color: 0x7D2AE8, glyph: "C", aliases: ["Canva"]),
         .init(id: "figma", name: "Figma", cat: .design, color: 0xA259FF, glyph: "F"),
         .init(id: "framer", name: "Framer", cat: .design, color: 0x0099FF, glyph: "Fr"),
-        .init(id: "cleanshot", name: "CleanShot X", cat: .design, color: 0x3B82F6, glyph: "camera.viewfinder", aliases: ["CleanShot"]),
         // Разработка
         .init(id: "copilotgh", name: "GitHub Copilot", cat: .developer, color: 0x24292F, glyph: "GH", aliases: ["Copilot GitHub"]),
         .init(id: "github", name: "GitHub Pro", cat: .developer, color: 0x24292F, glyph: "GH", aliases: ["GitHub"]),
@@ -229,7 +227,6 @@ enum ServiceCatalog {
         .init(id: "fitbod", name: "Fitbod", cat: .fitness, color: 0xD7263D, glyph: "Fb"),
         .init(id: "myfitnesspal", name: "MyFitnessPal Premium", cat: .fitness, color: 0x0070F0, glyph: "fork.knife", aliases: ["MyFitnessPal"]),
         .init(id: "whoop", name: "WHOOP", cat: .fitness, color: 0x1F1F1F, glyph: "W"),
-        .init(id: "dailyburn", name: "Daily Burn", cat: .fitness, color: 0xF97316, glyph: "flame.fill"),
         // Игры
         .init(id: "psplus", name: "PlayStation Plus", cat: .gaming, color: 0x003791, glyph: "PS", aliases: ["PS Plus", "Playstation Plus"]),
         .init(id: "xbox", name: "Xbox Game Pass", cat: .gaming, color: 0x107C10, glyph: "X", aliases: ["Game Pass", "Xbox"]),
