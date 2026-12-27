@@ -11,13 +11,15 @@ struct AboutView: View {
             Section {
                 VStack(spacing: DS.s8) {
                     Image("IconPreview-Default").resizable().scaledToFit()
-                        .frame(width: 96, height: 96)
-                        .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
-                        .shadow(color: Palette.accent.opacity(0.35), radius: 18, y: 8)
+                        .frame(width: 84, height: 84)
+                        .clipShape(RoundedRectangle(cornerRadius: 19, style: .continuous))
+                        .shadow(color: Palette.accent.opacity(0.3), radius: 14, y: 6)
                     Text(verbatim: "Embera").font(.system(.title2, design: .rounded).weight(.bold))
                     Text(String(localized: "Версия \(version)")).font(.footnote).foregroundStyle(Palette.muted)
                 }
-                .frame(maxWidth: .infinity).padding(.vertical, DS.s8)
+                // Запас сверху — под тень значка: строка списка обрезает всё, что за её краем.
+                .frame(maxWidth: .infinity).padding(.top, DS.s20).padding(.bottom, DS.s4)
+                .listRowInsets(EdgeInsets())
                 .listRowBackground(Color.clear)
             }
             Section {
@@ -54,6 +56,9 @@ struct AboutView: View {
                     .listRowBackground(Color.clear)
             }
         }
+        // Меньше пустоты над значком: содержимое начинается сразу под навбаром.
+        .contentMargins(.top, 0, for: .scrollContent)
+        .listSectionSpacing(.compact)
         .themedList(Palette.accent)
         .navigationTitle(String(localized: "О приложении"))
         .navigationBarTitleDisplayMode(.inline)
