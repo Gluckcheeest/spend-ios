@@ -661,6 +661,7 @@ enum ServiceCatalog {
         .init(id: "rovinieta", name: "Rovinietă", cat: .mobility, color: 0x2B6CB0, glyph: "Ro"),
         .init(id: "emaggenius", name: "eMAG Genius", cat: .shopping, color: 0xE5332A, glyph: "EG"),
         .init(id: "kyivstartv", name: "Kyivstar TV", cat: .streaming, color: 0xC5E84A, glyph: "KT"),
+        .init(id: "onlyfans", name: "OnlyFans", cat: .creator, color: 0x00AFF0, glyph: "OF"),
     ]
 
     static let byID: [String: ServiceInfo] = Dictionary(all.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
