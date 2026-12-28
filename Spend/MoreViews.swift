@@ -492,12 +492,12 @@ enum WishImages {
                 // Обводка: альфа предмета, раздутая на ширину рамки и залитая белым.
                 let src = CIImage(cgImage: cg).transformed(by: CGAffineTransform(translationX: border * 2, y: border * 2))
                 let canvas = CGRect(x: 0, y: 0, width: w + border * 4, height: h + border * 4)
-                let white = src.applyingFilter("CIColorMatrix", [
+                let white = src.applyingFilter("CIColorMatrix", parameters: [
                     "inputRVector": CIVector(x: 0, y: 0, z: 0, w: 0), "inputGVector": CIVector(x: 0, y: 0, z: 0, w: 0),
                     "inputBVector": CIVector(x: 0, y: 0, z: 0, w: 0), "inputAVector": CIVector(x: 0, y: 0, z: 0, w: 1),
                     "inputBiasVector": CIVector(x: 1, y: 1, z: 1, w: 0),
                 ])
-                let outline = white.applyingFilter("CIMorphologyMaximum", ["inputRadius": border])
+                let outline = white.applyingFilter("CIMorphologyMaximum", parameters: ["inputRadius": border])
                     .applyingGaussianBlur(sigma: 1.2).cropped(to: canvas)
                 let out = src.composited(over: outline).cropped(to: canvas)
                 guard let res = CIContext().createCGImage(out, from: canvas) else { return cut }
