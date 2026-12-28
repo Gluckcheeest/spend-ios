@@ -73,7 +73,7 @@ struct RecurringView: View {
                                button: String(localized: "Добавить подписку")) { adding = true }
                 }
                 if active.count > 2 {
-                    Segments(selection: $group.animation(.snappy), items: [(0, String(localized: "По дате")), (1, String(localized: "По темам")), (2, String(localized: "По цене"))])
+                    Segments(selection: $group.animation(.snappy), items: [(0, String(localized: "По дате")), (1, String(localized: "По темам")), (2, String(localized: "По цене")), (3, String(localized: "Пузыри"))])
                     .id("subsList")
                 }
                 switch group {
@@ -85,6 +85,12 @@ struct RecurringView: View {
                     ForEach(groups, id: \.cat) { g in
                         block(g.cat.title, g.items, symbol: g.cat.symbol, total: g.sum > 0 ? String(localized: "\(Money.format(g.sum, d.base)) в мес.") : nil)
                     }
+                case 3:
+                    VStack(alignment: .leading, spacing: DS.s8) {
+                        Text(String(localized: "Чем больше круг, тем дороже в месяц")).font(.caption).foregroundStyle(Palette.muted)
+                        SubsBubbles(items: active.filter { $0.kind == .expense }) { r in detail = r.id }
+                    }
+                    .card(padding: 12, radius: 24)
                 case 2:
                     let sorted = active.sorted { d.convert($0.perMonth, from: $0.currency, to: d.base) > d.convert($1.perMonth, from: $1.currency, to: d.base) }
                     block(String(localized: "Дороже всего в месяц"), sorted)

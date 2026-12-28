@@ -337,6 +337,7 @@ struct SubRow: View {
                         Text(p).font(.caption2.weight(.semibold)).foregroundStyle(Palette.muted)
                             .padding(.horizontal, 6).padding(.vertical, 2).background(Capsule().fill(Palette.ink.opacity(0.08)))
                     }
+                    if let b = r.typeBadge { SubTypeBadge(text: b.0, tint: b.1) }
                 }
                 Text(when + (r.oneTime == true ? "" : " · " + r.scheduleTitle.lowercased()))
                     .font(.caption).foregroundStyle(days <= 2 && r.isActive ? Palette.amber : Palette.muted).lineLimit(1)
@@ -492,6 +493,10 @@ struct SubDetailSheet: View {
             }
             line(symbol: "sum", title: String(localized: "Уже потрачено"), value: Money.format(spent, d.base), money: true)
             Divider().opacity(0.3)
+            if let since = d.subscriptionSince(r), r.oneTime != true {
+                line(symbol: "clock.arrow.circlepath", title: String(localized: "Платите уже"), value: subsDuration(since: since))
+                Divider().opacity(0.3)
+            }
             line(symbol: "bell", title: String(localized: "Напоминание"), value: notifyTitle(r.notifyDays))
             if let end = r.endDate {
                 Divider().opacity(0.3)
@@ -645,6 +650,7 @@ struct SubsDaySheet: View {
 
 struct SubsStatsSheet: View {
     @Environment(SpendStore.self) private var store
+    @State private var share: ShareURL?
     @State private var year = Cal.current.component(.year, from: Date())
     @State private var group = 0
     @State private var picked: String?
@@ -679,6 +685,7 @@ struct SubsStatsSheet: View {
                             stat(String(localized: "В месяц"), Money.short(monthly, d.base), Palette.accent)
                             stat(String(localized: "В год"), Money.short(monthly * 12, d.base), Palette.violet)
                         }
+                        SubsMonthsChart(year: year)
                         VStack(spacing: DS.s14) {
                             donut(slices, sum: sum, shown: shown, base: d.base)
                             VStack(spacing: DS.s10) {
@@ -736,7 +743,18 @@ struct SubsStatsSheet: View {
             .backdrop(Palette.indigo)
             .navigationTitle(String(localized: "Статистика подписок"))
             .navigationBarTitleDisplayMode(.inline)
+            .sheet(item: $share) { s in ShareSheet(items: [s.url]) }
             .toolbar {
+                ToolbarItem(placement: .topBarLeading) {
+                    Menu {
+                        Section(String(localized: "Отчёт PDF за \(String(year))")) {
+                            Button(String(localized: "Все подписки")) { if let u = SubsReport.pdf(store.data, list: nil, year: year) { share = ShareURL(url: u) } }
+                            ForEach(store.data.subscriptionLists, id: \.self) { l in
+                                Button(l) { if let u = SubsReport.pdf(store.data, list: l, year: year) { share = ShareURL(url: u) } }
+                            }
+                        }
+                    } label: { Image(systemName: "square.and.arrow.up").accessibilityLabel(Text(String(localized: "Отчёт PDF"))) }
+                }
                 ToolbarItem(placement: .primaryAction) {
                     Menu {
                         ForEach((year - 3)...(year + 1), id: \.self) { y in Button(String(y)) { year = y } }

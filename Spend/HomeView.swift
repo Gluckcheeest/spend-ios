@@ -664,20 +664,24 @@ struct HomeView: View {
             if d.isWeekendNow, let wb = d.settings.weekendBudget {
                 let left = wb - d.spent(in: d.weekendInterval)
                 stat(String(localized: "На выходные"), Money.format(left, d.base), "party.popper.fill", left < 0 ? Palette.coral : Palette.violet)
-            } else if let per = d.perDayAllowance {
-                stat(String(localized: "Можно в день"), Money.format(per, d.base), "calendar", Palette.accent)
+            } else if let per = d.perDayAllowance, let sp = d.safeToSpend {
+                stat(String(localized: "Можно в день"), Money.format(per, d.base), "calendar", Palette.accent,
+                     info: String(localized: "Остаток бюджета \(Money.format(sp.left, d.base)) − счета до конца месяца \(Money.format(sp.bills, d.base)) − отложить на цели \(Money.format(sp.goals, d.base)), поделено на \(sp.days) дн. Сегодняшние траты не уменьшают эту цифру до завтра."))
             } else {
                 stat(String(localized: "Средний день"), Money.format(d.insights(for: Date()).averageDay, d.base), "chart.bar.fill", Palette.blue)
             }
         }
     }
 
-    private func stat(_ title: String, _ value: String, _ symbol: String, _ tint: Color) -> some View {
+    private func stat(_ title: String, _ value: String, _ symbol: String, _ tint: Color, info: String? = nil) -> some View {
         VStack(alignment: .leading, spacing: DS.s8) {
-            Label(title, systemImage: symbol)
-                .font(.footnote.weight(.semibold))
-                .lineLimit(1).minimumScaleFactor(0.55)
-                .foregroundStyle(tint)
+            HStack(spacing: 0) {
+                Label(title, systemImage: symbol)
+                    .font(.footnote.weight(.semibold))
+                    .lineLimit(1).minimumScaleFactor(0.55)
+                    .foregroundStyle(tint)
+                if let info { InfoDot(text: info) }
+            }
             Text(value)
                 .font(.system(.title3, design: .rounded).weight(.bold))
                 .lineLimit(1).minimumScaleFactor(0.6)
