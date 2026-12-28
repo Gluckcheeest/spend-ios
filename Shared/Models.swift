@@ -582,6 +582,10 @@ struct Wish: Codable, Identifiable, Hashable {
     var collection: String? = nil
     var store: String? = nil
     var targetDate: Date? = nil
+    /// Раздел «Есть»: когда куплено, когда и за сколько продано (история вещи остаётся).
+    var boughtAt: Date? = nil
+    var soldAt: Date? = nil
+    var soldPrice: Double? = nil
 }
 
 // MARK: - История изменений

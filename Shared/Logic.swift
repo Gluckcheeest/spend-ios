@@ -521,11 +521,36 @@ extension AppData {
         return max(1, cal.dateComponents([.day], from: cal.startOfDay(for: Date()), to: end).day ?? 1)
     }
 
-    /// Сколько можно тратить в день до конца месяца (с учётом уже потраченного сегодня).
-    var perDayAllowance: Double? {
+    /// Сколько можно тратить в день до конца периода: остаток бюджета минус счета, которые ещё придут,
+    /// и минус то, что по плану надо отложить на цели с датой. Сегодняшние траты не вычитаются.
+    var perDayAllowance: Double? { safeToSpend.map { max(0, $0.perDay) } }
+
+    struct SafeSpend: Hashable {
+        var left: Double
+        var bills: Double
+        var goals: Double
+        var days: Int
+        var perDay: Double { (left - bills - goals) / Double(max(1, days)) }
+    }
+
+    var safeToSpend: SafeSpend? {
         guard let b = budget else { return nil }
-        let spentBeforeToday = spentThisMonth - spentToday
-        return max(0, (b - spentBeforeToday) / Double(daysLeftInMonth))
+        let span = budgetSpan
+        let left = b - (spentThisMonth - spentToday)
+        // Если бюджет уже уменьшен на будущие платежи (настройка), второй раз не вычитаем.
+        let bills = settings.budgetIncludePlanned ? 0 : upcomingPayments(until: span.end)
+            .filter { $0.kind == .expense }.reduce(0) { $0 + convert($1.amount, from: $1.currency, to: base) }
+        var goals = 0.0
+        let cal = Cal.current
+        for g in self.goals where g.completedAt == nil && !g.isReached {
+            guard let deadline = g.deadline, deadline > Date() else { continue }
+            let before = g.contributions.filter { $0.date < span.start }.reduce(0) { $0 + $1.amount }
+            let inSpan = g.contributions.filter { span.contains($0.date) }.reduce(0) { $0 + $1.amount }
+            let months = max(1, (cal.dateComponents([.month], from: span.start, to: deadline).month ?? 0) + 1)
+            let need = max(0, (g.target - before) / Double(months) - inSpan)
+            goals += convert(need, from: g.currency, to: base)
+        }
+        return SafeSpend(left: left, bills: bills, goals: goals, days: daysLeftInMonth)
     }
 
     func limitSpent(_ categoryID: String, in interval: DateInterval) -> Double {

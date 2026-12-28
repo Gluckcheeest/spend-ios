@@ -700,3 +700,49 @@ struct MemberCard: View {
 private struct TicketLine: Shape {
     func path(in r: CGRect) -> Path { Path { p in p.move(to: CGPoint(x: r.minX, y: r.midY)); p.addLine(to: CGPoint(x: r.maxX, y: r.midY)) } }
 }
+
+/// «Добавлено в хотелки»: наклейка падает на экран, чуть пружинит и ложится с наклоном; под ней — название и цена.
+struct WishAddedView: View {
+    var image: UIImage
+    var name: String
+    var price: String
+    var done: () -> Void
+    @State private var landed = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        ZStack {
+            Palette.bg.ignoresSafeArea()
+            RadialGradient(colors: [Palette.coral.opacity(0.22), .clear], center: .center, startRadius: 10, endRadius: 320)
+                .ignoresSafeArea()
+            VStack(spacing: DS.s16) {
+                Spacer()
+                Image(uiImage: image).resizable().scaledToFit()
+                    .frame(maxWidth: 260, maxHeight: 320)
+                    .rotationEffect(.degrees(landed ? -4 : -18))
+                    .scaleEffect(landed ? 1 : 1.35)
+                    .offset(y: landed ? 0 : -40)
+                    .opacity(landed ? 1 : 0)
+                    .shadow(color: .black.opacity(0.35), radius: landed ? 16 : 30, y: landed ? 10 : 24)
+                Text(name).font(.system(.largeTitle, design: .rounded).weight(.heavy))
+                    .multilineTextAlignment(.center).lineLimit(2).minimumScaleFactor(0.6)
+                    .padding(.horizontal, DS.s24)
+                    .opacity(landed ? 1 : 0)
+                Text(String(localized: "В хотелках · \(price)")).font(.body).foregroundStyle(Palette.muted)
+                    .opacity(landed ? 1 : 0)
+                Spacer()
+                Button(action: done) {
+                    Text(String(localized: "Отлично")).font(.headline).foregroundStyle(Palette.onInk)
+                        .frame(maxWidth: .infinity).frame(height: 56)
+                        .background(Capsule().fill(Palette.ink))
+                }
+                .buttonStyle(PressStyle())
+                .padding(.horizontal, DS.s20).padding(.bottom, DS.s16)
+            }
+        }
+        .sensoryFeedback(.impact(weight: .medium), trigger: landed)
+        .onAppear {
+            withAnimation(reduceMotion ? .easeOut(duration: 0.2) : .spring(duration: 0.55, bounce: 0.35).delay(0.05)) { landed = true }
+        }
+    }
+}

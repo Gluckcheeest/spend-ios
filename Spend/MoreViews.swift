@@ -477,6 +477,51 @@ enum WishImages {
             return UIImage(cgImage: out)
         }.value
     }
+
+    /// Наклейка: вырезанный предмет в белой обводке. Если вырезать не удалось —
+    /// фото превращается в карточку с белой рамкой и скруглёнными углами, как напечатанный стикер.
+    static func sticker(_ img: UIImage) async -> UIImage {
+        let cut = await cutout(img)
+        let isCut = cut !== img
+        let base = cut.normalized(maxSide: 1000)
+        guard let cg = base.cgImage else { return cut }
+        return await Task.detached(priority: .userInitiated) {
+            let w = CGFloat(cg.width), h = CGFloat(cg.height)
+            let border = max(8, max(w, h) * 0.035)
+            if isCut {
+                // Обводка: альфа предмета, раздутая на ширину рамки и залитая белым.
+                let src = CIImage(cgImage: cg).transformed(by: CGAffineTransform(translationX: border * 2, y: border * 2))
+                let canvas = CGRect(x: 0, y: 0, width: w + border * 4, height: h + border * 4)
+                let white = src.applyingFilter("CIColorMatrix", parameters: [
+                    "inputRVector": CIVector(x: 0, y: 0, z: 0, w: 0), "inputGVector": CIVector(x: 0, y: 0, z: 0, w: 0),
+                    "inputBVector": CIVector(x: 0, y: 0, z: 0, w: 0), "inputAVector": CIVector(x: 0, y: 0, z: 0, w: 1),
+                    "inputBiasVector": CIVector(x: 1, y: 1, z: 1, w: 0),
+                ])
+                let outline = white.applyingFilter("CIMorphologyMaximum", parameters: ["inputRadius": border])
+                    .applyingGaussianBlur(sigma: 1.2).cropped(to: canvas)
+                let out = src.composited(over: outline).cropped(to: canvas)
+                guard let res = CIContext().createCGImage(out, from: canvas) else { return cut }
+                return UIImage(cgImage: res)
+            } else {
+                // Карточка: белая рамка, скруглённые углы.
+                let size = CGSize(width: w + border * 2, height: h + border * 2)
+                let r = UIGraphicsImageRenderer(size: size, format: { let f = UIGraphicsImageRendererFormat(); f.scale = 1; f.opaque = false; return f }())
+                return r.image { _ in
+                    UIColor.white.setFill()
+                    UIBezierPath(roundedRect: CGRect(origin: .zero, size: size), cornerRadius: border * 1.6).fill()
+                    let inner = CGRect(x: border, y: border, width: w, height: h)
+                    UIBezierPath(roundedRect: inner, cornerRadius: border * 0.8).addClip()
+                    base.draw(in: inner)
+                }
+            }
+        }.value
+    }
+
+    /// Наклон наклейки: у каждой хотелки свой, но постоянный — живая стопка, а не ровная сетка.
+    static func tilt(_ id: UUID) -> Double {
+        let v = id.uuid.0 ^ id.uuid.5 ^ id.uuid.11
+        return Double(Int(v % 9) - 4)
+    }
 }
 
 extension UIImage {
@@ -496,6 +541,9 @@ struct WishlistView: View {
     @State private var query = ""
     @State private var sort: WishSort = .newest
     @State private var collection: String?
+    /// 0 — «Хочу», 1 — «Есть» (куплено, в том числе проданное).
+    @State private var shelf = 0
+    @State private var sharing: [Any]?
 
     enum WishSort: String, CaseIterable, Identifiable {
         case newest, cheap, expensive, date
@@ -549,7 +597,10 @@ struct WishlistView: View {
                     }
                     .scrollIndicators(.hidden)
                 }
-                if !open.isEmpty {
+                if !d.wishes.filter(\.bought).isEmpty {
+                    Segments(selection: $shelf.animation(.snappy), items: [(0, String(localized: "Хочу · \(open.count)")), (1, String(localized: "Есть · \(bought.count)"))])
+                }
+                if shelf == 0, !open.isEmpty {
                     let total = open.reduce(0) { $0 + d.convert($1.price, from: $1.currency, to: d.base) }
                     HStack {
                         Text(String(localized: "Всего хочется")).foregroundStyle(Palette.muted)
@@ -561,10 +612,24 @@ struct WishlistView: View {
                         ForEach(open) { w in Button { editing = w } label: { WishCard(wish: w) }.buttonStyle(.plain) }
                     }
                 }
-                if !bought.isEmpty {
-                    Text(String(localized: "Куплено")).font(.headline).padding(.top, DS.s6)
+                if shelf == 1, !bought.isEmpty {
+                    let have = bought.filter { $0.soldAt == nil }
+                    let sold = bought.filter { $0.soldAt != nil }
+                    let spentHave = have.reduce(0) { $0 + d.convert($1.price, from: $1.currency, to: d.base) }
+                    HStack {
+                        Text(String(localized: "Вещей у вас: \(have.count)")).foregroundStyle(Palette.muted)
+                        Spacer()
+                        Text(Money.short(spentHave, d.base)).font(.system(.headline, design: .rounded)).moneyPrivacy(store.hide)
+                    }
+                    .card(tint: Palette.income)
                     LazyVGrid(columns: [GridItem(.flexible(), spacing: DS.s12), GridItem(.flexible(), spacing: DS.s12)], spacing: DS.s12) {
-                        ForEach(bought) { w in Button { editing = w } label: { WishCard(wish: w).opacity(0.55) }.buttonStyle(.plain) }
+                        ForEach(sorted(have, d)) { w in Button { editing = w } label: { WishCard(wish: w) }.buttonStyle(.plain) }
+                    }
+                    if !sold.isEmpty {
+                        Text(String(localized: "Продано")).font(.headline).padding(.top, DS.s6)
+                        LazyVGrid(columns: [GridItem(.flexible(), spacing: DS.s12), GridItem(.flexible(), spacing: DS.s12)], spacing: DS.s12) {
+                            ForEach(sold) { w in Button { editing = w } label: { WishCard(wish: w).opacity(0.6) }.buttonStyle(.plain) }
+                        }
                     }
                 }
             }
@@ -581,7 +646,15 @@ struct WishlistView: View {
                     Picker(String(localized: "Сортировка"), selection: $sort) { ForEach(WishSort.allCases) { Text($0.title).tag($0) } }
                 } label: { Image(systemName: "arrow.up.arrow.down").accessibilityLabel(Text("Сортировка")) }
             }
+            ToolbarItem(placement: .topBarLeading) {
+                if !open.isEmpty {
+                    Button { sharing = WishShare.items(open, title: collection ?? String(localized: "Мои хотелки"), data: d) } label: {
+                        Image(systemName: "square.and.arrow.up").accessibilityLabel(Text(String(localized: "Поделиться списком")))
+                    }
+                }
+            }
         }
+        .sheet(isPresented: Binding(get: { sharing != nil }, set: { if !$0 { sharing = nil } })) { ShareSheet(items: sharing ?? []) }
         .sheet(isPresented: $adding) { LimitGate(kind: .wishes, count: store.data.wishes.count, isNew: true) { WishEditor(wish: nil).environment(store) } }
         .sheet(item: $editing) { w in WishEditor(wish: w).environment(store) }
     }
@@ -602,7 +675,8 @@ struct WishCard: View {
                         .fill(RadialGradient(colors: [Palette.coral.opacity(0.28), .clear], center: .center, startRadius: 4, endRadius: 80)))
                 if let img = WishImages.image(wish.image) {
                     Image(uiImage: img).resizable().scaledToFit().padding(DS.s10)
-                        .shadow(color: .black.opacity(0.22), radius: 8, y: 5)
+                        .rotationEffect(.degrees(WishImages.tilt(wish.id)))
+                        .shadow(color: .black.opacity(0.28), radius: 10, y: 6)
                 } else if let h = d.workHours(wish.price, wish.currency) {
                     // Без фото главная цифра — сколько работы стоит желание.
                     VStack(spacing: DS.s4) {
@@ -618,7 +692,14 @@ struct WishCard: View {
             .frame(height: DS.chartS)
             Text(wish.name).font(.subheadline.weight(.semibold)).lineLimit(2)
             Text(Money.format(wish.price, wish.currency)).font(.system(.headline, design: .rounded)).monospacedDigit().moneyPrivacy(store.hide)
-            if WishImages.image(wish.image) != nil, let h = d.workHours(wish.price, wish.currency) {
+            if wish.soldAt != nil {
+                Text(wish.soldPrice.map { String(localized: "Продано за \(Money.format($0, wish.currency))") } ?? String(localized: "Продано"))
+                    .font(.caption.weight(.semibold)).foregroundStyle(Palette.income).lineLimit(1).minimumScaleFactor(0.8)
+                    .padding(.horizontal, DS.s8).padding(.vertical, DS.s2)
+                    .background(Capsule().fill(Palette.income.opacity(0.14))).moneyPrivacy(store.hide)
+            } else if wish.bought, let at = wish.boughtAt {
+                Text(String(localized: "Есть с \(DayFormat.dayMonth(at))")).font(.caption.weight(.semibold)).foregroundStyle(Palette.muted)
+            } else if WishImages.image(wish.image) != nil, let h = d.workHours(wish.price, wish.currency) {
                 Text(h).font(.caption.weight(.semibold)).foregroundStyle(Palette.muted)
                     .padding(.horizontal, DS.s8).padding(.vertical, DS.s2)
                     .background(Capsule().fill(Palette.ink.opacity(0.08)))
@@ -640,11 +721,14 @@ struct WishEditor: View {
     @State private var link = ""
     @State private var image: String?
     @State private var pick: PhotosPickerItem?
+    @State private var added: UIImage?
     @State private var working = false
     @State private var collection = ""
     @State private var fetching = false
     @State private var shop = ""
     @State private var hasDate = false
+    @State private var askSold = false
+    @State private var soldText = ""
     @State private var targetDate = Cal.current.date(byAdding: .month, value: 3, to: Date()) ?? Date()
 
     var body: some View {
@@ -721,7 +805,7 @@ struct WishEditor: View {
                         if !wish.bought {
                             Button {
                                 store.change { dd in
-                                    if let i = dd.wishes.firstIndex(where: { $0.id == wish.id }) { dd.wishes[i].bought = true }
+                                    if let i = dd.wishes.firstIndex(where: { $0.id == wish.id }) { dd.wishes[i].bought = true; dd.wishes[i].boughtAt = Date() }
                                     dd.add(Txn(kind: .expense, amount: wish.price, currency: wish.currency, accountID: dd.defaultAccount?.id,
                                                categoryID: dd.matchCategory(wish.name)?.id, note: wish.name, merchant: wish.store ?? "", source: .manual))
                                 }
@@ -742,11 +826,26 @@ struct WishEditor: View {
                             } label: { ThinLabel(String(localized: "Копить на это"), "target").foregroundStyle(Palette.ink) }
                         }
                         Button {
-                            store.change { dd in if let i = dd.wishes.firstIndex(where: { $0.id == wish.id }) { dd.wishes[i].bought.toggle() } }
+                            store.change { dd in
+                                guard let i = dd.wishes.firstIndex(where: { $0.id == wish.id }) else { return }
+                                dd.wishes[i].bought.toggle()
+                                dd.wishes[i].boughtAt = dd.wishes[i].bought ? Date() : nil
+                                if !dd.wishes[i].bought { dd.wishes[i].soldAt = nil; dd.wishes[i].soldPrice = nil }
+                            }
                             dismiss()
                         } label: {
-                            Label(wish.bought ? String(localized: "Вернуть в хотелки") : String(localized: "Куплено!"),
+                            Label(wish.bought ? String(localized: "Вернуть в хотелки") : String(localized: "Куплено — в «Есть»"),
                                   systemImage: wish.bought ? "arrow.uturn.backward.circle" : "checkmark.circle.fill").foregroundStyle(Palette.ink)
+                        }
+                        if wish.bought {
+                            if wish.soldAt == nil {
+                                Button { soldText = ""; askSold = true } label: { ThinLabel(String(localized: "Продал"), "tag").foregroundStyle(Palette.ink) }
+                            } else {
+                                Button {
+                                    store.change { dd in if let i = dd.wishes.firstIndex(where: { $0.id == wish.id }) { dd.wishes[i].soldAt = nil; dd.wishes[i].soldPrice = nil } }
+                                    dismiss()
+                                } label: { ThinLabel(String(localized: "Снова у меня"), "arrow.uturn.backward").foregroundStyle(Palette.ink) }
+                            }
                         }
                         if let u = URL(string: wish.link), !wish.link.isEmpty {
                             Link(destination: u) { ThinLabel(String(localized: "Открыть ссылку"), "safari").foregroundStyle(Palette.ink) }
@@ -774,13 +873,38 @@ struct WishEditor: View {
                 collection = wish?.collection ?? ""; shop = wish?.store ?? ""
                 if let t = wish?.targetDate { hasDate = true; targetDate = t }
             }
+            .overlay {
+                if let added {
+                    WishAddedView(image: added, name: name, price: Money.format(price ?? 0, currency)) { dismiss() }
+                        .transition(.opacity)
+                }
+            }
+            .animation(.easeOut(duration: 0.25), value: added != nil)
+            .alert(String(localized: "За сколько продали?"), isPresented: $askSold) {
+                TextField(String(localized: "Сумма"), text: $soldText).keyboardType(.decimalPad)
+                Button(String(localized: "Отмена"), role: .cancel) {}
+                Button(String(localized: "Готово")) {
+                    guard let wish else { return }
+                    let v = Double(soldText.replacingOccurrences(of: ",", with: ".").filter { "0123456789.".contains($0) })
+                    store.change { dd in
+                        guard let i = dd.wishes.firstIndex(where: { $0.id == wish.id }) else { return }
+                        dd.wishes[i].soldAt = Date(); dd.wishes[i].soldPrice = v
+                        if let v, v > 0 {
+                            dd.add(Txn(kind: .income, amount: v, currency: wish.currency, accountID: dd.defaultAccount?.id,
+                                       categoryID: nil, note: String(localized: "Продажа: \(wish.name)"), merchant: "", source: .manual))
+                        }
+                    }
+                    store.show(String(localized: "Отмечено как продано"), symbol: "tag.fill")
+                    dismiss()
+                }
+            } message: { Text(String(localized: "Сумма запишется доходом, а вещь останется в истории.")) }
             .onChange(of: pick) { _, item in
                 guard let item else { return }
                 working = true
                 Task {
                     if let data = try? await item.loadTransferable(type: Data.self), let ui = UIImage(data: data) {
-                        let cut = await WishImages.cutout(ui)
-                        image = WishImages.save(cut)
+                        let sticker = await WishImages.sticker(ui)
+                        image = WishImages.save(sticker)
                     }
                     working = false
                 }
@@ -801,8 +925,13 @@ struct WishEditor: View {
                 provider.loadObject(ofClass: UIImage.self) { obj, _ in
                     let img = obj as? UIImage
                     DispatchQueue.main.async {
-                        if let img, image == nil { image = WishImages.save(img) }
-                        fetching = false
+                        guard let img, image == nil else { fetching = false; return }
+                        // Картинка со страницы товара тоже становится наклейкой.
+                        Task {
+                            let sticker = await WishImages.sticker(img)
+                            if image == nil { image = WishImages.save(sticker) }
+                            fetching = false
+                        }
                     }
                 }
             }
@@ -826,7 +955,8 @@ struct WishEditor: View {
                 d.wishes.append(w)
             }
         }
-        dismiss()
+        // Новая хотелка с наклейкой — короткий праздник: наклейка «прилипает» на экран.
+        if wish == nil, let img = WishImages.image(image) { added = img } else { dismiss() }
     }
 }
 
