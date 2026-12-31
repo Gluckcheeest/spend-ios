@@ -34,6 +34,7 @@ struct ShoppingView: View {
     @State private var pricingValue: Double?
     @State private var doubtful: CartItem?
     @State private var confirmFinish = false
+    @State private var receipt: ShopTrip?
     @FocusState private var focused: Bool
 
     private var total: Double { s.items.reduce(0) { $0 + $1.price * Double($1.qty) } }
@@ -43,7 +44,8 @@ struct ShoppingView: View {
         VStack(spacing: 0) {
             topBar(d)
             ScrollView {
-                VStack(alignment: .leading, spacing: DS.s20) {
+                VStack(alignment: .leading, spacing: DS.s16) {
+                    hero(d)
                     if !s.toFind.isEmpty { toFindSection(d) }
                     if !s.items.isEmpty { cartSection(d) }
                     if s.items.isEmpty && s.toFind.isEmpty { emptyState(d) }
@@ -67,7 +69,7 @@ struct ShoppingView: View {
         .onChange(of: s.toFind) { _, _ in s.save() }
         .onChange(of: s.limit) { _, _ in s.save() }
         .sheet(isPresented: $budgetPad) {
-            ShopBudgetSheet(value: $padValue, currency: d.base, typical: PriceBook.typical(past)) {
+            ShopBudgetSheet(value: $padValue, currency: d.base, typical: PriceBook.typical(past), cart: total) {
                 s.limit = padValue > 0 ? padValue : nil
             }
             .presentationDetents([.large])
@@ -110,97 +112,143 @@ struct ShoppingView: View {
         }
     }
 
-    // MARK: Верх: свернуть · остаток · записать
+    // MARK: Верх: свернуть · где и сколько идём · меню
 
     private func topBar(_ d: AppData) -> some View {
-        let left = s.limit.map { $0 - total }
-        return HStack(spacing: DS.s12) {
-            GlassButton(symbol: "chevron.down", size: 52, label: String(localized: "Свернуть")) { dismiss() }
-            Button { padValue = s.limit ?? 0; budgetPad = true } label: {
-                HStack(spacing: DS.s10) {
-                    ZStack {
-                        Circle().fill(Palette.blue.opacity(0.22))
-                        if let l = s.limit, l > 0 {
-                            Circle().trim(from: 0, to: min(1, total / l))
-                                .stroke((left ?? 0) < 0 ? Palette.coral : Palette.blue, style: StrokeStyle(lineWidth: 3, lineCap: .round))
-                                .rotationEffect(.degrees(-90)).padding(2)
-                        }
-                        Image(systemName: "cart.fill").font(.subheadline).foregroundStyle(Palette.blue)
-                    }
-                    .frame(width: 40, height: 40)
-                    VStack(alignment: .leading, spacing: 0) {
-                        HStack(spacing: 4) {
-                            Text(left.map { $0 >= 0 ? String(localized: "Осталось \(Money.format($0, d.base))") : String(localized: "Сверх на \(Money.format(-$0, d.base))") }
-                                 ?? String(localized: "В корзине \(Money.format(total, d.base))"))
-                                .font(.headline).monospacedDigit().lineLimit(1).minimumScaleFactor(0.7)
-                                .foregroundStyle((left ?? 0) < 0 ? Palette.coral : Palette.ink)
-                                .contentTransition(.numericText())
-                            Image(systemName: "chevron.down").font(.caption2.weight(.bold)).foregroundStyle(Palette.ink.opacity(0.5))
-                        }
-                        HStack(spacing: 4) {
-                            Circle().fill(Palette.blue).frame(width: 7, height: 7)
-                            Text(String(localized: "Идёт поход · с \(s.started.formatted(date: .omitted, time: .shortened))")).lineLimit(1).minimumScaleFactor(0.8)
-                            if !s.merchant.isEmpty { Text("· \(s.merchant)").lineLimit(1) }
-                        }
-                        .font(.caption).foregroundStyle(Palette.ink.opacity(0.6))
-                    }
+        HStack(spacing: DS.s12) {
+            GlassButton(symbol: "chevron.down", size: 48, label: String(localized: "Свернуть")) { dismiss() }
+            Spacer(minLength: 0)
+            VStack(spacing: DS.s4) {
+                Text(s.merchant.isEmpty ? String(localized: "Поход в магазин") : s.merchant)
+                    .font(.headline).foregroundStyle(Palette.ink).lineLimit(1)
+                TimelineView(.periodic(from: .now, by: 60)) { ctx in
+                    let mins = max(1, Int(ctx.date.timeIntervalSince(s.started) / 60))
+                    StatusPill(text: String(localized: "Идёт · \(mins) мин"), tint: Palette.blue, live: true)
                 }
-                .padding(.leading, 6).padding(.trailing, DS.s14).padding(.vertical, 6)
-                .glass(Capsule())
             }
-            .buttonStyle(PressStyle())
-            .frame(maxWidth: .infinity)
-            GlassButton(symbol: "checkmark", size: 52, tint: s.items.isEmpty ? Palette.ink.opacity(0.35) : Palette.income, label: String(localized: "Записать покупку")) {
-                if !s.items.isEmpty { confirmFinish = true }
+            Spacer(minLength: 0)
+            Menu {
+                Button { if !s.items.isEmpty { confirmFinish = true } } label: { Label(String(localized: "Записать покупку"), systemImage: "checkmark") }
+                    .disabled(s.items.isEmpty)
+                Button { padValue = s.limit ?? 0; budgetPad = true } label: { Label(String(localized: "Лимит на поход"), systemImage: "gauge.with.needle") }
+                Button(role: .destructive) { cancelTrip() } label: { Label(String(localized: "Отменить поход"), systemImage: "xmark") }
+            } label: {
+                Image(systemName: "ellipsis").font(.headline).foregroundStyle(Palette.ink)
+                    .frame(width: 48, height: 48).glass(Circle())
             }
+            .accessibilityLabel(Text(String(localized: "Ещё")))
         }
         .padding(.horizontal, DS.s16).padding(.top, DS.s8)
+    }
+
+    // MARK: Корзина-герой: шкала лимита и сумма
+
+    private func hero(_ d: AppData) -> some View {
+        let count = s.items.reduce(0) { $0 + $1.qty }
+        let left = s.limit.map { $0 - total }
+        let over = (left ?? 0) < 0
+        let tint = over ? Palette.coral : Palette.blue
+        return VStack(alignment: .leading, spacing: DS.s16) {
+            HStack(spacing: DS.s16) {
+                ZStack {
+                    TickRing(progress: s.limit.map { $0 > 0 ? total / $0 : 0 } ?? 0, ticks: 44, tint: tint, length: 9)
+                    if let l = s.limit, l > 0 {
+                        VStack(spacing: 0) {
+                            Text((total / l).formatted(.percent.precision(.fractionLength(0))))
+                                .font(.system(.title3, design: .rounded).weight(.bold)).monospacedDigit().foregroundStyle(over ? Palette.coral : Palette.ink)
+                                .contentTransition(.numericText())
+                            Text(String(localized: "лимита")).font(.caption2).foregroundStyle(Palette.muted)
+                        }
+                    } else {
+                        Image(systemName: "cart").font(.title2).foregroundStyle(Palette.muted)
+                    }
+                }
+                .frame(width: 92, height: 92)
+                VStack(alignment: .leading, spacing: DS.s6) {
+                    Eyebrow(count > 0 ? String(localized: "В корзине · \(count) шт.") : String(localized: "Корзина пуста"))
+                    BigAmount(value: total, currency: d.base, size: 38).moneyPrivacy(store.hide)
+                    Button { padValue = s.limit ?? 0; budgetPad = true } label: {
+                        HStack(spacing: 4) {
+                            if let l = s.limit, let left {
+                                Text(over ? String(localized: "Сверх лимита на \(Money.format(-left, d.base))")
+                                          : String(localized: "Осталось \(Money.format(left, d.base)) из \(Money.format(l, d.base))"))
+                                    .foregroundStyle(over ? Palette.coral : Palette.muted)
+                            } else {
+                                Text(String(localized: "Задать лимит")).foregroundStyle(Palette.ink)
+                            }
+                            Image(systemName: "chevron.right").font(.caption2.weight(.bold)).foregroundStyle(Palette.muted)
+                        }
+                        .font(.subheadline).monospacedDigit().lineLimit(1).minimumScaleFactor(0.75)
+                    }
+                    .buttonStyle(.plain)
+                }
+                Spacer(minLength: 0)
+            }
+            if !s.items.isEmpty {
+                PrimaryButton(title: String(localized: "Записать · \(Money.format(total, d.base))")) { confirmFinish = true }
+            }
+        }
+        .card(tint: tint)
+        .sensoryFeedback(.warning, trigger: over) { !$0 && $1 }
     }
 
     // MARK: Найти
 
     private func toFindSection(_ d: AppData) -> some View {
-        VStack(alignment: .leading, spacing: DS.s4) {
-            Text(String(localized: "Найти · \(s.toFind.count)")).font(.subheadline.weight(.semibold)).foregroundStyle(Palette.ink.opacity(0.55))
-            ForEach(s.toFind, id: \.self) { n in
+        VStack(alignment: .leading, spacing: 0) {
+            CardHeader(symbol: "magnifyingglass", title: String(localized: "Найти"), tint: Palette.amber) {
+                Text("\(s.toFind.count)").font(.subheadline.weight(.semibold)).monospacedDigit().foregroundStyle(Palette.muted)
+            }
+            .padding(.bottom, DS.s6)
+            ForEach(Array(s.toFind.enumerated()), id: \.element) { i, n in
+                if i > 0 { Divider().opacity(0.3).padding(.leading, 46) }
                 HStack(spacing: DS.s14) {
                     Button {
                         // Нашли: цену берём прошлую, а если её нет — спросим.
                         if let last = PriceBook.last(n, in: past) { moveToCart(n, price: last) }
                         else { pricingValue = nil; pricing = n }
                     } label: {
-                        Circle().strokeBorder(Palette.ink.opacity(0.35), lineWidth: 2).frame(width: 30, height: 30)
+                        Circle().strokeBorder(Palette.ink.opacity(0.3), style: StrokeStyle(lineWidth: 1.5, dash: [3, 3]))
+                            .frame(width: 30, height: 30)
+                            .overlay(Image(systemName: "plus").font(.caption2.weight(.bold)).foregroundStyle(Palette.muted))
                     }
                     .accessibilityLabel(Text(String(localized: "Нашёл «\(n)»")))
-                    Text(n).font(.title3).foregroundStyle(Palette.ink)
+                    Text(n).font(.body).foregroundStyle(Palette.ink).lineLimit(1)
                     Spacer()
                     if let last = PriceBook.last(n, in: past) {
-                        Text("≈ " + Money.format(last, d.base)).font(.subheadline).monospacedDigit().foregroundStyle(Palette.ink.opacity(0.45))
+                        Text("≈ " + Money.format(last, d.base)).font(.subheadline).monospacedDigit().foregroundStyle(Palette.muted)
                     }
                 }
-                .padding(.vertical, DS.s8)
+                .padding(.vertical, DS.s10)
                 .contentShape(Rectangle())
                 .swipeToDelete { s.toFind.removeAll { $0 == n } }
             }
         }
+        .card()
     }
 
     // MARK: Корзина
 
     private func cartSection(_ d: AppData) -> some View {
-        VStack(alignment: .leading, spacing: DS.s4) {
-            HStack {
-                Text(String(localized: "В корзине · \(s.items.reduce(0) { $0 + $1.qty })")).font(.subheadline.weight(.semibold)).foregroundStyle(Palette.ink.opacity(0.55))
-                Spacer()
-                Text(Money.format(total, d.base)).font(.subheadline.weight(.semibold)).monospacedDigit().foregroundStyle(Palette.ink.opacity(0.8))
+        VStack(alignment: .leading, spacing: 0) {
+            CardHeader(symbol: "basket.fill", title: String(localized: "В корзине"), tint: Palette.income) {
+                Text("\(s.items.reduce(0) { $0 + $1.qty })").font(.subheadline.weight(.semibold)).monospacedDigit().foregroundStyle(Palette.muted)
             }
-            ForEach($s.items) { $it in
-                HStack(spacing: DS.s14) {
-                    Image(systemName: "checkmark.circle.fill").font(.system(size: 30)).foregroundStyle(Palette.income)
-                        .onTapGesture { back(it) }
-                        .accessibilityLabel(Text(String(localized: "Вернуть в «Найти»")))
+            .padding(.bottom, DS.s6)
+            ForEach(Array($s.items.enumerated()), id: \.element.id) { i, $it in
+                if i > 0 { Divider().opacity(0.3).padding(.leading, 46) }
+                HStack(spacing: DS.s12) {
+                    Button { back(it) } label: {
+                        ZStack {
+                            IconPlate(tint: Palette.income)
+                            Text(String(it.name.prefix(1)).uppercased()).font(.subheadline.weight(.bold)).foregroundStyle(Palette.ink)
+                        }
+                        .frame(width: 32, height: 32)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(Text(String(localized: "Вернуть в «Найти»")))
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(it.name).font(.title3).foregroundStyle(Palette.ink).lineLimit(1)
+                        Text(it.name).font(.body).foregroundStyle(Palette.ink).lineLimit(1)
                         if let last = PriceBook.last(it.name, in: past), abs(it.price - last) >= 0.01, it.price > 0 {
                             Text((it.price > last ? "▲ " : "▼ ") + Money.format(abs(it.price - last), d.base))
                                 .font(.caption).monospacedDigit().lineLimit(1)
@@ -208,25 +256,26 @@ struct ShoppingView: View {
                                 .foregroundStyle(it.price > last ? Palette.coral : Palette.income)
                         }
                     }
-                    Spacer()
+                    Spacer(minLength: DS.s4)
                     // Количество — короткими кнопками, без степпера.
                     HStack(spacing: 0) {
                         qtyButton("minus") { if it.qty > 1 { it.qty -= 1 } else { remove(it) } }
-                        Text("\(it.qty)").font(.subheadline.weight(.semibold)).monospacedDigit().frame(minWidth: 22)
+                        Text("\(it.qty)").font(.subheadline.weight(.semibold)).monospacedDigit().frame(minWidth: 20)
                         qtyButton("plus") { it.qty += 1 }
                     }
                     .foregroundStyle(Palette.ink)
-                    .background(Capsule().fill(Palette.ink.opacity(0.08)))
+                    .background(Capsule().fill(Palette.ink.opacity(0.07)))
                     Text(it.price > 0 ? Money.format(it.price * Double(it.qty), d.base) : String(localized: "цена?"))
-                        .font(.system(.body, design: .rounded).weight(.semibold)).monospacedDigit()
+                        .font(.system(.subheadline, design: .rounded).weight(.semibold)).monospacedDigit()
                         .foregroundStyle(it.price > 0 ? Palette.ink : Palette.amber)
-                        .frame(minWidth: 72, alignment: .trailing)
+                        .frame(minWidth: 64, alignment: .trailing)
                         .onTapGesture { pricingValue = it.price > 0 ? it.price : nil; reprice(it) }
                 }
                 .padding(.vertical, DS.s8)
                 .swipeToDelete { remove(it) }
             }
         }
+        .card()
     }
 
     private func qtyButton(_ symbol: String, _ action: @escaping () -> Void) -> some View {
@@ -237,39 +286,164 @@ struct ShoppingView: View {
     }
 
     private func emptyState(_ d: AppData) -> some View {
-        VStack(alignment: .leading, spacing: DS.s14) {
-            Text(String(localized: "Напишите, что купить, или наведите камеру на ценник. С ценой — сразу в корзину, без цены — в «Найти»."))
-                .font(.subheadline).foregroundStyle(Palette.ink.opacity(0.6))
-            if let typical = PriceBook.typical(past) {
-                Label(String(localized: "Обычный поход — \(Money.format(typical, d.base))"), systemImage: "cart")
-                    .font(.subheadline).foregroundStyle(Palette.ink.opacity(0.7))
-            }
-            if let infl = PriceBook.inflation(past) {
-                Label(infl.pct >= 0 ? String(localized: "Ваша корзина подорожала на \((Double(infl.pct) / 100).formatted(.percent)) (товаров: \(infl.count))")
-                      : String(localized: "Ваша корзина подешевела на \((Double(-infl.pct) / 100).formatted(.percent)) (товаров: \(infl.count))"), systemImage: "chart.line.uptrend.xyaxis")
-                    .font(.subheadline).foregroundStyle(infl.pct > 0 ? Palette.coral : Palette.income)
-            }
-            if !past.isEmpty {
-                Text(String(localized: "Прошлые походы")).font(.subheadline.weight(.semibold)).foregroundStyle(Palette.ink.opacity(0.55)).padding(.top, DS.s8)
-                ForEach(past.prefix(4)) { p in
-                    Button {
-                        withAnimation(.snappy) { s.toFind = p.items.map(\.name); s.merchant = p.merchant }
-                    } label: {
-                        HStack {
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(p.merchant.isEmpty ? DayFormat.chip(p.date) : "\(p.merchant) · \(DayFormat.chip(p.date))").foregroundStyle(Palette.ink)
-                                Text(p.items.map(\.name).joined(separator: ", ")).font(.caption).foregroundStyle(Palette.ink.opacity(0.5)).lineLimit(1)
-                            }
-                            Spacer()
-                            Label(String(localized: "Повторить"), systemImage: "arrow.counterclockwise").font(.caption.weight(.semibold)).foregroundStyle(Palette.blue)
-                        }
-                        .padding(DS.s12)
-                        .background(RoundedRectangle(cornerRadius: DS.rL, style: .continuous).fill(Palette.ink.opacity(0.06)))
-                    }
-                    .buttonStyle(.plain)
+        VStack(alignment: .leading, spacing: DS.s16) {
+            if let last = past.first { lastTripCard(last, d) } else { blankPlan }
+            if !past.isEmpty { tripsTimeline(d) }
+            VStack(alignment: .leading, spacing: DS.s10) {
+                Label(String(localized: "Напишите, что купить, или наведите камеру на ценник. С ценой — сразу в корзину, без цены — в «Найти»."), systemImage: "lightbulb")
+                    .font(.subheadline).foregroundStyle(Palette.muted)
+                if let infl = PriceBook.inflation(past) {
+                    Label(infl.pct >= 0 ? String(localized: "Ваша корзина подорожала на \((Double(infl.pct) / 100).formatted(.percent)) (товаров: \(infl.count))")
+                          : String(localized: "Ваша корзина подешевела на \((Double(-infl.pct) / 100).formatted(.percent)) (товаров: \(infl.count))"), systemImage: "chart.line.uptrend.xyaxis")
+                        .font(.subheadline).foregroundStyle(infl.pct > 0 ? Palette.coral : Palette.income)
                 }
             }
+            .padding(.horizontal, DS.s4)
         }
+        .sheet(item: $receipt) { t in TripReceipt(trip: t, currency: d.base).presentationDetents([.medium, .large]) }
+    }
+
+    /// Пустой план без истории: пунктирная корзина и примеры, которые можно подставить одним касанием.
+    private var blankPlan: some View {
+        VStack(spacing: DS.s14) {
+            ZStack {
+                Circle().strokeBorder(Palette.ink.opacity(0.18), style: StrokeStyle(lineWidth: 1.5, dash: [5, 5]))
+                    .frame(width: 104, height: 104)
+                Image(systemName: "basket").font(.system(size: 40, weight: .light)).foregroundStyle(Palette.muted)
+                Image(systemName: "sparkle").font(.title3).foregroundStyle(Palette.amber).offset(x: 38, y: -36)
+            }
+            .padding(.top, DS.s8)
+            VStack(spacing: DS.s6) {
+                Text(String(localized: "Список пока чистый")).font(.title3.weight(.bold)).foregroundStyle(Palette.ink)
+                Text(String(localized: "Пишите как удобно — количество и цену разберу сам.")).font(.subheadline).foregroundStyle(Palette.muted)
+                    .multilineTextAlignment(.center)
+            }
+            ViewThatFits {
+                HStack(spacing: DS.s8) { examples }
+                VStack(spacing: DS.s8) { examples }
+            }
+        }
+        .frame(maxWidth: .infinity)
+        .card()
+    }
+
+    @ViewBuilder private var examples: some View {
+        ForEach([String(localized: "2× яйца"), String(localized: "хлеб 1,20"), String(localized: "молоко 2 шт")], id: \.self) { ex in
+            Button { text = ex } label: {
+                Text(ex).font(.subheadline.weight(.semibold)).foregroundStyle(Palette.ink).lineLimit(1)
+                    .padding(.horizontal, DS.s12).frame(height: 34).glass(Capsule())
+            }
+            .buttonStyle(PressStyle())
+        }
+    }
+
+    /// Последний поход: сумма, сравнение с обычным, повторить или посмотреть чек.
+    private func lastTripCard(_ t: ShopTrip, _ d: AppData) -> some View {
+        let typical = PriceBook.typical(past)
+        let diff = typical.map { t.total - $0 }
+        return VStack(alignment: .leading, spacing: DS.s12) {
+            HStack {
+                Eyebrow(String(localized: "Прошлый поход"))
+                Spacer()
+                Text((t.merchant.isEmpty ? "" : t.merchant + " · ") + DayFormat.chip(t.date)).font(.caption).foregroundStyle(Palette.muted).lineLimit(1)
+            }
+            HStack(alignment: .firstTextBaseline) {
+                BigAmount(value: t.total, currency: d.base, size: 40).moneyPrivacy(store.hide)
+                Spacer()
+                Text(String(localized: "\(t.items.reduce(0) { $0 + $1.qty }) шт.")).font(.subheadline).foregroundStyle(Palette.muted)
+            }
+            if let diff, abs(diff) >= 0.01, past.count > 1 {
+                StatusPill(text: diff > 0 ? String(localized: "Дороже обычного на \(Money.format(diff, d.base))")
+                                          : String(localized: "Дешевле обычного на \(Money.format(-diff, d.base))"),
+                           tint: diff > 0 ? Palette.coral : Palette.income)
+            }
+            HStack(spacing: DS.s10) {
+                Button {
+                    withAnimation(.snappy) { s.toFind = t.items.map(\.name); s.merchant = t.merchant }
+                } label: { pill(String(localized: "Повторить список"), "arrow.counterclockwise", filled: true) }
+                Button { receipt = t } label: { pill(String(localized: "Чек"), "list.bullet.rectangle", filled: false) }
+            }
+            .buttonStyle(PressStyle())
+        }
+        .card(tint: Palette.blue)
+    }
+
+    private func pill(_ title: String, _ symbol: String, filled: Bool) -> some View {
+        Label(title, systemImage: symbol).font(.subheadline.weight(.semibold)).lineLimit(1)
+            .padding(.horizontal, DS.s14).frame(minHeight: 40)
+            .frame(maxWidth: filled ? .infinity : nil)
+            .foregroundStyle(filled ? Palette.onControl : Palette.ink)
+            .background(Capsule().fill(filled ? Palette.control : Palette.ink.opacity(0.07)))
+    }
+
+    /// Походы по месяцам: каждый — столбик-«чек», высота относительно обычного похода; дороже обычного — коралл.
+    private func tripsTimeline(_ d: AppData) -> some View {
+        let cal = Cal.current
+        let typical = PriceBook.typical(past) ?? past.map(\.total).max() ?? 1
+        let groups = Dictionary(grouping: past) { cal.dateInterval(of: .month, for: $0.date)?.start ?? $0.date }
+        let months = groups.keys.sorted(by: >)
+        let top = max(typical * 1.6, past.map(\.total).max() ?? typical)
+        return VStack(alignment: .leading, spacing: DS.s14) {
+            CardHeader(symbol: "chart.bar.xaxis", title: String(localized: "Походы"), tint: Palette.blue) {
+                Text(String(localized: "обычно \(Money.short(typical, d.base))")).font(.caption).foregroundStyle(Palette.muted).moneyPrivacy(store.hide)
+            }
+            ForEach(months, id: \.self) { m in
+                let trips = (groups[m] ?? []).sorted { $0.date < $1.date }
+                VStack(alignment: .leading, spacing: DS.s8) {
+                    HStack {
+                        Text(m.formatted(.dateTime.month(.wide))).font(.subheadline.weight(.semibold)).foregroundStyle(Palette.ink)
+                        Spacer()
+                        Text(Money.format(trips.reduce(0) { $0 + $1.total }, d.base)).font(.subheadline).monospacedDigit().foregroundStyle(Palette.muted).moneyPrivacy(store.hide)
+                    }
+                    ScrollView(.horizontal, showsIndicators: false) {
+                        HStack(alignment: .bottom, spacing: DS.s10) {
+                            ForEach(trips) { t in
+                                Button { receipt = t } label: { tripBar(t, scale: top, typical: typical, d) }.buttonStyle(PressStyle())
+                            }
+                            if m == months.first {
+                                Button { focused = true } label: {
+                                    VStack(spacing: DS.s6) {
+                                        RoundedRectangle(cornerRadius: 12, style: .continuous)
+                                            .strokeBorder(Palette.ink.opacity(0.25), style: StrokeStyle(lineWidth: 1.5, dash: [4, 4]))
+                                            .frame(width: 44, height: 90)
+                                            .overlay(Image(systemName: "plus").font(.headline).foregroundStyle(Palette.muted))
+                                        Text(String(localized: "Новый")).font(.caption2.weight(.semibold)).foregroundStyle(Palette.muted)
+                                        Text(" ").font(.caption2)
+                                    }
+                                }
+                                .buttonStyle(PressStyle())
+                            }
+                        }
+                    }
+                }
+            }
+            Text(String(localized: "Пунктир — обычный поход. Нажмите на столбик, чтобы открыть чек."))
+                .font(.caption).foregroundStyle(Palette.muted)
+        }
+        .card()
+    }
+
+    private func tripBar(_ t: ShopTrip, scale: Double, typical: Double, _ d: AppData) -> some View {
+        let h: CGFloat = 120
+        let over = t.total > typical * 1.05
+        return VStack(spacing: DS.s6) {
+            ZStack(alignment: .bottom) {
+                RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Palette.ink.opacity(0.06)).frame(width: 44, height: h)
+                RoundedRectangle(cornerRadius: 12, style: .continuous)
+                    .fill(LinearGradient(colors: [(over ? Palette.coral : Palette.blue).opacity(0.55), over ? Palette.coral : Palette.blue], startPoint: .top, endPoint: .bottom))
+                    .frame(width: 44, height: max(10, h * CGFloat(min(1, t.total / max(scale, 1)))))
+                // Отметка обычного похода.
+                Rectangle().fill(Palette.ink.opacity(0.45)).frame(width: 52, height: 1)
+                    .offset(y: -h * CGFloat(min(1, typical / max(scale, 1))))
+                    .mask(HStack(spacing: 3) { ForEach(0..<9, id: \.self) { _ in Rectangle().frame(width: 3) } })
+            }
+            .frame(height: h)
+            Text(Money.short(t.total, d.base)).font(.caption2.weight(.semibold)).monospacedDigit()
+                .foregroundStyle(over ? Palette.coral : Palette.ink).moneyPrivacy(store.hide)
+            Text(t.date.formatted(.dateTime.day().month(.abbreviated))).font(.caption2).foregroundStyle(Palette.muted)
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text("\(DayFormat.chip(t.date)), \(Money.format(t.total, d.base))"))
     }
 
     // MARK: Низ: частые товары и строка ввода
@@ -349,19 +523,23 @@ struct ShoppingView: View {
         }
         guard !name.isEmpty || p > 0 else { return }
         text = ""; price = nil
-        if p > 0 { add(name: name.isEmpty ? String(localized: "Товар") : name, price: p) }
-        else if !s.toFind.contains(name) { withAnimation(.snappy) { s.toFind.append(name) } }
+        let (q, clean) = ShopQty.split(name)
+        if p > 0 { add(name: clean.isEmpty ? String(localized: "Товар") : clean, price: p, qty: q) }
+        else {
+            let label = q > 1 ? "\(q)× \(clean)" : clean
+            if !s.toFind.contains(label) { withAnimation(.snappy) { s.toFind.append(label) } }
+        }
         Haptic.success()
     }
 
     // MARK: Действия
 
-    private func add(name: String, price p: Double) {
-        let item = CartItem(name: name, price: p)
+    private func add(name: String, price p: Double, qty: Int = 1) {
+        let item = CartItem(name: name, price: p, qty: qty)
         if let last = PriceBook.last(name, in: past), p > last * 5 { doubtful = item; return }
         withAnimation(.snappy) {
             s.toFind.removeAll { PriceBook.norm($0) == PriceBook.norm(name) }
-            if let i = s.items.firstIndex(where: { PriceBook.norm($0.name) == PriceBook.norm(name) && abs($0.price - p) < 0.01 }) { s.items[i].qty += 1 }
+            if let i = s.items.firstIndex(where: { PriceBook.norm($0.name) == PriceBook.norm(name) && abs($0.price - p) < 0.01 }) { s.items[i].qty += qty }
             else { s.items.insert(item, at: 0) }
         }
     }
@@ -369,7 +547,8 @@ struct ShoppingView: View {
     private func moveToCart(_ n: String, price p: Double) {
         withAnimation(.snappy) {
             s.toFind.removeAll { $0 == n }
-            s.items.insert(CartItem(name: n, price: p), at: 0)
+            let (q, clean) = ShopQty.split(n)
+            s.items.insert(CartItem(name: clean, price: p, qty: q), at: 0)
         }
         Haptic.success()
     }
@@ -439,66 +618,84 @@ struct ShoppingView: View {
     }
 }
 
-// MARK: - Бюджет на поход: своя клавиатура
+// MARK: - Лимит на поход: общая клавиатура приложения
 
 private struct ShopBudgetSheet: View {
     @Environment(\.dismiss) private var dismiss
     @Binding var value: Double
     var currency: String
     var typical: Double?
+    var cart: Double
     var onDone: () -> Void
     @State private var text = ""
 
-    private static let sep = Locale.current.decimalSeparator ?? ","
-    private var parsed: Double { Double(text.replacingOccurrences(of: Self.sep, with: ".")) ?? 0 }
+    private var parsed: Double { NumberPad.value(text) }
 
     var body: some View {
-        VStack(spacing: DS.s16) {
+        VStack(spacing: DS.s14) {
             HStack {
                 GlassButton(symbol: "xmark") { dismiss() }
                 Spacer()
-                Text(String(localized: "Бюджет на этот поход")).font(.headline)
+                Text(String(localized: "Лимит на поход")).font(.headline)
                 Spacer()
-                GlassButton(symbol: "checkmark", tint: Palette.blue, label: String(localized: "Готово")) { value = parsed; onDone(); dismiss() }
+                Color.clear.frame(width: 44, height: 44)
             }
             Spacer(minLength: 0)
-            Image(systemName: "basket.fill").font(.system(size: 34)).foregroundStyle(Palette.amber)
-                .frame(width: 80, height: 80).background(Circle().fill(Palette.amber.opacity(0.15)))
-            Text(parsed > 0 ? Money.format(parsed, currency) : String(localized: "Без лимита"))
-                .font(.system(size: 64, weight: .bold, design: .rounded)).monospacedDigit()
-                .lineLimit(1).minimumScaleFactor(0.4)
-                .contentTransition(.numericText()).animation(.snappy(duration: 0.2), value: text)
-                .foregroundStyle(parsed > 0 ? Palette.ink : Palette.muted)
-            Text(String(localized: "Только для этого похода. Пусто — без лимита."))
-                .font(.subheadline).foregroundStyle(Palette.muted).multilineTextAlignment(.center)
-            // Быстрые суммы: обычный поход и круглые числа.
-            HStack(spacing: DS.s8) {
-                ForEach(quick, id: \.self) { v in
-                    Button { text = plain(v) } label: {
-                        Text(Money.short(v, currency)).font(.subheadline.weight(.semibold))
-                            .padding(.horizontal, DS.s12).frame(minHeight: 36)
-                            .background(Capsule().fill(Palette.ink.opacity(0.08))).foregroundStyle(Palette.ink)
-                    }
-                    .buttonStyle(PressStyle())
+            Eyebrow(String(localized: "Готов потратить"))
+            Group {
+                if parsed > 0 { BigAmount(value: parsed, currency: currency, size: 60, roll: false) }
+                else { Text(String(localized: "Без лимита")).font(.system(size: 44, weight: .bold, design: .rounded)).foregroundStyle(Palette.muted) }
+            }
+            .frame(height: 76)
+            // Что станет: корзина на шкале лимита, а без корзины — сравнение с обычным походом.
+            VStack(spacing: DS.s8) {
+                if parsed > 0, cart > 0 {
+                    RulerBar(fraction: cart / parsed).frame(height: 6)
+                    Text(cart <= parsed ? String(localized: "Станет: останется \(Money.format(parsed - cart, currency))")
+                                        : String(localized: "Станет: сверх на \(Money.format(cart - parsed, currency))"))
+                        .foregroundStyle(cart <= parsed ? Palette.muted : Palette.coral)
+                } else if let t = typical, t > 0 {
+                    Text(parsed > 0 ? (parsed >= t ? String(localized: "Обычный поход — \(Money.format(t, currency)), запас есть")
+                                                   : String(localized: "Обычный поход — \(Money.format(t, currency)), будет впритык"))
+                                    : String(localized: "Обычный поход — \(Money.format(t, currency))"))
+                        .foregroundStyle(Palette.muted)
+                } else {
+                    Text(String(localized: "Только на этот поход. Общий бюджет не меняется.")).foregroundStyle(Palette.muted)
                 }
             }
+            .font(.subheadline).monospacedDigit().multilineTextAlignment(.center)
+            .padding(.horizontal, DS.s24)
+            HStack(spacing: DS.s8) {
+                ForEach(quick, id: \.self) { v in
+                    chip(Money.short(v, currency), on: abs(parsed - v) < 0.01) { text = NumberPad.plain(v) }
+                }
+                chip(String(localized: "Без лимита"), on: parsed == 0) { text = "" }
+            }
             Spacer(minLength: 0)
-            NumberPad(text: $text, keyHeight: 58)
+            NumberPad(text: $text, keyHeight: 54)
+            PrimaryButton(title: String(localized: "Сохранить")) { value = parsed; onDone(); dismiss() }
         }
         .padding(DS.s16)
-        .backdrop(Palette.amber)
-        .onAppear { text = value > 0 ? plain(value) : "" }
+        .backdrop(Palette.blue)
+        .onAppear { text = value > 0 ? NumberPad.plain(value) : "" }
+    }
+
+    private func chip(_ title: String, on: Bool, _ action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Text(title).font(.subheadline.weight(.semibold)).lineLimit(1)
+                .padding(.horizontal, DS.s12).frame(minHeight: 34)
+                .foregroundStyle(on ? Palette.onInk : Palette.ink)
+                .background(Capsule().fill(on ? Palette.ink : Palette.ink.opacity(0.07)))
+        }
+        .buttonStyle(PressStyle())
+        .sensoryFeedback(.selection, trigger: on)
     }
 
     private var quick: [Double] {
         var out: [Double] = []
         if let t = typical, t > 0 { out.append((t / 5).rounded(.up) * 5) }
         for v in [50.0, 100, 200] where !out.contains(v) { out.append(v) }
-        return Array(out.prefix(4))
-    }
-
-    private func plain(_ v: Double) -> String {
-        (v.rounded() == v ? String(Int(v)) : String(format: "%.2f", v)).replacingOccurrences(of: ".", with: Self.sep)
+        return Array(out.prefix(3))
     }
 }
 
@@ -527,4 +724,59 @@ private struct SwipeToDelete: ViewModifier {
 
 private extension View {
     func swipeToDelete(_ action: @escaping () -> Void) -> some View { modifier(SwipeToDelete(onDelete: action)) }
+}
+
+// MARK: - Чек прошлого похода
+
+private struct TripReceipt: View {
+    @Environment(\.dismiss) private var dismiss
+    var trip: ShopTrip
+    var currency: String
+
+    var body: some View {
+        NavigationStack {
+            List {
+                Section {
+                    ForEach(trip.items) { it in
+                        HStack {
+                            Text(it.name)
+                            if it.qty > 1 { Text("×\(it.qty)").foregroundStyle(Palette.muted) }
+                            Spacer()
+                            Text(Money.format(it.price * Double(it.qty), currency)).monospacedDigit()
+                        }
+                    }
+                } footer: {
+                    HStack {
+                        Text(String(localized: "Итого")).font(.headline)
+                        Spacer()
+                        Text(Money.format(trip.total, currency)).font(.headline).monospacedDigit()
+                    }
+                    .foregroundStyle(Palette.ink).padding(.top, DS.s8)
+                }
+            }
+            .navigationTitle((trip.merchant.isEmpty ? "" : trip.merchant + " · ") + DayFormat.chip(trip.date))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar { ToolbarItem(placement: .confirmationAction) { GlassButton(symbol: "checkmark") { dismiss() } } }
+        }
+    }
+}
+
+
+/// «2x яйца», «2× яйца», «яйца 2 шт», «3 шт хлеб» → количество и название.
+enum ShopQty {
+    static func split(_ raw: String) -> (Int, String) {
+        let t = raw.trimmingCharacters(in: .whitespaces)
+        let patterns = [#"^(\d{1,3})\s*[xXхХ×*]\s*(.+)$"#, #"^(\d{1,3})\s*шт\.?\s+(.+)$"#]
+        for p in patterns {
+            if let re = try? NSRegularExpression(pattern: p), let m = re.firstMatch(in: t, range: NSRange(t.startIndex..., in: t)),
+               let r1 = Range(m.range(at: 1), in: t), let r2 = Range(m.range(at: 2), in: t), let q = Int(t[r1]), q > 0 {
+                return (q, String(t[r2]).trimmingCharacters(in: .whitespaces))
+            }
+        }
+        if let re = try? NSRegularExpression(pattern: #"^(.+?)\s+(\d{1,3})\s*(?:шт\.?|[xXхХ×])$"#), let m = re.firstMatch(in: t, range: NSRange(t.startIndex..., in: t)),
+           let r1 = Range(m.range(at: 1), in: t), let r2 = Range(m.range(at: 2), in: t), let q = Int(t[r2]), q > 0 {
+            return (q, String(t[r1]))
+        }
+        return (1, t)
+    }
 }

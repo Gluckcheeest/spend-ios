@@ -121,6 +121,27 @@ struct WorkView: View {
     @State private var adding = false
     @State private var editing: WorkShift?
     @State private var job: String?
+    @State private var span = 1
+    @State private var offset = 0
+    @State private var prefill: WorkShift?
+    @State private var confirmPayAll = false
+    @AppStorage("workShiftStart") private var liveStart: Double = 0
+
+    private var range: DateInterval {
+        let cal = Cal.current
+        let unit: Calendar.Component = span == 0 ? .weekOfYear : span == 1 ? .month : .year
+        let ref = cal.date(byAdding: unit, value: offset, to: Date()) ?? Date()
+        return cal.dateInterval(of: unit, for: ref) ?? DateInterval(start: ref, duration: 86_400)
+    }
+
+    private var rangeTitle: String {
+        let r = range
+        switch span {
+        case 0: return "\(DayFormat.dayMonth(r.start)) – \(DayFormat.dayMonth(r.end.addingTimeInterval(-1)))"
+        case 1: return DayFormat.month(r.start)
+        default: return r.start.formatted(.dateTime.year())
+        }
+    }
 
     var body: some View {
         let all = store.data
@@ -130,12 +151,13 @@ struct WorkView: View {
             if let job { x.shifts = x.shifts.filter { $0.job == job } }
             return x
         }()
-        let month = d.thisMonth
-        let inMonth = d.shifts.filter { month.contains($0.date) }
-        let hours = inMonth.reduce(0) { $0 + $1.hours }
-        let earned = inMonth.reduce(0) { $0 + d.convert($1.earned, from: $1.currency, to: d.base) }
-        let unpaid = d.shifts.filter { !$0.paid }.reduce(0) { $0 + d.convert($1.earned, from: $1.currency, to: d.base) }
-        let byMonth = Dictionary(grouping: d.shifts) { Cal.current.dateInterval(of: .month, for: $0.date)?.start ?? $0.date }
+        let r = range
+        let inRange = d.shifts.filter { r.contains($0.date) }
+        let hours = inRange.reduce(0) { $0 + $1.paidHours }
+        let earned = inRange.reduce(0) { $0 + d.convert($1.earned, from: $1.currency, to: d.base) }
+        let unpaidList = d.shifts.filter { !$0.paid }
+        let unpaid = unpaidList.reduce(0) { $0 + d.convert($1.earned, from: $1.currency, to: d.base) }
+        let byMonth = Dictionary(grouping: inRange) { Cal.current.dateInterval(of: .month, for: $0.date)?.start ?? $0.date }
         ScrollView {
             VStack(alignment: .leading, spacing: DS.s14) {
                 if !jobs.isEmpty {
@@ -147,20 +169,66 @@ struct WorkView: View {
                     }
                     .scrollIndicators(.hidden)
                 }
-                if !d.shifts.isEmpty { WorkHero(shifts: d.shifts, earned: earned, base: d.base) }
-                HStack(spacing: DS.s10) {
-                    stat(String(localized: "Часов в месяце"), String(format: "%.1f", hours).replacingOccurrences(of: ".0", with: ""), Palette.amber)
-                    stat(String(localized: "Ждёт оплаты"), Money.short(unpaid, d.base), unpaid > 0 ? Palette.coral : Palette.ink)
+                liveCard(d)
+                if !d.shifts.isEmpty {
+                    Segments(selection: Binding(get: { span }, set: { span = $0; offset = 0 }).animation(.snappy),
+                             items: [(0, String(localized: "Неделя")), (1, String(localized: "Месяц")), (2, String(localized: "Год"))])
+                    HStack {
+                        GlassButton(symbol: "chevron.left", size: 36, label: String(localized: "Назад")) { withAnimation(.snappy) { offset -= 1 } }
+                        Spacer()
+                        Text(rangeTitle).font(.headline).foregroundStyle(Palette.ink).contentTransition(.numericText())
+                        Spacer()
+                        GlassButton(symbol: "chevron.right", size: 36, label: String(localized: "Вперёд")) { withAnimation(.snappy) { offset += 1 } }
+                            .disabled(offset >= 0).opacity(offset >= 0 ? 0.35 : 1)
+                    }
+                    WorkHero(shifts: d.shifts, earned: earned, base: d.base, title: String(localized: "Заработано за период"))
+                    LazyVGrid(columns: [GridItem(.flexible(), spacing: DS.s10), GridItem(.flexible(), spacing: DS.s10)], spacing: DS.s10) {
+                        stat(String(localized: "Часов"), hoursText(hours), "clock.fill", Palette.amber)
+                        stat(String(localized: "Смен"), "\(inRange.count)", "calendar", Palette.sky)
+                        stat(String(localized: "В среднем за час"), hours > 0 ? Money.short(earned / hours, d.base) : "—", "gauge.with.needle", Palette.income)
+                        stat(String(localized: "Средняя смена"), inRange.isEmpty ? "—" : hoursText(hours / Double(inRange.count)), "timer", Palette.violet)
+                    }
+                    if unpaid > 0 {
+                        HStack(spacing: DS.s12) {
+                            Image(systemName: "hourglass").font(.title3).foregroundStyle(Palette.coral)
+                                .frame(width: DS.iconM, height: DS.iconM).background(IconPlate(tint: Palette.coral))
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(String(localized: "Ждёт оплаты")).font(.caption.weight(.semibold)).foregroundStyle(Palette.coral)
+                                Text(Money.format(unpaid, d.base)).font(.system(.title3, design: .rounded, weight: .bold)).monospacedDigit().moneyPrivacy(store.hide)
+                                Text(String(localized: "Смен без оплаты: \(unpaidList.count)")).font(.caption2).foregroundStyle(Palette.muted)
+                            }
+                            Spacer()
+                            Button { confirmPayAll = true } label: {
+                                Text(String(localized: "Получил")).font(.subheadline.weight(.semibold)).foregroundStyle(Palette.onInk)
+                                    .padding(.horizontal, DS.s14).frame(height: 36).background(Capsule().fill(Palette.ink))
+                            }
+                            .buttonStyle(PressStyle())
+                        }
+                        .card(tint: Palette.coral)
+                    }
                 }
                 if d.shifts.isEmpty {
                     EmptyState(symbol: "clock.badge.checkmark.fill", title: String(localized: "Учёт смен"),
                                subtitle: String(localized: "Записывайте смены и часы — Embera посчитает заработок и отметит, что уже оплачено."),
                                tint: Palette.amber, button: String(localized: "Добавить смену")) { adding = true }
+                } else if inRange.isEmpty {
+                    Text(String(localized: "В этом периоде смен нет.")).font(.subheadline).foregroundStyle(Palette.muted)
+                        .frame(maxWidth: .infinity).padding(.vertical, DS.s16)
                 }
                 ForEach(byMonth.keys.sorted(by: >), id: \.self) { m in
-                    Text(DayFormat.month(m)).font(.headline).padding(.top, DS.s6)
+                    HStack {
+                        Text(DayFormat.month(m)).font(.headline)
+                        Spacer()
+                        let list = byMonth[m] ?? []
+                        Text(hoursText(list.reduce(0) { $0 + $1.paidHours })).font(.caption.weight(.semibold)).foregroundStyle(Palette.muted)
+                    }
+                    .padding(.top, DS.s6)
                     ForEach((byMonth[m] ?? []).sorted { $0.date > $1.date }) { s in
                         Button { editing = s } label: { row(s) }.buttonStyle(.plain)
+                            .contextMenu {
+                                if !s.paid { Button { markPaid([s]) } label: { Label(String(localized: "Оплачено"), systemImage: "checkmark.seal") } }
+                                Button { var c = s; c.id = UUID(); c.date = Date(); c.paid = false; prefill = c } label: { Label(String(localized: "Повторить сегодня"), systemImage: "arrow.clockwise") }
+                            }
                     }
                 }
             }
@@ -172,6 +240,87 @@ struct WorkView: View {
         .toolbar { ToolbarItem(placement: .primaryAction) { Button { adding = true } label: { Image(systemName: "plus").accessibilityLabel(Text("Добавить")) } } }
         .sheet(isPresented: $adding) { ShiftEditor(item: nil).environment(store).presentationDetents([.large]) }
         .sheet(item: $editing) { s in ShiftEditor(item: s).environment(store).presentationDetents([.large]) }
+        .sheet(item: $prefill) { s in ShiftEditor(item: nil, prefill: s).environment(store).presentationDetents([.large]) }
+        .alert(String(localized: "Отметить все смены оплаченными?"), isPresented: $confirmPayAll) {
+            Button(String(localized: "Отметить и записать доход")) { markPaid(store.data.shifts.filter { !$0.paid && (job == nil || $0.job == job) }) }
+            Button(String(localized: "Отмена"), role: .cancel) {}
+        } message: { Text(String(localized: "Каждая смена станет доходом на основном счёте.")) }
+        .sensoryFeedback(.success, trigger: liveStart == 0)
+    }
+
+    private func hoursText(_ h: Double) -> String {
+        let m = Int((h * 60).rounded())
+        return m % 60 == 0 ? String(localized: "\(m / 60) ч") : String(localized: "\(m / 60) ч \(m % 60) мин")
+    }
+
+    private func markPaid(_ list: [WorkShift]) {
+        let ids = Set(list.map(\.id))
+        store.change { d in
+            for i in d.shifts.indices where ids.contains(d.shifts[i].id) && !d.shifts[i].paid {
+                d.shifts[i].paid = true
+                let s = d.shifts[i]
+                d.add(Txn(kind: .income, amount: s.earned, currency: s.currency, accountID: d.defaultAccount?.id,
+                          categoryID: d.categories.first { $0.kind == .income }?.id,
+                          note: String(localized: "Смена · \(DayFormat.dayMonth(s.date))"), date: s.date, source: .manual))
+            }
+        }
+    }
+
+    /// Таймер смены: «Начать» запоминает время, «Закончить» открывает смену с готовыми часами.
+    @ViewBuilder private func liveCard(_ d: AppData) -> some View {
+        if liveStart > 0 {
+            let start = Date(timeIntervalSince1970: liveStart)
+            let rate = d.shifts.last?.rate ?? store.settings.hourlyRate ?? 0
+            let cur = d.shifts.last?.currency ?? d.base
+            TimelineView(.periodic(from: .now, by: 1)) { ctx in
+                let sec = max(0, ctx.date.timeIntervalSince(start))
+                VStack(alignment: .leading, spacing: DS.s12) {
+                    HStack {
+                        StatusPill(text: String(localized: "На смене"), tint: Palette.income, live: true)
+                        Spacer()
+                        Text(String(localized: "с \(start.formatted(date: .omitted, time: .shortened))")).font(.caption).foregroundStyle(Palette.muted)
+                    }
+                    Text(Duration.seconds(Int(sec)).formatted(.time(pattern: .hourMinuteSecond)))
+                        .font(.system(size: DS.fixed(48), weight: .bold, design: .rounded)).monospacedDigit()
+                        .contentTransition(.numericText(countsDown: false))
+                    if rate > 0 {
+                        Text(String(localized: "Уже заработано ≈ \(Money.format(sec / 3600 * rate, cur))")).font(.subheadline.weight(.semibold))
+                            .foregroundStyle(Palette.income).monospacedDigit().moneyPrivacy(store.hide)
+                    }
+                    HStack(spacing: DS.s10) {
+                        Button { liveStart = 0 } label: {
+                            Text(String(localized: "Сбросить")).font(.headline).foregroundStyle(Palette.ink)
+                                .frame(maxWidth: .infinity).frame(height: 48).glass(Capsule())
+                        }
+                        .buttonStyle(PressStyle())
+                        Button {
+                            let h = max(0.25, (sec / 3600 * 4).rounded() / 4)
+                            prefill = WorkShift(date: start, hours: h, rate: rate, currency: cur, job: job ?? d.shifts.last?.job)
+                            liveStart = 0
+                        } label: {
+                            Label(String(localized: "Закончить"), systemImage: "stop.fill").font(.headline).foregroundStyle(Palette.onInk)
+                                .frame(maxWidth: .infinity).frame(height: 48).background(Capsule().fill(Palette.ink))
+                        }
+                        .buttonStyle(PressStyle())
+                    }
+                }
+                .card(tint: Palette.income)
+            }
+        } else {
+            Button { liveStart = Date().timeIntervalSince1970 } label: {
+                HStack(spacing: DS.s12) {
+                    Image(systemName: "play.fill").font(.headline).foregroundStyle(Palette.onInk)
+                        .frame(width: 44, height: 44).background(Circle().fill(Palette.ink))
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(String(localized: "Начать смену")).font(.headline).foregroundStyle(Palette.ink)
+                        Text(String(localized: "Засеку время, а в конце посчитаю часы и заработок")).font(.caption).foregroundStyle(Palette.muted)
+                    }
+                    Spacer()
+                }
+                .card(padding: 14, radius: 22)
+            }
+            .buttonStyle(PressStyle())
+        }
     }
 
     private func row(_ s: WorkShift) -> some View {
@@ -195,9 +344,10 @@ struct WorkView: View {
         .card(padding: 14, radius: 20)
     }
 
-    private func stat(_ title: String, _ value: String, _ tint: Color) -> some View {
+    private func stat(_ title: String, _ value: String, _ symbol: String, _ tint: Color) -> some View {
         VStack(alignment: .leading, spacing: DS.s4) {
-            Text(value).font(.system(.title3, design: .rounded).weight(.bold)).foregroundStyle(tint).lineLimit(1).minimumScaleFactor(0.6).moneyPrivacy(store.hide)
+            Image(systemName: symbol).font(.caption.weight(.semibold)).foregroundStyle(tint)
+            Text(value).font(.system(.title3, design: .rounded).weight(.bold)).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.6).moneyPrivacy(store.hide)
             Text(title).font(.caption2).foregroundStyle(Palette.muted).lineLimit(2)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -210,6 +360,7 @@ struct ShiftEditor: View {
     @Environment(SpendStore.self) private var store
     @Environment(\.dismiss) private var dismiss
     let item: WorkShift?
+    var prefill: WorkShift? = nil
     @State private var s = WorkShift(hours: 8, rate: 0, currency: "EUR")
     @State private var rate: Double?
     @State private var recordIncome = true
@@ -261,7 +412,7 @@ struct ShiftEditor: View {
                 }
             }
             .onAppear {
-                if let item { s = item; rate = item.rate } else {
+                if let item { s = item; rate = item.rate } else if let prefill { s = prefill; rate = prefill.rate > 0 ? prefill.rate : (store.data.shifts.last?.rate ?? store.settings.hourlyRate) } else {
                     s.currency = store.data.base
                     rate = store.data.shifts.last?.rate ?? store.settings.hourlyRate
                 }

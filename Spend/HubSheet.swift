@@ -51,7 +51,7 @@ enum HubPage: String, Hashable, CaseIterable, Identifiable {
         case .appearance: return String(localized: "Оформление")
         case .tags: return String(localized: "Теги")
         case .forecast: return String(localized: "Прогноз")
-        case .score: return String(localized: "Ваш балл")
+        case .score: return String(localized: "Финансовый пульс")
         case .help: return String(localized: "Справочник")
         case .ask: return String(localized: "Спросить Embera")
         }
@@ -100,7 +100,7 @@ enum HubPage: String, Hashable, CaseIterable, Identifiable {
         case .appearance: return "paintpalette.fill"
         case .tags: return "tag.fill"
         case .forecast: return "chart.line.uptrend.xyaxis.circle.fill"
-        case .score: return "heart.fill"
+        case .score: return "waveform.path.ecg"
         case .help: return "questionmark.circle.fill"
         case .ask: return "sparkles"
         }
