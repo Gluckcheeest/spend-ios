@@ -556,6 +556,14 @@ struct WishlistView: View {
             case .date: return String(localized: "По дате желания")
             }
         }
+        var symbol: String {
+            switch self {
+            case .newest: return "sparkles"
+            case .cheap: return "arrow.down.circle"
+            case .expensive: return "arrow.up.circle"
+            case .date: return "calendar"
+            }
+        }
     }
 
     private func sorted(_ list: [Wish], _ d: AppData) -> [Wish] {
@@ -643,7 +651,7 @@ struct WishlistView: View {
             ToolbarItem(placement: .primaryAction) { Button { adding = true } label: { Image(systemName: "plus").accessibilityLabel(Text("Добавить")) } }
             ToolbarItem(placement: .topBarTrailing) {
                 Menu {
-                    Picker(String(localized: "Сортировка"), selection: $sort) { ForEach(WishSort.allCases) { Text($0.title).tag($0) } }
+                    Picker(String(localized: "Сортировка"), selection: $sort) { ForEach(WishSort.allCases) { Label($0.title, systemImage: $0.symbol).tag($0) } }
                 } label: { Image(systemName: "arrow.up.arrow.down").accessibilityLabel(Text("Сортировка")) }
             }
             ToolbarItem(placement: .topBarLeading) {
