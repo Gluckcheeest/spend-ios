@@ -287,7 +287,7 @@ struct ShoppingView: View {
 
     private func emptyState(_ d: AppData) -> some View {
         VStack(alignment: .leading, spacing: DS.s16) {
-            if let last = past.first { lastTripCard(last, d) }
+            if let last = past.first { lastTripCard(last, d) } else { blankPlan }
             if !past.isEmpty { tripsTimeline(d) }
             VStack(alignment: .leading, spacing: DS.s10) {
                 Label(String(localized: "Напишите, что купить, или наведите камеру на ценник. С ценой — сразу в корзину, без цены — в «Найти»."), systemImage: "lightbulb")
@@ -301,6 +301,40 @@ struct ShoppingView: View {
             .padding(.horizontal, DS.s4)
         }
         .sheet(item: $receipt) { t in TripReceipt(trip: t, currency: d.base).presentationDetents([.medium, .large]) }
+    }
+
+    /// Пустой план без истории: пунктирная корзина и примеры, которые можно подставить одним касанием.
+    private var blankPlan: some View {
+        VStack(spacing: DS.s14) {
+            ZStack {
+                Circle().strokeBorder(Palette.ink.opacity(0.18), style: StrokeStyle(lineWidth: 1.5, dash: [5, 5]))
+                    .frame(width: 104, height: 104)
+                Image(systemName: "basket").font(.system(size: 40, weight: .light)).foregroundStyle(Palette.muted)
+                Image(systemName: "sparkle").font(.title3).foregroundStyle(Palette.amber).offset(x: 38, y: -36)
+            }
+            .padding(.top, DS.s8)
+            VStack(spacing: DS.s6) {
+                Text(String(localized: "Список пока чистый")).font(.title3.weight(.bold)).foregroundStyle(Palette.ink)
+                Text(String(localized: "Пишите как удобно — количество и цену разберу сам.")).font(.subheadline).foregroundStyle(Palette.muted)
+                    .multilineTextAlignment(.center)
+            }
+            ViewThatFits {
+                HStack(spacing: DS.s8) { examples }
+                VStack(spacing: DS.s8) { examples }
+            }
+        }
+        .frame(maxWidth: .infinity)
+        .card()
+    }
+
+    @ViewBuilder private var examples: some View {
+        ForEach([String(localized: "2× яйца"), String(localized: "хлеб 1,20"), String(localized: "молоко 2 шт")], id: \.self) { ex in
+            Button { text = ex } label: {
+                Text(ex).font(.subheadline.weight(.semibold)).foregroundStyle(Palette.ink).lineLimit(1)
+                    .padding(.horizontal, DS.s12).frame(height: 34).glass(Capsule())
+            }
+            .buttonStyle(PressStyle())
+        }
     }
 
     /// Последний поход: сумма, сравнение с обычным, повторить или посмотреть чек.
@@ -489,19 +523,23 @@ struct ShoppingView: View {
         }
         guard !name.isEmpty || p > 0 else { return }
         text = ""; price = nil
-        if p > 0 { add(name: name.isEmpty ? String(localized: "Товар") : name, price: p) }
-        else if !s.toFind.contains(name) { withAnimation(.snappy) { s.toFind.append(name) } }
+        let (q, clean) = ShopQty.split(name)
+        if p > 0 { add(name: clean.isEmpty ? String(localized: "Товар") : clean, price: p, qty: q) }
+        else {
+            let label = q > 1 ? "\(q)× \(clean)" : clean
+            if !s.toFind.contains(label) { withAnimation(.snappy) { s.toFind.append(label) } }
+        }
         Haptic.success()
     }
 
     // MARK: Действия
 
-    private func add(name: String, price p: Double) {
-        let item = CartItem(name: name, price: p)
+    private func add(name: String, price p: Double, qty: Int = 1) {
+        let item = CartItem(name: name, price: p, qty: qty)
         if let last = PriceBook.last(name, in: past), p > last * 5 { doubtful = item; return }
         withAnimation(.snappy) {
             s.toFind.removeAll { PriceBook.norm($0) == PriceBook.norm(name) }
-            if let i = s.items.firstIndex(where: { PriceBook.norm($0.name) == PriceBook.norm(name) && abs($0.price - p) < 0.01 }) { s.items[i].qty += 1 }
+            if let i = s.items.firstIndex(where: { PriceBook.norm($0.name) == PriceBook.norm(name) && abs($0.price - p) < 0.01 }) { s.items[i].qty += qty }
             else { s.items.insert(item, at: 0) }
         }
     }
@@ -509,7 +547,8 @@ struct ShoppingView: View {
     private func moveToCart(_ n: String, price p: Double) {
         withAnimation(.snappy) {
             s.toFind.removeAll { $0 == n }
-            s.items.insert(CartItem(name: n, price: p), at: 0)
+            let (q, clean) = ShopQty.split(n)
+            s.items.insert(CartItem(name: clean, price: p, qty: q), at: 0)
         }
         Haptic.success()
     }
@@ -719,5 +758,25 @@ private struct TripReceipt: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .confirmationAction) { GlassButton(symbol: "checkmark") { dismiss() } } }
         }
+    }
+}
+
+
+/// «2x яйца», «2× яйца», «яйца 2 шт», «3 шт хлеб» → количество и название.
+enum ShopQty {
+    static func split(_ raw: String) -> (Int, String) {
+        let t = raw.trimmingCharacters(in: .whitespaces)
+        let patterns = [#"^(\d{1,3})\s*[xXхХ×*]\s*(.+)$"#, #"^(\d{1,3})\s*шт\.?\s+(.+)$"#]
+        for p in patterns {
+            if let re = try? NSRegularExpression(pattern: p), let m = re.firstMatch(in: t, range: NSRange(t.startIndex..., in: t)),
+               let r1 = Range(m.range(at: 1), in: t), let r2 = Range(m.range(at: 2), in: t), let q = Int(t[r1]), q > 0 {
+                return (q, String(t[r2]).trimmingCharacters(in: .whitespaces))
+            }
+        }
+        if let re = try? NSRegularExpression(pattern: #"^(.+?)\s+(\d{1,3})\s*(?:шт\.?|[xXхХ×])$"#), let m = re.firstMatch(in: t, range: NSRange(t.startIndex..., in: t)),
+           let r1 = Range(m.range(at: 1), in: t), let r2 = Range(m.range(at: 2), in: t), let q = Int(t[r2]), q > 0 {
+            return (q, String(t[r1]))
+        }
+        return (1, t)
     }
 }

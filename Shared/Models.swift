@@ -242,8 +242,13 @@ struct Trip: Codable, Identifiable, Hashable {
     /// Точка на карте: куда едем (из поиска «Куда?»).
     var latitude: Double? = nil
     var longitude: Double? = nil
+    /// Когда поездку завершили кнопкой «Завершить»: с этой минуты она не идёт, даже если день ещё не кончился.
+    var finishedAt: Date? = nil
 
-    var isActive: Bool { (Cal.current.startOfDay(for: start)...Cal.current.startOfDay(for: end).addingTimeInterval(86_399)).contains(Date()) }
+    var isActive: Bool {
+        if let f = finishedAt, f <= Date() { return false }
+        return (Cal.current.startOfDay(for: start)...Cal.current.startOfDay(for: end).addingTimeInterval(86_399)).contains(Date())
+    }
 }
 
 struct Debt: Codable, Identifiable, Hashable {

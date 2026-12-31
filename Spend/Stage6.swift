@@ -8,6 +8,7 @@ struct WorkHero: View {
     var shifts: [WorkShift]
     var earned: Double
     var base: String
+    var title: String = String(localized: "Заработано в этом месяце")
     @Environment(SpendStore.self) private var store
 
     private struct Day: Identifiable { var date: Date; var paid: Double; var unpaid: Double; var id: Date { date } }
@@ -23,7 +24,7 @@ struct WorkHero: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: DS.s12) {
-            Text(String(localized: "Заработано в этом месяце")).font(.subheadline).foregroundStyle(Palette.muted)
+            Eyebrow(title)
             BigAmount(value: earned, currency: base, size: 44, color: Palette.income).moneyPrivacy(store.hide)
             let top = max(8, days.map { $0.paid + $0.unpaid }.max() ?? 0)
             let total = days.reduce(0) { $0 + $1.paid + $1.unpaid }

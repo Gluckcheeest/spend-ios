@@ -315,13 +315,13 @@ extension AppData {
         if usual > 0, max(0, netWorth) / usual < 3 {
             let delta = niceStep(usual * 0.3)
             let pts = Int((delta / (3 * usual) / Double(n) * 100).rounded())
-            if pts >= 1 { return String(localized: "+\(pts) к баллу, если отложите ещё \(Money.format(delta, base))") }
+            if pts >= 1 { return String(localized: "+\(pts) к пульсу, если отложить ещё \(Money.format(delta, base))") }
         }
         let open = goals.filter { $0.target > 0 }
         if let g = open.filter({ !$0.isReached }).min(by: { ($0.target - $0.saved) < ($1.target - $1.saved) }) {
             let delta = min(g.target - g.saved, niceStep(g.target * 0.1))
             let pts = Int((delta / g.target / Double(open.count) / Double(n) * 100).rounded())
-            if pts >= 1 { return String(localized: "+\(pts) к баллу, если пополните «\(g.name)» на \(Money.format(delta, g.currency))") }
+            if pts >= 1 { return String(localized: "+\(pts) к пульсу, если пополнить «\(g.name)» на \(Money.format(delta, g.currency))") }
         }
         return nil
     }
@@ -604,6 +604,8 @@ struct GoalPaceLine: View {
 struct TripSummaryCard: View {
     @Environment(SpendStore.self) private var store
     let trip: Trip
+    @State private var stamped = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private func dayCount(_ t: Trip) -> Int {
         max(1, (Cal.current.dateComponents([.day], from: Cal.current.startOfDay(for: t.start), to: Cal.current.startOfDay(for: t.end)).day ?? 0) + 1)
@@ -614,45 +616,106 @@ struct TripSummaryCard: View {
         let spent = d.spent(on: trip)
         let days = dayCount(trip)
         let perDay = spent / Double(days)
-        let top = Dictionary(grouping: d.txns(of: trip).filter { $0.kind == .expense }) { d.topCategory($0.categoryID)?.name ?? "" }
+        let topPair = Dictionary(grouping: d.txns(of: trip).filter { $0.kind == .expense }) { d.topCategory($0.categoryID)?.id ?? "" }
             .mapValues { $0.reduce(0) { $0 + d.convert($1.amount, from: $1.currency, to: trip.currency) } }
             .filter { !$0.key.isEmpty }.max { $0.value < $1.value }
+        let topCat = topPair.flatMap { d.category($0.key) }
         let prev = d.trips.filter { $0.id != trip.id && $0.end < trip.start }.max { $0.end < $1.end }
         let prevPerDay = prev.map { d.convert(d.spent(on: $0), from: $0.currency, to: trip.currency) / Double(dayCount($0)) }
+        let over = (trip.budget ?? 0) > 0 && spent > (trip.budget ?? 0)
         let share = [
-            "\(trip.emoji) \(trip.name)",
+            "\(trip.country.map(Countries.flag) ?? trip.emoji) \(trip.name)",
             String(localized: "Дней: \(days)"),
             String(localized: "Всего: \(Money.format(spent, trip.currency))"),
             String(localized: "В день: \(Money.format(perDay, trip.currency))")
         ].joined(separator: "\n")
-        VStack(alignment: .leading, spacing: DS.s8) {
-            Text(String(localized: "Итог поездки")).font(.headline)
-            Text(String(localized: "Дней: \(days)")).font(.subheadline).foregroundStyle(Palette.muted)
-            Text(String(localized: "В день: \(Money.format(perDay, trip.currency))")).font(.subheadline).foregroundStyle(Palette.muted).moneyPrivacy(store.hide)
-            if let top {
-                Text(String(localized: "Больше всего — \(top.key): \(Money.format(top.value, trip.currency))"))
-                    .font(.subheadline).foregroundStyle(Palette.muted).moneyPrivacy(store.hide)
+        VStack(alignment: .leading, spacing: DS.s16) {
+            // Шапка: штамп в паспорте и главное число.
+            HStack(alignment: .center, spacing: DS.s16) {
+                stamp
+                VStack(alignment: .leading, spacing: DS.s4) {
+                    Eyebrow(String(localized: "Поездка завершена"), tint: Palette.cyan)
+                    Text(trip.name).font(.title3.weight(.bold)).foregroundStyle(Palette.ink).lineLimit(1)
+                    Text("\(DayFormat.dayMonth(trip.start)) – \(DayFormat.dayMonth(trip.end))").font(.subheadline).foregroundStyle(Palette.muted)
+                }
+                Spacer(minLength: 0)
+            }
+            VStack(alignment: .leading, spacing: DS.s4) {
+                Eyebrow(String(localized: "Потрачено за поездку"))
+                BigAmount(value: spent, currency: trip.currency, size: 44).moneyPrivacy(store.hide)
+            }
+            HStack(spacing: DS.s10) {
+                tile(String(localized: "Дней"), "\(days)", "calendar")
+                tile(String(localized: "В день"), Money.short(perDay, trip.currency), "sun.max")
+                if let b = trip.budget, b > 0 {
+                    tile(over ? String(localized: "Сверх бюджета") : String(localized: "Сэкономлено"),
+                         Money.short(abs(b - spent), trip.currency), over ? "exclamationmark.triangle" : "leaf", tint: over ? Palette.coral : Palette.income)
+                }
             }
             if let b = trip.budget, b > 0 {
-                Text(spent <= b ? String(localized: "Уложились в бюджет: осталось \(Money.format(b - spent, trip.currency))")
-                     : String(localized: "Бюджет превышен на \(Money.format(spent - b, trip.currency))"))
-                    .font(.subheadline.weight(.semibold)).foregroundStyle(spent <= b ? Palette.income : Palette.coral).moneyPrivacy(store.hide)
+                RulerBar(fraction: min(spent, b) / max(b, 0.0001)).tint(over ? Palette.coral : Palette.cyan).frame(height: 6)
+            }
+            if let topCat, let v = topPair?.value {
+                HStack(spacing: DS.s12) {
+                    CategoryIcon(symbol: topCat.symbol, color: Color(hex: topCat.colorHex), size: 36)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(String(localized: "Больше всего ушло")).font(.caption).foregroundStyle(Palette.muted)
+                        Text(topCat.name).font(.subheadline.weight(.semibold)).foregroundStyle(Palette.ink)
+                    }
+                    Spacer()
+                    Text(Money.format(v, trip.currency)).font(.subheadline.weight(.semibold)).monospacedDigit().moneyPrivacy(store.hide)
+                }
             }
             if let prev, let p = prevPerDay, p > 0, perDay > 0 {
                 let pct = Int(((perDay / p - 1) * 100).rounded())
                 if pct != 0 {
-                    Text(pct < 0 ? String(localized: "В день на \(-pct)% дешевле, чем «\(prev.name)»")
-                         : String(localized: "В день на \(pct)% дороже, чем «\(prev.name)»"))
-                        .font(.subheadline).foregroundStyle(Palette.muted)
+                    StatusPill(text: pct < 0 ? String(localized: "В день дешевле, чем «\(prev.name)», на \(DebtHero.pct(Double(-pct) / 100))")
+                                             : String(localized: "В день дороже, чем «\(prev.name)», на \(DebtHero.pct(Double(pct) / 100))"),
+                               tint: pct < 0 ? Palette.income : Palette.amber)
                 }
             }
             ShareLink(item: share) {
-                Label(String(localized: "Поделиться итогом"), systemImage: "square.and.arrow.up").font(.subheadline.weight(.semibold))
+                Label(String(localized: "Поделиться итогом"), systemImage: "square.and.arrow.up")
+                    .font(.system(.headline, design: .rounded)).foregroundStyle(Palette.onInk)
+                    .frame(maxWidth: .infinity).frame(height: DS.controlL)
+                    .primaryFill(Palette.ink)
             }
-            .padding(.top, DS.s4)
+            .buttonStyle(PressStyle())
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .card()
+        .card(tint: over ? Palette.coral : Palette.cyan)
+        .onAppear { stamped = true }
+    }
+
+    /// Штамп: двойной пунктирный круг с флагом и датой — «отметка в паспорте» за поездку.
+    private var stamp: some View {
+        ZStack {
+            Circle().strokeBorder(Palette.cyan.opacity(0.7), style: StrokeStyle(lineWidth: 2, dash: [4, 3]))
+            Circle().strokeBorder(Palette.cyan.opacity(0.35), lineWidth: 1).padding(6)
+            VStack(spacing: 0) {
+                Text(trip.country.map(Countries.flag) ?? trip.emoji).font(.system(size: 28))
+                Text(trip.end.formatted(.dateTime.month(.abbreviated).year(.twoDigits))).font(.system(size: 9, weight: .bold, design: .rounded))
+                    .foregroundStyle(Palette.cyan).textCase(.uppercase)
+            }
+        }
+        .frame(width: 76, height: 76)
+        .rotationEffect(.degrees(-10))
+        .scaleEffect(stamped || reduceMotion ? 1 : 1.6)
+        .opacity(stamped || reduceMotion ? 1 : 0)
+        .animation(reduceMotion ? nil : .spring(duration: 0.45, bounce: 0.45).delay(0.15), value: stamped)
+        .sensoryFeedback(.impact(weight: .medium), trigger: stamped)
+        .accessibilityHidden(true)
+    }
+
+    private func tile(_ title: String, _ value: String, _ symbol: String, tint: Color = Palette.ink) -> some View {
+        VStack(alignment: .leading, spacing: DS.s4) {
+            Image(systemName: symbol).font(.caption.weight(.semibold)).foregroundStyle(tint == Palette.ink ? Palette.muted : tint)
+            Text(value).font(.system(.headline, design: .rounded)).monospacedDigit().foregroundStyle(tint).lineLimit(1).minimumScaleFactor(0.6).moneyPrivacy(store.hide)
+            Text(title).font(.caption2).foregroundStyle(Palette.muted).lineLimit(1)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(DS.s12)
+        .background(RoundedRectangle(cornerRadius: DS.rL, style: .continuous).fill(Palette.ink.opacity(0.05)))
     }
 }
 

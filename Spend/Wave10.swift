@@ -105,6 +105,8 @@ struct ScoreDetail {
     var title: String
     var next: String
     var areas: [ScoreArea]
+    /// Область, которая сейчас сильнее всего тянет балл вниз (или ещё не настроена).
+    var leverID: String? = nil
 }
 
 extension AppData {
@@ -121,40 +123,40 @@ extension AppData {
             let sc = min(1, rate / 0.2)
             let pct = "\(Int((rate * 100).rounded()))%"
             scores.append(("savings", sc))
-            areas.append(ScoreArea(id: "savings", title: String(localized: "Сбережения"), symbol: "arrow.down.circle.fill", value: pct,
-                                   text: String(localized: "Вы сохранили \(pct) дохода за последние 3 месяца."),
-                                   hint: String(localized: "Старайтесь откладывать хотя бы пятую часть поступлений."), progress: sc))
+            areas.append(ScoreArea(id: "savings", title: String(localized: "Остаётся"), symbol: "arrow.down.circle.fill", value: pct,
+                                   text: String(localized: "За 3 месяца у вас осталось \(pct) от поступлений."),
+                                   hint: String(localized: "Ориентир — пятая часть дохода."), progress: sc))
         } else {
-            areas.append(ScoreArea(id: "savings", title: String(localized: "Сбережения"), symbol: "arrow.down.circle.fill",
-                                   text: String(localized: "Пока без оценки. Добавьте доходы."), progress: nil))
+            areas.append(ScoreArea(id: "savings", title: String(localized: "Остаётся"), symbol: "arrow.down.circle.fill",
+                                   text: String(localized: "Нет доходов — не с чем сравнить траты."), progress: nil))
         }
 
         if let b = settings.monthlyBudget, b > 0 {
             let used = months.filter { spent(in: $0) > 0 }
             let ok = used.filter { spent(in: $0) <= b }.count
             if used.isEmpty {
-                areas.append(ScoreArea(id: "budget", title: String(localized: "Соблюдение бюджета"), symbol: "chart.pie.fill",
-                                       text: String(localized: "Оценка появится после первого полного месяца."), progress: nil))
+                areas.append(ScoreArea(id: "budget", title: String(localized: "Бюджет"), symbol: "chart.pie.fill",
+                                       text: String(localized: "Ждём первый полный месяц."), progress: nil))
             } else {
                 let sc = Double(ok) / Double(used.count)
                 scores.append(("budget", sc))
-                areas.append(ScoreArea(id: "budget", title: String(localized: "Соблюдение бюджета"), symbol: "chart.pie.fill", value: "\(ok)/\(used.count)",
-                                       text: String(localized: "В бюджет уложились \(ok) из \(used.count) месяцев."), hint: nil, progress: sc))
+                areas.append(ScoreArea(id: "budget", title: String(localized: "Бюджет"), symbol: "chart.pie.fill", value: "\(ok)/\(used.count)",
+                                       text: String(localized: "Без перерасхода: \(ok) мес. из \(used.count)."), hint: nil, progress: sc))
             }
         } else {
-            areas.append(ScoreArea(id: "budget", title: String(localized: "Соблюдение бюджета"), symbol: "chart.pie.fill",
-                                   text: String(localized: "Пока без оценки. Задайте бюджет или лимиты по категориям."), progress: nil))
+            areas.append(ScoreArea(id: "budget", title: String(localized: "Бюджет"), symbol: "chart.pie.fill",
+                                   text: String(localized: "Бюджет на месяц не задан."), progress: nil))
         }
 
         let open = goals.filter { $0.target > 0 }
         if open.isEmpty {
-            areas.append(ScoreArea(id: "goals", title: String(localized: "Прогресс целей"), symbol: "target",
-                                   text: String(localized: "Пока без оценки. Добавьте цель накопления."), progress: nil))
+            areas.append(ScoreArea(id: "goals", title: String(localized: "Цели"), symbol: "target",
+                                   text: String(localized: "Целей пока нет."), progress: nil))
         } else {
             let sc = open.reduce(0) { $0 + $1.progress } / Double(open.count)
             scores.append(("goals", sc))
-            areas.append(ScoreArea(id: "goals", title: String(localized: "Прогресс целей"), symbol: "target", value: "\(Int((sc * 100).rounded()))%",
-                                   text: String(localized: "Средний прогресс по целям: \(Int((sc * 100).rounded())) из 100."), hint: nil, progress: sc))
+            areas.append(ScoreArea(id: "goals", title: String(localized: "Цели"), symbol: "target", value: "\(Int((sc * 100).rounded()))%",
+                                   text: String(localized: "Цели собраны в среднем на \(DebtHero.pct(sc))."), hint: nil, progress: sc))
         }
 
         let usual = out / 3
@@ -163,25 +165,33 @@ extension AppData {
             let sc = min(1, m / 3)
             scores.append(("reserve", sc))
             let mText = String(format: "%.1f", m)
-            areas.append(ScoreArea(id: "reserve", title: String(localized: "Резервный фонд"), symbol: "shield.lefthalf.filled", value: String(localized: "\(mText) мес."),
-                                   text: String(localized: "Ваших счетов хватит на \(mText) мес. обычных расходов."),
-                                   hint: String(localized: "Цель: 3 месяца. Идеально 6."), progress: sc))
+            areas.append(ScoreArea(id: "reserve", title: String(localized: "Запас"), symbol: "shield.lefthalf.filled", value: String(localized: "\(mText) мес."),
+                                   text: String(localized: "Деньги на счетах — это \(mText) мес. привычной жизни."),
+                                   hint: String(localized: "Ориентир — 3 месяца, спокойно — 6."), progress: sc))
         } else {
-            areas.append(ScoreArea(id: "reserve", title: String(localized: "Резервный фонд"), symbol: "shield.lefthalf.filled",
-                                   text: String(localized: "Пока без оценки. Нужны траты хотя бы за один прошлый месяц."), progress: nil))
+            areas.append(ScoreArea(id: "reserve", title: String(localized: "Запас"), symbol: "shield.lefthalf.filled",
+                                   text: String(localized: "Посчитаем после месяца с тратами."), progress: nil))
         }
 
         let value = scores.isEmpty ? 0 : Int((scores.reduce(0) { $0 + $1.1 } / Double(scores.count) * 100).rounded())
-        let title = scores.isEmpty ? String(localized: "Пока мало данных") : value >= 80 ? String(localized: "Отлично") : value >= 60 ? String(localized: "Хорошо") : value >= 40 ? String(localized: "Нормально") : String(localized: "Требует внимания")
-        let weakest = scores.min { $0.1 < $1.1 }?.0
+        let title = scores.isEmpty ? String(localized: "Нужно больше данных") : value >= 80 ? String(localized: "Крепко") : value >= 60 ? String(localized: "Уверенно") : value >= 40 ? String(localized: "Средне") : String(localized: "Шатко")
+        // Рычаг: сначала ненастроенная область, иначе самая слабая. Похвала — только когда все четыре на максимуме.
+        let unscored = areas.first { $0.progress == nil }?.id
+        let weakest = scores.filter { $0.1 < 0.999 }.min { $0.1 < $1.1 }?.0
+        let lever = unscored ?? weakest
         let next: String
-        if settings.monthlyBudget == nil { next = String(localized: "Следующий шаг: задать бюджет.") }
-        else if weakest == "reserve" { next = String(localized: "Следующий шаг: создать резервный фонд.") }
-        else if weakest == "savings" { next = String(localized: "Следующий шаг: откладывать часть каждого дохода.") }
-        else if goals.isEmpty { next = String(localized: "Следующий шаг: добавить цель накопления.") }
-        else if weakest == "budget" { next = String(localized: "Следующий шаг: уложиться в бюджет в этом месяце.") }
-        else { next = String(localized: "Так держать — все области в порядке.") }
-        return ScoreDetail(value: value, title: title, next: next, areas: areas)
+        switch (lever, unscored != nil) {
+        case ("budget", true): next = String(localized: "Задайте бюджет на месяц — появится ещё одна опора.")
+        case ("goals", true): next = String(localized: "Заведите цель, даже небольшую.")
+        case ("savings", true): next = String(localized: "Добавьте доходы, чтобы видеть, сколько остаётся.")
+        case ("reserve", true): next = String(localized: "Записывайте траты месяц — и посчитаем запас.")
+        case ("budget", _): next = String(localized: "Закройте этот месяц без перерасхода.")
+        case ("goals", _): next = String(localized: "Пополните цель, которая ближе всех к финишу.")
+        case ("savings", _): next = String(localized: "Оставляйте хотя бы пятую часть каждого поступления.")
+        case ("reserve", _): next = String(localized: "Растите запас до трёх месяцев расходов.")
+        default: next = String(localized: "Все четыре опоры на максимуме.")
+        }
+        return ScoreDetail(value: value, title: title, next: next, areas: areas, leverID: lever)
     }
 }
 
@@ -209,69 +219,144 @@ struct DotRing: View {
 
 struct ScoreView: View {
     @Environment(SpendStore.self) private var store
+    @State private var shown = false
+    @State private var howOpen = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    private func page(_ id: String) -> HubPage { id == "budget" ? .budgets : id == "reserve" ? .accounts : .goals }
+    private func tint(_ v: Int) -> Color { v >= 60 ? Palette.accent : v >= 40 ? Palette.amber : Palette.coral }
 
     var body: some View {
         let s = store.data.scoreDetail
-        let tint = s.value >= 60 ? Palette.accent : s.value >= 40 ? Palette.amber : Palette.coral
+        let t = tint(s.value)
         ScrollView {
             VStack(spacing: DS.s16) {
-                ZStack {
-                    DotRing(progress: Double(s.value) / 100, tint: tint)
-                    VStack(spacing: DS.s2) {
-                        Text("\(s.value)").font(.system(size: DS.fixed(64), weight: .bold, design: .rounded))
-                        Text(String(localized: "из 100")).font(.subheadline).foregroundStyle(Palette.muted)
-                    }
-                }
-                .frame(width: 230, height: 230)
-                Text(s.title).font(.title2.weight(.bold))
-                Text(s.next).font(.subheadline).foregroundStyle(Palette.muted).multilineTextAlignment(.center)
-                if let boost = store.data.scoreBoost {
-                    Text(boost).font(.subheadline.weight(.semibold)).foregroundStyle(tint).multilineTextAlignment(.center).monospacedDigit()
-                }
-                VStack(spacing: 0) {
+                hero(s, t)
+                lever(s, t)
+                LazyVGrid(columns: [GridItem(.flexible(), spacing: DS.s12), GridItem(.flexible(), spacing: DS.s12)], spacing: DS.s12) {
                     ForEach(s.areas) { a in
-                        NavigationLink(value: a.id == "budget" ? HubPage.budgets : a.id == "reserve" ? HubPage.accounts : HubPage.goals) {
-                        HStack(alignment: .top, spacing: DS.s12) {
-                            Image(systemName: a.symbol).font(.system(.subheadline, weight: .semibold)).foregroundStyle(a.progress == nil ? Palette.muted : tint)
-                                .frame(width: DS.iconM, height: DS.iconM).background(IconPlate(tint: (a.progress == nil ? Palette.muted : tint)))
-                            VStack(alignment: .leading, spacing: DS.s6) {
-                                HStack {
-                                    Text(a.title).font(.headline)
-                                    Spacer()
-                                    if let v = a.value { Text(v).font(.subheadline.weight(.semibold)).foregroundStyle(Palette.muted) }
-                                }
-                                Text(a.text).font(.subheadline).foregroundStyle(a.progress == nil ? Palette.muted : Palette.ink)
-                                if let p = a.progress {
-                                    RulerBar(fraction: p).tint(tint)
-                                }
-                                if let h = a.hint { Text(h).font(.caption).foregroundStyle(Palette.muted) }
-                            }
-                            Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(Palette.faint).padding(.top, DS.s8)
-                        }
-                        .padding(.vertical, DS.s14)
-                        .contentShape(Rectangle())
-                        }
-                        .buttonStyle(.plain)
-                        if a.id != s.areas.last?.id { Divider().opacity(0.3) }
+                        NavigationLink(value: page(a.id)) { tile(a, isLever: a.id == s.leverID) }.buttonStyle(PressStyle())
                     }
                 }
-                .card()
-                VStack(alignment: .leading, spacing: DS.s8) {
-                    Label(String(localized: "Когда обновляется балл"), systemImage: "clock.arrow.circlepath").font(.headline)
-                    Text(String(localized: "Сбережения и бюджет берутся из трёх последних завершённых месяцев. Завершённые месяцы не меняются, поэтому они считаются один раз, когда начинается новый месяц. Сегодняшние расходы на них не влияют."))
-                        .font(.subheadline).foregroundStyle(Palette.muted)
-                    Text(String(localized: "Цели и остатки на счетах обновляются по мере того, как вы их меняете."))
-                        .font(.subheadline).foregroundStyle(Palette.muted)
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .card()
-                ScoreHowCard()
+                how
             }
             .padding(.horizontal, DS.s16).padding(.bottom, DS.s32)
         }
-        .backdrop(Palette.coral)
-        .navigationTitle(String(localized: "Ваш балл"))
+        .backdrop(t)
+        .navigationTitle(String(localized: "Финансовый пульс"))
         .navigationBarTitleDisplayMode(.inline)
+        .onAppear { shown = true }
+    }
+
+    /// Шапка: число слева, справа — четыре «опоры», высота каждой — оценка области.
+    private func hero(_ s: ScoreDetail, _ t: Color) -> some View {
+        HStack(alignment: .bottom, spacing: DS.s16) {
+            VStack(alignment: .leading, spacing: DS.s8) {
+                Eyebrow(String(localized: "Сейчас"), tint: t)
+                HStack(alignment: .firstTextBaseline, spacing: DS.s4) {
+                    Text("\(shown || reduceMotion ? s.value : 0)")
+                        .font(.system(size: DS.fixed(72), weight: .bold, design: .rounded))
+                        .contentTransition(.numericText(value: Double(s.value)))
+                        .foregroundStyle(Palette.ink)
+                    Text("/100").font(.title3.weight(.semibold)).foregroundStyle(Palette.faint)
+                }
+                .monospacedDigit()
+                StatusPill(text: s.title, tint: t)
+            }
+            Spacer(minLength: 0)
+            HStack(alignment: .bottom, spacing: DS.s8) {
+                ForEach(Array(s.areas.enumerated()), id: \.element.id) { i, a in
+                    VStack(spacing: DS.s6) {
+                        ZStack(alignment: .bottom) {
+                            Capsule().fill(Palette.ink.opacity(0.07))
+                            if let p = a.progress {
+                                Capsule().fill(LinearGradient(colors: [t.opacity(0.55), t], startPoint: .bottom, endPoint: .top))
+                                    .frame(height: max(10, 110 * (shown || reduceMotion ? p : 0)))
+                            } else {
+                                Capsule().strokeBorder(Palette.faint, style: StrokeStyle(lineWidth: 1.5, dash: [3, 3]))
+                            }
+                        }
+                        .frame(width: 20, height: 110)
+                        .animation(reduceMotion ? nil : .spring(duration: 0.6, bounce: 0.25).delay(0.08 * Double(i)), value: shown)
+                        Image(systemName: a.symbol).font(.caption2.weight(.semibold)).foregroundStyle(a.progress == nil ? Palette.faint : t)
+                    }
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel(a.title)
+                    .accessibilityValue(a.value ?? a.text)
+                }
+            }
+        }
+        .animation(reduceMotion ? nil : .snappy(duration: 0.8), value: shown)
+        .card(tint: t)
+    }
+
+    /// Главный рычаг: одно действие, которое сильнее всего поднимет балл.
+    private func lever(_ s: ScoreDetail, _ t: Color) -> some View {
+        let boost = store.data.scoreBoost
+        let body = VStack(alignment: .leading, spacing: DS.s10) {
+            HStack(spacing: DS.s10) {
+                Image(systemName: s.leverID == nil ? "checkmark.seal.fill" : "arrow.up.forward.circle.fill")
+                    .font(.title2).foregroundStyle(t).symbolRenderingMode(.hierarchical)
+                Eyebrow(s.leverID == nil ? String(localized: "Итог") : String(localized: "Что поднимет пульс"))
+                Spacer()
+                if s.leverID != nil { Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(Palette.faint) }
+            }
+            Text(s.next).font(.system(.title3, design: .rounded, weight: .semibold)).foregroundStyle(Palette.ink)
+                .fixedSize(horizontal: false, vertical: true)
+            if let boost { StatusPill(text: boost, tint: t) }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .card()
+        return Group {
+            if let id = s.leverID { NavigationLink(value: page(id)) { body }.buttonStyle(PressStyle()) } else { body }
+        }
+    }
+
+    private func tile(_ a: ScoreArea, isLever: Bool) -> some View {
+        let c = a.progress == nil ? Palette.muted : tint(Int(((a.progress ?? 0) * 100).rounded()))
+        return VStack(alignment: .leading, spacing: DS.s8) {
+            HStack {
+                Image(systemName: a.symbol).font(.system(.subheadline, weight: .semibold)).foregroundStyle(c)
+                    .frame(width: DS.iconM, height: DS.iconM).background(IconPlate(tint: c))
+                Spacer()
+                if isLever { Image(systemName: "bolt.fill").font(.caption).foregroundStyle(Palette.amber).accessibilityLabel(String(localized: "Главный рычаг")) }
+            }
+            Text(a.title).font(.subheadline.weight(.semibold)).foregroundStyle(Palette.muted)
+            Text(a.value ?? "—").font(.system(.title2, design: .rounded, weight: .bold)).foregroundStyle(a.progress == nil ? Palette.faint : Palette.ink)
+                .lineLimit(1).minimumScaleFactor(0.6).monospacedDigit()
+            Text(a.text).font(.caption).foregroundStyle(Palette.muted).lineLimit(3).fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: 0)
+            if let p = a.progress { RulerBar(fraction: p).tint(c) }
+            if let h = a.hint { Text(h).font(.caption2).foregroundStyle(Palette.faint).lineLimit(2) }
+        }
+        .frame(maxWidth: .infinity, minHeight: 170, alignment: .topLeading)
+        .card(padding: DS.s14)
+    }
+
+    private var how: some View {
+        VStack(alignment: .leading, spacing: DS.s10) {
+            Button { withAnimation(.snappy) { howOpen.toggle() } } label: {
+                HStack {
+                    Label(String(localized: "Откуда это число"), systemImage: "function").font(.headline).foregroundStyle(Palette.ink)
+                    Spacer()
+                    Image(systemName: "chevron.down").rotationEffect(.degrees(howOpen ? 180 : 0)).foregroundStyle(Palette.faint)
+                }
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            if howOpen {
+                VStack(alignment: .leading, spacing: DS.s8) {
+                    Text(String(localized: "Четыре опоры весят одинаково. Пульс — их среднее; опора без данных в расчёт не входит, пока вы её не настроите."))
+                    Text(String(localized: "«Остаётся» и «Бюджет» смотрят на три прошлых полных месяца, поэтому траты сегодняшнего дня их не двигают — они пересчитываются в начале месяца."))
+                    Text(String(localized: "«Цели» и «Запас» меняются сразу, как только меняются цели и остатки на счетах."))
+                    Text(String(localized: "Ориентир для себя, а не кредитный рейтинг и не финансовый совет.")).font(.caption).foregroundStyle(Palette.faint)
+                }
+                .font(.subheadline).foregroundStyle(Palette.muted)
+                .transition(.opacity.combined(with: .move(edge: .top)))
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .card()
     }
 }
 

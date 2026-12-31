@@ -612,17 +612,17 @@ struct PlusFan: View {
                                 .padding(.horizontal, DS.s14).frame(minHeight: 40)
                                 .background { if on { Capsule().fill(Palette.ink) } }
                                 .glassTrack(Capsule())
-                            // Значок — объёмная цветная «таблетка»: градиент цвета способа, блик сверху, белый символ.
-                            Image(systemName: item.0).font(.system(size: 21, weight: .semibold)).foregroundStyle(.white)
-                                .symbolRenderingMode(.hierarchical)
-                                .frame(width: 54, height: 54)
-                                .background(
-                                    Circle().fill(LinearGradient(colors: [item.2.mix(with: .white, by: 0.18), item.2.mix(with: .black, by: 0.22)],
-                                                                 startPoint: .top, endPoint: .bottom))
-                                )
-                                .overlay(Circle().fill(LinearGradient(colors: [.white.opacity(0.35), .clear], startPoint: .top, endPoint: .center)).padding(2).blendMode(.plusLighter).opacity(0.5))
-                                .overlay(Circle().strokeBorder(.white.opacity(on ? 0.7 : 0.22), lineWidth: on ? 2 : 1))
-                                .shadow(color: item.2.opacity(on ? 0.75 : 0.35), radius: on ? 16 : 8, y: 3)
+                            // Значок — на системном стекле: цвет способа только в символе и мягком свете изнутри.
+                            ZStack {
+                                Circle().fill(RadialGradient(colors: [item.2.opacity(on ? 0 : 0.32), .clear], center: .bottom, startRadius: 2, endRadius: 34))
+                                if on { Circle().fill(Palette.ink) }
+                                Image(systemName: item.0).font(.system(size: 20, weight: .semibold))
+                                    .foregroundStyle(on ? Palette.onInk : item.2)
+                                    .symbolRenderingMode(.hierarchical)
+                            }
+                            .frame(width: 54, height: 54)
+                            .glass(Circle())
+                            .overlay(Circle().strokeBorder(LinearGradient(colors: [.white.opacity(0.35), .white.opacity(0.05)], startPoint: .top, endPoint: .bottom), lineWidth: 1))
                         }
                         .scaleEffect(on ? 1.08 : 1, anchor: .trailing)
                         .shadow(color: .black.opacity(0.18), radius: 12, y: 4)

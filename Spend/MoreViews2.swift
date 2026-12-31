@@ -258,6 +258,7 @@ struct TripsView: View {
             .padding(.horizontal, DS.s16).padding(.bottom, DS.s32)
         }
         .backdrop(Palette.cyan)
+        .onAppear { removeDuplicateTrips() }
         .navigationTitle(String(localized: "Поездки"))
         .navigationBarTitleDisplayMode(.inline)
         .sheet(isPresented: $adding) { TripEditor(trip: nil).environment(store) }
@@ -269,10 +270,13 @@ struct TripsView: View {
         let year = cal.component(.year, from: Date())
         let trips = d.trips.filter { cal.component(.year, from: $0.start) == year }
         let ids = Set(trips.map(\.id))
-        let txns = d.txns.filter { $0.tripID.map(ids.contains) ?? false }
-        let spent = txns.filter { $0.kind == .expense }.reduce(0) { $0 + d.baseAmount($1) }
+        // Та же сумма, что на карточках поездок: по каждой поездке в её валюте, затем в основную.
+        let spent = trips.reduce(0) { $0 + d.convert(d.spent(on: $1), from: $1.currency, to: d.base) }
         let days = trips.reduce(0) { $0 + max(1, (cal.dateComponents([.day], from: cal.startOfDay(for: $1.start), to: cal.startOfDay(for: $1.end)).day ?? 0) + 1) }
-        let pins = d.txns.filter { $0.tripID != nil && $0.latitude != nil && $0.longitude != nil }
+        let pins = d.txns.filter { t in
+            guard let id = t.tripID, ids.contains(id), t.kind == .expense, let la = t.latitude, let lo = t.longitude else { return false }
+            return abs(la) > 0.0001 || abs(lo) > 0.0001
+        }
         return VStack(alignment: .leading, spacing: DS.s12) {
             Text(String(localized: "Год путешествий · \(String(year))")).font(.headline)
             let countries = Set(d.trips.compactMap(\.country))
@@ -289,19 +293,25 @@ struct TripsView: View {
                 yearCell("\(days)", String(localized: "дней в пути"))
                 yearCell(Money.short(spent, d.base), String(localized: "потрачено"))
             }
-            if !pins.isEmpty {
-                Map {
-                    ForEach(pins) { t in
-                        Marker(d.title(of: t), systemImage: "mappin", coordinate: CLLocationCoordinate2D(latitude: t.latitude ?? 0, longitude: t.longitude ?? 0))
-                            .tint(Palette.coral)
-                    }
-                }
-                .mapStyle(.standard(elevation: .flat, pointsOfInterest: .excludingAll))
+            TripsMap(trips: trips, pins: pins)
                 .frame(height: DS.chart)
                 .clipShape(RoundedRectangle(cornerRadius: DS.rXL, style: .continuous))
-            }
         }
         .card()
+    }
+
+    /// Одинаковые поездки (то же имя и даты) без единой траты — следы двойного сохранения. Оставляем одну.
+    private func removeDuplicateTrips() {
+        let d = store.data
+        let cal = Cal.current
+        var seen = Set<String>()
+        var extra: [UUID] = []
+        for t in d.trips.sorted(by: { d.txns(of: $0).count > d.txns(of: $1).count }) {
+            let key = "\(t.name.lowercased())|\(cal.startOfDay(for: t.start).timeIntervalSince1970)|\(cal.startOfDay(for: t.end).timeIntervalSince1970)"
+            if seen.contains(key), d.txns(of: t).isEmpty { extra.append(t.id) } else { seen.insert(key) }
+        }
+        guard !extra.isEmpty else { return }
+        store.change { $0.trips.removeAll { extra.contains($0.id) } }
     }
 
     private func yearCell(_ value: String, _ title: String) -> some View {
@@ -351,7 +361,10 @@ struct TripDetailView: View {
         let d = store.data
         if let trip = d.trip(tripID) {
             let list = d.txns(of: trip)
-            let pins = list.filter { $0.latitude != nil }
+            let pins = list.filter { t in
+                guard let la = t.latitude, let lo = t.longitude else { return false }
+                return abs(la) > 0.0001 || abs(lo) > 0.0001
+            }
             let byCat = Dictionary(grouping: list.filter { $0.kind == .expense }) { d.topCategory($0.categoryID)?.id ?? "" }
                 .map { (d.category($0.key), $0.value.reduce(0) { $0 + d.convert($1.amount, from: $1.currency, to: trip.currency) }) }
                 .sorted { $0.1 > $1.1 }
@@ -367,7 +380,7 @@ struct TripDetailView: View {
                         if let b = trip.budget, b > 0 { RulerBar(fraction: (min(spent, b)) / max(b, 0.0001)).tint(spent > b ? Palette.coral : Palette.accent) }
                     }
                     .card()
-                    if trip.end < Cal.current.startOfDay(for: Date()) { TripSummaryCard(trip: trip) }
+                    if trip.end < Cal.current.startOfDay(for: Date()) || trip.finishedAt != nil { TripSummaryCard(trip: trip) }
                     if !pins.isEmpty {
                         Map {
                             ForEach(pins) { t in
@@ -429,6 +442,7 @@ struct TripEditor: View {
     @State private var currency = "EUR"
     @State private var autoAssign = true
     @State private var saveLocation = false
+    @State private var saved = false
     @State private var country: String?
 
     @State private var pastSpent: Double?
@@ -533,8 +547,15 @@ struct TripEditor: View {
     }
 
     private func save() {
-        let t = Trip(id: trip?.id ?? UUID(), name: name.trimmingCharacters(in: .whitespaces), emoji: emoji, start: start, end: end,
-                     budget: budget, currency: currency, autoAssign: autoAssign, country: country)
+        // Двойное касание «Готово» не должно создавать вторую такую же поездку.
+        guard !saved else { return }
+        saved = true
+        // Правим копию существующей поездки, чтобы не терять точку на карте, паузу и отметку о завершении.
+        var t = trip ?? Trip(name: "", start: start, end: end, currency: currency)
+        t.name = name.trimmingCharacters(in: .whitespaces); t.emoji = emoji; t.start = start; t.end = end
+        t.budget = budget; t.currency = currency; t.autoAssign = autoAssign; t.country = country
+        // Даты сдвинули в будущее — значит, поездку снова ждут.
+        if let f = t.finishedAt, end > f { t.finishedAt = nil }
         store.change { d in
             if let i = d.trips.firstIndex(where: { $0.id == t.id }) { d.trips[i] = t } else { d.trips.append(t) }
             // Уже записанные траты в датах поездки тоже относим к ней.
@@ -573,19 +594,29 @@ struct DebtsView: View {
         let closed = d.debts.filter(\.closed)
         ScrollView {
             VStack(alignment: .leading, spacing: DS.s12) {
-                HStack(spacing: DS.s10) {
-                    total(String(localized: "Мне должны"), t.owedToMe, Palette.income)
-                    total(String(localized: "Я должен"), t.iOwe, Palette.coral)
-                }
-                DebtScale(owedToMe: t.owedToMe, iOwe: t.iOwe)
+                if !d.debts.isEmpty { DebtHero(debts: d.debts) }
                 if !d.debtNets.isEmpty { DebtNetCard(nets: d.debtNets) }
                 if d.debts.isEmpty {
                     emptyState("person.2.fill", String(localized: "Долги"), String(localized: "Записывайте, кто кому должен: сумма, срок и частичные возвраты. Embera напомнит в срок."))
                 }
                 // Один человек — одна строка: долги в одну сторону складываются, раскрываются касанием.
                 let groups = Dictionary(grouping: open) { "\($0.person.trimmingCharacters(in: .whitespaces).lowercased())|\($0.iOwe)" }
-                let keys = groups.keys.sorted { (groups[$0]?.first?.person ?? "") < (groups[$1]?.first?.person ?? "") }
+                let keys = groups.keys.sorted {
+                    let a = groups[$0]?.first, b = groups[$1]?.first
+                    if a?.iOwe != b?.iOwe { return a?.iOwe == false }
+                    return (a?.person ?? "") < (b?.person ?? "")
+                }
                 ForEach(keys, id: \.self) { key in
+                    let iOwe = groups[key]?.first?.iOwe ?? false
+                    if key == keys.first(where: { groups[$0]?.first?.iOwe == iOwe }) {
+                        HStack {
+                            Text(iOwe ? String(localized: "Я должен") : String(localized: "Мне должны")).font(.title3.weight(.bold)).foregroundStyle(Palette.ink)
+                            Spacer()
+                            Text(Money.format(iOwe ? t.iOwe : t.owedToMe, d.base)).font(.subheadline.weight(.semibold)).monospacedDigit()
+                                .foregroundStyle(iOwe ? Palette.coral : Palette.income).moneyPrivacy(store.hide)
+                        }
+                        .padding(.top, DS.s8)
+                    }
                     let list = groups[key] ?? []
                     if list.count == 1, let debt = list.first {
                         Button { editing = debt } label: { row(debt, d) }.buttonStyle(.plain)

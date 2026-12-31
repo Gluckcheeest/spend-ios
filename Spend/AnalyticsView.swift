@@ -43,6 +43,13 @@ struct AnalyticsView: View {
             case .tag: return String(localized: "Теги")
             }
         }
+        var symbol: String {
+            switch self {
+            case .category: return "square.grid.2x2"
+            case .account: return "creditcard"
+            case .tag: return "number"
+            }
+        }
     }
 
     /// Данные с учётом фильтра по счёту.
@@ -151,7 +158,7 @@ struct AnalyticsView: View {
                         }
                         .buttonStyle(.plain)
                         .contextMenu {
-                            Button(String(localized: "Удалить"), role: .destructive) { store.updateSettings { $0.savedRanges.removeAll { $0.id == r.id } } }
+                            Button(role: .destructive) { store.updateSettings { $0.savedRanges.removeAll { $0.id == r.id } } } label: { Label(String(localized: "Удалить"), systemImage: "trash") }
                         }
                     }
                 }
@@ -173,17 +180,19 @@ struct AnalyticsView: View {
                 }
                 if store.data.family.enabled {
                     Menu {
-                        Button(String(localized: "Все траты")) { scope = 0 }
-                        Button(String(localized: "Личные")) { scope = 1 }
-                        Button(String(localized: "Семейные")) { scope = 2 }
+                        Picker(String(localized: "Чьи траты"), selection: $scope) {
+                            Label(String(localized: "Все траты"), systemImage: "person.2").tag(0)
+                            Label(String(localized: "Личные"), systemImage: "person").tag(1)
+                            Label(String(localized: "Семейные"), systemImage: "house").tag(2)
+                        }
                     } label: {
                         Chip(title: [String(localized: "Все траты"), String(localized: "Личные"), String(localized: "Семейные")][scope], symbol: "person.2", active: scope != 0, tint: Palette.violet)
                     }
                 }
                 Menu {
-                    ForEach(GroupBy.allCases) { g in Button { groupBy = g } label: { if groupBy == g { Label(g.title, systemImage: "checkmark") } else { Text(g.title) } } }
+                    Picker(String(localized: "Группировка"), selection: $groupBy) { ForEach(GroupBy.allCases) { g in Label(g.title, systemImage: g.symbol).tag(g) } }
                 } label: {
-                    Chip(title: groupBy.title, symbol: "square.stack.3d.up", active: groupBy != .category, tint: Palette.amber)
+                    Chip(title: groupBy.title, symbol: groupBy.symbol, active: groupBy != .category, tint: Palette.amber)
                 }
                 Spacer()
                 if period == .custom || period == .last7 || period == .last30 {

@@ -11,6 +11,7 @@ struct SpendPlace: Identifiable, Hashable {
     let count: Int
     let color: UInt32
     let txnIDs: [UUID]
+    var symbol: String = "mappin"
 
     static func == (a: SpendPlace, b: SpendPlace) -> Bool { a.id == b.id }
     func hash(into h: inout Hasher) { h.combine(id) }
@@ -32,7 +33,8 @@ extension AppData {
             let topCat = cats.max { $0.value.count < $1.value.count }?.key
             return SpendPlace(id: key, name: name, coordinate: .init(latitude: lat, longitude: lon),
                               total: ts.reduce(0) { $0 + baseAmount($1) }, count: ts.count,
-                              color: category(topCat)?.colorHex ?? 0x6B7280, txnIDs: ts.map(\.id))
+                              color: category(topCat)?.colorHex ?? 0x6B7280, txnIDs: ts.map(\.id),
+                              symbol: category(topCat)?.symbol ?? "mappin")
         }
         .sorted { $0.total > $1.total }
     }
@@ -82,9 +84,7 @@ struct SpendingMapView: View {
         }
         .safeAreaInset(edge: .top) {
             Segments(selection: $period.animation(.snappy), items: [(0, String(localized: "30 дней")), (1, String(localized: "Прошлый")), (2, String(localized: "3 месяца")), (3, String(localized: "Год"))])
-            .padding(DS.s8)
-            .background(.regularMaterial, in: RoundedRectangle(cornerRadius: DS.rL, style: .continuous))
-            .padding(.horizontal, DS.s16)
+            .padding(.horizontal, DS.s16).padding(.top, DS.s4)
         }
         .navigationTitle(String(localized: "Карта трат"))
         .navigationBarTitleDisplayMode(.inline)
@@ -115,42 +115,76 @@ struct SpendingMapView: View {
     private func listCard(_ places: [SpendPlace], _ d: AppData) -> some View {
         let total = places.reduce(0) { $0 + $1.total }
         let shown = expanded ? Array(places.prefix(12)) : Array(places.prefix(3))
-        return VStack(alignment: .leading, spacing: DS.s10) {
+        let top = places.first?.total ?? 1
+        return VStack(alignment: .leading, spacing: DS.s12) {
             Button { withAnimation(.snappy) { expanded.toggle() } } label: {
-                HStack {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(String(localized: "Где ушли деньги")).font(.headline).foregroundStyle(Palette.ink)
-                        Text(String(localized: "Мест: \(places.count) · \(Money.format(total, d.base))")).font(.subheadline).foregroundStyle(Palette.muted)
-                            .moneyPrivacy(store.hide)
+                HStack(alignment: .top) {
+                    VStack(alignment: .leading, spacing: DS.s4) {
+                        Eyebrow(String(localized: "Где ушли деньги"))
+                        BigAmount(value: total, currency: d.base, size: 32, roll: false).moneyPrivacy(store.hide)
+                        Text(String(localized: "Мест на карте: \(places.count)")).font(.caption).foregroundStyle(Palette.muted)
                     }
                     Spacer()
-                    Image(systemName: expanded ? "chevron.down" : "chevron.up").foregroundStyle(Palette.muted)
+                    Image(systemName: "chevron.up").font(.footnote.weight(.bold)).foregroundStyle(Palette.muted)
+                        .rotationEffect(.degrees(expanded ? 180 : 0))
+                        .frame(width: 32, height: 32).glass(Circle())
                 }
+                .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            ForEach(Array(shown.enumerated()), id: \.element.id) { i, p in
-                Button { selected = p } label: {
-                    HStack(spacing: DS.s12) {
-                        Text("\(i + 1)").font(.subheadline.weight(.bold)).foregroundStyle(Palette.muted).frame(width: 20)
-                        Circle().fill(Color(hex: p.color)).frame(width: 10, height: 10)
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(p.name).foregroundStyle(Palette.ink).lineLimit(1)
-                            Text(String(localized: "Покупок: \(p.count) · \((p.total / max(total, 0.01)).formatted(.percent.precision(.fractionLength(0))))"))
-                                .font(.caption).foregroundStyle(Palette.muted)
-                        }
-                        Spacer()
-                        Text(Money.format(p.total, d.base)).font(.body.weight(.semibold)).monospacedDigit().foregroundStyle(Palette.ink)
-                            .moneyPrivacy(store.hide)
+            // Полоса долей: каждое место — свой цвет и ширина.
+            GeometryReader { g in
+                HStack(spacing: 2) {
+                    ForEach(places.prefix(8)) { p in
+                        Capsule().fill(Color(hex: p.color)).frame(width: max(4, (g.size.width - 16) * p.total / max(total, 0.01)))
+                            .opacity(selected == nil || selected?.id == p.id ? 1 : 0.35)
                     }
-                    .padding(.vertical, DS.s4)
-                    .contentShape(Rectangle())
                 }
-                .buttonStyle(.plain)
             }
+            .frame(height: 6)
+            ScrollView {
+                VStack(spacing: DS.s6) {
+                    ForEach(shown) { p in
+                        let on = selected?.id == p.id
+                        Button { selected = on ? nil : p } label: {
+                            HStack(spacing: DS.s12) {
+                                CategoryIcon(symbol: p.symbol, color: Color(hex: p.color), size: 36)
+                                VStack(alignment: .leading, spacing: DS.s4) {
+                                    HStack {
+                                        Text(p.name).font(.subheadline.weight(.semibold)).foregroundStyle(Palette.ink).lineLimit(1)
+                                        Spacer()
+                                        Text(Money.format(p.total, d.base)).font(.subheadline.weight(.semibold)).monospacedDigit().foregroundStyle(Palette.ink)
+                                            .moneyPrivacy(store.hide)
+                                    }
+                                    HStack(spacing: DS.s8) {
+                                        GeometryReader { g in
+                                            Capsule().fill(Color(hex: p.color).opacity(0.85)).frame(width: max(4, g.size.width * p.total / max(top, 0.01)))
+                                        }
+                                        .frame(height: 4)
+                                        Text(String(localized: "\(p.count) × · \((p.total / max(total, 0.01)).formatted(.percent.precision(.fractionLength(0))))"))
+                                            .font(.caption2.weight(.semibold)).foregroundStyle(Palette.muted).monospacedDigit().fixedSize()
+                                    }
+                                }
+                            }
+                            .padding(DS.s8)
+                            .background(RoundedRectangle(cornerRadius: DS.rL, style: .continuous).fill(on ? Color(hex: p.color).opacity(0.16) : .clear))
+                            .contentShape(Rectangle())
+                        }
+                        .buttonStyle(PressStyle())
+                    }
+                }
+            }
+            .scrollBounceBehavior(.basedOnSize)
+            .frame(maxHeight: expanded ? 360 : nil)
+            .fixedSize(horizontal: false, vertical: !expanded)
         }
         .padding(DS.s16)
-        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: DS.r2XL, style: .continuous))
-        .padding(DS.s12)
+        .background(RoundedRectangle(cornerRadius: DS.r2XL, style: .continuous).fill(Palette.card.opacity(0.94)))
+        .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: DS.r2XL, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: DS.r2XL, style: .continuous).strokeBorder(Palette.stroke, lineWidth: 1))
+        .shadow(color: .black.opacity(0.25), radius: 20, y: 8)
+        .padding(.horizontal, DS.s12).padding(.bottom, DS.s12)
+        .sensoryFeedback(.selection, trigger: selected?.id)
     }
 
     private func emptyCard(_ d: AppData) -> some View {

@@ -759,9 +759,9 @@ struct HomeView: View {
         let s = d.scoreDetail
         let tint = s.value >= 60 ? Palette.accent : s.value >= 40 ? Palette.amber : Palette.coral
         return VStack(alignment: .leading, spacing: DS.s10) {
-            Label(String(localized: "Ваш балл"), systemImage: "heart.fill").font(.footnote.weight(.semibold)).foregroundStyle(Palette.coral)
+            Label(String(localized: "Финансовый пульс"), systemImage: "waveform.path.ecg").font(.footnote.weight(.semibold)).foregroundStyle(Palette.coral)
                 .lineLimit(1).minimumScaleFactor(0.65)
-                .explained(String(localized: "Балл от 0 до 100 показывает, насколько устойчивы ваши финансы. Нажмите на карточку — увидите, из чего он складывается и что его поднимет."))
+                .explained(String(localized: "Пульс от 0 до 100 — четыре опоры ваших финансов в одном числе. Нажмите, чтобы увидеть опоры и главный рычаг."))
                 .frame(height: 16)
             HStack(spacing: DS.s10) {
                 ZStack {

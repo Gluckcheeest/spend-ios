@@ -455,9 +455,14 @@ private struct ActiveTripCard: View {
             Button(String(localized: "Завершить"), role: .destructive) { end() }
         } message: { Text(String(localized: "Новые траты больше не будут попадать в поездку. Итоги останутся в истории.")) }
         .sheet(item: $finished) { t in
-            NavigationStack { ScrollView { TripSummaryCard(trip: t).padding(DS.s16) }.navigationTitle(t.name).navigationBarTitleDisplayMode(.inline) }
+            NavigationStack {
+                ScrollView { TripSummaryCard(trip: t).padding(.horizontal, DS.s16).padding(.bottom, DS.s24) }
+                    .backdrop(Palette.cyan)
+                    .navigationBarTitleDisplayMode(.inline)
+                    .toolbar { ToolbarItem(placement: .confirmationAction) { GlassButton(symbol: "checkmark", label: String(localized: "Готово")) { finished = nil } } }
+            }
                 .environment(store)
-                .presentationDetents([.fraction(0.62), .large])
+                .presentationDetents([.large])
         }
         .sensoryFeedback(.selection, trigger: paused)
     }
@@ -483,7 +488,8 @@ private struct ActiveTripCard: View {
         store.change { d in
             if let i = d.trips.firstIndex(where: { $0.id == id }) {
                 // Конец — вчера, если сегодня ещё ничего не потрачено; иначе сегодня.
-                d.trips[i].end = Date()
+                d.trips[i].end = max(d.trips[i].start, Date())
+                d.trips[i].finishedAt = Date()
                 d.trips[i].paused = nil
                 done = d.trips[i]
             }
