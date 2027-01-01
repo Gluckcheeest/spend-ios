@@ -104,7 +104,7 @@ struct SubsBubbles: View {
                         .foregroundStyle(Palette.ink).moneyPrivacy(store.hide)
                 }
                 if b.radius > 58 {
-                    Text("\(Int((share * 100).rounded()))%").font(.caption2.weight(.semibold)).foregroundStyle(Palette.muted)
+                    Text("\(Int((share * 100).rounded()))%").font(.caption2.weight(.medium)).foregroundStyle(Palette.muted)
                 }
             }
             if b.radius <= 26 { SubIcon(b.r, size: b.radius * 1.3) }

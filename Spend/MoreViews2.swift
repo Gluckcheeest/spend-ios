@@ -253,9 +253,9 @@ struct TripsView: View {
                 ForEach(groups, id: \.0) { g in
                     if !g.1.isEmpty {
                         HStack {
-                            Text(g.0).font(.title3.weight(.bold)).foregroundStyle(Palette.ink)
+                            Text(g.0).font(.title3.weight(.semibold)).foregroundStyle(Palette.ink)
                             Spacer()
-                            Text(verbatim: "\(g.1.count)").font(.subheadline.weight(.semibold)).foregroundStyle(Palette.muted)
+                            Text(verbatim: "\(g.1.count)").font(.subheadline.weight(.medium)).foregroundStyle(Palette.muted)
                         }
                         .padding(.top, DS.s8).padding(.horizontal, DS.s4)
                         ForEach(g.1) { trip in
@@ -351,7 +351,7 @@ struct TripsView: View {
         return HStack(spacing: 0) {
             VStack(spacing: DS.s4) {
                 Text(trip.country.map(Countries.flag) ?? trip.emoji).font(.system(size: 34))
-                Text(trip.start.formatted(.dateTime.month(.abbreviated))).font(.caption2.weight(.bold)).foregroundStyle(Palette.muted).textCase(.uppercase)
+                Text(trip.start.formatted(.dateTime.month(.abbreviated))).font(.caption2.weight(.semibold)).foregroundStyle(Palette.muted).textCase(.uppercase)
             }
             .frame(width: 72)
             .padding(.vertical, DS.s14)
@@ -648,9 +648,9 @@ struct DebtsView: View {
                     let iOwe = groups[key]?.first?.iOwe ?? false
                     if key == keys.first(where: { groups[$0]?.first?.iOwe == iOwe }) {
                         HStack {
-                            Text(iOwe ? String(localized: "Я должен") : String(localized: "Мне должны")).font(.title3.weight(.bold)).foregroundStyle(Palette.ink)
+                            Text(iOwe ? String(localized: "Я должен") : String(localized: "Мне должны")).font(.title3.weight(.semibold)).foregroundStyle(Palette.ink)
                             Spacer()
-                            Text(Money.format(iOwe ? t.iOwe : t.owedToMe, d.base)).font(.subheadline.weight(.semibold)).monospacedDigit()
+                            Text(Money.format(iOwe ? t.iOwe : t.owedToMe, d.base)).font(.subheadline.weight(.medium)).monospacedDigit()
                                 .foregroundStyle(iOwe ? Palette.coral : Palette.income).moneyPrivacy(store.hide)
                         }
                         .padding(.top, DS.s8)
@@ -679,7 +679,7 @@ struct DebtsView: View {
                 }
                 if !closed.isEmpty {
                     Button(showClosed ? String(localized: "Скрыть закрытые") : String(localized: "Закрытые · \(closed.count)")) { withAnimation { showClosed.toggle() } }
-                        .font(.subheadline.weight(.semibold)).foregroundStyle(Palette.muted).padding(.top, DS.s6)
+                        .font(.subheadline.weight(.medium)).foregroundStyle(Palette.muted).padding(.top, DS.s6)
                     if showClosed { ForEach(closed) { debt in Button { viewing = debt } label: { row(debt, d).opacity(0.5) }.buttonStyle(.plain) } }
                 }
                 Button { adding = true } label: {
@@ -731,7 +731,7 @@ struct DebtsView: View {
             Text(String(first.person.prefix(1)).uppercased()).font(.headline).foregroundStyle(tint)
                 .frame(width: 44, height: 44).background(Circle().fill(tint.opacity(0.18)))
                 .overlay(alignment: .bottomTrailing) {
-                    Text(verbatim: "\(list.count)").font(.system(size: 10, weight: .heavy)).foregroundStyle(.white)
+                    Text(verbatim: "\(list.count)").font(.system(size: 10, weight: .bold)).foregroundStyle(.white)
                         .frame(width: 18, height: 18).background(Circle().fill(tint))
                         .overlay(Circle().strokeBorder(Palette.card, lineWidth: 2)).offset(x: 4, y: 4)
                 }
@@ -742,7 +742,7 @@ struct DebtsView: View {
             }
             Spacer()
             Text(Money.format(left, cur)).font(.system(.subheadline, design: .rounded).weight(.semibold)).foregroundStyle(tint).moneyPrivacy(store.hide)
-            Image(systemName: "chevron.down").font(.caption.weight(.bold)).foregroundStyle(Palette.faint)
+            Image(systemName: "chevron.down").font(.caption.weight(.semibold)).foregroundStyle(Palette.faint)
                 .rotationEffect(.degrees(open ? 180 : 0))
         }
         .card(padding: 14, radius: 22)
@@ -766,7 +766,7 @@ struct DebtsView: View {
                 Text(String(debt.person.prefix(1)).uppercased())
                     .font(.headline).foregroundStyle(debt.iOwe ? Palette.coral : Palette.income)
                 Image(systemName: debt.iOwe ? "arrow.up.right" : "arrow.down.left")
-                    .font(.system(size: 9, weight: .heavy)).foregroundStyle(.white)
+                    .font(.system(size: 9, weight: .bold)).foregroundStyle(.white)
                     .frame(width: 18, height: 18).background(Circle().fill(debt.iOwe ? Palette.coral : Palette.income))
                     .overlay(Circle().strokeBorder(Palette.card, lineWidth: 2))
                     .offset(x: 16, y: 16)
@@ -890,7 +890,7 @@ struct DebtEditor: View {
                             HStack {
                                 Label(String(localized: "Вернули часть или изменить сумму"), systemImage: "plusminus.circle.fill")
                                 Spacer()
-                                Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(Palette.faint)
+                                Image(systemName: "chevron.right").font(.footnote.weight(.medium)).foregroundStyle(Palette.faint)
                             }
                             .foregroundStyle(Palette.ink)
                         }
@@ -989,7 +989,7 @@ struct BankImportView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: DS.s14) {
                 VStack(alignment: .leading, spacing: DS.s8) {
-                    Text(String(localized: "Траты из SMS банка")).font(.title3.weight(.bold))
+                    Text(String(localized: "Траты из SMS банка")).font(.title3.weight(.semibold))
                     Text(String(localized: "iOS не даёт приложениям читать чужие уведомления. Но «Команды» умеют передавать текст SMS от банка в Embera — он сам найдёт сумму, валюту и магазин."))
                         .font(.subheadline).foregroundStyle(Palette.muted)
                 }
@@ -1172,7 +1172,7 @@ struct YearRecapView: View {
                     .accessibilityHidden(true)
                     Spacer()
                 }
-                Text(big).font(.system(size: DS.fixed(52), weight: .heavy, design: .rounded)).lineLimit(2).minimumScaleFactor(0.4).moneyPrivacy(store.hide)
+                Text(big).font(.system(size: DS.fixed(52), weight: .bold, design: .rounded)).lineLimit(2).minimumScaleFactor(0.4).moneyPrivacy(store.hide)
                 Text(sub).font(.title3.weight(.semibold)).moneyPrivacy(store.hide)
                 if let foot { Text(foot).font(.subheadline).opacity(0.85) }
             }
@@ -1186,8 +1186,8 @@ struct YearRecapView: View {
     @MainActor
     private func snapshot(_ r: YearRecap, _ d: AppData) -> Image {
         let v = VStack(alignment: .leading, spacing: DS.s14) {
-            Text("Embera · \(String(r.year))").font(.title2.weight(.heavy))
-            Text(Money.short(r.spent, d.base)).font(.system(size: DS.fixed(64), weight: .heavy, design: .rounded))
+            Text("Embera · \(String(r.year))").font(.title2.weight(.bold))
+            Text(Money.short(r.spent, d.base)).font(.system(size: DS.fixed(64), weight: .bold, design: .rounded))
             Text(String(localized: "потрачено за \(r.days) дн. · \(r.count) операций")).font(.title3.weight(.semibold))
             if let c = r.topCategory { Text(String(localized: "Больше всего ушло на") + ": " + c.0.name).font(.title3) }
             if let m = r.topMerchant { Text(String(localized: "Любимое место") + ": " + m.name).font(.title3) }
@@ -1370,7 +1370,7 @@ struct FamilyView: View {
         let total = byPerson.values.reduce(0, +)
         VStack(alignment: .leading, spacing: DS.s10) {
             HStack {
-                Text(d.family.name).font(.title3.weight(.bold))
+                Text(d.family.name).font(.title3.weight(.semibold))
                 Spacer()
                 StatusPill(text: String(localized: "Мест: \(max(1, byPerson.count)) из 6"), tint: Palette.violet)
             }
@@ -1466,7 +1466,7 @@ struct FamilyView: View {
 func emptyState(_ symbol: String, _ title: String, _ text: String) -> some View {
     VStack(spacing: DS.s10) {
         Image(systemName: symbol).font(.system(size: DS.fixed(38))).foregroundStyle(Palette.violet).bounceOnAppear()
-        Text(title).font(.title3.weight(.bold))
+        Text(title).font(.title3.weight(.semibold))
         Text(text).font(.subheadline).foregroundStyle(Palette.muted).multilineTextAlignment(.center)
     }
     .frame(maxWidth: .infinity).padding(.vertical, DS.s32)

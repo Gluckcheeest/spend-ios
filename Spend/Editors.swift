@@ -39,12 +39,13 @@ struct SpendForm<Content: View>: View {
 /// Поле формы со значком слева: сразу видно, что это за строка, даже когда она заполнена.
 struct IconField<Content: View>: View {
     var symbol: String
-    var tint: Color = Palette.muted
+    var tint: Color = Palette.faint
     @ViewBuilder var content: Content
     var body: some View {
         HStack(spacing: DS.s12) {
+            // Значок строки — тихий, чтобы не спорить с текстом.
             Image(systemName: symbol)
-                .font(.system(.subheadline, weight: .semibold))
+                .font(.system(.subheadline, weight: .regular))
                 .foregroundStyle(tint)
                 .frame(width: 22)
                 .accessibilityHidden(true)
@@ -197,7 +198,7 @@ struct SwatchRow: View {
                                 if c == Palette.neutralSwatch {
                                     Image(systemName: on ? "checkmark" : "circle.slash").font(.subheadline.weight(.semibold)).foregroundStyle(Palette.ink.opacity(0.7))
                                 } else if on {
-                                    Image(systemName: "checkmark").font(.subheadline.weight(.heavy)).foregroundStyle(.white)
+                                    Image(systemName: "checkmark").font(.subheadline.weight(.bold)).foregroundStyle(.white)
                                 }
                             }
                             .padding(3)

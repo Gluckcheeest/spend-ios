@@ -318,7 +318,7 @@ struct EntrySheet: View {
                     .accessibilityHidden(true)
                     Text(left >= 0 ? String(localized: "В бюджете останется \(Money.format(left, d.base))")
                          : String(localized: "Превысит бюджет на \(Money.format(-left, d.base))"))
-                        .font(.subheadline.weight(.semibold)).monospacedDigit()
+                        .font(.subheadline.weight(.medium)).monospacedDigit()
                         .lineLimit(1).minimumScaleFactor(0.6)
                         .foregroundStyle(left >= 0 ? Palette.muted : Palette.coral)
                         .contentTransition(.numericText())
@@ -338,7 +338,7 @@ struct EntrySheet: View {
             if kind == .transfer, !isEditing, let to = d.account(toAccountID), value > 0 {
                 let got = to.currency == currency ? value : (toAmount ?? d.convert(value, from: currency, to: to.currency))
                 Text(String(localized: "На «\(to.name)» станет \(Money.format(d.balance(of: to) + got, to.currency))"))
-                    .font(.subheadline.weight(.semibold)).monospacedDigit().foregroundStyle(Palette.muted)
+                    .font(.subheadline.weight(.medium)).monospacedDigit().foregroundStyle(Palette.muted)
                     .lineLimit(1).minimumScaleFactor(0.7).contentTransition(.numericText())
                     .animation(.snappy(duration: 0.2), value: expr)
             }
@@ -402,7 +402,7 @@ struct EntrySheet: View {
                 Text(kind == .transfer ? String(localized: "Откуда: \(a?.name ?? String(localized: "Счёт"))") : (a?.name ?? String(localized: "Без счёта")))
                     .font(.system(.subheadline, design: .rounded).weight(.semibold))
                     .foregroundStyle(Palette.ink)
-                Image(systemName: "chevron.down").font(.caption.weight(.bold)).foregroundStyle(Palette.muted)
+                Image(systemName: "chevron.down").font(.caption.weight(.semibold)).foregroundStyle(Palette.muted)
             }
             .padding(.leading, DS.s6).padding(.trailing, DS.s16)
             .frame(height: 44)
@@ -1043,7 +1043,7 @@ struct SuccessBurst: View {
                                 .font(.system(size: 34, weight: .bold, design: .rounded)).monospacedDigit()
                                 .foregroundStyle(card.amountColor)
                                 .lineLimit(1).minimumScaleFactor(0.5)
-                            Text(card.title).font(.subheadline.weight(.semibold)).foregroundStyle(Palette.muted).lineLimit(1)
+                            Text(card.title).font(.subheadline.weight(.medium)).foregroundStyle(Palette.muted).lineLimit(1)
                         }
                     }
                 }

@@ -231,9 +231,9 @@ struct ProView: View {
         ]
         return VStack(spacing: 0) {
             HStack {
-                Text(String(localized: "Бесплатная версия")).font(.caption.weight(.semibold)).foregroundStyle(Palette.muted)
+                Text(String(localized: "Бесплатная версия")).font(.caption.weight(.medium)).foregroundStyle(Palette.muted)
                     .frame(maxWidth: .infinity, alignment: .trailing)
-                Text(verbatim: "Pro").font(.caption.weight(.heavy)).foregroundStyle(tint)
+                Text(verbatim: "Pro").font(.caption.weight(.bold)).foregroundStyle(tint)
                     .frame(width: 56)
             }
             .padding(.horizontal, DS.s16).padding(.vertical, DS.s10)
@@ -450,7 +450,7 @@ struct ProView: View {
         return Button { withAnimation(.snappy) { selected = id } } label: {
             VStack(alignment: .leading, spacing: DS.s4) {
                 HStack {
-                    Text(title).font(.subheadline.weight(.semibold)).foregroundStyle(Palette.ink).lineLimit(1)
+                    Text(title).font(.subheadline.weight(.medium)).foregroundStyle(Palette.ink).lineLimit(1)
                     Spacer(minLength: 0)
                     Image(systemName: on ? "checkmark.circle.fill" : "circle").font(.body)
                         .foregroundStyle(on ? Palette.ink : Palette.faint)
@@ -507,7 +507,7 @@ private struct ProHero: View {
             VStack(alignment: .leading, spacing: DS.s6) {
                 HStack(spacing: DS.s8) {
                     Text(verbatim: "Embera").font(.system(.largeTitle, design: .rounded, weight: .bold))
-                    Text(verbatim: family ? "PRO FAMILY" : "PRO").font(.system(.subheadline, design: .rounded, weight: .heavy))
+                    Text(verbatim: family ? "PRO FAMILY" : "PRO").font(.system(.subheadline, design: .rounded, weight: .bold))
                         .foregroundStyle(Palette.onAccent)
                         .padding(.horizontal, DS.s8).padding(.vertical, DS.s4)
                         .background(Capsule().fill(tint))

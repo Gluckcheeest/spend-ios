@@ -29,7 +29,7 @@ struct WorkHero: View {
             let top = max(8, days.map { $0.paid + $0.unpaid }.max() ?? 0)
             let total = days.reduce(0) { $0 + $1.paid + $1.unpaid }
             HStack {
-                Text(String(localized: "Последние 14 дней")).font(.caption.weight(.semibold)).foregroundStyle(Palette.muted)
+                Text(String(localized: "Последние 14 дней")).font(.caption.weight(.medium)).foregroundStyle(Palette.muted)
                 Spacer()
                 Text(String(localized: "\(String(format: "%.1f", total).replacingOccurrences(of: ".0", with: "")) ч")).font(.caption.weight(.semibold)).monospacedDigit().foregroundStyle(Palette.amber)
             }
@@ -100,7 +100,7 @@ struct BusinessHero: View {
     private func legend(_ title: String, _ v: Double, _ c: Color) -> some View {
         VStack(alignment: .leading, spacing: DS.s2) {
             HStack(spacing: DS.s4) { Circle().fill(c).frame(width: DS.s6, height: DS.s6); Text(title) }
-                .font(.caption2.weight(.semibold)).foregroundStyle(Palette.muted)
+                .font(.caption2.weight(.medium)).foregroundStyle(Palette.muted)
             Text(Money.short(v, store.data.base)).font(.system(.subheadline, design: .rounded).weight(.semibold)).monospacedDigit()
                 .moneyPrivacy(store.hide)
         }

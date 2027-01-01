@@ -216,9 +216,9 @@ struct PetsStatsView: View {
                 Text(title).font(.subheadline.weight(.medium)).foregroundStyle(Palette.ink).lineLimit(1)
                 Spacer(minLength: DS.s8)
                 Text(share.formatted(.percent.precision(.fractionLength(0)))).font(.caption).foregroundStyle(Palette.muted).monospacedDigit()
-                Text(Money.format(value, store.data.base)).font(.subheadline.weight(.semibold)).monospacedDigit().foregroundStyle(Palette.ink)
+                Text(Money.format(value, store.data.base)).font(.subheadline.weight(.medium)).monospacedDigit().foregroundStyle(Palette.ink)
                     .moneyPrivacy(store.hide)
-                if chevron { Image(systemName: "chevron.right").font(.caption2.weight(.bold)).foregroundStyle(Palette.faint) }
+                if chevron { Image(systemName: "chevron.right").font(.caption2.weight(.semibold)).foregroundStyle(Palette.faint) }
             }
             GeometryReader { geo in
                 ZStack(alignment: .leading) {
@@ -323,7 +323,7 @@ struct PetsStatsView: View {
                             PetAvatar(pet: p, size: 30)
                             Text(p.name).font(.subheadline)
                             Spacer()
-                            Text(Money.format(avg, d.base)).font(.subheadline.weight(.semibold)).monospacedDigit().moneyPrivacy(store.hide)
+                            Text(Money.format(avg, d.base)).font(.subheadline.weight(.medium)).monospacedDigit().moneyPrivacy(store.hide)
                         }
                     }
                     Text(String(localized: "За последние 12 месяцев, с месяца первой траты. Трата на нескольких питомцев делится между ними поровну."))
@@ -351,7 +351,7 @@ struct PetsStatsView: View {
                 }
                 ForEach(DayGroup.make(sorted)) { g in
                     VStack(alignment: .leading, spacing: DS.s10) {
-                        Text(DayFormat.label(g.day)).font(.subheadline.weight(.semibold)).foregroundStyle(Palette.muted)
+                        Text(DayFormat.label(g.day)).font(.subheadline.weight(.medium)).foregroundStyle(Palette.muted)
                         ForEach(g.items) { t in
                             TxnLink(id: t.id) { TxnRow(txn: t) }
                                 .buttonStyle(.plain).txnMenu(t)

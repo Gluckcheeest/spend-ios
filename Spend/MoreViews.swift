@@ -158,7 +158,7 @@ struct HomeEditorView: View {
                     .background(RoundedRectangle(cornerRadius: DS.rS, style: .continuous).fill(color))
                 Text(title).foregroundStyle(Palette.ink)
                 Spacer()
-                Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(Palette.faint)
+                Image(systemName: "chevron.right").font(.footnote.weight(.medium)).foregroundStyle(Palette.faint)
             }
             .contentShape(Rectangle())
         }
@@ -325,7 +325,7 @@ struct GeneralSettingsView: View {
                                 store.updateSettings { $0.accentHex = h }
                             } label: {
                                 Circle().fill(Palette.swatch(h)).frame(width: DS.iconS, height: DS.iconS)
-                                    .overlay { if on { Image(systemName: "checkmark").font(.caption.weight(.heavy)).foregroundStyle(.black.opacity(0.75)) } }
+                                    .overlay { if on { Image(systemName: "checkmark").font(.caption.weight(.bold)).foregroundStyle(.black.opacity(0.75)) } }
                                     .padding(4)
                                     .overlay(Circle().strokeBorder(Palette.ink, lineWidth: on ? 2 : 0))
                                     .animation(.snappy, value: on)
@@ -588,7 +588,7 @@ struct WishlistView: View {
                 if d.wishes.isEmpty {
                     VStack(spacing: DS.s10) {
                         Image(systemName: "gift.fill").font(.system(size: DS.fixed(40))).foregroundStyle(Palette.coral)
-                        Text(String(localized: "Список хотелок")).font(.title3.weight(.bold))
+                        Text(String(localized: "Список хотелок")).font(.title3.weight(.semibold))
                         Text(String(localized: "Добавьте то, что хочется купить: фото, цену и ссылку. Embera покажет, сколько часов работы это стоит, и вырежет фон с фото."))
                             .font(.subheadline).foregroundStyle(Palette.muted).multilineTextAlignment(.center)
                     }
@@ -698,7 +698,7 @@ struct WishCard: View {
                 }
             }
             .frame(height: DS.chartS)
-            Text(wish.name).font(.subheadline.weight(.semibold)).lineLimit(2)
+            Text(wish.name).font(.subheadline.weight(.medium)).lineLimit(2)
             Text(Money.format(wish.price, wish.currency)).font(.system(.headline, design: .rounded)).monospacedDigit().moneyPrivacy(store.hide)
             if wish.soldAt != nil {
                 Text(wish.soldPrice.map { String(localized: "Продано за \(Money.format($0, wish.currency))") } ?? String(localized: "Продано"))
@@ -706,9 +706,9 @@ struct WishCard: View {
                     .padding(.horizontal, DS.s8).padding(.vertical, DS.s2)
                     .background(Capsule().fill(Palette.income.opacity(0.14))).moneyPrivacy(store.hide)
             } else if wish.bought, let at = wish.boughtAt {
-                Text(String(localized: "Есть с \(DayFormat.dayMonth(at))")).font(.caption.weight(.semibold)).foregroundStyle(Palette.muted)
+                Text(String(localized: "Есть с \(DayFormat.dayMonth(at))")).font(.caption.weight(.medium)).foregroundStyle(Palette.muted)
             } else if WishImages.image(wish.image) != nil, let h = d.workHours(wish.price, wish.currency) {
-                Text(h).font(.caption.weight(.semibold)).foregroundStyle(Palette.muted)
+                Text(h).font(.caption.weight(.medium)).foregroundStyle(Palette.muted)
                     .padding(.horizontal, DS.s8).padding(.vertical, DS.s2)
                     .background(Capsule().fill(Palette.ink.opacity(0.08)))
             }

@@ -81,7 +81,7 @@ struct LoanCalculatorView: View {
                     HStack {
                         Text(String(localized: "В кредит")).foregroundStyle(Palette.muted)
                         Spacer()
-                        Text(Money.format(principal, cur)).font(.body.weight(.semibold)).monospacedDigit()
+                        Text(Money.format(principal, cur)).font(.body.weight(.medium)).monospacedDigit()
                     }
                     .padding(DS.s12)
                     .background(RoundedRectangle(cornerRadius: DS.rM, style: .continuous).fill(Palette.ink.opacity(0.05)))
@@ -139,7 +139,7 @@ struct LoanCalculatorView: View {
                             Text(verbatim: "#").frame(width: 34, alignment: .leading)
                             Text(String(localized: "Платёж")); Spacer(); Text(String(localized: "Проценты")); Spacer(); Text(String(localized: "Остаток"))
                         }
-                        .font(.caption.weight(.semibold)).foregroundStyle(Palette.muted)
+                        .font(.caption.weight(.medium)).foregroundStyle(Palette.muted)
                         ForEach(showAll ? plan.rows : Array(plan.rows.prefix(12)), id: \.n) { r in
                             HStack {
                                 Text("\(r.n)").frame(width: 34, alignment: .leading).foregroundStyle(Palette.muted)

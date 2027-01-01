@@ -43,7 +43,7 @@ struct SettingsView: View {
                 .foregroundStyle(isPro ? Palette.onInk : Palette.muted)
                 .padding(.horizontal, DS.s10).padding(.vertical, DS.s4)
                 .background(Capsule().fill(isPro ? Palette.ink : Palette.ink.opacity(0.07)))
-            Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(Palette.faint)
+            Image(systemName: "chevron.right").font(.footnote.weight(.medium)).foregroundStyle(Palette.faint)
         }
         .padding(DS.s14)
         .background(RoundedRectangle(cornerRadius: DS.r2XL, style: .continuous).fill(.surface))
@@ -559,7 +559,7 @@ struct ExportOptionsView: View {
                             exportStat(String(localized: "Доходы"), Money.short(earned, base), Palette.income)
                         }
                         VStack(alignment: .leading, spacing: DS.s6) {
-                            Text(String(localized: "Колонки")).font(.caption.weight(.semibold)).foregroundStyle(Palette.muted)
+                            Text(String(localized: "Колонки")).font(.caption.weight(.medium)).foregroundStyle(Palette.muted)
                             FlowChips(items: [String(localized: "Дата"), String(localized: "Тип"), String(localized: "Сумма"), String(localized: "Валюта"),
                                               String(localized: "Категория"), String(localized: "Счёт"), String(localized: "Заметка"), String(localized: "Теги")])
                         }
@@ -582,7 +582,7 @@ struct ExportOptionsView: View {
                         .buttonStyle(PressStyle())
                     } else {
                         Text(String(localized: "Нет операций за этот период"))
-                            .font(.subheadline.weight(.semibold)).foregroundStyle(Palette.muted)
+                            .font(.subheadline.weight(.medium)).foregroundStyle(Palette.muted)
                             .frame(maxWidth: .infinity).frame(height: 54)
                             .background(Capsule().fill(Palette.ink.opacity(0.06)))
                     }

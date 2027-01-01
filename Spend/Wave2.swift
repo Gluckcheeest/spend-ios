@@ -192,7 +192,7 @@ struct SplitSheet: View {
             HStack(spacing: DS.s12) {
                 avatar(v.name, tint: color(v))
                 VStack(alignment: .leading, spacing: 1) {
-                    Text(v.name).font(.subheadline.weight(.semibold)).lineLimit(1)
+                    Text(v.name).font(.subheadline.weight(.medium)).lineLimit(1)
                     Text(Money.format(v.amount, currency)).font(.footnote).monospacedDigit().foregroundStyle(Palette.muted).contentTransition(.numericText())
                 }
                 Spacer(minLength: DS.s8)
@@ -204,7 +204,7 @@ struct SplitSheet: View {
                         .frame(width: 104)
                 }
                 Button { remove(v) } label: {
-                    Image(systemName: "xmark").font(.caption.weight(.bold)).foregroundStyle(Palette.muted)
+                    Image(systemName: "xmark").font(.caption.weight(.semibold)).foregroundStyle(Palette.muted)
                         .frame(width: 30, height: 30).background(Circle().fill(Palette.ink.opacity(0.07)))
                 }
                 .buttonStyle(PressStyle())

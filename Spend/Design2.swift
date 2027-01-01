@@ -116,7 +116,7 @@ struct NeutralToggleStyle: ToggleStyle {
                     .shadow(color: .black.opacity(0.22), radius: 1.5, y: 1)
                     .overlay {
                         Image(systemName: "checkmark")
-                            .font(.system(size: 9, weight: .heavy))
+                            .font(.system(size: 9, weight: .bold))
                             .foregroundStyle(Palette.accent.mix(with: .black, by: 0.25))
                             .opacity(on ? 1 : 0)
                             .scaleEffect(on ? 1 : 0.4)
@@ -385,14 +385,14 @@ struct IconMenuRow<V: Hashable>: View {
                 // Значок — как у полей формы (IconField): одна колонка значков на весь экран.
                 if let symbol {
                     HStack(spacing: DS.s12) {
-                        Image(systemName: symbol).font(.system(.subheadline, weight: .semibold)).foregroundStyle(Palette.muted).frame(width: 22)
+                        Image(systemName: symbol).font(.system(.subheadline, weight: .regular)).foregroundStyle(Palette.faint).frame(width: 22)
                         Text(title).foregroundStyle(Palette.ink)
                     }
                 } else { Text(title).foregroundStyle(Palette.ink) }
                 Spacer(minLength: DS.s8)
                 if let s = cur?.symbol { Image(systemName: s).font(.subheadline).foregroundStyle(Palette.muted) }
                 Text(cur?.title ?? "—").foregroundStyle(Palette.muted).lineLimit(1)
-                Image(systemName: "chevron.up.chevron.down").font(.caption.weight(.semibold)).foregroundStyle(Palette.muted)
+                Image(systemName: "chevron.up.chevron.down").font(.caption.weight(.medium)).foregroundStyle(Palette.muted)
             }
             .contentShape(Rectangle())
         }

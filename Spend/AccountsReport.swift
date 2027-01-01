@@ -48,7 +48,7 @@ struct AccountsSpendCard: View {
                         .chartXAxis(.hidden).chartYAxis(.hidden)
                         .frame(width: 64, height: 28)
                         .accessibilityHidden(true)
-                        Text(Money.format(r.sum, d.base)).font(.subheadline.weight(.semibold)).monospacedDigit()
+                        Text(Money.format(r.sum, d.base)).font(.subheadline.weight(.medium)).monospacedDigit()
                             .frame(minWidth: 70, alignment: .trailing)
                             .moneyPrivacy(store.hide)
                     }
@@ -81,7 +81,7 @@ struct AccountsSpendCard: View {
     private func legend(_ c: Color, _ title: String, _ value: String) -> some View {
         VStack(alignment: .leading, spacing: 2) {
             HStack(spacing: DS.s6) { Circle().fill(c).frame(width: 8, height: 8); Text(title).font(.caption).foregroundStyle(Palette.muted) }
-            Text(value).font(.subheadline.weight(.semibold)).monospacedDigit().moneyPrivacy(store.hide)
+            Text(value).font(.subheadline.weight(.medium)).monospacedDigit().moneyPrivacy(store.hide)
         }
     }
 }

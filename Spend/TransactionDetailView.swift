@@ -108,7 +108,7 @@ struct TransactionDetailView: View {
                     CategoryIcon(symbol: d.symbol(of: t), color: tint, size: 84, badge: t.source.isAutomatic ? t.source.symbol : nil)
                         .environment(\.iconStyle, iconStyle == 0 ? 4 : iconStyle)
                     Text(t.kind == .transfer ? String(localized: "Перевод") : (d.category(t.categoryID)?.name ?? String(localized: "Без категории")))
-                        .font(.headline).foregroundStyle(Palette.muted)
+                        .font(.body).foregroundStyle(Palette.muted)
                     Text(Money.signed(t.amount, t.currency, kind: t.kind))
                         .font(.system(size: DS.fixed(44), weight: .bold, design: .rounded))
                         .foregroundStyle(t.kind == .income ? Palette.income : Palette.ink)

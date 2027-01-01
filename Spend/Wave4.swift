@@ -64,7 +64,7 @@ struct CardFace: View {
             RoundedRectangle(cornerRadius: DS.rS, style: .continuous)
                 .fill(LinearGradient(colors: [c, c.opacity(0.55)], startPoint: .topLeading, endPoint: .bottomTrailing))
             VStack(alignment: .leading, spacing: 0) {
-                Text(verbatim: CardSystem.label(account.cardSystem)).font(.system(size: 8, weight: .heavy)).foregroundStyle(.white.opacity(0.9))
+                Text(verbatim: CardSystem.label(account.cardSystem)).font(.system(size: 8, weight: .bold)).foregroundStyle(.white.opacity(0.9))
                     .lineLimit(1).minimumScaleFactor(0.5)
                 Spacer(minLength: 0)
                 Text(verbatim: "••" + (account.last4 ?? "")).font(.system(size: 8, weight: .semibold, design: .monospaced)).foregroundStyle(.white)

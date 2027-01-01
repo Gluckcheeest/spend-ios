@@ -41,7 +41,7 @@ struct CategoryPickerSheet: View {
                         }
                         ForEach(d.topCategories(kind).filter { !d.children(of: $0.id).isEmpty }) { top in
                             VStack(alignment: .leading, spacing: DS.s10) {
-                                Text(top.name).font(.subheadline.weight(.semibold)).foregroundStyle(Palette.muted)
+                                Text(top.name).font(.subheadline.weight(.medium)).foregroundStyle(Palette.muted)
                                 LazyVGrid(columns: columns, spacing: DS.s14) {
                                     cell(top, title: top.name, selected: selection == top.id) { pick(top.id) }
                                     ForEach(d.children(of: top.id)) { c in cell(c, title: c.name, selected: selection == c.id) { pick(c.id) } }
@@ -147,7 +147,7 @@ struct CategoryPickerSheet: View {
     private func addCell(_ action: @escaping () -> Void) -> some View {
         Button(action: action) {
             VStack(spacing: DS.s8) {
-                Image(systemName: "plus").font(.system(.title2, weight: .semibold)).foregroundStyle(Palette.muted)
+                Image(systemName: "plus").font(.system(.title2, weight: .medium)).foregroundStyle(Palette.muted)
                     .frame(width: DS.iconXL, height: DS.iconXL)
                     .background(plateShape.stroke(Palette.faint, style: StrokeStyle(lineWidth: 1.5, dash: [5])))
                 Text(String(localized: "Новая")).font(.caption.weight(.medium)).foregroundStyle(Palette.muted).frame(height: 32, alignment: .top)
@@ -450,7 +450,7 @@ struct MonthCalendar: View {
             }
             HStack(spacing: 0) {
                 ForEach(weekdays, id: \.self) { w in
-                    Text(w).font(.caption2.weight(.bold)).foregroundStyle(Palette.faint).frame(maxWidth: .infinity)
+                    Text(w).font(.caption2.weight(.semibold)).foregroundStyle(Palette.faint).frame(maxWidth: .infinity)
                 }
             }
             LazyVGrid(columns: cols, spacing: DS.s6) {

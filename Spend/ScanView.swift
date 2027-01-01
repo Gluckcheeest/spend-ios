@@ -101,7 +101,7 @@ struct ScanView: View {
                         .buttonStyle(PressStyle())
                         if failed || result != nil || !rows.isEmpty {
                             Button(String(localized: "Ввести вручную")) { finish(nil) }
-                                .font(.subheadline.weight(.semibold)).foregroundStyle(Palette.muted).padding(.top, DS.s4)
+                                .font(.subheadline.weight(.medium)).foregroundStyle(Palette.muted).padding(.top, DS.s4)
                         }
                     }
                     }
@@ -228,7 +228,7 @@ struct ScanView: View {
     private func sourceTile(_ symbol: String, _ title: String) -> some View {
         HStack(spacing: DS.s8) {
             Image(systemName: symbol).font(.subheadline.weight(.semibold))
-            Text(title).font(.subheadline.weight(.semibold)).lineLimit(1).minimumScaleFactor(0.8)
+            Text(title).font(.subheadline.weight(.medium)).lineLimit(1).minimumScaleFactor(0.8)
         }
         .foregroundStyle(Palette.ink)
         .frame(maxWidth: .infinity).frame(height: 46)
@@ -291,7 +291,7 @@ struct ScanView: View {
                         Image(systemName: on ? "checkmark.circle.fill" : "circle").font(.title3)
                             .foregroundStyle(on ? Palette.control : Palette.faint)
                         VStack(alignment: .leading, spacing: DS.s2) {
-                            Text(it.name).font(.subheadline.weight(.semibold)).foregroundStyle(Palette.ink).lineLimit(1)
+                            Text(it.name).font(.subheadline.weight(.medium)).foregroundStyle(Palette.ink).lineLimit(1)
                             Text(cat?.name ?? String(localized: "Без категории")).font(.caption).foregroundStyle(Color(hex: cat?.colorHex ?? 0x94A3B8))
                         }
                         Spacer()

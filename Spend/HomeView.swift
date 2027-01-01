@@ -200,7 +200,7 @@ struct HomeView: View {
                     Button { route = .hub(.accounts) } label: {
                         HStack(spacing: DS.s6) {
                             Label(String(localized: "Кредитные карты"), systemImage: "creditcard.and.123").font(.headline).foregroundStyle(Palette.ink)
-                            Image(systemName: "chevron.right").font(.caption.weight(.bold)).foregroundStyle(Palette.faint)
+                            Image(systemName: "chevron.right").font(.caption.weight(.semibold)).foregroundStyle(Palette.faint)
                         }
                     }
                     .buttonStyle(.plain)
@@ -222,7 +222,7 @@ struct HomeView: View {
                             HStack(spacing: DS.s12) {
                                 CreditMiniCard(account: a)
                                 VStack(alignment: .leading, spacing: 2) {
-                                    Text(a.name).font(.subheadline.weight(.semibold)).foregroundStyle(Palette.ink).lineLimit(1)
+                                    Text(a.name).font(.subheadline.weight(.medium)).foregroundStyle(Palette.ink).lineLimit(1)
                                     Text(used > 0 ? String(localized: "Долг по карте") : bal > 0 ? String(localized: "На карте свои деньги") : String(localized: "Долга нет"))
                                         .font(.caption).foregroundStyle(used > 0 ? Palette.muted : Palette.income)
                                 }
@@ -260,7 +260,7 @@ struct HomeView: View {
                                         Image(systemName: "gauge.with.dots.needle.33percent").foregroundStyle(Palette.accent)
                                         Text(String(localized: "Укажите лимит — покажем, сколько свободно")).foregroundStyle(Palette.ink)
                                         Spacer(minLength: 0)
-                                        Image(systemName: "plus").font(.caption.weight(.bold)).foregroundStyle(Palette.muted)
+                                        Image(systemName: "plus").font(.caption.weight(.semibold)).foregroundStyle(Palette.muted)
                                     }
                                     .font(.caption.weight(.semibold))
                                     .padding(.horizontal, DS.s12).frame(height: 36)
@@ -453,7 +453,7 @@ struct HomeView: View {
                         // В конце ленты — карандаш: какие пузыри показывать и в каком порядке.
                         Button { editMetrics = true } label: {
                             Image(systemName: "pencil")
-                                .font(.system(.subheadline, weight: .bold)).foregroundStyle(Palette.muted)
+                                .font(.system(.subheadline, weight: .semibold)).foregroundStyle(Palette.muted)
                                 .frame(width: 46, height: 46)
                                 .background(Circle().fill(.surface))
                                 .overlay(Circle().strokeBorder(Palette.ink.opacity(0.06), lineWidth: 1))
@@ -518,12 +518,12 @@ struct HomeView: View {
                 .frame(width: DS.iconXXL, height: DS.iconXXL)
                 VStack(alignment: .leading, spacing: DS.s4) {
                     Text(String(localized: "Хотелки · \(open.count)")).font(.footnote.weight(.semibold)).foregroundStyle(Color(hex: 0xF472B6))
-                    Text(top.name).font(.subheadline.weight(.semibold)).lineLimit(1)
+                    Text(top.name).font(.subheadline.weight(.medium)).lineLimit(1)
                     Text([Money.format(top.price, top.currency), d.workHours(top.price, top.currency)].compactMap { $0 }.joined(separator: " · "))
                         .font(.caption).foregroundStyle(Palette.muted).moneyPrivacy(store.hide)
                 }
                 Spacer()
-                Image(systemName: "chevron.right").font(.caption.weight(.semibold)).foregroundStyle(Palette.faint)
+                Image(systemName: "chevron.right").font(.caption.weight(.medium)).foregroundStyle(Palette.faint)
             }
             .card()
             .onTapGesture { route = .hub(.wishlist) }
@@ -788,7 +788,7 @@ struct HomeView: View {
                     Text("\(s.value)").font(.system(.title2, design: .rounded, weight: .bold)).foregroundStyle(tint)
                 }
                 .frame(width: DS.iconXXL, height: DS.iconXXL)
-                Text(s.title).font(.subheadline.weight(.semibold)).lineLimit(3).minimumScaleFactor(0.7).fixedSize(horizontal: false, vertical: true)
+                Text(s.title).font(.subheadline.weight(.medium)).lineLimit(3).minimumScaleFactor(0.7).fixedSize(horizontal: false, vertical: true)
                     .fixedSize(horizontal: false, vertical: true)
             }
             Text(s.next).font(.caption).foregroundStyle(Palette.muted).lineLimit(3).fixedSize(horizontal: false, vertical: true)
@@ -812,7 +812,7 @@ struct HomeView: View {
                     .moneyPrivacy(store.hide)
                 ForEach(Array(next.prefix(3).enumerated()), id: \.offset) { i, r in
                     HStack(spacing: DS.s6) {
-                        Text(r.name).font(i == 0 ? .subheadline.weight(.semibold) : .caption).lineLimit(1)
+                        Text(r.name).font(i == 0 ? .subheadline.weight(.medium) : .caption).lineLimit(1)
                             .foregroundStyle(i == 0 ? Palette.ink : Palette.muted)
                         Spacer(minLength: 2)
                         Text(Countdown.text(r.nextDate)).font(.caption2.weight(.semibold)).monospacedDigit()
@@ -843,7 +843,7 @@ struct HomeView: View {
                 let day = group.day
                 let items = group.items
                 HStack {
-                    Text(DayFormat.label(day)).font(.footnote.weight(.semibold)).foregroundStyle(Palette.muted)
+                    Text(DayFormat.label(day)).font(.footnote.weight(.medium)).foregroundStyle(Palette.muted)
                     Spacer()
                     let sum = items.filter { $0.kind == .expense }.reduce(0) { $0 + d.baseAmount($1) }
                     if sum > 0 { Text("−" + Money.format(sum, d.base)).font(.footnote).foregroundStyle(Palette.muted).moneyPrivacy(store.hide) }
@@ -963,7 +963,7 @@ struct HomeView: View {
                             .onTapGesture { route = .hub(.accounts) }
                     }
                     Button { route = .hub(.accounts) } label: {
-                        Image(systemName: "plus").font(.title2.weight(.semibold)).foregroundStyle(Palette.muted)
+                        Image(systemName: "plus").font(.title2.weight(.medium)).foregroundStyle(Palette.muted)
                             .frame(width: 70, height: 108)
                             .background(RoundedRectangle(cornerRadius: DS.rXL).strokeBorder(style: StrokeStyle(lineWidth: 1.5, dash: [6])).foregroundStyle(Palette.faint))
                     }

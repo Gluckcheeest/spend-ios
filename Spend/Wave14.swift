@@ -71,7 +71,7 @@ struct DebtNetCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: DS.s10) {
-            Text(String(localized: "С учётом встречных долгов")).font(.caption.weight(.semibold)).foregroundStyle(Palette.muted)
+            Text(String(localized: "С учётом встречных долгов")).font(.caption.weight(.medium)).foregroundStyle(Palette.muted)
                 .explained(String(localized: "С этим человеком есть долги в обе стороны. Здесь они вычтены друг из друга — видно, кто кому должен в итоге."))
             ForEach(nets) { n in
                 HStack {
@@ -163,13 +163,13 @@ struct HomeCapsule: View {
                     Text(text).font(.subheadline.weight(.semibold)).foregroundStyle(Palette.ink)
                         .lineLimit(2).minimumScaleFactor(0.8).multilineTextAlignment(.leading).monospacedDigit().moneyPrivacy(store.hide)
                     Spacer(minLength: 4)
-                    Image(systemName: "chevron.right").font(.caption.weight(.semibold)).foregroundStyle(Palette.faint)
+                    Image(systemName: "chevron.right").font(.caption.weight(.medium)).foregroundStyle(Palette.faint)
                 }
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
             Button(action: dismiss) {
-                Image(systemName: "xmark").font(.caption.weight(.bold)).foregroundStyle(Palette.muted)
+                Image(systemName: "xmark").font(.caption.weight(.semibold)).foregroundStyle(Palette.muted)
                     .frame(width: DS.iconL, height: DS.iconL).contentShape(Rectangle())
             }
             .buttonStyle(.plain)
@@ -235,7 +235,7 @@ struct UnconfirmedPaymentCard: View {
                         .font(.system(.title2, design: .rounded).weight(.semibold)).monospacedDigit()
                         .padding(.horizontal, DS.s14).frame(height: 52)
                         .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(Palette.ink.opacity(0.07)))
-                    Text(r.currency).font(.headline).foregroundStyle(Palette.muted)
+                    Text(r.currency).font(.body).foregroundStyle(Palette.muted)
                 }
                 VariableHint(payment: r)
             }
@@ -636,7 +636,7 @@ struct TripSummaryCard: View {
                 stamp
                 VStack(alignment: .leading, spacing: DS.s4) {
                     Eyebrow(String(localized: "Поездка завершена"), tint: Palette.cyan)
-                    Text(trip.name).font(.title3.weight(.bold)).foregroundStyle(Palette.ink).lineLimit(1)
+                    Text(trip.name).font(.title3.weight(.semibold)).foregroundStyle(Palette.ink).lineLimit(1)
                     Text("\(DayFormat.dayMonth(trip.start)) – \(DayFormat.dayMonth(trip.end))").font(.subheadline).foregroundStyle(Palette.muted)
                 }
                 Spacer(minLength: 0)
@@ -666,7 +666,7 @@ struct TripSummaryCard: View {
                         Text(topCat.name).font(.subheadline.weight(.semibold)).foregroundStyle(Palette.ink)
                     }
                     Spacer()
-                    Text(Money.format(v, trip.currency)).font(.subheadline.weight(.semibold)).monospacedDigit().moneyPrivacy(store.hide)
+                    Text(Money.format(v, trip.currency)).font(.subheadline.weight(.medium)).monospacedDigit().moneyPrivacy(store.hide)
                 }
             }
             if let prev, let p = prevPerDay, p > 0, perDay > 0 {
@@ -712,7 +712,7 @@ struct TripSummaryCard: View {
 
     private func tile(_ title: String, _ value: String, _ symbol: String, tint: Color = Palette.ink) -> some View {
         VStack(alignment: .leading, spacing: DS.s4) {
-            Image(systemName: symbol).font(.caption.weight(.semibold)).foregroundStyle(tint == Palette.ink ? Palette.muted : tint)
+            Image(systemName: symbol).font(.caption.weight(.medium)).foregroundStyle(tint == Palette.ink ? Palette.muted : tint)
             Text(value).font(.system(.headline, design: .rounded)).monospacedDigit().foregroundStyle(tint).lineLimit(1).minimumScaleFactor(0.6).moneyPrivacy(store.hide)
             Text(title).font(.caption2).foregroundStyle(Palette.muted).lineLimit(1)
         }

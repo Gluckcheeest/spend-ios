@@ -241,7 +241,7 @@ private struct LogScene: View {
     private func row(_ e: Entry, newest: Bool) -> some View {
         HStack(spacing: DS.s10) {
             CategoryIcon(symbol: e.symbol, color: e.color, size: 30)
-            Text(e.name).font(.subheadline.weight(.semibold)).foregroundStyle(Palette.ink).lineLimit(1)
+            Text(e.name).font(.subheadline.weight(.medium)).foregroundStyle(Palette.ink).lineLimit(1)
             Spacer(minLength: DS.s4)
             Text("−" + Money.format(e.amount * rate, currency))
                 .font(.system(.subheadline, design: .rounded).weight(.semibold)).monospacedDigit()
@@ -346,7 +346,7 @@ private struct BudgetScene: View {
                     .rotationEffect(.degrees(pace * 360))
                     .opacity(fill > 0 ? 1 : 0)
                 VStack(spacing: 2) {
-                    Text(String(localized: "В день можно")).font(.caption.weight(.semibold)).foregroundStyle(Palette.muted)
+                    Text(String(localized: "В день можно")).font(.caption.weight(.medium)).foregroundStyle(Palette.muted)
                     Text(Money.format(perDay, currency))
                         .font(.system(size: 30, weight: .bold, design: .rounded)).monospacedDigit()
                         .foregroundStyle(Palette.ink)

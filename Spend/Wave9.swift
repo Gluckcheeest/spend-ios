@@ -185,7 +185,7 @@ struct AccountDetailView: View {
                                 if let sys = a.cardSystem, UIImage(named: "card-" + sys) != nil {
                                     Image("card-" + sys).resizable().renderingMode(.template).scaledToFit().frame(height: 18)
                                 } else {
-                                    Text(verbatim: CardSystem.label(a.cardSystem)).font(.system(.subheadline, weight: .heavy))
+                                    Text(verbatim: CardSystem.label(a.cardSystem)).font(.system(.subheadline, weight: .bold))
                                 }
                             }
                             Spacer()
@@ -220,7 +220,7 @@ struct AccountDetailView: View {
                         if shown.isEmpty {
                             VStack(spacing: DS.s8) {
                                 Image(systemName: "tray").font(.system(size: 30, weight: .light)).foregroundStyle(Palette.faint)
-                                Text(String(localized: "Нет операций за период")).font(.subheadline.weight(.semibold)).foregroundStyle(Palette.muted)
+                                Text(String(localized: "Нет операций за период")).font(.subheadline.weight(.medium)).foregroundStyle(Palette.muted)
                                 if period != 4 {
                                     Button(String(localized: "Показать всё")) { withAnimation(.snappy) { period = 4 } }
                                         .font(.subheadline.weight(.semibold)).foregroundStyle(Palette.ink)
@@ -546,7 +546,7 @@ enum TxnReceipt {
         do {
             try r.writePDF(to: url) { ctx in
                 ctx.beginPage()
-                ("Embera" as NSString).draw(at: CGPoint(x: 32, y: 30), withAttributes: [.font: UIFont.systemFont(ofSize: 22, weight: .heavy)])
+                ("Embera" as NSString).draw(at: CGPoint(x: 32, y: 30), withAttributes: [.font: UIFont.systemFont(ofSize: 22, weight: .bold)])
                 (d.title(of: t) as NSString).draw(at: CGPoint(x: 32, y: 70), withAttributes: [.font: UIFont.systemFont(ofSize: 16, weight: .semibold)])
                 var y: CGFloat = 112
                 for (k, v) in rows {

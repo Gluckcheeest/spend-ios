@@ -108,11 +108,11 @@ struct GoalsView: View {
             GoalBadge(symbol: g.symbol, letter: GoalIconGuess.letter(g.name), color: Color(hex: g.colorHex), size: 30)
                 .frame(width: DS.iconML, height: DS.iconML)
             VStack(alignment: .leading, spacing: 2) {
-                Text(g.name).font(.subheadline.weight(.semibold)).foregroundStyle(Palette.ink).lineLimit(1)
+                Text(g.name).font(.subheadline.weight(.medium)).foregroundStyle(Palette.ink).lineLimit(1)
                 Text(String(localized: "Завершена \(DayFormat.dayMonth(g.completedAt ?? Date()))")).font(.caption).foregroundStyle(Palette.muted)
             }
             Spacer()
-            Text(Money.format(g.saved, g.currency)).font(.subheadline.weight(.semibold)).monospacedDigit().foregroundStyle(Palette.income)
+            Text(Money.format(g.saved, g.currency)).font(.subheadline.weight(.medium)).monospacedDigit().foregroundStyle(Palette.income)
                 .moneyPrivacy(store.hide)
         }
         .contentShape(Rectangle())
@@ -353,7 +353,7 @@ struct GoalDetailView: View {
                                     .multilineTextAlignment(.leading)
                             }
                             Spacer(minLength: 0)
-                            Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(Palette.faint)
+                            Image(systemName: "chevron.right").font(.footnote.weight(.medium)).foregroundStyle(Palette.faint)
                         }
                         .card(padding: DS.s14, radius: DS.r2XL, tint: Palette.amber)
                     }
@@ -429,10 +429,10 @@ struct GoalDetailView: View {
                         ZStack {
                             Circle().fill(done ? tint : Palette.ink.opacity(0.07))
                             if done {
-                                Image(systemName: "checkmark").font(.footnote.weight(.heavy)).foregroundStyle(.white)
+                                Image(systemName: "checkmark").font(.footnote.weight(.bold)).foregroundStyle(.white)
                                     .transition(.scale.combined(with: .opacity))
                             } else {
-                                Text(verbatim: label).font(.subheadline.weight(.bold)).foregroundStyle(Palette.muted)
+                                Text(verbatim: label).font(.subheadline.weight(.semibold)).foregroundStyle(Palette.muted)
                             }
                         }
                         .frame(width: 38, height: 38)
@@ -642,7 +642,7 @@ struct GoalEditor: View {
                             Spacer()
                             Text(goal.target > 0 ? Money.format(goal.target, goal.currency) : String(localized: "Указать"))
                                 .monospacedDigit().foregroundStyle(goal.target > 0 ? Palette.ink : Palette.muted)
-                            Image(systemName: "chevron.right").font(.caption.weight(.bold)).foregroundStyle(Palette.faint)
+                            Image(systemName: "chevron.right").font(.caption.weight(.semibold)).foregroundStyle(Palette.faint)
                         }
                     }
                     IconField(symbol: "dollarsign.arrow.circlepath") { CurrencyMenu(code: $goal.currency) }

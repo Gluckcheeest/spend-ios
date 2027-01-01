@@ -432,7 +432,7 @@ struct DebtPad: View {
             Spacer(minLength: 0)
             VStack(spacing: DS.s4) {
                 Eyebrow(debt.iOwe ? String(localized: "Я должен") : String(localized: "Мне должны"))
-                Text(Money.format(debt.left, debt.currency)).font(.subheadline.weight(.semibold)).monospacedDigit().foregroundStyle(Palette.muted)
+                Text(Money.format(debt.left, debt.currency)).font(.subheadline.weight(.medium)).monospacedDigit().foregroundStyle(Palette.muted)
             }
             BigAmount(value: value, currency: debt.currency, size: 60, color: value > 0 ? Palette.ink : Palette.faint, roll: false)
             HStack(spacing: DS.s6) {

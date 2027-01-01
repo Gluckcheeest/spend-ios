@@ -304,7 +304,7 @@ struct SubImportFlow: View {
                         }
                         Spacer(minLength: 0)
                         Button { withAnimation(.snappy) { self.error = nil } } label: {
-                            Image(systemName: "xmark").font(.caption.weight(.bold)).foregroundStyle(Palette.muted)
+                            Image(systemName: "xmark").font(.caption.weight(.semibold)).foregroundStyle(Palette.muted)
                                 .frame(width: 28, height: 28).background(Circle().fill(Palette.ink.opacity(0.08)))
                         }
                         .buttonStyle(.plain)

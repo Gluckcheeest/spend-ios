@@ -65,7 +65,7 @@ struct VoiceLanguageView: View {
                     } else if let f = Self.flag(id) {
                         Text(verbatim: f).font(.title3)
                     } else {
-                        Image(systemName: "globe").font(.subheadline.weight(.semibold)).foregroundStyle(Palette.muted)
+                        Image(systemName: "globe").font(.subheadline.weight(.medium)).foregroundStyle(Palette.muted)
                     }
                 }
                 .frame(width: 28)
@@ -187,7 +187,7 @@ struct ProLimitsCard: View {
                                 Text(String(localized: "заполнено: \(full)")).font(.footnote).foregroundStyle(Palette.muted)
                             }
                             Spacer()
-                            Image(systemName: "chevron.down").font(.caption.weight(.bold)).foregroundStyle(Palette.muted)
+                            Image(systemName: "chevron.down").font(.caption.weight(.semibold)).foregroundStyle(Palette.muted)
                                 .rotationEffect(.degrees(expanded ? 180 : 0))
                         }
                         HStack(spacing: DS.s4) {
@@ -306,7 +306,7 @@ struct ProfileAccountSection: View {
             Text(title).foregroundStyle(Palette.ink)
             Spacer()
             if let value { Text(verbatim: value).foregroundStyle(Palette.muted) }
-            if chevron { Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(Palette.faint) }
+            if chevron { Image(systemName: "chevron.right").font(.footnote.weight(.medium)).foregroundStyle(Palette.faint) }
         }
         .padding(.vertical, DS.s12)
         .contentShape(Rectangle())
@@ -629,7 +629,7 @@ struct MemberCard: View {
                         }
                     }
                     Spacer(minLength: DS.s8)
-                    Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(Palette.faint)
+                    Image(systemName: "chevron.right").font(.footnote.weight(.medium)).foregroundStyle(Palette.faint)
                 }
                 .padding(DS.s16)
                 .contentShape(Rectangle())
@@ -740,7 +740,7 @@ struct WishAddedView: View {
                     .offset(y: landed ? 0 : -40)
                     .opacity(landed ? 1 : 0)
                     .shadow(color: .black.opacity(0.35), radius: landed ? 16 : 30, y: landed ? 10 : 24)
-                Text(name).font(.system(.largeTitle, design: .rounded).weight(.heavy))
+                Text(name).font(.system(.largeTitle, design: .rounded).weight(.bold))
                     .multilineTextAlignment(.center).lineLimit(2).minimumScaleFactor(0.6)
                     .padding(.horizontal, DS.s24)
                     .opacity(landed ? 1 : 0)

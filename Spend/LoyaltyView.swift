@@ -212,7 +212,7 @@ struct LoyaltyView: View {
     private func chip(_ title: String, _ value: String) -> some View {
         VStack(alignment: .leading, spacing: 2) {
             Text(title).font(.caption2).foregroundStyle(Palette.muted)
-            Text(value).font(.subheadline.weight(.semibold)).monospacedDigit()
+            Text(value).font(.subheadline.weight(.medium)).monospacedDigit()
         }
         .padding(.horizontal, DS.s12).padding(.vertical, DS.s8)
         .background(RoundedRectangle(cornerRadius: DS.rM, style: .continuous).fill(Palette.ink.opacity(0.06)))
@@ -273,7 +273,7 @@ struct LoyaltyDetailSheet: View {
                         }
                         if !recent.isEmpty {
                             VStack(alignment: .leading, spacing: DS.s12) {
-                                Text(String(localized: "Покупки по карте")).font(.subheadline.weight(.semibold)).foregroundStyle(Palette.muted)
+                                Text(String(localized: "Покупки по карте")).font(.subheadline.weight(.medium)).foregroundStyle(Palette.muted)
                                 ForEach(Array(recent)) { t in
                                     HStack {
                                         VStack(alignment: .leading, spacing: 2) {

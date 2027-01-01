@@ -124,7 +124,7 @@ struct SubAmountPad: View {
             HStack(spacing: DS.s8) {
                 ForEach([4.99, 9.99, 14.99, 19.99], id: \.self) { p in
                     Button { text = SubAmountPad.plain(p) } label: {
-                        Text(SubAmountPad.plain(p)).font(.subheadline.weight(.semibold)).monospacedDigit()
+                        Text(SubAmountPad.plain(p)).font(.subheadline.weight(.medium)).monospacedDigit()
                             .foregroundStyle(Palette.ink)
                             .frame(maxWidth: .infinity, minHeight: 34)
                             .glassTrack(Capsule())

@@ -300,7 +300,7 @@ struct WeekStoriesView: View {
     }
 
     private func big(_ s: String, money: Bool = true) -> some View {
-        Text(s).font(.system(size: 56, weight: .heavy, design: .rounded)).monospacedDigit()
+        Text(s).font(.system(size: 56, weight: .bold, design: .rounded)).monospacedDigit()
             .lineLimit(2).minimumScaleFactor(0.4)
             .moneyPrivacy(money && store.hide)
     }
@@ -325,7 +325,7 @@ struct WeekStoriesView: View {
     private func shareCard(_ r: WeekRecap, _ d: AppData) -> some View {
         VStack(alignment: .leading, spacing: DS.s14) {
             Text(String(localized: "Моя неделя")).font(.title3.weight(.semibold)).opacity(0.85)
-            Text(Money.format(r.spent, d.base)).font(.system(size: 52, weight: .heavy, design: .rounded)).monospacedDigit()
+            Text(Money.format(r.spent, d.base)).font(.system(size: 52, weight: .bold, design: .rounded)).monospacedDigit()
                 .lineLimit(1).minimumScaleFactor(0.4).moneyPrivacy(store.hide)
             VStack(alignment: .leading, spacing: DS.s8) {
                 if let c = r.change { row("chart.line.uptrend.xyaxis", String(localized: "\(pct(c)) к прошлой неделе")) }
@@ -334,7 +334,7 @@ struct WeekStoriesView: View {
                 if r.loyalty > 0.005 { row("creditcard.and.123", String(localized: "Выгода по картам: \(Money.format(r.loyalty, d.base))")) }
             }
             .font(.headline)
-            Text(verbatim: "Embera").font(.system(.title3, design: .rounded).weight(.heavy)).opacity(0.6).padding(.top, DS.s8)
+            Text(verbatim: "Embera").font(.system(.title3, design: .rounded).weight(.bold)).opacity(0.6).padding(.top, DS.s8)
         }
     }
 

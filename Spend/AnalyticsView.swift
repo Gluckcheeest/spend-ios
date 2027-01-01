@@ -264,7 +264,7 @@ struct AnalyticsView: View {
                     HStack(spacing: DS.s6) {
                         Text(title).font(.system(.subheadline, design: .rounded).weight(.semibold)).lineLimit(1).minimumScaleFactor(0.75)
                             .contentTransition(.numericText())
-                        Image(systemName: "chevron.up.chevron.down").font(.caption2.weight(.bold)).foregroundStyle(Palette.muted)
+                        Image(systemName: "chevron.up.chevron.down").font(.caption2.weight(.semibold)).foregroundStyle(Palette.muted)
                     }
                     .foregroundStyle(Palette.ink)
                     .padding(.horizontal, DS.s8)
@@ -310,7 +310,7 @@ struct AnalyticsView: View {
             VStack(alignment: .leading, spacing: DS.s6) {
                 HStack(spacing: DS.s6) {
                     Circle().fill(tint).frame(width: 7, height: 7)
-                    Text(title).font(.caption.weight(.semibold)).foregroundStyle(Palette.muted)
+                    Text(title).font(.caption.weight(.medium)).foregroundStyle(Palette.muted)
                         .lineLimit(1).minimumScaleFactor(0.7)
                 }
                 Text(Money.compact(value, code))
@@ -441,7 +441,7 @@ struct AnalyticsView: View {
                             .lineStyle(StrokeStyle(lineWidth: 1, dash: [4, 3]))
                             .annotation(position: .top, alignment: .leading) {
                                 Text(store.hide ? String(localized: "ср.") : String(localized: "ср. \(Money.compact(avg, d.base))"))
-                                    .font(.caption2.weight(.semibold)).foregroundStyle(Palette.muted)
+                                    .font(.caption2.weight(.medium)).foregroundStyle(Palette.muted)
                             }
                     }
                 }
@@ -567,7 +567,7 @@ struct AnalyticsView: View {
                                         }
                                         Text(Money.format(c.sum, d.base)).font(.system(.subheadline, design: .rounded).weight(.semibold)).foregroundStyle(Palette.ink)
                                             .moneyPrivacy(store.hide)
-                                        Image(systemName: "chevron.right").font(.caption.weight(.semibold)).foregroundStyle(Palette.faint)
+                                        Image(systemName: "chevron.right").font(.caption.weight(.medium)).foregroundStyle(Palette.faint)
                                     }
                                     GeometryReader { g in
                                         Capsule().fill(Palette.ink.opacity(0.06))
@@ -717,7 +717,7 @@ struct AnalyticsView: View {
 
     private func insight(_ title: String, _ sub: String, _ value: String, _ tint: Color, glow: Color? = nil) -> some View {
         VStack(alignment: .leading, spacing: DS.s6) {
-            Text(title).font(.subheadline.weight(.semibold)).foregroundStyle(Palette.ink).lineLimit(2)
+            Text(title).font(.subheadline.weight(.medium)).foregroundStyle(Palette.ink).lineLimit(2)
             Text(sub).font(.caption).foregroundStyle(Palette.muted).lineLimit(2).fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 6)
             HStack {
@@ -903,7 +903,7 @@ struct CategoryTxnsView: View {
                     HStack(spacing: DS.s14) {
                         CategoryIcon(symbol: c.symbol, color: Color(hex: c.colorHex), size: DS.iconXL)
                         VStack(alignment: .leading, spacing: DS.s2) {
-                            Text(c.name).font(.title3.weight(.bold))
+                            Text(c.name).font(.title3.weight(.semibold))
                             Text("\(list.count) · \(Money.format(total, d.base))").font(.subheadline).foregroundStyle(Palette.muted).moneyPrivacy(store.hide)
                         }
                     }

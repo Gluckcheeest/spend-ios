@@ -140,7 +140,7 @@ struct AutoImportView: View {
             }
             VStack(alignment: .leading, spacing: DS.s6) {
                 HStack {
-                    Text(s.1).font(.body.weight(.semibold)).foregroundStyle(done ? Palette.muted : Palette.ink)
+                    Text(s.1).font(.body.weight(.medium)).foregroundStyle(done ? Palette.muted : Palette.ink)
                     Spacer()
                     Image(systemName: s.0).font(.subheadline.weight(.semibold))
                         .foregroundStyle(open ? colors[i] : Palette.faint)
@@ -230,7 +230,7 @@ struct AutoImportView: View {
                         }
                     }
                     Spacer()
-                    if counts[i] > 0 { Text(verbatim: "\(counts[i])").font(.subheadline.weight(.semibold)).monospacedDigit().foregroundStyle(Palette.muted) }
+                    if counts[i] > 0 { Text(verbatim: "\(counts[i])").font(.subheadline.weight(.medium)).monospacedDigit().foregroundStyle(Palette.muted) }
                 }
             }
         }

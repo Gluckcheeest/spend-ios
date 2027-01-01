@@ -428,7 +428,7 @@ struct TxnRow: View {
             CategoryIcon(symbol: d.symbol(of: txn), color: Color(hex: d.color(of: txn)), size: 46,
                          badge: txn.source.isAutomatic ? txn.source.symbol : nil)
             VStack(alignment: .leading, spacing: DS.s4) {
-                Text(d.title(of: txn)).font(.system(.body, design: .rounded).weight(.semibold)).lineLimit(1)
+                Text(d.title(of: txn)).font(.system(.body, design: .rounded).weight(.medium)).lineLimit(1)
                 let pets = d.pets(of: txn)
                 if pets.isEmpty {
                     Text(subtitle(d)).font(.footnote).foregroundStyle(Palette.muted).lineLimit(1)
@@ -443,7 +443,7 @@ struct TxnRow: View {
             Spacer(minLength: 8)
             VStack(alignment: .trailing, spacing: DS.s4) {
                 Text(Money.signed(txn.amount, txn.currency, kind: txn.kind))
-                    .font(.system(.body, design: .rounded).weight(.semibold))
+                    .font(.system(.body, design: .rounded).weight(.medium))
                     .foregroundStyle(txn.kind == .income ? Palette.income : Palette.ink)
                     .lineLimit(1).minimumScaleFactor(0.7).layoutPriority(1)
                     .moneyPrivacy(store.hide)

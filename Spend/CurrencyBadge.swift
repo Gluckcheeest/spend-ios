@@ -26,14 +26,14 @@ struct CurrencyBadge: View {
                 // Свой жетон монеты: фирменный цвет и знак валюты, без чужих логотипов.
                 Circle()
                     .fill(LinearGradient(colors: [Color(hex: c.1).mix(with: .white, by: 0.12), Color(hex: c.1).mix(with: .black, by: 0.12)], startPoint: .top, endPoint: .bottom))
-                    .overlay(Text(verbatim: c.0).font(.system(size: size * (c.0.count > 1 ? 0.34 : 0.56), weight: .heavy, design: .rounded)).foregroundStyle(.white)
+                    .overlay(Text(verbatim: c.0).font(.system(size: size * (c.0.count > 1 ? 0.34 : 0.56), weight: .bold, design: .rounded)).foregroundStyle(.white)
                         .minimumScaleFactor(0.5).lineLimit(1).padding(size * 0.1))
                     .frame(width: size, height: size)
             } else if let m = Self.metals[code] {
                 Circle()
                     .fill(LinearGradient(colors: m.1, startPoint: .topLeading, endPoint: .bottomTrailing))
                     .overlay(Circle().strokeBorder(.white.opacity(0.55), lineWidth: max(1, size / 18)).padding(size * 0.08))
-                    .overlay(Text(verbatim: m.0).font(.system(size: size * 0.38, weight: .heavy, design: .rounded))
+                    .overlay(Text(verbatim: m.0).font(.system(size: size * 0.38, weight: .bold, design: .rounded))
                         .foregroundStyle(m.1[2].mix(with: .black, by: 0.35)))
                     .frame(width: size, height: size)
                     .shadow(color: .black.opacity(0.18), radius: 1, y: 0.5)

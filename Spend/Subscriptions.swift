@@ -221,7 +221,7 @@ struct SubIcon: View {
             } else if isSymbol {
                 Image(systemName: glyph).font(.system(size: size * 0.42, weight: .bold)).foregroundStyle(ink)
             } else {
-                Text(glyph).font(.system(size: size * (glyph.count >= 3 ? 0.28 : 0.4), weight: .heavy, design: .rounded))
+                Text(glyph).font(.system(size: size * (glyph.count >= 3 ? 0.28 : 0.4), weight: .bold, design: .rounded))
                     .foregroundStyle(ink).minimumScaleFactor(0.5).lineLimit(1).padding(size * 0.1)
             }
             Circle().stroke(.white.opacity(0.18), lineWidth: 1)
@@ -279,7 +279,7 @@ struct SubsMonthCard: View {
         let symbols = Array(cal.veryShortWeekdaySymbols[(cal.firstWeekday - 1)...] + cal.veryShortWeekdaySymbols[..<(cal.firstWeekday - 1)])
         let cols = Array(repeating: GridItem(.flexible(), spacing: DS.s6), count: 7)
         return VStack(spacing: DS.s8) {
-            HStack { ForEach(Array(symbols.enumerated()), id: \.offset) { _, s in Text(s).font(.caption.weight(.semibold)).foregroundStyle(Palette.muted).frame(maxWidth: .infinity) } }
+            HStack { ForEach(Array(symbols.enumerated()), id: \.offset) { _, s in Text(s).font(.caption.weight(.medium)).foregroundStyle(Palette.muted).frame(maxWidth: .infinity) } }
             LazyVGrid(columns: cols, spacing: DS.s6) {
                 ForEach((0..<offset).map { -1 - $0 }, id: \.self) { _ in Color.clear.aspectRatio(1, contentMode: .fit) }
                 ForEach(1...count, id: \.self) { n in
@@ -339,9 +339,9 @@ struct SubRow: View {
             SubIcon(r, size: DS.iconL)
             VStack(alignment: .leading, spacing: DS.s2) {
                 HStack(spacing: DS.s6) {
-                    Text(r.name).font(.body.weight(.semibold)).foregroundStyle(Palette.ink).lineLimit(1)
+                    Text(r.name).font(.body.weight(.medium)).foregroundStyle(Palette.ink).lineLimit(1)
                     if let p = r.plan, !p.isEmpty {
-                        Text(p).font(.caption2.weight(.semibold)).foregroundStyle(Palette.muted)
+                        Text(p).font(.caption2.weight(.medium)).foregroundStyle(Palette.muted)
                             .padding(.horizontal, 6).padding(.vertical, 2).background(Capsule().fill(Palette.ink.opacity(0.08)))
                     }
                     if let b = r.typeBadge { SubTypeBadge(text: b.0, tint: b.1) }
@@ -397,7 +397,7 @@ struct SubDetailSheet: View {
                     VStack(spacing: DS.s8) {
                         SubIcon(r, size: DS.iconXXL + 24)
                         Text(r.name).font(.system(.title, design: .rounded).weight(.bold)).multilineTextAlignment(.center)
-                        Text(subtitle(r)).font(.headline).foregroundStyle(Palette.muted).moneyPrivacy(store.hide)
+                        Text(subtitle(r)).font(.body).foregroundStyle(Palette.muted).moneyPrivacy(store.hide)
                     }
                     .padding(.vertical, DS.s8)
                     // Общая подписка: кто вернул долю — важнее остальных фактов.
@@ -426,7 +426,7 @@ struct SubDetailSheet: View {
                                     .font(.system(.title3, design: .rounded).weight(.semibold)).monospacedDigit()
                                     .padding(.horizontal, DS.s14).frame(height: 52)
                                     .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(Palette.ink.opacity(0.07)))
-                                Text(r.currency).font(.headline).foregroundStyle(Palette.muted)
+                                Text(r.currency).font(.body).foregroundStyle(Palette.muted)
                             }
                         }
                         PrimaryButton(title: String(localized: "Записать оплату сейчас")) { pay(r) }
@@ -486,7 +486,7 @@ struct SubDetailSheet: View {
             }
             if r.isActive {
                 let when = days <= 0 ? String(localized: "сегодня") : String(localized: "через \(days) дн.")
-                line(symbol: "calendar", title: String(localized: "Следующий платёж"), value: "\(DayFormat.dayMonth(r.nextDate)) (\(when))")
+                line(symbol: "calendar", title: String(localized: "Следующий платёж"), value: "\(DayFormat.dayMonth(r.nextDate)) · \(when)")
                 Divider().opacity(0.3)
             }
             if yearCost > 0 {
@@ -515,12 +515,13 @@ struct SubDetailSheet: View {
 
     private func line(symbol: String, title: String, value: String, dot: UInt32? = nil, money: Bool = false) -> some View {
         HStack(spacing: DS.s10) {
-            Image(systemName: symbol).font(.subheadline).foregroundStyle(Palette.muted).frame(width: 22)
+            // Спокойная строка: значок и подпись приглушены, значение обычным весом — глаз цепляется только за цифру.
+            Image(systemName: symbol).font(.subheadline).foregroundStyle(Palette.faint).frame(width: 22)
             Text(title).foregroundStyle(Palette.muted).lineLimit(1).minimumScaleFactor(0.8)
             Spacer(minLength: DS.s8)
             if let dot { Circle().fill(Color(hex: dot)).frame(width: 8, height: 8) }
-            Text(value).font(.body.weight(.medium)).monospacedDigit().multilineTextAlignment(.trailing)
-                .lineLimit(2).minimumScaleFactor(0.8)
+            Text(value).font(.body).foregroundStyle(Palette.ink).monospacedDigit().multilineTextAlignment(.trailing)
+                .lineLimit(1).minimumScaleFactor(0.75)
                 .moneyPrivacy(money && store.hide)
         }
         .padding(.vertical, DS.s10)
@@ -537,7 +538,7 @@ struct SubDetailSheet: View {
             HStack(spacing: DS.s8) {
                 Circle().fill(tint).frame(width: 10, height: 10)
                 Text(title).font(.body.weight(.semibold)).foregroundStyle(Palette.ink)
-                Image(systemName: "chevron.up.chevron.down").font(.caption.weight(.semibold)).foregroundStyle(Palette.muted)
+                Image(systemName: "chevron.up.chevron.down").font(.caption.weight(.medium)).foregroundStyle(Palette.muted)
             }
             .padding(.horizontal, DS.s14).padding(.vertical, DS.s8)
             .background(Capsule().fill(Palette.ink.opacity(0.1)))
@@ -601,7 +602,7 @@ struct SubsDaySheet: View {
         VStack(alignment: .leading, spacing: DS.s14) {
             HStack(alignment: .center, spacing: DS.s12) {
                 VStack(alignment: .leading, spacing: DS.s2) {
-                    Text(DayFormat.label(day)).font(.title3.weight(.bold))
+                    Text(DayFormat.label(day)).font(.title3.weight(.semibold))
                     Text(items.isEmpty ? String(localized: "В этот день платежей нет")
                          : String(localized: "Платежей: \(items.count)"))
                         .foregroundStyle(Palette.muted)
@@ -706,7 +707,7 @@ struct SubsStatsSheet: View {
                                                 Text(s.title).font(.subheadline.weight(on ? .semibold : .regular)).foregroundStyle(Palette.ink).lineLimit(1)
                                                 Spacer()
                                                 Text(Money.format(s.total, d.base)).font(.subheadline).monospacedDigit().foregroundStyle(Palette.ink).moneyPrivacy(store.hide)
-                                                Text("\(Int((s.total / max(sum, 1) * 100).rounded()))%").font(.caption.weight(.semibold)).foregroundStyle(Palette.muted).frame(width: 38, alignment: .trailing)
+                                                Text("\(Int((s.total / max(sum, 1) * 100).rounded()))%").font(.caption.weight(.medium)).foregroundStyle(Palette.muted).frame(width: 38, alignment: .trailing)
                                             }
                                             GeometryReader { g in
                                                 Capsule().fill(Palette.ink.opacity(0.07))
@@ -734,7 +735,7 @@ struct SubsStatsSheet: View {
                                     HStack(spacing: DS.s10) {
                                         SubIcon(pair.0, size: 34)
                                         VStack(alignment: .leading, spacing: 1) {
-                                            Text(pair.0.name).font(.subheadline.weight(.semibold)).lineLimit(1)
+                                            Text(pair.0.name).font(.subheadline.weight(.medium)).lineLimit(1)
                                             Text(pair.0.scheduleTitle).font(.caption).foregroundStyle(Palette.muted).lineLimit(1)
                                         }
                                         Spacer()
@@ -788,7 +789,7 @@ struct SubsStatsSheet: View {
     private func chip(_ t: String) -> some View {
         HStack(spacing: DS.s6) {
             Text(t).font(.body.weight(.semibold)).foregroundStyle(Palette.ink)
-            Image(systemName: "chevron.up.chevron.down").font(.caption.weight(.semibold)).foregroundStyle(Palette.muted)
+            Image(systemName: "chevron.up.chevron.down").font(.caption.weight(.medium)).foregroundStyle(Palette.muted)
         }
         .padding(.horizontal, DS.s14).padding(.vertical, DS.s8)
         .background(Capsule().fill(Palette.ink.opacity(0.1)))

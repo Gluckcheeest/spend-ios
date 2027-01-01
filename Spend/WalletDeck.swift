@@ -57,7 +57,7 @@ struct WalletDeck: View {
                         .animation(.snappy, value: index)
                 }
                 Button(action: onAdd) {
-                    Image(systemName: "plus").font(.caption.weight(.bold)).foregroundStyle(Palette.muted)
+                    Image(systemName: "plus").font(.caption.weight(.semibold)).foregroundStyle(Palette.muted)
                         .frame(width: 22, height: 22).background(Circle().strokeBorder(Palette.faint))
                 }
                 .padding(.leading, DS.s4)
@@ -142,7 +142,7 @@ struct WalletCard: View {
     private func stat(_ title: String, _ v: Double) -> some View {
         VStack(alignment: .leading, spacing: 2) {
             Text(title).font(.caption2).opacity(0.75).lineLimit(1).minimumScaleFactor(0.8)
-            Text(Money.format(v, account.currency)).font(.subheadline.weight(.semibold)).monospacedDigit().lineLimit(1)
+            Text(Money.format(v, account.currency)).font(.subheadline.weight(.medium)).monospacedDigit().lineLimit(1)
                 .moneyPrivacy(store.hide)
         }
         .frame(maxWidth: .infinity, alignment: .leading)

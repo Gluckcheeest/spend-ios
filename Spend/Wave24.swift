@@ -65,7 +65,7 @@ struct CapitalInsightsCard: View {
                 Label(delta > 0 ? String(localized: "Больше на \(Money.format(delta, d.base)) за период")
                                 : String(localized: "Меньше на \(Money.format(-delta, d.base)) за период"),
                       systemImage: delta > 0 ? "arrow.up.right" : "arrow.down.right")
-                    .font(.subheadline.weight(.semibold)).monospacedDigit()
+                    .font(.subheadline.weight(.medium)).monospacedDigit()
                     .foregroundStyle(delta > 0 ? Palette.income : Palette.coral).moneyPrivacy(store.hide)
             }
             if isHigh {
@@ -76,7 +76,7 @@ struct CapitalInsightsCard: View {
                 // Где лежат деньги: одна полоса долей и подписи с цветной точкой.
                 let colors: [Color] = [Palette.accent, Palette.sky, Palette.violet, Palette.lime, Palette.amber]
                 VStack(alignment: .leading, spacing: DS.s8) {
-                    Text(String(localized: "Где лежат деньги")).font(.caption.weight(.semibold)).foregroundStyle(Palette.muted)
+                    Text(String(localized: "Где лежат деньги")).font(.caption.weight(.medium)).foregroundStyle(Palette.muted)
                     GeometryReader { g in
                         HStack(spacing: 2) {
                             ForEach(Array(shares.prefix(5).enumerated()), id: \.offset) { i, s in
@@ -92,7 +92,7 @@ struct CapitalInsightsCard: View {
                             Text(s.name).font(.footnote).lineLimit(1)
                             Spacer()
                             Text(Money.short(s.value, d.base)).font(.footnote).foregroundStyle(Palette.muted).monospacedDigit().moneyPrivacy(store.hide)
-                            Text("\(Int((s.value / positive * 100).rounded()))%").font(.footnote.weight(.semibold)).monospacedDigit()
+                            Text("\(Int((s.value / positive * 100).rounded()))%").font(.footnote.weight(.medium)).monospacedDigit()
                                 .frame(minWidth: 40, alignment: .trailing)
                         }
                     }
@@ -151,7 +151,7 @@ struct InflationMirror: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: DS.s16) {
                     VStack(alignment: .leading, spacing: DS.s4) {
-                        Text(String(localized: "Сейчас у вас")).font(.caption.weight(.semibold)).foregroundStyle(Palette.muted)
+                        Text(String(localized: "Сейчас у вас")).font(.caption.weight(.medium)).foregroundStyle(Palette.muted)
                         Text(Money.format(amount, currency)).font(.system(.title, design: .rounded).weight(.bold)).monospacedDigit()
                     }
                     .frame(maxWidth: .infinity, alignment: .leading).card()
@@ -160,7 +160,7 @@ struct InflationMirror: View {
                             .font(.subheadline).foregroundStyle(Palette.muted)
                         BigAmount(value: future, currency: currency, size: 36)
                             .contentTransition(.numericText())
-                        Text("−\(String(format: "%.1f", lost))%").font(.subheadline.weight(.semibold)).foregroundStyle(Palette.coral).monospacedDigit()
+                        Text("−\(String(format: "%.1f", lost))%").font(.subheadline.weight(.medium)).foregroundStyle(Palette.coral).monospacedDigit()
                         Slider(value: $months, in: 1...60, step: 1)
                             .accessibilityLabel(String(localized: "Срок в месяцах"))
                     }
@@ -336,7 +336,7 @@ struct TrackerGoalLine: View {
             let saved = tracker.saved()
             VStack(alignment: .leading, spacing: DS.s6) {
                 Text(String(localized: "Сбережено \(Money.format(saved, tracker.currency)) из \(Money.short(goal, tracker.currency))"))
-                    .font(.subheadline.weight(.semibold)).monospacedDigit()
+                    .font(.subheadline.weight(.medium)).monospacedDigit()
                 RulerBar(fraction: min(1, saved / goal)).tint(Color(hex: tracker.colorHex))
                 if saved < goal, tracker.dailyCost > 0 {
                     Text(String(localized: "Осталось дней: \(Int(((goal - saved) / tracker.dailyCost).rounded(.up)))"))
