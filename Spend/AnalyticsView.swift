@@ -114,7 +114,8 @@ struct AnalyticsView: View {
                 trio(d).entrance(0)
                 if main != .trend, period == .month { cumulativeCard(d).entrance(1) }
                 SubsFanCard().entrance(1)
-                if main != .bars { chartCard(d).entrance(1) }
+                // Один и тот же график не рисуем дважды (главный «накопительно» вне месяца — это и есть график по дням).
+                if main != .bars && !(main == .trend && period != .month) { chartCard(d).entrance(1) }
                 if main != .donut { donutCard(d).entrance(3) }
                 AnomalyCards().edgeSoftening()
                 if let c = selectedCategory { CategoryYearCard(categoryID: c).edgeSoftening() }
@@ -133,6 +134,15 @@ struct AnalyticsView: View {
         }
         .defaultScrollAnchor(DebugFlags.anchor)
         .backdrop(Palette.violet)
+        .onChange(of: period) { old, p in
+            guard old != p else { return }
+            anchor = Date(); selectedCategory = nil
+            if p == .custom { pickingRange = true }
+        }
+        .sheet(isPresented: $pickingMonth) {
+            MonthPickerSheet(selected: anchor) { date in withAnimation(.snappy) { period = .month; anchor = date; selectedCategory = nil } }
+                .themedSheet(Palette.violet)
+        }
         .navigationTitle(String(localized: "Аналитика"))
         .navigationBarTitleDisplayMode(.inline)
         .haptic(.selection, trigger: anchor)
@@ -242,10 +252,8 @@ struct AnalyticsView: View {
                     Button { pickingMonth = true } label: { Label(String(localized: "Перейти к месяцу…"), systemImage: "calendar") }
                     Button { withAnimation(.snappy) { anchor = Date(); selectedCategory = nil } } label: { Label(String(localized: "Сейчас"), systemImage: "clock.arrow.circlepath") }
                     Divider()
-                    Picker(selection: Binding(get: { period }, set: { p in
-                        withAnimation(.snappy) { period = p; anchor = Date(); selectedCategory = nil }
-                        if p == .custom { pickingRange = true }
-                    })) {
+                    // Простая привязка без побочных действий: меню не перестраивается, пока закрывается.
+                    Picker(selection: $period) {
                         ForEach(Period.allCases) { p in Label(p.title, systemImage: periodSymbol(p)).tag(p) }
                     } label: { Text(String(localized: "Период")) }
                     if !store.settings.savedRanges.isEmpty {
@@ -257,9 +265,8 @@ struct AnalyticsView: View {
                             }
                         }
                     }
-                    if period == .custom || period == .last7 || period == .last30 {
-                        Button { naming = true } label: { Label(String(localized: "Сохранить период"), systemImage: "bookmark") }
-                    }
+                    Button { naming = true } label: { Label(String(localized: "Сохранить период"), systemImage: "bookmark") }
+                        .disabled(!(period == .custom || period == .last7 || period == .last30))
                 } label: {
                     HStack(spacing: DS.s6) {
                         Text(title).font(.system(.subheadline, design: .rounded).weight(.semibold)).lineLimit(1).minimumScaleFactor(0.75)
@@ -275,10 +282,6 @@ struct AnalyticsView: View {
             .frame(height: 40)
             .glass(Capsule())
             Spacer(minLength: 0)
-        }
-        .sheet(isPresented: $pickingMonth) {
-            MonthPickerSheet(selected: anchor) { date in withAnimation(.snappy) { period = .month; anchor = date; selectedCategory = nil } }
-                .themedSheet(Palette.violet)
         }
         .sheet(isPresented: $pickingRange) {
             RangeSheet(start: $customStart, end: $customEnd)

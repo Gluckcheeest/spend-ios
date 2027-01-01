@@ -814,6 +814,7 @@ struct DebtEditor: View {
     @State private var adjust: Double?
     @State private var viaAccount: UUID?
     @State private var padOpen = false
+    @State private var amountPad = false
     @State private var askDelete = false
 
     /// Движение денег по счёту из-за долга: вне статистики, но баланс меняется.
@@ -835,13 +836,88 @@ struct DebtEditor: View {
         adjust = nil
     }
 
+    private var tint: Color { iOwe ? Palette.coral : Palette.income }
+
+    private var knownPeople: [String] {
+        var out: [String] = []
+        for p in store.data.debts.sorted(by: { $0.date > $1.date }).map(\.person) where !p.isEmpty && !out.contains(p) { out.append(p) }
+        return Array(out.prefix(8))
+    }
+
+    private var initials: String {
+        let parts = person.split(separator: " ").prefix(2)
+        return parts.map { String($0.prefix(1)).uppercased() }.joined()
+    }
+
+    /// Шапка: аватар человека в цвете направления, крупная сумма (нажатие — клавиатура) и смысл одной строкой.
+    private var debtHero: some View {
+        let a = amount ?? 0
+        return Section {
+            VStack(spacing: DS.s12) {
+                ZStack {
+                    Circle().fill(LinearGradient(colors: [tint.mix(with: .white, by: 0.2), tint], startPoint: .top, endPoint: .bottom))
+                    if initials.isEmpty {
+                        Image(systemName: "person.fill").font(.system(size: DS.fixed(38), weight: .semibold)).foregroundStyle(.white.opacity(0.95))
+                    } else {
+                        Text(initials).font(.system(size: DS.fixed(36), weight: .bold, design: .rounded)).foregroundStyle(.white)
+                            .contentTransition(.interpolate)
+                    }
+                }
+                .frame(width: 96, height: 96)
+                .background(Circle().fill(tint.opacity(0.35)).blur(radius: 24).scaleEffect(1.2))
+                .overlay(alignment: .bottomTrailing) {
+                    Image(systemName: iOwe ? "arrow.up.right" : "arrow.down.left")
+                        .font(.footnote.weight(.bold)).foregroundStyle(tint)
+                        .frame(width: 32, height: 32).background(Circle().fill(Palette.card))
+                        .overlay(Circle().strokeBorder(tint.opacity(0.35), lineWidth: 1))
+                        .offset(x: 4, y: 4)
+                        .contentTransition(.symbolEffect(.replace))
+                }
+                .padding(.top, DS.s24)
+                Text(person.isEmpty ? String(localized: "Кто-то") : person)
+                    .font(.system(.title2, design: .rounded).weight(.bold))
+                    .foregroundStyle(person.isEmpty ? Palette.faint : Palette.ink)
+                    .lineLimit(1).minimumScaleFactor(0.7)
+                Button { amountPad = true } label: {
+                    if a > 0 {
+                        Text(Money.format(a, currency))
+                            .font(.system(size: DS.fixed(38), weight: .bold, design: .rounded)).monospacedDigit()
+                            .foregroundStyle(tint).contentTransition(.numericText(value: a))
+                            .lineLimit(1).minimumScaleFactor(0.5)
+                    } else {
+                        Label(String(localized: "Указать сумму"), systemImage: "plus")
+                            .font(.headline).foregroundStyle(Palette.ink)
+                            .padding(.horizontal, DS.s16).frame(height: 40).glass(Capsule())
+                    }
+                }
+                .buttonStyle(PressStyle())
+                Text(iOwe ? String(localized: "Вы должны вернуть") : String(localized: "Вам должны вернуть"))
+                    .font(.subheadline.weight(.medium)).foregroundStyle(Palette.muted)
+                    .padding(.horizontal, DS.s12).frame(height: 30)
+                    .background(Capsule().fill(Palette.ink.opacity(0.06)))
+            }
+            .frame(maxWidth: .infinity)
+            .padding(.bottom, DS.s4)
+            .listRowBackground(Color.clear)
+            .listRowInsets(EdgeInsets())
+            .animation(.snappy, value: a)
+            .animation(.snappy, value: iOwe)
+            .sheet(isPresented: $amountPad) {
+                SubAmountPad(amount: Binding(get: { amount ?? 0 }, set: { amount = $0 > 0 ? $0 : nil }), currency: $currency, rate: 0)
+                    .environment(store)
+                    .presentationDetents([.height(600), .large])
+                    .themedSheet(tint)
+            }
+        }
+    }
+
     var body: some View {
         let d = store.data
         NavigationStack {
             SpendForm {
-                EditorHeader(symbol: iOwe ? "arrow.up.right" : "arrow.down.left", color: iOwe ? Palette.coral : Palette.income, title: person, amount: amount, currency: currency)
+                debtHero
                 Section {
-                    Segments(selection: $iOwe, items: [(false, String(localized: "Мне должны")), (true, String(localized: "Я должен"))])
+                    Segments(selection: $iOwe.animation(.snappy), items: [(false, String(localized: "Мне должны")), (true, String(localized: "Я должен"))])
                         .listRowBackground(Color.clear)
                         .listRowInsets(EdgeInsets())
                 }
@@ -860,18 +936,50 @@ struct DebtEditor: View {
                 }
                 Section {
                     IconField(symbol: "person.fill") { TextField(String(localized: "Кто"), text: $person) }
-                    IconField(symbol: "banknote.fill") {
-                        AmountField(placeholder: String(localized: "Сумма"), value: $amount, currency: currency, showsSymbol: false)
-                        Picker("", selection: $currency) {
-                            CurrencyPickerItems(current: currency, data: d)
-                        }
-                        .labelsHidden().fixedSize()
-                    }
                     IconField(symbol: "text.alignleft") { TextField(String(localized: "За что (необязательно)"), text: $note) }
+                } footer: {
+                    // Люди из прошлых долгов — одним касанием, без набора имени заново.
+                    let known = knownPeople
+                    if debt == nil && !known.isEmpty && person.isEmpty {
+                        ScrollView(.horizontal) {
+                            HStack(spacing: DS.s8) {
+                                ForEach(known, id: \.self) { n in
+                                    Button { withAnimation(.snappy) { person = n } } label: {
+                                        HStack(spacing: DS.s6) {
+                                            Text(String(n.prefix(1)).uppercased()).font(.caption.weight(.bold)).foregroundStyle(.white)
+                                                .frame(width: 22, height: 22).background(Circle().fill(tint))
+                                            Text(n).font(.subheadline.weight(.medium)).foregroundStyle(Palette.ink).lineLimit(1)
+                                        }
+                                        .padding(.leading, DS.s4).padding(.trailing, DS.s12).frame(height: 32)
+                                        .background(Capsule().fill(Palette.ink.opacity(0.07)))
+                                    }
+                                    .buttonStyle(PressStyle())
+                                }
+                            }
+                            .padding(.vertical, DS.s4)
+                        }
+                        .scrollIndicators(.hidden)
+                        .padding(.horizontal, -DS.s4)
+                    }
                 }
                 Section {
                     IconField(symbol: "calendar") { Toggle(String(localized: "Срок"), isOn: $hasDue.animation()) }
-                    if hasDue { IconField(symbol: "flag.fill") { DatePicker(String(localized: "Вернуть до"), selection: $due, displayedComponents: .date) } }
+                    if hasDue {
+                        HStack(spacing: DS.s8) {
+                            ForEach([(7, String(localized: "Неделя")), (14, String(localized: "2 недели")), (30, String(localized: "Месяц"))], id: \.0) { days, title in
+                                let target = Cal.current.date(byAdding: .day, value: days, to: Cal.current.startOfDay(for: Date())) ?? Date()
+                                let on = Cal.current.isDate(due, inSameDayAs: target)
+                                Button { withAnimation(.snappy) { due = target } } label: {
+                                    Text(title).font(.subheadline.weight(.medium)).lineLimit(1).minimumScaleFactor(0.8)
+                                        .foregroundStyle(on ? Palette.onInk : Palette.ink)
+                                        .frame(maxWidth: .infinity).frame(height: 36)
+                                        .background(Capsule().fill(on ? AnyShapeStyle(Palette.ink) : AnyShapeStyle(Palette.ink.opacity(0.07))))
+                                }
+                                .buttonStyle(PressStyle())
+                            }
+                        }
+                        IconField(symbol: "flag.fill") { DatePicker(String(localized: "Вернуть до"), selection: $due, in: Date()..., displayedComponents: .date) }
+                    }
                     if debt == nil {
                         IconField(symbol: "building.columns.fill") {
                             Text(String(localized: "Провести через счёт")).lineLimit(1).minimumScaleFactor(0.8)

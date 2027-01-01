@@ -117,20 +117,34 @@ struct EdgeGlow: View {
     /// Яркие цвета заданы явно: токены палитры в монохромной теме стали чёрными, и «запись» выглядела как тёмная рамка.
     private static let colors: [Color] = [Color(hex: 0x8B5CF6), Color(hex: 0x22D3EE), Color(hex: 0x34D399), Color(hex: 0xFBBF24), Color(hex: 0xFB7185), Color(hex: 0xD946EF), Color(hex: 0x8B5CF6)]
 
+    /// Низ листа на iPhone без кнопки — это скруглённый край экрана: радиус больше, чем у верха листа.
+    /// С одинаковым радиусом углы рамки уходили за экран и обрезались.
+    private static var bottomRadius: CGFloat {
+        let w = UIApplication.shared.connectedScenes.compactMap { ($0 as? UIWindowScene)?.keyWindow }.first
+        return (w?.safeAreaInsets.bottom ?? 0) > 0 ? 56 : 0
+    }
+
+    private static var shape: UnevenRoundedRectangle {
+        UnevenRoundedRectangle(topLeadingRadius: DS.rSheet, bottomLeadingRadius: bottomRadius,
+                               bottomTrailingRadius: bottomRadius, topTrailingRadius: DS.rSheet, style: .continuous)
+    }
+
     var body: some View {
         TimelineView(.animation(paused: !active)) { tl in
             let t = tl.date.timeIntervalSinceReferenceDate
             let grad = AngularGradient(colors: Self.colors, center: .center, angle: .degrees(t * 80))
             ZStack {
                 // Мягкое свечение внутрь листа, дышит с громкостью голоса.
-                RoundedRectangle(cornerRadius: DS.rSheet, style: .continuous)
+                Self.shape
                     .strokeBorder(grad, lineWidth: 14 + level * 18)
                     .blur(radius: 18 + level * 10)
                     .opacity(0.85)
-                RoundedRectangle(cornerRadius: DS.rSheet, style: .continuous)
+                Self.shape
                     .strokeBorder(grad, lineWidth: 2.5)
+                    .padding(1)
                     .opacity(0.9)
             }
+            .clipShape(Self.shape)
         }
         .opacity(active ? 1 : 0)
         .animation(.easeInOut(duration: 0.4), value: active)
