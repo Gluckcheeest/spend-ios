@@ -208,9 +208,10 @@ struct CategoriesView: View {
         GlassList {
             Section {
                 VStack(spacing: DS.s14) {
+                    Segments(selection: $kind.animation(.snappy), items: [(TxKind.expense, String(localized: "Расходы")), (TxKind.income, String(localized: "Доходы"))])
                     summary(d, month: month, expCount: expCount, incCount: incCount)
-                    Segments(selection: $kind, items: [(TxKind.expense, String(localized: "Расходы")), (TxKind.income, String(localized: "Доходы"))])
                 }
+                .padding(.top, DS.s4)
                 .listRowBackground(Color.clear)
                 .listRowInsets(EdgeInsets())
             }
@@ -340,44 +341,35 @@ struct CategoriesView: View {
         let shares = named.map { ($0.0, $0.1) }
         let tint = kind == .income ? Palette.income : Palette.blue
         return VStack(alignment: .leading, spacing: DS.s12) {
-            HStack(alignment: .firstTextBaseline) {
-                VStack(alignment: .leading, spacing: DS.s2) {
-                    Text(kind == .income ? String(localized: "Доходы") : String(localized: "Расходы"))
+            HStack(alignment: .center, spacing: DS.s16) {
+                VStack(alignment: .leading, spacing: DS.s4) {
+                    Text(String(localized: "За \(DayFormat.monthName(month.start))"))
                         .font(.caption.weight(.semibold)).foregroundStyle(tint)
                     Text(Money.format(total, d.base)).font(.system(.title, design: .rounded).weight(.bold))
+                        .lineLimit(1).minimumScaleFactor(0.6)
                         .contentTransition(.numericText()).moneyPrivacy(store.hide)
+                    Text(String(localized: "Категорий: \(kind == .income ? incCount : expCount)")).font(.caption).foregroundStyle(Palette.muted)
                 }
-                Spacer()
-                // Кольцо долей: каждая категория — своей дугой.
+                Spacer(minLength: 0)
+                // Кольцо долей: каждая категория — своей дугой, в центре доля самой крупной.
                 ZStack {
-                    Circle().stroke(Palette.ink.opacity(0.08), lineWidth: 9)
+                    Circle().stroke(Palette.ink.opacity(0.08), lineWidth: 8)
                     ForEach(shares.indices, id: \.self) { i in
                         let start = shares.prefix(i).reduce(0) { $0 + $1.1 } / max(total, 0.01)
                         let end = start + shares[i].1 / max(total, 0.01)
-                        Circle().trim(from: start + 0.004, to: max(start + 0.006, end - 0.004))
-                            .stroke(shares[i].0, style: StrokeStyle(lineWidth: 9, lineCap: .round))
+                        Circle().trim(from: start + 0.006, to: max(start + 0.008, end - 0.006))
+                            .stroke(shares[i].0, style: StrokeStyle(lineWidth: 8, lineCap: .round))
                             .rotationEffect(.degrees(-90))
                     }
-                    Text(DayFormat.month(month.start).prefix(3)).font(.caption2.weight(.semibold)).foregroundStyle(Palette.muted)
-                }
-                .frame(width: 64, height: 64)
-                .animation(.snappy, value: kind)
-            }
-            GeometryReader { g in
-                HStack(spacing: 2) {
-                    if shares.isEmpty {
-                        Capsule().fill(Palette.ink.opacity(0.08))
-                    } else {
-                        ForEach(shares.indices, id: \.self) { i in
-                            Capsule().fill(shares[i].0)
-                                .frame(width: max(4, (g.size.width - CGFloat(shares.count - 1) * 2) * shares[i].1 / max(total, 0.01)))
-                        }
+                    if let first = shares.first {
+                        Text(verbatim: "\(Int((first.1 / max(total, 0.01) * 100).rounded()))%")
+                            .font(.system(.subheadline, design: .rounded).weight(.bold)).monospacedDigit()
                     }
                 }
+                .frame(width: 66, height: 66)
+                .padding(4)
+                .animation(.snappy, value: kind)
             }
-            .frame(height: 10)
-            .animation(.snappy, value: kind)
-            .accessibilityHidden(true)
             // Топ-3 категории: точка цвета, название и доля.
             if named.isEmpty {
                 Label(String(localized: "Расходных: \(expCount) · доходных: \(incCount)"), systemImage: "square.grid.2x2.fill")
@@ -639,33 +631,6 @@ struct RulesView: View {
                 .card(padding: DS.s16, radius: DS.rCard, tint: Palette.sky)
                 .listRowInsets(EdgeInsets()).listRowBackground(Color.clear).listRowSeparator(.hidden)
             }
-            Section {
-                ForEach(d.rules) { r in
-                    HStack(spacing: DS.s12) {
-                        let c = d.category(r.categoryID)
-                        CategoryIcon(symbol: r.ignore ? "nosign" : (c?.symbol ?? "questionmark"), color: r.ignore ? Palette.muted : Color(hex: c?.colorHex ?? 0x8E8E98), size: DS.iconM)
-                        VStack(alignment: .leading, spacing: DS.s2) {
-                            Text("«\(r.contains)»").font(.body.weight(.medium))
-                            Text(r.ignore ? String(localized: "Не записывать") : String(localized: "→ \(c?.name ?? String(localized: "Без категории"))")).font(.caption).foregroundStyle(Palette.muted)
-                        }
-                        Spacer()
-                        Toggle(isOn: Binding(get: { r.ignore }, set: { v in
-                            store.change { d in if let i = d.rules.firstIndex(where: { $0.id == r.id }) { d.rules[i].ignore = v } }
-                        })) {
-                            Label(String(localized: "Игнор"), systemImage: "nosign").font(.caption.weight(.semibold))
-                        }
-                        .toggleStyle(.button)
-                        .tint(Palette.coral)
-                    }
-                }
-                .onDelete { idx in store.change { $0.rules.remove(atOffsets: idx) } }
-            } header: {
-                Text(String(localized: "Правила"))
-            } footer: {
-                Text(String(localized: "Правило создаётся само, когда вы меняете категорию у операции с местом покупки. Кнопка «Игнор» — такие покупки Apple Pay не записываются (например, пополнение своей же карты). Смахните влево, чтобы удалить."))
-            }
-            .listRowBackground(Rectangle().fill(.surface))
-
             Section(String(localized: "Новое правило")) {
                 IconField(symbol: "storefront.fill") { TextField(String(localized: "Место содержит… (например, Lidl)"), text: $newText) }
                 Button {
@@ -712,6 +677,45 @@ struct RulesView: View {
                         .foregroundStyle(ready ? Palette.violet : Palette.faint)
                 }
                 .disabled(!ready)
+            }
+            .listRowBackground(Rectangle().fill(.surface))
+            Section {
+                if d.rules.isEmpty {
+                    // Пустой список — пример того, как выглядит правило, вместо голого заголовка.
+                    HStack(spacing: DS.s12) {
+                        Text(verbatim: "«Lidl»").font(.body.weight(.semibold))
+                            .padding(.horizontal, DS.s12).frame(height: 34).background(Capsule().fill(Palette.ink.opacity(0.07)))
+                        Image(systemName: "arrow.right").font(.footnote.weight(.bold)).foregroundStyle(Palette.faint)
+                        CategoryIcon(symbol: "cart.fill", color: Palette.income, size: 30)
+                        Text(String(localized: "Продукты")).font(.body.weight(.medium))
+                        Spacer(minLength: 0)
+                    }
+                    .padding(.vertical, DS.s4)
+                    .opacity(0.75)
+                }
+                ForEach(d.rules) { r in
+                    HStack(spacing: DS.s12) {
+                        let c = d.category(r.categoryID)
+                        CategoryIcon(symbol: r.ignore ? "nosign" : (c?.symbol ?? "questionmark"), color: r.ignore ? Palette.muted : Color(hex: c?.colorHex ?? 0x8E8E98), size: DS.iconM)
+                        VStack(alignment: .leading, spacing: DS.s2) {
+                            Text("«\(r.contains)»").font(.body.weight(.medium))
+                            Text(r.ignore ? String(localized: "Не записывать") : String(localized: "→ \(c?.name ?? String(localized: "Без категории"))")).font(.caption).foregroundStyle(Palette.muted)
+                        }
+                        Spacer()
+                        Toggle(isOn: Binding(get: { r.ignore }, set: { v in
+                            store.change { d in if let i = d.rules.firstIndex(where: { $0.id == r.id }) { d.rules[i].ignore = v } }
+                        })) {
+                            Label(String(localized: "Игнор"), systemImage: "nosign").font(.caption.weight(.semibold))
+                        }
+                        .toggleStyle(.button)
+                        .tint(Palette.coral)
+                    }
+                }
+                .onDelete { idx in store.change { $0.rules.remove(atOffsets: idx) } }
+            } header: {
+                Text(String(localized: "Правила"))
+            } footer: {
+                Text(String(localized: "Правило создаётся само, когда вы меняете категорию у операции с местом покупки. Кнопка «Игнор» — такие покупки Apple Pay не записываются (например, пополнение своей же карты). Смахните влево, чтобы удалить."))
             }
             .listRowBackground(Rectangle().fill(.surface))
         }

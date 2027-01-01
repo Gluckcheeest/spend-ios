@@ -522,25 +522,68 @@ struct BusinessView: View {
             } footer: {
                 Text(String(localized: "За \(DayFormat.monthName(Date())). Отложите на налог \(Money.format(tax, d.base)) — прибыль после налога \(Money.format(income - expense - tax, d.base))."))
             }
+            // Бизнесы — лентой чипов с «+» в конце: переключение одним касанием.
             Section {
-                if all.count > 1 {
-                    Picker(String(localized: "Бизнес"), selection: $sel) {
-                        ForEach(Array(all.enumerated()), id: \.offset) { i, x in Text(title(x, i)).tag(i) }
+                ScrollView(.horizontal) {
+                    HStack(spacing: DS.s8) {
+                        ForEach(Array(all.enumerated()), id: \.offset) { i, x in
+                            let on = sel == i
+                            Button { withAnimation(.snappy) { sel = i } } label: {
+                                Label(title(x, i), systemImage: "briefcase.fill")
+                                    .font(.subheadline.weight(.semibold)).lineLimit(1)
+                                    .foregroundStyle(on ? Palette.onInk : Palette.ink)
+                                    .padding(.horizontal, DS.s14).frame(height: 38)
+                                    .background(Capsule().fill(on ? AnyShapeStyle(Palette.ink) : AnyShapeStyle(Palette.ink.opacity(0.08))))
+                            }
+                            .buttonStyle(PressStyle())
+                        }
+                        Button {
+                            let n = d.moreBusinesses.count + 2
+                            store.change { $0.moreBusinesses.append(BusinessInfo(tag: String(localized: "бизнес") + " \(n)")) }
+                            withAnimation(.snappy) { sel = d.moreBusinesses.count + 1 }
+                        } label: {
+                            Image(systemName: "plus").font(.subheadline.weight(.bold)).foregroundStyle(Palette.ink)
+                                .frame(width: 38, height: 38).background(Circle().fill(Palette.ink.opacity(0.08)))
+                        }
+                        .buttonStyle(PressStyle())
+                        .accessibilityLabel(Text(String(localized: "Добавить бизнес")))
+                    }
+                    .padding(.horizontal, DS.s16)
+                }
+                .scrollIndicators(.hidden)
+                .listRowBackground(Color.clear).listRowInsets(EdgeInsets())
+            }
+            Section {
+                IconField(symbol: "textformat") {
+                    TextField(String(localized: "Название"), text: Binding(get: { b.name ?? "" }, set: { v in edit { $0.name = v } }))
+                }
+                IconField(symbol: "number") {
+                    Text(String(localized: "Тег операций"))
+                    Spacer()
+                    TextField("бизнес", text: Binding(get: { b.tag }, set: { v in edit { $0.tag = v } }))
+                        .multilineTextAlignment(.trailing).frame(width: 140).foregroundStyle(Palette.muted)
+                }
+                IconField(symbol: "percent") {
+                    Text(String(localized: "Налог"))
+                    Spacer()
+                    TextField("0", value: Binding(get: { b.taxRate }, set: { v in edit { $0.taxRate = max(0, min(100, v)) } }), format: .number)
+                        .keyboardType(.decimalPad).multilineTextAlignment(.trailing).frame(width: 56).monospacedDigit()
+                    Text(verbatim: "%").foregroundStyle(Palette.muted)
+                }
+                HStack(spacing: DS.s8) {
+                    ForEach([1.0, 3, 10, 16, 20], id: \.self) { v in
+                        let on = b.taxRate == v
+                        Button { withAnimation(.snappy) { edit { $0.taxRate = v } } } label: {
+                            Text(verbatim: "\(Int(v))%").font(.subheadline.weight(.semibold).monospacedDigit())
+                                .foregroundStyle(on ? Palette.onInk : Palette.ink)
+                                .frame(maxWidth: .infinity).frame(height: 34)
+                                .background(Capsule().fill(on ? AnyShapeStyle(Palette.ink) : AnyShapeStyle(Palette.ink.opacity(0.07))))
+                        }
+                        .buttonStyle(PressStyle())
                     }
                 }
-                HStack {
-                    Text(String(localized: "Название"))
-                    Spacer()
-                    TextField(title(b, sel), text: Binding(get: { b.name ?? "" }, set: { v in edit { $0.name = v } }))
-                        .multilineTextAlignment(.trailing).frame(width: 170)
-                }
-                Button {
-                    let n = d.moreBusinesses.count + 2
-                    store.change { $0.moreBusinesses.append(BusinessInfo(tag: String(localized: "бизнес") + " \(n)")) }
-                    sel = d.moreBusinesses.count + 1
-                } label: { Label(String(localized: "Добавить бизнес"), systemImage: "plus") }
             } footer: {
-                Text(String(localized: "У каждого бизнеса свой тег, клиенты и налог."))
+                Text(String(localized: "Сюда попадают операции с этим тегом или с клиентом в поле «Где»."))
             }
             .listRowBackground(Rectangle().fill(.surface))
             Section {
@@ -552,11 +595,11 @@ struct BusinessView: View {
                 }
                 let mx = max(1, months.max() ?? 1)
                 VStack(alignment: .leading, spacing: DS.s8) {
-                    Text(String(localized: "Доход по месяцам · \(String(year))")).font(.caption.weight(.medium)).foregroundStyle(Palette.muted)
+                    CardHeader(symbol: "chart.bar.fill", title: String(localized: "Доход по месяцам · \(String(year))"), tint: Palette.income) { EmptyView() }
                     HStack(alignment: .bottom, spacing: DS.s6) {
                         ForEach(0..<12, id: \.self) { i in
                             VStack(spacing: DS.s4) {
-                                Capsule().fill(months[i] > 0 ? Palette.income.opacity(pickedMonth == nil || pickedMonth == i ? 1 : 0.35) : Palette.ink.opacity(0.08)).frame(height: max(4, CGFloat(months[i] / mx) * 60))
+                                Capsule().fill(months[i] > 0 ? Palette.income.opacity(pickedMonth == nil || pickedMonth == i ? 1 : 0.35) : Palette.ink.opacity(0.08)).frame(height: max(6, CGFloat(months[i] / mx) * 90))
                                 Text(cal.veryShortMonthSymbols[i]).font(.system(size: DS.fixed(9))).foregroundStyle(pickedMonth == i ? Palette.ink : Palette.muted)
                             }
                             .frame(maxWidth: .infinity)
@@ -566,29 +609,12 @@ struct BusinessView: View {
                             .accessibilityLabel(Text(verbatim: "\(cal.standaloneMonthSymbols[i]): \(Money.format(months[i], d.base))"))
                         }
                     }
-                    .frame(height: 78, alignment: .bottom)
+                    .frame(height: 108, alignment: .bottom)
                     Text(pickedMonth.map { "\(cal.standaloneMonthSymbols[$0].capitalized): \(Money.format(months[$0], d.base))" } ?? String(localized: "За год: \(Money.format(months.reduce(0, +), d.base))"))
                         .font(.caption).foregroundStyle(pickedMonth == nil ? Palette.muted : Palette.ink).moneyPrivacy(store.hide)
                         .contentTransition(.opacity)
                 }
                 .padding(.vertical, DS.s4)
-            }
-            .listRowBackground(Rectangle().fill(.surface))
-            Section {
-                HStack {
-                    Text(String(localized: "Налог в процентах"))
-                    Spacer()
-                    TextField("0", value: Binding(get: { b.taxRate }, set: { v in edit { $0.taxRate = max(0, min(100, v)) } }), format: .number)
-                        .keyboardType(.decimalPad).multilineTextAlignment(.trailing).frame(width: 80)
-                }
-                HStack {
-                    Text(String(localized: "Тег операций"))
-                    Spacer()
-                    TextField("бизнес", text: Binding(get: { b.tag }, set: { v in edit { $0.tag = v } }))
-                        .multilineTextAlignment(.trailing).frame(width: 140)
-                }
-            } footer: {
-                Text(String(localized: "Сюда попадают операции с этим тегом или с клиентом в поле «Где»."))
             }
             .listRowBackground(Rectangle().fill(.surface))
             Section {

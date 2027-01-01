@@ -1104,11 +1104,23 @@ struct BankImportView: View {
         let parsed = BankParser.parse(sample)
         ScrollView {
             VStack(alignment: .leading, spacing: DS.s14) {
-                VStack(alignment: .leading, spacing: DS.s8) {
-                    Text(String(localized: "Траты из SMS банка")).font(.title3.weight(.semibold))
-                    Text(String(localized: "iOS не даёт приложениям читать чужие уведомления. Но «Команды» умеют передавать текст SMS от банка в Embera — он сам найдёт сумму, валюту и магазин."))
-                        .font(.subheadline).foregroundStyle(Palette.muted)
+                // Путь SMS → Команды → Embera картинкой, а не абзацем.
+                VStack(spacing: DS.s14) {
+                    HStack(spacing: 0) {
+                        flowNode("message.fill", "SMS", Palette.income)
+                        flowLine
+                        flowNode("square.2.layers.3d.fill", String(localized: "Команды"), Palette.violet)
+                        flowLine
+                        flowNode("flame.fill", "Embera", Palette.coral)
+                    }
+                    VStack(spacing: DS.s4) {
+                        Text(String(localized: "Траты из SMS банка")).font(.system(.title3, design: .rounded).weight(.bold))
+                        Text(String(localized: "iOS не даёт приложениям читать чужие уведомления. Но «Команды» умеют передавать текст SMS от банка в Embera — он сам найдёт сумму, валюту и магазин."))
+                            .font(.footnote).foregroundStyle(Palette.muted).multilineTextAlignment(.center)
+                    }
                 }
+                .frame(maxWidth: .infinity)
+                .card(tint: Palette.blue)
                 VStack(alignment: .leading, spacing: DS.s14) {
                     step(1, String(localized: "Откройте «Команды» → «Автоматизация» → «+» → «Сообщение»."))
                     step(2, String(localized: "В «Отправитель» выберите номер или имя банка, в «Сообщение содержит» — например «EUR» или «покупка». Выберите «Запускать сразу»."))
@@ -1171,9 +1183,27 @@ struct BankImportView: View {
 
     private func step(_ n: Int, _ text: String) -> some View {
         HStack(alignment: .top, spacing: DS.s12) {
-            Text("\(n)").font(.subheadline.weight(.bold)).foregroundStyle(Palette.onControl).frame(width: 26, height: 26).background(Circle().fill(Palette.control))
-            Text(text).font(.subheadline)
+            Text("\(n)").font(.subheadline.weight(.bold)).foregroundStyle(.white).frame(width: 28, height: 28)
+                .background(Circle().fill(LinearGradient(colors: [Palette.blue, Palette.violet], startPoint: .top, endPoint: .bottom)))
+            Text(text).font(.subheadline).fixedSize(horizontal: false, vertical: true).padding(.top, 4)
         }
+    }
+
+    private func flowNode(_ symbol: String, _ title: String, _ tint: Color) -> some View {
+        VStack(spacing: DS.s6) {
+            Image(systemName: symbol).font(.title3.weight(.semibold)).foregroundStyle(.white)
+                .frame(width: 54, height: 54)
+                .background(Circle().fill(LinearGradient(colors: [tint.mix(with: .white, by: 0.15), tint.mix(with: .black, by: 0.15)], startPoint: .top, endPoint: .bottom)))
+                .shadow(color: tint.opacity(0.4), radius: 10, y: 4)
+            Text(title).font(.caption.weight(.semibold)).foregroundStyle(Palette.ink)
+        }
+        .frame(width: 80)
+    }
+
+    private var flowLine: some View {
+        Rectangle().fill(Palette.ink.opacity(0.2)).frame(height: 1.5)
+            .overlay(Image(systemName: "chevron.right").font(.caption2.weight(.bold)).foregroundStyle(Palette.faint).padding(.horizontal, 2).background(Palette.card))
+            .padding(.bottom, 24)
     }
 }
 
@@ -1263,13 +1293,27 @@ struct YearRecapView: View {
         ZStack(alignment: .topLeading) {
             RoundedRectangle(cornerRadius: DS.rSheet, style: .continuous)
                 .fill(LinearGradient(colors: colors.map { Color(hex: $0) }, startPoint: .topLeading, endPoint: .bottomTrailing))
-            if let symbol {
-                Image(systemName: symbol).font(.system(size: DS.fixed(160))).foregroundStyle(.white.opacity(0.12))
-                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing).padding(DS.s20)
-            }
+            // Мягкие круги света вместо пустоты.
+            Circle().fill(.white.opacity(0.10)).frame(width: 260, height: 260).blur(radius: 2).offset(x: 170, y: -90)
+            Circle().fill(.white.opacity(0.06)).frame(width: 200, height: 200).offset(x: -70, y: 330)
             VStack(alignment: .leading, spacing: DS.s10) {
-                Text(top).font(.title3.weight(.semibold)).opacity(0.85)
+                HStack {
+                    Text(top).font(.title3.weight(.semibold)).opacity(0.9)
+                    Spacer()
+                    Text(verbatim: "Embera").font(.caption.weight(.bold)).opacity(0.6)
+                        .padding(.horizontal, DS.s10).frame(height: 26).background(Capsule().fill(.white.opacity(0.15)))
+                }
                 Spacer()
+                if bars == nil, let symbol {
+                    // Знак карточки — крупной медалью по центру, а не водяным знаком под текстом.
+                    Image(systemName: symbol).font(.system(size: DS.fixed(56), weight: .semibold)).foregroundStyle(.white)
+                        .frame(width: 128, height: 128)
+                        .background(Circle().fill(.white.opacity(0.18)))
+                        .overlay(Circle().strokeBorder(.white.opacity(0.3), lineWidth: 1))
+                        .shadow(color: .black.opacity(0.18), radius: 20, y: 10)
+                        .frame(maxWidth: .infinity)
+                    Spacer()
+                }
                 if let bars, let top = bars.max(), top > 0 {
                     let now = Cal.current.component(.month, from: Date())
                     HStack(alignment: .bottom, spacing: DS.s6) {
@@ -1295,6 +1339,7 @@ struct YearRecapView: View {
             .foregroundStyle(.white)
             .padding(DS.s32)
         }
+        .clipShape(RoundedRectangle(cornerRadius: DS.rSheet, style: .continuous))
         .frame(maxHeight: 520)
     }
 
@@ -1412,13 +1457,19 @@ struct FamilyView: View {
                         HStack(spacing: -14) {
                             ForEach(Array([(Palette.violet, "person.fill"), (Palette.magenta, "heart.fill"), (Palette.blue, "person.fill")].enumerated()), id: \.offset) { _, a in
                                 Image(systemName: a.1).font(.system(size: 22, weight: .semibold)).foregroundStyle(.white)
-                                    .frame(width: 58, height: 58)
+                                    .frame(width: 66, height: 66)
                                     .background(Circle().fill(LinearGradient(colors: [a.0.mix(with: .white, by: 0.15), a.0.mix(with: .black, by: 0.2)], startPoint: .top, endPoint: .bottom)))
-                                    .overlay(Circle().strokeBorder(Palette.bg, lineWidth: 3))
+                                    .overlay(Circle().strokeBorder(Palette.card, lineWidth: 3))
                             }
                         }
                         .shadow(color: Palette.violet.opacity(0.4), radius: 16, y: 6)
-                        Text(String(localized: "Общие траты семьи")).font(.system(.title2, design: .rounded).weight(.bold))
+                        .padding(.top, DS.s8)
+                        VStack(spacing: DS.s4) {
+                            Text(String(localized: "Общие траты семьи")).font(.system(.title2, design: .rounded).weight(.bold))
+                            Text(String(localized: "Один бюджет на двоих или на всю семью — каждый видит общие траты сразу."))
+                                .font(.subheadline).foregroundStyle(Palette.muted).multilineTextAlignment(.center)
+                        }
+                        .padding(.bottom, DS.s4)
                         VStack(alignment: .leading, spacing: 0) {
                             ForEach(Array([("link", Palette.violet, String(localized: "Приглашение по ссылке — без регистрации")),
                                            ("icloud.fill", Palette.blue, String(localized: "Синхронизация через ваш iCloud, без серверов Embera")),
@@ -1441,6 +1492,23 @@ struct FamilyView: View {
                         IconField(symbol: "person.crop.circle.fill", tint: Palette.violet) { TextField(String(localized: "Как вас подписывать"), text: $myName) }
                     }
                     .card()
+                    // Как это работает — три шага таймлайном.
+                    VStack(alignment: .leading, spacing: 0) {
+                        ForEach(Array([String(localized: "Создайте семью и дайте ей имя"),
+                                       String(localized: "Отправьте ссылку близким в любом мессенджере"),
+                                       String(localized: "Отмечайте общие траты «В семью» — они появятся у всех")].enumerated()), id: \.offset) { i, t in
+                            HStack(alignment: .top, spacing: DS.s12) {
+                                VStack(spacing: 0) {
+                                    Text(verbatim: "\(i + 1)").font(.footnote.weight(.bold)).foregroundStyle(.white)
+                                        .frame(width: 26, height: 26).background(Circle().fill(Palette.violet))
+                                    if i < 2 { Rectangle().fill(Palette.violet.opacity(0.3)).frame(width: 2, height: 22) }
+                                }
+                                Text(t).font(.subheadline).foregroundStyle(Palette.ink).padding(.top, 3)
+                                Spacer(minLength: 0)
+                            }
+                        }
+                    }
+                    .padding(.horizontal, DS.s4)
                     PrimaryButton(title: working ? String(localized: "Создаю…") : String(localized: "Создать семью и пригласить")) { create() }
                         .disabled(working || name.trimmingCharacters(in: .whitespaces).isEmpty)
                     Label(String(localized: "Получили приглашение? Просто откройте ссылку на этом iPhone — Embera подключится сам."), systemImage: "envelope.open.fill")
