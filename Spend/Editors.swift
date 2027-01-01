@@ -51,6 +51,18 @@ struct IconField<Content: View>: View {
     }
 }
 
+/// Строка формы «подпись слева — значение справа»: ровная колонка подписей, значения у правого края.
+struct LabeledField<Content: View>: View {
+    var title: String
+    @ViewBuilder var content: Content
+    var body: some View {
+        HStack(spacing: DS.s12) {
+            Text(title).foregroundStyle(Palette.ink).fixedSize()
+            content.foregroundStyle(Palette.muted)
+        }
+    }
+}
+
 /// Сетка иконок SF Symbols.
 struct SymbolGrid: View {
     @Binding var symbol: String

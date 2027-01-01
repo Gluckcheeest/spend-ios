@@ -188,10 +188,16 @@ struct SubIcon: View {
     }
 
     /// «logo-<id>» — одноцветный знак, рисуется поверх фирменного круга; «logoc-<id>» — цветной, на светлой плашке.
+    /// Поиск в ассетах дорогой (UIImage(named:) при каждой отрисовке строки) — запоминаем ответ.
+    nonisolated(unsafe) private static var logoCache: [String: (String?, Bool)] = [:]
     static func logo(for id: String) -> (String?, Bool) {
-        if UIImage(named: "logo-" + id) != nil { return ("logo-" + id, false) }
-        if UIImage(named: "logoc-" + id) != nil { return ("logoc-" + id, true) }
-        return (nil, false)
+        if let hit = logoCache[id] { return hit }
+        let r: (String?, Bool)
+        if UIImage(named: "logo-" + id) != nil { r = ("logo-" + id, false) }
+        else if UIImage(named: "logoc-" + id) != nil { r = ("logoc-" + id, true) }
+        else { r = (nil, false) }
+        logoCache[id] = r
+        return r
     }
 
     var body: some View {
@@ -221,7 +227,8 @@ struct SubIcon: View {
             Circle().stroke(.white.opacity(0.18), lineWidth: 1)
         }
         .frame(width: size, height: size)
-        .shadow(color: base.opacity(0.35), radius: size * 0.12, y: size * 0.05)
+        .compositingGroup()
+        .shadow(color: base.opacity(0.3), radius: size * 0.1, y: size * 0.05)
         .accessibilityHidden(true)
     }
 }
