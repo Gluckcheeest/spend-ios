@@ -101,8 +101,7 @@ struct GoalTargetPad: View {
                 GlassButton(symbol: "checkmark", label: String(localized: "Сохранить")) { save() }
                     .opacity(value > 0 ? 1 : 0.35).disabled(value <= 0)
             }
-            Spacer(minLength: 0)
-            BigAmount(value: value, currency: currency, size: 60, color: value > 0 ? Palette.ink : Palette.faint, roll: false)
+            BigAmount(value: value, currency: currency, size: 56, color: value > 0 ? Palette.ink : Palette.faint, roll: false)
             if let h = hint?(value) {
                 Text(h).font(.subheadline.weight(.medium)).foregroundStyle(Palette.muted).monospacedDigit()
                     .multilineTextAlignment(.center).contentTransition(.numericText())
@@ -117,14 +116,14 @@ struct GoalTargetPad: View {
                     .buttonStyle(PressStyle())
                 }
             }
-            Spacer(minLength: 0)
-            NumberPad(text: $text)
+            NumberPad(text: $text).padding(.top, DS.s8)
             PrimaryButton(title: String(localized: "Сохранить")) { save() }
                 .opacity(value > 0 ? 1 : 0.4).disabled(value <= 0)
         }
         .padding(DS.s16)
         .backdrop(Palette.coral)
-        .presentationDetents([.large])
+        .presentationDetents([.height(600), .large])
+        .presentationDragIndicator(.visible)
     }
 
     /// Круглые суммы в масштабе валюты: 500 / 1 000 / 5 000 € или 5 000 / 10 000 / 50 000 ₸.
@@ -222,7 +221,7 @@ struct GoalPad: View {
         }
         .padding(DS.s16)
         .backdrop(Palette.coral)
-        .presentationDetents([.large])
+        .presentationDetents([.height(640), .large])
         .sheet(isPresented: $pickDate) {
             DatePicker(String(localized: "Дата"), selection: $date, in: ...Date(), displayedComponents: .date)
                 .datePickerStyle(.graphical).tint(Palette.control).padding(DS.s16)

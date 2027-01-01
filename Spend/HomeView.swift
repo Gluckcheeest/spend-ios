@@ -10,6 +10,7 @@ struct HomeView: View {
     /// при каждом старте и остановке ленты — раньше это давало рывок в начале прокрутки.
     @State private var scroll = HomeScroll()
     @State private var newCredit = false
+    @State private var newAccount = false
     @State private var openAccount: AccountRef?
     @State private var editAccount: AccountRef?
     @State private var hideTrigger = false
@@ -99,7 +100,7 @@ struct HomeView: View {
         }
         // «+» на карточке кредиток сразу открывает новую кредитную карту, а не общий список счетов.
         .sheet(item: $openAccount) { b in
-            NavigationStack { AccountDetailView(accountID: b.id) }
+            NavigationStack { AccountDetailView(accountID: b.id, showClose: true) }
                 .environment(store)
                 .presentationDetents([.large])
                 
@@ -108,6 +109,10 @@ struct HomeView: View {
             if let a = store.data.account(b.id) {
                 AccountEditor(account: a, isNew: false, balance: store.data.balance(of: a)).environment(store)
             }
+        }
+        .sheet(isPresented: $newAccount) {
+            AccountEditor(account: Account(name: "", kind: .card, currency: store.data.base, colorHex: Palette.swatches.randomElement() ?? 0x60A5FA), isNew: true)
+                .environment(store)
         }
         .sheet(isPresented: $newCredit) {
             AccountEditor(account: Account(name: "", kind: .credit, currency: store.data.base, colorHex: 0x60A5FA), isNew: true)
@@ -210,45 +215,59 @@ struct HomeView: View {
                 ForEach(cards) { a in
                     let bal = d.balance(of: a), lim = a.creditLimit ?? 0
                     let used = max(0, -bal)
+                    let frac = lim > 0 ? min(used, lim) / lim : 0
+                    let hot = frac > 0.8
                     Button { openAccount = AccountRef(id: a.id) } label: {
-                        HStack(spacing: DS.s12) {
-                            // Мини-карта: цвет счёта, чип и последние цифры.
-                            ZStack(alignment: .bottomLeading) {
-                                RoundedRectangle(cornerRadius: 7, style: .continuous)
-                                    .fill(LinearGradient(colors: [Color(hex: a.colorHex).mix(with: .white, by: 0.12), Color(hex: a.colorHex).mix(with: .black, by: 0.3)], startPoint: .topLeading, endPoint: .bottomTrailing))
-                                RoundedRectangle(cornerRadius: 2, style: .continuous).fill(Color(hex: 0xF5D47A).opacity(0.9))
-                                    .frame(width: 10, height: 8).offset(x: 6, y: -18)
-                                Text(verbatim: a.last4.map { "•• \($0)" } ?? "••").font(.system(size: 8, weight: .bold).monospacedDigit())
-                                    .foregroundStyle(.white.opacity(0.9)).padding(5)
-                            }
-                            .frame(width: 52, height: 34)
-                            .shadow(color: Color(hex: a.colorHex).opacity(0.35), radius: 5, y: 2)
-                            VStack(alignment: .leading, spacing: DS.s6) {
-                                HStack(alignment: .firstTextBaseline) {
+                        VStack(alignment: .leading, spacing: DS.s12) {
+                            HStack(spacing: DS.s12) {
+                                CreditMiniCard(account: a)
+                                VStack(alignment: .leading, spacing: 2) {
                                     Text(a.name).font(.subheadline.weight(.semibold)).foregroundStyle(Palette.ink).lineLimit(1)
-                                    Spacer()
-                                    Text(Money.format(used, a.currency)).font(.system(.subheadline, design: .rounded).weight(.bold)).monospacedDigit()
-                                        .foregroundStyle(used > 0 ? Palette.coral : Palette.ink).moneyPrivacy(store.hide)
+                                    Text(used > 0 ? String(localized: "Долг по карте") : bal > 0 ? String(localized: "На карте свои деньги") : String(localized: "Долга нет"))
+                                        .font(.caption).foregroundStyle(used > 0 ? Palette.muted : Palette.income)
                                 }
-                                if lim > 0 {
-                                    RulerBar(fraction: (min(used, lim)) / max(lim, 0.0001)).tint(used / lim > 0.8 ? Palette.coral : Palette.accent)
-                                    HStack {
-                                        Text(String(localized: "доступно \(Money.short(lim - used, a.currency))")).foregroundStyle(Palette.muted).moneyPrivacy(store.hide)
-                                        Spacer()
-                                        Text(verbatim: "\(Int((min(used, lim) / lim * 100).rounded()))%").foregroundStyle(used / lim > 0.8 ? Palette.coral : Palette.faint)
+                                Spacer(minLength: DS.s8)
+                                VStack(alignment: .trailing, spacing: 2) {
+                                    Text(Money.format(used > 0 ? used : max(0, bal), a.currency))
+                                        .font(.system(.title3, design: .rounded).weight(.bold)).monospacedDigit()
+                                        .foregroundStyle(used > 0 ? (hot ? Palette.coral : Palette.ink) : Palette.income)
+                                        .lineLimit(1).minimumScaleFactor(0.6).moneyPrivacy(store.hide)
+                                    if lim > 0 {
+                                        Text(String(localized: "из \(Money.short(lim, a.currency))")).font(.caption2).foregroundStyle(Palette.faint).moneyPrivacy(store.hide)
                                     }
-                                    .font(.caption2.weight(.medium))
-                                } else {
-                                    Button { editAccount = AccountRef(id: a.id) } label: {
-                                        Label(String(localized: "Указать лимит"), systemImage: "plus.circle.fill")
-                                            .font(.caption.weight(.semibold)).foregroundStyle(Palette.accent)
-                                            .padding(.horizontal, DS.s10).padding(.vertical, DS.s4)
-                                            .background(Capsule().fill(Palette.accent.opacity(0.14)))
-                                    }
-                                    .buttonStyle(PressStyle())
                                 }
                             }
-                            Image(systemName: "chevron.right").font(.caption.weight(.bold)).foregroundStyle(Palette.faint)
+                            if lim > 0 {
+                                // Полоса лимита: занято / свободно, подпись с доступным остатком.
+                                GeometryReader { g in
+                                    ZStack(alignment: .leading) {
+                                        Capsule().fill(Palette.ink.opacity(0.07))
+                                        Capsule().fill(LinearGradient(colors: hot ? [Palette.amber, Palette.coral] : [Color(hex: a.colorHex).opacity(0.7), Color(hex: a.colorHex)], startPoint: .leading, endPoint: .trailing))
+                                            .frame(width: max(frac > 0 ? 8 : 0, g.size.width * frac))
+                                    }
+                                }
+                                .frame(height: 8)
+                                HStack {
+                                    Label(String(localized: "Доступно \(Money.format(max(0, lim - used), a.currency))"), systemImage: "checkmark.circle.fill")
+                                        .foregroundStyle(Palette.muted).moneyPrivacy(store.hide)
+                                    Spacer()
+                                    Text(DebtHero.pct(frac)).foregroundStyle(hot ? Palette.coral : Palette.faint).monospacedDigit()
+                                }
+                                .font(.caption.weight(.medium))
+                            } else {
+                                Button { editAccount = AccountRef(id: a.id) } label: {
+                                    HStack(spacing: DS.s8) {
+                                        Image(systemName: "gauge.with.dots.needle.33percent").foregroundStyle(Palette.accent)
+                                        Text(String(localized: "Укажите лимит — покажем, сколько свободно")).foregroundStyle(Palette.ink)
+                                        Spacer(minLength: 0)
+                                        Image(systemName: "plus").font(.caption.weight(.bold)).foregroundStyle(Palette.muted)
+                                    }
+                                    .font(.caption.weight(.semibold))
+                                    .padding(.horizontal, DS.s12).frame(height: 36)
+                                    .background(RoundedRectangle(cornerRadius: DS.rL, style: .continuous).strokeBorder(Palette.ink.opacity(0.15), style: StrokeStyle(lineWidth: 1, dash: [4, 3])))
+                                }
+                                .buttonStyle(PressStyle())
+                            }
                         }
                         .contentShape(Rectangle())
                     }
@@ -910,7 +929,7 @@ struct HomeView: View {
                 SectionTitle(title: String(localized: "Счета"), trailing: Money.short(d.netWorth, d.base)) { route = .hub(.accounts) }
                     .moneyPrivacy(store.hide)
                 WalletDeck(accounts: d.visibleAccounts.filter { !d.settings.accountsHidden.contains($0.id) },
-                           onOpen: { route = .hub(.accounts) }, onAdd: { route = .hub(.accounts) })
+                           onOpen: { a in openAccount = AccountRef(id: a.id) }, onAdd: { newAccount = true })
             }
         } else {
             accountsList(d)

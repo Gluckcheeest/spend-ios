@@ -5,6 +5,20 @@ import SwiftUI
 struct TrackersView: View {
     @Environment(SpendStore.self) private var store
     @State private var editing: TrackerEdit?
+    @State private var drag: TrackerDrag?
+    @State private var rowHeight: CGFloat = 200
+
+    struct TrackerDrag: Equatable { var id: UUID; var from: Int; var target: Int; var dy: CGFloat }
+
+    /// Смещение карточки: поднятая идёт за пальцем, карточки между старым и новым местом сдвигаются на шаг.
+    private func offsetFor(_ i: Int, _ id: UUID) -> CGFloat {
+        guard let g = drag else { return 0 }
+        if g.id == id { return g.dy }
+        let step = rowHeight + DS.s16
+        if g.from < g.target, i > g.from, i <= g.target { return -step }
+        if g.from > g.target, i < g.from, i >= g.target { return step }
+        return 0
+    }
 
     struct TrackerEdit: Identifiable {
         var tracker: AbstainTracker
@@ -31,32 +45,50 @@ struct TrackersView: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .card(tint: Palette.lime)
                     if d.trackers.count > 1 {
-                        Label(String(localized: "Перетащите карточку, чтобы поменять порядок. Первая — на главной."), systemImage: "hand.draw")
+                        Label(String(localized: "Удерживайте карточку и перетащите, чтобы поменять порядок. Первая — на главной."), systemImage: "hand.draw")
                             .font(.caption).foregroundStyle(Palette.muted)
                     }
-                    ForEach(d.trackers) { t in
+                    ForEach(Array(d.trackers.enumerated()), id: \.element.id) { i, t in
+                        let isDragged = drag?.id == t.id
                         NavigationLink(value: TrackerRoute(id: t.id)) { card(t) }.buttonStyle(PressStyle())
-                            // Порядок перетаскиванием: первый трекер показывается на главной.
-                            .draggable(t.id.uuidString) { card(t).frame(width: 300).opacity(0.9) }
-                            .dropDestination(for: String.self) { items, _ in
-                                guard let raw = items.first, let from = UUID(uuidString: raw), from != t.id else { return false }
-                                withAnimation(.snappy) {
-                                    store.change { dd in
-                                        guard let i = dd.trackers.firstIndex(where: { $0.id == from }), let j = dd.trackers.firstIndex(where: { $0.id == t.id }) else { return }
-                                        let item = dd.trackers.remove(at: i)
-                                        dd.trackers.insert(item, at: j)
+                            .background(GeometryReader { g in Color.clear.onAppear { rowHeight = g.size.height } })
+                            .scaleEffect(isDragged ? 1.04 : 1)
+                            .shadow(color: .black.opacity(isDragged ? 0.22 : 0), radius: isDragged ? 24 : 0, y: isDragged ? 14 : 0)
+                            .offset(y: offsetFor(i, t.id))
+                            .zIndex(isDragged ? 1 : 0)
+                            .animation(isDragged ? nil : .snappy(duration: 0.28), value: drag?.target)
+                            // Порядок: долгое нажатие поднимает карточку, она едет за пальцем, остальные расступаются.
+                            .gesture(
+                                LongPressGesture(minimumDuration: 0.3)
+                                    .sequenced(before: DragGesture(minimumDistance: 0, coordinateSpace: .global))
+                                    .onChanged { v in
+                                        switch v {
+                                        case .second(true, let dv):
+                                            if drag == nil { withAnimation(.spring(duration: 0.25)) { drag = TrackerDrag(id: t.id, from: i, target: i, dy: 0) } }
+                                            let dy = dv?.translation.height ?? 0
+                                            let step = rowHeight + DS.s16
+                                            let target = max(0, min(d.trackers.count - 1, i + Int((dy / max(step, 1)).rounded())))
+                                            drag?.dy = dy
+                                            if drag?.target != target { drag?.target = target }
+                                        default: break
+                                        }
                                     }
-                                }
-                                return true
-                            }
-                            .contextMenu {
-                                Button { move(t.id, to: 0) } label: { Label(String(localized: "Показывать на главной первым"), systemImage: "arrow.up.to.line") }
-                            }
+                                    .onEnded { _ in
+                                        guard let g = drag else { return }
+                                        withAnimation(.spring(duration: 0.3, bounce: 0.2)) {
+                                            if g.target != g.from { move(g.id, to: g.target) }
+                                            drag = nil
+                                        }
+                                    }
+                            )
                     }
                 }
             }
             .padding(.horizontal, DS.s16).padding(.bottom, DS.s32)
         }
+        .scrollDisabled(drag != nil)
+        .sensoryFeedback(.impact(weight: .medium), trigger: drag?.id) { old, new in old == nil && new != nil }
+        .sensoryFeedback(.selection, trigger: drag?.target)
         .backdrop(Palette.magenta)
         .navigationTitle(String(localized: "Отказ от привычки"))
         .navigationBarTitleDisplayMode(.inline)

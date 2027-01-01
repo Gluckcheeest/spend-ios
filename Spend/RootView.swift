@@ -243,7 +243,8 @@ struct RootView: View {
                 
         case .hub(let page):
             HubSheet(initial: page) { r in route = r }
-                .presentationDetents(page == nil ? [.medium, .large] : [.large])
+                // Короткие экраны (семья до настройки) — лист по содержимому, а не во весь экран.
+                .presentationDetents(page == nil ? [.medium, .large] : (page == .family && !store.data.family.enabled) ? [.height(720), .large] : [.large])
                 
                 .themedSheet(Palette.indigo)
         case .detail(let id):

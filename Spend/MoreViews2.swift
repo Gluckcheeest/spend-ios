@@ -586,11 +586,14 @@ struct DebtsView: View {
     @State private var showClosed = false
     @State private var padDebt: Debt?
     @State private var expanded: Set<String> = []
+    @State private var viewing: Debt?
+    /// Фильтр: 0 — все, 1 — мне должны, 2 — я должен.
+    @State private var side = 0
 
     var body: some View {
         let d = store.data
         let t = d.debtTotals
-        let open = d.debts.filter { !$0.closed }.sorted { ($0.due ?? .distantFuture) < ($1.due ?? .distantFuture) }
+        let open = d.debts.filter { !$0.closed && (side == 0 || $0.iOwe == (side == 2)) }.sorted { ($0.due ?? .distantFuture) < ($1.due ?? .distantFuture) }
         let closed = d.debts.filter(\.closed)
         ScrollView {
             VStack(alignment: .leading, spacing: DS.s12) {
@@ -619,7 +622,7 @@ struct DebtsView: View {
                     }
                     let list = groups[key] ?? []
                     if list.count == 1, let debt = list.first {
-                        Button { editing = debt } label: { row(debt, d) }.buttonStyle(.plain)
+                        Button { viewing = debt } label: { row(debt, d) }.buttonStyle(.plain)
                             .contextMenu { debtMenu(debt) }
                     } else if let first = list.first {
                         VStack(spacing: DS.s8) {
@@ -630,7 +633,7 @@ struct DebtsView: View {
                             .contextMenu { debtMenu(first) }
                             if expanded.contains(key) {
                                 ForEach(list) { debt in
-                                    Button { editing = debt } label: { row(debt, d) }.buttonStyle(.plain)
+                                    Button { viewing = debt } label: { row(debt, d) }.buttonStyle(.plain)
                                         .padding(.leading, DS.s16)
                                         .contextMenu { debtMenu(debt) }
                                         .transition(.opacity.combined(with: .move(edge: .top)))
@@ -642,7 +645,7 @@ struct DebtsView: View {
                 if !closed.isEmpty {
                     Button(showClosed ? String(localized: "Скрыть закрытые") : String(localized: "Закрытые · \(closed.count)")) { withAnimation { showClosed.toggle() } }
                         .font(.subheadline.weight(.semibold)).foregroundStyle(Palette.muted).padding(.top, DS.s6)
-                    if showClosed { ForEach(closed) { debt in Button { editing = debt } label: { row(debt, d).opacity(0.5) }.buttonStyle(.plain) } }
+                    if showClosed { ForEach(closed) { debt in Button { viewing = debt } label: { row(debt, d).opacity(0.5) }.buttonStyle(.plain) } }
                 }
                 Button { adding = true } label: {
                     Label(String(localized: "Новый долг"), systemImage: "plus")
@@ -657,6 +660,22 @@ struct DebtsView: View {
         .backdrop(Palette.coral)
         .navigationTitle(String(localized: "Долги"))
         .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItemGroup(placement: .primaryAction) {
+                Menu {
+                    Picker(selection: $side.animation(.snappy)) {
+                        Label(String(localized: "Все долги"), systemImage: "person.2").tag(0)
+                        Label(String(localized: "Мне должны"), systemImage: "arrow.down.left").tag(1)
+                        Label(String(localized: "Я должен"), systemImage: "arrow.up.right").tag(2)
+                    } label: { Text(String(localized: "Показать")) }
+                } label: {
+                    Image(systemName: side == 0 ? "line.3.horizontal.decrease" : "line.3.horizontal.decrease.circle.fill")
+                        .accessibilityLabel(Text(String(localized: "Показать")))
+                }
+                Button { adding = true } label: { Image(systemName: "plus").accessibilityLabel(Text("Добавить")) }
+            }
+        }
+        .sheet(item: $viewing) { debt in DebtDetail(id: debt.id).environment(store) }
         .sheet(isPresented: $adding) { DebtEditor(debt: nil).environment(store) }
         .sheet(item: $editing) { debt in DebtEditor(debt: debt).environment(store) }
         .sheet(item: $padDebt) { debt in DebtPad(debt: debt).environment(store) }

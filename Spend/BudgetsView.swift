@@ -9,6 +9,7 @@ struct BudgetsView: View {
     @State private var editingMonthly = false
     @State private var editingWeekend = false
     @State private var offset = 0
+    @State private var pickingMonth = false
     @State private var confirmPlan = false
     @State private var showSettings = DebugFlags.args.contains("-budget-settings")
 
@@ -43,15 +44,19 @@ struct BudgetsView: View {
                               value: d.settings.monthlyBudget, currency: d.base, allowRemove: d.budget != nil) { v in
                 store.updateSettings { $0.monthlyBudget = v }
             }
-            .presentationDetents([.medium])
+            .presentationDetents([.height(690), .large])
             .themedSheet(Palette.accent)
+        }
+        .sheet(isPresented: $pickingMonth) {
+            MonthPickerSheet(selected: viewDate) { date in withAnimation(.snappy) { offset = periodsBack(to: date) } }
+                .themedSheet(Palette.income)
         }
         .sheet(isPresented: $editingWeekend) {
             AmountPromptSheet(title: String(localized: "Бюджет на выходные"), subtitle: String(localized: "С вечера пятницы до конца воскресенья. Одна сумма — меньше соблазна."),
                               value: d.settings.weekendBudget, currency: d.base, allowRemove: d.settings.weekendBudget != nil) { v in
                 store.updateSettings { $0.weekendBudget = v }
             }
-            .presentationDetents([.medium])
+            .presentationDetents([.height(690), .large])
             .themedSheet(Palette.accent)
         }
     }
@@ -191,6 +196,17 @@ struct BudgetsView: View {
 
     // MARK: Лимиты категорий
 
+    /// Сколько периодов назад лежит выбранная дата: шагаем от текущего периода, пока он её не накроет.
+    private func periodsBack(to date: Date) -> Int {
+        let d = store.data
+        var iv = d.budgetSpan
+        var n = 0
+        while !iv.contains(date) && iv.start > date && n > -240 {
+            iv = d.budgetSpan(containing: iv.start.addingTimeInterval(-1)); n -= 1
+        }
+        return n
+    }
+
     private var viewDate: Date {
         let span = store.data.budgetSpan
         guard offset != 0 else { return Date() }
@@ -208,7 +224,7 @@ struct BudgetsView: View {
         let title = d.settings.budgetPeriod == .month && d.settings.budgetStartDay == 1
             ? DayFormat.monthName(span.start).capitalizedFirst
             : "\(span.start.formatted(f)) – \(span.end.addingTimeInterval(-1).formatted(f))"
-        return PeriodPill(title: title, canForward: offset < 0, back: { withAnimation { offset -= 1 } }, forward: { withAnimation { offset += 1 } })
+        return PeriodPill(title: title, canForward: offset < 0, onTitle: { pickingMonth = true }, back: { withAnimation { offset -= 1 } }, forward: { withAnimation { offset += 1 } })
         .foregroundStyle(Palette.ink)
         .padding(.horizontal, DS.s6)
     }
@@ -660,45 +676,71 @@ struct AmountPromptSheet: View {
     @Environment(\.dismiss) private var dismiss
     var title: String
     var subtitle: String
-    @State var value: Double?
     var currency: String
     var allowRemove = false
     var preview: ((Double) -> String)? = nil
     var onSave: (Double?) -> Void
-    @FocusState private var focused: Bool
+    @State private var text: String
 
+    init(title: String, subtitle: String, value: Double?, currency: String, allowRemove: Bool = false,
+         preview: ((Double) -> String)? = nil, onSave: @escaping (Double?) -> Void) {
+        self.title = title; self.subtitle = subtitle; self.currency = currency
+        self.allowRemove = allowRemove; self.preview = preview; self.onSave = onSave
+        _text = State(initialValue: (value ?? 0) > 0 ? NumberPad.plain(value ?? 0) : "")
+    }
+
+    private var value: Double { NumberPad.value(text) }
+
+    /// Окно суммы — своя клавиатура, а не системная: лист не прыгает и не подлагивает при открытии.
     var body: some View {
-        NavigationStack {
-            VStack(alignment: .leading, spacing: DS.s16) {
-                Text(subtitle).font(.subheadline).foregroundStyle(Palette.muted)
-                AmountField(placeholder: "0", value: $value, currency: currency)
-                    .font(.system(size: DS.fixed(40), weight: .bold, design: .rounded))
-                    .focused($focused)
-                    .padding(DS.s20)
-                    .background(RoundedRectangle(cornerRadius: DS.r2XL, style: .continuous).fill(.surface))
-                if let preview, let v = value, v > 0 {
-                    Text(preview(v)).font(.subheadline.weight(.semibold)).foregroundStyle(Palette.control)
-                        .monospacedDigit().contentTransition(.numericText())
-                }
+        VStack(spacing: DS.s12) {
+            HStack {
+                GlassButton(symbol: "xmark") { dismiss() }
                 Spacer()
-                PrimaryButton(title: String(localized: "Сохранить")) {
-                    onSave(value.flatMap { $0 > 0 ? $0 : nil })
-                    dismiss()
-                }
-                if allowRemove {
-                    Button(String(localized: "Убрать")) { onSave(nil); dismiss() }
-                        .font(.subheadline.weight(.semibold)).foregroundStyle(Palette.coral)
-                        .frame(maxWidth: .infinity)
+                Text(title).font(.headline).lineLimit(1)
+                Spacer()
+                GlassButton(symbol: "checkmark", label: String(localized: "Сохранить")) { save() }
+                    .opacity(value > 0 ? 1 : 0.35).disabled(value <= 0)
+            }
+            Text(subtitle).font(.subheadline).foregroundStyle(Palette.muted).multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+            BigAmount(value: value, currency: currency, size: 52, color: value > 0 ? Palette.ink : Palette.faint, roll: false)
+                .padding(.top, DS.s4)
+            if let preview, value > 0 {
+                Text(preview(value)).font(.subheadline.weight(.semibold)).foregroundStyle(Palette.control)
+                    .monospacedDigit().contentTransition(.numericText())
+            }
+            HStack(spacing: DS.s8) {
+                ForEach(steps, id: \.self) { v in
+                    Button { text = NumberPad.plain(v) } label: {
+                        Text(Money.short(v, currency)).font(.subheadline.weight(.semibold))
+                            .padding(.horizontal, DS.s14).frame(minHeight: 36)
+                            .background(Capsule().fill(Palette.ink.opacity(0.08))).foregroundStyle(Palette.ink)
+                    }
+                    .buttonStyle(PressStyle())
                 }
             }
-            .padding(DS.s20)
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-            .backdrop(Palette.income)
-            .navigationTitle(title)
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement: .cancellationAction) { Button(String(localized: "Отмена")) { dismiss() } } }
-            .onAppear { focused = true }
+            NumberPad(text: $text).padding(.top, DS.s4)
+            PrimaryButton(title: String(localized: "Сохранить")) { save() }
+                .opacity(value > 0 ? 1 : 0.4).disabled(value <= 0)
+            if allowRemove {
+                Button(String(localized: "Убрать")) { onSave(nil); dismiss() }
+                    .font(.subheadline.weight(.semibold)).foregroundStyle(Palette.coral)
+            }
         }
+        .padding(DS.s16)
+        .backdrop(Palette.income)
+    }
+
+    private var steps: [Double] {
+        let unit = Money.roundUnit(currency)
+        return [unit * 5, unit * 10, unit * 50]
+    }
+
+    private func save() {
+        guard value > 0 else { return }
+        onSave(value)
+        dismiss()
     }
 }
 

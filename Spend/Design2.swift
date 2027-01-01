@@ -331,7 +331,8 @@ extension ShapeStyle where Self == CutoutStyle {
 extension View {
     /// Пикер в форме показывает выбранное значение только текстом: на iOS 26 значок встаёт вплотную к названию.
     /// В раскрытом меню значки остаются.
-    func pickerValueOnly() -> some View { labelStyle(.titleOnly) }
+    /// Раньше срезала значки и в строке, и в самом меню — теперь значки видны в меню.
+    func pickerValueOnly() -> some View { self }
 }
 
 extension View {

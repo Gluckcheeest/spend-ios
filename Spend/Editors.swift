@@ -24,6 +24,8 @@ struct SpendForm<Content: View>: View {
                 .alignmentGuide(.listRowSeparatorLeading) { $0[.leading] }
         }
         .scrollContentBackground(.hidden)
+        // Шапка формы сразу под навигацией: без пустой полосы сверху.
+        .contentMargins(.top, DS.s4, for: .scrollContent)
         .defaultScrollAnchor(DebugFlags.anchor)
         .listSectionSpacing(DS.s20)
         // Строки выше: форма читается как экран приложения. Шрифт не задаём всей форме —
@@ -503,8 +505,14 @@ struct AccountEditor: View {
                     Section {
                         IconField(symbol: "creditcard.fill") {
                             Picker(String(localized: "Платёжная система"), selection: Binding(get: { account.cardSystem ?? "" }, set: { account.cardSystem = $0.isEmpty ? nil : $0 })) {
-                                Text(String(localized: "Не указана")).tag("")
-                                ForEach(CardSystem.all, id: \.self) { Text(CardSystem.title($0)).tag($0) }
+                                Label(String(localized: "Не указана"), systemImage: "creditcard").tag("")
+                                ForEach(CardSystem.all, id: \.self) { c in
+                                    if UIImage(named: "card-" + c) != nil {
+                                        Label { Text(CardSystem.title(c)) } icon: { Image("card-" + c) }.tag(c)
+                                    } else {
+                                        Label(CardSystem.title(c), systemImage: "creditcard.fill").tag(c)
+                                    }
+                                }
                             }
                         }
                         IconField(symbol: "number") {

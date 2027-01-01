@@ -164,3 +164,229 @@ struct DebtHero: View {
         }
     }
 }
+
+// MARK: - Долг: карточка-инфо (редактирование — отдельной кнопкой)
+
+struct DebtDetail: View {
+    @Environment(SpendStore.self) private var store
+    @Environment(\.dismiss) private var dismiss
+    let id: UUID
+    @State private var editing = false
+    @State private var pad = false
+    @State private var confirmClose = false
+
+    var body: some View {
+        NavigationStack {
+            if let debt = store.data.debts.first(where: { $0.id == id }) {
+                content(debt)
+            } else {
+                Color.clear.onAppear { dismiss() }
+            }
+        }
+        .presentationDetents([.large])
+    }
+
+    private func content(_ debt: Debt) -> some View {
+        let tint = debt.iOwe ? Palette.coral : Palette.income
+        let p = debt.amount > 0 ? debt.repaid / debt.amount : 0
+        let cal = Cal.current
+        let dueDays = debt.due.map { cal.dateComponents([.day], from: cal.startOfDay(for: Date()), to: cal.startOfDay(for: $0)).day ?? 0 }
+        return ScrollView {
+            VStack(spacing: DS.s16) {
+                // Шапка: кольцо возврата вокруг буквы, кто и сколько осталось.
+                VStack(spacing: DS.s10) {
+                    ZStack {
+                        Circle().stroke(tint.opacity(0.18), lineWidth: 10)
+                        Circle().trim(from: 0, to: max(0.004, p)).stroke(tint, style: StrokeStyle(lineWidth: 10, lineCap: .round)).rotationEffect(.degrees(-90))
+                        Text(String(debt.person.prefix(1)).uppercased()).font(.system(size: 40, weight: .bold, design: .rounded)).foregroundStyle(tint)
+                    }
+                    .frame(width: 112, height: 112)
+                    Text(debt.person).font(.title2.weight(.bold)).foregroundStyle(Palette.ink)
+                    StatusPill(text: debt.closed ? String(localized: "Закрыт") : debt.iOwe ? String(localized: "Я должен") : String(localized: "Мне должны"), tint: debt.closed ? Palette.muted : tint)
+                    VStack(spacing: 2) {
+                        Text(String(localized: "Осталось")).font(.caption.weight(.semibold)).foregroundStyle(Palette.muted)
+                        BigAmount(value: debt.left, currency: debt.currency, size: 44, color: Palette.ink).moneyPrivacy(store.hide)
+                    }
+                }
+                .frame(maxWidth: .infinity)
+                .padding(.top, DS.s4)
+                VStack(alignment: .leading, spacing: DS.s10) {
+                    HStack {
+                        Text(String(localized: "Вернули \(DebtHero.pct(p))")).font(.subheadline.weight(.semibold)).foregroundStyle(Palette.ink)
+                        Spacer()
+                        Text("\(Money.format(debt.repaid, debt.currency)) / \(Money.format(debt.amount, debt.currency))")
+                            .font(.caption.weight(.semibold)).monospacedDigit().foregroundStyle(Palette.muted).moneyPrivacy(store.hide)
+                    }
+                    RulerBar(fraction: p).tint(tint)
+                }
+                .card()
+                VStack(spacing: 0) {
+                    info("calendar", String(localized: "Дата"), DayFormat.dayMonth(debt.date))
+                    if let due = debt.due, let dd = dueDays {
+                        Divider().opacity(0.4)
+                        info("flag.fill", String(localized: "Срок"), DayFormat.dayMonth(due) + " · " + (debt.closed ? "" : dd < 0 ? String(localized: "просрочено: \(-dd) дн.") : dd == 0 ? String(localized: "сегодня") : String(localized: "через \(dd) дн.")),
+                             color: !debt.closed && dd < 0 ? Palette.coral : nil)
+                    }
+                    if let a = debt.accountID.flatMap({ store.data.account($0) }) {
+                        Divider().opacity(0.4)
+                        info(a.kind.symbol, String(localized: "Счёт"), a.name)
+                    }
+                    if !debt.note.isEmpty {
+                        Divider().opacity(0.4)
+                        info("text.alignleft", String(localized: "За что"), debt.note)
+                    }
+                }
+                .card(padding: DS.s14)
+                if !debt.closed {
+                    HStack(spacing: DS.s10) {
+                        action("plusminus", String(localized: "Вернули часть")) { pad = true }
+                        action("checkmark", String(localized: "Закрыть")) { confirmClose = true }
+                        if !debt.iOwe {
+                            ShareLink(item: String(localized: "Привет! Напоминаю про долг — \(Money.format(debt.left, debt.currency)). Спасибо!")) {
+                                actionLabel("paperplane", String(localized: "Напомнить"))
+                            }
+                            .buttonStyle(PressStyle())
+                        }
+                    }
+                }
+            }
+            .padding(.horizontal, DS.s16).padding(.bottom, DS.s32)
+        }
+        .backdrop(tint)
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .cancellationAction) { Button { dismiss() } label: { Image(systemName: "xmark").accessibilityLabel(Text("Закрыть")) } }
+            ToolbarItem(placement: .primaryAction) { Button(String(localized: "Изменить")) { editing = true } }
+        }
+        .sheet(isPresented: $editing) { DebtEditor(debt: debt).environment(store) }
+        .sheet(isPresented: $pad) { DebtPad(debt: debt).environment(store) }
+        .confirmationDialog(String(localized: "Закрыть долг — вернули всё"), isPresented: $confirmClose, titleVisibility: .visible) {
+            Button(String(localized: "Закрыть")) {
+                store.change { dd in
+                    if let i = dd.debts.firstIndex(where: { $0.id == debt.id }) {
+                        DebtEditor.moveMoney(&dd, debt: debt, amount: dd.debts[i].left, giving: debt.iOwe)
+                        dd.debts[i].repaid = dd.debts[i].amount; dd.debts[i].closed = true
+                    }
+                }
+                Haptic.success()
+            }
+        }
+    }
+
+    private func info(_ symbol: String, _ title: String, _ value: String, color: Color? = nil) -> some View {
+        HStack(spacing: DS.s12) {
+            Image(systemName: symbol).font(.subheadline.weight(.semibold)).foregroundStyle(Palette.muted).frame(width: 22)
+            Text(title).foregroundStyle(Palette.muted)
+            Spacer()
+            Text(value).foregroundStyle(color ?? Palette.ink).multilineTextAlignment(.trailing).lineLimit(3)
+        }
+        .font(.subheadline)
+        .padding(.vertical, DS.s10)
+    }
+
+    private func action(_ symbol: String, _ title: String, _ run: @escaping () -> Void) -> some View {
+        Button(action: run) { actionLabel(symbol, title) }.buttonStyle(PressStyle())
+    }
+
+    private func actionLabel(_ symbol: String, _ title: String) -> some View {
+        VStack(spacing: DS.s6) {
+            Image(systemName: symbol).font(.headline).foregroundStyle(Palette.ink)
+                .frame(width: 48, height: 48).glass(Circle())
+            Text(title).font(.caption.weight(.semibold)).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.8)
+        }
+        .frame(maxWidth: .infinity)
+    }
+}
+
+// MARK: - Мини-карта кредитки: цвет счёта, чип, логотип платёжной системы и последние цифры
+
+struct CreditMiniCard: View {
+    let account: Account
+    var width: CGFloat = 64
+
+    var body: some View {
+        let c = Color(hex: account.colorHex)
+        let h = width * 0.64
+        ZStack {
+            RoundedRectangle(cornerRadius: width * 0.14, style: .continuous)
+                .fill(LinearGradient(colors: [c.mix(with: .white, by: 0.18), c.mix(with: .black, by: 0.3)], startPoint: .topLeading, endPoint: .bottomTrailing))
+            Circle().fill(.white.opacity(0.12)).frame(width: width * 0.9).offset(x: width * 0.42, y: -h * 0.35)
+            VStack(alignment: .leading, spacing: 0) {
+                HStack {
+                    RoundedRectangle(cornerRadius: 2, style: .continuous).fill(Color(hex: 0xF5D47A).opacity(0.95))
+                        .frame(width: width * 0.17, height: width * 0.13)
+                    Spacer()
+                    if let sys = account.cardSystem, UIImage(named: "card-" + sys) != nil {
+                        Image("card-" + sys).resizable().renderingMode(.template).scaledToFit()
+                            .frame(height: width * 0.12).foregroundStyle(.white.opacity(0.95))
+                    }
+                }
+                Spacer(minLength: 0)
+                Text(verbatim: account.last4.map { "•• \($0)" } ?? "••••").font(.system(size: width * 0.13, weight: .bold).monospacedDigit())
+                    .foregroundStyle(.white.opacity(0.9))
+            }
+            .padding(width * 0.09)
+        }
+        .frame(width: width, height: h)
+        .clipShape(RoundedRectangle(cornerRadius: width * 0.14, style: .continuous))
+        .shadow(color: c.opacity(0.35), radius: 6, y: 3)
+        .accessibilityHidden(true)
+    }
+}
+
+// MARK: - Выбор месяца: год стрелками, месяцы сеткой 4×3
+
+struct MonthPickerSheet: View {
+    @Environment(\.dismiss) private var dismiss
+    var selected: Date
+    var maxDate: Date = Date()
+    var onPick: (Date) -> Void
+    @State private var year: Int
+
+    init(selected: Date, maxDate: Date = Date(), onPick: @escaping (Date) -> Void) {
+        self.selected = selected; self.maxDate = maxDate; self.onPick = onPick
+        _year = State(initialValue: Cal.current.component(.year, from: selected))
+    }
+
+    var body: some View {
+        let cal = Cal.current
+        let maxY = cal.component(.year, from: maxDate), maxM = cal.component(.month, from: maxDate)
+        let selY = cal.component(.year, from: selected), selM = cal.component(.month, from: selected)
+        let nowY = cal.component(.year, from: Date()), nowM = cal.component(.month, from: Date())
+        VStack(spacing: DS.s16) {
+            HStack {
+                GlassButton(symbol: "chevron.left", size: 40, label: String(localized: "Назад")) { withAnimation(.snappy) { year -= 1 } }
+                Spacer()
+                Text(verbatim: String(year)).font(.system(.title2, design: .rounded, weight: .bold)).contentTransition(.numericText(value: Double(year)))
+                Spacer()
+                GlassButton(symbol: "chevron.right", size: 40, label: String(localized: "Вперёд")) { withAnimation(.snappy) { year += 1 } }
+                    .disabled(year >= maxY).opacity(year >= maxY ? 0.35 : 1)
+            }
+            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: DS.s8), count: 4), spacing: DS.s8) {
+                ForEach(1...12, id: \.self) { m in
+                    let date = cal.date(from: DateComponents(year: year, month: m, day: 1)) ?? Date()
+                    let future = year > maxY || (year == maxY && m > maxM)
+                    let on = year == selY && m == selM
+                    let now = year == nowY && m == nowM
+                    Button { onPick(date); dismiss() } label: {
+                        Text(date.formatted(.dateTime.month(.abbreviated)).capitalizedFirst)
+                            .font(.subheadline.weight(on ? .bold : .semibold))
+                            .foregroundStyle(on ? Palette.onControl : future ? Palette.faint : Palette.ink)
+                            .frame(maxWidth: .infinity).frame(height: 48)
+                            .background(RoundedRectangle(cornerRadius: DS.rL, style: .continuous).fill(on ? Palette.control : Palette.ink.opacity(0.06)))
+                            .overlay(RoundedRectangle(cornerRadius: DS.rL, style: .continuous).strokeBorder(now && !on ? Palette.ink.opacity(0.35) : .clear, lineWidth: 1.5))
+                    }
+                    .buttonStyle(PressStyle())
+                    .disabled(future)
+                }
+            }
+            Button(String(localized: "Текущий месяц")) { onPick(Date()); dismiss() }
+                .font(.subheadline.weight(.semibold)).foregroundStyle(Palette.ink)
+                .padding(.horizontal, DS.s16).frame(height: 38).glass(Capsule())
+        }
+        .padding(DS.s20)
+        .presentationDetents([.height(400)])
+        .presentationDragIndicator(.visible)
+        .sensoryFeedback(.selection, trigger: year)
+    }
+}
