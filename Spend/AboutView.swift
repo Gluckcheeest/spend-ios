@@ -34,6 +34,7 @@ struct AboutView: View {
                 NavigationLink(value: HubPage.history) { line("clock.arrow.circlepath", String(localized: "История изменений")) }
             }
             .listRowBackground(Rectangle().fill(.surface))
+            CrashReportsRow()
             Section {
                 NavigationLink { PrivacyView() } label: { line("hand.raised", String(localized: "Конфиденциальность")) }
                 Link(destination: URL(string: "https://www.apple.com/legal/internet-services/itunes/dev/stdeula/")!) {

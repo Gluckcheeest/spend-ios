@@ -28,6 +28,10 @@ struct AnalyticsView: View {
     @State private var groupBy: GroupBy = .category
     @State private var lineChart = false
     @State private var pickingMonth = false
+    @State private var choosingPeriod = false
+    /// Что открыть после закрытия окна периода: лист поверх листа не показывается.
+    @State private var afterPeriod: PeriodNext?
+    enum PeriodNext { case month, range, name }
     /// Главный график наверху: его выбирают кнопкой в шапке, остальные карточки идут ниже.
     @AppStorage("analyticsMain") private var mainRaw = MainChart.trend.rawValue
 
@@ -137,7 +141,29 @@ struct AnalyticsView: View {
         .onChange(of: period) { old, p in
             guard old != p else { return }
             anchor = Date(); selectedCategory = nil
-            if p == .custom { pickingRange = true }
+        }
+        .sheet(isPresented: $choosingPeriod, onDismiss: {
+            switch afterPeriod {
+            case .month: pickingMonth = true
+            case .range: pickingRange = true
+            case .name: naming = true
+            case nil: break
+            }
+            afterPeriod = nil
+        }) {
+            PeriodSheet(period: period, anchor: anchor, saved: store.settings.savedRanges,
+                        canSave: period == .custom || period == .last7 || period == .last30) { action in
+                switch action {
+                case .period(let p):
+                    withAnimation(.snappy) { if p == period { anchor = Date() } else { period = p } ; selectedCategory = nil }
+                    if p == .custom { afterPeriod = .range }
+                case .now: withAnimation(.snappy) { anchor = Date(); selectedCategory = nil }
+                case .month: afterPeriod = .month
+                case .saved(let r): withAnimation(.snappy) { customStart = r.start; customEnd = r.end; period = .custom; selectedCategory = nil }
+                case .save: afterPeriod = .name
+                }
+            }
+            .themedSheet(Palette.violet)
         }
         .sheet(isPresented: $pickingMonth) {
             MonthPickerSheet(selected: anchor) { date in withAnimation(.snappy) { period = .month; anchor = date; selectedCategory = nil } }
@@ -209,19 +235,7 @@ struct AnalyticsView: View {
         .accessibilityLabel(Text(label))
     }
 
-    private func periodSymbol(_ p: Period) -> String {
-        switch p {
-        case .day: return "sun.max"
-        case .week: return "calendar.day.timeline.left"
-        case .last7: return "7.circle"
-        case .twoWeeks: return "14.circle"
-        case .month: return "calendar"
-        case .last30: return "30.circle"
-        case .year: return "calendar.badge.clock"
-        case .all: return "infinity"
-        case .custom: return "calendar.badge.plus"
-        }
-    }
+    private func periodSymbol(_ p: Period) -> String { p.symbol }
 
     /// Главный график: тот, что выбран кнопкой в шапке.
     @ViewBuilder private func mainCard(_ d: AppData) -> some View {
@@ -248,34 +262,17 @@ struct AnalyticsView: View {
             Spacer(minLength: 0)
             HStack(spacing: 0) {
                 periodArrow("chevron.left", String(localized: "Назад"), period.shiftable) { anchor = period.shift(anchor, by: -1) }
-                Menu {
-                    Button { pickingMonth = true } label: { Label(String(localized: "Перейти к месяцу…"), systemImage: "calendar") }
-                    Button { withAnimation(.snappy) { anchor = Date(); selectedCategory = nil } } label: { Label(String(localized: "Сейчас"), systemImage: "clock.arrow.circlepath") }
-                    Divider()
-                    // Простая привязка без побочных действий: меню не перестраивается, пока закрывается.
-                    Picker(selection: $period) {
-                        ForEach(Period.allCases) { p in Label(p.title, systemImage: periodSymbol(p)).tag(p) }
-                    } label: { Text(String(localized: "Период")) }
-                    if !store.settings.savedRanges.isEmpty {
-                        Section(String(localized: "Сохранённые")) {
-                            ForEach(store.settings.savedRanges) { r in
-                                Button { withAnimation(.snappy) { customStart = r.start; customEnd = r.end; period = .custom; selectedCategory = nil } } label: {
-                                    Label(r.name, systemImage: "bookmark.fill")
-                                }
-                            }
-                        }
-                    }
-                    Button { naming = true } label: { Label(String(localized: "Сохранить период"), systemImage: "bookmark") }
-                        .disabled(!(period == .custom || period == .last7 || period == .last30))
-                } label: {
+                // Своё окно выбора периода вместо системного меню: меню на этом месте роняло приложение.
+                Button { choosingPeriod = true } label: {
                     HStack(spacing: DS.s6) {
                         Text(title).font(.system(.subheadline, design: .rounded).weight(.semibold)).lineLimit(1).minimumScaleFactor(0.75)
-                            .contentTransition(.numericText())
                         Image(systemName: "chevron.up.chevron.down").font(.caption2.weight(.semibold)).foregroundStyle(Palette.muted)
                     }
                     .foregroundStyle(Palette.ink)
-                    .padding(.horizontal, DS.s8)
+                    .padding(.horizontal, DS.s8).frame(height: 40).contentShape(Rectangle())
                 }
+                .buttonStyle(PressStyle())
+                .accessibilityLabel(Text(String(localized: "Период")))
                 periodArrow("chevron.right", String(localized: "Вперёд"), period.shiftable && !isCurrent) { anchor = period.shift(anchor, by: 1) }
             }
             .padding(.horizontal, DS.s4)

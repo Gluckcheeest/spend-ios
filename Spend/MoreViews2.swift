@@ -486,7 +486,7 @@ struct TripEditor: View {
         let d = store.data
         NavigationStack {
             SpendForm {
-                TripTicket(name: name, emoji: emoji, country: country, start: start, end: end, currency: currency, budget: budget)
+                TripTicket(name: name, emoji: emoji, country: country, start: start, end: end, currency: currency, budget: budget, shadow: false)
                     .padding(.vertical, DS.s4)
                     .listRowBackground(Color.clear)
                     .listRowInsets(EdgeInsets())
