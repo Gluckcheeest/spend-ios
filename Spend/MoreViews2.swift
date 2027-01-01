@@ -243,17 +243,32 @@ struct TripsView: View {
                 if d.trips.isEmpty {
                     emptyState("airplane", String(localized: "Поездки"), String(localized: "Создайте поездку с датами и бюджетом — пока она идёт, все траты попадут в неё сами, а на карте будет видно, где вы платили."))
                 }
-                ForEach(sorted) { trip in
-                    NavigationLink { TripDetailView(tripID: trip.id) } label: { tripCard(trip, d) }.buttonStyle(.plain)
-                        .matchedTransitionSource(id: trip.id, in: zoom)
-                        .contextMenu {
-                            if !trip.isActive, trip.end < Date() {
-                                Button { store.planAgain(trip) } label: { Label(String(localized: "Запланировать снова"), systemImage: "arrow.clockwise") }
-                            }
+                // Поездки по времени: что идёт сейчас, что впереди и где уже были.
+                let now = Date()
+                let groups: [(String, [Trip])] = [
+                    (String(localized: "Сейчас"), sorted.filter(\.isActive)),
+                    (String(localized: "Впереди"), Array(sorted.filter { !$0.isActive && $0.start > now }.reversed())),
+                    (String(localized: "Были"), sorted.filter { !$0.isActive && $0.start <= now })
+                ]
+                ForEach(groups, id: \.0) { g in
+                    if !g.1.isEmpty {
+                        HStack {
+                            Text(g.0).font(.title3.weight(.bold)).foregroundStyle(Palette.ink)
+                            Spacer()
+                            Text(verbatim: "\(g.1.count)").font(.subheadline.weight(.semibold)).foregroundStyle(Palette.muted)
                         }
+                        .padding(.top, DS.s8).padding(.horizontal, DS.s4)
+                        ForEach(g.1) { trip in
+                            NavigationLink { TripDetailView(tripID: trip.id) } label: { tripCard(trip, d) }.buttonStyle(PressStyle())
+                                .matchedTransitionSource(id: trip.id, in: zoom)
+                                .contextMenu {
+                                    if !trip.isActive, trip.end < Date() {
+                                        Button { store.planAgain(trip) } label: { Label(String(localized: "Запланировать снова"), systemImage: "arrow.clockwise") }
+                                    }
+                                }
+                        }
+                    }
                 }
-                Button { adding = true } label: { Label(String(localized: "Новая поездка"), systemImage: "plus") }
-                    .buttonStyle(.bordered).tint(Palette.control).padding(.top, DS.s6)
             }
             .padding(.horizontal, DS.s16).padding(.bottom, DS.s32)
         }
@@ -261,6 +276,7 @@ struct TripsView: View {
         .onAppear { removeDuplicateTrips() }
         .navigationTitle(String(localized: "Поездки"))
         .navigationBarTitleDisplayMode(.inline)
+        .toolbar { ToolbarItem(placement: .primaryAction) { Button { adding = true } label: { Image(systemName: "plus").accessibilityLabel(Text(String(localized: "Новая поездка"))) } } }
         .sheet(isPresented: $adding) { TripEditor(trip: nil).environment(store) }
     }
 
@@ -324,31 +340,48 @@ struct TripsView: View {
         .background(RoundedRectangle(cornerRadius: DS.rL, style: .continuous).fill(Palette.ink.opacity(0.05)))
     }
 
+    /// Карточка-талон: слева корешок с флагом за пунктиром, справа место, даты, статус и бюджет.
     private func tripCard(_ trip: Trip, _ d: AppData) -> some View {
         let spent = d.spent(on: trip)
-        return VStack(alignment: .leading, spacing: DS.s10) {
-            HStack(spacing: DS.s12) {
-                Text(trip.country.map(Countries.flag) ?? trip.emoji).font(.system(.largeTitle))
-                VStack(alignment: .leading, spacing: DS.s2) {
-                    HStack(spacing: DS.s6) {
-                        Text(trip.name).font(.headline).foregroundStyle(Palette.ink)
-                        if trip.isActive {
-                            Text(String(localized: "идёт")).font(.caption2.weight(.bold)).foregroundStyle(Palette.onControl)
-                                .padding(.horizontal, DS.s8).padding(.vertical, DS.s2).background(Capsule().fill(Palette.control))
-                        }
-                    }
-                    Text("\(DayFormat.dayMonth(trip.start)) – \(DayFormat.dayMonth(trip.end))").font(.caption).foregroundStyle(Palette.muted)
+        let cal = Cal.current
+        let untilStart = cal.dateComponents([.day], from: cal.startOfDay(for: Date()), to: cal.startOfDay(for: trip.start)).day ?? 0
+        let status: (String, Color) = trip.isActive ? (String(localized: "Идёт"), Palette.income)
+            : untilStart > 0 ? (String(localized: "через \(untilStart) дн."), Palette.sky)
+            : (String(localized: "Завершена"), Palette.muted)
+        return HStack(spacing: 0) {
+            VStack(spacing: DS.s4) {
+                Text(trip.country.map(Countries.flag) ?? trip.emoji).font(.system(size: 34))
+                Text(trip.start.formatted(.dateTime.month(.abbreviated))).font(.caption2.weight(.bold)).foregroundStyle(Palette.muted).textCase(.uppercase)
+            }
+            .frame(width: 72)
+            .padding(.vertical, DS.s14)
+            Rectangle().fill(Palette.ink.opacity(0.15)).frame(width: 1)
+                .mask(VStack(spacing: 3) { ForEach(0..<14, id: \.self) { _ in Rectangle().frame(height: 4) } })
+                .padding(.vertical, DS.s10)
+            VStack(alignment: .leading, spacing: DS.s8) {
+                HStack(alignment: .firstTextBaseline) {
+                    Text(trip.name).font(.headline).foregroundStyle(Palette.ink).lineLimit(1)
+                    Spacer(minLength: DS.s6)
+                    StatusPill(text: status.0, tint: status.1, live: trip.isActive)
                 }
-                Spacer()
-                Text(Money.format(spent, trip.currency)).font(.system(.headline, design: .rounded)).foregroundStyle(Palette.ink).moneyPrivacy(store.hide)
+                Text(String(localized: "\(DayFormat.dayMonth(trip.start)) – \(DayFormat.dayMonth(trip.end)) · \(trip.dayCount) дн."))
+                    .font(.caption).foregroundStyle(Palette.muted).lineLimit(1)
+                HStack(alignment: .firstTextBaseline) {
+                    Text(Money.format(spent, trip.currency)).font(.system(.title3, design: .rounded).weight(.bold)).monospacedDigit()
+                        .foregroundStyle(Palette.ink).moneyPrivacy(store.hide)
+                    if let b = trip.budget, b > 0 {
+                        Text(String(localized: "из \(Money.short(b, trip.currency))")).font(.caption).foregroundStyle(Palette.muted).moneyPrivacy(store.hide)
+                    }
+                    Spacer()
+                }
+                if let b = trip.budget, b > 0 {
+                    RulerBar(fraction: min(spent, b) / max(b, 0.0001)).tint(spent > b ? Palette.coral : Palette.sky)
+                }
             }
-            if let b = trip.budget, b > 0 {
-                RulerBar(fraction: (min(spent, b)) / max(b, 0.0001)).tint(spent > b ? Palette.coral : Palette.accent)
-                Text(spent > b ? String(localized: "Перерасход \(Money.short(spent - b, trip.currency))") : String(localized: "Осталось \(Money.short(b - spent, trip.currency)) из \(Money.short(b, trip.currency))"))
-                    .font(.caption).foregroundStyle(spent > b ? Palette.coral : Palette.muted).moneyPrivacy(store.hide)
-            }
+            .padding(DS.s14)
         }
-        .card()
+        .background(RoundedRectangle(cornerRadius: DS.r2XL, style: .continuous).fill(.surface))
+        .overlay(RoundedRectangle(cornerRadius: DS.r2XL, style: .continuous).strokeBorder(status.1.opacity(trip.isActive ? 0.4 : 0.1)))
     }
 }
 

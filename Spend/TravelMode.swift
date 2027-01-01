@@ -189,7 +189,10 @@ private struct TravelPanel: View {
     }
 
     @ViewBuilder private func whereTo(_ d: AppData) -> some View {
-        Text(String(localized: "Куда?")).font(.system(.title, design: .rounded).weight(.bold))
+        VStack(alignment: .leading, spacing: 2) {
+            Text(String(localized: "Куда?")).font(.system(.title, design: .rounded).weight(.bold))
+            Text(String(localized: "Город или страна — остальное Embera подставит сам")).font(.subheadline).foregroundStyle(Palette.muted)
+        }
         HStack(spacing: DS.s10) {
             Image(systemName: "magnifyingglass").foregroundStyle(Palette.muted)
             TextField(String(localized: "Город или страна"), text: $search.query)
@@ -200,8 +203,8 @@ private struct TravelPanel: View {
                     .accessibilityLabel(Text(String(localized: "Очистить")))
             }
         }
-        .padding(DS.s14)
-        .background(RoundedRectangle(cornerRadius: DS.rL, style: .continuous).fill(Palette.ink.opacity(0.08)))
+        .padding(.horizontal, DS.s14).frame(height: 50)
+        .glass(Capsule())
 
         if !search.query.isEmpty {
             ForEach(search.results, id: \.self) { r in
@@ -222,40 +225,92 @@ private struct TravelPanel: View {
             }
         } else {
             let future = d.trips.filter { $0.start > Date() }.sorted { $0.start < $1.start }
+            // Повторять одно и то же место дважды незачем: берём последнюю поездку в каждый город.
+            var seen = Set<String>()
             let past = d.trips.filter { $0.end < Date() }.sorted { $0.end > $1.end }
-            if !future.isEmpty {
+                .filter { seen.insert($0.name.lowercased()).inserted }
+            if let next = future.first {
                 section(String(localized: "Скоро"))
-                ForEach(future) { t in tripRow(t, d, subtitle: String(localized: "через \(max(1, Cal.current.dateComponents([.day], from: Date(), to: t.start).day ?? 0)) дн.")) { editing = t } }
+                upcomingCard(next, d)
+                ForEach(future.dropFirst()) { t in
+                    tripRow(t, d, subtitle: String(localized: "через \(max(1, Cal.current.dateComponents([.day], from: Date(), to: t.start).day ?? 0)) дн."), trailing: "chevron.right") { editing = t }
+                }
             }
             if !past.isEmpty {
                 section(String(localized: "Запланировать снова"))
-                ForEach(past.prefix(5)) { t in
-                    tripRow(t, d, subtitle: "\(t.start.formatted(.dateTime.month(.wide).year().locale(AppLocale.locale))) · \(t.dayCount) дн. · \(Money.format(d.spent(on: t), t.currency))") {
-                        store.planAgain(t)
+                VStack(spacing: 0) {
+                    ForEach(Array(past.prefix(5).enumerated()), id: \.element.id) { i, t in
+                        tripRow(t, d, subtitle: "\(t.start.formatted(.dateTime.month(.wide).year().locale(AppLocale.locale))) · \(t.dayCount) дн. · \(Money.format(d.spent(on: t), t.currency))", trailing: "arrow.clockwise") {
+                            store.planAgain(t)
+                        }
+                        .padding(.horizontal, DS.s12).padding(.vertical, DS.s10)
+                        if i < min(past.count, 5) - 1 { Divider().padding(.leading, 60).opacity(0.4) }
                     }
                 }
+                .background(RoundedRectangle(cornerRadius: DS.rXL, style: .continuous).fill(.surface))
             }
             if future.isEmpty && past.isEmpty {
-                Text(String(localized: "Найдите город — Embera сам подставит страну, флаг и валюту, а траты в поездке соберутся отдельно."))
-                    .font(.subheadline).foregroundStyle(Palette.muted)
+                VStack(spacing: DS.s10) {
+                    Image(systemName: "globe.europe.africa.fill").font(.system(size: 40)).foregroundStyle(Palette.sky).symbolRenderingMode(.hierarchical)
+                    Text(String(localized: "Найдите город — Embera сам подставит страну, флаг и валюту, а траты в поездке соберутся отдельно."))
+                        .font(.subheadline).foregroundStyle(Palette.muted).multilineTextAlignment(.center)
+                }
+                .frame(maxWidth: .infinity).padding(.vertical, DS.s16)
             }
         }
+    }
+
+    /// Ближайшая поездка: флаг, обратный отсчёт крупно и даты — как корешок билета.
+    private func upcomingCard(_ t: Trip, _ d: AppData) -> some View {
+        let days = max(1, Cal.current.dateComponents([.day], from: Cal.current.startOfDay(for: Date()), to: Cal.current.startOfDay(for: t.start)).day ?? 0)
+        return Button { editing = t } label: {
+            HStack(spacing: DS.s14) {
+                Text(t.flag).font(.system(size: 40))
+                    .frame(width: 60, height: 60)
+                    .background(Circle().fill(Palette.sky.opacity(0.14)))
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(t.name).font(.headline).foregroundStyle(Palette.ink).lineLimit(1)
+                    Text(String(localized: "\(DayFormat.dayMonth(t.start)) – \(DayFormat.dayMonth(t.end)) · \(t.dayCount) дн."))
+                        .font(.caption).foregroundStyle(Palette.muted).lineLimit(1)
+                    if let b = t.budget, b > 0 {
+                        Text(String(localized: "Бюджет \(Money.short(b, t.currency))")).font(.caption.weight(.semibold)).foregroundStyle(Palette.sky).moneyPrivacy(store.hide)
+                    }
+                }
+                Spacer(minLength: 0)
+                VStack(spacing: 0) {
+                    Text(verbatim: "\(days)").font(.system(size: 30, weight: .bold, design: .rounded)).monospacedDigit().foregroundStyle(Palette.ink)
+                    Text(String(localized: "дн. до")).font(.caption2.weight(.semibold)).foregroundStyle(Palette.muted)
+                }
+                .padding(.leading, DS.s12)
+                .overlay(alignment: .leading) {
+                    Rectangle().fill(Palette.ink.opacity(0.15)).frame(width: 1).padding(.vertical, 4)
+                        .mask(VStack(spacing: 3) { ForEach(0..<8, id: \.self) { _ in Rectangle().frame(height: 4) } })
+                }
+            }
+            .padding(DS.s14)
+            .background(RoundedRectangle(cornerRadius: DS.rXL, style: .continuous).fill(.surface))
+            .overlay(RoundedRectangle(cornerRadius: DS.rXL, style: .continuous).strokeBorder(Palette.sky.opacity(0.25)))
+        }
+        .buttonStyle(PressStyle())
     }
 
     private func section(_ t: String) -> some View {
         Text(t).font(.subheadline.weight(.semibold)).foregroundStyle(Palette.muted).padding(.top, DS.s4)
     }
 
-    private func tripRow(_ t: Trip, _ d: AppData, subtitle: String, action: @escaping () -> Void) -> some View {
+    private func tripRow(_ t: Trip, _ d: AppData, subtitle: String, trailing: String = "chevron.right", action: @escaping () -> Void) -> some View {
         Button(action: action) {
             HStack(spacing: DS.s12) {
-                Text(t.flag).font(.title)
+                Text(t.flag).font(.title).frame(width: 36)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(t.name).font(.body.weight(.semibold)).foregroundStyle(Palette.ink).lineLimit(1)
                     Text(subtitle).font(.caption).foregroundStyle(Palette.muted).lineLimit(1).moneyPrivacy(store.hide)
                 }
                 Spacer()
-                Image(systemName: "chevron.right").foregroundStyle(Palette.faint)
+                Image(systemName: trailing).font(.subheadline.weight(.semibold))
+                    .foregroundStyle(trailing == "chevron.right" ? Palette.faint : Palette.sky)
+                    .frame(width: 30, height: 30)
+                    .background(Circle().fill(trailing == "chevron.right" ? .clear : Palette.sky.opacity(0.12)))
             }
             .contentShape(Rectangle())
         }
