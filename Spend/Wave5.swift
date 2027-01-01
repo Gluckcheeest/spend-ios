@@ -789,6 +789,7 @@ struct PaymentsCalendarView: View {
     @State private var month = Date()
     @State private var selected = Cal.current.startOfDay(for: Date())
     @State private var filter = 0
+    @State private var pickingMonth = false
 
     /// Плановые платежи месяца: день → список.
     private func planned(_ d: AppData, in m: DateInterval) -> [Date: [RecurringPayment]] {
@@ -819,7 +820,7 @@ struct PaymentsCalendarView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: DS.s16) {
                 Segments(selection: $filter, items: [(0, String(localized: "Все")), (1, String(localized: "Расходы")), (2, String(localized: "Рассрочки")), (3, String(localized: "Доходы"))])
-                PeriodPill(title: DayFormat.month(month), back: { withAnimation(.snappy) { month = cal.date(byAdding: .month, value: -1, to: month) ?? month } }, forward: { withAnimation(.snappy) { month = cal.date(byAdding: .month, value: 1, to: month) ?? month } })
+                PeriodPill(title: DayFormat.month(month), onTitle: { pickingMonth = true }, back: { withAnimation(.snappy) { month = cal.date(byAdding: .month, value: -1, to: month) ?? month } }, forward: { withAnimation(.snappy) { month = cal.date(byAdding: .month, value: 1, to: month) ?? month } })
                 VStack(spacing: DS.s8) {
                     HStack { ForEach(Array(symbols.enumerated()), id: \.offset) { _, s in Text(s).font(.caption2.weight(.medium)).foregroundStyle(Palette.muted).frame(maxWidth: .infinity) } }
                     LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: DS.s4), count: 7), spacing: DS.s6) {
@@ -848,38 +849,83 @@ struct PaymentsCalendarView: View {
                 }
                 .card(padding: 12, radius: 24, tint: Palette.coral)
                 if planTotal > 0 {
-                    Text(String(localized: "Запланировано на месяц: \(Money.format(planTotal, d.base))")).font(.subheadline).foregroundStyle(Palette.muted).moneyPrivacy(store.hide)
+                    HStack(spacing: DS.s10) {
+                        Image(systemName: "calendar.badge.clock").font(.subheadline.weight(.semibold)).foregroundStyle(Palette.coral)
+                            .frame(width: 34, height: 34).background(Circle().fill(Palette.coral.opacity(0.15)))
+                        VStack(alignment: .leading, spacing: 0) {
+                            Text(String(localized: "Запланировано на месяц")).font(.caption).foregroundStyle(Palette.muted)
+                            Text(Money.format(planTotal, d.base)).font(.headline).monospacedDigit().moneyPrivacy(store.hide)
+                        }
+                        Spacer()
+                        Text(String(localized: "Платежей: \(plan.values.reduce(0) { $0 + $1.count })")).font(.footnote.weight(.medium)).foregroundStyle(Palette.muted)
+                    }
+                    .padding(.horizontal, DS.s4)
                 }
-                VStack(alignment: .leading, spacing: DS.s10) {
-                    Text(DayFormat.label(selected)).font(.headline)
-                    let p = plan[selected] ?? []
-                    let txns = d.txns.filter { cal.isDate($0.date, inSameDayAs: selected) }.sorted { $0.date > $1.date }
+                let p = plan[selected] ?? []
+                let txns = d.txns.filter { cal.isDate($0.date, inSameDayAs: selected) }.sorted { $0.date > $1.date }
+                let dayTotal = p.filter { $0.kind == .expense }.reduce(0) { $0 + d.convert($1.amount, from: $1.currency, to: d.base) }
+                    + txns.filter { $0.kind == .expense }.reduce(0) { $0 + d.convert($1.amount, from: $1.currency, to: d.base) }
+                VStack(alignment: .leading, spacing: DS.s12) {
+                    HStack(alignment: .firstTextBaseline) {
+                        Text(DayFormat.label(selected)).font(.headline)
+                        Spacer()
+                        if dayTotal > 0 { Text(Money.format(dayTotal, d.base)).font(.subheadline.weight(.semibold)).monospacedDigit().foregroundStyle(Palette.muted).moneyPrivacy(store.hide) }
+                    }
                     if p.isEmpty && txns.isEmpty {
-                        Text(String(localized: "Ни платежей, ни трат")).font(.subheadline).foregroundStyle(Palette.muted)
+                        HStack(spacing: DS.s10) {
+                            Image(systemName: "sun.max").font(.title3).foregroundStyle(Palette.amber)
+                            Text(String(localized: "Ни платежей, ни трат")).font(.subheadline).foregroundStyle(Palette.muted)
+                        }
+                        .padding(.vertical, DS.s4)
                     }
-                    ForEach(p) { r in
-                        HStack {
-                            Circle().fill(Color(hex: r.colorHex)).frame(width: 10, height: 10)
-                            Text(r.name)
-                            Spacer()
-                            Text(Money.format(r.amount, r.currency)).foregroundStyle(Palette.muted).moneyPrivacy(store.hide)
+                    if !p.isEmpty {
+                        Eyebrow(String(localized: "Платежи"), tint: Palette.coral)
+                        ForEach(p) { r in
+                            HStack(spacing: DS.s12) {
+                                SubIcon(r, size: 40)
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text(r.name).font(.body.weight(.medium)).lineLimit(1)
+                                    Text(r.isInstallment ? String(localized: "Рассрочка") : r.scheduleTitle).font(.caption).foregroundStyle(Palette.muted).lineLimit(1)
+                                }
+                                Spacer(minLength: DS.s8)
+                                VStack(alignment: .trailing, spacing: 2) {
+                                    Text(Money.signed(r.amount, r.currency, kind: r.kind)).font(.body.weight(.medium)).monospacedDigit().moneyPrivacy(store.hide)
+                                    if r.currency != d.base {
+                                        Text(verbatim: "≈ " + Money.format(d.convert(r.amount, from: r.currency, to: d.base), d.base)).font(.caption2).foregroundStyle(Palette.muted).moneyPrivacy(store.hide)
+                                    }
+                                }
+                            }
                         }
                     }
-                    ForEach(txns) { t in
-                        HStack {
-                            Image(systemName: "checkmark.circle.fill").foregroundStyle(Palette.income).font(.caption)
-                            Text(d.title(of: t)).lineLimit(1)
-                            Spacer()
-                            Text(Money.signed(t.amount, t.currency, kind: t.kind)).moneyPrivacy(store.hide)
+                    if !txns.isEmpty {
+                        Eyebrow(String(localized: "Записано"), tint: Palette.income)
+                        ForEach(txns) { t in
+                            let c = d.category(t.categoryID)
+                            HStack(spacing: DS.s12) {
+                                CategoryIcon(symbol: c?.symbol ?? t.kind.symbol, color: Color(hex: c?.colorHex ?? 0x94A3B8), size: 40)
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text(d.title(of: t)).font(.body.weight(.medium)).lineLimit(1)
+                                    Text(c?.name ?? t.kind.title).font(.caption).foregroundStyle(Palette.muted).lineLimit(1)
+                                }
+                                Spacer(minLength: DS.s8)
+                                Text(Money.signed(t.amount, t.currency, kind: t.kind)).font(.body.weight(.medium)).monospacedDigit()
+                                    .foregroundStyle(t.kind == .income ? Palette.income : Palette.ink).moneyPrivacy(store.hide)
+                            }
                         }
-                        .font(.subheadline)
                     }
                 }
                 .card()
+                .animation(.snappy, value: selected)
             }
             .padding(.horizontal, DS.s16).padding(.bottom, DS.s32)
         }
         .backdrop(Palette.indigo)
+        .sheet(isPresented: $pickingMonth) {
+            MonthPickerSheet(selected: month, maxDate: Cal.current.date(byAdding: .year, value: 5, to: Date()) ?? Date()) { date in
+                withAnimation(.snappy) { month = date; selected = Cal.current.startOfDay(for: date) }
+            }
+            .themedSheet(Palette.indigo)
+        }
         .navigationTitle(String(localized: "Календарь платежей"))
         .navigationBarTitleDisplayMode(.inline)
     }
