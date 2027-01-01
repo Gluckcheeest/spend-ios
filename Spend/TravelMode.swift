@@ -162,7 +162,7 @@ private struct TravelPanel: View {
             .scrollDismissesKeyboard(.interactively)
         }
         .padding(.horizontal, DS.s20).padding(.top, DS.s16)
-        .sheet(isPresented: $history) { NavigationStack { TripsView() }.environment(store) }
+        .sheet(isPresented: $history) { NavigationStack { TripsView(showClose: true) }.environment(store) }
         .sheet(item: $editing) { t in TripEditor(trip: t).environment(store) }
         .sheet(item: $details) { t in
             NavigationStack {

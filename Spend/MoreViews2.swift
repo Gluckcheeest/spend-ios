@@ -231,6 +231,9 @@ struct MerchantDetailView: View {
 struct TripsView: View {
     @Namespace private var zoom
     @Environment(SpendStore.self) private var store
+    @Environment(\.dismiss) private var dismiss
+    /// Открыт отдельным листом (из режима поездки) — нужен крестик, кнопки «назад» там нет.
+    var showClose = false
     @State private var editing: Trip?
     @State private var adding = false
 
@@ -276,7 +279,12 @@ struct TripsView: View {
         .onAppear { removeDuplicateTrips() }
         .navigationTitle(String(localized: "Поездки"))
         .navigationBarTitleDisplayMode(.inline)
-        .toolbar { ToolbarItem(placement: .primaryAction) { Button { adding = true } label: { Image(systemName: "plus").accessibilityLabel(Text(String(localized: "Новая поездка"))) } } }
+        .toolbar {
+            if showClose {
+                ToolbarItem(placement: .cancellationAction) { Button { dismiss() } label: { Image(systemName: "xmark").accessibilityLabel(Text(String(localized: "Закрыть"))) } }
+            }
+            ToolbarItem(placement: .primaryAction) { Button { adding = true } label: { Image(systemName: "plus").accessibilityLabel(Text(String(localized: "Новая поездка"))) } }
+        }
         .sheet(isPresented: $adding) { TripEditor(trip: nil).environment(store) }
     }
 
