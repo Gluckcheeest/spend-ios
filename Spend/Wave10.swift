@@ -1165,6 +1165,8 @@ struct AccountsGoalsView: View {
         Group {
             if tab == 0 { AccountsView() } else { GoalsView() }
         }
+        // Переход к цели регистрируется здесь, вне условного содержимого: внутри переключаемой ветки ссылка не срабатывала.
+        .navigationDestination(for: GoalRoute.self) { r in GoalDetailView(id: r.id) }
         .safeAreaInset(edge: .top, spacing: 0) {
             Segments(selection: $tab, items: [(0, String(localized: "Счета")), (1, String(localized: "Цели"))])
                 .padding(.horizontal, DS.s16).padding(.vertical, DS.s8)

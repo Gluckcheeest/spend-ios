@@ -71,7 +71,6 @@ struct GoalsView: View {
         .backdrop(Palette.coral)
         .navigationTitle(String(localized: "Цели"))
         .navigationBarTitleDisplayMode(.inline)
-        .navigationDestination(for: GoalRoute.self) { r in GoalDetailView(id: r.id) }
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) { Button { editing = newGoal(d) } label: { Image(systemName: "plus").accessibilityLabel(Text("Добавить")) } }
         }

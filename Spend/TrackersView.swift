@@ -58,7 +58,8 @@ struct TrackersView: View {
                             .zIndex(isDragged ? 1 : 0)
                             .animation(isDragged ? nil : .snappy(duration: 0.28), value: drag?.target)
                             // Порядок: долгое нажатие поднимает карточку, она едет за пальцем, остальные расступаются.
-                            .gesture(
+                            // Одновременный жест: обычное касание по-прежнему открывает трекер.
+                            .simultaneousGesture(
                                 LongPressGesture(minimumDuration: 0.3)
                                     .sequenced(before: DragGesture(minimumDistance: 0, coordinateSpace: .global))
                                     .onChanged { v in

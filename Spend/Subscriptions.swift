@@ -691,8 +691,8 @@ struct SubsStatsSheet: View {
                         let monthly = d.subscriptionItems(list: nil).filter(\.isActive).reduce(0) { $0 + d.convert($1.amount, from: $1.currency, to: d.base) * $1.perMonthRate }
                         HStack(spacing: DS.s8) {
                             stat(String(localized: "За \(String(year))"), Money.short(sum, d.base), Palette.indigo)
-                            stat(String(localized: "В месяц"), Money.short(monthly, d.base), Palette.accent)
-                            stat(String(localized: "В год"), Money.short(monthly * 12, d.base), Palette.violet)
+                            stat(String(localized: "В месяц"), Money.short(monthly, d.base), Palette.indigo)
+                            stat(String(localized: "В год"), Money.short(monthly * 12, d.base), Palette.indigo)
                         }
                         SubsMonthsChart(year: year)
                         VStack(spacing: DS.s14) {
