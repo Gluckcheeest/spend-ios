@@ -218,8 +218,8 @@ struct RecurringEditor: View {
                             selection: Binding(get: { item.category }, set: { item.subCat = $0.rawValue }),
                             options: SubCat.allCases.map { .init(value: $0, title: $0.title, symbol: $0.symbol) })
             } header: { Text(String(localized: "Сервис")) }
+            // Сумма уже крупно в шапке (нажатие открывает клавиатуру) — здесь только график платежей.
             Section {
-                SubAmountRow(item: $item)
                 SubScheduleRow(item: $item)
                 DatePicker(item.oneTime == true ? String(localized: "Дата платежа") : String(localized: "Следующий платёж"), selection: $item.nextDate, displayedComponents: .date)
                 if let t = item.trialEnds {
@@ -339,7 +339,8 @@ struct RecurringEditor: View {
             VStack(spacing: DS.s12) {
                 Button { look = true } label: {
                     SubIcon(item, size: 108)
-                        .background(Circle().fill(c.opacity(0.55)).blur(radius: 34).scaleEffect(1.5))
+                        // Свечение мягче и в пределах шапки — не обрезается о край навигации.
+                        .background(Circle().fill(c.opacity(0.4)).blur(radius: 26).scaleEffect(1.25))
                         .overlay(alignment: .topTrailing) {
                             Image(systemName: "pencil").font(.footnote.weight(.bold)).foregroundStyle(Palette.ink)
                                 .frame(width: 34, height: 34).glass(Circle())
@@ -348,7 +349,7 @@ struct RecurringEditor: View {
                 }
                 .buttonStyle(PressStyle())
                 .accessibilityLabel(Text(String(localized: "Изменить вид")))
-                .padding(.top, DS.s8)
+                .padding(.top, DS.s24)
                 Text(item.name.isEmpty ? String(localized: "Новая подписка") : item.name)
                     .font(.system(.title2, design: .rounded).weight(.bold)).foregroundStyle(Palette.ink)
                     .lineLimit(1).minimumScaleFactor(0.7)
@@ -493,25 +494,38 @@ struct SubAppearanceSheet: View {
         .presentationDetents([.large])
     }
 
-    /// Все цвета сразу, сеткой — без скрытой прокрутки вбок.
+    /// Цвета каруселью в одну линию: выбранный крупнее и с кольцом, лента сама доезжает до него.
     private var colors: some View {
-        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 0), count: 7), spacing: DS.s4) {
-            if let s = item.service { swatch(s.color, label: String(localized: "Как у сервиса")) }
-            ForEach(Palette.swatches.filter { $0 != item.service?.color }, id: \.self) { c in swatch(c, label: nil) }
+        let list: [UInt32] = (item.service.map { [$0.color] } ?? []) + Palette.swatches.filter { $0 != item.service?.color }
+        return ScrollViewReader { proxy in
+            ScrollView(.horizontal) {
+                HStack(spacing: DS.s12) {
+                    ForEach(list, id: \.self) { c in
+                        swatch(c, label: c == item.service?.color ? String(localized: "Как у сервиса") : nil).id(c)
+                    }
+                }
+                .padding(.horizontal, DS.s16).padding(.vertical, DS.s12)
+            }
+            .scrollIndicators(.hidden)
+            .background(RoundedRectangle(cornerRadius: DS.r2XL, style: .continuous).fill(.surface))
+            .onAppear { proxy.scrollTo(item.colorHex, anchor: .center) }
         }
-        .padding(DS.s10)
-        .background(RoundedRectangle(cornerRadius: DS.r2XL, style: .continuous).fill(.surface))
+        .sensoryFeedback(.selection, trigger: item.colorHex)
     }
 
     private func swatch(_ c: UInt32, label: String?) -> some View {
-        Button { withAnimation(.snappy) { item.colorHex = c } } label: {
-            Circle().fill(Color(hex: c)).frame(width: 34, height: 34)
-                .overlay(Circle().strokeBorder(Palette.ink, lineWidth: item.colorHex == c ? 2.5 : 0).padding(-4))
+        let on = item.colorHex == c
+        return Button { withAnimation(.spring(duration: 0.3, bounce: 0.35)) { item.colorHex = c } } label: {
+            Circle().fill(LinearGradient(colors: [Color(hex: c).opacity(0.85), Color(hex: c)], startPoint: .top, endPoint: .bottom))
+                .frame(width: on ? 46 : 38, height: on ? 46 : 38)
+                .overlay(Circle().strokeBorder(Palette.ink, lineWidth: on ? 2.5 : 0).padding(-5))
                 .overlay { if label != nil { Image(systemName: "sparkles").font(.caption.weight(.bold)).foregroundStyle(isLightHex(c) ? .black : .white) } }
+                .shadow(color: Color(hex: c).opacity(on ? 0.45 : 0), radius: 8, y: 3)
+                .frame(width: 52, height: 52)
         }
-        .padding(5)
-        .frame(maxWidth: .infinity)
+        .buttonStyle(PressStyle())
         .accessibilityLabel(Text(label ?? String(localized: "Цвет")))
+        .accessibilityAddTraits(on ? .isSelected : [])
     }
 
     private var colorPane: some View {
