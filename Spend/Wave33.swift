@@ -390,3 +390,213 @@ struct MonthPickerSheet: View {
         .sensoryFeedback(.selection, trigger: year)
     }
 }
+
+// MARK: - Шаблоны в окне ввода: список, сверху — «Новый шаблон»
+
+struct TemplatePickerSheet: View {
+    @Environment(SpendStore.self) private var store
+    @Environment(\.dismiss) private var dismiss
+    var canSaveCurrent: Bool
+    var currentTitle: String?
+    var onPick: (TxnTemplate) -> Void
+    var onSaveCurrent: () -> Void
+
+    var body: some View {
+        let d = store.data
+        NavigationStack {
+            ScrollView {
+                VStack(spacing: DS.s10) {
+                    // Новый шаблон: из того, что уже набрано, — или подсказка, как его получить.
+                    Button {
+                        if canSaveCurrent { onSaveCurrent(); dismiss() }
+                    } label: {
+                        HStack(spacing: DS.s12) {
+                            Image(systemName: "plus").font(.headline).foregroundStyle(canSaveCurrent ? Palette.onInk : Palette.muted)
+                                .frame(width: 40, height: 40)
+                                .background(Circle().fill(canSaveCurrent ? Palette.ink : Palette.ink.opacity(0.08)))
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(String(localized: "Новый шаблон")).font(.subheadline.weight(.semibold)).foregroundStyle(Palette.ink)
+                                Text(canSaveCurrent ? String(localized: "Сохранить текущую запись · \(currentTitle ?? "")") : String(localized: "Наберите сумму и категорию — и сохраните их сюда"))
+                                    .font(.caption).foregroundStyle(Palette.muted).lineLimit(2)
+                            }
+                            Spacer()
+                        }
+                        .padding(DS.s12)
+                        .background(RoundedRectangle(cornerRadius: DS.rXL, style: .continuous).strokeBorder(Palette.ink.opacity(0.15), style: StrokeStyle(lineWidth: 1.2, dash: [5, 4])))
+                    }
+                    .buttonStyle(PressStyle())
+                    .disabled(!canSaveCurrent)
+                    ForEach(d.templates) { t in
+                        let c = d.category(t.categoryID)
+                        Button { onPick(t); dismiss() } label: {
+                            HStack(spacing: DS.s12) {
+                                CategoryIcon(symbol: c?.symbol ?? t.kind.symbol, color: Color(hex: c?.colorHex ?? 0x8B5CF6), size: 40)
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text(t.name).font(.subheadline.weight(.semibold)).foregroundStyle(Palette.ink).lineLimit(1)
+                                    Text(c?.name ?? t.kind.title).font(.caption).foregroundStyle(c.map { Color(hex: $0.colorHex) } ?? Palette.muted).lineLimit(1)
+                                }
+                                Spacer()
+                                Text(Money.signed(t.amount, t.currency, kind: t.kind)).font(.system(.subheadline, design: .rounded).weight(.bold))
+                                    .monospacedDigit().foregroundStyle(Palette.ink).moneyPrivacy(store.hide)
+                            }
+                            .padding(DS.s12)
+                            .background(RoundedRectangle(cornerRadius: DS.rXL, style: .continuous).fill(.surface))
+                        }
+                        .buttonStyle(PressStyle())
+                        .contextMenu {
+                            Button(role: .destructive) { store.change { $0.templates.removeAll { $0.id == t.id } } } label: { Label(String(localized: "Удалить"), systemImage: "trash") }
+                        }
+                    }
+                    if d.templates.isEmpty {
+                        Text(String(localized: "Шаблонов пока нет")).font(.subheadline).foregroundStyle(Palette.muted).padding(.top, DS.s12)
+                    }
+                }
+                .padding(.horizontal, DS.s16).padding(.bottom, DS.s24)
+            }
+            .backdrop(Palette.violet)
+            .navigationTitle(String(localized: "Шаблоны"))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar { ToolbarItem(placement: .cancellationAction) { Button { dismiss() } label: { Image(systemName: "xmark").accessibilityLabel(Text("Закрыть")) } } }
+        }
+    }
+}
+
+// MARK: - Билет поездки: шапка в виде посадочного талона с корешком
+
+struct TripTicket: View {
+    var name: String
+    var emoji: String
+    var country: String?
+    var start: Date
+    var end: Date
+    var currency: String
+    var budget: Double?
+    var spent: Double? = nil
+    var tint: Color = Palette.cyan
+    @Environment(SpendStore.self) private var store
+
+    private var days: Int {
+        max(1, (Cal.current.dateComponents([.day], from: Cal.current.startOfDay(for: start), to: Cal.current.startOfDay(for: end)).day ?? 0) + 1)
+    }
+
+    var body: some View {
+        let flag = country.map(Countries.flag) ?? emoji
+        VStack(spacing: 0) {
+            // Верх: маршрут «дом → город» с самолётиком на пунктирной дуге.
+            VStack(alignment: .leading, spacing: DS.s12) {
+                HStack(alignment: .center) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(String(localized: "Откуда")).font(.caption2.weight(.bold)).foregroundStyle(Palette.muted).textCase(.uppercase)
+                        Image(systemName: "house.fill").font(.title3).foregroundStyle(Palette.ink)
+                    }
+                    ZStack {
+                        RouteArc().stroke(tint.opacity(0.6), style: StrokeStyle(lineWidth: 1.5, dash: [4, 4]))
+                            .frame(height: 28)
+                        Image(systemName: "airplane").font(.subheadline.weight(.bold)).foregroundStyle(tint)
+                            .rotationEffect(.degrees(-8)).offset(y: -12)
+                    }
+                    .padding(.horizontal, DS.s8)
+                    VStack(alignment: .trailing, spacing: 2) {
+                        Text(String(localized: "Куда")).font(.caption2.weight(.bold)).foregroundStyle(Palette.muted).textCase(.uppercase)
+                        Text(flag).font(.title2)
+                    }
+                }
+                Text(name.isEmpty ? String(localized: "Новая поездка") : name)
+                    .font(.system(.title, design: .rounded, weight: .bold)).foregroundStyle(name.isEmpty ? Palette.faint : Palette.ink)
+                    .lineLimit(1).minimumScaleFactor(0.6)
+                if let spent {
+                    HStack(alignment: .firstTextBaseline) {
+                        BigAmount(value: spent, currency: currency, size: 32).moneyPrivacy(store.hide)
+                        Spacer()
+                        if let b = budget, b > 0 {
+                            Text(String(localized: "из \(Money.short(b, currency))")).font(.subheadline).foregroundStyle(Palette.muted).moneyPrivacy(store.hide)
+                        }
+                    }
+                    if let b = budget, b > 0 {
+                        RulerBar(fraction: min(spent, b) / max(b, 0.0001)).tint(spent > b ? Palette.coral : tint)
+                    }
+                }
+            }
+            .padding(DS.s16)
+            // Перфорация с вырезами по краям.
+            ZStack {
+                Line().stroke(Palette.ink.opacity(0.18), style: StrokeStyle(lineWidth: 1.2, dash: [6, 5])).frame(height: 1).padding(.horizontal, DS.s16)
+            }
+            .frame(height: 14)
+            // Корешок: даты, дни, бюджет и «штрихкод».
+            HStack(alignment: .bottom, spacing: DS.s14) {
+                field(String(localized: "Вылет"), DayFormat.dayMonth(start))
+                field(String(localized: "Обратно"), DayFormat.dayMonth(end))
+                field(String(localized: "Дней"), "\(days)")
+                Spacer(minLength: 0)
+                Barcode(seed: name.hashValue).frame(width: 52, height: 30).foregroundStyle(Palette.ink.opacity(0.75))
+            }
+            .padding(.horizontal, DS.s16).padding(.bottom, DS.s16).padding(.top, DS.s6)
+        }
+        .background(
+            TicketShape(notchY: nil)
+                .fill(.surface)
+                .overlay(TicketShape(notchY: nil).fill(LinearGradient(colors: [tint.opacity(0.18), .clear], startPoint: .topLeading, endPoint: .center)))
+        )
+        .clipShape(TicketShape(notchY: nil))
+        .overlay(TicketShape(notchY: nil).stroke(tint.opacity(0.25), lineWidth: 1))
+        .shadow(color: tint.opacity(0.18), radius: 16, y: 8)
+    }
+
+    private func field(_ title: String, _ value: String) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(title).font(.caption2.weight(.bold)).foregroundStyle(Palette.muted).textCase(.uppercase).lineLimit(1)
+            Text(value).font(.subheadline.weight(.semibold)).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.8)
+        }
+    }
+
+    private struct Line: Shape {
+        func path(in r: CGRect) -> Path { var p = Path(); p.move(to: CGPoint(x: r.minX, y: r.midY)); p.addLine(to: CGPoint(x: r.maxX, y: r.midY)); return p }
+    }
+
+    private struct RouteArc: Shape {
+        func path(in r: CGRect) -> Path {
+            var p = Path()
+            p.move(to: CGPoint(x: r.minX, y: r.maxY))
+            p.addQuadCurve(to: CGPoint(x: r.maxX, y: r.maxY), control: CGPoint(x: r.midX, y: r.minY - r.height * 0.6))
+            return p
+        }
+    }
+
+    /// Псевдо-штрихкод: полоски разной толщины от названия поездки.
+    private struct Barcode: View {
+        var seed: Int
+        var body: some View {
+            HStack(spacing: 1.5) {
+                ForEach(0..<16, id: \.self) { i in
+                    Rectangle().frame(width: [1, 2, 1, 3, 1, 2][abs(seed &+ i * 7) % 6])
+                }
+            }
+        }
+    }
+}
+
+/// Форма билета: скруглённый прямоугольник с полукруглыми вырезами по бокам у линии отрыва.
+struct TicketShape: Shape {
+    var notchY: CGFloat?
+    func path(in r: CGRect) -> Path {
+        let radius: CGFloat = 24, notch: CGFloat = 10
+        let y = notchY ?? (r.maxY - 67)
+        var p = Path()
+        p.move(to: CGPoint(x: r.minX + radius, y: r.minY))
+        p.addLine(to: CGPoint(x: r.maxX - radius, y: r.minY))
+        p.addArc(center: CGPoint(x: r.maxX - radius, y: r.minY + radius), radius: radius, startAngle: .degrees(-90), endAngle: .degrees(0), clockwise: false)
+        p.addLine(to: CGPoint(x: r.maxX, y: y - notch))
+        p.addArc(center: CGPoint(x: r.maxX, y: y), radius: notch, startAngle: .degrees(-90), endAngle: .degrees(90), clockwise: true)
+        p.addLine(to: CGPoint(x: r.maxX, y: r.maxY - radius))
+        p.addArc(center: CGPoint(x: r.maxX - radius, y: r.maxY - radius), radius: radius, startAngle: .degrees(0), endAngle: .degrees(90), clockwise: false)
+        p.addLine(to: CGPoint(x: r.minX + radius, y: r.maxY))
+        p.addArc(center: CGPoint(x: r.minX + radius, y: r.maxY - radius), radius: radius, startAngle: .degrees(90), endAngle: .degrees(180), clockwise: false)
+        p.addLine(to: CGPoint(x: r.minX, y: y + notch))
+        p.addArc(center: CGPoint(x: r.minX, y: y), radius: notch, startAngle: .degrees(90), endAngle: .degrees(-90), clockwise: true)
+        p.addLine(to: CGPoint(x: r.minX, y: r.minY + radius))
+        p.addArc(center: CGPoint(x: r.minX + radius, y: r.minY + radius), radius: radius, startAngle: .degrees(180), endAngle: .degrees(270), clockwise: false)
+        p.closeSubpath()
+        return p
+    }
+}

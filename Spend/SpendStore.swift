@@ -5,6 +5,8 @@ import SwiftUI
 /// Состояние приложения поверх общего файла данных.
 @Observable
 final class SpendStore {
+    /// Открыт раздел внутри вкладки «Разделы»: таб-бар и «+» прячутся, чтобы не мешать экрану.
+    var tabBarHidden = false
     var data: AppData
     var isRefreshingRates = false
     /// Последняя попытка обновить курсы не удалась (нет сети или сервис недоступен).

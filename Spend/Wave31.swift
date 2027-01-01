@@ -334,22 +334,22 @@ struct CategoryDial: View {
     @State private var ready = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    private let item: CGFloat = 48
+    private let item: CGFloat = 46
     private static let moreID = "__more"
 
     var body: some View {
         let current = categories.first { $0.id == (centered ?? selection) }
-        VStack(spacing: DS.s4) {
+        VStack(spacing: 3) {
             GeometryReader { g in
                 ScrollView(.horizontal) {
-                    LazyHStack(spacing: DS.s6) {
+                    LazyHStack(spacing: DS.s4) {
                         ForEach(categories) { c in
                             Button {
                                 withAnimation(reduceMotion ? nil : .snappy) { centered = c.id }
                                 selection = c.id
                             } label: {
-                                CategoryIcon(symbol: c.symbol, color: Color(hex: c.colorHex), size: 38)
-                                    .frame(width: item, height: 60)
+                                CategoryIcon(symbol: c.symbol, color: Color(hex: c.colorHex), size: 36)
+                                    .frame(width: item, height: 52)
                                     .contentShape(Rectangle())
                             }
                             .buttonStyle(.plain)
@@ -360,9 +360,9 @@ struct CategoryDial: View {
                         }
                         Button(action: onMore) {
                             Image(systemName: "ellipsis").font(.body.weight(.bold)).foregroundStyle(Palette.ink)
-                                .frame(width: 38, height: 38)
+                                .frame(width: 36, height: 36)
                                 .background(Circle().fill(Palette.ink.opacity(0.07)))
-                                .frame(width: item, height: 60)
+                                .frame(width: item, height: 52)
                         }
                         .buttonStyle(.plain)
                         .accessibilityLabel(String(localized: "Все категории"))
@@ -380,12 +380,14 @@ struct CategoryDial: View {
                                              .init(color: .black, location: 0.88), .init(color: .clear, location: 1)],
                                      startPoint: .leading, endPoint: .trailing))
             }
-            .frame(height: 64)
-            // Засечка центра — та же, что у шкал Embera.
-            Capsule().fill(Palette.ink).frame(width: 14, height: 3)
+            .frame(height: 54)
+            // Название — в цвет категории, засечка центра над ним того же цвета.
+            let tint = centered == Self.moreID || current == nil ? Palette.ink : Color(hex: current?.colorHex ?? 0)
+            Capsule().fill(tint).frame(width: 14, height: 3)
+                .animation(.snappy, value: centered)
             Text(centered == Self.moreID ? String(localized: "Все категории") : (current?.name ?? String(localized: "Категория")))
-                .font(.caption.weight(.semibold))
-                .foregroundStyle(selection == nil && centered != Self.moreID ? Palette.muted : Palette.ink)
+                .font(.subheadline.weight(.bold))
+                .foregroundStyle(selection == nil && centered != Self.moreID ? Palette.muted : tint)
                 .lineLimit(1)
                 .contentTransition(.opacity)
                 .animation(.snappy, value: centered)

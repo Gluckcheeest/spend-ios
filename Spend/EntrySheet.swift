@@ -48,7 +48,7 @@ struct EntrySheet: View {
     @State private var ready = false
 
     private enum SubSheet: String, Identifiable {
-        case category, toAccount, note, tags, date, split, debt, newPet
+        case category, toAccount, note, tags, date, split, debt, newPet, templates
         var id: String { rawValue }
     }
 
@@ -537,12 +537,7 @@ struct EntrySheet: View {
             ForEach(store.settings.entryBottom, id: \.self) { id in
                 switch id {
                 case "templates":
-                    Menu {
-                        ForEach(store.data.templates) { tpl in
-                            Button { apply(tpl) } label: { Label("\(tpl.name) · \(Money.short(tpl.amount, tpl.currency))", systemImage: "bookmark") }
-                        }
-                        if value > 0 { Button { saveTemplate() } label: { Label(String(localized: "Сохранить как шаблон"), systemImage: "plus") } }
-                    } label: { bottomIcon("bookmark.fill", String(localized: "Шаблоны")) }
+                    Button { sheet = .templates } label: { bottomIcon("bookmark.fill", String(localized: "Шаблоны")) }
                 default:
                     Button {
                         dismiss()
@@ -703,6 +698,11 @@ struct EntrySheet: View {
             PetEditor(pet: Pet(name: "", species: .dog, colorHex: PetStyle.swatches[0]), isNew: true) { p in
                 petIDs.append(p.id); petsTouched = true
             }
+        case .templates:
+            TemplatePickerSheet(canSaveCurrent: value > 0, currentTitle: value > 0 ? Money.format(value, currency) : nil,
+                                onPick: { apply($0) }, onSaveCurrent: { saveTemplate() })
+                .presentationDetents([.medium, .large])
+                .presentationDragIndicator(.visible)
         case .debt:
             DebtEditor(debt: nil, presetAmount: value > 0 ? value : nil, presetCurrency: currency, presetNote: note)
                 .onDisappear { if store.data.debts.contains(where: { Date().timeIntervalSince($0.date) < 5 }) { dismiss() } }

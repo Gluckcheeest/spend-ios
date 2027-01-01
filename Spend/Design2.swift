@@ -29,6 +29,7 @@ private struct BackdropKey: PreferenceKey {
 /// внешний — например, общий фон раздела из «Разделов» — уступает ему, а не кладёт второе стекло.
 private struct BackdropModifier: ViewModifier {
     var tint: Color
+    init(tint: Color) { self.tint = tint.vividBackdrop }
     @State private var covered = false
     @Environment(\.inGlassSheet) private var inGlass
 
@@ -442,5 +443,15 @@ struct ChipPicker<V: Hashable>: View {
             .sensoryFeedback(.selection, trigger: selection)
         }
         .padding(.vertical, DS.s4)
+    }
+}
+
+
+extension Color {
+    /// Свет фона только из «живого» цвета: чёрный, серый или почти бесцветный тон давал грязную серую тень сверху.
+    var vividBackdrop: Color {
+        var h: CGFloat = 0, sat: CGFloat = 0, b: CGFloat = 0, a: CGFloat = 0
+        UIColor(self).resolvedColor(with: UITraitCollection(userInterfaceStyle: .light)).getHue(&h, saturation: &sat, brightness: &b, alpha: &a)
+        return sat < 0.18 || b < 0.25 ? Palette.indigo : self
     }
 }

@@ -187,7 +187,7 @@ struct RootView: View {
         .overlay(alignment: .bottomTrailing) {
             // Пока открыта клавиатура, зоны нет: иначе она ложится на кнопку «Отправить» над клавиатурой
             // (например, в «Спросить Embera») и вместо отправки открывает ввод траты.
-            if !keyboardShown {
+            if !keyboardShown && !(tab == .more && store.tabBarHidden) {
             Color.clear
                 .frame(width: 64, height: 64)
                 .contentShape(Circle())
@@ -253,6 +253,8 @@ struct RootView: View {
             ScanView { result in
                 route = .entry(result)
             }
+            .presentationDetents([.height(560), .large])
+            .presentationDragIndicator(.visible)
         case .card(let id):
             // Карта лояльности с виджета или часов: сразу штрихкод.
             LoyaltyDetailSheet(id: id) { c in route = .hub(.loyalty) }

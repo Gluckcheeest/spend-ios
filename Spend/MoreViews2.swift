@@ -372,15 +372,14 @@ struct TripDetailView: View {
             let days = max(1, (Cal.current.dateComponents([.day], from: Cal.current.startOfDay(for: trip.start), to: Cal.current.startOfDay(for: min(Date(), trip.end))).day ?? 0) + 1)
             ScrollView {
                 VStack(alignment: .leading, spacing: DS.s14) {
-                    VStack(alignment: .leading, spacing: DS.s6) {
-                        Text(trip.emoji + " " + trip.name).font(.title2.weight(.bold))
-                        Text("\(DayFormat.dayMonth(trip.start)) – \(DayFormat.dayMonth(trip.end))").foregroundStyle(Palette.muted)
-                        BigAmount(value: spent, currency: trip.currency, size: 40).moneyPrivacy(store.hide)
+                    let done = trip.end < Cal.current.startOfDay(for: Date()) || trip.finishedAt != nil
+                    TripTicket(name: trip.name, emoji: trip.emoji, country: trip.country, start: trip.start, end: trip.end,
+                               currency: trip.currency, budget: trip.budget, spent: done ? nil : spent)
+                    if !done {
                         Text(String(localized: "≈ \(Money.short(spent / Double(days), trip.currency)) в день")).font(.subheadline).foregroundStyle(Palette.muted).moneyPrivacy(store.hide)
-                        if let b = trip.budget, b > 0 { RulerBar(fraction: (min(spent, b)) / max(b, 0.0001)).tint(spent > b ? Palette.coral : Palette.accent) }
+                            .padding(.horizontal, DS.s4)
                     }
-                    .card()
-                    if trip.end < Cal.current.startOfDay(for: Date()) || trip.finishedAt != nil { TripSummaryCard(trip: trip) }
+                    if done { TripSummaryCard(trip: trip, showHeader: false) }
                     if !pins.isEmpty {
                         Map {
                             ForEach(pins) { t in
@@ -454,7 +453,10 @@ struct TripEditor: View {
         let d = store.data
         NavigationStack {
             SpendForm {
-                EditorHeader(symbol: "airplane", color: Palette.sky, title: name, amount: budget, currency: currency)
+                TripTicket(name: name, emoji: emoji, country: country, start: start, end: end, currency: currency, budget: budget)
+                    .padding(.vertical, DS.s4)
+                    .listRowBackground(Color.clear)
+                    .listRowInsets(EdgeInsets())
                 Section {
                     ScrollView(.horizontal) {
                         HStack(spacing: DS.s8) {

@@ -316,6 +316,7 @@ struct HubSheet: View {
                 page.destination
                     .environment(store)
                     .environment(\.hideAmounts, store.hide)
+                    .toolbar(embedded ? .hidden : .automatic, for: .tabBar)
                     // Без zoom: при zoom-переходе отступ под шапку приходил в конце анимации и экран «прыгал».
             }
             .navigationDestination(for: UUID.self) { id in
@@ -327,6 +328,7 @@ struct HubSheet: View {
         .onAppear {
             if let p = initial, path.isEmpty { path.append(p) }
         }
+        .onChange(of: path.count) { _, n in if embedded { withAnimation(.snappy) { store.tabBarHidden = n > 0 } } }
     }
 
     // MARK: Поиск
@@ -949,24 +951,35 @@ struct HubSheet: View {
         VStack(alignment: .leading, spacing: DS.s8) {
             Text(title).font(.footnote.weight(.semibold)).foregroundStyle(Palette.muted).padding(.leading, DS.s6).padding(.top, DS.s8)
                 .contextMenu { if let kind { sectionMenu(kind) } }
-            VStack(spacing: 0) {
+            // Плитки по три в ряд: разделы видно сразу, а не длинным списком.
+            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: DS.s10), count: 3), spacing: DS.s10) {
                 ForEach(pages.indices, id: \.self) { i in
                     let p = pages[i]
                     Button { path.append(p) } label: {
-                        HStack(spacing: DS.s14) {
-                            Image(systemName: p.symbol).font(.system(.subheadline, weight: .semibold)).foregroundStyle(p.color)
-                                .frame(width: DS.iconM, height: DS.iconM).background(IconPlate(tint: p.color))
-                            Text(p.title).font(.system(.body, design: .rounded)).foregroundStyle(Palette.ink)
-                            Spacer()
-                            if let s = status(p) {
-                                Text(s).font(.footnote).monospacedDigit().foregroundStyle(p == .debts && s.contains(":") ? Palette.coral : Palette.muted)
+                        VStack(alignment: .leading, spacing: DS.s8) {
+                            HStack(alignment: .top) {
+                                Image(systemName: p.symbol).font(.system(.headline, weight: .semibold)).foregroundStyle(p.color)
+                                    .frame(width: 38, height: 38).background(IconPlate(tint: p.color))
+                                Spacer(minLength: 0)
+                                if let st = status(p) {
+                                    Text(st).font(.caption2.weight(.bold)).monospacedDigit().lineLimit(1)
+                                        .foregroundStyle(p == .debts && st.contains(":") ? Palette.coral : Palette.muted)
+                                        .padding(.horizontal, 6).padding(.vertical, 2)
+                                        .background(Capsule().fill(Palette.ink.opacity(0.06)))
+                                }
                             }
-                            Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(Palette.faint)
+                            Spacer(minLength: 0)
+                            Text(p.title).font(.system(.footnote, design: .rounded).weight(.semibold)).foregroundStyle(Palette.ink)
+                                .lineLimit(2).multilineTextAlignment(.leading).minimumScaleFactor(0.85)
+                                .fixedSize(horizontal: false, vertical: true)
                         }
-                        .padding(.horizontal, DS.s14).padding(.vertical, DS.s10)
-                        .contentShape(Rectangle())
+                        .padding(DS.s10)
+                        .frame(maxWidth: .infinity, minHeight: 96, alignment: .topLeading)
+                        .background(RoundedRectangle(cornerRadius: DS.rXL, style: .continuous).fill(.surface))
+                        .background(RoundedRectangle(cornerRadius: DS.rXL, style: .continuous).fill(p.color.opacity(0.06)))
+                        .contentShape(RoundedRectangle(cornerRadius: DS.rXL, style: .continuous))
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(PressStyle())
                     .matchedTransitionSource(id: p, in: zoom)
                     .contextMenu {
                         Button { togglePin(p) } label: {
@@ -993,10 +1006,8 @@ struct HubSheet: View {
                             Button { toggleTiles("pinned") } label: { Label(String(localized: "Показать плитками"), systemImage: "square.grid.2x2") }
                         }
                     }
-                    if i < pages.count - 1 { Divider().padding(.leading, 62).opacity(0.4) }
                 }
             }
-            .background(RoundedRectangle(cornerRadius: DS.r2XL, style: .continuous).fill(.surface))
         }
         }
     }

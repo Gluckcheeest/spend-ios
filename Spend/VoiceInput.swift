@@ -114,21 +114,23 @@ final class VoiceInput {
 struct EdgeGlow: View {
     var active: Bool
     var level: Double
+    /// Яркие цвета заданы явно: токены палитры в монохромной теме стали чёрными, и «запись» выглядела как тёмная рамка.
+    private static let colors: [Color] = [Color(hex: 0x8B5CF6), Color(hex: 0x22D3EE), Color(hex: 0x34D399), Color(hex: 0xFBBF24), Color(hex: 0xFB7185), Color(hex: 0xD946EF), Color(hex: 0x8B5CF6)]
+
     var body: some View {
         TimelineView(.animation(paused: !active)) { tl in
             let t = tl.date.timeIntervalSinceReferenceDate
-            RoundedRectangle(cornerRadius: DS.rSheet, style: .continuous)
-                .strokeBorder(
-                    AngularGradient(colors: [Palette.accent, Palette.cyan, Palette.violet, Palette.magenta, Palette.coral, Palette.amber, Palette.accent],
-                                    center: .center, angle: .degrees(t * 90)),
-                    lineWidth: 6 + level * 10
-                )
-                .blur(radius: 10 + level * 8)
-                .overlay(
-                    RoundedRectangle(cornerRadius: DS.rSheet, style: .continuous)
-                        .strokeBorder(AngularGradient(colors: [Palette.accent, Palette.cyan, Palette.violet, Palette.magenta, Palette.coral, Palette.accent],
-                                                      center: .center, angle: .degrees(t * 90)), lineWidth: 2)
-                )
+            let grad = AngularGradient(colors: Self.colors, center: .center, angle: .degrees(t * 80))
+            ZStack {
+                // Мягкое свечение внутрь листа, дышит с громкостью голоса.
+                RoundedRectangle(cornerRadius: DS.rSheet, style: .continuous)
+                    .strokeBorder(grad, lineWidth: 14 + level * 18)
+                    .blur(radius: 18 + level * 10)
+                    .opacity(0.85)
+                RoundedRectangle(cornerRadius: DS.rSheet, style: .continuous)
+                    .strokeBorder(grad, lineWidth: 2.5)
+                    .opacity(0.9)
+            }
         }
         .opacity(active ? 1 : 0)
         .animation(.easeInOut(duration: 0.4), value: active)

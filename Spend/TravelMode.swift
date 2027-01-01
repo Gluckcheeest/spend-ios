@@ -440,6 +440,10 @@ private struct ActiveTripCard: View {
                         .background(Capsule().fill(Palette.coral.opacity(0.16)))
                 }
                 .buttonStyle(PressStyle())
+                // Диалог привязан к самой кнопке: всплывает над ней, а не у шапки листа.
+                .confirmationDialog(String(localized: "Завершить поездку сегодня?"), isPresented: $confirmEnd, titleVisibility: .visible) {
+                    Button(String(localized: "Завершить"), role: .destructive) { end() }
+                } message: { Text(String(localized: "Новые траты больше не будут попадать в поездку. Итоги останутся в истории.")) }
             }
             if !d.settings.saveLocation {
                 Button {
@@ -451,9 +455,6 @@ private struct ActiveTripCard: View {
                 .foregroundStyle(Palette.ink)
             }
         }
-        .confirmationDialog(String(localized: "Завершить поездку сегодня?"), isPresented: $confirmEnd, titleVisibility: .visible) {
-            Button(String(localized: "Завершить"), role: .destructive) { end() }
-        } message: { Text(String(localized: "Новые траты больше не будут попадать в поездку. Итоги останутся в истории.")) }
         .sheet(item: $finished) { t in
             NavigationStack {
                 ScrollView { TripSummaryCard(trip: t).padding(.horizontal, DS.s16).padding(.bottom, DS.s24) }

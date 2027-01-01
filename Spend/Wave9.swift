@@ -9,12 +9,23 @@ extension AppData {
         let sw = Palette.swatches
         return sw[abs(tag.hashValue) % sw.count]
     }
-    var allTags: [String] { Array(Set(txns.flatMap(\.tags))).sorted() }
+    /// Теги из операций и созданные заранее (у них уже есть цвет).
+    var allTags: [String] { Array(Set(txns.flatMap(\.tags)).union(settings.tagColors.keys)).sorted() }
 }
 
 struct TagsView: View {
     @Environment(SpendStore.self) private var store
     @AppStorage("tagsGrid") private var grid = true
+    @State private var creating = false
+    @State private var draft = ""
+
+    private func create() {
+        let t = draft.trimmingCharacters(in: .whitespaces).replacingOccurrences(of: "#", with: "").lowercased()
+        draft = ""
+        guard !t.isEmpty else { return }
+        store.updateSettings { $0.tagColors[t] = $0.tagColors[t] ?? (Palette.swatches.randomElement() ?? 0x60A5FA) }
+        Haptic.success()
+    }
 
     var body: some View {
         let d = store.data
@@ -29,8 +40,9 @@ struct TagsView: View {
         ScrollView {
             if stats.isEmpty {
                 EmptyState(symbol: "tag.fill", title: String(localized: "Тегов пока нет"),
-                           subtitle: String(localized: "Добавляйте теги на экране ввода — например #отпуск или #ремонт. Здесь появится, сколько ушло на каждый."))
-                    .padding(.top, DS.s40)
+                           subtitle: String(localized: "Добавляйте теги на экране ввода — например #отпуск или #ремонт. Здесь появится, сколько ушло на каждый."),
+                           tint: Palette.blue, button: String(localized: "Создать тег")) { creating = true }
+                    .padding(.top, DS.s16)
             } else if grid {
                 LazyVGrid(columns: [GridItem(.flexible(), spacing: DS.s12), GridItem(.flexible(), spacing: DS.s12)], spacing: DS.s12) {
                     ForEach(stats, id: \.0) { s in
@@ -73,9 +85,15 @@ struct TagsView: View {
         .navigationTitle(String(localized: "Теги"))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
-            ToolbarItem(placement: .primaryAction) {
+            ToolbarItemGroup(placement: .primaryAction) {
                 Button { grid.toggle() } label: { Image(systemName: grid ? "list.bullet" : "square.grid.2x2").accessibilityLabel(Text("Вид")) }
+                Button { creating = true } label: { Image(systemName: "plus").accessibilityLabel(Text(String(localized: "Создать тег"))) }
             }
+        }
+        .alert(String(localized: "Новый тег"), isPresented: $creating) {
+            TextField(String(localized: "Например, отпуск"), text: $draft)
+            Button(String(localized: "Создать")) { create() }
+            Button(String(localized: "Отмена"), role: .cancel) { draft = "" }
         }
     }
 }
