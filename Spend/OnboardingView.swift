@@ -50,7 +50,7 @@ struct OnboardingView: View {
                     Spacer()
                     if page < slides.count {
                         Button(String(localized: "Пропустить")) { withAnimation(DS.Motion.move) { page = slides.count } }
-                            .font(.subheadline.weight(.semibold)).foregroundStyle(Palette.muted)
+                            .font(.subheadline.weight(.medium)).foregroundStyle(Palette.muted)
                             .frame(minHeight: 44)
                             .transition(.opacity)
                     }
@@ -91,7 +91,7 @@ struct OnboardingView: View {
                 #if DEBUG
                 // Тестовая сборка: сразу посмотреть приложение с примерными данными.
                 Button(String(localized: "Посмотреть на примере")) { store.change { $0 = DemoData.make() } }
-                    .font(.subheadline.weight(.semibold)).foregroundStyle(Palette.muted)
+                    .font(.subheadline.weight(.medium)).foregroundStyle(Palette.muted)
                     .padding(.bottom, DS.s8)
                 #endif
             }
@@ -184,14 +184,14 @@ struct OnboardingView: View {
                     .foregroundStyle(Palette.muted)
 
                 VStack(alignment: .leading, spacing: DS.s8) {
-                    Text(String(localized: "Как к вам обращаться")).font(.footnote.weight(.semibold)).foregroundStyle(Palette.muted)
+                    Text(String(localized: "Как к вам обращаться")).font(.footnote.weight(.medium)).foregroundStyle(Palette.muted)
                     TextField(String(localized: "Имя (необязательно)"), text: $name)
                         .textInputAutocapitalization(.words)
                         .card(padding: DS.s16, radius: DS.rXL)
                 }
 
                 VStack(alignment: .leading, spacing: DS.s8) {
-                    Text(String(localized: "Основная валюта")).font(.footnote.weight(.semibold)).foregroundStyle(Palette.muted)
+                    Text(String(localized: "Основная валюта")).font(.footnote.weight(.medium)).foregroundStyle(Palette.muted)
                     Button { showCurrencies = true } label: {
                         HStack {
                             CurrencyBadge(code: currency, size: 28)
@@ -208,7 +208,7 @@ struct OnboardingView: View {
                 }
 
                 VStack(alignment: .leading, spacing: DS.s8) {
-                    Text(String(localized: "Бюджет на месяц")).font(.footnote.weight(.semibold)).foregroundStyle(Palette.muted)
+                    Text(String(localized: "Бюджет на месяц")).font(.footnote.weight(.medium)).foregroundStyle(Palette.muted)
                     AmountField(placeholder: String(localized: "Например, 1500"), value: $budget, currency: currency)
                         .font(.title3.weight(.semibold))
                         .card(padding: DS.s16, radius: DS.rXL)

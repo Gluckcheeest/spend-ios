@@ -48,7 +48,7 @@ struct AccountsView: View {
                     let list = g.list
                     VStack(alignment: .leading, spacing: DS.s12) {
                         HStack {
-                            Text(g.title).font(.subheadline.weight(.semibold)).foregroundStyle(Palette.muted)
+                            Text(g.title).font(.subheadline.weight(.medium)).foregroundStyle(Palette.muted)
                             Spacer()
                             let sum = list.filter { !$0.excludeFromNetWorth }.reduce(0) { $0 + d.convert(d.balance(of: $1), from: $1.currency, to: d.base) }
                             Text(Money.format(sum, d.base)).font(.subheadline).foregroundStyle(Palette.muted).moneyPrivacy(store.hide)
@@ -313,7 +313,7 @@ struct CategoriesView: View {
                 Spacer(minLength: DS.s8)
                 if spent > 0 {
                     VStack(alignment: .trailing, spacing: 1) {
-                        Text(Money.format(spent, d.base)).font(isTop ? .subheadline.weight(.semibold) : .footnote).monospacedDigit()
+                        Text(Money.format(spent, d.base)).font(isTop ? .subheadline.weight(.medium) : .footnote).monospacedDigit()
                             .foregroundStyle(isTop ? Palette.ink : Palette.muted).moneyPrivacy(store.hide)
                         if isTop {
                             let total = max(0.01, d.items(in: month, kind: kind).reduce(0) { $0 + d.baseAmount($1) })
@@ -358,7 +358,7 @@ struct CategoriesView: View {
                             .stroke(shares[i].0, style: StrokeStyle(lineWidth: 9, lineCap: .round))
                             .rotationEffect(.degrees(-90))
                     }
-                    Text(DayFormat.month(month.start).prefix(3)).font(.caption2.weight(.bold)).foregroundStyle(Palette.muted)
+                    Text(DayFormat.month(month.start).prefix(3)).font(.caption2.weight(.semibold)).foregroundStyle(Palette.muted)
                 }
                 .frame(width: 64, height: 64)
                 .animation(.snappy, value: kind)
@@ -430,7 +430,7 @@ struct HistoryView: View {
         }
         let mx = max(1, counts.max() ?? 1)
         return VStack(alignment: .leading, spacing: DS.s8) {
-            Text(String(localized: "Активность за 30 дней")).font(.caption.weight(.semibold)).foregroundStyle(Palette.muted)
+            Text(String(localized: "Активность за 30 дней")).font(.caption.weight(.medium)).foregroundStyle(Palette.muted)
             HStack(alignment: .bottom, spacing: DS.s4) {
                 ForEach(Array(counts.enumerated()), id: \.offset) { _, c in
                     Capsule().fill(c == 0 ? Palette.ink.opacity(0.08) : Palette.violet)
@@ -663,7 +663,7 @@ struct RulesView: View {
                         } else {
                             Text(String(localized: "Выбрать")).foregroundStyle(Palette.muted)
                         }
-                        Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(Palette.faint)
+                        Image(systemName: "chevron.right").font(.footnote.weight(.medium)).foregroundStyle(Palette.faint)
                     }
                 }
                 let probe = newText.trimmingCharacters(in: .whitespaces).lowercased()
@@ -742,7 +742,7 @@ struct CurrencyView: View {
                             Text(verbatim: "\(d.base) · \(Currencies.name(d.base))").font(.body.weight(.semibold)).foregroundStyle(Palette.ink)
                         }
                         Spacer()
-                        Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(Palette.faint)
+                        Image(systemName: "chevron.right").font(.footnote.weight(.medium)).foregroundStyle(Palette.faint)
                     }
                     .contentShape(Rectangle())
                 }
@@ -922,7 +922,7 @@ struct CurrencyView: View {
         HStack(spacing: DS.s6) {
             CurrencyBadge(code: c, size: 20)
             Text(c).font(.headline)
-            Image(systemName: "chevron.down").font(.caption.weight(.bold)).foregroundStyle(Palette.muted)
+            Image(systemName: "chevron.down").font(.caption.weight(.semibold)).foregroundStyle(Palette.muted)
         }
         .foregroundStyle(Palette.ink)
         .padding(.horizontal, DS.s14).frame(height: 40)

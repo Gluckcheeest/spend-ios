@@ -198,7 +198,7 @@ struct SwatchRow: View {
                                 if c == Palette.neutralSwatch {
                                     Image(systemName: on ? "checkmark" : "circle.slash").font(.subheadline.weight(.semibold)).foregroundStyle(Palette.ink.opacity(0.7))
                                 } else if on {
-                                    Image(systemName: "checkmark").font(.subheadline.weight(.heavy)).foregroundStyle(.white)
+                                    Image(systemName: "checkmark").font(.subheadline.weight(.bold)).foregroundStyle(.white)
                                 }
                             }
                             .padding(3)

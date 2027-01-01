@@ -279,7 +279,7 @@ private struct TravelPanel: View {
                 Spacer(minLength: 0)
                 VStack(spacing: 0) {
                     Text(verbatim: "\(days)").font(.system(size: 30, weight: .bold, design: .rounded)).monospacedDigit().foregroundStyle(Palette.ink)
-                    Text(String(localized: "дн. до")).font(.caption2.weight(.semibold)).foregroundStyle(Palette.muted)
+                    Text(String(localized: "дн. до")).font(.caption2.weight(.medium)).foregroundStyle(Palette.muted)
                 }
                 .padding(.leading, DS.s12)
                 .overlay(alignment: .leading) {
@@ -295,7 +295,7 @@ private struct TravelPanel: View {
     }
 
     private func section(_ t: String) -> some View {
-        Text(t).font(.subheadline.weight(.semibold)).foregroundStyle(Palette.muted).padding(.top, DS.s4)
+        Text(t).font(.subheadline.weight(.medium)).foregroundStyle(Palette.muted).padding(.top, DS.s4)
     }
 
     private func tripRow(_ t: Trip, _ d: AppData, subtitle: String, trailing: String = "chevron.right", action: @escaping () -> Void) -> some View {
@@ -303,7 +303,7 @@ private struct TravelPanel: View {
             HStack(spacing: DS.s12) {
                 Text(t.flag).font(.title).frame(width: 36)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(t.name).font(.body.weight(.semibold)).foregroundStyle(Palette.ink).lineLimit(1)
+                    Text(t.name).font(.body.weight(.medium)).foregroundStyle(Palette.ink).lineLimit(1)
                     Text(subtitle).font(.caption).foregroundStyle(Palette.muted).lineLimit(1).moneyPrivacy(store.hide)
                 }
                 Spacer()
@@ -342,10 +342,10 @@ private struct PlanTripCard: View {
                     if let c = pick.country { Text(Countries.name(c)).foregroundStyle(Palette.muted) }
                 }
                 Spacer()
-                Button(String(localized: "Другое место"), action: cancel).font(.subheadline.weight(.semibold)).foregroundStyle(Palette.muted)
+                Button(String(localized: "Другое место"), action: cancel).font(.subheadline.weight(.medium)).foregroundStyle(Palette.muted)
             }
             VStack(alignment: .leading, spacing: DS.s10) {
-                Text(String(localized: "Когда")).font(.subheadline.weight(.semibold)).foregroundStyle(Palette.muted)
+                Text(String(localized: "Когда")).font(.subheadline.weight(.medium)).foregroundStyle(Palette.muted)
                 HStack {
                     DatePicker(String(localized: "С"), selection: $start, in: Cal.current.startOfDay(for: Date())..., displayedComponents: .date).labelsHidden()
                     Spacer()
@@ -368,7 +368,7 @@ private struct PlanTripCard: View {
             Button { pad = true } label: {
                 HStack {
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(String(localized: "Бюджет поездки")).font(.subheadline.weight(.semibold)).foregroundStyle(Palette.muted)
+                        Text(String(localized: "Бюджет поездки")).font(.subheadline.weight(.medium)).foregroundStyle(Palette.muted)
                         Text(budget > 0 ? Money.format(budget, currency) : String(localized: "Без бюджета"))
                             .font(.system(.title2, design: .rounded).weight(.bold)).monospacedDigit().foregroundStyle(Palette.ink)
                         if budget > 0 {
@@ -441,7 +441,7 @@ private struct ActiveTripCard: View {
                     Text(trip.flag).font(.title)
                     VStack(alignment: .leading, spacing: 2) {
                         Text([trip.name, trip.country.map(Countries.name)].compactMap { $0 }.joined(separator: ", "))
-                            .font(.title3.weight(.bold)).lineLimit(2)
+                            .font(.title3.weight(.semibold)).lineLimit(2)
                         Text(String(localized: "День \(trip.dayNumber) из \(trip.dayCount) · до \(DayFormat.dayMonth(trip.end))"))
                             .font(.subheadline).foregroundStyle(Palette.muted)
                     }

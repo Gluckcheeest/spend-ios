@@ -191,7 +191,7 @@ struct FamilyScoreCard: View {
                     Image(systemName: "chart.pie")
                     Text(d.family.budget.map { String(localized: "Бюджет семьи: \(Money.format($0, d.base)) в месяц") } ?? String(localized: "Задать бюджет семьи"))
                     Spacer()
-                    Image(systemName: "chevron.right").font(.caption.weight(.bold)).foregroundStyle(Palette.faint)
+                    Image(systemName: "chevron.right").font(.caption.weight(.semibold)).foregroundStyle(Palette.faint)
                 }
                 .font(.subheadline.weight(.semibold)).foregroundStyle(Palette.ink).contentShape(Rectangle())
             }
@@ -301,7 +301,7 @@ struct FamilyShareCard: View {
                 }
                 Spacer(minLength: DS.s6)
                 VStack(alignment: .trailing, spacing: 1) {
-                    Text(Money.format(paid, d.base)).font(.subheadline.weight(.semibold)).monospacedDigit().moneyPrivacy(store.hide)
+                    Text(Money.format(paid, d.base)).font(.subheadline.weight(.medium)).monospacedDigit().moneyPrivacy(store.hide)
                     if abs(diff) >= 0.5 {
                         Text((diff > 0 ? "+" : "−") + Money.format(abs(diff), d.base))
                             .font(.caption.weight(.semibold)).monospacedDigit()

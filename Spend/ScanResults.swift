@@ -75,10 +75,10 @@ struct ScanRowsView: View {
             ForEach(days, id: \.self) { day in
                 VStack(alignment: .leading, spacing: DS.s8) {
                     HStack {
-                        Text(day.map { DayFormat.label($0) } ?? String(localized: "Без даты")).font(.subheadline.weight(.semibold)).foregroundStyle(Palette.muted)
+                        Text(day.map { DayFormat.label($0) } ?? String(localized: "Без даты")).font(.subheadline.weight(.medium)).foregroundStyle(Palette.muted)
                         Spacer()
                         let sum = (groups[day] ?? []).filter { rows[$0].on }.reduce(0.0) { $0 + (rows[$1].income ? rows[$1].amount : -rows[$1].amount) }
-                        if sum != 0 { Text(Money.format(sum, rows[(groups[day] ?? [0])[0]].currency)).font(.caption.weight(.semibold)).monospacedDigit().foregroundStyle(Palette.muted) }
+                        if sum != 0 { Text(Money.format(sum, rows[(groups[day] ?? [0])[0]].currency)).font(.caption.weight(.medium)).monospacedDigit().foregroundStyle(Palette.muted) }
                     }
                     ForEach(groups[day] ?? [], id: \.self) { i in row(d, i) }
                 }
@@ -112,7 +112,7 @@ struct ScanRowsView: View {
                 HStack(spacing: DS.s10) {
                     CategoryIcon(symbol: cat?.symbol ?? "questionmark", color: Color(hex: cat?.colorHex ?? 0x94A3B8), size: DS.iconM)
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(r.merchant).font(.subheadline.weight(.semibold)).foregroundStyle(Palette.ink).lineLimit(1)
+                        Text(r.merchant).font(.subheadline.weight(.medium)).foregroundStyle(Palette.ink).lineLimit(1)
                         Text(cat?.name ?? String(localized: "Выбрать категорию")).foregroundStyle(cat == nil ? Palette.amber : Palette.muted)
                             .font(.caption).lineLimit(1)
                     }

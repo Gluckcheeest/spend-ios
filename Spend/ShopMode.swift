@@ -107,7 +107,7 @@ struct ShoppingView: View {
                     .clipShape(RoundedRectangle(cornerRadius: DS.r2XL, style: .continuous))
                     .overlay(RoundedRectangle(cornerRadius: DS.r2XL, style: .continuous).strokeBorder(.white.opacity(0.25)))
                 Text(String(localized: "В корзине \(s.items.count) · \(Money.format(total, store.data.base))"))
-                    .font(.subheadline.weight(.semibold)).monospacedDigit()
+                    .font(.subheadline.weight(.medium)).monospacedDigit()
                     .padding(.horizontal, DS.s16).frame(height: 36).glass(Capsule())
                     .contentTransition(.numericText())
             }
@@ -185,7 +185,7 @@ struct ShoppingView: View {
                             } else {
                                 Text(String(localized: "Задать лимит")).foregroundStyle(Palette.ink)
                             }
-                            Image(systemName: "chevron.right").font(.caption2.weight(.bold)).foregroundStyle(Palette.muted)
+                            Image(systemName: "chevron.right").font(.caption2.weight(.semibold)).foregroundStyle(Palette.muted)
                         }
                         .font(.subheadline).monospacedDigit().lineLimit(1).minimumScaleFactor(0.75)
                     }
@@ -213,7 +213,7 @@ struct ShoppingView: View {
     private func toFindSection(_ d: AppData) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             CardHeader(symbol: "magnifyingglass", title: String(localized: "Найти"), tint: Palette.amber) {
-                Text("\(s.toFind.count)").font(.subheadline.weight(.semibold)).monospacedDigit().foregroundStyle(Palette.muted)
+                Text("\(s.toFind.count)").font(.subheadline.weight(.medium)).monospacedDigit().foregroundStyle(Palette.muted)
             }
             .padding(.bottom, DS.s6)
             ForEach(Array(s.toFind.enumerated()), id: \.element) { i, n in
@@ -226,7 +226,7 @@ struct ShoppingView: View {
                     } label: {
                         Circle().strokeBorder(Palette.ink.opacity(0.3), style: StrokeStyle(lineWidth: 1.5, dash: [3, 3]))
                             .frame(width: 30, height: 30)
-                            .overlay(Image(systemName: "plus").font(.caption2.weight(.bold)).foregroundStyle(Palette.muted))
+                            .overlay(Image(systemName: "plus").font(.caption2.weight(.semibold)).foregroundStyle(Palette.muted))
                     }
                     .accessibilityLabel(Text(String(localized: "Нашёл «\(n)»")))
                     Text(n).font(.body).foregroundStyle(Palette.ink).lineLimit(1)
@@ -248,7 +248,7 @@ struct ShoppingView: View {
     private func cartSection(_ d: AppData) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             CardHeader(symbol: "basket.fill", title: String(localized: "В корзине"), tint: Palette.income) {
-                Text("\(s.items.reduce(0) { $0 + $1.qty })").font(.subheadline.weight(.semibold)).monospacedDigit().foregroundStyle(Palette.muted)
+                Text("\(s.items.reduce(0) { $0 + $1.qty })").font(.subheadline.weight(.medium)).monospacedDigit().foregroundStyle(Palette.muted)
             }
             .padding(.bottom, DS.s6)
             ForEach(Array($s.items.enumerated()), id: \.element.id) { i, $it in
@@ -276,7 +276,7 @@ struct ShoppingView: View {
                     // Количество — короткими кнопками, без степпера.
                     HStack(spacing: 0) {
                         qtyButton("minus") { if it.qty > 1 { it.qty -= 1 } else { remove(it) } }
-                        Text("\(it.qty)").font(.subheadline.weight(.semibold)).monospacedDigit().frame(minWidth: 20)
+                        Text("\(it.qty)").font(.subheadline.weight(.medium)).monospacedDigit().frame(minWidth: 20)
                         qtyButton("plus") { it.qty += 1 }
                     }
                     .foregroundStyle(Palette.ink)
@@ -330,7 +330,7 @@ struct ShoppingView: View {
             }
             .padding(.top, DS.s8)
             VStack(spacing: DS.s6) {
-                Text(String(localized: "Список пока чистый")).font(.title3.weight(.bold)).foregroundStyle(Palette.ink)
+                Text(String(localized: "Список пока чистый")).font(.title3.weight(.semibold)).foregroundStyle(Palette.ink)
                 Text(String(localized: "Пишите как удобно — количество и цену разберу сам.")).font(.subheadline).foregroundStyle(Palette.muted)
                     .multilineTextAlignment(.center)
             }
@@ -346,7 +346,7 @@ struct ShoppingView: View {
     @ViewBuilder private var examples: some View {
         ForEach([String(localized: "2× яйца"), String(localized: "хлеб 1,20"), String(localized: "молоко 2 шт")], id: \.self) { ex in
             Button { text = ex } label: {
-                Text(ex).font(.subheadline.weight(.semibold)).foregroundStyle(Palette.ink).lineLimit(1)
+                Text(ex).font(.subheadline.weight(.medium)).foregroundStyle(Palette.ink).lineLimit(1)
                     .padding(.horizontal, DS.s12).frame(height: 34).glass(Capsule())
             }
             .buttonStyle(PressStyle())
@@ -422,8 +422,8 @@ struct ShoppingView: View {
                                         RoundedRectangle(cornerRadius: 12, style: .continuous)
                                             .strokeBorder(Palette.ink.opacity(0.25), style: StrokeStyle(lineWidth: 1.5, dash: [4, 4]))
                                             .frame(width: 44, height: 90)
-                                            .overlay(Image(systemName: "plus").font(.headline).foregroundStyle(Palette.muted))
-                                        Text(String(localized: "Новый")).font(.caption2.weight(.semibold)).foregroundStyle(Palette.muted)
+                                            .overlay(Image(systemName: "plus").font(.body).foregroundStyle(Palette.muted))
+                                        Text(String(localized: "Новый")).font(.caption2.weight(.medium)).foregroundStyle(Palette.muted)
                                         Text(" ").font(.caption2)
                                     }
                                 }
@@ -660,7 +660,7 @@ private struct ShopBudgetSheet: View {
             Eyebrow(String(localized: "Готов потратить"))
             Group {
                 if parsed > 0 { BigAmount(value: parsed, currency: currency, size: 60, roll: false) }
-                else { Text(String(localized: "Без лимита")).font(.system(size: 44, weight: .bold, design: .rounded)).foregroundStyle(Palette.muted) }
+                else { Text(String(localized: "Без лимита")).font(.system(size: 44, weight: .semibold, design: .rounded)).foregroundStyle(Palette.muted) }
             }
             .frame(height: 76)
             // Что станет: корзина на шкале лимита, а без корзины — сравнение с обычным походом.
@@ -698,7 +698,7 @@ private struct ShopBudgetSheet: View {
 
     private func chip(_ title: String, on: Bool, _ action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Text(title).font(.subheadline.weight(.semibold)).lineLimit(1)
+            Text(title).font(.subheadline.weight(.medium)).lineLimit(1)
                 .padding(.horizontal, DS.s12).frame(minHeight: 34)
                 .foregroundStyle(on ? Palette.onInk : Palette.ink)
                 .background(Capsule().fill(on ? Palette.ink : Palette.ink.opacity(0.07)))

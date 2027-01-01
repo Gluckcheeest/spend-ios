@@ -208,7 +208,7 @@ struct Medal: View {
             }
             .frame(width: size, height: size)
             .shadow(color: earned ? tint.opacity(0.5) : .clear, radius: 6)
-            Text(AbstainTracker.short(for: milestone)).font(.system(size: DS.fixed(9), weight: .semibold)).foregroundStyle(earned ? Palette.ink : Palette.faint)
+            Text(AbstainTracker.short(for: milestone)).font(.system(size: DS.fixed(9), weight: .medium)).foregroundStyle(earned ? Palette.ink : Palette.faint)
         }
     }
 }
@@ -242,8 +242,8 @@ struct TrackerDetailView: View {
             VStack(spacing: DS.s20) {
                 VStack(spacing: DS.s6) {
                     CategoryIcon(symbol: t.symbol, color: tint, size: DS.iconXXL)
-                    Text(String(localized: "Без «\(t.name.lowercased())»")).font(.headline).foregroundStyle(Palette.muted)
-                    Text("\(days)").font(.system(size: DS.fixed(96), weight: .heavy, design: .rounded)).foregroundStyle(tint)
+                    Text(String(localized: "Без «\(t.name.lowercased())»")).font(.body).foregroundStyle(Palette.muted)
+                    Text("\(days)").font(.system(size: DS.fixed(96), weight: .bold, design: .rounded)).foregroundStyle(tint)
                         .contentTransition(.numericText())
                     Text(plural(days, String(localized: "день"), String(localized: "дня"), String(localized: "дней"))).font(.title3.weight(.semibold))
                 }
@@ -392,7 +392,7 @@ struct ShareCard: View {
             RadialGradient(colors: [tint.opacity(0.45), .clear], center: .top, startRadius: 0, endRadius: 360)
             VStack(spacing: DS.s14) {
                 Image(systemName: tracker.symbol).font(.system(.largeTitle, weight: .bold)).foregroundStyle(tint)
-                Text("\(days)").font(.system(size: DS.fixed(110), weight: .heavy, design: .rounded)).foregroundStyle(Palette.ink)
+                Text("\(days)").font(.system(size: DS.fixed(110), weight: .bold, design: .rounded)).foregroundStyle(Palette.ink)
                 Text(String(localized: "\(plural(days, String(localized: "день"), String(localized: "дня"), String(localized: "дней"))) без «\(tracker.name.lowercased())»"))
                     .font(.system(.title3, design: .rounded).weight(.semibold)).foregroundStyle(.white.opacity(0.85))
                 MedalStrip(days: days, tint: tint, size: 28).padding(.horizontal, DS.s20)

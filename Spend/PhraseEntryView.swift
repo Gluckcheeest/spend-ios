@@ -223,7 +223,7 @@ struct PhraseEntryView: View {
                 Text(String(localized: "Сегодня: \(Money.format(today, d.base))"))
             }
         }
-        .font(.subheadline.weight(.semibold)).monospacedDigit()
+        .font(.subheadline.weight(.medium)).monospacedDigit()
         .contentTransition(.numericText())
         .padding(.horizontal, DS.s14).padding(.vertical, DS.s8)
         .background(Capsule().fill(.surface))
@@ -381,7 +381,7 @@ struct ChatTurnView: View {
                         .font(.subheadline.weight(.semibold)).foregroundStyle(Palette.income)
                     Spacer()
                     if !turn.ids.isEmpty {
-                        Button(String(localized: "Отменить"), action: onUndo).font(.subheadline.weight(.semibold)).foregroundStyle(Palette.muted)
+                        Button(String(localized: "Отменить"), action: onUndo).font(.subheadline.weight(.medium)).foregroundStyle(Palette.muted)
                     }
                 }
                 // Записанные траты — ровными строками: значок, что и категория, сумма справа.
@@ -391,7 +391,7 @@ struct ChatTurnView: View {
                         HStack(spacing: DS.s12) {
                             CategoryIcon(symbol: l.symbol, color: Color(hex: l.color), size: 36)
                             VStack(alignment: .leading, spacing: 1) {
-                                Text(l.title).font(.subheadline.weight(.semibold)).lineLimit(1)
+                                Text(l.title).font(.subheadline.weight(.medium)).lineLimit(1)
                                 Text(l.category).font(.caption).foregroundStyle(Palette.muted).lineLimit(1)
                             }
                             Spacer(minLength: DS.s8)
@@ -487,7 +487,7 @@ private struct PhraseHint: View {
             .transition(.scale(scale: 0.6).combined(with: .opacity))
             }
             Text(String(localized: "Скажите как другу"))
-                .font(.title3.weight(.bold)).foregroundStyle(Palette.ink)
+                .font(.title3.weight(.semibold)).foregroundStyle(Palette.ink)
             if !compact {
             Text(String(localized: "Напишите или нажмите 🎙 и скажите как другу. Несколько трат — через «и» или запятую. Голос распознаётся на iPhone."))
                 .font(.subheadline).foregroundStyle(Palette.muted)

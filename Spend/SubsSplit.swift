@@ -47,8 +47,8 @@ struct SubSplitSection: View {
                                         .font(.caption.weight(.bold)).foregroundStyle(.white)
                                         .frame(width: 24, height: 24)
                                         .background(Circle().fill(Palette.violet))
-                                    Text(n).font(.subheadline.weight(.semibold)).lineLimit(1)
-                                    Image(systemName: "plus").font(.caption.weight(.bold)).foregroundStyle(Palette.muted)
+                                    Text(n).font(.subheadline.weight(.medium)).lineLimit(1)
+                                    Image(systemName: "plus").font(.caption.weight(.semibold)).foregroundStyle(Palette.muted)
                                 }
                                 .padding(.leading, DS.s4).padding(.trailing, DS.s12).frame(minHeight: 34)
                                 .background(Capsule().fill(Palette.ink.opacity(0.08))).foregroundStyle(Palette.ink)
@@ -105,7 +105,7 @@ struct SubSplitCard: View {
         VStack(alignment: .leading, spacing: DS.s12) {
             HStack {
                 Label(String(localized: "Общая подписка"), systemImage: "person.2.fill")
-                    .font(.subheadline.weight(.semibold)).foregroundStyle(Palette.muted)
+                    .font(.subheadline.weight(.medium)).foregroundStyle(Palette.muted)
                 Spacer()
                 if st.total > 0 {
                     Text(String(localized: "\(st.paid) из \(st.total) оплатили"))
@@ -143,7 +143,7 @@ struct SubSplitCard: View {
             HStack {
                 Text(String(localized: "Ваша доля")).foregroundStyle(Palette.muted)
                 Spacer()
-                Text(Money.format(d.myShare(r), r.currency)).font(.body.weight(.semibold)).monospacedDigit().moneyPrivacy(store.hide)
+                Text(Money.format(d.myShare(r), r.currency)).font(.body.weight(.medium)).monospacedDigit().moneyPrivacy(store.hide)
             }
         }
         .card(padding: 16, radius: 24)

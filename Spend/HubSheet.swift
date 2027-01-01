@@ -427,7 +427,7 @@ struct HubSheet: View {
                     .buttonStyle(PressStyle())
                 }
                 Button { path.append(HubPage.accounts) } label: {
-                    Image(systemName: "plus").font(.headline).foregroundStyle(Palette.muted)
+                    Image(systemName: "plus").font(.body).foregroundStyle(Palette.muted)
                         .frame(width: 56, height: 88)
                         .background(RoundedRectangle(cornerRadius: DS.rXL, style: .continuous)
                             .strokeBorder(Palette.ink.opacity(0.18), style: StrokeStyle(lineWidth: 1.5, dash: [5, 5])))
@@ -496,7 +496,7 @@ struct HubSheet: View {
         if !items.isEmpty {
             VStack(alignment: .leading, spacing: DS.s8) {
                 Label(String(localized: "Сейчас важно"), systemImage: "sparkles")
-                    .font(.footnote.weight(.semibold)).foregroundStyle(Palette.muted)
+                    .font(.footnote.weight(.medium)).foregroundStyle(Palette.muted)
                     .padding(.horizontal, DS.s4)
                 ScrollView(.horizontal) {
                     HStack(spacing: DS.s10) {
@@ -522,9 +522,9 @@ struct HubSheet: View {
             HStack(spacing: DS.s8) {
                 Image(systemName: it.symbol).font(.footnote.weight(.bold)).foregroundStyle(.white)
                     .frame(width: 28, height: 28).background(Circle().fill(it.tint))
-                Text(it.title).font(.subheadline.weight(.semibold)).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.7)
+                Text(it.title).font(.subheadline.weight(.medium)).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.7)
                 Spacer(minLength: 0)
-                Image(systemName: "chevron.right").font(.caption2.weight(.bold)).foregroundStyle(Palette.faint)
+                Image(systemName: "chevron.right").font(.caption2.weight(.semibold)).foregroundStyle(Palette.faint)
             }
             Text(it.value).font(.system(.title2, design: .rounded).weight(.bold)).foregroundStyle(Palette.ink)
                 .lineLimit(1).minimumScaleFactor(0.6).moneyPrivacy(store.hide)
@@ -604,7 +604,7 @@ struct HubSheet: View {
                         .frame(width: 104, height: 104)
                         .frame(maxWidth: .infinity)
                         Text(budget.map { $0 - spent >= 0 ? String(localized: "Осталось \(Money.short($0 - spent, d.base))") : String(localized: "Сверх на \(Money.short(spent - $0, d.base))") } ?? String(localized: "Задайте бюджет"))
-                            .font(.caption.weight(.semibold)).foregroundStyle(share > 1 ? Palette.coral : Palette.muted)
+                            .font(.caption.weight(.medium)).foregroundStyle(share > 1 ? Palette.coral : Palette.muted)
                             .lineLimit(1).minimumScaleFactor(0.7).moneyPrivacy(store.hide)
                     }
                     .padding(DS.s14)
@@ -651,7 +651,7 @@ struct HubSheet: View {
                         .fill(LinearGradient(colors: [tint, tint.opacity(0.7)], startPoint: .topLeading, endPoint: .bottomTrailing)))
                     .shadow(color: tint.opacity(0.3), radius: 6, y: 2)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(title).font(.subheadline.weight(.semibold)).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.7)
+                    Text(title).font(.subheadline.weight(.medium)).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.7)
                     Text(note).font(.caption2).foregroundStyle(Palette.muted).lineLimit(1).minimumScaleFactor(0.7).moneyPrivacy(store.hide)
                 }
                 Spacer(minLength: 0)
@@ -793,7 +793,7 @@ struct HubSheet: View {
         if set(tileRaw).contains(kind.key), !pages.isEmpty {
             let wide = set(wideRaw)
             VStack(alignment: .leading, spacing: DS.s8) {
-                Text(title).font(.footnote.weight(.semibold)).foregroundStyle(Palette.muted).padding(.leading, DS.s6).padding(.top, DS.s8)
+                Text(title).font(.footnote.weight(.medium)).foregroundStyle(Palette.muted).padding(.leading, DS.s6).padding(.top, DS.s8)
                     .contextMenu { sectionMenu(kind) }
                 ForEach(tileRows(pages, wide: wide), id: \.self) { row in
                     HStack(spacing: DS.s12) {
@@ -807,7 +807,7 @@ struct HubSheet: View {
         } else if case .custom = kind {
             if pages.isEmpty {
                 VStack(alignment: .leading, spacing: DS.s8) {
-                    Text(title).font(.footnote.weight(.semibold)).foregroundStyle(Palette.muted).padding(.leading, DS.s6).padding(.top, DS.s8)
+                    Text(title).font(.footnote.weight(.medium)).foregroundStyle(Palette.muted).padding(.leading, DS.s6).padding(.top, DS.s8)
                     Text(String(localized: "Пусто. Долгое нажатие на любой раздел → «Переместить в свой раздел»."))
                         .font(.footnote).foregroundStyle(Palette.muted)
                         .frame(maxWidth: .infinity, alignment: .leading)
@@ -893,7 +893,7 @@ struct HubSheet: View {
                             }
                         }
                         Spacer(minLength: 0)
-                        Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(Palette.faint)
+                        Image(systemName: "chevron.right").font(.footnote.weight(.medium)).foregroundStyle(Palette.faint)
                     }
                     .frame(maxWidth: .infinity, minHeight: DS.controlL + DS.s16, alignment: .leading)
                 } else {
@@ -949,7 +949,7 @@ struct HubSheet: View {
         let pages = (keepPinned ? all : all.filter { !pinnedSet.contains($0.rawValue) && !customSet.contains($0.rawValue) }).filter { !hiddenSet.contains($0.rawValue) }
         if !pages.isEmpty {
         VStack(alignment: .leading, spacing: DS.s8) {
-            Text(title).font(.footnote.weight(.semibold)).foregroundStyle(Palette.muted).padding(.leading, DS.s6).padding(.top, DS.s8)
+            Text(title).font(.footnote.weight(.medium)).foregroundStyle(Palette.muted).padding(.leading, DS.s6).padding(.top, DS.s8)
                 .contextMenu { if let kind { sectionMenu(kind) } }
             // Плитки по три в ряд: разделы видно сразу, а не длинным списком.
             LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: DS.s10), count: 3), spacing: DS.s10) {
@@ -1035,14 +1035,14 @@ struct HubSheet: View {
                             Text("«\(query)»").font(.caption).foregroundStyle(Palette.muted).lineLimit(1)
                         }
                         Spacer()
-                        Image(systemName: "chevron.right").font(.caption.weight(.bold)).foregroundStyle(Palette.faint)
+                        Image(systemName: "chevron.right").font(.caption.weight(.semibold)).foregroundStyle(Palette.faint)
                     }
                     .padding(DS.s14).background(RoundedRectangle(cornerRadius: DS.rXL).fill(Palette.violet.opacity(0.12)))
                 }
                 .buttonStyle(.plain)
             }
             if !pages.isEmpty {
-                Text(String(localized: "Разделы")).font(.footnote.weight(.semibold)).foregroundStyle(Palette.muted)
+                Text(String(localized: "Разделы")).font(.footnote.weight(.medium)).foregroundStyle(Palette.muted)
                 ForEach(pages) { p in
                     Button { path.append(p) } label: {
                         Label(p.title, systemImage: p.symbol).foregroundStyle(Palette.ink)
@@ -1052,7 +1052,7 @@ struct HubSheet: View {
                 }
             }
             if !found.isEmpty {
-                Text(String(localized: "Операции · \(found.count)")).font(.footnote.weight(.semibold)).foregroundStyle(Palette.muted).padding(.top, DS.s6)
+                Text(String(localized: "Операции · \(found.count)")).font(.footnote.weight(.medium)).foregroundStyle(Palette.muted).padding(.top, DS.s6)
                 VStack(spacing: DS.s12) {
                     ForEach(Array(found)) { t in
                         TxnLink(id: t.id) { TxnRow(txn: t, showDate: true) }.buttonStyle(.plain).txnMenu(t)

@@ -261,7 +261,7 @@ struct TransactionsView: View {
         VStack(spacing: DS.s8) {
             HStack {
                 ForEach([String(localized: "Пн"), String(localized: "Вт"), String(localized: "Ср"), String(localized: "Чт"), String(localized: "Пт"), String(localized: "Сб"), String(localized: "Вс")], id: \.self) { w in
-                    Text(w).font(.caption.weight(.semibold)).foregroundStyle(Palette.muted).frame(maxWidth: .infinity)
+                    Text(w).font(.caption.weight(.medium)).foregroundStyle(Palette.muted).frame(maxWidth: .infinity)
                 }
             }
             LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: DS.s6), count: 7), spacing: DS.s6) {
@@ -362,7 +362,7 @@ struct TransactionsView: View {
     private func topCategories(_ d: AppData) -> some View {
         let top = d.byCategory(in: interval).prefix(5)
         return VStack(alignment: .leading, spacing: DS.s12) {
-            Text(String(localized: "ЛУЧШИЕ КАТЕГОРИИ")).font(.caption.weight(.bold)).foregroundStyle(Palette.muted)
+            Text(String(localized: "ЛУЧШИЕ КАТЕГОРИИ")).font(.caption.weight(.semibold)).foregroundStyle(Palette.muted)
             ForEach(Array(top)) { item in
                 HStack(spacing: DS.s12) {
                     CategoryIcon(symbol: item.category.symbol, color: Color(hex: item.category.colorHex), size: DS.iconML)

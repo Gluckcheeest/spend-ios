@@ -37,7 +37,7 @@ struct AboutView: View {
             Section {
                 NavigationLink { PrivacyView() } label: { line("hand.raised", String(localized: "Конфиденциальность")) }
                 Link(destination: URL(string: "https://www.apple.com/legal/internet-services/itunes/dev/stdeula/")!) {
-                    HStack { line("doc.text", String(localized: "Условия использования")); Spacer(); Image(systemName: "arrow.up.right").font(.footnote.weight(.semibold)).foregroundStyle(Palette.faint) }
+                    HStack { line("doc.text", String(localized: "Условия использования")); Spacer(); Image(systemName: "arrow.up.right").font(.footnote.weight(.medium)).foregroundStyle(Palette.faint) }
                 }
             }
             .listRowBackground(Rectangle().fill(.surface))
@@ -81,7 +81,7 @@ struct AboutView: View {
                 Text(subtitle).font(.caption).foregroundStyle(Palette.muted).lineLimit(2)
             }
             Spacer(minLength: 0)
-            Text(String(localized: "Скоро")).font(.caption.weight(.semibold)).foregroundStyle(Palette.muted)
+            Text(String(localized: "Скоро")).font(.caption.weight(.medium)).foregroundStyle(Palette.muted)
                 .padding(.horizontal, DS.s10).padding(.vertical, DS.s4)
                 .background(Capsule().fill(Palette.ink.opacity(0.07)))
         }

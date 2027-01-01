@@ -225,7 +225,7 @@ struct AskAnswerCard: View {
                         Text(r.title).font(.subheadline).lineLimit(1)
                         Spacer(minLength: DS.s8)
                         Text(r.share.formatted(.percent.precision(.fractionLength(0)))).font(.caption).foregroundStyle(Palette.muted).monospacedDigit()
-                        Text(Money.format(r.value, d.base)).font(.subheadline.weight(.semibold)).monospacedDigit().moneyPrivacy(store.hide)
+                        Text(Money.format(r.value, d.base)).font(.subheadline.weight(.medium)).monospacedDigit().moneyPrivacy(store.hide)
                     }
                     GeometryReader { geo in
                         ZStack(alignment: .leading) {

@@ -470,7 +470,7 @@ struct BudgetMoveSheet: View {
             Text(String(localized: "Перенести остаток")).font(.headline)
             HStack(spacing: DS.s12) {
                 side(a, limit: limA - amount, base: d.base, losing: true)
-                Image(systemName: "arrow.right").font(.headline.weight(.bold)).foregroundStyle(Palette.muted)
+                Image(systemName: "arrow.right").font(.headline.weight(.semibold)).foregroundStyle(Palette.muted)
                     .symbolEffect(.bounce, value: amount)
                 side(b, limit: limB + amount, base: d.base, losing: false)
             }
@@ -512,7 +512,7 @@ struct BudgetMoveSheet: View {
         let tint = Color(hex: c?.colorHex ?? 0x9CA3AF)
         return VStack(spacing: DS.s6) {
             CategoryIcon(symbol: c?.symbol ?? "questionmark", color: tint, size: DS.iconML)
-            Text(c?.name ?? "—").font(.subheadline.weight(.semibold)).lineLimit(1).minimumScaleFactor(0.8)
+            Text(c?.name ?? "—").font(.subheadline.weight(.medium)).lineLimit(1).minimumScaleFactor(0.8)
             Text(Money.short(max(0, limit), base)).font(.system(.footnote, design: .rounded).weight(.semibold)).monospacedDigit()
                 .foregroundStyle(amount > 0 ? (losing ? Palette.coral : Palette.income) : Palette.muted)
                 .contentTransition(.numericText())
@@ -578,7 +578,7 @@ struct LimitEditor: View {
                                 Text(String(localized: "Выбрать")).foregroundStyle(Palette.muted)
                             }
                             if edit.categoryID == nil {
-                                Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(Palette.faint)
+                                Image(systemName: "chevron.right").font(.footnote.weight(.medium)).foregroundStyle(Palette.faint)
                             }
                         }
                     }
@@ -598,7 +598,7 @@ struct LimitEditor: View {
                                             VStack(alignment: .leading, spacing: 1) {
                                                 Text(k < 1 ? String(localized: "Строже") : k > 1 ? String(localized: "С запасом") : String(localized: "Как обычно"))
                                                     .font(.caption2).foregroundStyle(Palette.muted)
-                                                Text(Money.short(v, d.base)).font(.subheadline.weight(.semibold)).monospacedDigit().foregroundStyle(Palette.ink)
+                                                Text(Money.short(v, d.base)).font(.subheadline.weight(.medium)).monospacedDigit().foregroundStyle(Palette.ink)
                                             }
                                             .padding(.horizontal, DS.s12).padding(.vertical, DS.s8)
                                             .background(RoundedRectangle(cornerRadius: DS.rL, style: .continuous).fill(amount == v ? Palette.accent.opacity(0.22) : Palette.ink.opacity(0.06)))

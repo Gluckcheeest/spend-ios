@@ -132,7 +132,7 @@ struct ProfileEditor: View {
                                     Circle().fill(c == 0 ? Palette.accent : Color(hex: c))
                                         .frame(width: 24, height: 24)
                                         .overlay(Circle().strokeBorder(Palette.ink, lineWidth: on ? 2 : 0).padding(-4))
-                                        .overlay { if on { Image(systemName: "checkmark").font(.caption2.weight(.heavy)).foregroundStyle(.white) } }
+                                        .overlay { if on { Image(systemName: "checkmark").font(.caption2.weight(.bold)).foregroundStyle(.white) } }
                                         .frame(maxWidth: .infinity).frame(height: 34)
                                 }
                                 .buttonStyle(PressStyle())

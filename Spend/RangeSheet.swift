@@ -27,7 +27,7 @@ struct RangeSheet: View {
                 VStack(spacing: DS.s16) {
                     HStack(spacing: DS.s10) {
                         endTile(String(localized: "С"), a, active: !pickingEnd) { pickingEnd = false; jump(to: a) }
-                        Image(systemName: "arrow.right").font(.subheadline.weight(.bold)).foregroundStyle(Palette.faint)
+                        Image(systemName: "arrow.right").font(.subheadline.weight(.semibold)).foregroundStyle(Palette.faint)
                         endTile(String(localized: "По"), b, active: pickingEnd) { pickingEnd = true; jump(to: b) }
                     }
                     presets
@@ -56,7 +56,7 @@ struct RangeSheet: View {
     private func endTile(_ title: String, _ date: Date, active: Bool, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             VStack(alignment: .leading, spacing: DS.s4) {
-                Text(title).font(.caption.weight(.semibold)).foregroundStyle(active ? tint : Palette.muted)
+                Text(title).font(.caption.weight(.medium)).foregroundStyle(active ? tint : Palette.muted)
                 Text(DayFormat.dayMonth(date))
                     .font(.system(.title3, design: .rounded).weight(.bold)).foregroundStyle(Palette.ink)
                     .lineLimit(1).minimumScaleFactor(0.7)
@@ -132,7 +132,7 @@ struct RangeSheet: View {
             }
             HStack(spacing: 0) {
                 ForEach(weekdays, id: \.self) { w in
-                    Text(w).font(.caption2.weight(.bold)).foregroundStyle(Palette.faint).frame(maxWidth: .infinity)
+                    Text(w).font(.caption2.weight(.semibold)).foregroundStyle(Palette.faint).frame(maxWidth: .infinity)
                 }
             }
             LazyVGrid(columns: cols, spacing: DS.s6) {
@@ -145,7 +145,7 @@ struct RangeSheet: View {
                                                              removal: .move(edge: forward ? .leading : .trailing).combined(with: .opacity)))
             .clipped()
             Text(pickingEnd ? String(localized: "Выберите последний день") : String(localized: "Выберите первый день"))
-                .font(.caption.weight(.semibold)).foregroundStyle(Palette.muted)
+                .font(.caption.weight(.medium)).foregroundStyle(Palette.muted)
                 .contentTransition(.opacity)
         }
         .contentShape(Rectangle())

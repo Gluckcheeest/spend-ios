@@ -125,7 +125,7 @@ struct SpendingMapView: View {
                         Text(String(localized: "Мест на карте: \(places.count)")).font(.caption).foregroundStyle(Palette.muted)
                     }
                     Spacer()
-                    Image(systemName: "chevron.up").font(.footnote.weight(.bold)).foregroundStyle(Palette.muted)
+                    Image(systemName: "chevron.up").font(.footnote.weight(.semibold)).foregroundStyle(Palette.muted)
                         .rotationEffect(.degrees(expanded ? 180 : 0))
                         .frame(width: 32, height: 32).glass(Circle())
                 }
@@ -151,9 +151,9 @@ struct SpendingMapView: View {
                                 CategoryIcon(symbol: p.symbol, color: Color(hex: p.color), size: 36)
                                 VStack(alignment: .leading, spacing: DS.s4) {
                                     HStack {
-                                        Text(p.name).font(.subheadline.weight(.semibold)).foregroundStyle(Palette.ink).lineLimit(1)
+                                        Text(p.name).font(.subheadline.weight(.medium)).foregroundStyle(Palette.ink).lineLimit(1)
                                         Spacer()
-                                        Text(Money.format(p.total, d.base)).font(.subheadline.weight(.semibold)).monospacedDigit().foregroundStyle(Palette.ink)
+                                        Text(Money.format(p.total, d.base)).font(.subheadline.weight(.medium)).monospacedDigit().foregroundStyle(Palette.ink)
                                             .moneyPrivacy(store.hide)
                                     }
                                     HStack(spacing: DS.s8) {
@@ -162,7 +162,7 @@ struct SpendingMapView: View {
                                         }
                                         .frame(height: 4)
                                         Text(String(localized: "\(p.count) × · \((p.total / max(total, 0.01)).formatted(.percent.precision(.fractionLength(0))))"))
-                                            .font(.caption2.weight(.semibold)).foregroundStyle(Palette.muted).monospacedDigit().fixedSize()
+                                            .font(.caption2.weight(.medium)).foregroundStyle(Palette.muted).monospacedDigit().fixedSize()
                                     }
                                 }
                             }

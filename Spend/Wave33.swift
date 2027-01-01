@@ -35,7 +35,7 @@ struct TripsMap: View {
         .overlay {
             if places.isEmpty && pins.isEmpty {
                 Label(String(localized: "Ищем места поездок на карте…"), systemImage: "map")
-                    .font(.caption.weight(.semibold)).foregroundStyle(Palette.muted)
+                    .font(.caption.weight(.medium)).foregroundStyle(Palette.muted)
                     .padding(.horizontal, DS.s12).padding(.vertical, DS.s8)
                     .background(Capsule().fill(.ultraThinMaterial))
             }
@@ -100,7 +100,7 @@ struct DebtHero: View {
                     ring(mine, Palette.income, width: 14).frame(width: 150, height: 150)
                     ring(owe, Palette.coral, width: 14).frame(width: 112, height: 112)
                     VStack(spacing: 2) {
-                        Text(String(localized: "Баланс")).font(.caption2.weight(.semibold)).foregroundStyle(Palette.muted)
+                        Text(String(localized: "Баланс")).font(.caption2.weight(.medium)).foregroundStyle(Palette.muted)
                         Text((net > 0 ? "+" : net < 0 ? "−" : "") + Money.short(abs(net), d.base))
                             .font(.system(.title3, design: .rounded, weight: .bold)).monospacedDigit()
                             .foregroundStyle(net > 0 ? Palette.income : net < 0 ? Palette.coral : Palette.ink)
@@ -204,7 +204,7 @@ struct DebtDetail: View {
                     Text(debt.person).font(.title2.weight(.bold)).foregroundStyle(Palette.ink)
                     StatusPill(text: debt.closed ? String(localized: "Закрыт") : debt.iOwe ? String(localized: "Я должен") : String(localized: "Мне должны"), tint: debt.closed ? Palette.muted : tint)
                     VStack(spacing: 2) {
-                        Text(String(localized: "Осталось")).font(.caption.weight(.semibold)).foregroundStyle(Palette.muted)
+                        Text(String(localized: "Осталось")).font(.caption.weight(.medium)).foregroundStyle(Palette.muted)
                         BigAmount(value: debt.left, currency: debt.currency, size: 44, color: Palette.ink).moneyPrivacy(store.hide)
                     }
                 }
@@ -215,7 +215,7 @@ struct DebtDetail: View {
                         Text(String(localized: "Вернули \(DebtHero.pct(p))")).font(.subheadline.weight(.semibold)).foregroundStyle(Palette.ink)
                         Spacer()
                         Text("\(Money.format(debt.repaid, debt.currency)) / \(Money.format(debt.amount, debt.currency))")
-                            .font(.caption.weight(.semibold)).monospacedDigit().foregroundStyle(Palette.muted).moneyPrivacy(store.hide)
+                            .font(.caption.weight(.medium)).monospacedDigit().foregroundStyle(Palette.muted).moneyPrivacy(store.hide)
                     }
                     RulerBar(fraction: p).tint(tint)
                 }
@@ -275,7 +275,7 @@ struct DebtDetail: View {
 
     private func info(_ symbol: String, _ title: String, _ value: String, color: Color? = nil) -> some View {
         HStack(spacing: DS.s12) {
-            Image(systemName: symbol).font(.subheadline.weight(.semibold)).foregroundStyle(Palette.muted).frame(width: 22)
+            Image(systemName: symbol).font(.subheadline.weight(.medium)).foregroundStyle(Palette.muted).frame(width: 22)
             Text(title).foregroundStyle(Palette.muted)
             Spacer()
             Text(value).foregroundStyle(color ?? Palette.ink).multilineTextAlignment(.trailing).lineLimit(3)
@@ -411,7 +411,7 @@ struct TemplatePickerSheet: View {
                         if canSaveCurrent { onSaveCurrent(); dismiss() }
                     } label: {
                         HStack(spacing: DS.s12) {
-                            Image(systemName: "plus").font(.headline).foregroundStyle(canSaveCurrent ? Palette.onInk : Palette.muted)
+                            Image(systemName: "plus").font(.body).foregroundStyle(canSaveCurrent ? Palette.onInk : Palette.muted)
                                 .frame(width: 40, height: 40)
                                 .background(Circle().fill(canSaveCurrent ? Palette.ink : Palette.ink.opacity(0.08)))
                             VStack(alignment: .leading, spacing: 2) {
@@ -432,7 +432,7 @@ struct TemplatePickerSheet: View {
                             HStack(spacing: DS.s12) {
                                 CategoryIcon(symbol: c?.symbol ?? t.kind.symbol, color: Color(hex: c?.colorHex ?? 0x8B5CF6), size: 40)
                                 VStack(alignment: .leading, spacing: 2) {
-                                    Text(t.name).font(.subheadline.weight(.semibold)).foregroundStyle(Palette.ink).lineLimit(1)
+                                    Text(t.name).font(.subheadline.weight(.medium)).foregroundStyle(Palette.ink).lineLimit(1)
                                     Text(c?.name ?? t.kind.title).font(.caption).foregroundStyle(c.map { Color(hex: $0.colorHex) } ?? Palette.muted).lineLimit(1)
                                 }
                                 Spacer()
@@ -486,7 +486,7 @@ struct TripTicket: View {
             VStack(alignment: .leading, spacing: DS.s12) {
                 HStack(alignment: .center) {
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(String(localized: "Откуда")).font(.caption2.weight(.bold)).foregroundStyle(Palette.muted).textCase(.uppercase)
+                        Text(String(localized: "Откуда")).font(.caption2.weight(.semibold)).foregroundStyle(Palette.muted).textCase(.uppercase)
                         Image(systemName: "house.fill").font(.title3).foregroundStyle(Palette.ink)
                     }
                     ZStack {
@@ -497,12 +497,12 @@ struct TripTicket: View {
                     }
                     .padding(.horizontal, DS.s8)
                     VStack(alignment: .trailing, spacing: 2) {
-                        Text(String(localized: "Куда")).font(.caption2.weight(.bold)).foregroundStyle(Palette.muted).textCase(.uppercase)
+                        Text(String(localized: "Куда")).font(.caption2.weight(.semibold)).foregroundStyle(Palette.muted).textCase(.uppercase)
                         Text(flag).font(.title2)
                     }
                 }
                 Text(name.isEmpty ? String(localized: "Новая поездка") : name)
-                    .font(.system(.title, design: .rounded, weight: .bold)).foregroundStyle(name.isEmpty ? Palette.faint : Palette.ink)
+                    .font(.system(.title, design: .rounded, weight: .semibold)).foregroundStyle(name.isEmpty ? Palette.faint : Palette.ink)
                     .lineLimit(1).minimumScaleFactor(0.6)
                 if let spent {
                     HStack(alignment: .firstTextBaseline) {
@@ -545,8 +545,8 @@ struct TripTicket: View {
 
     private func field(_ title: String, _ value: String) -> some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text(title).font(.caption2.weight(.bold)).foregroundStyle(Palette.muted).textCase(.uppercase).lineLimit(1)
-            Text(value).font(.subheadline.weight(.semibold)).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.8)
+            Text(title).font(.caption2.weight(.semibold)).foregroundStyle(Palette.muted).textCase(.uppercase).lineLimit(1)
+            Text(value).font(.subheadline.weight(.medium)).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.8)
         }
     }
 

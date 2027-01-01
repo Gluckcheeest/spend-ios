@@ -258,7 +258,7 @@ struct ScoreView: View {
                         .font(.system(size: DS.fixed(72), weight: .bold, design: .rounded))
                         .contentTransition(.numericText(value: Double(s.value)))
                         .foregroundStyle(Palette.ink)
-                    Text("/100").font(.title3.weight(.semibold)).foregroundStyle(Palette.faint)
+                    Text("/100").font(.title3.weight(.medium)).foregroundStyle(Palette.faint)
                 }
                 .monospacedDigit()
                 StatusPill(text: s.title, tint: t)
@@ -278,7 +278,7 @@ struct ScoreView: View {
                         }
                         .frame(width: 20, height: 110)
                         .animation(reduceMotion ? nil : .spring(duration: 0.6, bounce: 0.25).delay(0.08 * Double(i)), value: shown)
-                        Image(systemName: a.symbol).font(.caption2.weight(.semibold)).foregroundStyle(a.progress == nil ? Palette.faint : t)
+                        Image(systemName: a.symbol).font(.caption2.weight(.medium)).foregroundStyle(a.progress == nil ? Palette.faint : t)
                     }
                     .accessibilityElement(children: .ignore)
                     .accessibilityLabel(a.title)
@@ -299,7 +299,7 @@ struct ScoreView: View {
                     .font(.title2).foregroundStyle(t).symbolRenderingMode(.hierarchical)
                 Eyebrow(s.leverID == nil ? String(localized: "Итог") : String(localized: "Что поднимет пульс"))
                 Spacer()
-                if s.leverID != nil { Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(Palette.faint) }
+                if s.leverID != nil { Image(systemName: "chevron.right").font(.footnote.weight(.medium)).foregroundStyle(Palette.faint) }
             }
             Text(s.next).font(.system(.title3, design: .rounded, weight: .semibold)).foregroundStyle(Palette.ink)
                 .fixedSize(horizontal: false, vertical: true)
@@ -321,8 +321,8 @@ struct ScoreView: View {
                 Spacer()
                 if isLever { Image(systemName: "bolt.fill").font(.caption).foregroundStyle(Palette.amber).accessibilityLabel(String(localized: "Главный рычаг")) }
             }
-            Text(a.title).font(.subheadline.weight(.semibold)).foregroundStyle(Palette.muted)
-            Text(a.value ?? "—").font(.system(.title2, design: .rounded, weight: .bold)).foregroundStyle(a.progress == nil ? Palette.faint : Palette.ink)
+            Text(a.title).font(.subheadline.weight(.medium)).foregroundStyle(Palette.muted)
+            Text(a.value ?? "—").font(.system(.title2, design: .rounded, weight: .semibold)).foregroundStyle(a.progress == nil ? Palette.faint : Palette.ink)
                 .lineLimit(1).minimumScaleFactor(0.6).monospacedDigit()
             Text(a.text).font(.caption).foregroundStyle(Palette.muted).lineLimit(3).fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 0)
@@ -602,7 +602,7 @@ struct ForecastView: View {
                 HStack(spacing: DS.s10) {
                     CategoryIcon(symbol: r.0.symbol, color: Color(hex: r.0.colorHex), size: DS.iconS)
                     VStack(alignment: .leading, spacing: DS.s2) {
-                        Text(r.0.name).font(.subheadline.weight(.semibold)).lineLimit(1)
+                        Text(r.0.name).font(.subheadline.weight(.medium)).lineLimit(1)
                         if let pct {
                             let p = (pct > 0 ? "+" : "") + "\(pct)%"
                             Text(String(localized: "\(p) к обычному"))
@@ -735,7 +735,7 @@ struct HelpView: View {
                                 CategoryIcon(symbol: mark.0, color: mark.1, size: DS.iconM)
                                 Text(item.0).font(.subheadline.weight(.semibold)).foregroundStyle(Palette.ink)
                                     .multilineTextAlignment(.leading).frame(maxWidth: .infinity, alignment: .leading)
-                                Image(systemName: "chevron.down").font(.footnote.weight(.bold)).foregroundStyle(Palette.faint)
+                                Image(systemName: "chevron.down").font(.footnote.weight(.semibold)).foregroundStyle(Palette.faint)
                                     .rotationEffect(.degrees(isOpen ? 180 : 0))
                             }
                             if isOpen {
@@ -992,7 +992,7 @@ struct CategoryBudgetsHomeCard: View {
             HStack {
                 Label(String(localized: "Бюджеты категорий"), systemImage: "chart.pie.fill").font(.headline)
                 Spacer()
-                Image(systemName: "chevron.right").font(.caption.weight(.semibold)).foregroundStyle(Palette.faint)
+                Image(systemName: "chevron.right").font(.caption.weight(.medium)).foregroundStyle(Palette.faint)
             }
             if rows.isEmpty {
                 VStack(spacing: DS.s8) {

@@ -220,7 +220,7 @@ struct WorkView: View {
                         Text(DayFormat.month(m)).font(.headline)
                         Spacer()
                         let list = byMonth[m] ?? []
-                        Text(hoursText(list.reduce(0) { $0 + $1.paidHours })).font(.caption.weight(.semibold)).foregroundStyle(Palette.muted)
+                        Text(hoursText(list.reduce(0) { $0 + $1.paidHours })).font(.caption.weight(.medium)).foregroundStyle(Palette.muted)
                     }
                     .padding(.top, DS.s6)
                     ForEach((byMonth[m] ?? []).sorted { $0.date > $1.date }) { s in
@@ -506,7 +506,7 @@ struct BusinessView: View {
                 }
                 let mx = max(1, months.max() ?? 1)
                 VStack(alignment: .leading, spacing: DS.s8) {
-                    Text(String(localized: "Доход по месяцам · \(String(year))")).font(.caption.weight(.semibold)).foregroundStyle(Palette.muted)
+                    Text(String(localized: "Доход по месяцам · \(String(year))")).font(.caption.weight(.medium)).foregroundStyle(Palette.muted)
                     HStack(alignment: .bottom, spacing: DS.s6) {
                         ForEach(0..<12, id: \.self) { i in
                             VStack(spacing: DS.s4) {
@@ -660,7 +660,7 @@ struct AssetsView: View {
                 ForEach(AssetKind.allCases) { k in
                     let list = d.assets.filter { $0.kind == k }
                     if !list.isEmpty {
-                        Text(k.title).font(.subheadline.weight(.semibold)).foregroundStyle(Palette.muted).padding(.top, DS.s4)
+                        Text(k.title).font(.subheadline.weight(.medium)).foregroundStyle(Palette.muted).padding(.top, DS.s4)
                         ForEach(list) { a in Button { editing = a } label: { row(a, d) }.buttonStyle(.plain) }
                     }
                 }
@@ -821,7 +821,7 @@ struct PaymentsCalendarView: View {
                 Segments(selection: $filter, items: [(0, String(localized: "Все")), (1, String(localized: "Расходы")), (2, String(localized: "Рассрочки")), (3, String(localized: "Доходы"))])
                 PeriodPill(title: DayFormat.month(month), back: { withAnimation(.snappy) { month = cal.date(byAdding: .month, value: -1, to: month) ?? month } }, forward: { withAnimation(.snappy) { month = cal.date(byAdding: .month, value: 1, to: month) ?? month } })
                 VStack(spacing: DS.s8) {
-                    HStack { ForEach(Array(symbols.enumerated()), id: \.offset) { _, s in Text(s).font(.caption2.weight(.semibold)).foregroundStyle(Palette.muted).frame(maxWidth: .infinity) } }
+                    HStack { ForEach(Array(symbols.enumerated()), id: \.offset) { _, s in Text(s).font(.caption2.weight(.medium)).foregroundStyle(Palette.muted).frame(maxWidth: .infinity) } }
                     LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: DS.s4), count: 7), spacing: DS.s6) {
                         ForEach((0..<offset).map { -1 - $0 }, id: \.self) { _ in Color.clear.frame(height: DS.controlM) } // id < 0: не совпадают с днями 1…5
                         ForEach(1...days, id: \.self) { n in

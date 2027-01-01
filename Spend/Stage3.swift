@@ -20,7 +20,7 @@ struct DebtScale: View {
             VStack(alignment: .leading, spacing: DS.s10) {
                 HStack(alignment: .firstTextBaseline) {
                     Text(net >= 0 ? String(localized: "В плюсе") : String(localized: "В минусе"))
-                        .font(.subheadline.weight(.semibold)).foregroundStyle(Palette.muted)
+                        .font(.subheadline.weight(.medium)).foregroundStyle(Palette.muted)
                     Spacer()
                     Text((net >= 0 ? "+" : "−") + Money.format(abs(net), store.data.base))
                         .font(.system(.headline, design: .rounded).weight(.bold)).monospacedDigit()

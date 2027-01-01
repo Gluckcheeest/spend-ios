@@ -136,7 +136,7 @@ struct PetPickerRow: View {
         ScrollView(.horizontal) {
             HStack(spacing: DS.s8) {
                 Text(String(localized: "Для кого"))
-                    .font(.caption.weight(.semibold)).foregroundStyle(Palette.muted)
+                    .font(.caption.weight(.medium)).foregroundStyle(Palette.muted)
                     .padding(.trailing, DS.s2)
                 if pets.isEmpty {
                     Button(action: onAdd) { Chip(title: String(localized: "Добавить питомца"), symbol: "plus") }
@@ -330,7 +330,7 @@ struct PetsView: View {
                         Text(String(localized: "Трат пока нет")).font(.caption).foregroundStyle(Palette.muted)
                     }
                 }
-                Image(systemName: "chevron.right").font(.caption.weight(.bold)).foregroundStyle(Palette.faint)
+                Image(systemName: "chevron.right").font(.caption.weight(.semibold)).foregroundStyle(Palette.faint)
             }
             .card(padding: DS.s14)
         }
@@ -349,9 +349,9 @@ struct PetsView: View {
         VStack(alignment: .leading, spacing: DS.s10) {
             Button { withAnimation(DS.Motion.move) { showArchive.toggle() } } label: {
                 HStack {
-                    Text(String(localized: "В архиве · \(list.count)")).font(.subheadline.weight(.semibold)).foregroundStyle(Palette.muted)
+                    Text(String(localized: "В архиве · \(list.count)")).font(.subheadline.weight(.medium)).foregroundStyle(Palette.muted)
                     Spacer()
-                    Image(systemName: "chevron.down").font(.caption.weight(.bold)).foregroundStyle(Palette.muted)
+                    Image(systemName: "chevron.down").font(.caption.weight(.semibold)).foregroundStyle(Palette.muted)
                         .rotationEffect(.degrees(showArchive ? 180 : 0))
                 }
                 .padding(.horizontal, DS.s4).contentShape(Rectangle())
@@ -505,7 +505,7 @@ struct PetEditor: View {
                             } label: {
                                 VStack(spacing: DS.s4) {
                                     Text(s.emoji).font(.system(size: 28))
-                                    Text(s.title).font(.caption2.weight(.semibold)).foregroundStyle(on ? Palette.ink : Palette.muted).lineLimit(1).minimumScaleFactor(0.7)
+                                    Text(s.title).font(.caption2.weight(.medium)).foregroundStyle(on ? Palette.ink : Palette.muted).lineLimit(1).minimumScaleFactor(0.7)
                                 }
                                 .frame(maxWidth: .infinity, minHeight: 68)
                                 .background(RoundedRectangle(cornerRadius: DS.rL, style: .continuous).fill(on ? Color(hex: pet.tint).opacity(0.25) : Palette.ink.opacity(0.05)))

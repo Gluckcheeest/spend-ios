@@ -138,7 +138,7 @@ struct UpcomingSheet: View {
                 .buttonStyle(PressStyle())
                 .accessibilityLabel(Text(expanded ? String(localized: "Неделя") : String(localized: "Месяц")))
             }
-            HStack(spacing: DS.s4) { ForEach(Array(symbols.enumerated()), id: \.offset) { _, s in Text(s).font(.caption.weight(.semibold)).foregroundStyle(Palette.muted).frame(maxWidth: .infinity) } }
+            HStack(spacing: DS.s4) { ForEach(Array(symbols.enumerated()), id: \.offset) { _, s in Text(s).font(.caption.weight(.medium)).foregroundStyle(Palette.muted).frame(maxWidth: .infinity) } }
             LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: DS.s4), count: 7), spacing: DS.s6) {
                 ForEach(0..<count, id: \.self) { i in
                     let day = cal.date(byAdding: .day, value: i, to: start) ?? start
@@ -185,10 +185,10 @@ struct UpcomingSheet: View {
         let isShort = short.map { cal.isDate($0, inSameDayAs: day) } ?? false
         return VStack(alignment: .leading, spacing: DS.s10) {
             HStack {
-                Text(dayTitle(day)).font(.subheadline.weight(.semibold)).foregroundStyle(isShort ? Palette.coral : Palette.muted)
+                Text(dayTitle(day)).font(.subheadline.weight(.medium)).foregroundStyle(isShort ? Palette.coral : Palette.muted)
                 if isShort { Image(systemName: "exclamationmark.triangle.fill").font(.caption).foregroundStyle(Palette.coral) }
                 Spacer()
-                Text("−" + Money.format(sum, d.base)).font(.caption.weight(.semibold)).monospacedDigit().foregroundStyle(Palette.muted).moneyPrivacy(store.hide)
+                Text("−" + Money.format(sum, d.base)).font(.caption.weight(.medium)).monospacedDigit().foregroundStyle(Palette.muted).moneyPrivacy(store.hide)
             }
             ForEach(Array(items.enumerated()), id: \.offset) { _, r in
                 Button { detail = r.id } label: { row(d, r) }
@@ -213,7 +213,7 @@ struct UpcomingSheet: View {
         return HStack(spacing: DS.s12) {
             SubIcon(r, size: DS.iconML)
             VStack(alignment: .leading, spacing: 2) {
-                Text(r.name).font(.body.weight(.semibold)).foregroundStyle(Palette.ink).lineLimit(1)
+                Text(r.name).font(.body.weight(.medium)).foregroundStyle(Palette.ink).lineLimit(1)
                 Text([account?.name, r.oneTime == true ? nil : r.scheduleTitle].compactMap { $0 }.joined(separator: " · "))
                     .font(.caption).foregroundStyle(Palette.muted).lineLimit(1)
             }

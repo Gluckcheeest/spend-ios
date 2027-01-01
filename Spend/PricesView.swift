@@ -129,7 +129,7 @@ struct PricesView: View {
         Button { open = i } label: {
             VStack(alignment: .leading, spacing: 2) {
                 Text(title).font(.caption2).foregroundStyle(Palette.muted).lineLimit(1)
-                Text(i.name).font(.subheadline.weight(.semibold)).foregroundStyle(Palette.ink).lineLimit(1)
+                Text(i.name).font(.subheadline.weight(.medium)).foregroundStyle(Palette.ink).lineLimit(1)
                 Text(pct(i.change ?? 0)).font(.subheadline.weight(.bold)).monospacedDigit().foregroundStyle(tint)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -168,7 +168,7 @@ struct PriceRow: View {
                 .accessibilityHidden(true)
             }
             VStack(alignment: .trailing, spacing: 2) {
-                Text(Money.format(item.last, currency)).font(.body.weight(.semibold)).monospacedDigit().foregroundStyle(Palette.ink)
+                Text(Money.format(item.last, currency)).font(.body.weight(.medium)).monospacedDigit().foregroundStyle(Palette.ink)
                 if let c = item.change, abs(c) > 0.005 {
                     Text(pct(c)).font(.caption.weight(.semibold)).monospacedDigit()
                         .foregroundStyle(c > 0 ? Palette.coral : Palette.income)
@@ -239,10 +239,10 @@ struct PriceDetailSheet: View {
                         .card()
                     }
                     VStack(alignment: .leading, spacing: DS.s10) {
-                        Text(String(localized: "Где дешевле")).font(.subheadline.weight(.semibold)).foregroundStyle(Palette.muted)
+                        Text(String(localized: "Где дешевле")).font(.subheadline.weight(.medium)).foregroundStyle(Palette.muted)
                         ForEach(Array(shops.enumerated()), id: \.offset) { n, s in
                             HStack {
-                                Text("\(n + 1)").font(.caption.weight(.bold)).foregroundStyle(Palette.muted).frame(width: 18)
+                                Text("\(n + 1)").font(.caption.weight(.semibold)).foregroundStyle(Palette.muted).frame(width: 18)
                                 VStack(alignment: .leading, spacing: 2) {
                                     Text(s.merchant)
                                     Text(DayFormat.dayMonth(s.date)).font(.caption).foregroundStyle(Palette.muted)
@@ -255,7 +255,7 @@ struct PriceDetailSheet: View {
                     }
                     .card()
                     VStack(alignment: .leading, spacing: DS.s10) {
-                        Text(String(localized: "Все цены")).font(.subheadline.weight(.semibold)).foregroundStyle(Palette.muted)
+                        Text(String(localized: "Все цены")).font(.subheadline.weight(.medium)).foregroundStyle(Palette.muted)
                         ForEach(Array(item.points.reversed().enumerated()), id: \.offset) { _, p in
                             HStack {
                                 Text(DayFormat.dayMonth(p.date)).foregroundStyle(Palette.muted)

@@ -28,7 +28,7 @@ struct AddSubscriptionSheet: View {
                             HStack(spacing: DS.s8) {
                                 Image(systemName: group.0.symbol).foregroundStyle(Color(hex: group.0.color))
                                 Text(group.0.title).font(.headline)
-                                Text("\(group.1.count)").font(.caption.weight(.bold)).foregroundStyle(Palette.muted)
+                                Text("\(group.1.count)").font(.caption.weight(.semibold)).foregroundStyle(Palette.muted)
                                     .padding(.horizontal, 7).padding(.vertical, 2).background(Capsule().fill(Palette.ink.opacity(0.08)))
                             }
                             .padding(.top, DS.s4)
@@ -94,7 +94,7 @@ struct AddSubscriptionSheet: View {
     }
 
     private func section(_ t: String) -> some View {
-        Text(t.uppercased()).font(.footnote.weight(.semibold)).tracking(1.2).foregroundStyle(Palette.muted)
+        Text(t.uppercased()).font(.footnote.weight(.medium)).tracking(1.2).foregroundStyle(Palette.muted)
     }
 
     private var imports: some View {
@@ -105,7 +105,7 @@ struct AddSubscriptionSheet: View {
                         HStack(spacing: DS.s8) {
                             Image(systemName: s.symbol).font(.subheadline.weight(.semibold)).foregroundStyle(Palette.ink)
                                 .frame(width: 30, height: 30).background(Circle().fill(Palette.ink.opacity(0.1)))
-                            Text(s.title).font(.subheadline.weight(.semibold)).foregroundStyle(Palette.ink).lineLimit(1)
+                            Text(s.title).font(.subheadline.weight(.medium)).foregroundStyle(Palette.ink).lineLimit(1)
                         }
                         .padding(.leading, DS.s6).padding(.trailing, DS.s14).padding(.vertical, DS.s6)
                         .background(Capsule().fill(.surface))
@@ -151,7 +151,7 @@ struct AddSubscriptionSheet: View {
                 SubIcon(service: s, size: DS.iconL)
                 Text(s.name).foregroundStyle(Palette.ink).lineLimit(1)
                 Spacer()
-                Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(Palette.faint)
+                Image(systemName: "chevron.right").font(.footnote.weight(.medium)).foregroundStyle(Palette.faint)
             }
             .padding(.vertical, DS.s6)
             .contentShape(Rectangle())
@@ -239,7 +239,7 @@ struct RecurringEditor: View {
                         Spacer()
                         if let c { CategoryIcon(symbol: c.symbol, color: Color(hex: c.colorHex), size: 26) }
                         Text(c?.name ?? String(localized: "Без категории")).foregroundStyle(Palette.muted)
-                        Image(systemName: "chevron.right").font(.caption.weight(.semibold)).foregroundStyle(Palette.faint)
+                        Image(systemName: "chevron.right").font(.caption.weight(.medium)).foregroundStyle(Palette.faint)
                     }
                 }
                 IconMenuRow(title: String(localized: "Оплата"), selection: $item.accountID,
@@ -359,7 +359,7 @@ struct RecurringEditor: View {
                                 .font(.system(size: DS.fixed(38), weight: .bold, design: .rounded)).monospacedDigit()
                                 .foregroundStyle(Palette.ink).contentTransition(.numericText(value: item.amount))
                             if item.oneTime != true {
-                                Text("/ " + item.scheduleTitle.lowercased()).font(.headline).foregroundStyle(Palette.muted).lineLimit(1)
+                                Text("/ " + item.scheduleTitle.lowercased()).font(.body).foregroundStyle(Palette.muted).lineLimit(1)
                             }
                         }
                     } else {
@@ -373,7 +373,7 @@ struct RecurringEditor: View {
                     Circle().fill(days <= 1 ? Palette.coral : c).frame(width: 7, height: 7)
                     Text(days <= 0 ? String(localized: "Платёж сегодня") : days == 1 ? String(localized: "Платёж завтра")
                          : String(localized: "Платёж через \(days) дн. · \(DayFormat.dayMonth(item.nextDate))"))
-                        .font(.subheadline.weight(.semibold)).foregroundStyle(days <= 1 ? Palette.coral : Palette.muted)
+                        .font(.subheadline.weight(.medium)).foregroundStyle(days <= 1 ? Palette.coral : Palette.muted)
                 }
                 .padding(.horizontal, DS.s12).frame(height: 30)
                 .background(Capsule().fill(Palette.ink.opacity(0.06)))
@@ -448,7 +448,7 @@ struct SubAppearanceSheet: View {
                     HStack(spacing: DS.s12) {
                         SubIcon(item, size: 40)
                         VStack(alignment: .leading, spacing: 2) {
-                            Text(item.name.isEmpty ? String(localized: "Новая подписка") : item.name).font(.subheadline.weight(.semibold)).lineLimit(1)
+                            Text(item.name.isEmpty ? String(localized: "Новая подписка") : item.name).font(.subheadline.weight(.medium)).lineLimit(1)
                             Text(item.scheduleTitle).font(.caption).foregroundStyle(Palette.muted).lineLimit(1)
                         }
                         Spacer(minLength: 0)
