@@ -334,22 +334,22 @@ struct CategoryDial: View {
     @State private var ready = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    private let item: CGFloat = 48
+    private let item: CGFloat = 46
     private static let moreID = "__more"
 
     var body: some View {
         let current = categories.first { $0.id == (centered ?? selection) }
-        VStack(spacing: DS.s4) {
+        VStack(spacing: 3) {
             GeometryReader { g in
                 ScrollView(.horizontal) {
-                    LazyHStack(spacing: DS.s6) {
+                    LazyHStack(spacing: DS.s4) {
                         ForEach(categories) { c in
                             Button {
                                 withAnimation(reduceMotion ? nil : .snappy) { centered = c.id }
                                 selection = c.id
                             } label: {
-                                CategoryIcon(symbol: c.symbol, color: Color(hex: c.colorHex), size: 38)
-                                    .frame(width: item, height: 60)
+                                CategoryIcon(symbol: c.symbol, color: Color(hex: c.colorHex), size: 36)
+                                    .frame(width: item, height: 52)
                                     .contentShape(Rectangle())
                             }
                             .buttonStyle(.plain)
@@ -360,9 +360,9 @@ struct CategoryDial: View {
                         }
                         Button(action: onMore) {
                             Image(systemName: "ellipsis").font(.body.weight(.bold)).foregroundStyle(Palette.ink)
-                                .frame(width: 38, height: 38)
+                                .frame(width: 36, height: 36)
                                 .background(Circle().fill(Palette.ink.opacity(0.07)))
-                                .frame(width: item, height: 60)
+                                .frame(width: item, height: 52)
                         }
                         .buttonStyle(.plain)
                         .accessibilityLabel(String(localized: "Все категории"))
@@ -380,12 +380,14 @@ struct CategoryDial: View {
                                              .init(color: .black, location: 0.88), .init(color: .clear, location: 1)],
                                      startPoint: .leading, endPoint: .trailing))
             }
-            .frame(height: 64)
-            // Засечка центра — та же, что у шкал Embera.
-            Capsule().fill(Palette.ink).frame(width: 14, height: 3)
+            .frame(height: 54)
+            // Название — в цвет категории, засечка центра над ним того же цвета.
+            let tint = centered == Self.moreID || current == nil ? Palette.ink : Color(hex: current?.colorHex ?? 0)
+            Capsule().fill(tint).frame(width: 14, height: 3)
+                .animation(.snappy, value: centered)
             Text(centered == Self.moreID ? String(localized: "Все категории") : (current?.name ?? String(localized: "Категория")))
-                .font(.caption.weight(.semibold))
-                .foregroundStyle(selection == nil && centered != Self.moreID ? Palette.muted : Palette.ink)
+                .font(.subheadline.weight(.bold))
+                .foregroundStyle(selection == nil && centered != Self.moreID ? Palette.muted : tint)
                 .lineLimit(1)
                 .contentTransition(.opacity)
                 .animation(.snappy, value: centered)
@@ -634,43 +636,57 @@ struct MemberCard: View {
             }
             .buttonStyle(PressStyle())
 
-            // Перфорация, как у билета: дальше — тариф.
-            TicketLine().stroke(Palette.ink.opacity(0.12), style: StrokeStyle(lineWidth: 1, dash: [3, 4]))
-                .frame(height: 1).padding(.horizontal, DS.s16)
 
+            // Тариф — отдельный тёмный «уголёк» внутри карточки: сразу видно, что это кнопка и куда она ведёт.
             Button(action: openPro) {
                 VStack(alignment: .leading, spacing: DS.s12) {
-                    HStack(spacing: DS.s8) {
-                        Text(verbatim: "Embera Pro").font(.system(.headline, design: .rounded))
-                            .foregroundStyle(LinearGradient(colors: ProView.ember, startPoint: .leading, endPoint: .trailing))
-                        Text(isPro ? String(localized: "Полный доступ")
-                                   : (full > 0 ? String(localized: "заполнено: \(full)") : String(localized: "Бесплатная версия")))
-                            .font(.footnote).foregroundStyle(full > 0 && !isPro ? Palette.amber : Palette.muted)
+                    HStack(spacing: DS.s12) {
+                        Image(systemName: isPro ? "checkmark.seal.fill" : "crown.fill").font(.headline).foregroundStyle(.white)
+                            .frame(width: 40, height: 40)
+                            .background(Circle().fill(LinearGradient(colors: ProView.ember, startPoint: .topLeading, endPoint: .bottomTrailing)))
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(verbatim: "Embera Pro").font(.system(.headline, design: .rounded)).foregroundStyle(.white)
+                            Text(isPro ? String(localized: "Активна — спасибо, что с нами")
+                                 : full > 0 ? String(localized: "Упёрлись в лимит: \(full) из \(limits.count) — снимите все ограничения")
+                                 : String(localized: "Без лимитов на счета, цели, шаблоны и не только"))
+                                .font(.caption).foregroundStyle(.white.opacity(0.72)).lineLimit(2)
+                        }
                         Spacer(minLength: 0)
-                        Image(systemName: isPro ? "checkmark.seal.fill" : "arrow.up.right")
-                            .font(.footnote.weight(.bold)).foregroundStyle(Palette.onInk)
-                            .frame(width: 28, height: 28).background(Circle().fill(Palette.ink))
                     }
                     if !isPro {
-                        HStack(spacing: 0) {
+                        // Счётчики бесплатной версии: что уже заполнено.
+                        HStack(spacing: DS.s6) {
                             ForEach(limits, id: \.0) { l in
                                 let over = l.1 >= l.2
-                                ZStack {
-                                    Circle().stroke(Palette.ink.opacity(0.08), lineWidth: 3)
-                                    Circle().trim(from: 0, to: min(1, Double(l.1) / Double(max(l.2, 1))))
-                                        .stroke(over ? Palette.amber : Palette.ink, style: StrokeStyle(lineWidth: 3, lineCap: .round))
-                                        .rotationEffect(.degrees(-90))
-                                    Image(systemName: l.0).font(.caption2.weight(.semibold))
-                                        .foregroundStyle(over ? Palette.amber : Palette.muted)
+                                HStack(spacing: 3) {
+                                    Image(systemName: l.0).font(.system(size: 10, weight: .bold))
+                                    Text(verbatim: "\(min(l.1, l.2))/\(l.2)").font(.system(size: 11, weight: .bold)).monospacedDigit()
                                 }
-                                .frame(width: 34, height: 34)
+                                .foregroundStyle(over ? Color(hex: 0xFFB36B) : .white.opacity(0.7))
+                                .padding(.horizontal, 6).frame(height: 22)
+                                .background(Capsule().fill(.white.opacity(over ? 0.16 : 0.08)))
                                 .frame(maxWidth: .infinity)
                             }
                         }
                         .accessibilityHidden(true)
+                        HStack(spacing: DS.s6) {
+                            Text(full > 0 ? String(localized: "Открыть Pro") : String(localized: "Что даёт Pro"))
+                            Image(systemName: "arrow.right")
+                        }
+                        .font(.subheadline.weight(.bold)).foregroundStyle(Color(hex: 0x1A1410))
+                        .frame(maxWidth: .infinity).frame(height: 42)
+                        .background(Capsule().fill(.white))
                     }
                 }
-                .padding(DS.s16)
+                .padding(DS.s14)
+                .background(
+                    RoundedRectangle(cornerRadius: DS.rXL, style: .continuous)
+                        .fill(LinearGradient(colors: [Color(hex: 0x2A1D18), Color(hex: 0x16121A)], startPoint: .topLeading, endPoint: .bottomTrailing))
+                        .overlay(Circle().fill(RadialGradient(colors: [Color(hex: 0xFF7A59).opacity(0.45), .clear], center: .center, startRadius: 0, endRadius: 110))
+                            .frame(width: 220, height: 220).offset(x: 110, y: -70).allowsHitTesting(false))
+                        .clipShape(RoundedRectangle(cornerRadius: DS.rXL, style: .continuous))
+                )
+                .padding(.horizontal, DS.s10).padding(.bottom, DS.s10)
                 .contentShape(Rectangle())
             }
             .buttonStyle(PressStyle())

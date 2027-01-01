@@ -458,7 +458,7 @@ struct DebtPad: View {
         }
         .padding(DS.s16)
         .backdrop(Palette.accent)
-        .presentationDetents([.large])
+        .presentationDetents([.height(660), .large])
     }
 
     private func quick(_ title: String, _ v: Double) -> some View {

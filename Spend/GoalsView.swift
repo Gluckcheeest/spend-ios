@@ -609,8 +609,7 @@ struct GoalEditor: View {
                     }
                 }
                 .frame(maxWidth: .infinity)
-                // Запас сверху под свечение значка: строка формы обрезает всё, что за её краем.
-                .padding(.top, DS.s32)
+                .padding(.top, DS.s4)
                 .padding(.bottom, DS.s4)
                 .listRowBackground(Color.clear)
                 .listRowInsets(EdgeInsets())

@@ -93,22 +93,28 @@ struct ShoppingView: View {
                 Text(String(localized: "«\(it.name)» в прошлый раз стоил \(Money.format(last, store.data.base)), сейчас \(Money.format(it.price, store.data.base)). Проверьте, нет ли опечатки."))
             }
         }
-        .confirmationDialog(String(localized: "Записать покупку · \(Money.format(total, d.base))"), isPresented: $confirmFinish, titleVisibility: .visible) {
-            Button(String(localized: "Записать")) { finish() }
-            Button(String(localized: "Отменить поход"), role: .destructive) { cancelTrip() }
-        } message: {
-            if !s.toFind.isEmpty { Text(String(localized: "Не найдено: \(s.toFind.count) — останутся в списке покупок.")) }
-        }
-        .fullScreenCover(isPresented: $scanning) {
-            PriceScanner { name, p in add(name: name, price: p) }
-                .ignoresSafeArea()
-                .overlay(alignment: .topTrailing) { GlassButton(symbol: "xmark", size: 48) { scanning = false }.padding(DS.s20) }
-                .overlay(alignment: .topLeading) { TorchButton().padding(DS.s20) }
-                .overlay(alignment: .bottom) {
-                    Text(String(localized: "В корзине \(s.items.count) · \(Money.format(total, store.data.base))"))
-                        .font(.headline).padding(.horizontal, DS.s20).padding(.vertical, DS.s12)
-                        .background(Capsule().fill(.ultraThinMaterial)).padding(.bottom, DS.s40)
+        // Сканер ценников — лист на пол-экрана: корзина остаётся видна под ним.
+        .sheet(isPresented: $scanning) {
+            VStack(spacing: DS.s12) {
+                HStack {
+                    TorchButton()
+                    Spacer()
+                    Text(String(localized: "Наведите на ценник")).font(.headline)
+                    Spacer()
+                    GlassButton(symbol: "xmark") { scanning = false }
                 }
+                PriceScanner { name, p in add(name: name, price: p) }
+                    .clipShape(RoundedRectangle(cornerRadius: DS.r2XL, style: .continuous))
+                    .overlay(RoundedRectangle(cornerRadius: DS.r2XL, style: .continuous).strokeBorder(.white.opacity(0.25)))
+                Text(String(localized: "В корзине \(s.items.count) · \(Money.format(total, store.data.base))"))
+                    .font(.subheadline.weight(.semibold)).monospacedDigit()
+                    .padding(.horizontal, DS.s16).frame(height: 36).glass(Capsule())
+                    .contentTransition(.numericText())
+            }
+            .padding(DS.s16)
+            .presentationDetents([.medium, .large])
+            .presentationDragIndicator(.visible)
+            .presentationBackgroundInteraction(.enabled(upThrough: .medium))
         }
     }
 
@@ -116,14 +122,17 @@ struct ShoppingView: View {
 
     private func topBar(_ d: AppData) -> some View {
         HStack(spacing: DS.s12) {
-            GlassButton(symbol: "chevron.down", size: 48, label: String(localized: "Свернуть")) { dismiss() }
+            GlassButton(symbol: "chevron.down", label: String(localized: "Свернуть")) { dismiss() }
             Spacer(minLength: 0)
             VStack(spacing: DS.s4) {
                 Text(s.merchant.isEmpty ? String(localized: "Поход в магазин") : s.merchant)
                     .font(.headline).foregroundStyle(Palette.ink).lineLimit(1)
                 TimelineView(.periodic(from: .now, by: 60)) { ctx in
                     let mins = max(1, Int(ctx.date.timeIntervalSince(s.started) / 60))
-                    StatusPill(text: String(localized: "Идёт · \(mins) мин"), tint: Palette.blue, live: true)
+                    // Долгий поход — в часах или днях, а не «8 294 мин».
+                    StatusPill(text: mins < 60 ? String(localized: "Идёт · \(mins) мин")
+                               : mins < 1440 ? String(localized: "Идёт · \(mins / 60) ч")
+                               : String(localized: "Идёт · \(mins / 1440) дн."), tint: Palette.blue, live: true)
                 }
             }
             Spacer(minLength: 0)
@@ -134,7 +143,7 @@ struct ShoppingView: View {
                 Button(role: .destructive) { cancelTrip() } label: { Label(String(localized: "Отменить поход"), systemImage: "xmark") }
             } label: {
                 Image(systemName: "ellipsis").font(.headline).foregroundStyle(Palette.ink)
-                    .frame(width: 48, height: 48).glass(Circle())
+                    .frame(width: 44, height: 44).glass(Circle())
             }
             .accessibilityLabel(Text(String(localized: "Ещё")))
         }
@@ -186,6 +195,13 @@ struct ShoppingView: View {
             }
             if !s.items.isEmpty {
                 PrimaryButton(title: String(localized: "Записать · \(Money.format(total, d.base))")) { confirmFinish = true }
+                    // Диалог у самой кнопки — всплывает под ней, а не внизу экрана.
+                    .confirmationDialog(String(localized: "Записать покупку · \(Money.format(total, d.base))"), isPresented: $confirmFinish, titleVisibility: .visible) {
+            Button(String(localized: "Записать")) { finish() }
+            Button(String(localized: "Отменить поход"), role: .destructive) { cancelTrip() }
+        } message: {
+            if !s.toFind.isEmpty { Text(String(localized: "Не найдено: \(s.toFind.count) — останутся в списке покупок.")) }
+        }
             }
         }
         .card(tint: tint)

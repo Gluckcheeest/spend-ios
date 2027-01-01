@@ -188,10 +188,16 @@ struct SubIcon: View {
     }
 
     /// «logo-<id>» — одноцветный знак, рисуется поверх фирменного круга; «logoc-<id>» — цветной, на светлой плашке.
+    /// Поиск в ассетах дорогой (UIImage(named:) при каждой отрисовке строки) — запоминаем ответ.
+    nonisolated(unsafe) private static var logoCache: [String: (String?, Bool)] = [:]
     static func logo(for id: String) -> (String?, Bool) {
-        if UIImage(named: "logo-" + id) != nil { return ("logo-" + id, false) }
-        if UIImage(named: "logoc-" + id) != nil { return ("logoc-" + id, true) }
-        return (nil, false)
+        if let hit = logoCache[id] { return hit }
+        let r: (String?, Bool)
+        if UIImage(named: "logo-" + id) != nil { r = ("logo-" + id, false) }
+        else if UIImage(named: "logoc-" + id) != nil { r = ("logoc-" + id, true) }
+        else { r = (nil, false) }
+        logoCache[id] = r
+        return r
     }
 
     var body: some View {
@@ -221,7 +227,8 @@ struct SubIcon: View {
             Circle().stroke(.white.opacity(0.18), lineWidth: 1)
         }
         .frame(width: size, height: size)
-        .shadow(color: base.opacity(0.35), radius: size * 0.12, y: size * 0.05)
+        .compositingGroup()
+        .shadow(color: base.opacity(0.3), radius: size * 0.1, y: size * 0.05)
         .accessibilityHidden(true)
     }
 }
@@ -650,6 +657,7 @@ struct SubsDaySheet: View {
 
 struct SubsStatsSheet: View {
     @Environment(SpendStore.self) private var store
+    @Environment(\.dismiss) private var dismiss
     @State private var share: ShareURL?
     @State private var year = Cal.current.component(.year, from: Date())
     @State private var group = 0
@@ -745,21 +753,30 @@ struct SubsStatsSheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .sheet(item: $share) { s in ShareSheet(items: [s.url]) }
             .toolbar {
-                ToolbarItem(placement: .topBarLeading) {
-                    Menu {
-                        Section(String(localized: "Отчёт PDF за \(String(year))")) {
-                            Button(String(localized: "Все подписки")) { if let u = SubsReport.pdf(store.data, list: nil, year: year) { share = ShareURL(url: u) } }
-                            ForEach(store.data.subscriptionLists, id: \.self) { l in
-                                Button(l) { if let u = SubsReport.pdf(store.data, list: l, year: year) { share = ShareURL(url: u) } }
-                            }
-                        }
-                    } label: { Image(systemName: "square.and.arrow.up").accessibilityLabel(Text(String(localized: "Отчёт PDF"))) }
+                ToolbarItem(placement: .cancellationAction) {
+                    Button { dismiss() } label: { Image(systemName: "xmark").accessibilityLabel(Text("Закрыть")) }
                 }
+                // Год и отчёт — в одном меню: в шапке одна аккуратная кнопка вместо двух разных.
                 ToolbarItem(placement: .primaryAction) {
                     Menu {
-                        ForEach((year - 3)...(year + 1), id: \.self) { y in Button(String(y)) { year = y } }
+                        Picker(selection: $year) {
+                            ForEach(((year - 3)...(year + 1)).reversed(), id: \.self) { y in
+                                Label(String(y), systemImage: y == Cal.current.component(.year, from: Date()) ? "calendar.circle.fill" : "calendar").tag(y)
+                            }
+                        } label: { Label(String(localized: "Год"), systemImage: "calendar") }
+                        .pickerStyle(.menu)
+                        Section(String(localized: "Отчёт PDF за \(String(year))")) {
+                            Button { if let u = SubsReport.pdf(store.data, list: nil, year: year) { share = ShareURL(url: u) } } label: {
+                                Label(String(localized: "Все подписки"), systemImage: "doc.richtext")
+                            }
+                            ForEach(store.data.subscriptionLists, id: \.self) { l in
+                                Button { if let u = SubsReport.pdf(store.data, list: l, year: year) { share = ShareURL(url: u) } } label: {
+                                    Label(l, systemImage: "list.bullet.rectangle")
+                                }
+                            }
+                        }
                     } label: {
-                        HStack(spacing: 4) { Text(verbatim: String(year)).font(.subheadline.weight(.semibold)); Image(systemName: "chevron.down").font(.caption2.weight(.bold)) }
+                        Image(systemName: "ellipsis").accessibilityLabel(Text(String(localized: "Ещё")))
                     }
                 }
             }

@@ -12,7 +12,7 @@ struct SubAmountRow: View {
         let d = store.data
         Button { pad = true } label: {
             HStack(alignment: .firstTextBaseline) {
-                Label(String(localized: "Сумма"), systemImage: "banknote").foregroundStyle(Palette.ink)
+                Text(String(localized: "Сумма")).foregroundStyle(Palette.ink)
                 Spacer()
                 VStack(alignment: .trailing, spacing: 2) {
                     Text(item.amount > 0 ? Money.format(item.amount, item.currency) : String(localized: "Ввести"))

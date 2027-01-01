@@ -93,16 +93,12 @@ struct ScanView: View {
                         if cameraAvailable {
                             PrimaryButton(title: image == nil ? String(localized: "Сфотографировать чек") : String(localized: "Переснять")) { showCamera = true }
                         }
-                        Button { showPhotos = true } label: {
-                            Label(String(localized: "Выбрать из фото"), systemImage: "photo.on.rectangle")
-                                .font(.headline).frame(maxWidth: .infinity).frame(height: DS.controlL)
-                                .background(Capsule().fill(Palette.ink.opacity(0.08))).foregroundStyle(Palette.ink)
+                        // Фото и файл — две аккуратные плитки рядом, а не ещё две огромные кнопки.
+                        HStack(spacing: DS.s10) {
+                            Button { showPhotos = true } label: { sourceTile("photo.on.rectangle", String(localized: "Из фото")) }
+                            Button { importingFile = true } label: { sourceTile("doc.fill", String(localized: "Файл или PDF")) }
                         }
-                        Button { importingFile = true } label: {
-                            Label(String(localized: "Файл или PDF"), systemImage: "doc.fill")
-                                .font(.headline).frame(maxWidth: .infinity).frame(height: DS.controlL)
-                                .background(Capsule().fill(Palette.ink.opacity(0.08))).foregroundStyle(Palette.ink)
-                        }
+                        .buttonStyle(PressStyle())
                         if failed || result != nil || !rows.isEmpty {
                             Button(String(localized: "Ввести вручную")) { finish(nil) }
                                 .font(.subheadline.weight(.semibold)).foregroundStyle(Palette.muted).padding(.top, DS.s4)
@@ -204,19 +200,39 @@ struct ScanView: View {
     }
 
     private var intro: some View {
-        VStack(spacing: DS.s16) {
+        VStack(spacing: DS.s12) {
+            // Чек в рамке видоискателя: уголки вместо сплошного пунктира.
             ZStack {
-                RoundedRectangle(cornerRadius: DS.rCard, style: .continuous)
-                    .strokeBorder(Palette.ink.opacity(0.35), style: StrokeStyle(lineWidth: 2, dash: [10, 8]))
-                VStack(spacing: DS.s12) {
-                    Image(systemName: "doc.viewfinder").font(.system(size: DS.fixed(54), weight: .light)).foregroundStyle(Palette.control)
-                    Text(String(localized: "Сфотографируйте чек целиком")).font(.headline)
-                    Text(String(localized: "Embera найдёт итоговую сумму, магазин и дату. Распознавание идёт на телефоне — фото никуда не отправляется."))
-                        .font(.subheadline).foregroundStyle(Palette.muted).multilineTextAlignment(.center).padding(.horizontal, DS.s20)
-                }
+                RoundedRectangle(cornerRadius: 10, style: .continuous).fill(.surface)
+                    .frame(width: 74, height: 96)
+                    .overlay(VStack(alignment: .leading, spacing: 6) {
+                        ForEach([0.8, 0.55, 0.7, 0.4], id: \.self) { w in Capsule().fill(Palette.ink.opacity(0.15)).frame(width: 52 * w, height: 4) }
+                        Spacer(minLength: 0)
+                        Capsule().fill(Palette.income).frame(width: 34, height: 6)
+                    }.padding(12), alignment: .topLeading)
+                    .rotationEffect(.degrees(-4))
+                    .shadow(color: .black.opacity(0.08), radius: 8, y: 4)
+                ViewfinderCorners().stroke(Palette.ink.opacity(0.55), style: StrokeStyle(lineWidth: 3, lineCap: .round))
+                    .frame(width: 118, height: 132)
             }
-            .frame(height: 320)
+            .frame(height: 140)
+            .padding(.top, DS.s4)
+            Text(String(localized: "Сфотографируйте чек целиком")).font(.headline)
+            Text(String(localized: "Embera найдёт итоговую сумму, магазин и дату. Распознавание идёт на телефоне — фото никуда не отправляется."))
+                .font(.subheadline).foregroundStyle(Palette.muted).multilineTextAlignment(.center).padding(.horizontal, DS.s8)
+                .fixedSize(horizontal: false, vertical: true)
         }
+        .frame(maxWidth: .infinity)
+    }
+
+    private func sourceTile(_ symbol: String, _ title: String) -> some View {
+        HStack(spacing: DS.s8) {
+            Image(systemName: symbol).font(.subheadline.weight(.semibold))
+            Text(title).font(.subheadline.weight(.semibold)).lineLimit(1).minimumScaleFactor(0.8)
+        }
+        .foregroundStyle(Palette.ink)
+        .frame(maxWidth: .infinity).frame(height: 46)
+        .glass(Capsule())
     }
 
     private func resultCard(_ r: ReceiptParser.Result) -> some View {
@@ -413,3 +429,17 @@ struct CameraPicker: UIViewControllerRepresentable {
     }
 }
 
+
+
+/// Уголки видоискателя вокруг чека.
+struct ViewfinderCorners: Shape {
+    func path(in r: CGRect) -> Path {
+        var p = Path()
+        let l: CGFloat = 22
+        p.move(to: CGPoint(x: r.minX, y: r.minY + l)); p.addLine(to: CGPoint(x: r.minX, y: r.minY)); p.addLine(to: CGPoint(x: r.minX + l, y: r.minY))
+        p.move(to: CGPoint(x: r.maxX - l, y: r.minY)); p.addLine(to: CGPoint(x: r.maxX, y: r.minY)); p.addLine(to: CGPoint(x: r.maxX, y: r.minY + l))
+        p.move(to: CGPoint(x: r.maxX, y: r.maxY - l)); p.addLine(to: CGPoint(x: r.maxX, y: r.maxY)); p.addLine(to: CGPoint(x: r.maxX - l, y: r.maxY))
+        p.move(to: CGPoint(x: r.minX + l, y: r.maxY)); p.addLine(to: CGPoint(x: r.minX, y: r.maxY)); p.addLine(to: CGPoint(x: r.minX, y: r.maxY - l))
+        return p
+    }
+}

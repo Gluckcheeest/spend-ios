@@ -71,10 +71,11 @@ struct PhraseEntryView: View {
         let usedAI = smart != nil && smartFor == text
         NavigationStack {
             VStack(spacing: 0) {
+                // Подсказка дня закреплена под шапкой: не уезжает под неё и не мылится.
+                todayChip(d).padding(.horizontal, DS.s20).padding(.top, DS.s4).padding(.bottom, DS.s8)
                 ScrollViewReader { proxy in
                     ScrollView {
                         VStack(alignment: .leading, spacing: DS.s16) {
-                            todayChip(d)
                             // Чат: что вы написали и что записалось.
                             ForEach(history) { turn in
                                 ChatTurnView(turn: turn) { undo(turn) }
@@ -169,7 +170,8 @@ struct PhraseEntryView: View {
                         .animation(.snappy, value: history.count)
                     }
                     .scrollDismissesKeyboard(.interactively)
-                    .defaultScrollAnchor(.bottom)
+                    // Пока чата нет — подсказка стоит сверху и не прыгает вниз при записи голоса.
+                    .defaultScrollAnchor(history.isEmpty ? .top : .bottom)
                     // Прокрутка после того, как новая карточка встала на место (иначе доезжали не до конца).
                     .onChange(of: history.count) { _, _ in scrollToEnd(proxy) }
                     .onChange(of: items.count) { _, _ in scrollToEnd(proxy) }

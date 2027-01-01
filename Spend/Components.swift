@@ -218,9 +218,13 @@ struct BigAmount: View {
     @State private var appeared = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
+    /// Набегание с нуля — только в первые секунды после запуска. Иначе при скрытии сумм и смене вида
+    /// карточка пересоздавалась и цифры заново «крутились» через случайные значения.
+    private static let launched = Date()
+
     var body: some View {
         let rolling = roll && !reduceMotion
-        let countUp = rolling && size >= 36
+        let countUp = rolling && size >= 36 && Date().timeIntervalSince(Self.launched) < 4
         RollingAmount(value: countUp && !appeared ? 0 : value, currency: currency, size: size * min(scale, 1.35), color: color)
             .animation(rolling ? .spring(duration: 0.55, bounce: 0) : nil, value: value)
             .onAppear {

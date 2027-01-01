@@ -335,7 +335,7 @@ struct ScoreView: View {
 
     private var how: some View {
         VStack(alignment: .leading, spacing: DS.s10) {
-            Button { withAnimation(.snappy) { howOpen.toggle() } } label: {
+            Button { withAnimation(.smooth(duration: 0.3)) { howOpen.toggle() } } label: {
                 HStack {
                     Label(String(localized: "Откуда это число"), systemImage: "function").font(.headline).foregroundStyle(Palette.ink)
                     Spacer()
@@ -352,7 +352,8 @@ struct ScoreView: View {
                     Text(String(localized: "Ориентир для себя, а не кредитный рейтинг и не финансовый совет.")).font(.caption).foregroundStyle(Palette.faint)
                 }
                 .font(.subheadline).foregroundStyle(Palette.muted)
-                .transition(.opacity.combined(with: .move(edge: .top)))
+                .fixedSize(horizontal: false, vertical: true)
+                .transition(.opacity.animation(.easeOut(duration: 0.15)))
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)

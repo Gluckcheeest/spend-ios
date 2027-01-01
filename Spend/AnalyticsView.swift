@@ -27,6 +27,31 @@ struct AnalyticsView: View {
     @State private var scope = 0
     @State private var groupBy: GroupBy = .category
     @State private var lineChart = false
+    @State private var pickingMonth = false
+    /// Главный график наверху: его выбирают кнопкой в шапке, остальные карточки идут ниже.
+    @AppStorage("analyticsMain") private var mainRaw = MainChart.trend.rawValue
+
+    enum MainChart: String, CaseIterable, Identifiable {
+        case trend, donut, bars, flow
+        var id: String { rawValue }
+        var title: String {
+            switch self {
+            case .trend: return String(localized: "Накопительно")
+            case .donut: return String(localized: "Кольцо категорий")
+            case .bars: return String(localized: "По дням")
+            case .flow: return String(localized: "Потоки денег")
+            }
+        }
+        var symbol: String {
+            switch self {
+            case .trend: return "chart.line.uptrend.xyaxis"
+            case .donut: return "chart.pie"
+            case .bars: return "chart.bar.xaxis"
+            case .flow: return "point.3.filled.connected.trianglepath.dotted"
+            }
+        }
+    }
+    private var main: MainChart { MainChart(rawValue: mainRaw) ?? .trend }
     /// Палец на графике: выбранный столбец периода и день месяца.
     @State private var scrub: Date?
     @State private var scrubDay: Int?
@@ -85,17 +110,18 @@ struct AnalyticsView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: DS.s16) {
                 periodBar
-                if period == .month { cumulativeCard(d).entrance(0) }
+                mainCard(d).entrance(0)
                 trio(d).entrance(0)
+                if main != .trend, period == .month { cumulativeCard(d).entrance(1) }
                 SubsFanCard().entrance(1)
-                chartCard(d).entrance(1)
-                donutCard(d).entrance(3)
+                if main != .bars { chartCard(d).entrance(1) }
+                if main != .donut { donutCard(d).entrance(3) }
                 AnomalyCards().edgeSoftening()
                 if let c = selectedCategory { CategoryYearCard(categoryID: c).edgeSoftening() }
                 HabitFactsCard().edgeSoftening()
                 insightsGrid(d).edgeSoftening()
                 extremesCard(d).edgeSoftening()
-                flowCard(d).edgeSoftening()
+                if main != .flow { flowCard(d).edgeSoftening() }
                 if period == .month && isCurrent { forecastCard(d).edgeSoftening() }
                 scoreCard(d).edgeSoftening()
                 topMerchants(d).edgeSoftening()
@@ -115,7 +141,39 @@ struct AnalyticsView: View {
                 NavigationLink { AskView() } label: { Image(systemName: "sparkles").spokenSymbol("sparkles") }
                     .accessibilityLabel(String(localized: "Спросить Embera"))
             }
-            ToolbarItem(placement: .primaryAction) {
+            ToolbarItemGroup(placement: .primaryAction) {
+                Menu {
+                    Picker(selection: Binding(get: { main }, set: { v in withAnimation(.snappy) { mainRaw = v.rawValue } })) {
+                        ForEach(MainChart.allCases) { m in Label(m.title, systemImage: m.symbol).tag(m) }
+                    } label: { Text(String(localized: "Главный график")) }
+                    Section(String(localized: "Фильтры")) {
+                        Picker(selection: $accountFilter) {
+                            Label(String(localized: "Все счета"), systemImage: "rectangle.stack.fill").tag(UUID?.none)
+                            ForEach(store.data.accounts) { a in Label(a.name, systemImage: a.kind.symbol).tag(UUID?.some(a.id)) }
+                        } label: { Label(store.data.account(accountFilter)?.name ?? String(localized: "Все счета"), systemImage: "creditcard") }
+                        .pickerStyle(.menu)
+                        Picker(selection: $groupBy) {
+                            ForEach(GroupBy.allCases) { g in Label(g.title, systemImage: g.symbol).tag(g) }
+                        } label: { Label(String(localized: "Группировка"), systemImage: groupBy.symbol) }
+                        .pickerStyle(.menu)
+                        if store.data.family.enabled {
+                            Picker(selection: $scope) {
+                                Label(String(localized: "Все траты"), systemImage: "person.2").tag(0)
+                                Label(String(localized: "Личные"), systemImage: "person").tag(1)
+                                Label(String(localized: "Семейные"), systemImage: "house").tag(2)
+                            } label: { Label(String(localized: "Чьи траты"), systemImage: "person.2") }
+                            .pickerStyle(.menu)
+                        }
+                    }
+                } label: {
+                    Image(systemName: main.symbol)
+                        .overlay(alignment: .topTrailing) {
+                            if accountFilter != nil || groupBy != .category || scope != 0 {
+                                Circle().fill(Palette.violet).frame(width: 7, height: 7).offset(x: 4, y: -3)
+                            }
+                        }
+                        .accessibilityLabel(Text(String(localized: "Вид и фильтры")))
+                }
                 ShareLink(item: report(d)) { Image(systemName: "square.and.arrow.up").offset(y: -1.5) } // значок «тяжёлый» снизу — чуть выше, чтобы стоял по центру круга
                     .accessibilityLabel(String(localized: "Поделиться отчётом"))
             }
@@ -133,79 +191,94 @@ struct AnalyticsView: View {
 
     // MARK: Период
 
+    private func periodArrow(_ symbol: String, _ label: String, _ enabled: Bool, _ run: @escaping () -> Void) -> some View {
+        Button { withAnimation(.snappy) { run(); selectedCategory = nil } } label: {
+            Image(systemName: symbol).font(.subheadline.weight(.bold)).frame(width: 34, height: 34).contentShape(Rectangle())
+        }
+        .buttonStyle(.plain).foregroundStyle(enabled ? Palette.ink : Palette.faint).disabled(!enabled)
+        .accessibilityLabel(Text(label))
+    }
+
+    private func periodSymbol(_ p: Period) -> String {
+        switch p {
+        case .day: return "sun.max"
+        case .week: return "calendar.day.timeline.left"
+        case .last7: return "7.circle"
+        case .twoWeeks: return "14.circle"
+        case .month: return "calendar"
+        case .last30: return "30.circle"
+        case .year: return "calendar.badge.clock"
+        case .all: return "infinity"
+        case .custom: return "calendar.badge.plus"
+        }
+    }
+
+    /// Главный график: тот, что выбран кнопкой в шапке.
+    @ViewBuilder private func mainCard(_ d: AppData) -> some View {
+        switch main {
+        case .trend:
+            if period == .month { cumulativeCard(d) } else { chartCard(d) }
+        case .donut: donutCard(d)
+        case .bars: chartCard(d)
+        case .flow: flowCard(d)
+        }
+    }
+
+    /// Одна строка вместо трёх рядов чипов: стрелки листают, нажатие на название открывает меню периодов.
     private var periodBar: some View {
-        VStack(spacing: DS.s12) {
-            ScrollView(.horizontal) {
-                HStack(spacing: DS.s8) {
-                    ForEach(Period.allCases) { p in
-                        Button {
-                            withAnimation(.snappy) {
-                                period = p
-                                anchor = Date()
-                                selectedCategory = nil
+        let title = period == .custom ? "\(DayFormat.dayMonth(interval.start)) – \(DayFormat.dayMonth(interval.end.addingTimeInterval(-1)))" : period.label(anchor)
+        return HStack(spacing: DS.s8) {
+            if let a = store.data.account(accountFilter) {
+                Button { withAnimation(.snappy) { accountFilter = nil } } label: {
+                    Label(a.name, systemImage: "xmark").font(.caption.weight(.semibold)).lineLimit(1)
+                        .padding(.horizontal, DS.s10).frame(height: 30).background(Capsule().fill(Palette.blue.opacity(0.15))).foregroundStyle(Palette.ink)
+                }
+                .buttonStyle(PressStyle())
+            }
+            Spacer(minLength: 0)
+            HStack(spacing: 0) {
+                periodArrow("chevron.left", String(localized: "Назад"), period.shiftable) { anchor = period.shift(anchor, by: -1) }
+                Menu {
+                    Button { pickingMonth = true } label: { Label(String(localized: "Перейти к месяцу…"), systemImage: "calendar") }
+                    Button { withAnimation(.snappy) { anchor = Date(); selectedCategory = nil } } label: { Label(String(localized: "Сейчас"), systemImage: "clock.arrow.circlepath") }
+                    Divider()
+                    Picker(selection: Binding(get: { period }, set: { p in
+                        withAnimation(.snappy) { period = p; anchor = Date(); selectedCategory = nil }
+                        if p == .custom { pickingRange = true }
+                    })) {
+                        ForEach(Period.allCases) { p in Label(p.title, systemImage: periodSymbol(p)).tag(p) }
+                    } label: { Text(String(localized: "Период")) }
+                    if !store.settings.savedRanges.isEmpty {
+                        Section(String(localized: "Сохранённые")) {
+                            ForEach(store.settings.savedRanges) { r in
+                                Button { withAnimation(.snappy) { customStart = r.start; customEnd = r.end; period = .custom; selectedCategory = nil } } label: {
+                                    Label(r.name, systemImage: "bookmark.fill")
+                                }
                             }
-                            if p == .custom { pickingRange = true }
-                        } label: {
-                            Chip(title: p.title, active: period == p)
-                        }
-                        .buttonStyle(.plain)
-                    }
-                    ForEach(store.settings.savedRanges) { r in
-                        Button {
-                            withAnimation(.snappy) { customStart = r.start; customEnd = r.end; period = .custom; selectedCategory = nil }
-                        } label: {
-                            Chip(title: r.name, symbol: "bookmark.fill", active: period == .custom && Cal.current.isDate(customStart, inSameDayAs: r.start) && Cal.current.isDate(customEnd, inSameDayAs: r.end), tint: Palette.violet)
-                        }
-                        .buttonStyle(.plain)
-                        .contextMenu {
-                            Button(role: .destructive) { store.updateSettings { $0.savedRanges.removeAll { $0.id == r.id } } } label: { Label(String(localized: "Удалить"), systemImage: "trash") }
                         }
                     }
-                }
-            }
-            .scrollIndicators(.hidden)
-            // Лента периодов доходит до краёв экрана: чипы уезжают за край, а не обрезаются на полуслове.
-            .contentMargins(.horizontal, DS.s16, for: .scrollContent)
-            .scrollClipDisabled()
-            .padding(.horizontal, -DS.s16)
-            HStack(spacing: DS.s8) {
-                Menu {
-                    // Пункты со значками счетов; отметку выбранного ставит сам Picker.
-                    Picker(String(localized: "Счёт"), selection: $accountFilter) {
-                        Label(String(localized: "Все счета"), systemImage: "rectangle.stack.fill").tag(UUID?.none)
-                        ForEach(store.data.accounts) { a in Label(a.name, systemImage: a.kind.symbol).tag(UUID?.some(a.id)) }
+                    if period == .custom || period == .last7 || period == .last30 {
+                        Button { naming = true } label: { Label(String(localized: "Сохранить период"), systemImage: "bookmark") }
                     }
                 } label: {
-                    Chip(title: store.data.account(accountFilter)?.name ?? String(localized: "Все счета"), symbol: store.data.account(accountFilter)?.kind.symbol ?? "creditcard", active: accountFilter != nil, tint: Palette.blue)
-                }
-                if store.data.family.enabled {
-                    Menu {
-                        Picker(String(localized: "Чьи траты"), selection: $scope) {
-                            Label(String(localized: "Все траты"), systemImage: "person.2").tag(0)
-                            Label(String(localized: "Личные"), systemImage: "person").tag(1)
-                            Label(String(localized: "Семейные"), systemImage: "house").tag(2)
-                        }
-                    } label: {
-                        Chip(title: [String(localized: "Все траты"), String(localized: "Личные"), String(localized: "Семейные")][scope], symbol: "person.2", active: scope != 0, tint: Palette.violet)
+                    HStack(spacing: DS.s6) {
+                        Text(title).font(.system(.subheadline, design: .rounded).weight(.semibold)).lineLimit(1).minimumScaleFactor(0.75)
+                            .contentTransition(.numericText())
+                        Image(systemName: "chevron.up.chevron.down").font(.caption2.weight(.bold)).foregroundStyle(Palette.muted)
                     }
+                    .foregroundStyle(Palette.ink)
+                    .padding(.horizontal, DS.s8)
                 }
-                Menu {
-                    Picker(String(localized: "Группировка"), selection: $groupBy) { ForEach(GroupBy.allCases) { g in Label(g.title, systemImage: g.symbol).tag(g) } }
-                } label: {
-                    Chip(title: groupBy.title, symbol: groupBy.symbol, active: groupBy != .category, tint: Palette.amber)
-                }
-                Spacer()
-                if period == .custom || period == .last7 || period == .last30 {
-                    Button { naming = true } label: { Image(systemName: "bookmark").spokenSymbol("bookmark").font(.subheadline.weight(.semibold)) }
-                        .buttonStyle(.plain).foregroundStyle(Palette.muted)
-                        .accessibilityLabel(String(localized: "Сохранить период"))
-                }
+                periodArrow("chevron.right", String(localized: "Вперёд"), period.shiftable && !isCurrent) { anchor = period.shift(anchor, by: 1) }
             }
-            PeriodPill(title: period == .custom ? "\(DayFormat.dayMonth(interval.start)) – \(DayFormat.dayMonth(interval.end.addingTimeInterval(-1)))" : period.label(anchor),
-                       canBack: period.shiftable, canForward: period.shiftable && !isCurrent,
-                       onTitle: period == .custom ? { pickingRange = true } : nil,
-                       back: { withAnimation(.snappy) { anchor = period.shift(anchor, by: -1); selectedCategory = nil } },
-                       forward: { withAnimation(.snappy) { anchor = period.shift(anchor, by: 1); selectedCategory = nil } })
+            .padding(.horizontal, DS.s4)
+            .frame(height: 40)
+            .glass(Capsule())
+            Spacer(minLength: 0)
+        }
+        .sheet(isPresented: $pickingMonth) {
+            MonthPickerSheet(selected: anchor) { date in withAnimation(.snappy) { period = .month; anchor = date; selectedCategory = nil } }
+                .themedSheet(Palette.violet)
         }
         .sheet(isPresented: $pickingRange) {
             RangeSheet(start: $customStart, end: $customEnd)

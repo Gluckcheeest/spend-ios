@@ -187,7 +187,7 @@ struct RootView: View {
         .overlay(alignment: .bottomTrailing) {
             // Пока открыта клавиатура, зоны нет: иначе она ложится на кнопку «Отправить» над клавиатурой
             // (например, в «Спросить Embera») и вместо отправки открывает ввод траты.
-            if !keyboardShown {
+            if !keyboardShown && !(tab == .more && store.tabBarHidden) {
             Color.clear
                 .frame(width: 64, height: 64)
                 .contentShape(Circle())
@@ -243,7 +243,8 @@ struct RootView: View {
                 
         case .hub(let page):
             HubSheet(initial: page) { r in route = r }
-                .presentationDetents(page == nil ? [.medium, .large] : [.large])
+                // Короткие экраны (семья до настройки) — лист по содержимому, а не во весь экран.
+                .presentationDetents(page == nil ? [.medium, .large] : (page == .family && !store.data.family.enabled) ? [.height(720), .large] : [.large])
                 
                 .themedSheet(Palette.indigo)
         case .detail(let id):
@@ -252,6 +253,8 @@ struct RootView: View {
             ScanView { result in
                 route = .entry(result)
             }
+            .presentationDetents([.height(560), .large])
+            .presentationDragIndicator(.visible)
         case .card(let id):
             // Карта лояльности с виджета или часов: сразу штрихкод.
             LoyaltyDetailSheet(id: id) { c in route = .hub(.loyalty) }

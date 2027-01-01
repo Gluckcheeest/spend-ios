@@ -16,7 +16,7 @@ struct AddSubscriptionSheet: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: DS.s20) {
+                LazyVStack(alignment: .leading, spacing: DS.s20) {
                     if query.isEmpty {
                         imports
                         section(String(localized: "Популярные"))
@@ -32,13 +32,20 @@ struct AddSubscriptionSheet: View {
                                     .padding(.horizontal, 7).padding(.vertical, 2).background(Capsule().fill(Palette.ink.opacity(0.08)))
                             }
                             .padding(.top, DS.s4)
-                            VStack(spacing: 0) {
+                            // Строки ленивые: каждая рисует свой кусок карточки, поэтому длинный каталог не тормозит.
+                            LazyVStack(spacing: 0) {
                                 ForEach(Array(group.1.enumerated()), id: \.element.id) { i, s in
                                     row(s)
-                                    if i < group.1.count - 1 { Divider().padding(.leading, 56).opacity(0.3) }
+                                        .padding(.horizontal, 12)
+                                        .padding(.top, i == 0 ? 8 : 0).padding(.bottom, i == group.1.count - 1 ? 8 : 0)
+                                        .overlay(alignment: .bottom) {
+                                            if i < group.1.count - 1 { Rectangle().fill(Palette.ink.opacity(0.07)).frame(height: 0.5).padding(.leading, 68) }
+                                        }
+                                        .background(UnevenRoundedRectangle(topLeadingRadius: i == 0 ? 22 : 0, bottomLeadingRadius: i == group.1.count - 1 ? 22 : 0,
+                                                                           bottomTrailingRadius: i == group.1.count - 1 ? 22 : 0, topTrailingRadius: i == 0 ? 22 : 0,
+                                                                           style: .continuous).fill(.surface))
                                 }
                             }
-                            .card(padding: 12, radius: 22)
                         }
                     } else {
                         let found = ServiceCatalog.search(query)
@@ -180,6 +187,7 @@ struct RecurringEditor: View {
     @State private var newList = false
     @State private var listDraft = ""
     @State private var more = false
+    @State private var amountPad = false
 
     init(item: RecurringPayment, isNew: Bool, embedded: Bool = false, onDone: (() -> Void)? = nil) {
         _item = State(initialValue: item)
@@ -196,19 +204,24 @@ struct RecurringEditor: View {
     private var form: some View {
         let d = store.data
         let c = d.category(item.categoryID)
-        return SpendForm {
+        return SpendForm(tint: Color(hex: item.colorHex)) {
             header
             Section {
-                IconField(symbol: "textformat") { TextField(String(localized: "Название (Netflix, аренда…)"), text: $item.name) }
-                IconField(symbol: "star.circle.fill") { TextField(String(localized: "Тариф: Premium, Family, Pro"), text: Binding(get: { item.plan ?? "" }, set: { item.plan = $0.isEmpty ? nil : $0 })) }
-                IconMenuRow(title: String(localized: "Тема"), symbol: "square.grid.2x2.fill",
+                LabeledField(title: String(localized: "Название")) {
+                    TextField(String(localized: "Netflix, аренда…"), text: $item.name).multilineTextAlignment(.trailing)
+                }
+                LabeledField(title: String(localized: "Тариф")) {
+                    TextField(String(localized: "Premium, Family, Pro"), text: Binding(get: { item.plan ?? "" }, set: { item.plan = $0.isEmpty ? nil : $0 }))
+                        .multilineTextAlignment(.trailing)
+                }
+                IconMenuRow(title: String(localized: "Тема"),
                             selection: Binding(get: { item.category }, set: { item.subCat = $0.rawValue }),
                             options: SubCat.allCases.map { .init(value: $0, title: $0.title, symbol: $0.symbol) })
             } header: { Text(String(localized: "Сервис")) }
             Section {
                 SubAmountRow(item: $item)
                 SubScheduleRow(item: $item)
-                IconField(symbol: "calendar") { DatePicker(item.oneTime == true ? String(localized: "Дата платежа") : String(localized: "Следующий платёж"), selection: $item.nextDate, displayedComponents: .date) }
+                DatePicker(item.oneTime == true ? String(localized: "Дата платежа") : String(localized: "Следующий платёж"), selection: $item.nextDate, displayedComponents: .date)
                 if let t = item.trialEnds {
                     DatePicker(String(localized: "Бесплатно до"), selection: Binding(get: { t }, set: { item.trialEnds = $0; item.nextDate = $0 }), displayedComponents: .date)
                 }
@@ -222,12 +235,14 @@ struct RecurringEditor: View {
             Section {
                 Button { picking = true } label: {
                     HStack {
-                        Label(String(localized: "Категория трат"), systemImage: "tag").foregroundStyle(Palette.ink)
+                        Text(String(localized: "Категория трат")).foregroundStyle(Palette.ink)
                         Spacer()
+                        if let c { CategoryIcon(symbol: c.symbol, color: Color(hex: c.colorHex), size: 26) }
                         Text(c?.name ?? String(localized: "Без категории")).foregroundStyle(Palette.muted)
+                        Image(systemName: "chevron.right").font(.caption.weight(.semibold)).foregroundStyle(Palette.faint)
                     }
                 }
-                IconMenuRow(title: String(localized: "Оплата"), symbol: "creditcard", selection: $item.accountID,
+                IconMenuRow(title: String(localized: "Оплата"), selection: $item.accountID,
                             options: [.init(value: UUID?.none, title: String(localized: "Основной"), symbol: "star.circle.fill")]
                                 + d.accounts.map { .init(value: UUID?.some($0.id), title: $0.name, symbol: $0.kind.symbol) })
                 Picker(selection: Binding(get: { item.listName }, set: { v in
@@ -235,12 +250,12 @@ struct RecurringEditor: View {
                 })) {
                     ForEach(d.subscriptionLists + (item.list.map { d.subscriptionLists.contains($0) ? [] : [$0] } ?? []), id: \.self) { l in Text(l).tag(l) }
                     Text(String(localized: "Новый список…")).tag("__new")
-                } label: { Label(String(localized: "Список"), systemImage: "list.bullet") }
+                } label: { Text(String(localized: "Список")) }
                 Picker(selection: $item.notifyDays) {
                     Text(notifyTitle(nil)).tag(Int?.none)
                     ForEach([0, 1, 3, 7], id: \.self) { n in Text(notifyTitle(n)).tag(Int?.some(n)) }
                     Text(notifyTitle(-1)).tag(Int?.some(-1))
-                } label: { Label(String(localized: "Напоминание"), systemImage: "bell") }
+                } label: { Text(String(localized: "Напоминание")) }
             }
             SubSplitSection(item: $item)
             Section {
@@ -316,49 +331,64 @@ struct RecurringEditor: View {
         }
     }
 
+    /// Шапка-витрина: свет цвета сервиса, крупный значок по центру, под ним сумма и когда следующий платёж.
     private var header: some View {
-        Section {
-            // Компактная шапка: значок слева, название и сумма рядом — форма начинается сразу под ней.
-            HStack(spacing: DS.s14) {
+        let c = Color(hex: item.colorHex)
+        let days = Cal.current.dateComponents([.day], from: Cal.current.startOfDay(for: Date()), to: Cal.current.startOfDay(for: item.nextDate)).day ?? 0
+        return Section {
+            VStack(spacing: DS.s12) {
                 Button { look = true } label: {
-                    SubIcon(item, size: 64)
-                        .overlay(alignment: .bottomTrailing) {
-                            Image(systemName: "paintbrush.pointed.fill").font(.caption2.weight(.bold)).foregroundStyle(Palette.bg)
-                                .frame(width: 24, height: 24).background(Circle().fill(Palette.ink))
-                                .offset(x: 4, y: 4)
+                    SubIcon(item, size: 108)
+                        .background(Circle().fill(c.opacity(0.55)).blur(radius: 34).scaleEffect(1.5))
+                        .overlay(alignment: .topTrailing) {
+                            Image(systemName: "pencil").font(.footnote.weight(.bold)).foregroundStyle(Palette.ink)
+                                .frame(width: 34, height: 34).glass(Circle())
+                                .offset(x: 8, y: -6)
                         }
                 }
                 .buttonStyle(PressStyle())
                 .accessibilityLabel(Text(String(localized: "Изменить вид")))
-                VStack(alignment: .leading, spacing: DS.s2) {
-                    Text(item.name.isEmpty ? String(localized: "Новая подписка") : item.name)
-                        .font(.system(.title3, design: .rounded).weight(.bold)).lineLimit(1).minimumScaleFactor(0.7)
-                    Text(item.amount > 0 ? Money.format(item.amount, item.currency) + (item.oneTime == true ? "" : " · " + item.scheduleTitle.lowercased())
-                         : String(localized: "Сумма не указана"))
-                        .font(.subheadline).foregroundStyle(Palette.muted)
+                .padding(.top, DS.s8)
+                Text(item.name.isEmpty ? String(localized: "Новая подписка") : item.name)
+                    .font(.system(.title2, design: .rounded).weight(.bold)).foregroundStyle(Palette.ink)
+                    .lineLimit(1).minimumScaleFactor(0.7)
+                Button { amountPad = true } label: {
+                    if item.amount > 0 {
+                        HStack(alignment: .firstTextBaseline, spacing: DS.s4) {
+                            Text(Money.format(item.amount, item.currency))
+                                .font(.system(size: DS.fixed(38), weight: .bold, design: .rounded)).monospacedDigit()
+                                .foregroundStyle(Palette.ink).contentTransition(.numericText(value: item.amount))
+                            if item.oneTime != true {
+                                Text("/ " + item.scheduleTitle.lowercased()).font(.headline).foregroundStyle(Palette.muted).lineLimit(1)
+                            }
+                        }
+                    } else {
+                        Label(String(localized: "Указать сумму"), systemImage: "plus")
+                            .font(.headline).foregroundStyle(Palette.ink)
+                            .padding(.horizontal, DS.s16).frame(height: 40).glass(Capsule())
+                    }
                 }
-                Spacer(minLength: 0)
-            }
-            .padding(.horizontal, DS.s16)
-            .frame(maxWidth: .infinity, minHeight: 112, alignment: .leading)
-            // Баннер подписки: цвет сервиса во всю ширину и крупный знак сервиса водяным знаком справа.
-            .background {
-                let c = Color(hex: item.colorHex)
-                ZStack(alignment: .trailing) {
-                    LinearGradient(colors: [c.opacity(0.38), c.opacity(0.10)], startPoint: .topLeading, endPoint: .bottomTrailing)
-                    RadialGradient(colors: [c.opacity(0.35), .clear], center: .leading, startRadius: 4, endRadius: 200)
-                    SubIcon(item, size: 150)
-                        .opacity(0.14)
-                        .rotationEffect(.degrees(-12))
-                        .offset(x: 50, y: 14)
-                        .allowsHitTesting(false)
+                .buttonStyle(PressStyle())
+                HStack(spacing: DS.s6) {
+                    Circle().fill(days <= 1 ? Palette.coral : c).frame(width: 7, height: 7)
+                    Text(days <= 0 ? String(localized: "Платёж сегодня") : days == 1 ? String(localized: "Платёж завтра")
+                         : String(localized: "Платёж через \(days) дн. · \(DayFormat.dayMonth(item.nextDate))"))
+                        .font(.subheadline.weight(.semibold)).foregroundStyle(days <= 1 ? Palette.coral : Palette.muted)
                 }
-                .background(.surface)
+                .padding(.horizontal, DS.s12).frame(height: 30)
+                .background(Capsule().fill(Palette.ink.opacity(0.06)))
             }
-            .clipShape(RoundedRectangle(cornerRadius: DS.r2XL, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: DS.r2XL, style: .continuous).strokeBorder(Color(hex: item.colorHex).opacity(0.3)))
+            .frame(maxWidth: .infinity)
+            .padding(.bottom, DS.s8)
             .listRowBackground(Color.clear)
             .listRowInsets(EdgeInsets())
+            .animation(.snappy, value: item.amount)
+            .sheet(isPresented: $amountPad) {
+                SubAmountPad(amount: $item.amount, currency: $item.currency, rate: item.oneTime == true ? 0 : item.perMonthRate)
+                    .environment(store)
+                    .presentationDetents([.height(600), .large])
+                    .themedSheet(Color(hex: item.colorHex))
+            }
         }
     }
 

@@ -6,7 +6,7 @@ struct WalletDeck: View {
     @Environment(SpendStore.self) private var store
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     var accounts: [Account]
-    var onOpen: () -> Void
+    var onOpen: (Account) -> Void
     var onAdd: () -> Void
     @State private var index = 0
     @State private var drag: CGFloat = 0
@@ -24,7 +24,7 @@ struct WalletDeck: View {
                             .opacity(pos < 0 ? 0 : pos > 2 ? 0 : 1)
                             .zIndex(Double(-pos))
                             .allowsHitTesting(pos == 0)
-                            .onTapGesture(perform: onOpen)
+                            .onTapGesture { onOpen(a) }
                             .accessibilityHidden(pos != 0)
                     }
                 }

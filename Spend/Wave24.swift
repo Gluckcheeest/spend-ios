@@ -374,7 +374,7 @@ struct TorchButton: View {
 
     var body: some View {
         if let device = AVCaptureDevice.default(for: .video), device.hasTorch {
-            GlassButton(symbol: on ? "flashlight.on.fill" : "flashlight.off.fill", size: 48) {
+            GlassButton(symbol: on ? "flashlight.on.fill" : "flashlight.off.fill", size: 44) {
                 guard (try? device.lockForConfiguration()) != nil else { return }
                 device.torchMode = on ? .off : .on
                 device.unlockForConfiguration()

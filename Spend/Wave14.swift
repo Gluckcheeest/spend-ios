@@ -604,6 +604,7 @@ struct GoalPaceLine: View {
 struct TripSummaryCard: View {
     @Environment(SpendStore.self) private var store
     let trip: Trip
+    var showHeader = true
     @State private var stamped = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -631,7 +632,7 @@ struct TripSummaryCard: View {
         ].joined(separator: "\n")
         VStack(alignment: .leading, spacing: DS.s16) {
             // Шапка: штамп в паспорте и главное число.
-            HStack(alignment: .center, spacing: DS.s16) {
+            if showHeader { HStack(alignment: .center, spacing: DS.s16) {
                 stamp
                 VStack(alignment: .leading, spacing: DS.s4) {
                     Eyebrow(String(localized: "Поездка завершена"), tint: Palette.cyan)
@@ -639,6 +640,8 @@ struct TripSummaryCard: View {
                     Text("\(DayFormat.dayMonth(trip.start)) – \(DayFormat.dayMonth(trip.end))").font(.subheadline).foregroundStyle(Palette.muted)
                 }
                 Spacer(minLength: 0)
+            } } else {
+                HStack { Eyebrow(String(localized: "Поездка завершена"), tint: Palette.cyan); Spacer(); stamp.scaleEffect(0.6).frame(width: 48, height: 48) }
             }
             VStack(alignment: .leading, spacing: DS.s4) {
                 Eyebrow(String(localized: "Потрачено за поездку"))

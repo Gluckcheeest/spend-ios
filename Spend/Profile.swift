@@ -92,9 +92,11 @@ struct ProfileEditor: View {
                     }
                     .padding(.top, DS.s16)
 
+                    // Эмодзи и цвет — одна компактная карточка: кружки по семь в ряд, выбранный залит выбранным цветом.
                     VStack(alignment: .leading, spacing: DS.s12) {
-                        TileHeader(symbol: "face.smiling.inverse", title: String(localized: "Эмодзи"), tint: Palette.amber)
-                        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: DS.s8), count: 5), spacing: DS.s8) {
+                        TileHeader(symbol: "face.smiling.inverse", title: String(localized: "Аватар без фото"), tint: Palette.amber)
+                        let pick = s.avatarColor == 0 ? Palette.accent : Color(hex: s.avatarColor)
+                        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: DS.s6), count: 7), spacing: DS.s6) {
                             ForEach(emojis, id: \.self) { e in
                                 let on = s.avatarEmoji == e
                                 Button {
@@ -104,24 +106,23 @@ struct ProfileEditor: View {
                                     Group {
                                         if e.isEmpty {
                                             Text(verbatim: String(name.trimmingCharacters(in: .whitespaces).prefix(1)).uppercased().isEmpty ? "Aa" : String(name.trimmingCharacters(in: .whitespaces).prefix(1)).uppercased())
-                                                .font(.system(.title3, design: .rounded).weight(.bold))
+                                                .font(.system(.headline, design: .rounded).weight(.bold))
+                                                .foregroundStyle(on ? .white : Palette.ink)
                                         } else {
-                                            Text(verbatim: e).font(.title2)
+                                            Text(verbatim: e).font(.title3)
                                         }
                                     }
-                                    .frame(maxWidth: .infinity).frame(height: 54)
-                                    .background(RoundedRectangle(cornerRadius: DS.rL, style: .continuous).fill(Palette.ink.opacity(on ? 0.14 : 0.05)))
-                                    .overlay(RoundedRectangle(cornerRadius: DS.rL, style: .continuous).strokeBorder(on ? Palette.ink : .clear, lineWidth: 2))
+                                    .frame(width: 42, height: 42)
+                                    .background(Circle().fill(on ? pick.opacity(e.isEmpty ? 1 : 0.28) : Palette.ink.opacity(0.04)))
+                                    .overlay(Circle().strokeBorder(on ? pick : .clear, lineWidth: 2))
+                                    .scaleEffect(on ? 1.06 : 1)
+                                    .frame(maxWidth: .infinity)
                                 }
                                 .buttonStyle(PressStyle())
                             }
                         }
-                    }
-                    .card()
-
-                    VStack(alignment: .leading, spacing: DS.s12) {
-                        TileHeader(symbol: "paintpalette.fill", title: String(localized: "Цвет"), tint: Palette.magenta)
-                        HStack(spacing: DS.s8) {
+                        Divider().opacity(0.4)
+                        HStack(spacing: DS.s6) {
                             ForEach(colors, id: \.self) { c in
                                 let on = s.avatarColor == c
                                 Button {
@@ -129,9 +130,10 @@ struct ProfileEditor: View {
                                     withAnimation(.spring(duration: 0.35, bounce: 0.4)) { bump += 1 }
                                 } label: {
                                     Circle().fill(c == 0 ? Palette.accent : Color(hex: c))
-                                        .frame(width: 28, height: 28)
+                                        .frame(width: 24, height: 24)
                                         .overlay(Circle().strokeBorder(Palette.ink, lineWidth: on ? 2 : 0).padding(-4))
-                                        .frame(maxWidth: .infinity).frame(height: 40)
+                                        .overlay { if on { Image(systemName: "checkmark").font(.caption2.weight(.heavy)).foregroundStyle(.white) } }
+                                        .frame(maxWidth: .infinity).frame(height: 34)
                                 }
                                 .buttonStyle(PressStyle())
                             }
@@ -139,6 +141,7 @@ struct ProfileEditor: View {
                         Text(String(localized: "Цвет и эмодзи видны, когда нет фото.")).font(.caption).foregroundStyle(Palette.muted)
                     }
                     .card()
+                    .sensoryFeedback(.selection, trigger: bump)
 
                     ProfileAccountSection()
                 }

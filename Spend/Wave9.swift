@@ -9,12 +9,23 @@ extension AppData {
         let sw = Palette.swatches
         return sw[abs(tag.hashValue) % sw.count]
     }
-    var allTags: [String] { Array(Set(txns.flatMap(\.tags))).sorted() }
+    /// Теги из операций и созданные заранее (у них уже есть цвет).
+    var allTags: [String] { Array(Set(txns.flatMap(\.tags)).union(settings.tagColors.keys)).sorted() }
 }
 
 struct TagsView: View {
     @Environment(SpendStore.self) private var store
     @AppStorage("tagsGrid") private var grid = true
+    @State private var creating = false
+    @State private var draft = ""
+
+    private func create() {
+        let t = draft.trimmingCharacters(in: .whitespaces).replacingOccurrences(of: "#", with: "").lowercased()
+        draft = ""
+        guard !t.isEmpty else { return }
+        store.updateSettings { $0.tagColors[t] = $0.tagColors[t] ?? (Palette.swatches.randomElement() ?? 0x60A5FA) }
+        Haptic.success()
+    }
 
     var body: some View {
         let d = store.data
@@ -29,8 +40,9 @@ struct TagsView: View {
         ScrollView {
             if stats.isEmpty {
                 EmptyState(symbol: "tag.fill", title: String(localized: "Тегов пока нет"),
-                           subtitle: String(localized: "Добавляйте теги на экране ввода — например #отпуск или #ремонт. Здесь появится, сколько ушло на каждый."))
-                    .padding(.top, DS.s40)
+                           subtitle: String(localized: "Добавляйте теги на экране ввода — например #отпуск или #ремонт. Здесь появится, сколько ушло на каждый."),
+                           tint: Palette.blue, button: String(localized: "Создать тег")) { creating = true }
+                    .padding(.top, DS.s16)
             } else if grid {
                 LazyVGrid(columns: [GridItem(.flexible(), spacing: DS.s12), GridItem(.flexible(), spacing: DS.s12)], spacing: DS.s12) {
                     ForEach(stats, id: \.0) { s in
@@ -73,9 +85,15 @@ struct TagsView: View {
         .navigationTitle(String(localized: "Теги"))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
-            ToolbarItem(placement: .primaryAction) {
+            ToolbarItemGroup(placement: .primaryAction) {
                 Button { grid.toggle() } label: { Image(systemName: grid ? "list.bullet" : "square.grid.2x2").accessibilityLabel(Text("Вид")) }
+                Button { creating = true } label: { Image(systemName: "plus").accessibilityLabel(Text(String(localized: "Создать тег"))) }
             }
+        }
+        .alert(String(localized: "Новый тег"), isPresented: $creating) {
+            TextField(String(localized: "Например, отпуск"), text: $draft)
+            Button(String(localized: "Создать")) { create() }
+            Button(String(localized: "Отмена"), role: .cancel) { draft = "" }
         }
     }
 }
@@ -129,7 +147,9 @@ struct TagDetailView: View {
 
 struct AccountDetailView: View {
     @Environment(SpendStore.self) private var store
+    @Environment(\.dismiss) private var dismiss
     let accountID: UUID
+    var showClose = false
     @State private var period = 1
     @State private var editing = false
     @State private var detail: Txn?
@@ -162,7 +182,11 @@ struct AccountDetailView: View {
                                     .frame(width: 32, height: 32).background(Circle().fill(.white.opacity(0.2)))
                                 Text(a.name).font(.headline)
                                 Spacer()
-                                Text(verbatim: CardSystem.label(a.cardSystem)).font(.system(.subheadline, weight: .heavy))
+                                if let sys = a.cardSystem, UIImage(named: "card-" + sys) != nil {
+                                    Image("card-" + sys).resizable().renderingMode(.template).scaledToFit().frame(height: 18)
+                                } else {
+                                    Text(verbatim: CardSystem.label(a.cardSystem)).font(.system(.subheadline, weight: .heavy))
+                                }
                             }
                             Spacer()
                             Text(Money.format(bal, a.currency)).font(.system(.largeTitle, design: Prefs.fontDesign, weight: .bold)).moneyPrivacy(store.hide)
@@ -178,6 +202,7 @@ struct AccountDetailView: View {
                     }
                     .frame(height: 190)
                     .shadow(color: Color(hex: a.colorHex).opacity(0.35), radius: 20, y: 10)
+                    accountStats(a, bal, d)
                     if let note = a.note, !note.isEmpty {
                         Text(note).font(.subheadline).foregroundStyle(Palette.muted).padding(.horizontal, DS.s4)
                     }
@@ -193,8 +218,16 @@ struct AccountDetailView: View {
                     .padding(.horizontal, DS.s4)
                     VStack(spacing: 0) {
                         if shown.isEmpty {
-                            Label(String(localized: "Нет операций за период"), systemImage: "tray").foregroundStyle(Palette.muted)
-                                .frame(maxWidth: .infinity).padding(.vertical, DS.s24)
+                            VStack(spacing: DS.s8) {
+                                Image(systemName: "tray").font(.system(size: 30, weight: .light)).foregroundStyle(Palette.faint)
+                                Text(String(localized: "Нет операций за период")).font(.subheadline.weight(.semibold)).foregroundStyle(Palette.muted)
+                                if period != 4 {
+                                    Button(String(localized: "Показать всё")) { withAnimation(.snappy) { period = 4 } }
+                                        .font(.subheadline.weight(.semibold)).foregroundStyle(Palette.ink)
+                                        .padding(.horizontal, DS.s14).frame(height: 34).glass(Capsule())
+                                }
+                            }
+                            .frame(maxWidth: .infinity).padding(.vertical, DS.s20)
                         }
                         // Строки с воздухом и разделителями: значки не налезают друг на друга.
                         ForEach(Array(shown.enumerated()), id: \.element.id) { i, t in
@@ -210,10 +243,62 @@ struct AccountDetailView: View {
             .backdrop(Color(hex: a.colorHex))
             .navigationTitle(a.name)
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement: .primaryAction) { Button(String(localized: "Изменить")) { editing = true } } }
+            .toolbar {
+                if showClose {
+                    ToolbarItem(placement: .cancellationAction) { Button { dismiss() } label: { Image(systemName: "xmark").accessibilityLabel(Text("Закрыть")) } }
+                }
+                ToolbarItem(placement: .primaryAction) { Button(String(localized: "Изменить")) { editing = true } }
+            }
             .sheet(isPresented: $editing) { AccountEditor(account: a, isNew: false, balance: bal).environment(store) }
             .sheet(item: $detail) { t in TxnDetailSheet(id: t.id).environment(store) }
         }
+    }
+}
+
+extension AccountDetailView {
+    /// Плитки под картой: у кредитки — долг, лимит и свободно; у остальных — приход и расход за месяц.
+    @ViewBuilder func accountStats(_ a: Account, _ bal: Double, _ d: AppData) -> some View {
+        let month = d.thisMonth
+        let inM = d.txns.filter { month.contains($0.date) && (($0.kind == .income && $0.accountID == a.id) || $0.toAccountID == a.id) }
+            .reduce(0) { $0 + d.convert($1.amount, from: $1.currency, to: a.currency) }
+        let outM = d.txns.filter { month.contains($0.date) && $0.accountID == a.id && ($0.kind == .expense || $0.kind == .transfer) }
+            .reduce(0) { $0 + d.convert($1.amount, from: $1.currency, to: a.currency) }
+        if a.kind == .credit {
+            let used = max(0, -bal), lim = a.creditLimit ?? 0
+            VStack(alignment: .leading, spacing: DS.s12) {
+                HStack(spacing: DS.s10) {
+                    tile(String(localized: "Долг"), Money.short(used, a.currency), "arrow.up.right", used > 0 ? Palette.coral : Palette.income)
+                    tile(String(localized: "Лимит"), lim > 0 ? Money.short(lim, a.currency) : "—", "gauge.with.dots.needle.50percent", Palette.muted)
+                    tile(String(localized: "Свободно"), lim > 0 ? Money.short(max(0, lim - used), a.currency) : "—", "checkmark.circle", Palette.income)
+                }
+                if lim > 0 {
+                    RulerBar(fraction: min(used, lim) / lim).tint(used / lim > 0.8 ? Palette.coral : Color(hex: a.colorHex))
+                } else {
+                    Button { editing = true } label: {
+                        Label(String(localized: "Укажите лимит — покажем, сколько свободно"), systemImage: "plus.circle.fill")
+                            .font(.subheadline.weight(.semibold)).foregroundStyle(Palette.ink)
+                            .frame(maxWidth: .infinity).frame(height: 40).glass(Capsule())
+                    }
+                    .buttonStyle(PressStyle())
+                }
+            }
+        } else {
+            HStack(spacing: DS.s10) {
+                tile(String(localized: "Пришло за месяц"), Money.short(inM, a.currency), "arrow.down.left", Palette.income)
+                tile(String(localized: "Ушло за месяц"), Money.short(outM, a.currency), "arrow.up.right", Palette.coral)
+            }
+        }
+    }
+
+    private func tile(_ title: String, _ value: String, _ symbol: String, _ tint: Color) -> some View {
+        VStack(alignment: .leading, spacing: DS.s4) {
+            Image(systemName: symbol).font(.caption.weight(.bold)).foregroundStyle(tint)
+            Text(value).font(.system(.headline, design: .rounded).weight(.bold)).monospacedDigit().foregroundStyle(Palette.ink)
+                .lineLimit(1).minimumScaleFactor(0.6).moneyPrivacy(store.hide)
+            Text(title).font(.caption2).foregroundStyle(Palette.muted).lineLimit(1)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .card(padding: DS.s12)
     }
 }
 
