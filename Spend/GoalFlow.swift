@@ -48,8 +48,9 @@ struct GoalBadge: View {
     var body: some View {
         ZStack {
             if !reduceTransparency {
-                Circle().fill(RadialGradient(colors: [color.opacity(0.45), .clear], center: .center, startRadius: 2, endRadius: size))
-                    .frame(width: size * 2.2, height: size * 2.2)
+                // Свет не шире самой плашки-витрины: иначе строка списка срезала его ровным краем.
+                Circle().fill(RadialGradient(colors: [color.opacity(0.42), .clear], center: .center, startRadius: 2, endRadius: size * 0.78))
+                    .frame(width: size * 1.56, height: size * 1.56)
             }
             Image(systemName: "seal.fill")
                 .font(.system(size: size))

@@ -608,8 +608,8 @@ struct GoalEditor: View {
                     }
                 }
                 .frame(maxWidth: .infinity)
-                .padding(.top, DS.s4)
-                .padding(.bottom, DS.s4)
+                .padding(.top, DS.s20)
+                .padding(.bottom, DS.s8)
                 .listRowBackground(Color.clear)
                 .listRowInsets(EdgeInsets())
                 .animation(.snappy, value: goal.target)
