@@ -397,7 +397,7 @@ struct SubDetailSheet: View {
                     VStack(spacing: DS.s8) {
                         SubIcon(r, size: DS.iconXXL + 24)
                         Text(r.name).font(.system(.title, design: .rounded).weight(.bold)).multilineTextAlignment(.center)
-                        Text(subtitle(r)).font(.headline).foregroundStyle(Palette.muted).moneyPrivacy(store.hide)
+                        Text(subtitle(r)).font(.body).foregroundStyle(Palette.muted).moneyPrivacy(store.hide)
                     }
                     .padding(.vertical, DS.s8)
                     // Общая подписка: кто вернул долю — важнее остальных фактов.
@@ -486,7 +486,7 @@ struct SubDetailSheet: View {
             }
             if r.isActive {
                 let when = days <= 0 ? String(localized: "сегодня") : String(localized: "через \(days) дн.")
-                line(symbol: "calendar", title: String(localized: "Следующий платёж"), value: "\(DayFormat.dayMonth(r.nextDate)) (\(when))")
+                line(symbol: "calendar", title: String(localized: "Следующий платёж"), value: "\(DayFormat.dayMonth(r.nextDate)) · \(when)")
                 Divider().opacity(0.3)
             }
             if yearCost > 0 {
@@ -515,12 +515,13 @@ struct SubDetailSheet: View {
 
     private func line(symbol: String, title: String, value: String, dot: UInt32? = nil, money: Bool = false) -> some View {
         HStack(spacing: DS.s10) {
-            Image(systemName: symbol).font(.subheadline).foregroundStyle(Palette.muted).frame(width: 22)
+            // Спокойная строка: значок и подпись приглушены, значение обычным весом — глаз цепляется только за цифру.
+            Image(systemName: symbol).font(.subheadline).foregroundStyle(Palette.faint).frame(width: 22)
             Text(title).foregroundStyle(Palette.muted).lineLimit(1).minimumScaleFactor(0.8)
             Spacer(minLength: DS.s8)
             if let dot { Circle().fill(Color(hex: dot)).frame(width: 8, height: 8) }
-            Text(value).font(.body.weight(.medium)).monospacedDigit().multilineTextAlignment(.trailing)
-                .lineLimit(2).minimumScaleFactor(0.8)
+            Text(value).font(.body).foregroundStyle(Palette.ink).monospacedDigit().multilineTextAlignment(.trailing)
+                .lineLimit(1).minimumScaleFactor(0.75)
                 .moneyPrivacy(money && store.hide)
         }
         .padding(.vertical, DS.s10)

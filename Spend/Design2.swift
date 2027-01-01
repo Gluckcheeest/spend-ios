@@ -385,7 +385,7 @@ struct IconMenuRow<V: Hashable>: View {
                 // Значок — как у полей формы (IconField): одна колонка значков на весь экран.
                 if let symbol {
                     HStack(spacing: DS.s12) {
-                        Image(systemName: symbol).font(.system(.subheadline, weight: .semibold)).foregroundStyle(Palette.muted).frame(width: 22)
+                        Image(systemName: symbol).font(.system(.subheadline, weight: .regular)).foregroundStyle(Palette.faint).frame(width: 22)
                         Text(title).foregroundStyle(Palette.ink)
                     }
                 } else { Text(title).foregroundStyle(Palette.ink) }
