@@ -11703,6 +11703,77 @@
         }
       }
     },
+    "Активна — спасибо, что с нами": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aktiv – danke, dass du dabei bist"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Active — thanks for being with us"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Activa: gracias por estar con nosotros"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Active — merci d’être là"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Attiva: grazie di essere con noi"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Белсенді — бізбен болғаныңызға рахмет"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aktywna — dzięki, że jesteś z nami"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ativa — obrigado por estar conosco"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Activă — mulțumim că ești cu noi"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aktif — bizimle olduğunuz için teşekkürler"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Активна — дякуємо, що ви з нами"
+          }
+        }
+      }
+    },
     "Активность за 30 дней": {
       "localizations": {
         "de": {
@@ -13731,6 +13802,77 @@
           "stringUnit": {
             "state": "translated",
             "value": "Без лімітів"
+          }
+        }
+      }
+    },
+    "Без лимитов на счета, цели, шаблоны и не только": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keine Limits für Konten, Ziele, Vorlagen und mehr"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No limits on accounts, goals, templates and more"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sin límites en cuentas, metas, plantillas y más"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sans limites : comptes, objectifs, modèles et plus"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nessun limite su conti, obiettivi, modelli e altro"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Шоттарға, мақсаттарға, үлгілерге және т.б. лимитсіз"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bez limitów kont, celów, szablonów i nie tylko"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sem limites em contas, metas, modelos e mais"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fără limite la conturi, obiective, șabloane și altele"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hesap, hedef, şablon ve daha fazlasında limit yok"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Без лімітів на рахунки, цілі, шаблони й не тільки"
           }
         }
       }
@@ -107356,31 +107498,31 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pro holen"
+            "value": "Pro öffnen"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Get Pro"
+            "value": "Open Pro"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Obtener Pro"
+            "value": "Abrir Pro"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Passer à Pro"
+            "value": "Ouvrir Pro"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Passa a Pro"
+            "value": "Apri Pro"
           }
         },
         "kk": {
@@ -107392,25 +107534,25 @@
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Przejdź na Pro"
+            "value": "Otwórz Pro"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Assinar Pro"
+            "value": "Abrir Pro"
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Obține Pro"
+            "value": "Deschide Pro"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pro'ya geç"
+            "value": "Pro’yu aç"
           }
         },
         "uk": {
@@ -170355,6 +170497,77 @@
         }
       }
     },
+    "Упёрлись в лимит: %lld из %lld — снимите все ограничения": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Limit erreicht: %lld von %lld – alle aufheben"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Limits reached: %lld of %lld — remove them all"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Límite alcanzado: %lld de %lld; quítalos todos"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Limites atteintes : %lld sur %lld — levez-les toutes"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Limiti raggiunti: %lld su %lld: rimuovili tutti"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Лимитке жеттіңіз: %2$lld ішінен %1$lld — бәрін алып тастаңыз"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Limity osiągnięte: %lld z %lld — zdejmij wszystkie"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Limites atingidos: %lld de %lld — remova todos"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Limite atinse: %lld din %lld — elimină-le pe toate"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Limite ulaşıldı: %2$lld içinden %1$lld — hepsini kaldırın"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Уперлися в ліміт: %lld з %lld — зніміть усі обмеження"
+          }
+        }
+      }
+    },
     "Условия": {
       "localizations": {
         "de": {
@@ -177571,6 +177784,77 @@
           "stringUnit": {
             "state": "translated",
             "value": "Читання"
+          }
+        }
+      }
+    },
+    "Что даёт Pro": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Was Pro bietet"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What Pro gives you"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Qué ofrece Pro"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce qu’offre Pro"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cosa offre Pro"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pro не береді"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Co daje Pro"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O que o Pro oferece"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce oferă Pro"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pro neler sunar"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Що дає Pro"
           }
         }
       }
