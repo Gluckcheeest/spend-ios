@@ -437,6 +437,7 @@ struct ForecastView: View {
         }
         return VStack(spacing: DS.s16) {
             headline(String(localized: "Итог на \(endDay)"), f.total, f.usual, d)
+            let tint = Palette.isMono ? Color(hex: 0x818CF8) : Palette.accent
             Chart {
                 if let pickedDay, let pickedValue {
                     RuleMark(x: .value("d", pickedDay)).foregroundStyle(Palette.ink.opacity(0.28)).lineStyle(StrokeStyle(lineWidth: 1))
@@ -444,38 +445,45 @@ struct ForecastView: View {
                             ScrubCallout(title: pickedDay <= lastDay ? String(localized: "К \(pickedDay)-му числу") : String(localized: "Прогноз на \(pickedDay)-е"),
                                          value: Money.format(pickedValue, d.base))
                         }
-                    PointMark(x: .value("d", pickedDay), y: .value("s", pickedValue)).foregroundStyle(Palette.accent).symbolSize(70)
+                    PointMark(x: .value("d", pickedDay), y: .value("s", pickedValue)).foregroundStyle(tint).symbolSize(70)
                 }
                 if chartStyle == 2 {
                     // Столбики: сколько ушло в каждый день, будущие дни — прозрачные по прогнозу.
                     ForEach(Array(pts.enumerated()), id: \.offset) { i, p in
                         BarMark(x: .value("d", p.day), y: .value("s", max(0, p.value - (i > 0 ? pts[i - 1].value : 0))))
-                            .foregroundStyle(Palette.accent.gradient).cornerRadius(3)
+                            .foregroundStyle(tint.gradient).cornerRadius(3)
                     }
                     if count > lastDay {
                         let perDay = (f.total - lastVal) / Double(max(1, count - lastDay))
                         ForEach((lastDay + 1)...count, id: \.self) { day in
                             BarMark(x: .value("d", day), y: .value("s", max(0, perDay)))
-                                .foregroundStyle(Palette.accent.opacity(0.28)).cornerRadius(3)
+                                .foregroundStyle(tint.opacity(0.28)).cornerRadius(3)
                         }
                     }
                 } else {
                     ForEach(pts) { p in
                         if chartStyle == 1 {
                             AreaMark(x: .value("d", p.day), y: .value("s", p.value), series: .value("k", "now"))
-                                .foregroundStyle(LinearGradient(colors: [Palette.accent.opacity(0.35), Palette.accent.opacity(0.02)], startPoint: .top, endPoint: .bottom))
+                                .foregroundStyle(LinearGradient(colors: [tint.opacity(0.35), tint.opacity(0.02)], startPoint: .top, endPoint: .bottom))
                                 .interpolationMethod(.monotone)
                         }
                         LineMark(x: .value("d", p.day), y: .value("s", p.value), series: .value("k", "now"))
-                            .foregroundStyle(Palette.accent).lineStyle(StrokeStyle(lineWidth: 3, lineCap: .round))
+                            .foregroundStyle(tint).lineStyle(StrokeStyle(lineWidth: 3, lineCap: .round))
                             .interpolationMethod(chartStyle == 1 ? .monotone : .linear)
                     }
+                    if chartStyle == 1 {
+                        // Заливка и у прогноза: иначе в начале месяца «Линия» и «Заливка» выглядели одинаково.
+                        AreaMark(x: .value("d", lastDay), y: .value("s", lastVal), series: .value("k", "projArea"))
+                            .foregroundStyle(LinearGradient(colors: [tint.opacity(0.18), tint.opacity(0.01)], startPoint: .top, endPoint: .bottom))
+                        AreaMark(x: .value("d", count), y: .value("s", f.total), series: .value("k", "projArea"))
+                            .foregroundStyle(LinearGradient(colors: [tint.opacity(0.18), tint.opacity(0.01)], startPoint: .top, endPoint: .bottom))
+                    }
                     LineMark(x: .value("d", lastDay), y: .value("s", lastVal), series: .value("k", "proj"))
-                        .foregroundStyle(Palette.accent.opacity(0.6))
+                        .foregroundStyle(tint.opacity(0.6))
                     LineMark(x: .value("d", count), y: .value("s", f.total), series: .value("k", "proj"))
-                        .foregroundStyle(Palette.accent.opacity(0.6)).lineStyle(StrokeStyle(lineWidth: 2, dash: [5, 4]))
+                        .foregroundStyle(tint.opacity(0.6)).lineStyle(StrokeStyle(lineWidth: 2, dash: [5, 4]))
                     PointMark(x: .value("d", count), y: .value("s", f.total))
-                        .foregroundStyle(Palette.accent).symbolSize(40)
+                        .foregroundStyle(tint).symbolSize(40)
                 }
                 if let u = f.usual {
                     RuleMark(y: .value("u", u)).foregroundStyle(Palette.muted).lineStyle(StrokeStyle(lineWidth: 1, dash: [3, 3]))
@@ -1165,6 +1173,8 @@ struct AccountsGoalsView: View {
         Group {
             if tab == 0 { AccountsView() } else { GoalsView() }
         }
+        // Переход к цели регистрируется здесь, вне условного содержимого: внутри переключаемой ветки ссылка не срабатывала.
+        .navigationDestination(for: GoalRoute.self) { r in GoalDetailView(id: r.id) }
         .safeAreaInset(edge: .top, spacing: 0) {
             Segments(selection: $tab, items: [(0, String(localized: "Счета")), (1, String(localized: "Цели"))])
                 .padding(.horizontal, DS.s16).padding(.vertical, DS.s8)

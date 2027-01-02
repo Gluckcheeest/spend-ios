@@ -369,40 +369,31 @@ struct WeekStoriesList: View {
     var body: some View {
         let d = store.data
         let any = (0..<12).contains { d.weekRecap(d.weekInterval(back: $0)).count > 0 }
-        GlassList {
-            // Истории собираются из завершённых недель: пока их нет — объясняем, а не показываем пустой экран.
-            if !any {
-                EmptyState(symbol: "play.rectangle.on.rectangle.fill",
-                           title: String(localized: "Первая история — в понедельник"),
-                           subtitle: String(localized: "Когда закончится неделя с тратами, здесь появится её история: сколько ушло, на что больше всего и как по сравнению с прошлой."),
-                           tint: Palette.violet)
-                    .listRowBackground(Color.clear)
-                    .padding(.top, DS.s40)
-            }
-            ForEach(0..<12, id: \.self) { back in
-                let r = d.weekRecap(d.weekInterval(back: back))
-                if r.count > 0 {
-                    Button { open = back } label: {
-                        HStack(spacing: DS.s12) {
-                            Image(systemName: "play.circle.fill").font(.title2).foregroundStyle(back == 0 ? Palette.amber : Palette.muted)
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text("\(DayFormat.dayMonth(r.interval.start)) – \(DayFormat.dayMonth(r.interval.end.addingTimeInterval(-1)))")
-                                    .foregroundStyle(Palette.ink)
-                                if let c = r.topCategory { Text(c.category.name).font(.caption).foregroundStyle(Palette.muted) }
-                            }
-                            Spacer()
-                            VStack(alignment: .trailing, spacing: 2) {
-                                Text(Money.format(r.spent, d.base)).monospacedDigit().foregroundStyle(Palette.ink).moneyPrivacy(store.hide)
-                                if let c = r.change {
-                                    Text(pct(c)).font(.caption.weight(.semibold)).foregroundStyle(c > 0 ? Palette.coral : Palette.income)
-                                }
-                            }
-                        }
+        let weeks = (0..<12).map { (back: $0, r: d.weekRecap(d.weekInterval(back: $0))) }.filter { $0.r.count > 0 }
+        ScrollView {
+            VStack(alignment: .leading, spacing: DS.s16) {
+                // Истории собираются из завершённых недель: пока их нет — объясняем, а не показываем пустой экран.
+                if !any {
+                    EmptyState(symbol: "play.rectangle.on.rectangle.fill",
+                               title: String(localized: "Первая история — в понедельник"),
+                               subtitle: String(localized: "Когда закончится неделя с тратами, здесь появится её история: сколько ушло, на что больше всего и как по сравнению с прошлой."),
+                               tint: Palette.violet)
+                        .padding(.top, DS.s40)
+                }
+                if let first = weeks.first {
+                    cover(first.r, back: first.back, hero: true)
+                }
+                if weeks.count > 1 {
+                    Text(String(localized: "Прошлые недели")).font(.headline).padding(.top, DS.s4).padding(.horizontal, DS.s4)
+                    LazyVGrid(columns: [GridItem(.flexible(), spacing: DS.s12), GridItem(.flexible(), spacing: DS.s12)], spacing: DS.s12) {
+                        ForEach(weeks.dropFirst(), id: \.back) { w in cover(w.r, back: w.back, hero: false) }
                     }
                 }
             }
+            .padding(.horizontal, DS.s16).padding(.bottom, DS.s32)
         }
-        .themedList(Palette.violet)
+        .contentMargins(.top, DS.s8, for: .scrollContent)
+        .backdrop(Palette.violet)
         .navigationTitle(String(localized: "Неделя в историях"))
         .navigationBarTitleDisplayMode(.inline)
         .fullScreenCover(item: Binding(get: { open.map { IDInt(id: $0) } }, set: { open = $0?.id })) { b in
@@ -413,6 +404,79 @@ struct WeekStoriesList: View {
             if DebugFlags.args.contains("-week-open") { try? await Task.sleep(for: .milliseconds(700)); open = 0 }
             #endif
         }
+    }
+}
+
+extension WeekStoriesList {
+    /// Обложка истории: цвет главной категории недели, полоски «кадров», сумма и сравнение с прошлой неделей.
+    @ViewBuilder func cover(_ r: WeekRecap, back: Int, hero: Bool) -> some View {
+        let d = store.data
+        let c = Color(hex: r.topCategory?.category.colorHex ?? 0x8B5CF6)
+        let maxDay = max(r.days.map(\.sum).max() ?? 0, 1)
+        Button { open = back } label: {
+            VStack(alignment: .leading, spacing: hero ? DS.s12 : DS.s8) {
+                HStack(spacing: 3) {
+                    ForEach(0..<5, id: \.self) { _ in Capsule().fill(.white.opacity(0.55)).frame(height: 3) }
+                }
+                HStack(alignment: .top) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(back == 0 ? String(localized: "Прошлая неделя") : "\(DayFormat.dayMonth(r.interval.start)) – \(DayFormat.dayMonth(r.interval.end.addingTimeInterval(-1)))")
+                            .font(hero ? .headline : .footnote.weight(.semibold)).foregroundStyle(.white).lineLimit(1).minimumScaleFactor(0.8)
+                        if hero {
+                            Text("\(DayFormat.dayMonth(r.interval.start)) – \(DayFormat.dayMonth(r.interval.end.addingTimeInterval(-1)))")
+                                .font(.subheadline).foregroundStyle(.white.opacity(0.75))
+                        }
+                    }
+                    Spacer(minLength: 0)
+                    if let sym = r.topCategory?.category.symbol {
+                        Image(systemName: sym).font(hero ? .title3.weight(.semibold) : .footnote.weight(.semibold)).foregroundStyle(.white)
+                            .frame(width: hero ? 40 : 28, height: hero ? 40 : 28).background(Circle().fill(.white.opacity(0.2)))
+                    }
+                }
+                Spacer(minLength: hero ? DS.s8 : DS.s4)
+                if hero {
+                    // Неделя по дням — мини-столбики.
+                    HStack(alignment: .bottom, spacing: DS.s6) {
+                        ForEach(Array(r.days.enumerated()), id: \.offset) { _, day in
+                            Capsule().fill(.white.opacity(day.sum == maxDay ? 0.95 : 0.4))
+                                .frame(height: max(4, 44 * day.sum / maxDay))
+                                .frame(maxWidth: .infinity)
+                        }
+                    }
+                    .frame(height: 44, alignment: .bottom)
+                }
+                Text(Money.format(r.spent, d.base))
+                    .font(.system(hero ? .largeTitle : .title3, design: .rounded, weight: .bold)).monospacedDigit()
+                    .foregroundStyle(.white).lineLimit(1).minimumScaleFactor(0.5)
+                    .moneyPrivacy(store.hide)
+                HStack(spacing: DS.s6) {
+                    if let top = r.topCategory {
+                        Text(top.category.name).lineLimit(1)
+                    }
+                    if let ch = r.change {
+                        Text(verbatim: (ch > 0 ? "↑ " : "↓ ") + DebtHero.pct(abs(ch)))
+                            .padding(.horizontal, DS.s6).padding(.vertical, 2)
+                            .background(Capsule().fill(.white.opacity(0.2)))
+                    }
+                    Spacer(minLength: 0)
+                    if hero {
+                        Label(String(localized: "Смотреть"), systemImage: "play.fill")
+                            .font(.subheadline.weight(.semibold)).foregroundStyle(c.mix(with: .black, by: 0.35))
+                            .padding(.horizontal, DS.s14).frame(height: 36).background(Capsule().fill(.white))
+                    }
+                }
+                .font(hero ? .subheadline.weight(.medium) : .caption.weight(.medium)).foregroundStyle(.white.opacity(0.9))
+            }
+            .padding(hero ? DS.s20 : DS.s14)
+            .frame(maxWidth: .infinity, minHeight: hero ? 260 : 170, alignment: .topLeading)
+            .background(
+                RoundedRectangle(cornerRadius: DS.r2XL, style: .continuous)
+                    .fill(LinearGradient(colors: [c.mix(with: .white, by: 0.1), c.mix(with: .black, by: 0.45)], startPoint: .topLeading, endPoint: .bottomTrailing))
+            )
+            .overlay(RoundedRectangle(cornerRadius: DS.r2XL, style: .continuous).strokeBorder(.white.opacity(0.12)))
+            .shadow(color: c.opacity(hero ? 0.3 : 0.15), radius: hero ? 16 : 8, y: 6)
+        }
+        .buttonStyle(PressStyle())
     }
 }
 

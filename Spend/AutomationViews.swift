@@ -406,19 +406,29 @@ private struct SiriDemo: View {
             .background(RoundedRectangle(cornerRadius: DS.rXL, style: .continuous).fill(Palette.ink.opacity(0.07)))
             // Ответ. Место под него занято всегда — карточка не прыгает, пока фраза печатается.
             if let p = current {
-                HStack(spacing: DS.s10) {
-                    Image(systemName: p.1).font(.system(.subheadline, weight: .bold)).foregroundStyle(Palette.onAccent)
-                        .frame(width: 34, height: 34).background(Circle().fill(Palette.accent))
-                    Text(p.2).font(.subheadline.weight(.semibold))
-                    Spacer()
-                    Text(verbatim: p.3).font(.system(.headline, design: .rounded).weight(.bold)).monospacedDigit()
-                    Image(systemName: "checkmark.circle.fill").foregroundStyle(Palette.income)
+                // Пока фраза звучит — «Слушаю…», затем готовая запись. Пустого окна больше нет.
+                ZStack {
+                    HStack(spacing: DS.s10) {
+                        Image(systemName: "waveform").font(.system(.subheadline, weight: .bold)).foregroundStyle(Palette.magenta)
+                            .symbolEffect(.variableColor.iterative, isActive: listening && !reduceMotion)
+                            .frame(width: 34, height: 34).background(Circle().fill(Palette.magenta.opacity(0.15)))
+                        Text(String(localized: "Слушаю…")).font(.subheadline.weight(.medium)).foregroundStyle(Palette.muted)
+                        Spacer()
+                    }
+                    .opacity(recorded ? 0 : 1)
+                    HStack(spacing: DS.s10) {
+                        Image(systemName: p.1).font(.system(.subheadline, weight: .bold)).foregroundStyle(.white)
+                            .frame(width: 34, height: 34).background(Circle().fill(Palette.magenta))
+                        Text(p.2).font(.subheadline.weight(.semibold))
+                        Spacer()
+                        Text(verbatim: p.3).font(.system(.headline, design: .rounded).weight(.bold)).monospacedDigit()
+                        Image(systemName: "checkmark.circle.fill").foregroundStyle(Palette.income)
+                    }
+                    .opacity(recorded ? 1 : 0)
+                    .offset(y: recorded ? 0 : 8)
                 }
                 .padding(DS.s12)
-                .background(RoundedRectangle(cornerRadius: DS.rL, style: .continuous).fill(Palette.accent.opacity(0.12)))
-                .opacity(recorded ? 1 : 0)
-                .offset(y: recorded ? 0 : 8)
-                .scaleEffect(recorded ? 1 : 0.97)
+                .background(RoundedRectangle(cornerRadius: DS.rL, style: .continuous).fill(Palette.magenta.opacity(0.10)))
             }
             Text(String(localized: "Команды работают сразу, без настройки: с Siri, в приложении «Команды», на кнопке действия и через «Коснуться задней панели»."))
                 .font(.caption).foregroundStyle(Palette.muted).fixedSize(horizontal: false, vertical: true)

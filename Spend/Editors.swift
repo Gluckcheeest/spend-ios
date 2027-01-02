@@ -248,38 +248,39 @@ struct EditorHeader: View {
                 .listRowBackground(Color.clear)
                 .listRowInsets(EdgeInsets())
             } else {
-                // Баннер: цвет объекта во всю ширину, крупный знак-водяной знак справа, плитка и название слева.
-                HStack(spacing: DS.s14) {
-                    plate
-                    VStack(alignment: .leading, spacing: DS.s4) {
-                        Text(title.isEmpty ? String(localized: "Без названия") : title)
-                            .font(.system(.title3, design: .rounded, weight: .bold))
-                            .foregroundStyle(title.isEmpty ? Palette.muted : Palette.ink)
-                            .lineLimit(2)
-                        if let amount, amount > 0 {
-                            amountText(amount).foregroundStyle(color.mix(with: .white, by: 0.15))
-                        }
-                    }
-                    Spacer(minLength: 0)
-                }
-                .padding(.horizontal, DS.s16)
-                .frame(maxWidth: .infinity, minHeight: 104, alignment: .leading)
-                .background {
-                    ZStack(alignment: .trailing) {
-                        LinearGradient(colors: [color.opacity(reduceTransparency ? 0.18 : 0.34), color.opacity(0.10)], startPoint: .topLeading, endPoint: .bottomTrailing)
-                        RadialGradient(colors: [color.opacity(0.35), .clear], center: .leading, startRadius: 4, endRadius: 180)
+                // Витрина по центру, как в редакторах подписки и долга: знак со светом, название, сумма.
+                VStack(spacing: DS.s10) {
+                    ZStack {
+                        Circle()
+                            .fill(LinearGradient(colors: [color.mix(with: .white, by: 0.22), color.mix(with: .black, by: 0.1)], startPoint: .top, endPoint: .bottom))
+                            .overlay(Circle().strokeBorder(Color.white.opacity(0.25), lineWidth: 1))
                         SymbolView(symbol)
-                            .font(.system(size: 110, weight: .bold))
-                            .foregroundStyle(color.opacity(0.16))
-                            .rotationEffect(.degrees(-14))
-                            .offset(x: 26, y: 10)
+                            .font(.system(size: DS.fixed(34), weight: .semibold))
+                            .foregroundStyle(.white)
+                            .contentTransition(.symbolEffect(.replace))
+                            .symbolEffect(.bounce, value: symbol)
                     }
-                    .background(.surface)
+                    .frame(width: 88, height: 88)
+                    .background { if !reduceTransparency { Circle().fill(color.opacity(0.4)).blur(radius: 22).scaleEffect(1.2) } }
+                    .padding(.top, DS.s20)
+                    Text(title.isEmpty ? String(localized: "Без названия") : title)
+                        .font(.system(.title2, design: .rounded, weight: .bold))
+                        .foregroundStyle(title.isEmpty ? Palette.faint : Palette.ink)
+                        .lineLimit(1).minimumScaleFactor(0.7)
+                        .padding(.horizontal, DS.s16)
+                    if let amount, amount > 0 {
+                        Text(Money.format(amount, currency))
+                            .font(.system(size: DS.fixed(30), weight: .bold, design: .rounded)).monospacedDigit()
+                            .foregroundStyle(color.mix(with: .white, by: 0.25))
+                            .contentTransition(.numericText(value: amount))
+                            .animation(DS.Motion.snappy, value: amount)
+                            .lineLimit(1).minimumScaleFactor(0.5)
+                    }
                 }
-                .clipShape(RoundedRectangle(cornerRadius: DS.r2XL, style: .continuous))
-                .overlay(RoundedRectangle(cornerRadius: DS.r2XL, style: .continuous).strokeBorder(color.opacity(0.28)))
+                .frame(maxWidth: .infinity)
+                .padding(.bottom, DS.s8)
                 .listRowBackground(Color.clear)
-                .listRowInsets(EdgeInsets(top: DS.s4, leading: 0, bottom: DS.s4, trailing: 0))
+                .listRowInsets(EdgeInsets())
             }
         }
         .animation(DS.Motion.move, value: color)

@@ -357,11 +357,12 @@ struct LoyaltyEditor: View {
                 Section {
                     LoyaltyCardFace(card: card.name.isEmpty ? LoyaltyCard(name: String(localized: "Новая карта"), code: card.code, colorHex: card.colorHex) : card,
                                     saved: nil, currency: store.data.base)
-                        .padding(.horizontal, DS.s24).padding(.vertical, DS.s8)
+                        // Запас под тень карты: строка списка обрезает всё за своим краем — была полоса фона.
+                        .padding(.horizontal, DS.s32).padding(.top, DS.s12).padding(.bottom, DS.s32)
                 }
                 .listRowBackground(Color.clear).listRowInsets(EdgeInsets())
                 Section {
-                    HStack(spacing: DS.s12) {
+                    HStack(spacing: DS.s8) {
                         if DataScannerViewController.isSupported {
                             scanTile(String(localized: "Камерой"), "camera.viewfinder") { scanning = true }
                         }
@@ -372,7 +373,8 @@ struct LoyaltyEditor: View {
                     }
                     .listRowBackground(Color.clear).listRowInsets(EdgeInsets())
                 } footer: {
-                    Text(note ?? String(localized: "Наведите камеру на штрихкод или выберите снимок карты — код и формат заполнятся сами."))
+                    if let note { Text(note).foregroundStyle(Palette.coral) }
+                    else { Text(String(localized: "Код и формат заполнятся сами.")) }
                 }
                 Section {
                     IconField(symbol: "storefront.fill") { TextField(String(localized: "Магазин"), text: $card.name) }
@@ -395,39 +397,61 @@ struct LoyaltyEditor: View {
                             .keyboardType(.decimalPad).multilineTextAlignment(.trailing).frame(width: 70).monospacedDigit()
                         Text(verbatim: "%").foregroundStyle(Palette.muted)
                     }
+                    HStack(spacing: DS.s8) {
+                        ForEach([3.0, 5, 10, 15, 20], id: \.self) { v in
+                            let on = card.percent == v
+                            Button { withAnimation(.snappy) { card.percent = on ? nil : v } } label: {
+                                Text(verbatim: "\(Int(v))%").font(.subheadline.weight(.semibold).monospacedDigit())
+                                    .foregroundStyle(on ? Palette.onInk : Palette.ink)
+                                    .frame(maxWidth: .infinity).frame(height: 34)
+                                    .background(Capsule().fill(on ? AnyShapeStyle(Color(hex: card.colorHex)) : AnyShapeStyle(Palette.ink.opacity(0.07))))
+                            }
+                            .buttonStyle(PressStyle())
+                        }
+                    }
                 } footer: {
                     Text(String(localized: "Для покупок, где скидка не отмечена и не найдена в чеке, выгода посчитается примерно — со знаком «≈»."))
                 }
                 Section {
-                    // Все цвета сразу — сеткой в два ряда, без обрезанного кружка у края.
-                    LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: DS.s8), count: 7), spacing: DS.s12) {
-                        ForEach(Palette.swatches, id: \.self) { h in
-                            let on = card.colorHex == h
-                            Circle().fill(Color(hex: h))
-                                .frame(width: 34, height: 34)
-                                .overlay { if on { Image(systemName: "checkmark").font(.footnote.weight(.bold)).foregroundStyle(.white) } }
-                                .padding(3)
-                                .overlay(Circle().strokeBorder(Color(hex: h).opacity(on ? 0.9 : 0), lineWidth: 2))
-                                .contentShape(Circle())
-                                .onTapGesture { withAnimation(.snappy) { card.colorHex = h } }
-                                .accessibilityLabel(Text(String(localized: "Цвет")))
-                                .accessibilityAddTraits(on ? .isSelected : [])
+                    ScrollViewReader { proxy in
+                        ScrollView(.horizontal) {
+                            HStack(spacing: DS.s12) {
+                                ForEach(Palette.swatches, id: \.self) { h in
+                                    let on = card.colorHex == h
+                                    Button { withAnimation(.spring(duration: 0.3, bounce: 0.35)) { card.colorHex = h } } label: {
+                                        Circle().fill(Color(hex: h))
+                                            .frame(width: on ? 42 : 34, height: on ? 42 : 34)
+                                            .overlay(Circle().strokeBorder(Palette.ink, lineWidth: on ? 2.5 : 0).padding(-5))
+                                            .shadow(color: Color(hex: h).opacity(on ? 0.45 : 0), radius: 8, y: 3)
+                                            .frame(width: 48, height: 48)
+                                    }
+                                    .buttonStyle(PressStyle())
+                                    .id(h)
+                                    .accessibilityLabel(Text(String(localized: "Цвет")))
+                                    .accessibilityAddTraits(on ? .isSelected : [])
+                                }
+                            }
+                            .padding(.horizontal, DS.s16).padding(.vertical, DS.s6)
                         }
+                        .scrollIndicators(.hidden)
+                        .onAppear { proxy.scrollTo(card.colorHex, anchor: .center) }
                     }
-                    .padding(.vertical, DS.s6)
+                    .listRowInsets(EdgeInsets())
                     .sensoryFeedback(.selection, trigger: card.colorHex)
                 } header: { Text(String(localized: "Цвет")) }
                 Section {
-                    TextField(String(localized: "Например: Kaufland, KAUFLAND 1234"), text: Binding(
-                        get: { card.merchants.joined(separator: ", ") },
-                        set: { card.merchants = $0.split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty } }))
-                } header: { Text(String(localized: "Как магазин пишется в тратах")) } footer: {
+                    IconField(symbol: "text.magnifyingglass") {
+                        TextField(String(localized: "Как пишется в тратах: Kaufland, KAUFLAND 1234"), text: Binding(
+                            get: { card.merchants.joined(separator: ", ") },
+                            set: { card.merchants = $0.split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty } }))
+                    }
+                    IconField(symbol: "note.text") {
+                        TextField(String(localized: "Заметка: например, скидки по средам"), text: Binding(get: { card.note ?? "" }, set: { card.note = $0.isEmpty ? nil : $0 }), axis: .vertical)
+                    }
+                } footer: {
                     let n = store.data.txns.filter { card.matches($0) }.count
                     Text(n > 0 ? String(localized: "Нашли покупок: \(n). По ним Embera посчитает выгоду и покажет карту в нужной трате.")
                                : String(localized: "Покупки с таким магазином Embera свяжет с картой: покажет её в трате и посчитает выгоду."))
-                }
-                Section(String(localized: "Заметка")) {
-                    TextField(String(localized: "Например, скидки по средам"), text: Binding(get: { card.note ?? "" }, set: { card.note = $0.isEmpty ? nil : $0 }), axis: .vertical)
                 }
                 if !isNew {
                     Section { Button(String(localized: "Удалить карту"), role: .destructive) { confirmDelete = true } }
@@ -473,13 +497,11 @@ struct LoyaltyEditor: View {
     }
 
     private func tileLabel(_ t: String, _ symbol: String) -> some View {
-        VStack(spacing: DS.s8) {
-            Image(systemName: symbol).font(.title2)
-            Text(t).font(.subheadline.weight(.semibold))
-        }
-        .foregroundStyle(Palette.ink)
-        .frame(maxWidth: .infinity, minHeight: 84)
-        .background(RoundedRectangle(cornerRadius: DS.rXL, style: .continuous).fill(.surface))
+        Label(t, systemImage: symbol)
+            .font(.subheadline.weight(.semibold))
+            .foregroundStyle(Palette.ink)
+            .frame(maxWidth: .infinity).frame(height: 46)
+            .glass(Capsule())
     }
 
     private func scanTile(_ t: String, _ symbol: String, action: @escaping () -> Void) -> some View {

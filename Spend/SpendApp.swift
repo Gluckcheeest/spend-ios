@@ -7,6 +7,7 @@ struct SpendApp: App {
 
     init() {
         SpendTips.configure()
+        CrashReports.start()
         // Календарь выбора даты остаётся цветным: белая отметка дня на белом не читается.
         UIDatePicker.appearance().tintColor = UIColor(Palette.accent)
     }

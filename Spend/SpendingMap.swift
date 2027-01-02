@@ -78,14 +78,19 @@ struct SpendingMapView: View {
             }
             .mapStyle(.standard(pointsOfInterest: .excludingAll))
             .mapControls { MapCompass(); MapUserLocationButton() }
-            .ignoresSafeArea(edges: .bottom)
+            // Карта под навбаром целиком (без полосы фона), кнопки карты — ниже переключателя периода.
+            .safeAreaPadding(.top, 56)
+            .ignoresSafeArea()
 
-            if places.isEmpty { emptyCard(d) } else { listCard(places, d) }
+            // Карточка приподнята: под ней остаётся место для подписи «Карты» и «Правовые документы».
+            Group { if places.isEmpty { emptyCard(d) } else { listCard(places, d) } }
+                .padding(.bottom, DS.s24)
         }
-        .safeAreaInset(edge: .top) {
+        .overlay(alignment: .top) {
             Segments(selection: $period.animation(.snappy), items: [(0, String(localized: "30 дней")), (1, String(localized: "Прошлый")), (2, String(localized: "3 месяца")), (3, String(localized: "Год"))])
             .padding(.horizontal, DS.s16).padding(.top, DS.s4)
         }
+        .toolbarBackground(.hidden, for: .navigationBar)
         .navigationTitle(String(localized: "Карта трат"))
         .navigationBarTitleDisplayMode(.inline)
         .onChange(of: period) { _, _ in selected = nil; withAnimation { position = .automatic } }

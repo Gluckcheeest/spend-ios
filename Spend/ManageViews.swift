@@ -208,9 +208,10 @@ struct CategoriesView: View {
         GlassList {
             Section {
                 VStack(spacing: DS.s14) {
+                    Segments(selection: $kind.animation(.snappy), items: [(TxKind.expense, String(localized: "Расходы")), (TxKind.income, String(localized: "Доходы"))])
                     summary(d, month: month, expCount: expCount, incCount: incCount)
-                    Segments(selection: $kind, items: [(TxKind.expense, String(localized: "Расходы")), (TxKind.income, String(localized: "Доходы"))])
                 }
+                .padding(.top, DS.s4)
                 .listRowBackground(Color.clear)
                 .listRowInsets(EdgeInsets())
             }
@@ -340,44 +341,35 @@ struct CategoriesView: View {
         let shares = named.map { ($0.0, $0.1) }
         let tint = kind == .income ? Palette.income : Palette.blue
         return VStack(alignment: .leading, spacing: DS.s12) {
-            HStack(alignment: .firstTextBaseline) {
-                VStack(alignment: .leading, spacing: DS.s2) {
-                    Text(kind == .income ? String(localized: "Доходы") : String(localized: "Расходы"))
+            HStack(alignment: .center, spacing: DS.s16) {
+                VStack(alignment: .leading, spacing: DS.s4) {
+                    Text(String(localized: "За \(DayFormat.monthName(month.start))"))
                         .font(.caption.weight(.semibold)).foregroundStyle(tint)
                     Text(Money.format(total, d.base)).font(.system(.title, design: .rounded).weight(.bold))
+                        .lineLimit(1).minimumScaleFactor(0.6)
                         .contentTransition(.numericText()).moneyPrivacy(store.hide)
+                    Text(String(localized: "Категорий: \(kind == .income ? incCount : expCount)")).font(.caption).foregroundStyle(Palette.muted)
                 }
-                Spacer()
-                // Кольцо долей: каждая категория — своей дугой.
+                Spacer(minLength: 0)
+                // Кольцо долей: каждая категория — своей дугой, в центре доля самой крупной.
                 ZStack {
-                    Circle().stroke(Palette.ink.opacity(0.08), lineWidth: 9)
+                    Circle().stroke(Palette.ink.opacity(0.08), lineWidth: 8)
                     ForEach(shares.indices, id: \.self) { i in
                         let start = shares.prefix(i).reduce(0) { $0 + $1.1 } / max(total, 0.01)
                         let end = start + shares[i].1 / max(total, 0.01)
-                        Circle().trim(from: start + 0.004, to: max(start + 0.006, end - 0.004))
-                            .stroke(shares[i].0, style: StrokeStyle(lineWidth: 9, lineCap: .round))
+                        Circle().trim(from: start + 0.006, to: max(start + 0.008, end - 0.006))
+                            .stroke(shares[i].0, style: StrokeStyle(lineWidth: 8, lineCap: .round))
                             .rotationEffect(.degrees(-90))
                     }
-                    Text(DayFormat.month(month.start).prefix(3)).font(.caption2.weight(.semibold)).foregroundStyle(Palette.muted)
-                }
-                .frame(width: 64, height: 64)
-                .animation(.snappy, value: kind)
-            }
-            GeometryReader { g in
-                HStack(spacing: 2) {
-                    if shares.isEmpty {
-                        Capsule().fill(Palette.ink.opacity(0.08))
-                    } else {
-                        ForEach(shares.indices, id: \.self) { i in
-                            Capsule().fill(shares[i].0)
-                                .frame(width: max(4, (g.size.width - CGFloat(shares.count - 1) * 2) * shares[i].1 / max(total, 0.01)))
-                        }
+                    if let first = shares.first {
+                        Text(verbatim: "\(Int((first.1 / max(total, 0.01) * 100).rounded()))%")
+                            .font(.system(.subheadline, design: .rounded).weight(.bold)).monospacedDigit()
                     }
                 }
+                .frame(width: 66, height: 66)
+                .padding(4)
+                .animation(.snappy, value: kind)
             }
-            .frame(height: 10)
-            .animation(.snappy, value: kind)
-            .accessibilityHidden(true)
             // Топ-3 категории: точка цвета, название и доля.
             if named.isEmpty {
                 Label(String(localized: "Расходных: \(expCount) · доходных: \(incCount)"), systemImage: "square.grid.2x2.fill")
@@ -523,12 +515,15 @@ struct HistoryDay: Identifiable {
 struct TemplatesView: View {
     @Environment(SpendStore.self) private var store
     @State private var entry: EntryConfig?
+    @State private var editing: TxnTemplate?
+    @State private var adding = false
 
     var body: some View {
         let d = store.data
         GlassList {
             if d.templates.isEmpty {
-                EmptyState(symbol: "bookmark", title: String(localized: "Шаблонов пока нет"), subtitle: String(localized: "Сохраните частую трату как шаблон из экрана ввода или из карточки операции — потом её можно записать в одно касание."))
+                EmptyState(symbol: "bookmark", title: String(localized: "Шаблонов пока нет"), subtitle: String(localized: "Сохраните частую трату как шаблон из экрана ввода или из карточки операции — потом её можно записать в одно касание."),
+                           button: String(localized: "Создать шаблон")) { adding = true }
                     .listRowBackground(Color.clear)
             }
             if !d.templates.isEmpty {
@@ -571,6 +566,13 @@ struct TemplatesView: View {
                     entry = EntryConfig(kind: t.kind, amount: t.amount, currency: t.currency, categoryID: t.categoryID, accountID: t.accountID, note: t.note, source: .template)
                 }
                 .listRowBackground(Rectangle().fill(.surface))
+                .contextMenu {
+                    Button { editing = t } label: { Label(String(localized: "Изменить"), systemImage: "pencil") }
+                    Button(role: .destructive) { store.change { $0.templates.removeAll { $0.id == t.id } } } label: { Label(String(localized: "Удалить"), systemImage: "trash") }
+                }
+                .swipeActions(edge: .leading) {
+                    Button { editing = t } label: { Label(String(localized: "Изменить"), systemImage: "pencil") }.tint(Palette.violet)
+                }
             }
             .onDelete { idx in store.change { $0.templates.remove(atOffsets: idx) } }
             .onMove { from, to in store.change { $0.templates.move(fromOffsets: from, toOffset: to) } }
@@ -580,8 +582,15 @@ struct TemplatesView: View {
         .themedList(Palette.violet)
         .navigationTitle(String(localized: "Шаблоны"))
         .navigationBarTitleDisplayMode(.inline)
-        .toolbar { if !d.templates.isEmpty { EditButton() } }
+        .toolbar {
+            if !d.templates.isEmpty { ToolbarItem(placement: .primaryAction) { EditButton() } }
+            ToolbarItem(placement: .primaryAction) {
+                Button { adding = true } label: { Image(systemName: "plus").accessibilityLabel(Text(String(localized: "Новый шаблон"))) }
+            }
+        }
         .sheet(item: $entry) { c in EntrySheet(config: c).environment(store) }
+        .sheet(isPresented: $adding) { TemplateEditor(template: nil, base: d.base).environment(store) }
+        .sheet(item: $editing) { t in TemplateEditor(template: t, base: d.base).environment(store) }
     }
 }
 
@@ -622,33 +631,6 @@ struct RulesView: View {
                 .card(padding: DS.s16, radius: DS.rCard, tint: Palette.sky)
                 .listRowInsets(EdgeInsets()).listRowBackground(Color.clear).listRowSeparator(.hidden)
             }
-            Section {
-                ForEach(d.rules) { r in
-                    HStack(spacing: DS.s12) {
-                        let c = d.category(r.categoryID)
-                        CategoryIcon(symbol: r.ignore ? "nosign" : (c?.symbol ?? "questionmark"), color: r.ignore ? Palette.muted : Color(hex: c?.colorHex ?? 0x8E8E98), size: DS.iconM)
-                        VStack(alignment: .leading, spacing: DS.s2) {
-                            Text("«\(r.contains)»").font(.body.weight(.medium))
-                            Text(r.ignore ? String(localized: "Не записывать") : String(localized: "→ \(c?.name ?? String(localized: "Без категории"))")).font(.caption).foregroundStyle(Palette.muted)
-                        }
-                        Spacer()
-                        Toggle(isOn: Binding(get: { r.ignore }, set: { v in
-                            store.change { d in if let i = d.rules.firstIndex(where: { $0.id == r.id }) { d.rules[i].ignore = v } }
-                        })) {
-                            Label(String(localized: "Игнор"), systemImage: "nosign").font(.caption.weight(.semibold))
-                        }
-                        .toggleStyle(.button)
-                        .tint(Palette.coral)
-                    }
-                }
-                .onDelete { idx in store.change { $0.rules.remove(atOffsets: idx) } }
-            } header: {
-                Text(String(localized: "Правила"))
-            } footer: {
-                Text(String(localized: "Правило создаётся само, когда вы меняете категорию у операции с местом покупки. Кнопка «Игнор» — такие покупки Apple Pay не записываются (например, пополнение своей же карты). Смахните влево, чтобы удалить."))
-            }
-            .listRowBackground(Rectangle().fill(.surface))
-
             Section(String(localized: "Новое правило")) {
                 IconField(symbol: "storefront.fill") { TextField(String(localized: "Место содержит… (например, Lidl)"), text: $newText) }
                 Button {
@@ -695,6 +677,45 @@ struct RulesView: View {
                         .foregroundStyle(ready ? Palette.violet : Palette.faint)
                 }
                 .disabled(!ready)
+            }
+            .listRowBackground(Rectangle().fill(.surface))
+            Section {
+                if d.rules.isEmpty {
+                    // Пустой список — пример того, как выглядит правило, вместо голого заголовка.
+                    HStack(spacing: DS.s12) {
+                        Text(verbatim: "«Lidl»").font(.body.weight(.semibold))
+                            .padding(.horizontal, DS.s12).frame(height: 34).background(Capsule().fill(Palette.ink.opacity(0.07)))
+                        Image(systemName: "arrow.right").font(.footnote.weight(.bold)).foregroundStyle(Palette.faint)
+                        CategoryIcon(symbol: "cart.fill", color: Palette.income, size: 30)
+                        Text(String(localized: "Продукты")).font(.body.weight(.medium))
+                        Spacer(minLength: 0)
+                    }
+                    .padding(.vertical, DS.s4)
+                    .opacity(0.75)
+                }
+                ForEach(d.rules) { r in
+                    HStack(spacing: DS.s12) {
+                        let c = d.category(r.categoryID)
+                        CategoryIcon(symbol: r.ignore ? "nosign" : (c?.symbol ?? "questionmark"), color: r.ignore ? Palette.muted : Color(hex: c?.colorHex ?? 0x8E8E98), size: DS.iconM)
+                        VStack(alignment: .leading, spacing: DS.s2) {
+                            Text("«\(r.contains)»").font(.body.weight(.medium))
+                            Text(r.ignore ? String(localized: "Не записывать") : String(localized: "→ \(c?.name ?? String(localized: "Без категории"))")).font(.caption).foregroundStyle(Palette.muted)
+                        }
+                        Spacer()
+                        Toggle(isOn: Binding(get: { r.ignore }, set: { v in
+                            store.change { d in if let i = d.rules.firstIndex(where: { $0.id == r.id }) { d.rules[i].ignore = v } }
+                        })) {
+                            Label(String(localized: "Игнор"), systemImage: "nosign").font(.caption.weight(.semibold))
+                        }
+                        .toggleStyle(.button)
+                        .tint(Palette.coral)
+                    }
+                }
+                .onDelete { idx in store.change { $0.rules.remove(atOffsets: idx) } }
+            } header: {
+                Text(String(localized: "Правила"))
+            } footer: {
+                Text(String(localized: "Правило создаётся само, когда вы меняете категорию у операции с местом покупки. Кнопка «Игнор» — такие покупки Apple Pay не записываются (например, пополнение своей же карты). Смахните влево, чтобы удалить."))
             }
             .listRowBackground(Rectangle().fill(.surface))
         }
@@ -862,58 +883,102 @@ struct CurrencyView: View {
         }
     }
 
-    /// Конвертер: две строки «отдаю / получаю» с флагами и круглая кнопка обмена между ними.
+    /// Конвертер: одна карточка «отдаю / получаю», кнопка обмена на стыке, быстрые суммы и избранные валюты.
     private func converter(_ d: AppData) -> some View {
         let result = d.convert(amount ?? 0, from: from, to: to)
-        return VStack(spacing: 0) {
-            VStack(alignment: .leading, spacing: DS.s10) {
-                HStack {
-                    Menu { picker($from) } label: { currencyChip(from) }
-                    Spacer()
+        let rate = d.convert(1, from: from, to: to)
+        let back = d.convert(1, from: to, to: from)
+        let quickTo = Array((d.settings.favoriteCurrencies + d.accounts.map(\.currency) + ["EUR", "USD", "GBP"]).uniqued().filter { $0 != from }.prefix(6))
+        return VStack(spacing: DS.s12) {
+            VStack(spacing: 0) {
+                // Отдаю
+                VStack(alignment: .leading, spacing: DS.s8) {
+                    HStack {
+                        Text(String(localized: "Отдаю")).font(.caption.weight(.medium)).foregroundStyle(Palette.muted)
+                        Spacer()
+                        Menu { picker($from) } label: { currencyChip(from) }
+                    }
+                    AmountField(placeholder: "0", value: $amount, currency: from)
+                        .font(.system(size: DS.fixed(40), weight: .bold, design: .rounded))
                 }
-                AmountField(placeholder: String(localized: "Сумма"), value: $amount, currency: from)
-                    .font(.system(.largeTitle, design: .rounded, weight: .bold))
-            }
-            .padding(DS.s16)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background(RoundedRectangle(cornerRadius: DS.r2XL, style: .continuous).fill(.surface))
-            .overlay(alignment: .bottom) {
-                Button {
-                    withAnimation(.spring(duration: 0.4, bounce: 0.3)) { swap(&from, &to); swapTurns += 1 }
-                } label: {
-                    Image(systemName: "arrow.up.arrow.down").font(.headline.weight(.bold)).foregroundStyle(Palette.onInk)
-                        .frame(width: 46, height: 46)
-                        .background(Circle().fill(Palette.ink))
-                        .overlay(Circle().strokeBorder(.cutout, lineWidth: 4))
-                        .rotationEffect(.degrees(Double(swapTurns) * 180))
+                .padding(DS.s16)
+                ZStack {
+                    Rectangle().fill(Palette.ink.opacity(0.08)).frame(height: 1)
+                    Button {
+                        withAnimation(.spring(duration: 0.4, bounce: 0.3)) { swap(&from, &to); swapTurns += 1 }
+                    } label: {
+                        Image(systemName: "arrow.up.arrow.down").font(.headline.weight(.bold)).foregroundStyle(.white)
+                            .frame(width: 44, height: 44)
+                            .background(Circle().fill(LinearGradient(colors: [Palette.cyan, Palette.blue], startPoint: .top, endPoint: .bottom)))
+                            .shadow(color: Palette.cyan.opacity(0.4), radius: 8, y: 3)
+                            .rotationEffect(.degrees(Double(swapTurns) * 180))
+                    }
+                    .buttonStyle(PressStyle())
+                    .accessibilityLabel(Text(String(localized: "Поменять местами")))
                 }
-                .buttonStyle(PressStyle())
-                .offset(y: 26)
-                .zIndex(1)
-                .accessibilityLabel(Text(String(localized: "Поменять местами")))
-            }
-            .zIndex(1)
-            VStack(alignment: .leading, spacing: DS.s10) {
-                HStack {
-                    Menu { picker($to) } label: { currencyChip(to) }
-                    Spacer()
+                .frame(height: 44)
+                // Получаю
+                VStack(alignment: .leading, spacing: DS.s8) {
+                    HStack {
+                        Text(String(localized: "Получаю")).font(.caption.weight(.medium)).foregroundStyle(Palette.muted)
+                        Spacer()
+                        Menu { picker($to) } label: { currencyChip(to) }
+                    }
+                    Text(Money.format(result, to))
+                        .font(.system(size: DS.fixed(40), weight: .bold, design: .rounded)).monospacedDigit()
+                        .foregroundStyle(Palette.cyan.mix(with: .white, by: 0.25))
+                        .lineLimit(1).minimumScaleFactor(0.5)
+                        .contentTransition(.numericText(value: result))
+                        .animation(.snappy, value: result)
+                    HStack(spacing: DS.s6) {
+                        Text(verbatim: "1 \(from) = \(Self.rateText(rate)) \(to)")
+                        Text(verbatim: "·").foregroundStyle(Palette.faint)
+                        Text(verbatim: "1 \(to) = \(Self.rateText(back)) \(from)")
+                    }
+                    .font(.caption.weight(.medium).monospacedDigit()).foregroundStyle(Palette.muted).lineLimit(1).minimumScaleFactor(0.8)
                 }
-                Text(Money.format(result, to))
-                    .font(.system(.largeTitle, design: .rounded, weight: .bold))
-                    .foregroundStyle(Palette.ink)
-                    .lineLimit(1).minimumScaleFactor(0.5)
-                    .contentTransition(.numericText())
-                    .animation(.snappy, value: result)
-                Text(verbatim: "1 \(from) = \(String(format: "%.4f", d.convert(1, from: from, to: to)).replacingOccurrences(of: ".", with: AppLocale.decimalSeparator)) \(to)")
-                    .font(.caption.weight(.semibold)).foregroundStyle(Palette.cyan)
+                .padding(DS.s16)
             }
-            .padding(DS.s16)
-            .padding(.top, DS.s8)
-            .frame(maxWidth: .infinity, alignment: .leading)
             .background(RoundedRectangle(cornerRadius: DS.r2XL, style: .continuous)
-                .fill(SurfaceGradient(colors: [Palette.cyan.opacity(0.22)], startPoint: .topLeading, endPoint: .bottomTrailing)))
-            .overlay(RoundedRectangle(cornerRadius: DS.r2XL, style: .continuous).strokeBorder(Palette.cyan.opacity(0.25)))
-            .padding(.top, DS.s6)
+                .fill(SurfaceGradient(colors: [Palette.cyan.opacity(0.16)], startPoint: .bottom, endPoint: .top)))
+            .overlay(RoundedRectangle(cornerRadius: DS.r2XL, style: .continuous).strokeBorder(Palette.cyan.opacity(0.22)))
+            // Быстрые суммы
+            HStack(spacing: DS.s8) {
+                ForEach([10.0, 50, 100, 500, 1000], id: \.self) { v in
+                    let on = amount == v
+                    Button { withAnimation(.snappy) { amount = v } } label: {
+                        Text(verbatim: v >= 1000 ? "1K" : String(Int(v)))
+                            .font(.subheadline.weight(.semibold).monospacedDigit())
+                            .foregroundStyle(on ? Palette.onInk : Palette.ink)
+                            .frame(maxWidth: .infinity).frame(height: 36)
+                            .background(Capsule().fill(on ? AnyShapeStyle(Palette.ink) : AnyShapeStyle(Palette.ink.opacity(0.08))))
+                    }
+                    .buttonStyle(PressStyle())
+                }
+            }
+            // Куда перевести — одним касанием
+            ScrollView(.horizontal) {
+                HStack(spacing: DS.s8) {
+                    ForEach(quickTo, id: \.self) { c in
+                        let on = c == to
+                        Button { withAnimation(.snappy) { to = c } } label: {
+                            HStack(spacing: DS.s6) {
+                                CurrencyBadge(code: c, size: 18)
+                                VStack(alignment: .leading, spacing: 0) {
+                                    Text(c).font(.caption.weight(.semibold)).foregroundStyle(Palette.ink)
+                                    Text(Money.short(d.convert(amount ?? 0, from: from, to: c), c)).font(.caption2.monospacedDigit()).foregroundStyle(Palette.muted)
+                                        .moneyPrivacy(store.hide)
+                                }
+                            }
+                            .padding(.horizontal, DS.s12).frame(height: 44)
+                            .background(Capsule().fill(on ? Palette.cyan.opacity(0.22) : Palette.ink.opacity(0.06)))
+                            .overlay(Capsule().strokeBorder(on ? Palette.cyan.opacity(0.5) : .clear))
+                        }
+                        .buttonStyle(PressStyle())
+                    }
+                }
+            }
+            .scrollIndicators(.hidden)
         }
         .sensoryFeedback(.selection, trigger: swapTurns)
     }
@@ -963,5 +1028,109 @@ struct CurrencyView: View {
         .contextMenu {
             Button { symbolText = Money.customSymbols[c] ?? ""; symbolFor = c } label: { Label(String(localized: "Свой символ"), systemImage: "character.cursor.ibeam") }
         }
+    }
+}
+
+// MARK: - Редактор шаблона
+
+/// Новый шаблон с нуля: крупная сумма и знак категории сверху, ниже название, категория и счёт.
+struct TemplateEditor: View {
+    @Environment(SpendStore.self) private var store
+    @Environment(\.dismiss) private var dismiss
+    let original: TxnTemplate?
+    @State private var t: TxnTemplate
+    @State private var amountPad = false
+    @State private var picking = false
+
+    init(template: TxnTemplate?, base: String) {
+        original = template
+        _t = State(initialValue: template ?? TxnTemplate(name: "", kind: .expense, amount: 0, currency: base))
+    }
+
+    var body: some View {
+        let d = store.data
+        let c = d.category(t.categoryID)
+        let tint = Color(hex: c?.colorHex ?? (t.kind == .income ? 0x34D399 : 0x8B5CF6))
+        NavigationStack {
+            SpendForm(tint: tint) {
+                Section {
+                    VStack(spacing: DS.s12) {
+                        CategoryIcon(symbol: c?.symbol ?? t.kind.symbol, color: tint, size: 84)
+                            .background(Circle().fill(tint.opacity(0.35)).blur(radius: 22).scaleEffect(1.15))
+                            .padding(.top, DS.s24)
+                        Button { amountPad = true } label: {
+                            if t.amount > 0 {
+                                Text(Money.signed(t.amount, t.currency, kind: t.kind))
+                                    .font(.system(size: DS.fixed(38), weight: .bold, design: .rounded)).monospacedDigit()
+                                    .foregroundStyle(Palette.ink).contentTransition(.numericText(value: t.amount))
+                                    .lineLimit(1).minimumScaleFactor(0.5)
+                            } else {
+                                Label(String(localized: "Указать сумму"), systemImage: "plus")
+                                    .font(.headline).foregroundStyle(Palette.ink)
+                                    .padding(.horizontal, DS.s16).frame(height: 40).glass(Capsule())
+                            }
+                        }
+                        .buttonStyle(PressStyle())
+                    }
+                    .frame(maxWidth: .infinity).padding(.bottom, DS.s4)
+                    .listRowBackground(Color.clear).listRowInsets(EdgeInsets())
+                    .animation(.snappy, value: t.amount)
+                }
+                Section {
+                    Segments(selection: $t.kind.animation(.snappy), items: [(TxKind.expense, TxKind.expense.title), (TxKind.income, TxKind.income.title)])
+                        .listRowBackground(Color.clear).listRowInsets(EdgeInsets())
+                }
+                Section {
+                    IconField(symbol: "bookmark.fill") { TextField(String(localized: "Название, например «Кофе»"), text: $t.name) }
+                    Button { picking = true } label: {
+                        IconField(symbol: "square.grid.2x2.fill") {
+                            Text(String(localized: "Категория")).foregroundStyle(Palette.ink)
+                            Spacer()
+                            Text(c?.name ?? String(localized: "Не выбрана")).foregroundStyle(Palette.muted).lineLimit(1)
+                            Image(systemName: "chevron.right").font(.footnote.weight(.medium)).foregroundStyle(Palette.faint)
+                        }
+                    }
+                    IconField(symbol: "creditcard.fill") {
+                        Text(String(localized: "Счёт")).lineLimit(1)
+                        Spacer(minLength: DS.s8)
+                        Picker("", selection: $t.accountID) {
+                            Text(String(localized: "Основной")).tag(UUID?.none)
+                            ForEach(d.accounts) { a in Label(a.name, systemImage: a.kind.symbol).tag(Optional(a.id)) }
+                        }
+                        .labelsHidden().pickerValueOnly().fixedSize()
+                    }
+                    IconField(symbol: "text.alignleft") { TextField(String(localized: "Заметка (необязательно)"), text: $t.note) }
+                }
+            }
+            .navigationTitle(original == nil ? String(localized: "Новый шаблон") : String(localized: "Шаблон"))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button(String(localized: "Отмена")) { dismiss() } }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button(String(localized: "Готово")) { save() }
+                        .disabled(t.amount <= 0 || (t.name.trimmingCharacters(in: .whitespaces).isEmpty && c == nil))
+                }
+            }
+            .onChange(of: t.kind) { _, k in if let c, c.kind != k { t.categoryID = nil } }
+            .sheet(isPresented: $amountPad) {
+                SubAmountPad(amount: $t.amount, currency: $t.currency, rate: 0)
+                    .environment(store)
+                    .presentationDetents([.height(600), .large])
+                    .themedSheet(tint)
+            }
+            .sheet(isPresented: $picking) { CategoryPickerSheet(kind: t.kind, selection: $t.categoryID).environment(store) }
+        }
+        .presentationDetents([.large])
+    }
+
+    private func save() {
+        var x = t
+        x.name = x.name.trimmingCharacters(in: .whitespaces)
+        if x.name.isEmpty { x.name = store.data.category(x.categoryID)?.name ?? x.kind.title }
+        store.change { d in
+            if let i = d.templates.firstIndex(where: { $0.id == x.id }) { d.templates[i] = x } else { d.templates.append(x) }
+        }
+        store.show(original == nil ? String(localized: "Шаблон сохранён") : String(localized: "Шаблон обновлён"))
+        dismiss()
     }
 }

@@ -473,6 +473,8 @@ struct TripTicket: View {
     var budget: Double?
     var spent: Double? = nil
     var tint: Color = Palette.cyan
+    /// Тень под билетом. В строке формы её нет: список обрезает тень по краю строки — выходила грязная полоса.
+    var shadow = true
     @Environment(SpendStore.self) private var store
 
     private var days: Int {
@@ -540,7 +542,7 @@ struct TripTicket: View {
         )
         .clipShape(TicketShape(notchY: nil))
         .overlay(TicketShape(notchY: nil).stroke(tint.opacity(0.25), lineWidth: 1))
-        .shadow(color: tint.opacity(0.18), radius: 16, y: 8)
+        .shadow(color: tint.opacity(shadow ? 0.18 : 0), radius: 16, y: 8)
     }
 
     private func field(_ title: String, _ value: String) -> some View {

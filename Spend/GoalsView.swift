@@ -71,7 +71,6 @@ struct GoalsView: View {
         .backdrop(Palette.coral)
         .navigationTitle(String(localized: "Цели"))
         .navigationBarTitleDisplayMode(.inline)
-        .navigationDestination(for: GoalRoute.self) { r in GoalDetailView(id: r.id) }
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) { Button { editing = newGoal(d) } label: { Image(systemName: "plus").accessibilityLabel(Text("Добавить")) } }
         }
@@ -609,8 +608,8 @@ struct GoalEditor: View {
                     }
                 }
                 .frame(maxWidth: .infinity)
-                .padding(.top, DS.s4)
-                .padding(.bottom, DS.s4)
+                .padding(.top, DS.s20)
+                .padding(.bottom, DS.s8)
                 .listRowBackground(Color.clear)
                 .listRowInsets(EdgeInsets())
                 .animation(.snappy, value: goal.target)
